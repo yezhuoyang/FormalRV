@@ -45,7 +45,7 @@ theorem pow_le_mul (a r : Nat) (hr : 1 ≤ r) : a ≤ a * r := by
   have := Nat.mul_le_mul_left a hr
   rwa [Nat.mul_one] at this
 
-/-- `lowPowN j e` is the LARGEST `k ≤ e` with `2^k ∣ j` -/
+/-- `lowPowN j e` is the largest `k ≤ e` with `2^k ∣ j` -/
 theorem lowPowN_ge (j : Nat) : ∀ e k, k ≤ e → 2 ^ k ∣ j → k ≤ lowPowN j e
   | 0, k, hk, _ => by rw [lowPowN_zero]; omega
   | e + 1, k, hk, hd => by
@@ -214,7 +214,7 @@ theorem clevel_value (n qb st qz qx pv gv Lv e : Nat) (hst : 0 < st) (heL : e �
   · rw [cLevelGate_off n qb st qz qx e f _ (fun r _ hle => Ne.symm (hzx _ hle w hw))]
     exact hx w hw
 
-/-- the level's action on ANY basis state of the row's `assumes` shape, both directions -/
+/-- the level's action on any basis state of the row's `assumes` shape, both directions -/
 theorem clevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hsL : s ≤ Lv)
     (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
     (hzx : ∀ j, j ≤ n → ∀ w, w < n → qz + j ≠ qx + w) (f : BasisFn)

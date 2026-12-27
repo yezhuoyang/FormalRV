@@ -364,7 +364,7 @@ This section gives the *prerequisite layer*:
 
 The `acc_spec_from` arithmetic chain
 (`modmult_acc_spec_from`, `_from_lt`, `_from_eq_add_mul_mod`)
-is q_start-INDEPENDENT and reused as-is.
+is q_start-independent and reused as-is.
 
 Proved elsewhere:
 - the 5 swap-position case helpers ported to qstart: `_at_mult_out_range`
@@ -377,7 +377,7 @@ Proved elsewhere:
 
 /-- q_start-parametric: prefix state-eq generalised to an arbitrary
 starting accumulator.  Port of `modmult_prefix_state_eq_from`.
-Uses the q_start-INDEPENDENT `modmult_acc_spec_from` chain
+Uses the q_start-independent `modmult_acc_spec_from` chain
 plus `modmult_step_state_eq_qstart`. -/
 theorem modmult_prefix_state_eq_from_qstart
     (bits q_start N a m acc k flagPos dim : Nat) (hbits : 1 ≤ bits)

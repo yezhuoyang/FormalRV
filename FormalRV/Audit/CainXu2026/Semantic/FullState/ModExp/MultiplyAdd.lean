@@ -541,7 +541,7 @@ theorem max_values (F : Nat) (c : Ctx)
     fuel_cast (max_post_value (F + 4) _ hs harrT hZ hpw) (by omega),
     fuel_cast (maHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
 
-/-- **`cxMultiplyAdd`, THE PARSED CALL AND ITS ROW**, from its windows' rows only. -/
+/-- **`cxMultiplyAdd`, the parsed call and its row**, from its windows' rows only. -/
 theorem max_parsedCall
     (F G dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)

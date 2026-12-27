@@ -149,7 +149,7 @@ theorem zeta_succ_high (a : Nat) (h : Nat → Bool) (s : Nat) (hs : s < 2 ^ a) :
   unfold zeta
   rw [Nat.pow_succ, Nat.mul_two, xfold_add, h1, h2]
 
-/-- **MÖBIUS INVERSION OVER GF(2)**: the zeta transform over the low `a` bits is an
+/-- **Möbius inversion over GF(2)**: the zeta transform over the low `a` bits is an
 involution on every address `x < 2^a`. -/
 theorem zeta_zeta (a : Nat) :
     ∀ (g : Nat → Bool) (x : Nat), x < 2 ^ a → zeta a (zeta a g) x = g x := by
@@ -212,7 +212,7 @@ theorem testBit_anfFoldN (tanf : Nat → Nat) (a W tOff addr b : Nat) (hb : b < 
         subProd_eq_subB]
       cases subB addr n a <;> simp
 
-/-- **AN ANF TABLE REPRODUCES ANY FUNCTION THROUGH `anfFoldN`.**  If block `tOff` of
+/-- **An ANF table reproduces any function through `anfFoldN`.**  If block `tOff` of
 `Tanf` holds `anfTab a W f`, the fold over all `2^a` selectors returns `f addr` truncated to `W`
 bits, for every address `addr < 2^a`. -/
 theorem anfFoldN_anfTab (tanf : Nat → Nat) (a W tOff : Nat) (f : Nat → Nat)
@@ -279,7 +279,7 @@ theorem tbarOf_testBit (hOf : Nat → Nat) (K : Nat) (tanf : Nat → Nat) (base 
 theorem shr_mod_two_eq (x k : Nat) : (x >>> k) % 2 = if Nat.testBit x k then 1 else 0 := by
   rw [Nat.shiftRight_eq_div_pow, div_mod_two_eq_bit]
 
-/-- **THE TRANSPOSED TABLE'S BIT LAW**, in the `bit(e,k) = (e >>> k) % 2` form. -/
+/-- **The transposed table's bit law**, in the `bit(e,k) = (e >>> k) % 2` form. -/
 theorem tbarOf_bit (hOf : Nat → Nat) (K : Nat) (tanf : Nat → Nat) (base b mL mH : Nat)
     (hmL : mL < 2 ^ hOf base) (hr : b * 2 ^ hOf base + mL < 4096) (hmH : mH < K) :
     (tbarOf hOf K tanf (base * 4096 + b * 2 ^ hOf base + mL) >>> mH) % 2

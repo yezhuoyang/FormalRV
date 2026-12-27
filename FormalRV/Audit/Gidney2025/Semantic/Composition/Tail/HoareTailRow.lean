@@ -836,7 +836,7 @@ theorem calleeValues_tOff (v : String → Nat) :
 theorem calleeValues_i (v : String → Nat) : calleeValues v "i" = v "P" := rfl
 
 /-- the first loop's `requires` at the callee context, from the layout and the Nat-level table
-law alone — so it runs at ANY base context with these lookups, amplitudes included -/
+law alone — so it runs at any base context with these lookups, amplitudes included -/
 theorem loop1_requires_of_table (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (h : Layout v) (tanf : Nat → Nat) (T : Tables)
     (hT : T.At c)
@@ -1397,7 +1397,7 @@ theorem relHigh_avoids (v : String → Nat) (h : Layout v) (j : Nat) (q : Nat)
 
 /-! ## §14 The copy row at the tail context, the readout step, and one window -/
 
-/-- the window copy and uncopy are the first-loop copy ROW (`cxCascade`'s parsed block) read
+/-- the window copy and uncopy are the first-loop copy row (`cxCascade`'s parsed block) read
 at the callee context that the tail's `requires` supplies; the valuation differs from the
 tail's only on `tOff`/`i`, which neither the copy command nor its registers mention. -/
 theorem copy_core (F G : Nat) (c : Ctx) (v : String → Nat)
@@ -1450,7 +1450,7 @@ theorem mz_geometry (v : String → Nat) (h : Layout v) :
     unfold mzBase at *
     omega
 
-/-- the readout ROW at the tail's context: the parsed spectator-framed `mzDescending` row
+/-- the readout row at the tail's context: the parsed spectator-framed `mzDescending` row
 (`HoareMzFramedRow.chain_lists`), with the rest of the state carried by the row's spectator
 family. -/
 theorem mz_step (v : String → Nat) (h : Layout v) (x : Nat) :

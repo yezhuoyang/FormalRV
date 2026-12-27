@@ -174,7 +174,7 @@ noncomputable def buildDraft (ctx : Context) : (sf : Nat) → (st : Cursor) → 
               let d := call name args g pg hg hp child
               finishDraft out next (by simpa only [hm] using! d)
         else none
-      -- THE EMBED ARM. The child is drafted at `off + shift`; everything else is inherited.
+      -- The embed arm. The child is drafted at `off + shift`; everything else is inherited.
       -- This is the node that blocks whole-program Shor through the production route.
       | .embed shift body => do
         match out with

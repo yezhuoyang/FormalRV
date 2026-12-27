@@ -42,7 +42,7 @@ theorem modMultInPlaceShor_wellTyped
   exact ⟨h_swap_wt, h_inplace_wt, h_swap_wt⟩
 
 
-/-- **HEADLINE: Layout-converting in-place modular multiplier
+/-- **Headline: Layout-converting in-place modular multiplier
 correctness.**  Applied to `encodeDataZeroAnc multBits (adder_n_qubits
 (bits+1) + 1) x`, the gate produces `encodeDataZeroAnc multBits
 (adder_n_qubits (bits+1) + 1) ((a*x) % N)`.  This is the exact shape
@@ -84,7 +84,7 @@ theorem modMultInPlaceShor_correct
           bits multBits ((a * x) % N) hbits h_multBits_le h_multBits_pos h_ax_lt_pow
 
 
-/-- **HEADLINE: `modMultInPlaceShor` satisfies `MultiplyCircuitProperty`.**
+/-- **Headline: `modMultInPlaceShor` satisfies `MultiplyCircuitProperty`.**
 The compiled `BaseUCom (multBits + (adder_n_qubits (bits+1) + 1))` from
 `Gate.toUCom` satisfies the SQIR-shape modular-multiplication property
 required by `Shor_correct_var` / `Shor_correct`, bridging the in-place

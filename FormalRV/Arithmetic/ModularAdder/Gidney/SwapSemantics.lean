@@ -23,7 +23,7 @@ open FormalRV.Framework.Gate
 
 /-! ### SWAP semantics on `mult_input_F`. -/
 
-/-- **HEADLINE: SWAP exchanges multiplier-register and target-register
+/-- **Headline: SWAP exchanges multiplier-register and target-register
 values on `mult_input_F`.** Applied to `mult_input_F bits multBits x m`
 (multiplier holds `m`, target holds `x`), the multiplier-target SWAP
 produces `mult_input_F bits multBits m x` (multiplier holds `x`,
@@ -164,7 +164,7 @@ theorem mult_target_swap_on_mult_input_F
 
 /-! ### End-to-end in-place modular multiplier correctness. -/
 
-/-- **HEADLINE: `modMultInPlace` is a correct in-place modular
+/-- **Headline: `modMultInPlace` is a correct in-place modular
 multiplier.**  Applied to `mult_state_init bits multBits x` (multiplier
 register holds `x`, adder zeroed), the gate produces `mult_input_F
 bits multBits 0 ((a * x) % N)` — the multiplier register now holds the

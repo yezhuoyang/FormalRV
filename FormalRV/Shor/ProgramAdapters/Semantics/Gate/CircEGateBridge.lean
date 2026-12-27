@@ -56,7 +56,7 @@ set_option maxRecDepth 100000
 
 /-! ## §1. The measure-and-reset peephole
 
-The one shape of classical feed-forward whose QUBIT action is a register-only function.  `measure q`
+The one shape of classical feed-forward whose qubit action is a register-only function.  `measure q`
 writes `s.1 q` into classical bit `c`; `cif c (X q)` then reads exactly that bit back and flips `q`
 iff it was set.  Either way the wire ends at `false`.  The record bit `c` is arbitrary — it never
 enters the qubit action — so the peephole is stated with `c` free and `Circ.mz` is the case `c = q`.
@@ -65,11 +65,11 @@ enters the qubit action — so the peephole is stated with `c` free and `Circ.mz
 /-- The measure-and-reset peephole: `measure q → c ; if c then X q`. -/
 def mzPeepOf (q c : GExpr) : Circ := .seq (.measure q c) (.cif c (.X q))
 
-/-- The frozen layer's own `Circ.mz` IS this peephole, at record bit `c := q`. -/
+/-- The frozen layer's own `Circ.mz` is this peephole, at record bit `c := q`. -/
 theorem mz_eq_mzPeepOf (q : GExpr) : Circ.mz q = mzPeepOf q q := rfl
 
 /-- Recognise the peephole and return the measured wire.  Decidable: the tail is compared against
-the canonical `cif` term by `Circ`'s derived `DecidableEq`, so only ONE level of pattern matching is
+the canonical `cif` term by `Circ`'s derived `DecidableEq`, so only one level of pattern matching is
 needed and the inversion lemma below is two `split`s rather than a 324-case analysis. -/
 def mzPeep? : Circ → Option GExpr
   | .seq (.measure q c) b => if b = Circ.cif c (Circ.X q) then some q else none
@@ -94,7 +94,7 @@ theorem mzPeep?_eq_some {x : Circ} {q : GExpr} (h : mzPeep? x = some q) :
 
 /-! ## §2. The fragment predicate -/
 
-/-- **The measured fragment's classical discipline.**  A bare `measure` or `cif` is REFUSED; the
+/-- **The measured fragment's classical discipline.**  A bare `measure` or `cif` is refused; the
 only way either may appear is as the two halves of a `mzPeepOf` peephole, recognised at the `.seq`
 node that binds them.  `Bool`-valued, hence decidable, matching `basisDefined`/`classicalFree`. -/
 def mzOnly : Circ → Bool
@@ -128,7 +128,7 @@ theorem mzFragment_mz (q : GExpr) : mzFragment (Circ.mz q) = true := mzFragment_
 
 One direction only, and that is not an accident: `mzOnly (.seq a b)` is
 `(mzPeep? _).isSome || (mzOnly a && mzOnly b)`, so a `seq` can be in the fragment while its halves
-are NOT (that is exactly the `mzPeepOf` peephole, `mzFragment_mzPeepOf`).  The converse is false
+are not (that is exactly the `mzPeepOf` peephole, `mzFragment_mzPeepOf`).  The converse is false
 and `mzFragment_beyond_classicalFree` already exhibits the gap.
 
 Before this, every `mzFragment` obligation on a composite was a `by decide` at one numeral tuple
@@ -148,9 +148,9 @@ theorem mzFragment_seq_of {a b : Circ} (ha : mzFragment a = true) (hb : mzFragme
 
 /-! ### The refutation side of `seq`
 
-`mzFragment_seq_of` composes membership; the lemma below is what a NEGATIVE fragment claim needs,
+`mzFragment_seq_of` composes membership; the lemma below is what a negative fragment claim needs,
 and it is not the contrapositive of that one.  `mzOnly (.seq a b)` is
-`(mzPeep? _).isSome || (mzOnly a && mzOnly b)`, so "a half is not `mzOnly`" does NOT refute the
+`(mzPeep? _).isSome || (mzOnly a && mzOnly b)`, so "a half is not `mzOnly`" does not refute the
 `seq` — the peephole is exactly the counterexample.  `basisDefined`, by contrast, is a plain
 structural conjunction with no peephole escape hatch, so a single `H`/`call`/`inv`/`prim` anywhere
 in either half kills the whole `seq` unconditionally.
@@ -158,13 +158,13 @@ in either half kills the whole `seq` unconditionally.
 That asymmetry is why a refutation should be routed through `basisDefined` and not through
 `mzOnly`: it is the one of the three flags that cannot be rescued by a recogniser. -/
 
-/-- **A `seq` whose RIGHT half is not `basisDefined` is not in the fragment.**  No peephole
+/-- **A `seq` whose right half is not `basisDefined` is not in the fragment.**  No peephole
 escape: `Circ.basisDefined (.seq a b) = a.basisDefined && b.basisDefined`. -/
 theorem mzFragment_seq_false_of_right {a b : Circ} (hb : b.basisDefined = false) :
     mzFragment (Circ.seq a b) = false := by
   simp only [mzFragment, Circ.basisDefined, hb, Bool.and_false, Bool.false_and]
 
-/-- **…and symmetrically for the LEFT half.** -/
+/-- **…and symmetrically for the left half.** -/
 theorem mzFragment_seq_false_of_left {a b : Circ} (ha : a.basisDefined = false) :
     mzFragment (Circ.seq a b) = false := by
   simp only [mzFragment, Circ.basisDefined, ha, Bool.false_and]
@@ -175,7 +175,7 @@ theorem mzFragment_seq_false_of_left {a b : Circ} (ha : a.basisDefined = false) 
 `EGate.mz`; `embed` reuses the repo's own `EGateShift.shiftEGate`; the three loop forms build the
 three `EGate.seq` association shapes `Circ.toGate` builds for `Gate`.
 
-Like `Circ.toGate` this is TOTAL and therefore LOSSY off the fragment (`H`, `prim`, an un-inlined
+Like `Circ.toGate` this is total and therefore lossy off the fragment (`H`, `prim`, an un-inlined
 `call`, an unresolved `inv`, a bare `measure`/`cif`, and a dropped `ctrl` all become `base I` or
 lose their control).  `mzFragment` is the guard that says all of that is vacuous. -/
 def toEGate (env : VarEnv) (aenv : ArrEnv) : Circ → EGate
@@ -229,11 +229,11 @@ theorem toEGate_seq (env : VarEnv) (aenv : ArrEnv) (a b : Circ)
 
 /-! ### `seq` reassociation, on the flattened rail
 
-A shipped three-stage gadget is right-nested, `a ⨾ (b ⨾ c)`, so its two-stage PREFIX `a ⨾ b` is not
+A shipped three-stage gadget is right-nested, `a ⨾ (b ⨾ c)`, so its two-stage prefix `a ⨾ b` is not
 a subterm of it, and a theorem about that prefix is, on the face of it, a theorem about a different
 circuit.  `eflat` is what makes the prefix legitimate: it erases `seq` association
 (`eflat (.seq x y) = eflat x ++ eflat y`), so the shipped nesting and the prefix-then-tail nesting
-have the SAME atom list — and every consumer of a lowering (`LowersToReader`, the T-count, the
+have the same atom list — and every consumer of a lowering (`LowersToReader`, the T-count, the
 Toffoli count, `applyNat_eq_of_eflat_eq`) reads only that list.
 
 The four `mzPeep?` side conditions are the price of `toEGate`'s peephole arm; each is `rfl` whenever
@@ -260,7 +260,7 @@ Under `Circ.denote` the peephole's `true` branch flips the wire to `false` and i
 literally the identity, while `EGate.mz` is `Function.update _ q false` in both.  The `false` branch
 therefore closes only by `funext` plus the measured bit's own value; there is no definitional path. -/
 
-/-- **The peephole's qubit action IS `EGate.mz`'s.** -/
+/-- **The peephole's qubit action is `EGate.mz`'s.** -/
 theorem denote_mzPeepOf (env : VarEnv) (aenv : ArrEnv) (q c : GExpr)
     (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote env aenv (mzPeepOf q c) s).1
@@ -301,7 +301,7 @@ theorem denote_mz (env : VarEnv) (aenv : ArrEnv) (q : GExpr)
 
 /-! ## §5. Loop plumbing (the `EGate` analogue of `CircGateBridge`'s two fold rules) -/
 
-/-- `EGate.applyNat` distributes over a LEFT fold of `EGate.seq` (`forRange`, `forRangeDown`). -/
+/-- `EGate.applyNat` distributes over a left fold of `EGate.seq` (`forRange`, `forRangeDown`). -/
 theorem applyNat_foldl_eseq (h : Nat → EGate) :
     ∀ (ks : List Nat) (g0 : EGate) (f : Nat → Bool),
       EGate.applyNat (ks.foldl (fun acc k => EGate.seq acc (h k)) g0) f
@@ -311,8 +311,8 @@ theorem applyNat_foldl_eseq (h : Nat → EGate) :
   | nil => intro g0 f; rfl
   | cons k ks ih => intro g0 f; simpa using! ih (EGate.seq g0 (h k)) f
 
-/-- `EGate.applyNat` distributes over a RIGHT fold of `EGate.seq` (`forRangeH`).  The right-hand
-side is the SAME left fold: the two association shapes have one action. -/
+/-- `EGate.applyNat` distributes over a right fold of `EGate.seq` (`forRangeH`).  The right-hand
+side is the same left fold: the two association shapes have one action. -/
 theorem applyNat_foldr_eseq (h : Nat → EGate) :
     ∀ (ks : List Nat) (f : Nat → Bool),
       EGate.applyNat (ks.foldr (fun k acc => EGate.seq (h k) acc) (EGate.base Gate.I)) f
@@ -333,12 +333,12 @@ The proof is the same three moves — rewrite the body under the fold's lambda, 
 range — and nothing about `EGate` changes them: only the seed (`EGate.base Gate.I` for `Gate.I`)
 and the sequencer differ.
 
-This is a statement about the emitted TERM, so it inherits the `.call` trap: it says nothing
+This is a statement about the emitted term, so it inherits the `.call` trap: it says nothing
 about a body that is still an un-inlined `Circ.call`, whose `toEGate` image is `base I`.  Pair it
 with a `hasCall = false` obligation, exactly as `segProg_hasCall` does in §9. -/
 
 /-- **Accumulate loop rule, fixed body, arbitrary bounds** — the `EGate` analogue of
-`CircGateBridge.toGate_forRange_fixed`.  Given a per-`k` lowering of the loop BODY, the whole
+`CircGateBridge.toGate_forRange_fixed`.  Given a per-`k` lowering of the loop body, the whole
 `forRange` lowers to any accumulator `rec` satisfying `rec 0 = base I` and
 `rec (n+1) = seq (rec n) (cell n)` — which is exactly how `WindowedComposed`'s measured folds
 (`multiplyAddAt`, `modExpAt`) are built. -/
@@ -365,7 +365,7 @@ theorem toEGate_forRange_fixed (env : VarEnv) (aenv : ArrEnv) (v : String) (lo h
   exact key _
 
 /-- **The `seqAll` shape.**  `Shor.WindowedComposed.seqAll` is `List.foldl EGate.seq (base I)`, so
-this equation says a lowered `forRange` **IS** `seqAll` of its mapped bodies — definitionally, with
+this equation says a lowered `forRange` **is** `seqAll` of its mapped bodies — definitionally, with
 no unfolding on the consumer's side.  That is what makes `tcount_seqAll_const`
 (`tcount_seqAll_const` in `FormalRV/Shor/WindowedComposed.lean`) and `tcount_foldl_seq_const` apply to the frozen program's
 loops.  Stated with the fold spelled out so this module keeps its four-import closure. -/
@@ -382,11 +382,11 @@ theorem toEGate_forRange_foldl_map (env : VarEnv) (aenv : ArrEnv) (v : String) (
 
 /-- **`forRangeH` (right fold), map form.**  The head-first association shape.  There is
 deliberately no `_fixed` accumulator variant here: `List.range (n+1) = List.range n ++ [n]` grows at
-the TAIL, which a `foldr` consumes last, so no `rec (n+1) = seq (cell n) (rec n)` recursion matches
+the tail, which a `foldr` consumes last, so no `rec (n+1) = seq (cell n) (rec n)` recursion matches
 it — `CircGateBridge.toGate_forRangeH` (`FormalRV/Shor/ProgramAdapters/Equiv.lean`) needs the separate `foldr_range_stride2`
-engine for the same reason.  What is true and cheap is the map form, and at the level of the ACTION
+engine for the same reason.  What is true and cheap is the map form, and at the level of the action
 the distinction vanishes anyway: `applyNat_foldl_eseq` and `applyNat_foldr_eseq` both reduce to the
-SAME left fold of actions. -/
+same left fold of actions. -/
 theorem toEGate_forRangeH_foldr_map (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) :
     toEGate env aenv (.forRangeH v lo hi b)
@@ -400,8 +400,8 @@ theorem toEGate_forRangeH_foldr_map (env : VarEnv) (aenv : ArrEnv) (v : String) 
 
 /-! ## §6. The bridge -/
 
-/-- **THE MEASURED BRIDGE.**  On the measured fragment, the program language's `denote`
-semantics acts on the QUBIT register exactly as the repo's measured `EGate` IR does — at every
+/-- **The measured bridge.**  On the measured fragment, the program language's `denote`
+semantics acts on the qubit register exactly as the repo's measured `EGate` IR does — at every
 parameter tuple, every environment, every array environment and every state.
 
 This is what `CircGateBridge.applyNat_eq_toGate` cannot say: that theorem's `classicalFree`
@@ -555,7 +555,7 @@ the refutations that pin each side condition down. -/
 theorem toEGate_mz_witness : toEGate [] [] (Circ.mz (.lit 7)) = EGate.mz 7 :=
   toEGate_mz [] [] (.lit 7)
 
-/-- A two-gate program CONTAINING a measurement lowers componentwise — so the peephole is
+/-- A two-gate program containing a measurement lowers componentwise — so the peephole is
 recognised inside a larger circuit, not only as a whole program. -/
 theorem toEGate_seq_witness :
     toEGate [] [] (Circ.seq (Circ.X (.lit 0)) (Circ.mz (.lit 1)))
@@ -566,7 +566,7 @@ theorem toEGate_seq_witness :
 theorem mzFragment_seq_witness :
     mzFragment (Circ.seq (Circ.X (.lit 0)) (Circ.mz (.lit 1))) = true := by decide
 
-/-- **The fragment STRICTLY extends `CircGateBridge`'s.**  This program is inside `mzFragment`
+/-- **The fragment strictly extends `CircGateBridge`'s.**  This program is inside `mzFragment`
 and outside `classicalFree`, so it is reachable here and provably unreachable there. -/
 theorem mzFragment_beyond_classicalFree :
     ∃ c : Circ, mzFragment c = true ∧ c.classicalFree = false :=
@@ -584,8 +584,8 @@ measured wire into the classical register, and `EGate` has nothing to compare th
 theorem denote_mz_dirties_classical :
     (Circ.denote [] [] (Circ.mz (.lit 1)) (fun _ => true, fun _ => false)).2 1 = true := by decide
 
-/-- **`ctrlFree` is LOAD-BEARING, not bookkeeping.**  `toEGate` drops a `Circ.ctrl`'s control (it
-has nowhere to put it), so with the control LOW the program does nothing while its image fires.
+/-- **`ctrlFree` is load-bearing, not bookkeeping.**  `toEGate` drops a `Circ.ctrl`'s control (it
+has nowhere to put it), so with the control low the program does nothing while its image fires.
 Concrete refutation, exactly parallel to `CircGateBridge.lo_normalisation_is_false`. -/
 theorem ctrl_is_load_bearing :
     ∃ (c : Circ) (s : (Nat → Bool) × (Nat → Bool)),
@@ -611,8 +611,8 @@ theorem toEGate_forRange_fixed_witness :
       = xRec 5 3 := by
   refine toEGate_forRange_fixed [] [] "k" (.lit 0) (.lit 3) _ (xRec 5)
       (fun k => EGate.base (Gate.X (5 + k))) rfl (fun _ => rfl) (fun k => ?_)
-  -- trap §8.4: the loop rule binds `k` to `lo.eval env aenv + k`, i.e. `0 + k`, which is NOT
-  -- definitionally `k` (`Nat.add` recurses on its SECOND argument).  `rfl` alone fails here.
+  -- trap §8.4: the loop rule binds `k` to `lo.eval env aenv + k`, i.e. `0 + k`, which is not
+  -- definitionally `k` (`Nat.add` recurses on its second argument).  `rfl` alone fails here.
   show EGate.base (Gate.X (5 + (0 + k))) = EGate.base (Gate.X (5 + k))
   rw [Nat.zero_add]
 
@@ -623,16 +623,16 @@ theorem xRec_nondegenerate : xRec 5 3 ≠ EGate.base Gate.I := by
   exact fun h => EGate.noConfusion h
 
 /-- **The `.call` trap, exhibited.**  A loop whose body is an un-inlined `Circ.call` lowers to a
-fold of `base I` — the loop rule is TRUE about it and says nothing.  This is why every fold-level
+fold of `base I` — the loop rule is true about it and says nothing.  This is why every fold-level
 use must be paired with a `hasCall = false` obligation (plan §8.1).  Here the two-iteration loop
-over an un-inlined call has the SAME action as `skip`. -/
+over an un-inlined call has the same action as `skip`. -/
 theorem toEGate_forRange_call_is_identity (f : Nat → Bool) :
     EGate.applyNat
         (toEGate [] [] (Circ.forRange "k" (.lit 0) (.lit 2) (Circ.call "unaryQROMSeg" [] MapExpr.idM))) f
       = EGate.applyNat (toEGate [] [] Circ.skip) f := by
   rfl
 
-/-- …and the loop it is a decoy for is NOT the identity, so the pairing obligation is load-bearing
+/-- …and the loop it is a decoy for is not the identity, so the pairing obligation is load-bearing
 rather than defensive. -/
 theorem toEGate_forRange_X_is_not_identity :
     EGate.applyNat
@@ -653,18 +653,18 @@ theorem basisDefined_is_load_bearing :
 `mzOnly` accepts `measure q → c ; if c then X q` and nothing else.  Two near-misses that a looser
 recogniser would have swallowed: -/
 
-/-- A `cif` reading a DIFFERENT classical bit from the one just measured is refused — its qubit
+/-- A `cif` reading a different classical bit from the one just measured is refused — its qubit
 action is not a register-only function. -/
 theorem mzOnly_rejects_crossed_bit :
     mzOnly (Circ.seq (Circ.measure (.lit 0) (.lit 1)) (Circ.cif (.lit 2) (Circ.X (.lit 0))))
       = false := by decide
 
-/-- The frozen layer's `Circ.mzRecord` (measure, COPY the outcome to a record wire, then reset) is
+/-- The frozen layer's `Circ.mzRecord` (measure, copy the outcome to a record wire, then reset) is
 refused: it writes a second qubit inside the `cif`, so its action is not `EGate.mz`. -/
 theorem mzOnly_rejects_mzRecord :
     mzOnly (Circ.mzRecord (.lit 0) (.lit 3)) = false := by decide
 
-/-- But the general record-bit peephole IS accepted — `Circ.mz` is not the only member. -/
+/-- But the general record-bit peephole is accepted — `Circ.mz` is not the only member. -/
 theorem mzOnly_accepts_general_record_bit :
     mzOnly (mzPeepOf (.lit 0) (.lit 1)) = true := mzOnly_mzPeepOf _ _
 
@@ -675,9 +675,9 @@ chain actually runs: `ge2021FullShor → gModExpRwLoaded → … → gLaRunwayAt
 through the string `"unaryQROMSeg"` and the frozen gadget library `gidneyGadgets`, so it is the
 program's own reader and not a copy of it.
 
-Nothing here is a claim about what the reader COMPUTES — that is the transport, and it is not in
+Nothing here is a claim about what the reader computes — that is the transport, and it is not in
 this file.  What is claimed is exactly the membership question this module exists to answer: the
-measured gadget that `CircGateBridge` provably cannot reach IS inside this bridge's fragment, and so
+measured gadget that `CircGateBridge` provably cannot reach is inside this bridge's fragment, and so
 its `Circ.denote` qubit action is an `EGate` action. -/
 
 open FormalRV.Shor.Program.GidneyPrograms (arrs gidneyGadgets)
@@ -688,30 +688,30 @@ def segEnv : VarEnv :=
   [("d",3),("W",6),("addrBase",10),("ancBase",13),("posBase",0),("posStride",1)
   ,("segLen",3),("segStride",5),("ctrl",20),("base",0),("tOff",0),("cb",30)]
 
-/-- The SHIPPED reader, instantiated at fuel `6·d + 5 = 23`. -/
+/-- The shipped reader, instantiated at fuel `6·d + 5 = 23`. -/
 def segProg : Circ :=
   Circ.instantiate gidneyGadgets arrs 23 segEnv
     (.call "unaryQROMSeg"
       [.var "d", .var "W", .var "addrBase", .var "ancBase", .var "posBase", .var "posStride",
        .var "segLen", .var "segStride", .var "ctrl", .var "base", .var "tOff", .var "cb"] MapExpr.idM)
 
-/-- The paired fuel obligation.  Without it the residual `.call` would read as the IDENTITY under
+/-- The paired fuel obligation.  Without it the residual `.call` would read as the identity under
 both `Circ.denote` and `EGate.applyNat`, and every statement below would be about a no-op. -/
 theorem segProg_hasCall : segProg.hasCall = false := by decide
 
-/-- **The shipped reader is INSIDE the fragment.** -/
+/-- **The shipped reader is inside the fragment.** -/
 theorem segProg_mzFragment : mzFragment segProg = true := by decide
 
-/-- **…and OUTSIDE `CircGateBridge`'s.**  `applyNat_eq_toGate` demands `classicalFree`, which this
+/-- **…and outside `CircGateBridge`'s.**  `applyNat_eq_toGate` demands `classicalFree`, which this
 program refutes, so the reversible bridge is provably closed to it.  These two lines together are
 the reason this module exists. -/
 theorem segProg_not_classicalFree : segProg.classicalFree = false := by decide
 
 /-- **The payoff.**  The measured GE2021 QROM reader's qubit action, at every environment,
-array environment and state, IS the action of a repo `EGate` — the IR in which
+array environment and state, is the action of a repo `EGate` — the IR in which
 `MeasUncomputeAt.unaryQROMAt_selects_word` / `_frame` / `_anc_cleared` are proved.
 
-This says nothing about WHICH `EGate` it is, nor what word it reads; that transport is the next
+This says nothing about which `EGate` it is, nor what word it reads; that transport is the next
 step and is not claimed here. -/
 theorem segProg_bridged (env : VarEnv) (aenv : ArrEnv) (s : (Nat → Bool) × (Nat → Bool)) :
     (Circ.denote env aenv segProg s).1 = EGate.applyNat (toEGate env aenv segProg) s.1 :=

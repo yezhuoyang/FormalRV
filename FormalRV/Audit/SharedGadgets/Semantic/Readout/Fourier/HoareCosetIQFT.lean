@@ -349,7 +349,7 @@ theorem parsed_iqft_coset_output (activeHigh : Bool)
   simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc, ψ, idealCosetKet, residue]
 
 /-- The actual maintained IQFT command has the EH Born probability on the reference
-input with TWO finite cosets. Preparing this input by the approximate arithmetic program
+input with two finite cosets. Preparing this input by the approximate arithmetic program
 is a separate obligation; the output distribution is proved here, never assumed. -/
 theorem parsed_iqft_coset_probability (activeHigh : Bool)
     (dim bits cm N pBase wBase EW we nm g ℓ m d : Nat) [NeZero N]

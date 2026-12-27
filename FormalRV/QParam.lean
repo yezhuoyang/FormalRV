@@ -1,11 +1,11 @@
--- The canonical elaboration `Circ → Circ` (`instantiate`, aliased `elabAt`).  NOT a semantics:
+-- The canonical elaboration `Circ → Circ` (`instantiate`, aliased `elabAt`).  Not a semantics:
 -- that is exactly why elaboration lives here rather than in a rail.
 import FormalRV.QParam.Elab
 -- The canonical `Circ → Option (BaseUCom …)` extractor: elab ⨟ toBaseCom ⨟ comUnitary, with
 -- `circUnitary?_sound`.  Retires `ProgramAdapters.DenoteU`.
 import FormalRV.QParam.Unitary
--- MIGRATION THEOREM 1 of 4 for the `Circ.call`-carries-a-`MapExpr` refactor: `Circ.embed o b`
--- lowers exactly as `Circ.place (MapExpr.shift o) b`, in COST (unconditionally) and in
+-- Migration theorem 1 of 4 for the `Circ.call`-carries-a-`MapExpr` refactor: `Circ.embed o b`
+-- lowers exactly as `Circ.place (MapExpr.shift o) b`, in cost (unconditionally) and in
 -- `toBaseCom` (under three stated side conditions) — plus the proved refutation on the `runAt`
 -- and `denote` rails, which is the reason `embed` cannot simply be deleted everywhere.
 import FormalRV.QParam.EmbedIsAMap
@@ -18,7 +18,7 @@ import FormalRV.QParam.ExE_Loops
 import FormalRV.QParam.ExG_NestedShape
 import FormalRV.QParam.ExH_QFT
 import FormalRV.QParam.ExJK_ModExp
--- The depth merge: `ExA.circDepth?`, `ExB.gateDepth` and `ExH.circDepth` are ONE function,
+-- The depth merge: `ExA.circDepth?`, `ExB.gateDepth` and `ExH.circDepth` are one function,
 -- proved equal to `Layering.circDepth?`.  Must be in the build, or the merge is a claim.
 import FormalRV.QParam.DepthOne
 

@@ -192,7 +192,7 @@ theorem phase_projector_product_on_kron_basis
           kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ :=
   phase_projector_product_prefix_on_kron_basis ζ x ψ m (le_refl m)
 
-/-- **PHASE-WEIGHTED FORM OF THE UNIFORM CONTROL SUM.** Applying the
+/-- **Phase-weighted form of the uniform control sum.** Applying the
 phase-projector product to the H-prepared uniform superposition yields
 the phase-weighted sum over basis-control states. This is the state
 shape that `QFTinv` consumes.

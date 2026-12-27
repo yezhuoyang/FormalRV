@@ -26,13 +26,13 @@ open FormalRV.Shor.VerifiedShor.Windowed
 /-! ## §1. The residual obligation: an `encodeDataZeroAnc`-layout
        modular multiplier family.
 
-    This is the SINGLE interface the windowed (or any) circuit must
+    This is the single interface the windowed (or any) circuit must
     meet to plug into the headline Shor theorem.  `gate c` is the
     compiled multiply-by-`c`-mod-`N` circuit in the canonical
     data+ancilla layout; `roundTrip` is its Boolean
     `Gate.applyNat` correctness in that layout, for every constant `c`
     that is invertible mod `N` (witnessed by some `d` with
-    `(c*d) % N = 1`).  The invertibility guard is NOT a weakening of
+    `(c*d) % N = 1`).  The invertibility guard is not a weakening of
     the intended contract but a soundness necessity: well-typed gates
     act injectively on basis states (X/CX/CCX on distinct wires are
     permutations), while `x ↦ (c*x) % N` is non-injective on `[0,N)`

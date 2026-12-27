@@ -35,7 +35,7 @@ theorem bandUpd_zero (base : Nat) (g : Nat → Bool) (y : Nat) :
   funext j; simp only [bandUpd]; rw [ite_eq_right]; omega
 
 /-- The wire just above the band is untouched by the band update — this is what makes the
-    Hadamard's sign factor CONSTANT in `y`, so one splice covers the whole sum. -/
+    Hadamard's sign factor constant in `y`, so one splice covers the whole sum. -/
 theorem bandUpd_at_top (base n : Nat) (g : Nat → Bool) (y : Nat) :
     bandUpd base n g y (base + n) = g (base + n) := by
   simp only [bandUpd]; rw [ite_eq_right]; omega
@@ -100,10 +100,10 @@ theorem splice_hi (n : Nat) (a b : ℂ) (c : Nat → ℂ) (z : Nat) :
 
 /-! ## §3. The general band-span lemma -/
 
-/-- **THE GENERAL BAND-SPAN LEMMA.**  For ANY wire assignment `g`, the H-band sends
-    `|g⟩` into the span of the `2^n` assignments that agree with `g` OUTSIDE the band.  The
+/-- **The general band-span lemma.**  For any wire assignment `g`, the H-band sends
+    `|g⟩` into the span of the `2^n` assignments that agree with `g` outside the band.  The
     coefficients are existential, so no Walsh–Hadamard sign bookkeeping and no character
-    orthogonality is needed.  Induction on `n`, peeling the TOP wire — the same shape as
+    orthogonality is needed.  Induction on `n`, peeling the top wire — the same shape as
     `Ex1.bandMat_on_zeros`, with the input generalised from `fun _ => false` to `g` and the
     single scalar `(√2/2)^n` replaced by the existential family. -/
 theorem bandMat_span (dim base : Nat) :
@@ -146,7 +146,7 @@ theorem bandMat_span (dim base : Nat) :
 
 /-! ## §4. `BandSpan` -/
 
-/-- **`BandSpan` IS A THEOREM.**  The last free-`Prop` hypothesis of
+/-- **`BandSpan` is a theorem.**  The last free-`Prop` hypothesis of
     `grover_iterate_on_superOf` is discharged, ∀-parametrically in `dim`, `base`, `n`, `x`.
     (`x < 2 ^ n` is not even needed.) -/
 theorem bandSpan_holds : FormalRV.Examples.Grover.Spec.L1.BandSpan := by
@@ -179,8 +179,8 @@ theorem diffusion_half_unconditional
           (bandAssign base n) :=
   diffusion_half_of_bandSpan bandSpan_holds dim base n hfit Dmid hDmid α
 
-/-- **L1's HEADLINE, UNCONDITIONAL IN `BandSpan`.**  Only `hD` and `hDmid` remain, and
-    both are statements ABOUT the two sign-flip matrices, not free `Prop`s. -/
+/-- **L1's headline, unconditional in `BandSpan`.**  Only `hD` and `hDmid` remain, and
+    both are statements about the two sign-flip matrices, not free `Prop`s. -/
 theorem grover_iterate_on_superOf_unconditional
     (dim base n : Nat) (hfit : base + n ≤ dim) (p : Nat → Bool)
     {D : Square dim} {mark : (Nat → Bool) → Bool} (hD : BasisAct dim D (signFlip mark) id)
@@ -202,7 +202,7 @@ theorem grover_iterate_on_superOf_unconditional
           (bandAssign base n) :=
   grover_iterate_on_superOf bandSpan_holds dim base n hfit p hD Dmid hDmid α
 
-/-- `GroverIterate` §6.4's `grover_iterate_language_n2` — whose ONLY hypothesis was `BandSpan` —
+/-- `GroverIterate` §6.4's `grover_iterate_language_n2` — whose only hypothesis was `BandSpan` —
     is now a theorem with no hypotheses at all beyond `base + 2 ≤ dim`. -/
 theorem grover_iterate_language_n2_unconditional (dim base : Nat) (hfit : base + 2 ≤ dim)
     (p : Nat → Bool) (α : Nat → ℂ) :
@@ -220,9 +220,9 @@ theorem grover_iterate_language_n2_unconditional (dim base : Nat) (hfit : base +
             (bandAssign base 2) :=
   grover_iterate_language_n2 bandSpan_holds dim base hfit p α
 
-/-- **THE REAL PAYOFF.**  `GroverDiffusion`'s `grover_iterate_mcz_forall_n` was
-    "ONE GROVER ITERATE AT ABSTRACT BAND WIDTH `n`, BOTH HALVES FROM THE `mcz` GADGET'S OWN
-    LOWERING, CONDITIONAL ON `BandSpan` AND NOTHING ELSE".  `BandSpan` is discharged, so this is
+/-- **The real payoff.**  `GroverDiffusion`'s `grover_iterate_mcz_forall_n` was
+    "one Grover iterate at abstract band width `n`, both halves from the `mcz` gadget's own
+    lowering, conditional on `BandSpan` and nothing else".  `BandSpan` is discharged, so this is
     now unconditional. -/
 theorem grover_iterate_mcz_forall_n_unconditional {dim : Nat} (aenv : ArrEnv)
     (env envL : VarEnv) (fu base : Nat) (nE ancE : GExpr) (s : Nat)

@@ -98,10 +98,10 @@ theorem gateRots_kinds (g : FormalRV.Framework.Gate) :
 
 /-! ## §2. The gadget-lowering capstone. -/
 
-/-- **EVERY GATE-IR GADGET LOWERS TO PPM SEMANTICS-PRESERVINGLY**: on every
+/-- **Every gate-IR gadget lowers to PPM semantics-preservingly**: on every
 measurement branch, the lowered PPM program of the compiled gadget, applied
 to `ψ ⊗ (magic/stabilizer ancillas)`, equals the explicit branch scalar
-times `gphase g` times the gadget's OWN Boolean semantics `applyMat m g`
+times `gphase g` times the gadget's own Boolean semantics `applyMat m g`
 applied to the data, tensored with the collapsed ancillas. -/
 theorem lowerGate_denote (m : Nat) (g : FormalRV.Framework.Gate)
     (hops : opsOK g = true) (hw : width g ≤ m)
@@ -122,9 +122,9 @@ theorem lowerGate_denote (m : Nat) (g : FormalRV.Framework.Gate)
 
 /-! ## §2b. The Hadamard row, standalone.
 
-**`H` WAS NOT COVERED BY `lowerGate_denote` AND NOTHING SAID SO.**  `Framework.Gate` is exactly
+**`H` was not covered by `lowerGate_denote` and nothing said so.**  `Framework.Gate` is exactly
 `I | X | CX | CCX | seq` (`Gate` in `FormalRV/Core/Gate.lean`), so the capstone above says nothing whatever about a
-Hadamard.  The only place `H`'s lowering had a matrix-level theorem was BUNDLED inside
+Hadamard.  The only place `H`'s lowering had a matrix-level theorem was bundled inside
 `lowerShorQPE_denote`, as one factor of a QPE stage — unusable for any other caller, and invisible
 as a gap because the capstone's name does not mention which gates it covers.
 
@@ -132,7 +132,7 @@ Every ingredient already existed: `hGate_bounded` (the two syntactic side condit
 `kinds_hGate` (the third), and `hGate_denote` (the semantics, `Correctness/CircuitIdentities.lean`).
 This is their composition, and nothing else. -/
 
-/-- **THE HADAMARD LOWERS CORRECTLY**, as a theorem about `H` alone.  The three π/4 rotations
+/-- **The Hadamard lowers correctly**, as a theorem about `H` alone.  The three π/4 rotations
 the dictionary emits for `hGate q`, lowered to PPM and run on any state, give the generalized
 Hadamard about `(X_q + Z_q)/√2` with the explicit global phase `−i`, up to the same branch scalar
 every other gadget carries. -/
@@ -224,7 +224,7 @@ theorem kinds_qpe (k : Nat) (oracle : List Rot)
 
 /-! ## §4. The full Shor lowering. -/
 
-/-- **THE FULL SHOR/QPE CIRCUIT LOWERS TO PPM SEMANTICS-PRESERVINGLY**: on
+/-- **The full Shor/QPE circuit lowers to PPM semantics-preservingly**: on
 every measurement branch, the lowered PPM program of the complete compiled
 algorithm — H-layer, modexp oracle, banded inverse QFT — applied to
 `ψ ⊗ ancillas`, equals the branch scalar times the composed closed form

@@ -29,12 +29,12 @@ set_option autoImplicit false
 /-- **The classical slots this circuit writes**, in program order, with duplicates.
 
     Only `.measure q c` writes a slot; every other constructor either writes none or inherits its
-    body's.  Deliberately NOT deduplicated: a slot written TWICE is itself a defect shape.
+    body's.  Deliberately not deduplicated: a slot written twice is itself a defect shape.
 
-    `.call` returns `[]`, which is an UNDER-approximation — an un-inlined gadget may measure
+    `.call` returns `[]`, which is an under-approximation — an un-inlined gadget may measure
     anywhere.  Any guard built on `measSlots` must first establish `!c.hasCall`
     (`Circ.hasCall` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`) or run on `Circ.instantiate` output, which eliminates calls.  `.prim` is
-    sound at `[]`: a `prim` is a named UNITARY and writes no classical slot by construction. -/
+    sound at `[]`: a `prim` is a named unitary and writes no classical slot by construction. -/
 def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
   | .skip,        _,   _    => []
   | .X _,         _,   _    => []
@@ -49,10 +49,10 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
       (List.range (n.eval env aenv)).flatMap (fun k =>
         if q.eval ((v, k) :: env) aenv then b.measSlots ((v, k) :: env) aenv else [])
   | .ctrl _ b,    env, aenv => b.measSlots env aenv
-  -- NOT shifted by the offset: `runAt`/`denote` do not shift classical slots.  (The deleted
+  -- Not shifted by the offset: `runAt`/`denote` do not shift classical slots.  (The deleted
   -- `Instr.shiftQ` recorded the same asymmetry on the instruction side; the semantics it was
   -- describing is `Circ.runAt` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), which applies the accumulated `embed`
-  -- offset to the QUBIT `q` and NOT to the slot, and `Circ.denote` (:981), which likewise
+  -- offset to the qubit `q` and not to the slot, and `Circ.denote` (:981), which likewise
   -- returns `inner.2` unshifted.  `Circ.wires` (:714) shifts classical indices too; it
   -- over-approximates relative to the semantics it is supposed to describe.)
   | .embed _ b,   env, aenv => b.measSlots env aenv
@@ -68,7 +68,7 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
   | .forRangeDown v hi b, env, aenv =>
       ((List.range (hi.eval env aenv)).reverse).flatMap
         (fun k => b.measSlots ((v, k) :: env) aenv)
-  | .prim _ _,    _,   _    => []   -- a named UNITARY writes no classical slot
+  | .prim _ _,    _,   _    => []   -- a named unitary writes no classical slot
   | .call _ _ _,    _,   _    => []   -- under-approximation; guard with `!c.hasCall`
 
 /-! ### `measSlots` — computable checks -/
@@ -83,16 +83,16 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
     (.seq (.H (.lit 0)) (.seq (.CX (.lit 0) (.lit 1)) (.Rz (.lit 1) (.lit 3)))) [] [] = []
 
 /- `Circ.mz q` — the repo's measure-and-reset macro (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) — writes exactly one
-    slot.  FINDING: `Circ.mz q = measure q q ; cif q (X q)` uses the SAME index `q` for the
-    QUBIT and for the CLASSICAL SLOT.  Sound only because `St` keeps the two in disjoint arrays;
+    slot.  Finding: `Circ.mz q = measure q q ; cif q (X q)` uses the same index `q` for the
+    qubit and for the classical slot.  Sound only because `St` keeps the two in disjoint arrays;
     it means the qubit footprint and the slot footprint of a measured program are numerically
     entangled for no reason, and any renumbering of one silently renumbers the other. -/
 #guard Circ.measSlots (Circ.mz (.lit 7)) [] [] = [7]
 
-/- The slot is NOT moved by an `embed`, matching `runAt`; the qubit would be. -/
+/- The slot is not moved by an `embed`, matching `runAt`; the qubit would be. -/
 #guard Circ.measSlots (.embed (.lit 100) (.measure (.lit 0) (.lit 3))) [] [] = [3]
 
-/- `ite` reports the TAKEN branch only — this is a parameter-level decision, not a runtime one. -/
+/- `ite` reports the taken branch only — this is a parameter-level decision, not a runtime one. -/
 #guard Circ.measSlots
     (.ite (.nonzero (.var "w")) (.measure (.lit 0) (.lit 5)) (.measure (.lit 0) (.lit 6)))
     [("w", 1)] [] = [5]
@@ -102,12 +102,12 @@ def Circ.measSlots : Circ → VarEnv → ArrEnv → List Nat
 
 /-! ## §2. The guard `measSlots` exists to state: `cif` must not re-cohere its own condition
 
-    `cif s body` runs `body` when classical slot `s` is set.  If `body` MEASURES INTO `s`, the
+    `cif s body` runs `body` when classical slot `s` is set.  If `body` measures into `s`, the
     branch condition is rewritten by the branch it selects.  That shape is representable in `Circ`
     and is live in the frozen program, so it needs a name and a decision procedure. -/
 
-/-- The `cif` conditions that their own bodies write into — the WITNESS list, so a failing guard
-    can say WHICH slot re-cohered rather than only that one did. -/
+/-- The `cif` conditions that their own bodies write into — the witness list, so a failing guard
+    can say which slot re-cohered rather than only that one did. -/
 def Circ.cifRecoheres : Circ → VarEnv → ArrEnv → List Nat
   | .cif c b,     env, aenv =>
       (if (b.measSlots env aenv).contains (c.eval env aenv) then [c.eval env aenv] else []) ++
@@ -139,19 +139,19 @@ def Circ.cifRecoheres : Circ → VarEnv → ArrEnv → List Nat
 def Circ.cifSlotSafe (c : Circ) (env : VarEnv) (aenv : ArrEnv) : Bool :=
   (c.cifRecoheres env aenv).isEmpty
 
-/- POSITIVE CONTROL: the offending shape is DETECTED, and the witness is the guilty slot. -/
+/- Positive control: the offending shape is detected, and the witness is the guilty slot. -/
 #guard Circ.cifRecoheres (.cif (.lit 3) (.measure (.lit 0) (.lit 3))) [] [] = [3]
 #guard Circ.cifSlotSafe (.cif (.lit 3) (.measure (.lit 0) (.lit 3))) [] [] = false
 
-/- NEGATIVE CONTROL, ATTRIBUTABLE: the SAME shape with the body measuring into a DIFFERENT
+/- Negative control, attributable: the same shape with the body measuring into a different
     slot passes.  So the guard is discriminating on the slot identity, not on "contains a cif"
     or "contains a measure". -/
 #guard Circ.cifSlotSafe (.cif (.lit 3) (.measure (.lit 0) (.lit 4))) [] [] = true
 
-/- `Circ.mz` under a `cif` on the SAME slot is the live shape: `cif q (measure q q ; cif q (X q))`. -/
+/- `Circ.mz` under a `cif` on the same slot is the live shape: `cif q (measure q q ; cif q (X q))`. -/
 #guard Circ.cifSlotSafe (.cif (.lit 7) (Circ.mz (.lit 7))) [] [] = false
 
-/- …and `Circ.mz` ON ITS OWN is SAFE: its inner `cif q (X q)` body writes no slot.  So the
+/- …and `Circ.mz` on its own is safe: its inner `cif q (X q)` body writes no slot.  So the
     guard is not merely reporting "this program contains an `mz`". -/
 #guard Circ.cifSlotSafe (Circ.mz (.lit 7)) [] [] = true
 

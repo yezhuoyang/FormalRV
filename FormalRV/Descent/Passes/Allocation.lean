@@ -13,7 +13,7 @@ This module gives
 
 * `Tmpl.inst` — the template texts at a site, exactly as the OCaml compiler prints them (records
   threaded from a base, not literal);
-* `claims` — the GROUND resource semantics of a compiled body: the ancilla sites it prepares, or
+* `claims` — the ground resource semantics of a compiled body: the ancilla sites it prepares, or
   the outcome records it writes, in execution order at one parameter point;
 * `Alloc` — the rules of P6;
 * **`Alloc.fits`** — the allocation theorem: in every execution, the claimed sites are pairwise
@@ -247,7 +247,7 @@ def claims (ρ : Res) (aenv : ArrEnv) : QParamPPMAST → VarEnv → List Nat
          d.eval env aenv + 8]
       else []
   | .measP _ dst, env => if ρ = .recd ∧ dst.reg = .m then [dst.idx.eval env aenv] else []
-  -- a record parity WRITES its destination record, exactly as a measurement writes one
+  -- a record parity writes its destination record, exactly as a measurement writes one
   | .parityC _ _ _ _ dst, env => if ρ = .recd ∧ dst.reg = .m then [dst.idx.eval env aenv] else []
   | .app a b, env => claims ρ aenv a env ++ claims ρ aenv b env
   | .cond _ b, env => claims ρ aenv b env
@@ -566,7 +566,7 @@ theorem Fits.append₃ {L₁ L₂ L₃ : List Nat} {a b c d : Nat} (h₁ : Fits 
     Fits (L₁ ++ (L₂ ++ L₃)) a d :=
   Fits.append h₁ (Fits.append h₂ h₃ hbc hcd) hab (le_trans hbc hcd)
 
-/-- **THE ALLOCATION THEOREM.**  In every execution, the ancilla sites a P6-allocated program
+/-- **The allocation theorem.**  In every execution, the ancilla sites a P6-allocated program
 prepares — and the outcome records it writes — are pairwise distinct and lie in `[⟦σ⟧, ⟦σ'⟧)`;
 and the cursor only moves forward. -/
 theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} {σ' : Cursor}

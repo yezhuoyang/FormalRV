@@ -57,7 +57,7 @@ def renderParityS (sel : List IdxExpr) : String :=
 /-! ## §2. The three lines of a statement.
 
 `surgeryLine` is where the owner's hard requirement becomes visible: it always prints the merge
-AND its round count, so a reader can see that the `d` rounds exist for every logical operation. -/
+and its round count, so a reader can see that the `d` rounds exist for every logical operation. -/
 
 /-- The merge and its `d` rounds of syndrome extraction. -/
 def surgeryLine (b : BoardStyle) (ws : List IdxExpr) : String :=
@@ -97,14 +97,14 @@ def renderStmtS (b : BoardStyle) : QecStmtS → List String
 
 /-! ## §3. The program.
 
-`forRange` prints its body ONCE, indented under a `for` header.  That is the whole reason the
+`forRange` prints its body once, indented under a `for` header.  That is the whole reason the
 listing stays finite. -/
 
 /-- Indent by `n` levels. -/
 def indent (n : Nat) : String := String.ofList (List.replicate (2 * n) ' ')
 
 /-- Render a parametric program as lines.  The loop body is emitted once, so the output size is
-the SYNTAX size — independent of every parameter and of `N`. -/
+the syntax size — independent of every parameter and of `N`. -/
 def renderProgS (b : BoardStyle) : Nat → QecProgS → List String
   | _, .skip => []
   | i, .stmt s => (renderStmtS b s).map (fun l => indent i ++ l)

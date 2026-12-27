@@ -39,7 +39,7 @@ def wb0Idx (bits : Nat) : Nat → Nat := fun k => 2 * bits + 3 + 2 * k
 /-- `b1` (odd) window-register index for window `k`. -/
 def wb1Idx (bits : Nat) : Nat → Nat := fun k => 2 * bits + 4 + 2 * k
 
-/-- The PROVEN windowed forward gate for multiplier constant `c`:
+/-- The proven windowed forward gate for multiplier constant `c`:
     SWAP-load `x` into the window registers, then run the
     multi-window selected-add.  Output is in `windowed2Input`
     layout. -/
@@ -50,7 +50,7 @@ noncomputable def windowedForwardGate (c N bits : Nat) : Gate :=
       (toyWindow2SelectedAddStateSpecImpl c N).toSelectedAddSpec
       bits 0 (wb0Idx bits) (wb1Idx bits) (wnumWin bits))
 
-/-- **Forward half — PROVEN.** At the concrete layout above, the
+/-- **Forward half — proven.** At the concrete layout above, the
     windowed forward gate maps `encodeDataZeroAnc bits anc x` to the
     `windowed2Input` state with accumulator `(c*x) % N` and the
     window registers still holding `x`'s bits.  This is the apex

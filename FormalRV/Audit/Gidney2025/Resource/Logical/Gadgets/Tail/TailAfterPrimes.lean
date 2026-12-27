@@ -29,24 +29,24 @@ open FormalRV.QParam (elabAt)
 /-! ## §27 `tailAfterPrimes` — the nineteenth column, and the first gadget whose free
 names are program `param`s
 
-**THIS GADGET TAKES ONE PARAMETER AND MENTIONS TEN FREE NAMES.**  `tailAfterPrimes(cb)` is the
+**This gadget takes one parameter and mentions ten free names.**  `tailAfterPrimes(cb)` is the
 only column so far whose body reads `W1`, `w1`, `m`, `D`, `expBase`, `dlogBase`, `addrBase`,
-`ppBase`, `P`, `primeStride` as PROGRAM `param`s rather than as gadget arguments.  `substE` touches
+`ppBase`, `P`, `primeStride` as program `param`s rather than as gadget arguments.  `substE` touches
 `cb` and nothing else, and `elab_call_idM` continues in the CALLER's `env` — so those ten resolve
 against `eenv`, and the circuit half below takes their values as hypotheses on `eenv` instead of on
-an argument list.  That is not a weakening: `GExpr.eval` reads `.var` by NAME, so an `eenv`
+an argument list.  That is not a weakening: `GExpr.eval` reads `.var` by name, so an `eenv`
 missing one of them reads `0` (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`, `.getD 0`) and the column would be quietly about
-a different circuit.  Each of the five that MOVE a key is pinned by its own hypothesis.
+a different circuit.  Each of the five that move a key is pinned by its own hypothesis.
 
-THE LEDGER IS `gLoop1` + AN INLINED `mzDescending` + A VENT BAND, and every one of those three
+The ledger is `gLoop1` + an inlined `mzDescending` + A vent band, and every one of those three
 already exists: §21 (`l1Total`), §6b (`mzDescCost`, reproved here as a leaf because the artifact
-INLINES it), §25a (`gParityGrid_cost`). -/
+inlines it), §25a (`gParityGrid_cost`). -/
 
 /-! ### §27a The parse — the body, off the dump, with its one parameter abstracted
 
-**NOT HAND-TRANSCRIBED.**  This term is the `repr` dump of the parsed `GadgetDef`, with `GExpr.var "cb"` abstracted to the binder and
+**Not hand-transcribed.**  This term is the `repr` dump of the parsed `GadgetDef`, with `GExpr.var "cb"` abstracted to the binder and
 `MapExpr.gen (GExpr.var "#i")` written as its own name `MapExpr.idM`.  `gTailAfterPrimes_defines`
-is the `rfl` that checks it against the parse, so a transcription slip is a BUILD FAILURE. -/
+is the `rfl` that checks it against the parse, so a transcription slip is a build failure. -/
 
 def tailCopyWidth : GExpr :=
   .ifLt (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))
@@ -309,7 +309,7 @@ theorem gTailAfterPrimes_defines :
       ∧ d.params = ["cb"] ∧ d.body = tailBody (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- the ONE substitution this gadget admits.  `rfl` — and that is the point: `substE` reaches
+/-- the one substitution this gadget admits.  `rfl` — and that is the point: `substE` reaches
     every `cb` occurrence (six of them: the `gLoop1` argument, the inlined `measure` slot, the two
     `when` guards, and the two `powerProductRelease` record bases) and leaves the other ten names
     alone. -/
@@ -319,8 +319,8 @@ theorem tailBody_substE (x : GExpr) :
 
 /-! ### §27b The ledger, and the circuit half
 
-THREE STATEMENTS, and the artifact's own three `define`s line up with them one for one:
-`toffL1`/`measL1`/`cliffL1` is the `gLoop1` call, the bare `+ D` is the INLINED `mzDescending` of
+Three statements, and the artifact's own three `define`s line up with them one for one:
+`toffL1`/`measL1`/`cliffL1` is the `gLoop1` call, the bare `+ D` is the inlined `mzDescending` of
 the dlog register, and `W1*toffVent(w1)` / the `Σ j < W1` is the vent loop. -/
 
 /-- One tail window: two clipped copies, shared power-product preparation/release, and
@@ -349,7 +349,7 @@ def tailCost (W1 w1 m D tv : Nat) (tanf tbar : Nat → Nat) : Cost :=
   , meas  := tailMeasN W1 w1 D }
 
 /-! `l1Total`'s four collapsing fields.  `gLoop1`'s trip is constant in `j` on every key but
-`clifford`, so §21's field-wise `Σ` is a PRODUCT there — and that is exactly the shape `toffL1`
+`clifford`, so §21's field-wise `Σ` is a product there — and that is exactly the shape `toffL1`
 and `measL1` are written in. -/
 
 theorem l1Total_toff_eq (W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) :
@@ -364,7 +364,7 @@ theorem l1Total_meas_eq (W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 1 ≤ D) :
   congr 1
   omega
 
-/-- `omega` DOES NOT PROVE THIS — `W1 * (7 * X)` and `7 * (W1 * X)` are two different ATOMS to
+/-- `omega` does not prove this — `W1 * (7 * X)` and `7 * (W1 * X)` are two different atoms to
     it, and it reports the failure as an arithmetic counterexample rather than as a normalisation
     gap.  `ring` is the right tactic; measured, not guessed. -/
 theorem l1Total_t_eq (W1 w1 m D tv : Nat) (tb : Nat → Nat) :
@@ -376,7 +376,7 @@ theorem l1Total_rot_eq (W1 w1 m D tv : Nat) (tb : Nat → Nat) :
     (l1Total W1 w1 m D tv tb).rot = 0 := by
   simp [l1Total, l1Trip]
 
-/-- a `.var` READ IS BLIND TO A BINDER OF ANOTHER NAME.  Three of this column's five value
+/-- a `.var` read is blind to a binder of another name.  Three of this column's five value
     hypotheses are stated on `eenv` and spent two binders deep (`j`, then `b`); this is the one
     step that carries them there, and it is why `2 ≤ w4`-style width facts never had to be
     restated per trip. -/
@@ -385,8 +385,8 @@ theorem eval_var_cons (v w : String) (h : (w == v) = false) (x : Nat) (env : Var
     (GExpr.var v).eval ((w, x) :: env) aenv = (GExpr.var v).eval env aenv := by
   simp [nexpr_eval, h]
 
-/-- the INLINED `mzDescending` cell — `measure ⨾ when c[…]: X`.  This is `mzDescCost`'s per-trip
-    vector reproved as a LEAF: the artifact inlines the callee (for the `firstUnwrittenRead` reason
+/-- the inlined `mzDescending` cell — `measure ⨾ when c[…]: X`.  This is `mzDescCost`'s per-trip
+    vector reproved as a leaf: the artifact inlines the callee (for the `firstUnwrittenRead` reason
     its own comment gives), so §6b's `mzDescending_elab_cost` — which is about a `.call` — cannot be
     spent here.  Same numbers, different subject. -/
 theorem cost_elab_mz_cell {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e1 e2 e3 e4 : GExpr) :
@@ -395,17 +395,17 @@ theorem cost_elab_mz_cell {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e1 e2 e
       = some { cliff := 1, meas := 1 } := rfl
 
 set_option maxHeartbeats 1000000 in
-/-- **`tailAfterPrimes`'s CIRCUIT HALF, AT ABSTRACT WIDTHS AND TWO REAL TABLES.**
+/-- **`tailAfterPrimes`'s circuit half, at abstract widths and two real tables.**
 
-THE FUEL FLOOR IS COMPUTED FROM THE PARSE, not raised until it stopped moving.  Writing `F₀` for
+The fuel floor is computed from the parse, not raised until it stopped moving.  Writing `F₀` for
 the fuel at the call: the call peel puts the body at `F₀−1`; the body is a two-deep `⨾` spine, so
 `gLoop1` sits at `F₀−2` and the two loops at `F₀−3`.  `gLoop1` demands `+23` ⇒ `F₀ ≥ 25`.  The `j`
-loop's cell sits at `F₀−4` and is a SEVEN-statement spine, so its last two statements sit at
+loop's cell sits at `F₀−4` and is a seven-statement spine, so its last two statements sit at
 `F₀−10`; `powerProductRelease` demands `+13` ⇒ `F₀ ≥ 23`.  The parity grid at `F₀−8` demands `+5` ⇒
 `F₀ ≥ 13`.  **The deepest demand is `gLoop1`'s, not the loop's**, and `F₀ = 25` is that maximum.
 
-EVERY ARGUMENT EXPRESSION THAT CARRIES A VALUE HYPOTHESIS IS WRITTEN OUT, not left as `_`.
-MEASURED: with `_` the hypothesis goals still contain the metavariable, `simpa … using hw1` reports
+Every argument expression that carries a value hypothesis is written out, not left as `_`.
+Measured: with `_` the hypothesis goals still contain the metavariable, `simpa … using hw1` reports
 a type mismatch against `?m`, and the reported mismatch names the tactic rather than the cause. -/
 theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
@@ -524,16 +524,16 @@ theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §27c The spec half — and §21's three `L1` lemmas, re-stated at an arbitrary `Ctx`
 
-**§21c's `toffL1_evalF` / `measL1_evalF` / `cliffL1_evalF` CANNOT BE SPENT HERE, AND THAT IS A
-REAL GAP AND NOT A COPY JOB.**  All three are stated at `gCtxL1 dim W1 w1 m D tOff tb` — a context
-PINNED to `gLoop1`'s own block, carrying ONE array channel and the variable `tOff`.
-`tailAfterPrimes` reaches them from INSIDE `cliffTail`'s callee context, which carries `Tbar` as
+**§21c's `toffL1_evalF` / `measL1_evalF` / `cliffL1_evalF` cannot be spent here, and that is a
+real gap and not a copy job.**  All three are stated at `gCtxL1 dim W1 w1 m D tOff tb` — a context
+pinned to `gLoop1`'s own block, carrying one array channel and the variable `tOff`.
+`tailAfterPrimes` reaches them from inside `cliffTail`'s callee context, which carries `Tbar` as
 well and binds `tOff` to `P·primeStride`; a `gCtxL1`-shaped lemma does not typecheck there.  The
 three below are the same arithmetic at an arbitrary `c` and arbitrary argument `SExpr`s, and
 nothing is lost: §21's own weld could equally have used them.
 
-THEY ALSO ANSWER IN CLOSED FORM WHERE §21's ANSWER IN A `Σ`.  `gLoop1`'s trip is constant in `j`
-on `toffoli` and `meas`, so those two lines ARE products — which is what `toffL1`/`measL1` are
+They also answer in closed form where §21's answer in a `Σ`.  `gLoop1`'s trip is constant in `j`
+on `toffoli` and `meas`, so those two lines are products — which is what `toffL1`/`measL1` are
 written as.  `clifford` genuinely varies (the `min` window and the `Tanf` cube both move with `j`),
 so it stays a `Σ`. -/
 
@@ -590,8 +590,8 @@ theorem measL1_app_value (F : Nat) (c : Ctx) (WE wE DE : SExpr) (W1v w1v Dv : Na
 
 set_option maxHeartbeats 1000000 in
 /-- `cliffL1` at an arbitrary `Ctx`.  `hm2` — `W1·w1 < m + w1`, the block's own `requires`
-    — is spent in exactly ONE place, `l1_trip_lt`, and it is what keeps the ℂ subtraction inside
-    the `min` non-negative on every LIVE trip.  Without it `min` reads two different numbers, ℂ
+    — is spent in exactly one place, `l1_trip_lt`, and it is what keeps the ℂ subtraction inside
+    the `min` non-negative on every live trip.  Without it `min` reads two different numbers, ℂ
     going negative where ℕ clamps to `0`. -/
 theorem cliffL1_app_value (F : Nat) (c : Ctx) (WE wE mE DE TE : SExpr)
     (W1v w1v mv Dv tv : Nat) (tb : Nat → Nat)
@@ -706,9 +706,9 @@ theorem gCliffTail_lookup :
               (SExpr.app "cliffVent" [.var "w1"]))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- `toffTail`'s ARGUMENT IS DEAD AND ITS FREE NAMES ARE NOT.  `toffTail(tOff)` never mentions
+/-- `toffTail`'s argument is dead and its free names are not.  `toffTail(tOff)` never mentions
     `tOff`; `W1`, `w1` and `D` come off the surrounding `Ctx`.  So the hypotheses are on `c`'s own
-    `lookupVar`, and `tE` is universally quantified — the lemma holds at ANY argument, which is the
+    `lookupVar`, and `tE` is universally quantified — the lemma holds at any argument, which is the
     honest statement of "this line does not depend on the prime offset". -/
 theorem toffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
     (hW : c.lookupVar "W1" = ((W1v : ℕ) : ℂ))
@@ -764,13 +764,13 @@ theorem measTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
       (toffVent_app_value (F + 1) c1 _ w1v (by rw [evalF_var_any, hw1])))
 
 set_option maxHeartbeats 1000000 in
-/-- **`cliffTail(tOff)` — THE ONLY LINE OF THIS COLUMN THAT READS A TABLE.**
+/-- **`cliffTail(tOff)` — the only line of this column that reads a table.**
     `cliffL1 → cliffLk → cxTable → Tanf[·]`.  The `Σ j < W1`'s `cliffVent(w1)` reads none (each
     window's phaseup is one record-parity grid, `czParity(w1)` cells).  The `Σ`'s cell is not
     constant in `j` — the last window's copy is clipped to `min(w1, m − j·w1)` — so this
     is the one key that cannot collapse to a product, on either side.
 
-`tOff` IS LIVE HERE, unlike in `toffTail`/`measTail`: `cliffL1`'s fifth argument IS `tOff`, so
+`tOff` is live here, unlike in `toffTail`/`measTail`: `cliffL1`'s fifth argument is `tOff`, so
 the `Tanf` cube the loop reads moves with the prime offset.  The hypothesis is therefore on `tE`
 and not merely on `c`. -/
 theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv : Nat)
@@ -845,10 +845,10 @@ theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv :
 
 /-! ### §27e `tailAfterPrimes` — the nineteenth column, welded
 
-**THE CONTEXT CARRIES SIX VARIABLES AND TWO ARRAY CHANNELS.**  The six are the ones the three
+**The context carries six variables and two array channels.**  The six are the ones the three
 `Tail` lines actually name — `W1`, `w1`, `m`, `D`, `P`, `primeStride` — read off
 `Gidney2025.prog:177-179` and `:1716-1737`, not guessed.  Both tables are needed for the reason
-§26e gives: `Ctx.lookupArr` is `(arrs.find? …).getD (fun _ => 0)`, so a missing channel reads ZERO
+§26e gives: `Ctx.lookupArr` is `(arrs.find? …).getD (fun _ => 0)`, so a missing channel reads zero
 everywhere and the column would be true and blind. -/
 
 noncomputable def gCtxTail (dim W1 w1 m D P primeStride : Nat) (tanf tbar : Nat → Nat) : Ctx :=
@@ -863,7 +863,7 @@ theorem gCtxTail_vars (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) :
       , ("m", ((m : ℕ) : ℂ)), ("D", ((D : ℕ) : ℂ)), ("P", ((P : ℕ) : ℂ))
       , ("primeStride", ((ps : ℕ) : ℂ)) ] := rfl
 
-/-- BOTH CHANNELS REACHABLE, AS A CONJUNCTION.  The second conjunct is the one that would be
+/-- Both channels reachable, as a conjunction.  The second conjunct is the one that would be
     false with a single `arrs` entry or a duplicated name. -/
 theorem gCtxTail_arrs (dim W1 w1 m D P ps : Nat) (tanf tbar : Nat → Nat) (j : Nat) :
     (gCtxTail dim W1 w1 m D P ps tanf tbar).lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ)
@@ -904,9 +904,9 @@ theorem tailAfterPrimes_resource_is_the_parse :
       , (ResKey.meas, .app "measTail" [.mul (.var "P") (.var "primeStride")])
       , (ResKey.clifford, .app "cliffTail" [.mul (.var "P") (.var "primeStride")]) ] := rfl
 
-/-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
+/-- Five keys, all five `specCostOK`-constrained.
 
-UNLIKE §26g, THE SPEC SIDE HERE CARRIES TWO HYPOTHESES, and both are conjuncts of the block's
+Unlike §26g, the spec side here carries two hypotheses, and both are conjuncts of the block's
 own `requires`: `2 ≤ D` (conjunct 3) and `W1·w1 < m + w1` (conjunct 6).  The second is spent in
 exactly one place — `l1_trip_lt`, inside `cliffL1_app_value` — and it is what keeps the ℂ
 subtraction inside `cliffL1`'s `min` non-negative on every live trip.  Saying "no hypothesis" here
@@ -943,17 +943,17 @@ theorem tailAfterPrimes_R_count_parsed (dim W1 w1 m D P ps : Nat) (tanf tbar : N
       (fun j => (gCtxTail_arrs dim W1 w1 m D P ps tanf tbar j).2)
       (look_tW1 ..) (look_tw1 ..) (look_tm ..) (look_tD ..) hT hD2 hm2
 
-/-- **`tailAfterPrimes`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
-    ELABORATED call, against a REAL `Tanf` AND a REAL `Tbar`.
+/-- **`tailAfterPrimes`'s column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    elaborated call, against a real `Tanf` and a real `Tbar`.
 
-FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+Faithfulness: `clifford`, `t` and `meas` are internal consistency only.  Gidney 2025 publishes
 Toffolis and qubits (`tbl:logical-costs`) and Additions|Lookups|Phaseups|Toffolis
 (`tbl:subroutine-tallies`) — **no Clifford, T or measurement column exists in the paper** — so
 those three keys say "the circuit agrees with our own `resource` line", never "the circuit agrees
 with Gidney".
 
-THE FIVE `eenv` HYPOTHESES ARE THE PROGRAM `param`s THIS GADGET READS FREE.  A caller whose env
-omitted `w1` would elaborate a DIFFERENT circuit (`GExpr.eval` `.getD 0`s a miss) and this theorem
+The five `eenv` hypotheses are the program `param`s this gadget reads free.  A caller whose env
+omitted `w1` would elaborate a different circuit (`GExpr.eval` `.getD 0`s a miss) and this theorem
 would not apply to it — which is the point of stating them rather than fixing an env. -/
 theorem tailAfterPrimes_R_count_parsed_holds (dim W1v w1v mv Dv Pv psv : Nat)
     (tanf tbar : Nat → Nat) (env : VarEnv) (off : Nat) (aenv : ArrEnv)
@@ -977,9 +977,9 @@ theorem tailAfterPrimes_R_count_parsed_holds (dim W1v w1v mv Dv Pv psv : Nat)
 
 /-! ### §27f The controls — and the witness is the pre-flight's own point and its own tables -/
 
-/-- ANTI-VACUITY, **INSIDE `tailAfterPrimes`'s OWN `requires`**, at the FIRST point the pre-flight
+/-- Anti-vacuity, **inside `tailAfterPrimes`'s own `requires`**, at the first point the pre-flight
     kept (`cb=0 P=3 m=3 D=2 w1=2 W1=2 recTop=8192 expBase=4096 dlogBase=12288 addrBase=16384
-    ppBase=20480 primeStride=1`), with `dim = 45056`.  All TWELVE conjuncts, in source order:
+    ppBase=20480 primeStride=1`), with `dim = 45056`.  All twelve conjuncts, in source order:
 
       `0 < w1 // 2`                     → `0 < 1`                              ✓
       `0 < w1 - w1 // 2`                → `0 < 1`                              ✓
@@ -995,7 +995,7 @@ theorem tailAfterPrimes_R_count_parsed_holds (dim W1v w1v mv Dv Pv psv : Nat)
                                         → `0 + 8 + 2 + 0 = 10 ≤ 8192`          ✓
       `recTop ≤ dim`                    → `8192 ≤ 45056`                       ✓
 
-AND THE TABLES ARE THE PRE-FLIGHT'S OWN — `arrFn` is `fun j => (7*j + 3 + 5*k) % 8` with `k` the
+And the tables are the pre-flight's own — `arrFn` is `fun j => (7*j + 3 + 5*k) % 8` with `k` the
 array's index in `arrays Tanf, Tbar, Pmod, Pm1`, so `Tanf = (7j+3)%8` and `Tbar = (7j+8)%8`.  The
 point is the pre-flight's as well; the witness's cost there is checked below. -/
 theorem tailAfterPrimes_column_is_satisfiable :
@@ -1027,7 +1027,7 @@ theorem tailAfterPrimes_witness_cost_is_nonzero :
     cxTableN, cliffPPTotalN, toffVentN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**
+/-- **`Tanf` is load-bearing; `Tbar` is not.**
 
   `Tanf ≡ 0` drops `clifford` by `16` — the two windows' `cxTable` terms inside `gLoop1`'s
   `lookupPP`s, `8` each.
@@ -1043,8 +1043,8 @@ theorem tailAfterPrimes_column_reads_Tanf_not_Tbar :
         cliffPPTotalN]
       decide
 
-/-- THE `∃` IN `SpecCost` IS LOAD-BEARING.  `Circ.cost?` is `none` on a surviving `.call`, so a
-    `∀`-shaped wrapper would be satisfied by a program that REFUSES TO PRICE. -/
+/-- The `∃` in `SpecCost` is load-bearing.  `Circ.cost?` is `none` on a surviving `.call`, so a
+    `∀`-shaped wrapper would be satisfied by a program that refuses to price. -/
 theorem tailAfterPrimes_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Nat → Nat) :
     Circ.cost? env [("Tanf", tanf), ("Tbar", tbar)]
       (Circ.call "tailAfterPrimes" [.lit 0] MapExpr.idM) = none :=

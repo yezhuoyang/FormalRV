@@ -42,15 +42,15 @@ open Matrix
 Layout: addr `[0]`, anc `[1]`, pos `[2,3]`, ctl `4`, record `5`.  `cb = ctlW + 1 = 5` and the
 program's one record slot is `cb + 2^d - 2 = 5`. -/
 
-/-- the table on the CIRCUIT side.  NON-constant, so the two leaves are different circuits. -/
+/-- the table on the circuit side.  Non-constant, so the two leaves are different circuits. -/
 def aenvL : ArrEnv := [("T", fun k => k + 1)]
 
 def envL : VarEnv :=
   [("d", 1), ("W", 2), ("addrBase", 0), ("ancBase", 1), ("posBase", 2), ("posStride", 1),
    ("ctlW", 4)]
 
-/-- the same numbers on the SPEC side.  `cb` does not appear — `lookup`'s spec never mentions
-    it; the record base rides in the CALL (`lkProgC_pin`). -/
+/-- the same numbers on the spec side.  `cb` does not appear — `lookup`'s spec never mentions
+    it; the record base rides in the call (`lkProgC_pin`). -/
 noncomputable def ctxL : Ctx :=
   { vars := [("d", ((1:Nat):ℂ)), ("W", ((2:Nat):ℂ)), ("addrBase", ((0:Nat):ℂ)),
              ("ancBase", ((1:Nat):ℂ)), ("posBase", ((2:Nat):ℂ)), ("posStride", ((1:Nat):ℂ)),
@@ -72,7 +72,7 @@ theorem lkup_ground_fuel :
 theorem lkup_lowering_is_total :
     ((elabAt lkGadgets aenvL 16 envL lkProgC).toBaseCom aenvL 6 envL 0).isSome = true := rfl
 
-/-- **THE PROGRAM'S OWN CHANNEL.** -/
+/-- **The program's own channel.** -/
 noncomputable def lkupC : BaseCom 6 :=
   ((elabAt lkGadgets aenvL 16 envL lkProgC).toBaseCom aenvL 6 envL 0).get lkup_lowering_is_total
 
@@ -80,7 +80,7 @@ theorem lkupC_is_the_lowering :
     (elabAt lkGadgets aenvL 16 envL lkProgC).toBaseCom aenvL 6 envL 0 = some lkupC :=
   (Option.some_get lkup_lowering_is_total).symm
 
-/-- the record slots the ELABORATED circuit writes, and the guards it reads: wire `5` only. -/
+/-- the record slots the elaborated circuit writes, and the guards it reads: wire `5` only. -/
 theorem lkup_recLits : ListDriverLane.recLits (elabAt lkGadgets aenvL 16 envL lkProgC) = [5] := by
   decide
 
@@ -146,7 +146,7 @@ theorem inVecL_eq (jy : Nat) (g : ℕ → ℂ) :
 
 /-! ## §4 The two sides of the record band, measured at the same point -/
 
-/-- **THE WIRES THE `ensures` NAMES.**  no band mentions `y` or `α`, so the rest-set is
+/-- **The wires the `ensures` names.**  no band mentions `y` or `α`, so the rest-set is
     the same at every point of the `∀` prefix. -/
 theorem lkup_wires (jy : Nat) (g : ℕ → ℂ) :
     Ket.wires lkDefs 64 (ctxAtL jy g) lkupKet = [0, 2, 3, 1, 4, 0, 2, 3, 1, 4] := by
@@ -154,7 +154,7 @@ theorem lkup_wires (jy : Nat) (g : ℕ → ℂ) :
     Ctx.lookupVar, toN, toI]
   decide
 
-/-- **AND THE REST-SET IS THE ONE-WIRE RECORD BAND `[cb + 2^d - 2] = [5]`** — the SAME
+/-- **And the rest-set is the one-wire record band `[cb + 2^d - 2] = [5]`** — the same
     wire `lkup_recLits` says the elaborated circuit measures into. -/
 theorem lkup_restWires (jy : Nat) (g : ℕ → ℂ) :
     restWires 6 (Ket.wires lkDefs 64 (ctxAtL jy g) lkupKet) = [5] := by
@@ -170,13 +170,13 @@ theorem lkup_ybound :
   rfl
 
 /-- the second conjunct of the reduction's hypothesis carries no content on its own —
-    `A := ½ · target` solves it for any target.  So `h` below is an equation on `C` ALONE. -/
+    `A := ½ · target` solves it for any target.  So `h` below is an equation on `C` alone. -/
 theorem lkup_branch_core_always_exists (M : DensityMat 6) : (2 : Nat) • ((2 : ℂ)⁻¹ • M) = M := by
   rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   norm_num
 
-/-- **THE `lookup` ROW FROM A HYPOTHESIS ON THE BINDER RANGE.**
-    `specTriple`'s prefix is `∀ y < 2^W . ∀α`; the bound is KEPT (`jy < 4`), which is what
+/-- **The `lookup` row from a hypothesis on the binder range.**
+    `specTriple`'s prefix is `∀ y < 2^W . ∀α`; the bound is kept (`jy < 4`), which is what
     `lkSeg_row_at_d2_of_run` threw away and was refuted for. -/
 theorem lookup_row_of_run_bounded (C : BaseCom 6)
     (h : ∀ jy < 4, ∀ g : ℕ → ℂ,
@@ -193,9 +193,9 @@ theorem lookup_row_of_run_bounded (C : BaseCom 6)
     rw [show (2 ^ 1 : Nat) = 2 from rfl]
     exact lkup_branch_core_always_exists _
 
-/-- **THE EXACT REMAINING OBLIGATION for `lookup`**, against the REAL lowering `lkupC`.
-    Numerically TRUE: worst residual `2.7e-15` over `jy < 4` and seven `α`
-    (`δ₀`, `δ₁`, uniform, real, complex, an UNNORMALISED `α`, and `α ≡ 0`), and `5.3e-15` over
+/-- **The exact remaining obligation for `lookup`**, against the real lowering `lkupC`.
+    Numerically true: worst residual `2.7e-15` over `jy < 4` and seven `α`
+    (`δ₀`, `δ₁`, uniform, real, complex, an unnormalised `α`, and `α ≡ 0`), and `5.3e-15` over
     200 random complex `α` × 4 `jy`. -/
 noncomputable def lookupResidual : Prop :=
   ∀ jy < 4, ∀ g : ℕ → ℂ,
@@ -209,7 +209,7 @@ theorem lookup_row_of_residual (h : lookupResidual) :
 
 /-! ## §6 The point is legal — every conjunct of `lookup`'s own `requires` holds at it
 
-`specTriple` does NOT carry the `requires` (it is `SpecBlock.pre`, a separate column), so without
+`specTriple` does not carry the `requires` (it is `SpecBlock.pre`, a separate column), so without
 this section §5 would be a theorem about a point the block may never be run at. -/
 
 theorem lkup_requires_holds_at_the_point :
@@ -232,7 +232,7 @@ theorem lkup_requires_holds_at_the_point :
   · exact holds_le _ _ _ _ _ 1 1 (evalF_lit_any _ _ _ _) hd (by omega)
   · exact holds_le _ _ _ _ _ 1 2 (evalF_lit_any _ _ _ _) hW (by omega)
   · exact holds_le _ _ _ _ _ 1 1 (evalF_lit_any _ _ _ _) hps (by omega)
-  · -- THE TABLE CLAUSE, AT A NON-CONSTANT TABLE: `T[k] = k + 1 < 4` for `k < 2`.
+  · -- The table clause, at a non-constant table: `T[k] = k + 1 < 4` for `k < 2`.
     intro k hk
     rw [h2d] at hk
     refine holds_lt _ _ _ _ _ (k + 1) 4 ?_ ?_ (by omega)
@@ -247,11 +247,11 @@ theorem lkup_requires_holds_at_the_point :
   · exact holds_le _ _ _ _ _ 6 6
       (evalF_add_nat _ _ _ _ _ 4 2 hcw (valN_pow _ _ _ _ _ 2 1 (evalF_lit_any _ _ _ _) hd)) hdim (by omega)
 
-/-- ✅ **THE REPAIRED CONJUNCT (`da4f6f63`) IS EXACTLY WHAT SEPARATES THE RECORD BAND.**
-    At this point `ctlW + 2^d = 6 = dim`, the elaborated circuit's ONE record slot is wire `5`,
-    and the wires the `ensures` does not name are `[5]` — the two index spaces AGREE, and the
-    band sits strictly above `ctlW = 4` and strictly below `dim = 6`.  Under the PRE-repair
-    `requires` the analogous point had the record wire AT `dim` (`lkLookup_record_wire_is_dim`). -/
+/-- ✅ **the repaired conjunct (`da4f6f63`) is exactly what separates the record band.**
+    At this point `ctlW + 2^d = 6 = dim`, the elaborated circuit's one record slot is wire `5`,
+    and the wires the `ensures` does not name are `[5]` — the two index spaces agree, and the
+    band sits strictly above `ctlW = 4` and strictly below `dim = 6`.  Under the pre-repair
+    `requires` the analogous point had the record wire at `dim` (`lkLookup_record_wire_is_dim`). -/
 theorem lkup_record_band_separated :
     ((GExpr.var "ctlW").add ((GExpr.lit 2).pow (GExpr.var "d"))).eval envL aenvL = 6
       ∧ ListDriverLane.recLits (elabAt lkGadgets aenvL 16 envL lkProgC) = [5]
@@ -260,11 +260,11 @@ theorem lkup_record_band_separated :
 
 /-! ## §7 The hypothesis is not self-contradictory — no `lkSeg`-style target collision
 
-`lkSeg_row_at_d2_of_run` was VACUOUS because its `assumes` wrote `|u⟩` into a ONE-wire band
-while the hypothesis ranged over ALL `u : Nat`: `inVec jy 0 = inVec jy 2` while the two targets
+`lkSeg_row_at_d2_of_run` was vacuous because its `assumes` wrote `|u⟩` into a one-wire band
+while the hypothesis ranged over all `u : Nat`: `inVec jy 0 = inVec jy 2` while the two targets
 differed, so no channel satisfied it.  The analogous check here: `lookup`'s only value binder is
-`y < 2^W = 4` and the `assumes` writes `|y⟩` into the TWO-wire band `[2,3]` — `4 = 2^2`, so
-`writeBits` sees EVERY bit of every admitted `y`, and distinct `y` give distinct inputs. -/
+`y < 2^W = 4` and the `assumes` writes `|y⟩` into the two-wire band `[2,3]` — `4 = 2^2`, so
+`writeBits` sees every bit of every admitted `y`, and distinct `y` give distinct inputs. -/
 
 /-- the `y` band is exactly `W = 2` wires wide, and the binder admits exactly `2^2` values. -/
 theorem lkup_y_band_is_tight (jy : Nat) (g : ℕ → ℂ) :
@@ -288,7 +288,7 @@ theorem inVecL_jy0_entry (g : ℕ → ℂ) : inVecL 0 g 0 0 = g 0 := by
     List.range_succ, List.sum_cons, List.sum_nil, Matrix.add_apply, Matrix.smul_apply,
     Matrix.zero_apply, Nat.testBit]
 
-/-- …and at `y = 1` it is ZERO, because bit 0 of `y` puts wire `2` at `|1⟩`. -/
+/-- …and at `y = 1` it is zero, because bit 0 of `y` puts wire `2` at `|1⟩`. -/
 theorem inVecL_jy1_entry (g : ℕ → ℂ) : inVecL 1 g 0 0 = 0 := by
   rw [inVecL_eq]
   unfold Ket.toVec
@@ -298,7 +298,7 @@ theorem inVecL_jy1_entry (g : ℕ → ℂ) : inVecL 1 g 0 0 = 0 := by
     List.range_succ, List.sum_cons, List.sum_nil, Matrix.add_apply, Matrix.smul_apply,
     Matrix.zero_apply, Nat.testBit]
 
-/-- **TWO ADMITTED BINDER VALUES GIVE TWO DIFFERENT INPUTS** — the exact converse of
+/-- **Two admitted binder values give two different inputs** — the exact converse of
     `lkSeg_inVec_collides_u0_u2`, so the reduction's hypothesis does not pin one channel output
     against two targets. -/
 theorem lkup_inVec_separates (g : ℕ → ℂ) (hg : g 0 ≠ 0) : inVecL 0 g ≠ inVecL 1 g := by
@@ -313,12 +313,12 @@ theorem lkup_inVec_separates_witness : inVecL 0 (fun _ => 1) ≠ inVecL 1 (fun _
 /-! ## §8 The `define` table, off the parse — so `xorLow` can be evaluated in the target:
 `find_bit` and `find_xorLow` live beside `lkDefs_names` in `Lookup/Proof.lean`. -/
 
-/-! **A CROSS-CHECK THAT DOES NOT COMPILE, AND WHY** — the analogue of `SegCohD2.outVec_u0_entry`
-for THIS block (`outVecL 0 g ⟨10,_⟩ 0 = g 0`, i.e. the target's `k = 0` amplitude sitting on
-wires `{2,4}`) is left OUT: `simp` unfolds `xorLow` against the FULL fuel 64 without ever deciding
+/-! **A cross-check that does not compile, and why** — the analogue of `SegCohD2.outVec_u0_entry`
+for this block (`outVecL 0 g ⟨10,_⟩ 0 = g 0`, i.e. the target's `k = 0` amplitude sitting on
+wires `{2,4}`) is left out: `simp` unfolds `xorLow` against the full fuel 64 without ever deciding
 `2 - 1 - 1 = 0`, and the goal grows to a 64-deep `if`-tower.  The `assumes` side (§7) has no
 `SExpr.app` in it and goes through instantly.  ⇒ an entry-level cross-check of a target that
-contains a RECURSIVE `define` needs a `valN_*`-style evaluation chain, not `simp`. -/
+contains a recursive `define` needs a `valN_*`-style evaluation chain, not `simp`. -/
 
 #print axioms lkup_ground_fuel
 #print axioms lkup_lowering_is_total

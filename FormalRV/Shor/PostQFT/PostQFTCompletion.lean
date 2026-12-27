@@ -50,7 +50,7 @@ theorem QPE_var_lsb_on_orbit_sum
   exact QPE_var_lsb_on_modmult_eigenstate a r N k hmanc hm h_r_pos h_arN h_N_pos
     f h_modmul h_wt_all
 
-/-- **HEADLINE: pre-cast Shor state equality (LSB pipeline).** The
+/-- **Headline: pre-cast Shor state equality (LSB pipeline).** The
 right-associated `kron_vec (kron_zeros m) (kron_vec |1⟩_n |0⟩_anc)`
 input — which equals `Shor_initial_state` modulo the `Nat.add_assoc`
 cast — produces `shor_orbit_state` after `uc_eval (QPE_var_lsb)`.
@@ -123,7 +123,7 @@ theorem kron_vec_assoc {a b c : Nat}
     rw [h_cast, h_pow_eq, Nat.mod_mul_left_mod]
   rw [h_x_idx, h_y_idx, h_z_idx]
 
-/-- **HEADLINE: Fully-typed Shor LSB state equality.**
+/-- **Headline: Fully-typed Shor LSB state equality.**
 `Shor_final_state_lsb m n anc f = QState.cast _ (shor_orbit_state a r N m n anc)`.
 
 Combines:
@@ -133,9 +133,9 @@ Combines:
 - `QPE_var_lsb_on_Shor_initial_raw` to apply QPE_var_lsb and produce
   `shor_orbit_state`.
 
-This is the MATHEMATICAL CLOSURE of the LSB-pipeline state equality.
+This is the mathematical closure of the LSB-pipeline state equality.
 Bridging to the published `Shor_final_state` (using `QPE_var`, not
-`QPE_var_lsb`) requires a separate DESIGN DECISION (per autoresearch
+`QPE_var_lsb`) requires a separate design decision (per autoresearch
 protocol stop conditions). -/
 theorem Shor_final_state_lsb_eq_shor_orbit_state
     (a r N m n anc : Nat)
@@ -210,7 +210,7 @@ theorem qpe_semantics_measurement_eq_from_lsb
       (fun i hi => h_wt i hi)
   rw [h_state_eq, prob_partial_meas_cast]
 
-/-- **HEADLINE: `QPE_MMI_correct`.** The proof chains through
+/-- **Headline: `QPE_MMI_correct`.** The proof chains through
 `QPE_MMI_correct_modulo_qpe_semantics`
 (`FormalRV/Shor/MainAlgorithm/SuccessProbability/QPEEigenstateAndDimCast.lean`) +
 `qpe_semantics_measurement_eq_from_lsb` (above). -/

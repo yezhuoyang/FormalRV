@@ -203,7 +203,7 @@ theorem level_value (n qb st qx pv m : Nat) (hst : 0 < st) (f : BasisFn)
 theorem sel_one (hi lo : Nat) : sel 1 hi lo = hi := ite_eq_left rfl
 theorem sel_ne {b : Nat} (hb : b ≠ 1) (hi lo : Nat) : sel b hi lo = lo := ite_eq_right hb
 
-/-- the level's action on ANY basis state of the row's `assumes` shape: forward for `b = 0`
+/-- the level's action on any basis state of the row's `assumes` shape: forward for `b = 0`
 by the value lemma, backward for `b = 1` by the involution. -/
 theorem level_action (n qb st qx s pv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     (hbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w) (f : BasisFn)

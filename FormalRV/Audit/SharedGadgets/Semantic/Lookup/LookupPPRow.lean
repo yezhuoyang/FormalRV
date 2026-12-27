@@ -42,7 +42,7 @@ theorem update_read_ne (g : BasisFn) (s : Nat) (b : Bool) (r : Nat) (h : r ≠ s
   show (if r = s then b else g r) = g r
   rw [ite_eq_right h]
 
-/-- a map that writes ONE wire below `Bw`, from a value that only reads wires below `Bw`. -/
+/-- a map that writes one wire below `Bw`, from a value that only reads wires below `Bw`. -/
 theorem Frames_write (Bw w : Nat) (val : BasisFn → Bool) (hw : w < Bw)
     (hval : ∀ (g : BasisFn) (s : Nat) (b : Bool), Bw ≤ s → val (update g s b) = val g) :
     Frames Bw (fun g => update g w (val g)) := by

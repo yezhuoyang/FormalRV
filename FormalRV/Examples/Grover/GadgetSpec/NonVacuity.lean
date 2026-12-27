@@ -34,29 +34,29 @@ open Matrix
 
 /-! ## §14. `N` — the reference values and the resource disjunct.  `grover_N` is proved in §17.8
 
-**FOUR of `groverNfalse`'s SIX disjuncts are refuted here**, and the reduction itself is a theorem
+**Four of `groverNfalse`'s six disjuncts are refuted here**, and the reduction itself is a theorem
 (`groverNfalse_reduces_to_the_two_circuit_disjuncts`) rather than prose: what survives is exactly
 `groverNfalse_S_shifted` and `groverNfalse_A_band`, the two that need `c_eval` of the `dim = 6`
 lowering.  §15 reduces those and `groverNmoves`, `N`'s positive half, to two record-band marginals,
 and §17.8 proves `grover_N_holds`.
 
-Disjunct 6 is the first `N` line in this file that CONSUMES a discharged obligation:
+Disjunct 6 is the first `N` line in this file that consumes a discharged obligation:
 `grover_R_count_holds` (§13.7) supplies the cost at `s = 9`, and the two closed forms differ in
 `cliff` by `2·(zeroBits 0 4 − zeroBits 9 4) = 4`.  Before §13 that disjunct could only have been
 `#guard`ed, which the norm says is never the claim.
 
-`n = 2, k = 1` is the SHARP point — Grover on four elements is exact, `groverProb 2 1 = 1` — which
+`n = 2, k = 1` is the sharp point — Grover on four elements is exact, `groverProb 2 1 = 1` — which
 is why `N`'s configuration is stated there and nowhere else.
 -/
 
-/-- `groverAngle 2 = π/6` — Grover on FOUR elements, where the rotation is exactly a sixth turn. -/
+/-- `groverAngle 2 = π/6` — Grover on four elements, where the rotation is exactly a sixth turn. -/
 theorem groverAngle_two : groverAngle 2 = Real.pi / 6 := by
   show Real.arcsin (1 / Real.sqrt ((2 : ℝ) ^ 2)) = Real.pi / 6
   rw [Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2),
     show (1 / 2 : ℝ) = Real.sin (Real.pi / 6) from Real.sin_pi_div_six.symm,
     Real.arcsin_sin (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos])]
 
-/-- **GROVER IS EXACT ON FOUR ELEMENTS**: one iteration reaches probability `1`. -/
+/-- **Grover is exact on four elements**: one iteration reaches probability `1`. -/
 theorem groverProb_two_one : groverProb 2 1 = 1 := by
   show Real.sin ((2 * ((1 : Nat) : ℝ) + 1) * groverAngle 2) ^ 2 = 1
   rw [groverAngle_two]
@@ -83,19 +83,19 @@ theorem groverProbTwo_two_one : groverProbTwo 2 1 = 1 / 4 := by
   rw [div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num
 
-/-- **`N` DISJUNCT 1 REFUTED** — the spec's own value at `k = 1` is not its value at `k = 0`. -/
+/-- **`N` disjunct 1 refuted** — the spec's own value at `k = 1` is not its value at `k = 0`. -/
 theorem grover_N_prob_shift_is_false : ¬ (groverProb 2 1 = groverProb 2 0) := by
   rw [groverProb_two_one, groverProb_two_zero]
   norm_num
 
-/-- **`N` DISJUNCT 2 REFUTED** — the one-solution and two-solution reference values differ. -/
+/-- **`N` disjunct 2 refuted** — the one-solution and two-solution reference values differ. -/
 theorem grover_N_two_solution_is_false : ¬ (groverProb 2 1 = groverProbTwo 2 1) := by
   rw [groverProb_two_one, groverProbTwo_two_one]
   norm_num
 
-/-- **`N` DISJUNCT 6 REFUTED — `R` IS NOT BLIND TO THE MARKED STRING.**
+/-- **`N` disjunct 6 refuted — `R` is not blind to the marked string.**
 
-    The first `N` disjunct that consumes a DISCHARGED obligation: `grover_R_count_holds` (§13.7)
+    The first `N` disjunct that consumes a discharged obligation: `grover_R_count_holds` (§13.7)
     supplies the cost at `s = 9`, and the two closed forms differ in `cliff` by
     `2·(zeroBits 0 4 − zeroBits 9 4) = 4`.  Before §13 this disjunct could only have been
     `#guard`ed; it is now a theorem about the same walk at an abstract-then-instantiated value. -/
@@ -111,7 +111,7 @@ theorem grover_N_R_blind_is_false : ¬ groverNfalse_R_blind := by
   rw [show zeroBits 9 4 = 2 from rfl, show zeroBits 0 4 = 4 from rfl] at hc
   omega
 
-/-- **`N`'s FALSIFIER IS NOW DOWN TO THE TWO CIRCUIT-LEVEL DISJUNCTS — AS A THEOREM.**
+/-- **`N`'s falsifier is now down to the two circuit-level disjuncts — as a theorem.**
 
     Four of `groverNfalse`'s six disjuncts are refuted above (two reference values, the syntactic
     `comReady`, and the resource one).  What survives is exactly `groverNfalse_S_shifted` and
@@ -143,14 +143,14 @@ theorem groverNfalse_reduces_to_the_two_circuit_disjuncts :
 /-! ## §15. `N` on the circuit — the reusable density-rail layer, and the reduction of `grover_N`.
 
 What is below is (a) five ∀-parametric pure-state lemmas for the two `BaseCom` leaves and the whole
-`mzInto` cell, (b) the EXPLICIT `k = 0` lowering, (c) both existence facts, (d) the
-`ZeroAt ⇒ readsProb = 0` bridge, and (e) the reduction of `grover_N` to TWO record-band marginals
+`mzInto` cell, (b) the explicit `k = 0` lowering, (c) both existence facts, (d) the
+`ZeroAt ⇒ readsProb = 0` bridge, and (e) the reduction of `grover_N` to two record-band marginals
 (`grover_N_of_k0_and_k1`), which §17 computes.
 
 `gN_recCell_pure` matches the real circuit: `gN_lower` shows the `k = 0` record band is exactly
 two instances of its LHS, at `(q, r) = (0, 4)` and `(1, 5)`.
 
-TWO obligations remain, not one: `hk0` (the `k = 0` marginal is `1/4`) is NOT proved here, and
+Two obligations remain, not one: `hk0` (the `k = 0` marginal is `1/4`) is not proved here, and
 `hk1` (the `k = 1` marginal is `1`) is not either.  `grover_N_of_k0_and_k1` takes both as
 hypotheses on purpose. -/
 
@@ -160,7 +160,7 @@ theorem gN_pure_zero {dim : Nat} :
 
 -- `proj_X_swap` (`P_q(b) X_q = X_q P_q(¬b)`) lives in `Core/UComUnitary.lean`.
 
-/-- Projectors at DISTINCT wires commute — the `Matrix.mul_assoc`-free shape the cell proof uses. -/
+/-- Projectors at distinct wires commute — the `Matrix.mul_assoc`-free shape the cell proof uses. -/
 theorem proj_pair_comm (dim q r : Nat) (hqr : q ≠ r) (b b' : Bool)
     (w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     proj r dim b * (proj q dim b' * w) = proj q dim b' * (proj r dim b * w) := by
@@ -168,17 +168,17 @@ theorem proj_pair_comm (dim q r : Nat) (hqr : q ≠ r) (b b' : Bool)
   congr 1
   exact pad_u_disjoint_comm' dim r q _ _ (Ne.symm hqr)
 
-/-- A whole readout cell — measure `q` INTO `r`, then reset `q` on the record's value — on a PURE
+/-- A whole readout cell — measure `q` into `r`, then reset `q` on the record's value — on a pure
 state, at arbitrary `dim`, `q`, `r`.  This is the shape `Circ.mzInto` actually lowers to
 (`GateLang.lean` `Circ.mzInto` → `GateLangLower.lean`'s `.measure` / `.cif` / `.seq` arms).
 
 **The statement has hypotheses because the cell guards on the record.**  The cell is
-`meas q (X r) cskip ⨾ meas r (X q) cskip` and the second measurement guards on the RECORD, so:
+`meas q (X r) cskip ⨾ meas r (X q) cskip` and the second measurement guards on the record, so:
 
-  * `hv : proj r dim true * v = 0` — **THE RECORD-STARTS-AT-|0⟩ CONTRACT, AS A HYPOTHESIS.**  A write
+  * `hv : proj r dim true * v = 0` — **the record-starts-at-|0⟩ contract, as a hypothesis.**  A write
     is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
-    already set the two cancel: the guard reads `false` on a SET qubit, the reset never fires, and
-    the cell does NOT release `q`.  This is a real precondition of the cell, not a convenience
+    already set the two cancel: the guard reads `false` on a set qubit, the reset never fires, and
+    the cell does not release `q`.  This is a real precondition of the cell, not a convenience
     added to make a proof go through.  (It is the same contract
     `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
   * `hqr : q ≠ r` and `hr : r < dim` — the two wires are distinct and the record exists.  `W`'s
@@ -227,12 +227,12 @@ theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
     FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_skip]
   simp
 
-/-- THE `k = 0` LOWERING, EXPLICITLY.  The `k`-loop makes zero trips and is literally `cskip`:
+/-- The `k = 0` lowering, explicitly.  The `k`-loop makes zero trips and is literally `cskip`:
 no oracle, no diffusion, no `CZ`.  The record band is two `gN_recCell_pure` instances.
 
 **The readout cells.**  The lowering honours `measure`'s record index, so the measurement writes
 `r` itself and the second `Com.meas` guards on `r`: `meas q (X r) cskip ⨾ meas r (X q) cskip`.  Two
-`Com.meas` and ONE `Com.embedU` per released qubit. -/
+`Com.meas` and one `Com.embedU` per released qubit. -/
 theorem gN_lower : groverLower 6 2 0 3 2 2 = some
     (Com.useq
       (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H 0))) (Com.embedU (BaseUCom.H 1)))
@@ -244,13 +244,13 @@ theorem gN_lower : groverLower 6 2 0 3 2 2 = some
           (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 5)) Com.cskip)
             (Com.meas 5 (Com.embedU (BaseUCom.X 1)) Com.cskip))))) := by rfl
 
-/-- NON-VACUITY GUARD: neither lowering is `none`, so no `∀ C, … = some C → …` obligation below
+/-- Non-vacuity guard: neither lowering is `none`, so no `∀ C, … = some C → …` obligation below
 is discharged for free. -/
 theorem gN_k0_exists : ∃ C, groverLower 6 2 0 3 2 2 = some C := ⟨_, rfl⟩
 
 theorem gN_k1_exists : ∃ C, groverLower 6 2 1 3 2 2 = some C := ⟨_, rfl⟩
 
-/-- THE BRIDGE: if record wire `4` is `|0⟩`, the record band cannot read `s = 3` (whose bit 0 is
+/-- The bridge: if record wire `4` is `|0⟩`, the record band cannot read `s = 3` (whose bit 0 is
 set).  `P₄(true)·P₄(false) = 0` after commuting `P₅` past `P₄` (disjoint wires). -/
 theorem gN_read_of_zeroAt (ρ : DensityMat 6) (h : ZeroAt 6 4 ρ) :
     readsProb 6 4 2 3 ρ = 0 := by
@@ -264,10 +264,10 @@ theorem gN_read_of_zeroAt (ρ : DensityMat 6) (h : ZeroAt 6 4 ρ) :
     ← Matrix.mul_assoc, BaseUCom.proj_mul_proj_ne 4 6 true false (by simp)]
   simp
 
-/-- `grover_N` REDUCES TO EXACTLY TWO NUMBERS — as a theorem, not as prose.  Consumes §14's
+/-- `grover_N` reduces to exactly two numbers — as a theorem, not as prose.  Consumes §14's
 `groverProb_two_one` and `groverNfalse_reduces_to_the_two_circuit_disjuncts`.
 
-BOTH hypotheses are open.  `hk0` refutes `groverNfalse_S_shifted`; `hk0`+`hk1` supply
+Both hypotheses are open.  `hk0` refutes `groverNfalse_S_shifted`; `hk0`+`hk1` supply
 `groverNmoves`; `hk1` refutes `groverNfalse_A_band` through `gN_read_of_zeroAt`. -/
 theorem grover_N_of_k0_and_k1
     (hk0 : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
@@ -305,41 +305,41 @@ theorem grover_N_of_k0_and_k1
 
 /-! ## §16. The `A` lane — a `ZeroAt` transport calculus.  `grover_A` is proved in `Grover/Ancilla.lean`.
 
-`ZeroAt` had NO lemmas anywhere in the repository — it was used three times (its definition, and
+`ZeroAt` had no lemmas anywhere in the repository — it was used three times (its definition, and
 inside `groverA` and `groverNfalse_A_band`) and reasoned about zero times.  The nine below give it a
-transport calculus on the canonical path: conjugation by a COMMUTING unitary, the two `BaseCom`
+transport calculus on the canonical path: conjugation by a commuting unitary, the two `BaseCom`
 leaves, `useq`, `+`, `meas`, and the initial state `pureOf`.
 
-**WHAT THEY DO NOT DO.**  `zeroAt_conj`'s hypothesis is FULL
+**What they do not do.**  `zeroAt_conj`'s hypothesis is full
 commutation — and `mcz`'s phase kick is controlled on wire `anc + n − 3` (`FormalRV/QParamSpec/Oracles.lean:65`),
-the LAST ancilla, which is INSIDE the band `groverA` quantifies over (`j < n − 2`).  So at `j = n−3`
-the kick does NOT commute past that wire's own projector.  `grover_A_holds`
+the last ancilla, which is inside the band `groverA` quantifies over (`j < n − 2`).  So at `j = n−3`
+the kick does not commute past that wire's own projector.  `grover_A_holds`
 (`FormalRV.Examples.Grover.Ancilla`) avoids the conjugation: `mcz_body_basisAct` gives the whole
 compute/kick/uncompute block a diagonal basis action, which commutes with every projector.
 
 A second gap, unlisted by the draft this section came from: `groverA` is a per-wire `ZeroAt`
-statement, while the natural invariant is the BAND PRODUCT `∏_{j<n−2} proj (anc+j) dim false`.  All
-nine lemmas below are at a SINGLE wire; §21.4 bridges the two shapes in both directions.
+statement, while the natural invariant is the band product `∏_{j<n−2} proj (anc+j) dim false`.  All
+nine lemmas below are at a single wire; §21.4 bridges the two shapes in both directions.
 -/
--- THE NINE TRANSPORT LEMMAS MOVED OUT — `Basis/ZeroAtCalculus.lean`.  `ZeroAt` had no lemmas
+-- The nine transport lemmas moved out — `Basis/ZeroAtCalculus.lean`.  `ZeroAt` had no lemmas
 --   anywhere in the repository until they were written here, but nothing in them is about
 --   Grover, and `FormalRV/Audit/Textbook/Semantic/Composition/WorkBandLinearity.lean` already reached them through this file.
 --   They are opened above, so every use below reads exactly as it did.
 
-/-- **THE EQUATIONAL LOWERING OF THE CONTROLLED PHASE.**  §11's `lower_ctrl_Rz` (:1055)
-    gives only `.isSome = true`; this gives the TERM, by `rfl`.  `mcz`'s kick reaches it because
+/-- **The equational lowering of the controlled phase.**  §11's `lower_ctrl_Rz` (:1055)
+    gives only `.isSome = true`; this gives the term, by `rfl`.  `mcz`'s kick reaches it because
     `Circ.Z q = Circ.Rz q (lit 0)` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so `exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`'s
     `Circ.ctrl _ (Circ.Z _)` is in this arm's shape.
 
-    WHAT THIS IS NOT.  The emitted term is the FIVE-GATE ABC decomposition
+    What this is not.  The emitted term is the five-gate ABC decomposition
     `Rz(λ/2) cq ⨾ CNOT cq ct ⨾ Rz(-λ/2) ct ⨾ CNOT cq ct ⨾ Rz(λ/2) ct` — the two CNOTs are
-    NOT cancelled here.  The collapse to a single controlled-diagonal is the separate SEMANTIC
+    not cancelled here.  The collapse to a single controlled-diagonal is the separate semantic
     theorem `FormalRV.SQIRPort.uc_eval_controlled_Rz_eq_pad_ctrl` (`FormalRV/QPE/ControlledGates.lean`),
-    which does apply to `BaseUCom.controlled_Rz` through defeq (verified) but carries THREE
-    UNDISCHARGED side conditions: `cq < dim`, `ct < dim`, `cq ≠ ct`.  At the `mcz` instantiation
+    which does apply to `BaseUCom.controlled_Rz` through defeq (verified) but carries three
+    undischarged side conditions: `cq < dim`, `ct < dim`, `cq ≠ ct`.  At the `mcz` instantiation
     those are `anc+n-3 < dim`, `n-1 < dim`, `anc+n-3 ≠ n-1`, derivable from `GroverW` but not
     yet written.  And even with the collapse, `A` still needs a proj-vs-`pad_ctrl` commutation
-    ON THE CONTROL WIRE (`anc+n-3` is an ancilla), which no lemma in the tree supplies. -/
+    on the control wire (`anc+n-3` is an ancilla), which no lemma in the tree supplies. -/
 theorem lower_ctrl_Rz_eq :
     ∀ (d : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q t k : GExpr),
       (Circ.ctrl q (Circ.Rz t k)).toBaseCom aenv d env off

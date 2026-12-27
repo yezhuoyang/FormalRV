@@ -56,8 +56,8 @@ open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead read_idx)
 /-! ## §1 The cells
 
 The binder is `"j"` here and `"k"` in `gidney_modadd.prog`; that name is what the cell is
-elaborated under, so these are NOT `CorpusArithModularAdder`'s cell lemmas re-exported.  The
-`Gate` each cell denotes IS that file's (`maPrepConstCellG` / `maPrepMaskedCellG`) — the content
+elaborated under, so these are not `CorpusArithModularAdder`'s cell lemmas re-exported.  The
+`Gate` each cell denotes is that file's (`maPrepConstCellG` / `maPrepMaskedCellG`) — the content
 is shared, only the plumbing is not. -/
 
 /-- `prepConst`'s loop body, as `Gidney2025.prog` parses it. -/
@@ -102,8 +102,8 @@ theorem gpmCell_lower (dim P flag k F : Nat) (env venv : List (String × Nat)) :
 
 /-! ## §2 The two gadgets -/
 
-/-- **`Gidney2025.prog`'s `prepConst` IS `prepareConstRead`** — the same `Gate`
-    `FormalRV/Arithmetic/ModularAdder/` proves about, at a SYMBOLIC width. -/
+/-- **`Gidney2025.prog`'s `prepConst` is `prepareConstRead`** — the same `Gate`
+    `FormalRV/Arithmetic/ModularAdder/` proves about, at a symbolic width. -/
 theorem g_prepConst_lower (dim W D F : Nat) (env venv : List (String × Nat)) :
     (elabAt gGadgets [] (F + 8) env
         (Circ.call "prepConst" [GExpr.lit W, GExpr.lit D] MapExpr.idM)).toBaseCom [] dim venv 0
@@ -115,7 +115,7 @@ theorem g_prepConst_lower (dim W D F : Nat) (env venv : List (String × Nat)) :
         (fun k => gpcCell_lower dim D k F env venv) W,
       prepareConstRead_eq_ascGate D W]
 
-/-- **AND `prepMaskedP` IS `prepareMaskedConstRead`.**  The flag-gated twin: at `flag = 0`
+/-- **And `prepMaskedP` is `prepareMaskedConstRead`.**  The flag-gated twin: at `flag = 0`
     the read band stays clean and the adder it conjugates adds zero. -/
 theorem g_prepMaskedP_lower (dim W P flag F : Nat) (env venv : List (String × Nat)) :
     (elabAt gGadgets [] (F + 8) env
@@ -133,7 +133,7 @@ theorem g_prepMaskedP_lower (dim W P flag F : Nat) (env venv : List (String × N
 
 `gLoop2Step` writes both statements under `@ shift(dlogBase)`, so the preps are needed at an
 offset.  `toBaseCom` emits `off + q`; `Arithmetic/GateShift`'s `shiftGate` writes `q + off`.  Same
-number, different TERM — so the cell is stated in `toBaseCom`'s spelling and reconciled once, and
+number, different term — so the cell is stated in `toBaseCom`'s spelling and reconciled once, and
 `ascGate_shiftGate` lifts that to the whole loop. -/
 
 def prepCellAt (off D k : Nat) : Gate :=
@@ -200,7 +200,7 @@ theorem gpmCell_lowerAt (dim off P flag k F : Nat) (env venv : List (String × N
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-/-- `prepConst` at an offset IS the shifted `prepareConstRead`. -/
+/-- `prepConst` at an offset is the shifted `prepareConstRead`. -/
 theorem g_prepConst_lowerAt (dim off W D F : Nat) (env venv : List (String × Nat))
     (aenv : ArrEnv := []) :
     (elabAt gGadgets aenv (F + 8) env
@@ -238,7 +238,7 @@ theorem g_prepMaskedP_lowerAt (dim off W P flag F : Nat) (env venv : List (Strin
 
 Both gadgets lower to `Circ.skip` when the constant is `0` — every bit clear, every cell an
 `else`.  So a pin that happened to be taken at `d = 0` would be a true statement about the
-IDENTITY.  These fix a constant with bits set. -/
+identity.  These fix a constant with bits set. -/
 
 theorem g_prepConst_is_not_trivial :
     elabAt gGadgets [] 10 [] (Circ.call "prepConst" [GExpr.lit 3, GExpr.lit 5] MapExpr.idM)

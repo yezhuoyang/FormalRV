@@ -25,7 +25,7 @@ the lookups' ancillas from `w0` wires on, the control; the records from `cb`.
   `AffParams`: the constants read from the caller and the sizes it runs at;
 * `affSteps_cx`: the far record wire after the steps; `affEnt`, `affSteps_par`: the entries the
   cleared registers hold, by far block, and the clearings' parities `par5`; `AffHold`: each cleared
-  register holds the control AND its entry at the address the data ends with;
+  register holds the control and its entry at the address the data ends with;
 * `affineAdd_run`: the point addition on words, by `steps_run_trk` and `phaseFix_run`; under
   `AffHold` the clearings' signs and the repair's are the same (`steps_sign`, `phaseFix_sign`) and
   cancel: the coefficient is `(√2/2)^r` with `r` a function of the tape positions alone.
@@ -252,7 +252,7 @@ theorem affSteps_par (nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid
   cases c <;> simp
 
 /-- **The registers `iqAffineAdd` clears hold their entries**: before each clearing, the cleared
-register holds the control AND its table's entry at the address the data ends with. -/
+register holds the control and its table's entry at the address the data ends with. -/
 def AffHold (nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq vw zw wi
     tOff cb : Nat) (sg t : Nat → Nat) (T : Word) : Prop :=
   let S := affDesc ae tape nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid bRec bRpl bSq

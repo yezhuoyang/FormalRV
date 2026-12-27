@@ -42,8 +42,8 @@ open Matrix
 
 /-! ## §1  The two generic pieces. -/
 
-/-- the parsed RECORD band, as wires.  ⚠ `Band.wires` adds `Ctx.recBase` for a `c`-space band,
-while the gadget's own `cb` is already an ABSOLUTE slot index, so the two line up exactly when
+/-- the parsed record band, as wires.  ⚠ `Band.wires` adds `Ctx.recBase` for a `c`-space band,
+while the gadget's own `cb` is already an absolute slot index, so the two line up exactly when
 `recBase = 0`. -/
 theorem em_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (N CB : Nat)
     (hNE : SExpr.evalF de F c emNE = ((N : Nat) : ℂ))
@@ -59,7 +59,7 @@ theorem em_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (N CB : Nat)
 
 /-! ## §2  ★★★★★★★★ the Born column, at an arbitrary block. -/
 
-/-- ★★★★★★★★ **THE RECORD BAND READS `e` WITH PROBABILITY `1`.**
+/-- ★★★★★★★★ **the record band reads `e` with probability `1`.**
 
 Stated over an arbitrary `SpecBlock` whose `outcomes` line is the shared one, exactly as
 `MeasBasis.specTriple_of_expMeasure` is stated for the `ensures` column — so the two papers pay

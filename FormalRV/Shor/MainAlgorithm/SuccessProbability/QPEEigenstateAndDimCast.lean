@@ -139,13 +139,13 @@ With the orbit-side infrastructure of
 `FormalRV/Shor/OrderFinding/Eigenstate.lean`, we can substitute the proven β family
 (`modmult_eigenstate_combined`) and the orbit-superposition state
 (`shor_orbit_state` below) into the existential, leaving only the
-single state-equality hypothesis `h_qpe_semantics` — which IS the
+single state-equality hypothesis `h_qpe_semantics` — which is the
 4.B circuit-semantics step. This narrows the "what's left to prove"
 surface to one named identity. -/
 
 /-- **Shor orbit-superposition state**: the closed-form
 `(1/√r) · ∑_{k<r} qpe_phase_state_m(k/r) ⊗ ψ_k^{combined}` that the
-QPE_var circuit IDEALLY outputs on input `|0^m⟩ ⊗ |1⟩_n ⊗ |0⟩_anc`.
+QPE_var circuit ideally outputs on input `|0^m⟩ ⊗ |1⟩_n ⊗ |0⟩_anc`.
 
 Used as the `actual_state` witness in the tighter
 `QPE_MMI_correct_modulo_qpe_semantics` conditional. -/
@@ -172,7 +172,7 @@ i.e., that QPE_var applied to the Shor input state actually produces
 the orbit-superposition closed form (modulo measurement-probability
 equivalence).
 
-This is the maximal closure achievable WITHOUT fixing the `control`
+This is the maximal closure achievable without fixing the `control`
 stub at `Framework/UnitaryOps.lean:972`. Closing the `h_qpe_semantics`
 hypothesis ⟹ closing `QPE_MMI_correct`. -/
 theorem QPE_MMI_correct_modulo_qpe_semantics

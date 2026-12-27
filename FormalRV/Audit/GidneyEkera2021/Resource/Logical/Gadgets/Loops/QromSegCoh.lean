@@ -32,35 +32,35 @@ open FormalRV.QParam (elabAt)
 /-! ## §15 `unaryQROMSegCoh` — the first genuinely recursive column in this tree, and
     the retraction of "it cannot be stated"
 
-**§10.4 SAYS THIS UNIT IS BLOCKED, AND THE REASON IT GIVES IS WRONG.**  It reads: *"It is
-genuinely RECURSIVE, so it is fuel-bounded: a `∀ d` claim at a FIXED fuel is FALSE past that fuel,
+**§10.4 says this unit is blocked, and the reason it gives is wrong.**  It reads: *"It is
+genuinely recursive, so it is fuel-bounded: a `∀ d` claim at a fixed fuel is false past that fuel,
 and no loop rule applies because there is no loop."*  Both halves of that sentence are true and the
-conclusion drawn from them is not.  **THE FUEL DOES NOT HAVE TO BE FIXED.**  `elabAt`'s fuel is an
-ordinary `Nat` argument, so the column can be stated at fuel `f + 6·d + 14` — a FUNCTION of the
+conclusion drawn from them is not.  **The fuel does not have to be fixed.**  `elabAt`'s fuel is an
+ordinary `Nat` argument, so the column can be stated at fuel `f + 6·d + 14` — a function of the
 recursion depth — and then proved by induction on `d` with `f` generalised.  No loop rule is needed
-because the induction IS the recursion; `elabAt`'s own `call` rule is the peel.
+because the induction is the recursion; `elabAt`'s own `call` rule is the peel.
 
-THE SIX IS MEASURED, NOT CHOSEN.  One level of the body spends `call`(1) + `ite`(1) + seven `seq`s,
-and the two recursive calls sit at `+10` and `+8` above the residual fuel `h`.  So the DEEPER call is
-reached at `f + 6·(d−1) + 14` — the induction hypothesis at the SAME `f` — while the shallower one is
+The six is measured, not chosen.  One level of the body spends `call`(1) + `ite`(1) + seven `seq`s,
+and the two recursive calls sit at `+10` and `+8` above the residual fuel `h`.  So the deeper call is
+reached at `f + 6·(d−1) + 14` — the induction hypothesis at the same `f` — while the shallower one is
 reached at `f + 6·d + 10 = (f+2) + 6·(d−1) + 14`, the hypothesis at `f + 2`.  Generalising `f` inside
 the induction is what makes both instantiations legal, and it is the whole trick.
 
-## WHAT THE TREE ACTUALLY COSTS, AND WHY THE ARRAY-Σ IS NOT A SECOND PROBLEM
+## What the tree actually costs, and why the array-Σ is not a second problem
 
 `2^d − 1` internal nodes, each `CCX ; CX ; CX ; H ; measure ; when(H;CX;H;X)` =
 `{ toff := 1, t := 7, cliff := 7, meas := 1 }`, and `2^d` leaves.  The leaf at recursion base `b`
-runs `for j < W: if bit(T[tOff+b], W−1−j) then CX`, i.e. exactly the POPCOUNT of the low `W` bits of
+runs `for j < W: if bit(T[tOff+b], W−1−j) then CX`, i.e. exactly the popcount of the low `W` bits of
 `T[tOff+b]`.  The recursion visits bases `b` and `b + 2^(d−1)`, so the leaf bases enumerate
 `base .. base + 2^d − 1` and the tree total is `Σ_{a<2^d} popcount_W (T[tOff+base+a])` — the
 `.prog`'s own `cliffQROM` Σ, and `qromLeafSum_succ` is the `Finset.sum_range_add` split that proves
 it.
 
-`Finset.sum_range_reflect` is load-bearing: the `resource` line indexes bits by `j`, the CIRCUIT by
-`W − 1 − j`.  Those agree only as SUMS, and at a table that is not bit-symmetric they are not
+`Finset.sum_range_reflect` is load-bearing: the `resource` line indexes bits by `j`, the circuit by
+`W − 1 − j`.  Those agree only as sums, and at a table that is not bit-symmetric they are not
 term-equal.
 
-So the ARRAY-Σ half of this unit is `evalF_sum_nat`'s `.idx` arm exactly as §13 spent it; the
+So the array-Σ half of this unit is `evalF_sum_nat`'s `.idx` arm exactly as §13 spent it; the
 `clifford` key is the only one that reads `T`, and it needed no rule §13 did not already have.  The
 blocker was never the array. -/
 
@@ -71,13 +71,13 @@ private def wm1 (x : GExpr) (dd : GExpr) : GExpr := GExpr.sub (GExpr.add x dd) (
 private def slotE (cb dd : GExpr) : GExpr :=
   GExpr.sub (GExpr.add cb (GExpr.pow (.lit 2) dd)) (.lit 2)
 
-/-- `posWire(posBase, posStride, segLen, segStride, i)` as the BODY spells it — inline, because a
+/-- `posWire(posBase, posStride, segLen, segStride, i)` as the body spells it — inline, because a
 `define` may not appear in a gadget body. -/
 private def posE (posBase segStride posStride segLen jE : GExpr) : GExpr :=
   GExpr.add (GExpr.add posBase (GExpr.mul segStride (GExpr.div jE segLen)))
             (GExpr.mul posStride (GExpr.mod jE segLen))
 
-/-- THE BODY PIN — `rfl` against `geGadgets`.  The recursive calls carry
+/-- The body pin — `rfl` against `geGadgets`.  The recursive calls carry
 `MapExpr.gen (GExpr.var "#i")`, which is what `@ id()` parses to; `isId` accepts it, which is why
 `elab_call_idM` applies to the callee as well as to the caller. -/
 theorem unaryQROMSegCoh_defines :
@@ -176,7 +176,7 @@ def qromCost (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) : Cost :=
     cliff := 7 * (2 ^ dv - 1) + qromLeafSum Wv tOff tb base dv, meas := 2 ^ dv - 1 }
 
 set_option maxHeartbeats 1000000 in
-/-- **THE LEAF.**  The `resource` line indexes bits by `j`, the CIRCUIT by `W − 1 − j`;
+/-- **The leaf.**  The `resource` line indexes bits by `j`, the circuit by `W − 1 − j`;
 `Finset.sum_range_reflect` is the whole of the reconciliation. -/
 theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
     (hT : aenv.find? (fun p => p.1 == "T") = some ("T", tb))
@@ -219,7 +219,7 @@ theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
   exact Finset.sum_range_reflect (fun j => if (tb (tOff + base)).testBit j then 1 else 0) Wv
 
 set_option maxHeartbeats 1000000 in
-/-- **THE INTERNAL NODE**, at ABSTRACT sub-call costs.  The fuel offsets `+10` and `+8` are the
+/-- **The internal node**, at abstract sub-call costs.  The fuel offsets `+10` and `+8` are the
 measured positions of the two recursive calls inside the body; every other summand is `rfl`. -/
 theorem qrom_node_cost {aenv : ArrEnv} (h : Nat) (eenv lenv : VarEnv)
     (dv Wv ab nb pb ps sl ss ct bs tf cb : Nat) (hdv : dv ≠ 0) (c1 c2 : Cost)
@@ -276,7 +276,7 @@ theorem qromLeafSum_succ (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) :
   rw [he]
 
 set_option maxHeartbeats 1000000 in
-/-- **THE RECURSIVE COLUMN'S CIRCUIT HALF, AT EVERY `d`.**  The fuel is `f + 6·d + 14` and
+/-- **The recursive column's circuit half, at every `d`.**  The fuel is `f + 6·d + 14` and
 `f` is generalised inside the induction — that pair is exactly what §10.4 said could not be had. -/
 theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
     (hT : aenv.find? (fun p => p.1 == "T") = some ("T", tb)) (Wv : Nat) :
@@ -347,12 +347,12 @@ theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
 
 /-! ### §15a The spec half — `toffQROM` / `measQROM` / `cliffQROM`, and the array-Σ over `T`
 
-THE CONTEXT CARRIES `arrs`, for the reason §13 spells out: `ctxOf` alone leaves `Ctx.arrs = []`,
+The context carries `arrs`, for the reason §13 spells out: `ctxOf` alone leaves `Ctx.arrs = []`,
 `lookupArr` returns the constant `0`, the `Σ` collapses and the column would assert
-`clifford = 7·(2^d − 1)` — a SMALLER, FALSE number that no build would flag.
+`clifford = 7·(2^d − 1)` — a smaller, false number that no build would flag.
 `unaryQROMSegCoh_refutes_a_table_blind_cost` is the check that the `Σ` is load-bearing. -/
 
-/-- …and at a FOUR-parameter `define`.  `cliffQROM(d, W, base, tOff)` is this file's first. -/
+/-- …and at a four-parameter `define`.  `cliffQROM(d, W, base, tOff)` is this file's first. -/
 theorem evalF_app4_unfold (nm p1 p2 p3 p4 : String) (bd : SExpr)
     (hlk : geDefs.find? (fun q => q.1 == nm)
       = some (nm, { params := [p1, p2, p3, p4], body := bd }))
@@ -453,7 +453,7 @@ theorem measQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
     (evalF_pow_two_var geDefs 63 c1 "d" dv l1) (evalF_lit_any geDefs 63 c1 1)
 
 set_option maxHeartbeats 1000000 in
-/-- **THE ARRAY-Σ, TWO LEVELS DEEP, OVER A `T` READ.**  Same recipe as §13's `czMasked_value`;
+/-- **The array-Σ, two levels deep, over a `T` read.**  Same recipe as §13's `czMasked_value`;
 the extra `.app` level and the three-term index `tOff + base + a` are the only differences. -/
 theorem cliffQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
     SExpr.evalF geDefs 64 (geCtxQ dim dv Wv base tOff tb)
@@ -544,7 +544,7 @@ theorem cliffQROM_value (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
   exact evalF_add_nat geDefs 63 c1 _ _ (7 * (2 ^ dv - 1)) (qromLeafSum Wv tOff tb base dv)
     hleft hright
 
-/-- **`unaryQROMSegCoh`'s `resource` COLUMN HOLDS.**  All FIVE declared keys are among the five
+/-- **`unaryQROMSegCoh`'s `resource` column holds.**  All five declared keys are among the five
 `specCostOK` constrains, so — unlike `gRunwayAdd` — nothing here reads as `True`. -/
 theorem unaryQROMSegCoh_R_count_parsed (dim dv Wv base tOff : Nat) (tb : Nat → Nat) :
     specCostOK geQROMReq geDefs 64 (geCtxQ dim dv Wv base tOff tb)
@@ -565,8 +565,8 @@ theorem unaryQROMSegCoh_R_count_parsed (dim dv Wv base tOff : Nat) (tb : Nat →
 
 /-! ### §15b The column, welded -/
 
-/-- **`unaryQROMSegCoh`'s COLUMN, AT EVERY RECURSION DEPTH.**  The fuel is `off + 6·d + 14`,
-not a numeral: a recursive unit's elaboration cost is a FUNCTION of its depth and the `SpecCost`
+/-- **`unaryQROMSegCoh`'s column, at every recursion depth.**  The fuel is `off + 6·d + 14`,
+not a numeral: a recursive unit's elaboration cost is a function of its depth and the `SpecCost`
 statement says so. -/
 theorem unaryQROMSegCoh_R_count_parsed_holds (dim dv Wv base tOff : Nat) (tb : Nat → Nat)
     (env : VarEnv) (off : Nat)
@@ -586,7 +586,7 @@ theorem unaryQROMSegCoh_R_count_parsed_holds (dim dv Wv base tOff : Nat) (tb : N
 
 /-! ### §15c Anti-vacuity and the negative controls
 
-The witness table is `fun j => (7·j + 3) % 8`, which is NOT bit-symmetric — so the
+The witness table is `fun j => (7·j + 3) % 8`, which is not bit-symmetric — so the
 `W − 1 − j` / `j` reconciliation of §15's leaf is doing work rather than holding by accident. -/
 
 /-- A depth-2 QROM over a 3-bit window at table offset 5: `{ t := 21, toff := 3, cliff := 28,
@@ -610,8 +610,8 @@ theorem unaryQROMSegCoh_column_is_satisfiable :
     (.lit 2) (.lit 3) (.lit 0) (.lit 4) (.lit 20) (.lit 1) (.lit 2) (.lit 3) (.lit 30) (.lit 5)
     (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl
 
-/-- **AT ZERO FUEL THE CALL SURVIVES AND `Circ.cost?` REFUSES.**  This is what makes the `∃`
-inside `SpecCost` load-bearing on THIS unit's own subject term. -/
+/-- **At zero fuel the call survives and `Circ.cost?` refuses.**  This is what makes the `∃`
+inside `SpecCost` load-bearing on this unit's own subject term. -/
 theorem unaryQROMSegCoh_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env [("T", fun j => (7 * j + 3) % 8)]
       (elabAt geGadgets [("T", fun j => (7 * j + 3) % 8)] 0 env
@@ -620,9 +620,9 @@ theorem unaryQROMSegCoh_unelaborated_call_refuses_to_price (env : VarEnv) :
            .lit 0, .lit 0] MapExpr.idM))
       = none := rfl
 
-/-- **A TABLE-BLIND COST IS REFUTED BY THIS VERY COLUMN.**  Had `geCtxQ` been `ctxOf` alone, the
+/-- **A table-blind cost is refuted by this very column.**  Had `geCtxQ` been `ctxOf` alone, the
 `Σ` would have read every `T[…]` as `0` and the `clifford` key would have come out
-`7·(2^d − 1)` — which this says is FALSE whenever the table has a set bit in the window. -/
+`7·(2^d − 1)` — which this says is false whenever the table has a set bit in the window. -/
 theorem unaryQROMSegCoh_refutes_a_table_blind_cost (dim dv Wv base tOff : Nat) (tb : Nat → Nat)
     (hnz : qromLeafSum Wv tOff tb base dv ≠ 0) :
     ¬ specCostOK geQROMReq geDefs 64 (geCtxQ dim dv Wv base tOff tb)

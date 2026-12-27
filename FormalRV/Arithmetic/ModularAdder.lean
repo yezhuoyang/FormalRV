@@ -16,7 +16,7 @@ the flag — and differ only in (a) which base adder fills the "add" slot and
   the verified Shor path).
 - [`ModularAdder.Cuccaro`](ModularAdder/Cuccaro.lean) — built on the **Cuccaro**
   adder; a re-export of `Cuccaro/CuccaroSQIRDirtyFlag`. Fully proven and
-  **LIVE** — this is the modular adder the verified modular multiplier and Shor
+  **live** — this is the modular adder the verified modular multiplier and Shor
   actually use.
 
 See [`ModularAdder/README.md`](ModularAdder/README.md) for the composition

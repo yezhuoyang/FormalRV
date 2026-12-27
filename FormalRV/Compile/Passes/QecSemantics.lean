@@ -8,7 +8,7 @@ import FormalRV.Compile.Code.RotationPrimitive
 Design: `docs/design/QPPM_TO_QEC_PASSES.md` §4.
 
 Every statement R1 can emit has its own meaning here.  The eight-statement lattice-surgery
-block is NOT recognised as a unit: its behaviour is a theorem about the composition of its
+block is not recognised as a unit: its behaviour is a theorem about the composition of its
 statements (`SurgeryTemplate.lean`).
 
 **State.**  A branch holds

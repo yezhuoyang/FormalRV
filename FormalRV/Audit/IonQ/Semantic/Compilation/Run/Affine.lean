@@ -23,7 +23,7 @@ after the parts' slots, so it is no part: it is a step on the word tracked betwe
   after the clearings clear; `steps_keep`, `steps_far`: the far records before the block kept,
   those of the block the clearings' outcomes (`stepsO`); `steps_run_trk`: the run with the
   continuation needed only from that word;
-* `stepsHold`, `stepsPar`, `steps_sign`: when each cleared register holds a control AND an entry,
+* `stepsHold`, `stepsPar`, `steps_sign`: when each cleared register holds a control and an entry,
   the clearings' signs are the parities of their records against the entries.
 * `PartsOk`: the steps apart from their programs (`steps_parts`, from `StepsOk`); `steps_dat`: off
   the records the word after the steps is their data, which depends on the data alone;
@@ -222,7 +222,7 @@ def stepsO : List AStep → Nat → Nat → Nat → Nat → Bool
   | .clear _ _ n :: ss, p, lo, cx, u =>
       if u < cx + n then tape (p + 2 * (u - cx)) else stepsO ss (p + 2 * n) lo (cx + n) u
 
-/-- Each cleared register holds `c` AND the entry `ent cx` of its far block `cx`, on the data
+/-- Each cleared register holds `c` and the entry `ent cx` of its far block `cx`, on the data
 before the clearing. -/
 def stepsHold (c : Bool) (ent : Nat → Nat) : List AStep → Nat → Word → Prop
   | [], _, _ => True
@@ -244,7 +244,7 @@ theorem stepsCx_le : ∀ (ss : List AStep) (cx : Nat), cx ≤ stepsCx ss cx
   | .clear _ _ n :: ss, cx => Nat.le_trans (Nat.le_add_right cx n) (stepsCx_le ss (cx + n))
 
 /-- **The clearings' signs are parities of their records**: when each cleared register holds
-`c` AND an entry, and the far records of `R` are the clearings' outcomes. -/
+`c` and an entry, and the far records of `R` are the clearings' outcomes. -/
 theorem steps_sign {R : Word} {c : Bool} {ent : Nat → Nat} :
     ∀ (ss : List AStep) (p lo cx : Nat) (T : Word), stepsHold c ent ss cx T →
       (∀ u, cx ≤ u → u < stepsCx ss cx → R u = stepsO tape ss p lo cx u) →

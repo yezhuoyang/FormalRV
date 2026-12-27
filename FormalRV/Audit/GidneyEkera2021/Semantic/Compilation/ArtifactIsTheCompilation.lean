@@ -7,7 +7,7 @@ import FormalRV.QParamSpecPPM.Surface.KernelSyntax
 /-!
 # `GE2021.qppm` is the pass chain's compilation of `GE2021.prog`
 
-Both sides are PARSES OF THE FILES ON DISK — `prog_env`/`prog_def` read the source (with its
+Both sides are parses of the files on disk — `prog_env`/`prog_def` read the source (with its
 `use`d shared file), `qppm_file_def` reads the artifact the OCaml compiler wrote.  Neither is a
 Lean transcription.
 
@@ -27,7 +27,7 @@ What this buys, and what it does not:
 * By the allocation theorem (`Alloc.fits`, through `compileGadgetsW_no_reuse`), no gadget body
   and no program body of the artifact prepares an ancilla site twice or writes an outcome record
   twice, in any execution, at any parameter point.
-* It is a statement about SYNTAX and RESOURCE LAYOUT.  The channel semantics of the chain (P3–P5
+* It is a statement about syntax and resource layout.  The channel semantics of the chain (P3–P5
   soundness composed with the per-template capsules) is the next obligation; the source rows proved
   in this audit transfer to the artifact only through it.
 -/

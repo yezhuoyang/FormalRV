@@ -78,12 +78,12 @@ private theorem c12 (n : Nat) (hn : 2 ≤ n) :
     ((12 : ℕ) : ℂ) * ((n : ℕ) : ℂ) - ((5 : ℕ) : ℂ) = (((12 * n - 5 : ℕ) : ℕ) : ℂ) := by
   rw [Nat.cast_sub (by omega : 5 ≤ 12 * n)]; push_cast; ring
 
-/-- **MEASADDER'S `R_count` COLUMN, AS THE PARSED OBLIGATION, HOLDS.**
+/-- **MEASADDER'S `R_count` column, as the parsed obligation, holds.**
 
-THE `∃ cost, … = some cost` IS LOAD-BEARING — `Circ.cost?` is `none` on any un-inlined `call`,
-so a `∀`-shaped wrapper is satisfied by a program that REFUSES TO PRICE.
+The `∃ cost, … = some cost` is load-bearing — `Circ.cost?` is `none` on any un-inlined `call`,
+so a `∀`-shaped wrapper is satisfied by a program that refuses to price.
 
-AND IT IS STATED ABOUT `elabProg env`, the object the DEPTH column is also about — the weld
+And it is stated about `elabProg env`, the object the depth column is also about — the weld
 `measAdder_R_same_object_holds` is what makes that legitimate rather than a convenient choice. -/
 theorem ma_R_count_parsed_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env) :
     ∃ cost : Cost,
@@ -107,8 +107,8 @@ theorem ma_R_count_parsed_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
         (by simp only [evalF_var', maLookup_n, maCost])
     · trivial          -- `depth` is `specLayeringOK`'s key
 
-/-- **MEASADDER'S `R_depth` COLUMN, AS THE PARSED OBLIGATION, HOLDS** — from
-`measAdder_R_depth_holds`, about the SAME `elabProg env`. -/
+/-- **MEASADDER'S `R_depth` column, as the parsed obligation, holds** — from
+`measAdder_R_depth_holds`, about the same `elabProg env`. -/
 theorem ma_R_depth_parsed_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env) :
     specLayeringOK measReq measDefs 64 (maCtx dim (nOf env)) env [] (elabProg env) := by
   have hn : 2 ≤ nOf env := ((measAdder_W_eq dim env).mp hw).1
@@ -129,8 +129,8 @@ theorem ma_R_depth_parsed_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim
 
 /-! ## §4 The negative control — the corpus's `clifford` is refuted
 
-A CONTROL THAT CANNOT DISCRIMINATE PROVES NOTHING.  Everything above shows the column is
-SATISFIED; this shows it can REFUSE. -/
+A control that cannot discriminate proves nothing.  Everything above shows the column is
+satisfied; this shows it can refuse. -/
 
 theorem ma_resource_refutes_a_wrong_clifford (dim n : Nat) (hn : 2 ≤ n) (c : Cost)
     (hc : c.cliff ≠ 14 * n - 6) :
@@ -145,9 +145,9 @@ theorem ma_resource_refutes_a_wrong_clifford (dim n : Nat) (hn : 2 ≤ n) (c : C
     toI_natCast] at hEq
   exact hc (by exact_mod_cast hEq)
 
-/-- **AND THE DESIGN CORPUS'S OWN NUMBER IS ONE OF THE REFUSED ONES.**
+/-- **And the design corpus's own number is one of the refused ones.**
 `FormalRV/Examples/MeasAdder/MeasAdder.prog:50` writes `clifford: 12*n - 6`.  At `n = 2` that is `18` against the
-proved `22`.  The gap is `2*n`, so it GROWS — this is a per-cell miscount, not Grover's
+proved `22`.  The gap is `2*n`, so it grows — this is a per-cell miscount, not Grover's
 per-`CZ` misprice. -/
 theorem measAdder_corpus_clifford_is_refuted :
     ¬ specCostOK measReq measDefs 64 (maCtx 8 2) { maCost 2 with cliff := 12 * 2 - 6 } := by

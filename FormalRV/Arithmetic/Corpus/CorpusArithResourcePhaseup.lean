@@ -57,9 +57,9 @@ theorem phG_is_the_file : phG.length = 37 := rfl
 /-! ## §1b The environment crossing — three names, three `rfl`s
 
 A cost lemma pinned to `phG` cannot be cited by `measuredsqrt.prog`, which `use`s this file and
-elaborates at its OWN env.  AND `rfl` TRANSPORT DOES NOT WORK: `elabAt` matches FUEL first, so at
+elaborates at its own env.  And `rfl` transport does not work: `elabAt` matches fuel first, so at
 a symbolic fuel both sides are stuck before `GadgetEnv.find` is consulted, and the goal reduces to
-needing the two environments to be DEFEQ — which they are not.  What transports is the LOOKUP, and
+needing the two environments to be defeq — which they are not.  What transports is the lookup, and
 these three names are the whole environment dependency of §2–§7. -/
 
 abbrev pwHas (E : GadgetEnv) : Prop :=
@@ -82,15 +82,15 @@ theorem phG_has_pf : pfHas phG := rfl
 
 /-! ## §2 The family — depth, fuel, and a site
 
-`σ = Nat × Nat` is `(i, parent)`: the two formals that move with the recursion and do NOT move
-the cost.  The DEPTH and the FUEL are both indices, which is the whole point of §2b. -/
+`σ = Nat × Nat` is `(i, parent)`: the two formals that move with the recursion and do not move
+the cost.  The depth and the fuel are both indices, which is the whole point of §2b. -/
 
 abbrev walkC (G : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (d f : Nat) (x : Nat × Nat) : Circ :=
   elabAt G aenv f env
     (Circ.call "phPhaseWalkSkeleton"
       [GExpr.lit d, GExpr.lit x.1, GExpr.lit x.2] MapExpr.idM)
 
-/-- the ONE child site — `phaseup.prog` writes the same three arguments at both recursive calls. -/
+/-- the one child site — `phaseup.prog` writes the same three arguments at both recursive calls. -/
 abbrev walkKid (_d : Nat) (x : Nat × Nat) : Nat × Nat := (x.1 + 1, 2 * x.1 + 2)
 
 /-- the per-node price: two `CCX` and three Clifford (`X`, `X`, `CX`). -/
@@ -102,21 +102,21 @@ abbrev walkThr (d : Nat) : Nat := 8 * d + 3
 
 /-! ### §3.0 The node's cells, named
 
-Naming them is not cosmetic: the `show` below has to reproduce a SEVEN-statement right-nested
+Naming them is not cosmetic: the `show` below has to reproduce a seven-statement right-nested
 chain exactly, and a mis-grouped parenthesis in that term reads as a wrong cost rather than as a
 syntax error.  The X, CCX and CX cells are the Gray walk's (`gX`, `gCCX`, `gCX`). -/
 
 open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gX gCCX gCX)
 
-/-- the recursive call AS THE BODY WRITES IT — `d + 1 − 1`, `i + 1`, `2·i + 2` as EXPRESSIONS. -/
+/-- the recursive call as the body writes it — `d + 1 − 1`, `i + 1`, `2·i + 2` as expressions. -/
 abbrev nREC (d i : Nat) : Circ :=
   Circ.call "phPhaseWalkSkeleton"
     [GExpr.sub (GExpr.lit (d+1)) (GExpr.lit 1), GExpr.add (GExpr.lit i) (GExpr.lit 1),
      GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit i)) (GExpr.lit 2)] MapExpr.idM
 
-/-- THE ARGUMENT NORMALISATION.  `elab_call_idM` literalises, and at a fuel of the form `_ + 1`
+/-- The argument normalisation.  `elab_call_idM` literalises, and at a fuel of the form `_ + 1`
     the body's spelling and the family's spelling become the same term.
-    THIS IS WHY `hs` DECOMPOSES AT `g + 9` AND NOT `g + 8`: at `g` the elaborator is stuck and
+    This is why `hs` decomposes at `g + 9` and not `g + 8`: at `g` the elaborator is stuck and
     `d + 1 − 1` can no longer be normalised to `d`. -/
 theorem walk_args_norm (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env : VarEnv)
     (g d i : Nat) :
@@ -131,9 +131,9 @@ theorem walk_args_norm (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env : Var
 
 /-! ## §3 The two lane obligations -/
 
-/-- §3.1 the LEAF — at `d = 0` the guard is false and the body is `skip`.
+/-- §3.1 the leaf — at `d = 0` the guard is false and the body is `skip`.
     `walkThr 0 = 3`, not `2`: the `else` branch is reached through `elab_skip`, which needs its
-    own `_ + 1`, and at a symbolic fuel `elabAt g env Circ.skip` is STUCK. -/
+    own `_ + 1`, and at a symbolic fuel `elabAt g env Circ.skip` is stuck. -/
 theorem walk_h0 (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env lenv : VarEnv) :
     ∀ f x, walkThr 0 ≤ f →
     (walkC G aenv env 0 f x).costN? 0 lenv aenv = some ({} : Cost) := by
@@ -149,9 +149,9 @@ theorem walk_h0 (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env lenv : VarEn
   rw [hpeel]
   rfl
 
-/-- §3.2 ONE UNFOLDING — the node, its five primitives, and its two children.
+/-- §3.2 one unfolding — the node, its five primitives, and its two children.
     The five primitive prices are `have`s, never inline `(rfl : _)` arguments to `cost_seq`: an
-    inline ascription inside `refine` lets `refine` solve the implicit from the GOAL, and a
+    inline ascription inside `refine` lets `refine` solve the implicit from the goal, and a
     defeq-but-unreduced term then reaches the arithmetic. -/
 theorem walk_hs (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env lenv : VarEnv) :
     ∀ d f x (a b : Cost), walkThr (d+1) ≤ f →
@@ -198,8 +198,8 @@ theorem walk_hs (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env lenv : VarEn
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, walkP]
   and_intros <;> first | trivial | omega
 
-/-- the closed form, with the five keys written out.  `scale` does NOT reduce to expose its
-    fields, so `specCostOK` — which matches on the KEY and projects — needs this bridge. -/
+/-- the closed form, with the five keys written out.  `scale` does not reduce to expose its
+    fields, so `specCostOK` — which matches on the key and projects — needs this bridge. -/
 theorem scale_walkP (n : Nat) :
     scale n walkP = { t := 14*n, toff := 2*n, cliff := 3*n, rot := 0, meas := 0 } := by
   simp [scale, walkP, Nat.mul_comm]
@@ -218,7 +218,7 @@ theorem phPhaseWalkSkeleton_cost (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv)
     (fun _ _ h => by simp only [walkThr] at h ⊢; omega) d f (i, pa) hf) ?_
   rw [scale_walkP]
 
-/-- ANTI-VACUITY — the closed form REPRODUCES THE MEASURED WALK at four depths, and the four
+/-- Anti-vacuity — the closed form reproduces the measured walk at four depths, and the four
     are genuinely different numbers (`0, 3, 9, 21` Clifford), so a row that had collapsed the
     recursion to a constant or to `d` itself passes at none of them. -/
 theorem the_measured_walk :
@@ -251,7 +251,7 @@ theorem phPhaseWalkSkeleton_resource_is_the_parse :
 theorem phPhaseWalkSkeleton_resource_is_not_empty : rPW.resource ≠ [] := by
   rw [phPhaseWalkSkeleton_resource_is_the_parse]; simp
 
-/-- `2^d − 1` is ℕ MONUS on the cost side and TRUE subtraction on the spec side; they agree
+/-- `2^d − 1` is ℕ monus on the cost side and true subtraction on the spec side; they agree
     because `1 ≤ 2^d`, which is `Nat.one_le_two_pow` and not an assumption of the row. -/
 theorem v_pw (F : Nat) (c : Ctx) (D m : Nat) (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) :
     SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) pw1) = (((m * (2^D - 1) : Nat)) : ℂ) :=
@@ -274,7 +274,7 @@ theorem phPhaseWalkSkeleton_specCostOK (F : Nat) (c : Ctx) (D : Nat)
   · exact toI_of_natCast_eq (m := 3 * (2^D - 1)) (v_pw F c D 3 hd)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
 theorem phPhaseWalkSkeleton_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (D : Nat)
     (hd : c.lookupVar "d" = ((D : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 3 * (2^D - 1)) :
@@ -286,7 +286,7 @@ theorem phPhaseWalkSkeleton_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (D : Na
   rw [← toI_of_natCast_eq (m := 3 * (2^D - 1)) (v_pw F c D 3 hd)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at `d = 3`: the true `clifford` is `3·7 = 21`, the number `Circ.cost?` printed. -/
+/-- Inhabited at `d = 3`: the true `clifford` is `3·7 = 21`, the number `Circ.cost?` printed. -/
 theorem phPhaseWalkSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
     (hd : c.lookupVar "d" = ((3 : ℕ) : ℂ)) :
     ¬ specCostOK rPW phD F c { cliff := 5 } :=
@@ -299,11 +299,11 @@ theorem phPhaseWalkSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
 
 /-! ## §5b `phPhaseupFullSkeleton` — one call, and the second self-recursive row
 
-`phaseup.prog:41` is `phPhaseWalkSkeleton(w, 0, 0)` and nothing else, so this row is a CITATION
+`phaseup.prog:41` is `phPhaseWalkSkeleton(w, 0, 0)` and nothing else, so this row is a citation
 of §4 at the top site.  It is the cheapest possible demonstration that the fuel-indexed rule
 composes upward the way an ordinary `<g>_cost` does.
 
-The step is `elab_call_idM`, not a `show` through `Circ.cost?`: a body that is itself a CALL
+The step is `elab_call_idM`, not a `show` through `Circ.cost?`: a body that is itself a call
 makes `isDefEq` walk the callee's whole expansion (the trap recorded at `ccSubConst_cost`), and
 here that expansion is a self-recursion. -/
 
@@ -358,7 +358,7 @@ theorem phPhaseupFullSkeleton_specCostOK (F : Nat) (c : Ctx) (W : Nat)
   · exact toI_of_natCast_eq (m := 3 * (2^W - 1)) (v_pww F c W 3 hw)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
 theorem phPhaseupFullSkeleton_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 3 * (2^W - 1)) :
@@ -385,14 +385,14 @@ theorem phPhaseupFullSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
 is therefore `CorpusArithResourceGrayWalk`'s §4 at `d = w1`, `i = w2`, `parent = vPrefix = 0` —
 but the walk's lemma was proved over `ulG` and this file elaborates at `phG`.
 
-THAT TRANSPORT IS **NOT** `rfl`, AND THE RECORDED RULE SAYING IT IS, IS WRONG.  `elabAt`
-matches FUEL first, so at a symbolic fuel both sides are stuck before `GadgetEnv.find` is ever
-consulted and the goal would need `phG ≡ ulG` — 37 gadgets against 10.  What IS `rfl` is the
-LOOKUP, and `gwHas` is exactly that hypothesis; the walk is now stated at an arbitrary `G` and
-this file INSTANTIATES it.  `phG_has_gw` below is the whole cost of the crossing.
+That transport is **not** `rfl`, and the recorded rule saying it is, is wrong.  `elabAt`
+matches fuel first, so at a symbolic fuel both sides are stuck before `GadgetEnv.find` is ever
+consulted and the goal would need `phG ≡ ulG` — 37 gadgets against 10.  What is `rfl` is the
+lookup, and `gwHas` is exactly that hypothesis; the walk is now stated at an arbitrary `G` and
+this file instantiates it.  `phG_has_gw` below is the whole cost of the crossing.
 
-ONE MORE TRAP, AND IT IS `Circ.substE`'s: the body passes `2^w1`, and `substE` SUBSTITUTES
-WITHOUT EVALUATING, so the inner call arrives carrying `pow (lit 2) (lit w1)` — not `lit (2^w1)`,
+One more trap, and it is `Circ.substE`'s: the body passes `2^w1`, and `substE` substitutes
+without evaluating, so the inner call arrives carrying `pow (lit 2) (lit w1)` — not `lit (2^w1)`,
 which is the shape `ulGrayWalk_cost` is stated at.  `oh_args_norm` is that one step. -/
 
 open FormalRV.QParamSpec.CorpusArithResourceGrayWalk (gwHas gwP gwS ulGrayWalk_cost scale_gwP)
@@ -401,8 +401,8 @@ open FormalRV.QParamSpec.BasisCostAlgebra (popcN)
 
 qparmspec_def rOH from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phOneHotRead"
 
-/-- **THE CROSSING, AND IT IS ONE `rfl`.**  `use` spliced `unarylookup.prog` in, so `phG`
-    and `ulG` return the SAME `GadgetDef` for this name — and that is all the walk's proof ever
+/-- **The crossing, and it is one `rfl`.**  `use` spliced `unarylookup.prog` in, so `phG`
+    and `ulG` return the same `GadgetDef` for this name — and that is all the walk's proof ever
     asked of its environment. -/
 theorem phG_has_gw : gwHas phG := rfl
 
@@ -415,7 +415,7 @@ theorem ph_bit_lookup : phD.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
-/-- §6.1 `substE` LEAVES `2^w1` UNEVALUATED — one peel on each side normalises it. -/
+/-- §6.1 `substE` leaves `2^w1` unevaluated — one peel on each side normalises it. -/
 theorem oh_args_norm (G : GadgetEnv) (hG : gwHas G) (aenv : ArrEnv) (env : VarEnv)
     (g w1 w2 base tOff : Nat) :
     elabAt G aenv (g+1) env
@@ -433,7 +433,7 @@ theorem oh_args_norm (G : GadgetEnv) (hG : gwHas G) (aenv : ArrEnv) (env : VarEn
         (n := "ulGrayWalk") (hG.trans rfl) _ rfl]
   rfl
 
-/-- §6.2 **THE PRICED PARSE** — the walk's closed form, at this row's site. -/
+/-- §6.2 **the priced parse** — the walk's closed form, at this row's site. -/
 theorem phOneHotRead_cost (G : GadgetEnv) (hG : gwHas G) (hO : ohHas G)
     (aenv : ArrEnv) (env lenv : VarEnv) (TVa : Nat → Nat)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
@@ -458,7 +458,7 @@ theorem phOneHotRead_cost (G : GadgetEnv) (hG : gwHas G) (hO : ohHas G)
 
 /-- §6.3 the site's leaf-sum, with the walk's `vPrefix = 0` discharged.  `TO + 0 + k·2^i` is the
     walk's spelling and `tOff + k·2^w2` is the block's; here `+ 0` really is definitional (`Nat.add`
-    recurses on its SECOND argument), unlike the `0 + k` that needed a `sum_congr` at `ulGrayRead`. -/
+    recurses on its second argument), unlike the `0 + k` that needed a `sum_congr` at `ulGrayRead`. -/
 theorem gwS_oh (TVa : Nat → Nat) (W1v W2v TOv : Nat) :
     (gwS (2^W1v) TOv TVa W1v (W2v, 0, 0)).cliff
       = ∑ k ∈ Finset.range (2^W1v), popcN (TVa (TOv + k * 2^W2v)) (2^W1v) := rfl
@@ -467,8 +467,8 @@ abbrev oh1 : SExpr := SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.var "w1")) (SExp
 
 abbrev ohW : SExpr := SExpr.pow (SExpr.lit 2) (SExpr.var "w1")
 
-/-- the leaf summand — `popc(2^w1, T[tOff + k·2^w2])`.  the WIDTH is an expression here, not a
-    variable: this row's word is `2^w1` wide because the band is ONE-HOT. -/
+/-- the leaf summand — `popc(2^w1, T[tOff + k·2^w2])`.  the width is an expression here, not a
+    variable: this row's word is `2^w1` wide because the band is one-hot. -/
 abbrev ohLeafE : SExpr :=
   SExpr.app "popc" [ohW,
     SExpr.idx "T" (SExpr.add (SExpr.var "tOff")
@@ -486,7 +486,7 @@ theorem phOneHotRead_resource_is_the_parse :
 theorem phOneHotRead_resource_is_not_empty : rOH.resource ≠ [] := by
   rw [phOneHotRead_resource_is_the_parse]; simp
 
-/-- STATED AT AN ARBITRARY `DefEnv`: `measuredsqrt.prog`'s `skTof`/`skCliff` defines have THIS
+/-- Stated at an arbitrary `DefEnv`: `measuredsqrt.prog`'s `skTof`/`skCliff` defines have this
     row's `toffoli` and `clifford` lines as their bodies, so a version pinned to `phD` would force
     a copy one lane over. -/
 theorem v_oh1_gen (de : DefEnv) (F : Nat) (c : Ctx) (W1v m : Nat)
@@ -501,8 +501,8 @@ theorem v_oh1 (F : Nat) (c : Ctx) (W1v m : Nat) (hw1 : c.lookupVar "w1" = ((W1v 
     SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) oh1) = (((m * (2^W1v - 1) : Nat)) : ℂ) :=
   v_oh1_gen phD F c W1v m hw1
 
-/-- §6.4 the leaf Σ as a value.  THREE variables enter the index — `tOff`, the binder `k`, and
-    `w2` through the STRIDE — so this is where the row's `w2` reaches the number. -/
+/-- §6.4 the leaf Σ as a value.  Three variables enter the index — `tOff`, the binder `k`, and
+    `w2` through the stride — so this is where the row's `w2` reaches the number. -/
 theorem v_ohSum_gen (de : DefEnv)
     (hlkP : de.find? (fun q => q.1 == "popc")
       = some ("popc", { params := ["n","x"], body := popcBody }))
@@ -554,7 +554,7 @@ theorem v_ohSum (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TVa : Nat → Nat)
             popcN (TVa (TOv + k * 2^W2v)) (2^W1v) : Nat)) : ℂ) :=
   v_ohSum_gen phD ph_popc_lookup ph_bit_lookup F c W1v W2v TOv TVa hw1 hw2 hto hTc
 
-/-- §6.5 **THE COLUMN.** -/
+/-- §6.5 **the column.** -/
 theorem phOneHotRead_specCostOK (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TVa : Nat → Nat)
     (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ))
     (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
@@ -578,7 +578,7 @@ theorem phOneHotRead_specCostOK (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TVa : N
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
 
-/-- THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- The negative control, at an arbitrary `Cost`. -/
 theorem phOneHotRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v TOv : Nat)
     (TVa : Nat → Nat)
     (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ))
@@ -606,13 +606,13 @@ theorem phOneHotRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v TOv :
 §4 once.  So this row is `cost_seq` twice over lemmas that exist — which is the point of having
 spent the effort on the walk.
 
-The `clifford` line is `6·(2^w1−1) + 3·(2^w2−1) + 2·Σ` and the `.prog` writes it LEFT-nested:
-`add (add A B) (mul 2 Σ)`.  A row grouped by eye as `A + (B + 2Σ)` is a DIFFERENT `SExpr` and the
+The `clifford` line is `6·(2^w1−1) + 3·(2^w2−1) + 2·Σ` and the `.prog` writes it left-nested:
+`add (add A B) (mul 2 Σ)`.  A row grouped by eye as `A + (B + 2Σ)` is a different `SExpr` and the
 `rfl` pin below is what catches it. -/
 
 qparmspec_def rPS from "FormalRV/Arithmetic/Phaseup/phaseup.prog" for "phPhaseupSkeleton"
 
-/-- §7.1 **THE PRICED PARSE** — two reads and a walk, summed by `cost_seq`. -/
+/-- §7.1 **the priced parse** — two reads and a walk, summed by `cost_seq`. -/
 theorem phPhaseupSkeleton_cost (G : GadgetEnv) (hG : gwHas G) (hO : ohHas G) (hW : pwHas G)
     (hS : psHas G) (aenv : ArrEnv) (env lenv : VarEnv) (TVa : Nat → Nat)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
@@ -661,9 +661,9 @@ theorem phPhaseupSkeleton_cost (G : GadgetEnv) (hG : gwHas G) (hO : ohHas G) (hW
     rfl
   rw [hpeel]
   refine Eq.trans (cost_seq hR1 (cost_seq hWc hR2)) ?_
-  -- `Nat.add_zero` is LOAD-BEARING: the walk writes the leaf index as `tOff + 0 + k·2^w2`
-  -- and the block writes `tOff + k·2^w2`.  They are DEFEQ, but `omega` matches atoms
-  -- SYNTACTICALLY and reads the two sums as two unrelated unknowns.
+  -- `Nat.add_zero` is load-bearing: the walk writes the leaf index as `tOff + 0 + k·2^w2`
+  -- and the block writes `tOff + k·2^w2`.  They are defeq, but `omega` matches atoms
+  -- Syntactically and reads the two sums as two unrelated unknowns.
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, scale_gwP, gwS, Nat.add_zero]
   and_intros <;> first | trivial | omega
 
@@ -697,7 +697,7 @@ theorem v_ps2 (F : Nat) (c : Ctx) (W2v m : Nat) (hw2 : c.lookupVar "w2" = ((W2v 
     SExpr.evalF phD F c (SExpr.mul (SExpr.lit m) ps2) = (((m * (2^W2v - 1) : Nat)) : ℂ) :=
   v_ps2_gen phD F c W2v m hw2
 
-/-- §7.2 **THE COLUMN.** -/
+/-- §7.2 **the column.** -/
 theorem phPhaseupSkeleton_specCostOK (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TVa : Nat → Nat)
     (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ))
     (hto : c.lookupVar "tOff" = ((TOv : ℕ) : ℂ))
@@ -727,7 +727,7 @@ theorem phPhaseupSkeleton_specCostOK (F : Nat) (c : Ctx) (W1v W2v TOv : Nat) (TV
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
 
-/-- THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- The negative control, at an arbitrary `Cost`. -/
 theorem phPhaseupSkeleton_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v TOv : Nat)
     (TVa : Nat → Nat)
     (hw1 : c.lookupVar "w1" = ((W1v : ℕ) : ℂ)) (hw2 : c.lookupVar "w2" = ((W2v : ℕ) : ℂ))
@@ -746,11 +746,11 @@ theorem phPhaseupSkeleton_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v 
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- INHABITED at `(w1,w2,tOff) = (2,1,0)` over `[5,3,9,14,7,1,2,15]`: the Σ reads `T[0], T[2],
+/-- Inhabited at `(w1,w2,tOff) = (2,1,0)` over `[5,3,9,14,7,1,2,15]`: the Σ reads `T[0], T[2],
     T[4], T[6]` — `5,9,7,2`, popcounts `2,2,3,1` — so the total is `18 + 3 + 2·8 = 37`.
-    THE STRIDE IS WHAT THIS PINS.  A row that had read at stride 1 would take `5,3,9,14`,
+    The stride is what this pins.  A row that had read at stride 1 would take `5,3,9,14`,
     popcounts `2,2,2,3`, and land on `39`.  My first attempt at this control asserted `39` over a
-    FOUR-entry table, where two of the four strided reads fall off the end and `getD` silently
+    four-entry table, where two of the four strided reads fall off the end and `getD` silently
     returns `0` — `decide` refuted it.  A too-short table is a real way to make an anti-vacuity
     control test the padding instead of the row. -/
 theorem the_measured_phaseup :
@@ -759,7 +759,7 @@ theorem the_measured_phaseup :
                popcN ([5,3,9,14,7,1,2,15].getD (0 + k * 2^1) 0) (2^2)) = 37 := by
   decide
 
-/-- and the CONTRAST, at stride 1 over the same table — a DIFFERENT number, so the control above
+/-- and the contrast, at stride 1 over the same table — a different number, so the control above
     is not passing on an accident of the data. -/
 theorem the_measured_phaseup_at_stride_one :
     6*(2^2 - 1) + 3*(2^0 - 1)

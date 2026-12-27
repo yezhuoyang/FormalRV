@@ -38,8 +38,8 @@ noncomputable def relCell (dim a b anc slot : Nat) (lam : ℝ) : BaseCom dim :=
 
 `Corpus/MeasAdder/Proof.MxLC_revLoop` is the only loop rule in the tree and it is welded to the
 measured adder's own `vMInt`/`vRevSeg` actions.  `powerProductRelease` needs two things it cannot
-give: an ARBITRARY per-cell action, and — for the outer loop — blocks whose record bands have
-DIFFERENT WIDTHS (outer trip `i` releases `2^(k-1-i) - 1` cells, so the width SHRINKS with `i`).
+give: an arbitrary per-cell action, and — for the outer loop — blocks whose record bands have
+different widths (outer trip `i` releases `2^(k-1-i) - 1` cells, so the width shrinks with `i`).
 
 Both are proved here from `MxLC_seq'`, and both are generic: nothing below mentions `lookupPP`.
 ⇒ They belong upstream next to `MxLC`; they are here because that file is frozen for this session. -/
@@ -65,7 +65,7 @@ theorem Frames_actFold {Bw : Nat} {act : Nat → BasisFn → BasisFn} :
       for 1 ≤ S < 2^(k-1-i):
         <release cell>
 
-The inner loop's LENGTH SHRINKS with `i` (`2^(k-1-i) - 1` cells), which is exactly why §3's rule is
+The inner loop's length shrinks with `i` (`2^(k-1-i) - 1` cells), which is exactly why §3's rule is
 variable-width.  The record band the whole phase owns is the concatenation, of total width
 
     Σ_{i<k} (2^(k-1-i) - 1)  =  2^k - k - 1  =  toffLk(k)
@@ -96,10 +96,10 @@ noncomputable def relInnerAct (ppBase k i : Nat) : BasisFn → BasisFn :=
 
 /-! ### §4b.  The outer loop, and the band width the `.prog` declares. -/
 
-/-- outer trip `i` releases `2^(k-1-i) - 1` cells — the width SHRINKS with `i`. -/
+/-- outer trip `i` releases `2^(k-1-i) - 1` cells — the width shrinks with `i`. -/
 def relW (k i : Nat) : Nat := 2 ^ (k - 1 - i) - 1
 
-/-- **THE PREFIX SUM, IN ADDITIVE FORM** — stated as `+` so no ℕ-subtraction appears in the
+/-- **The prefix sum, in additive form** — stated as `+` so no ℕ-subtraction appears in the
 induction.  `2^(k-1-m)` doubling to `2^(k-m)` is where `m < k` is spent. -/
 theorem wsum_relW (k : Nat) : ∀ m : Nat, m ≤ k →
     wsum (relW k) m + 2 ^ (k - m) + m = 2 ^ k := by
@@ -138,7 +138,7 @@ noncomputable def relMeasPhase (dim k addrBase ppBase cb : Nat) (lam : ℝ) : Ba
     for 0 ≤ i < k: CX(addrBase + i, ppBase + 2^i)
     X(ppBase)
 
-These undo `powerProduct`'s own prefix.  They MEASURE NOTHING, and a pure gadget IS an `MxLC` of
+These undo `powerProduct`'s own prefix.  They measure nothing, and a pure gadget is an `MxLC` of
 record width `0` — so they compose onto the measured phase with `MxLC_seq'` at `k := 0`, with no
 new machinery. -/
 

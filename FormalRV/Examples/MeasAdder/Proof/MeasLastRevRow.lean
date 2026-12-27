@@ -34,20 +34,20 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 /-! ## §12 The shared half of the four measuring rows
 
-§6–§11 are all `pureOf → pureOf` relabels.  The four rows below (§13–§16) are the lane's RELEASE
+§6–§11 are all `pureOf → pureOf` relabels.  The four rows below (§13–§16) are the lane's release
 cells: each one measures a carry wire into a record slot and feeds the outcome back through
-`X; CZ; X; X`.  Their output is an honest two-term MIXTURE — `MeasAdderState.StL_release_refuted`
-PROVES that no basis-function ledger entry exists for a release cell — so
+`X; CZ; X; X`.  Their output is an honest two-term mixture — `MeasAdderState.StL_release_refuted`
+proves that no basis-function ledger entry exists for a release cell — so
 `BasisRail.specTriple_of_basis_relabel`, whose last hypothesis is `c_eval C ρin = pureOf …`,
-CANNOT carry any of them.
+cannot carry any of them.
 
-**AND THE ROWS ARE STILL TRUE, BECAUSE `specTriple`'s `ensures` IS A *WRITER*.**  A bare writer
-names a BAND and constrains that band only; the two mixture legs differ exactly at the record slot,
-which every one of these blocks keeps OFF its band by a `requires`.  So what a released row owes is
-one-sided SUPPORT on the band, and that is what the driver below asks for.
+**And the rows are still true, because `specTriple`'s `ensures` is a *writer*.**  A bare writer
+names a band and constrains that band only; the two mixture legs differ exactly at the record slot,
+which every one of these blocks keeps off its band by a `requires`.  So what a released row owes is
+one-sided support on the band, and that is what the driver below asks for.
 
 Exactly two things are common to all four and both live here: the `relV` `define` (§12a), which
-is the ARITHMETIC of a release, and the support driver (§12b).  Each row still refines the driver
+is the arithmetic of a release, and the support driver (§12b).  Each row still refines the driver
 its own way — §13a takes a bare `satisfiesWriter`, §16f takes an explicit `∃ σ` mixture — so §12b
 is the common denominator, not the only one. -/
 
@@ -60,9 +60,9 @@ open FormalRV.Examples.MeasAdder.Spec (maFix maFix_toBaseCom maFix_fixes_smul_pu
 
 /-! ### §12a `relV` — the release `define`, pinned and read as a value
 
-`relV(w,x) = if bit(x,w) = 1 then x - 2^w else x` CLEARS bit `w`; that is the `define` every
+`relV(w,x) = if bit(x,w) = 1 then x - 2^w else x` clears bit `w`; that is the `define` every
 release cell realises, and `BasisRail.flip_eq_xor` is again the bridge from the corpus's
-ARITHMETIC spelling to the bitwise one.  ONE copy — §13, §14, §15 and §16 all read it, and four
+arithmetic spelling to the bitwise one.  One copy — §13, §14, §15 and §16 all read it, and four
 copies of the same `_lookup`/`_unfold`/`_value` chain would be four chances to drift. -/
 
 abbrev relVBody : SExpr :=
@@ -72,7 +72,7 @@ abbrev relVBody : SExpr :=
 theorem relV_lookup : maDefs.find? (fun p => p.1 == "relV")
     = some ("relV", { params := ["w","x"], body := relVBody }) := rfl
 
-/-- the Nat reading of `relV` — CLEARING one bit.  It is `cxNat w w`, so §4b's `testBit_cxNat`
+/-- the Nat reading of `relV` — clearing one bit.  It is `cxNat w w`, so §4b's `testBit_cxNat`
     is the only bit lemma needed. -/
 def relNat (w x : Nat) : Nat := if Nat.testBit x w then x ^^^ 2 ^ w else x
 
@@ -85,12 +85,12 @@ theorem testBit_relNat (w x j : Nat) :
   · subst h; simp
   · rw [ite_eq_right h, decide_eq_false (fun hh => h hh.symm)]; simp
 
-/-- a release CLEARS its own wire — the half of `testBit_relNat` the `ensures` cells read at the
+/-- a release clears its own wire — the half of `testBit_relNat` the `ensures` cells read at the
     measured wire. -/
 theorem relNat_bit_self (w x : Nat) : Nat.testBit (relNat w x) w = false := by
   rw [testBit_relNat]; simp
 
-/-- …and leaves every OTHER wire exactly as it found it — the half the rest of the band reads. -/
+/-- …and leaves every other wire exactly as it found it — the half the rest of the band reads. -/
 theorem relNat_bit_other (w x j : Nat) (h : j ≠ w) :
     Nat.testBit (relNat w x) j = Nat.testBit x j := by
   rw [testBit_relNat, ite_eq_right h]
@@ -106,7 +106,7 @@ theorem ma_relV_unfold (F : Nat) (c : Ctx) (W X : SExpr) :
   rw [relV_lookup]
   rfl
 
-/-- the corpus's ARITHMETIC release IS a bit CLEAR — same `flip_eq_xor` bridge as `flip`, and
+/-- the corpus's arithmetic release is a bit clear — same `flip_eq_xor` bridge as `flip`, and
     the `true` branch is where `valN_sub`'s `2^w ≤ x` is discharged. -/
 theorem ma_relV_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
     (hw : SExpr.evalF maDefs (F+1) c W = (w : ℂ))
@@ -144,11 +144,11 @@ theorem ma_relV_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
 
 /-! ### §12b The measuring driver — a released row is a per-wire support claim
 
-`BasisRail.specTriple_of_basis_relabel` DOES NOT REACH THIS ROW, and that is not a gap in the
-rail: it demands `c_eval C (pureOf …) = pureOf …`, i.e. a PURE output, and this gadget's output is
-a two-term MIXTURE — the record wire `c[cb]` carries the measurement outcome, so the two branches
+`BasisRail.specTriple_of_basis_relabel` does not reach this row, and that is not a gap in the
+rail: it demands `c_eval C (pureOf …) = pureOf …`, i.e. a pure output, and this gadget's output is
+a two-term mixture — the record wire `c[cb]` carries the measurement outcome, so the two branches
 differ at that wire.  What survives is `satisfiesWriter`, which constrains only the band the
-`ensures` NAMES; the mixture lives entirely off that band.
+`ensures` names; the mixture lives entirely off that band.
 
 So the driver here asks for exactly the fact `satisfiesWriter_of_support` consumes, and it is the
 same one-sided per-wire statement (`proj w dim b * σ = σ`) the release calculus already produces. -/
@@ -185,47 +185,47 @@ gadget gidneyMeasLastRev[q: 3*i+3, c: cb+1](i, cb):
 ensures {{ |vMLast(i, x)⟩_q[0, 3*i+3) }}
 ```
 
-Every row in §6–§11 is a `pureOf → pureOf` relabel.  **THIS ONE IS NOT, AND CANNOT BE**:
-`MeasAdderState.StL_release_refuted` PROVES that no basis-function ledger entry exists for the
-release cell — `H` makes the outcome genuinely 50/50, the outcome is written to slot `cb`, and NO
+Every row in §6–§11 is a `pureOf → pureOf` relabel.  **This one is not, and cannot be**:
+`MeasAdderState.StL_release_refuted` proves that no basis-function ledger entry exists for the
+release cell — `H` makes the outcome genuinely 50/50, the outcome is written to slot `cb`, and no
 later gate clears it, so the output is an honest two-term mixture.  ⇒ `specTriple_of_basis_relabel`
 is unavailable here and §13a supplies the weaker driver the row actually needs.
 
-**AND THE ROW IS STILL TRUE, BECAUSE `specTriple`'s `ensures` IS A *WRITER*.**  A bare writer
-names a BAND and constrains that band only.  The two mixture legs differ exactly at wire `cb`,
-which lies OUTSIDE `q[0, 3*i+3)`; on the band they are the same assignment.  So the obligation is
+**And the row is still true, because `specTriple`'s `ensures` is a *writer*.**  A bare writer
+names a band and constrains that band only.  The two mixture legs differ exactly at wire `cb`,
+which lies outside `q[0, 3*i+3)`; on the band they are the same assignment.  So the obligation is
 one-sided support at each leg, and `satisfiesWriter_of_support` + `writer_proj_support` close it.
 
-**THE BLOCK'S `requires 3*i + 3 ≤ cb` IS LOAD-BEARING TWICE**, and both are places where the row
-would be FALSE without it:
+**The block's `requires 3*i + 3 ≤ cb` is load-bearing twice**, and both are places where the row
+would be false without it:
   1. `mxInto_chan_mixture` demands `f s = false` — a record write is `s := s XOR outcome`, so on a
-     slot that is already set the two cancel, the guard reads `false`, and the reset NEVER FIRES.
+     slot that is already set the two cancel, the guard reads `false`, and the reset never fires.
      `hg1cb` is that fact, and it holds because `cb` is above the band the `assumes` writes.
   2. the `ensures` cells all have `p.1 < 3*i+3 ≤ cb`, which is what makes the `update … cb true`
-     leg agree with the band — i.e. what makes the outcome bit INVISIBLE to the writer.
+     leg agree with the band — i.e. what makes the outcome bit invisible to the writer.
 
-`i` is written `J+1`, which IS the block's `requires 1 ≤ i` — the same device `gidneyLast` (§8)
-uses, and what makes the compile-time `if i ≠ 0` reduce STRUCTURALLY so the lowering stays a `rfl`.
+`i` is written `J+1`, which is the block's `requires 1 ≤ i` — the same device `gidneyLast` (§8)
+uses, and what makes the compile-time `if i ≠ 0` reduce structurally so the lowering stays a `rfl`.
 At `i = 0` the prefix would be `CX(2,2)`, a self-loop, and `c_eval_cx_basis`'s `c ≠ t` is exactly
 what rules it out. -/
 
 /-! ### §13a The driver for a non-relabelling row — now on the rail
 
-`specTriple_of_writer_support` MOVED to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §6
+`specTriple_of_writer_support` moved to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §6
 (namespace `FormalRV.QParamSpec.BasisMeasChain`) and is exported back to this namespace below, so
-every use site in this file and in the lanes is unchanged and there is exactly ONE definition.
+every use site in this file and in the lanes is unchanged and there is exactly one definition.
 
-`specTriple_of_basis_relabel` bakes in `c_eval C (pureOf …) = pureOf (act …)`, which a MIXTURE can
-never meet.  This is the same theorem with that conjunct REMOVED: it does the `underBinders` /
+`specTriple_of_basis_relabel` bakes in `c_eval C (pureOf …) = pureOf (act …)`, which a mixture can
+never meet.  This is the same theorem with that conjunct removed: it does the `underBinders` /
 `asWriter` / `toVec_of_isBasis` plumbing and hands the row a bare `satisfiesWriter` goal, which a
 mixture can meet.  It belongs on the rail because nothing in it mentions this lane: it is the
-entry point EVERY measuring row needs. -/
+entry point every measuring row needs. -/
 
 export FormalRV.QParamSpec.BasisMeasChain (specTriple_of_writer_support)
 
 /-! ### §13b `vMLast` — the arithmetic half
 
-`vMLast(i,x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))`: the prefix `CX`, and then the RELEASE of
+`vMLast(i,x) = relV(3*i+2, cxV(3*(i-1)+2, 3*i+2, x))`: the prefix `CX`, and then the release of
 the carry wire.  `relV` — the arithmetic of that release — is read once in §12a and reused here;
 what is left below is the outer `vMLast` layer and the fuel that carries it. -/
 
@@ -254,7 +254,7 @@ theorem ma_vMLast_unfold (F : Nat) (c : Ctx) (I X : SExpr) :
 def vMLastNat (I x : Nat) : Nat :=
   relNat (3*I+2) (cxNat (3*(I-1)+2) (3*I+2) x)
 
-/-- `vMLast` IS the body of `gidneyMeasLastRev`, as arithmetic.  Six `.app` levels deep —
+/-- `vMLast` is the body of `gidneyMeasLastRev`, as arithmetic.  Six `.app` levels deep —
     the same depth as `vLast` (§8), because `relV`'s two levels replace `ccxV`'s two. -/
 theorem ma_vMLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (hI : SExpr.evalF maDefs (F+5) c Ie = (I : ℂ))
@@ -272,7 +272,7 @@ theorem ma_vMLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
   have eA : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 2)) = ((3*I+2 : Nat) : ℂ) :=
     fun f => evalF_add_nat _ _ _ _ _ (3*I) 2 (e3i f) (evalF_lit_any _ _ _ _)
-  -- `3*(i-1)+2` is MONUS at `i = 0`; `valN_sub` cannot fire without the block's `requires 1 ≤ i`.
+  -- `3*(i-1)+2` is monus at `i = 0`; `valN_sub` cannot fire without the block's `requires 1 ≤ i`.
   have eC : ∀ f, SExpr.evalF maDefs f c'
       (SExpr.add (SExpr.mul (.lit 3) (SExpr.sub (.var "i") (.lit 1))) (.lit 2))
       = ((3*(I-1)+2 : Nat) : ℂ) :=
@@ -297,8 +297,8 @@ theorem gidneyMeasLastRev_ensures : maGidneyMeasLastRevReq.ensures
 
 /-! ### §13d The lowering, with the compile-time branch resolved
 
-Note the asymmetry, which is `toBaseCom`'s: the QUBIT indices carry `off`, the RECORD slot `cb`
-does NOT.  Same shape `mz_lower` records in the Primer lane, and it is why a gadget's `c[cb]` is a
+Note the asymmetry, which is `toBaseCom`'s: the qubit indices carry `off`, the record slot `cb`
+does not.  Same shape `mz_lower` records in the Primer lane, and it is why a gadget's `c[cb]` is a
 bare wire in the caller's classical space. -/
 
 theorem gidneyMeasLastRev_lower (dim off J CB : Nat) :
@@ -320,10 +320,10 @@ theorem gidneyMeasLastRev_lower (dim off J CB : Nat) :
 /-! ### §13e The fixup is inert — borrowed, not re-derived
 
 `CZ(a,b)` parses to `Circ.ctrl a (Circ.Rz b (.lit 0))` (`Parser.lean:1281`), so the corpus's
-`X(3i+1); CZ(3i,3i+1); X(3i+1)` IS `MeasAdderState.maFix (3i) (3i+1)` — the same `Circ`, and
+`X(3i+1); CZ(3i,3i+1); X(3i+1)` is `MeasAdderState.maFix (3i) (3i+1)` — the same `Circ`, and
 `maFix_fixes_smul_pureOf` is the same theorem.  Nothing about the phase is re-proved here. -/
 
-/-- the lowered `X t ; CZ r t ; X t` — the corpus's `when` body MINUS the reset. -/
+/-- the lowered `X t ; CZ r t ; X t` — the corpus's `when` body minus the reset. -/
 noncomputable def mlrFix (dim I : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.X (3*I+1)))
     (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz (3*I) (3*I+1)
@@ -347,14 +347,14 @@ theorem mlrFix_fixes (dim I : Nat) (hd : 3*I+1 < dim) (z : ℂ) (g : Nat → Boo
 /-! ### §13f The row
 
 Three steps and nothing else: the prefix `CX` relabels (§2 + §4c), `mxInto_chan_mixture` runs the
-release EXACTLY (it is stated on the LOWERED term, so it is genv-free and citable here), and the
-released assignment IS the band write of the `ensures` value (§9c's `update_writeBits_range`, whose
+release exactly (it is stated on the lowered term, so it is genv-free and citable here), and the
+released assignment is the band write of the `ensures` value (§9c's `update_writeBits_range`, whose
 `hO` comes from `testBit_relNat`).
 
 `mxInto_chan_mixture` wants the `when` body as `Com.useq Pc (X q)`; the parser right-nests, so
-the lowered body is `A ⨾ (B ⨾ (C ⨾ D))`.  The two `Com`s are NOT equal — but `c_eval` of both
+the lowered body is `A ⨾ (B ⨾ (C ⨾ D))`.  The two `Com`s are not equal — but `c_eval` of both
 reduces to `c_eval D ∘ c_eval C ∘ c_eval B ∘ c_eval A`, so the `have hmix : … := …` below is a
-DEFEQ re-association and no `c_useq_assoc` rewriting is needed. -/
+defeq re-association and no `c_useq_assoc` rewriting is needed. -/
 
 set_option maxHeartbeats 4000000 in
 theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
@@ -377,7 +377,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
   rw [gidneyMeasLastRev_binders]
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
-  -- `i` and `cb` are GADGET PARAMETERS, not spec binders: they survive `withVar "x"` untouched.
+  -- `i` and `cb` are gadget parameters, not spec binders: they survive `withVar "x"` untouched.
   have hli : cc.lookupVar "i" = (I : ℂ) := by
     rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hIc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
@@ -409,9 +409,9 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
     rw [show pureOf dim g0 = f_to_vec dim g0 * (f_to_vec dim g0)ᴴ from rfl,
         c_eval_cx_basis dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) g0]
     exact congrArg (pureOf dim) (cxAct_band (3*I+3) (3*(I-1)+2) (3*I+2) jx (by omega) (by omega))
-  -- THE RECORD SLOT STARTS CLEAR.  This IS `requires 3*i+3 ≤ cb`.
+  -- The record slot starts clear.  This is `requires 3*i+3 ≤ cb`.
   have hg1cb : g1 CB = false := by rw [hg1, writeBits_range, ite_eq_right (by omega)]
-  -- the release, exactly — a TWO-TERM MIXTURE, not a `pureOf`
+  -- the release, exactly — a two-term mixture, not a `pureOf`
   have hmix : c_eval
       (Com.useq (Com.embedU (BaseUCom.H (3*I+2)))
         (Com.useq (Com.meas (3*I+2) (Com.embedU (BaseUCom.X CB)) Com.cskip)
@@ -426,7 +426,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
         + ((1 : ℂ)/2) • pureOf dim (update g1 (3*I+2) false) :=
     mxInto_chan_mixture dim (3*I+2) CB (by omega) (by omega) (by omega) (mlrFix dim I)
       (fun z g => mlrFix_fixes dim I (by omega) z g) g1 hg1cb
-  -- …and the RELEASED assignment IS the band write of the `ensures` value
+  -- …and the released assignment is the band write of the `ensures` value
   have hclear : update g1 (3*I+2) false = h0 := by
     have hO : ∀ j, j ≠ 3*I+2 → Nat.testBit (vMLastNat I jx) j = Nat.testBit V j := by
       intro j hj
@@ -453,7 +453,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
     show c_eval _ (c_eval (Com.embedU (BaseUCom.CNOT (3*(I-1)+2) (3*I+2)) : BaseCom dim)
       (pureOf dim g0)) = _
     rw [hcx, hmix, hclear]
-  -- the residual `underBinders … []` is DEFINITIONALLY the body but `rw` cannot see through it.
+  -- the residual `underBinders … []` is definitionally the body but `rw` cannot see through it.
   show satisfiesWriter maDefs (F+6) cc dim _ _
   rw [hin, hchan]
   have hcells : ∀ p ∈ writerCells maDefs (F+6) cc
@@ -464,7 +464,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
   refine satisfiesWriter_of_support maDefs (F+6) cc dim _ _ ?_ ?_
   · -- Hermiticity: each leg is an outer product and `1/2` is real
     simp [pureOf, Matrix.conjTranspose_add, Matrix.conjTranspose_smul, Matrix.conjTranspose_mul]
-  · -- one-sided support, leg by leg.  the `cb`-leg agrees BECAUSE `p.1 < 3*i+3 ≤ cb`.
+  · -- one-sided support, leg by leg.  the `cb`-leg agrees because `p.1 < 3*i+3 ≤ cb`.
     rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
         writer_proj_support maDefs (F+6) cc dim _ rfl (update h0 CB true) (by
           intro p hp
@@ -495,9 +495,9 @@ theorem gidneyMeasLastRev_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
   cases hC
   exact gidneyMeasLastRev_correct F c dim (J+1) CB hIc (by omega) hdim hcbd hcb
 
-/-- **THE ANTI-VACUITY WITNESS.**  `1 ≤ i`, `3*i+3 ≤ dim`, `cb+1 ≤ dim`, `3*i+3 ≤ cb`, the
-    `Ctx` binding for `i` and `hC` are ALL discharged together at a CONCRETE point, and `hC` is
-    SUPPLIED by the corpus's own lowering rather than assumed — so no circuit hypothesis and no
+/-- **The anti-vacuity witness.**  `1 ≤ i`, `3*i+3 ≤ dim`, `cb+1 ≤ dim`, `3*i+3 ≤ cb`, the
+    `Ctx` binding for `i` and `hC` are all discharged together at a concrete point, and `hC` is
+    supplied by the corpus's own lowering rather than assumed — so no circuit hypothesis and no
     context hypothesis survives.  `i = 1`, `cb = 6`, `dim = 7`. -/
 theorem gidneyMeasLastRev_row_is_satisfiable (F : Nat) :
     ∃ C : BaseCom 7,
@@ -510,19 +510,19 @@ theorem gidneyMeasLastRev_row_is_satisfiable (F : Nat) :
     gidneyMeasLastRev_meets_its_spec F { vars := [("i", ((1 : Nat) : ℂ))] } 7 0 6
       rfl (by omega) (by omega) (by omega) _ (gidneyMeasLastRev_lower 7 0 0 6)⟩
 
-/-- **AND THE WITNESS IS NOT AT A DEGENERATE PARAMETER.**  A witness whose loop range is empty
+/-- **And the witness is not at a degenerate parameter.**  A witness whose loop range is empty
     or whose cell aliases itself proves nothing; each clause below rules one of those out.
 
-  * `i = 1` is the SMALLEST value `requires 1 ≤ i` admits, and it is exactly where the prefix
-    `CX(3*(i-1)+2, 3*i+2)` stops being a SELF-LOOP: at `i = 0` the monus makes control `= 2 =`
+  * `i = 1` is the smallest value `requires 1 ≤ i` admits, and it is exactly where the prefix
+    `CX(3*(i-1)+2, 3*i+2)` stops being a self-loop: at `i = 0` the monus makes control `= 2 =`
     target and `c_eval_cx_basis`'s `c ≠ t` is unavailable.  At `i = 1` it is `CX(2,5)` — two
-    distinct wires, BOTH inside the band `q[0,6)`, so the prefix really runs.
-  * `cb = 6` is the SMALLEST slot `requires 3*i+3 ≤ cb` admits — the first slot strictly above the
-    data band — and it is DISTINCT from the measured wire `5`, which is `mxInto_chan_mixture`'s
+    distinct wires, both inside the band `q[0,6)`, so the prefix really runs.
+  * `cb = 6` is the smallest slot `requires 3*i+3 ≤ cb` admits — the first slot strictly above the
+    data band — and it is distinct from the measured wire `5`, which is `mxInto_chan_mixture`'s
     `j ≠ s`.  `dim = 7` is then the smallest width carrying both `3*i+3 ≤ dim` and `cb+1 ≤ dim`.
-  * `vMLast` MOVES the value there: `32 ↦ 0` (the release clears wire 5) and `36 ↦ 4` (the prefix
-    CX fires AND the release clears).  A parameter where `vMLast` were the identity would exercise
-    neither cell — `4 ↦ 4` is that case, and it is a fixed point only because the two cells CANCEL
+  * `vMLast` moves the value there: `32 ↦ 0` (the release clears wire 5) and `36 ↦ 4` (the prefix
+    CX fires and the release clears).  A parameter where `vMLast` were the identity would exercise
+    neither cell — `4 ↦ 4` is that case, and it is a fixed point only because the two cells cancel
     on wire 5, which is itself evidence that both ran. -/
 theorem gidneyMeasLastRev_witness_is_not_degenerate :
     (3*(1-1)+2 : Nat) ≠ 3*1+2
@@ -532,16 +532,16 @@ theorem gidneyMeasLastRev_witness_is_not_degenerate :
     · show relNat _ (cxNat _ _ _) = _
       decide
 
-/-- **THE RELEASE IS LOAD-BEARING IN THE `ensures`, NOT DECORATION.**  A proof that stopped after
-    the prefix `CX` would be about `cxNat`, and `cxNat` DISAGREES with `vMLast` on the released
+/-- **The release is load-bearing in the `ensures`, not decoration.**  A proof that stopped after
+    the prefix `CX` would be about `cxNat`, and `cxNat` disagrees with `vMLast` on the released
     wire — so it would not meet this block's cells. -/
 theorem gidneyMeasLastRev_release_is_load_bearing :
     Nat.testBit (vMLastNat 1 4) 5 ≠ Nat.testBit (cxNat 2 5 4) 5 := by decide
 
 
-/-- **THE `requires` THIS ROW LEANS ON, PINNED TO THE PARSE.**  `hcb : 3*i+3 ≤ cb` is not an
+/-- **The `requires` this row leans on, pinned to the parse.**  `hcb : 3*i+3 ≤ cb` is not an
     assumption the row invented: `6605c469` put the record-band separation into the `.prog` and the
-    fourth conjunct below IS it.  A `rfl`, so it goes RED if the conjunct is ever dropped — which
+    fourth conjunct below is it.  A `rfl`, so it goes red if the conjunct is ever dropped — which
     matters because `specTriple` does not read `requires` at all, so nothing else in this file
     would notice (`the-obligation-must-BE-the-parse-not-a-lean-def`). -/
 theorem gidneyMeasLastRev_requires_pinned : maGidneyMeasLastRevReq.requires

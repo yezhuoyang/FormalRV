@@ -32,7 +32,7 @@ Each proof follows the same skeleton as `_preserves_b0Idx` /
 * `clean_flagFalse` for position 1.
 * `style_controlledModAddConst_gate_carry_in_restored` for
   position 2 (the carry-in restore theorem is not in the
-  `ControlledModAdd` clean bundle, so we use the SQIR theorem directly — it's NOT in the
+  `ControlledModAdd` clean bundle, so we use the SQIR theorem directly — it's not in the
   forbidden list).
 * `clean_topCarryFalse` for position `2 + 2*bits`. -/
 

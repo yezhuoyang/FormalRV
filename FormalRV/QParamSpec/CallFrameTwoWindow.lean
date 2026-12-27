@@ -64,16 +64,16 @@ open Matrix
     (∀ f f', (∀ q, W q → f q = f' q) → ∀ q, W q → π f q = π f' q) ∧ (∀ f q, ¬ W q → π f q = f q).
 
 Opening the second window means: the congruence conclusion and the frame both move to `V`, while
-the congruence HYPOTHESIS stays at `W`.  At `V := W` the two definitions are the same term — that
+the congruence hypothesis stays at `W`.  At `V := W` the two definitions are the same term — that
 is `WindowLocalRW_self_eq_WindowLocal`, proved by `rfl`. -/
 
-/-- `π` READS only wires in `W` and WRITES only wires in `V`: agreeing on `W` fixes `π` on `V`,
+/-- `π` reads only wires in `W` and writes only wires in `V`: agreeing on `W` fixes `π` on `V`,
     and off `V` nothing moves. -/
 def WindowLocalRW (W V : Nat → Prop) (π : BasisFn → BasisFn) : Prop :=
   (∀ f f' : BasisFn, (∀ q, W q → f q = f' q) → ∀ q, V q → π f q = π f' q) ∧
   (∀ (f : BasisFn) (q : Nat), ¬ V q → π f q = f q)
 
-/-- **THE ONE-WINDOW PREDICATE IS THE TWO-WINDOW ONE WITH `V := W`** — the same term, not an
+/-- **The one-window predicate is the two-window one with `V := W`** — the same term, not an
     equivalent one.  Nothing in this file introduces a second notion of locality. -/
 theorem WindowLocalRW_self_eq_WindowLocal (W : Nat → Prop) (π : BasisFn → BasisFn) :
     WindowLocalRW W W π = WindowLocal W π := rfl
@@ -93,25 +93,25 @@ theorem WindowLocalRW.mono {W V W' V' : Nat → Prop} {π : BasisFn → BasisFn}
   · exact h.1 f f' (fun r hr => hff r (hWW r hr)) q hv
   · rw [h.2 f q hv, h.2 f' q hv]; exact hff q (hV'W' q hq)
 
-/-- **NOTHING IS LOST**: a two-window local map is one-window local on its READ window.  This is
+/-- **Nothing is lost**: a two-window local map is one-window local on its read window.  This is
     the arrow that lets every existing rule consume an `RW` hypothesis, and it is the one place
     `V ⊆ W` is genuinely needed. -/
 theorem WindowLocalRW.toWindowLocal {W V : Nat → Prop} {π : BasisFn → BasisFn}
     (h : WindowLocalRW W V π) (hsub : ∀ q, V q → W q) : WindowLocal W π :=
   WindowLocalRW.mono h (fun _ hq => hq) hsub (fun _ hq => hq)
 
-/-- a map that is one-window local on the SMALLER window, seen through a wider read window. -/
+/-- a map that is one-window local on the smaller window, seen through a wider read window. -/
 theorem WindowLocalRW.ofWindowLocal {W V : Nat → Prop} {π : BasisFn → BasisFn}
     (h : WindowLocal V π) (hsub : ∀ q, V q → W q) : WindowLocalRW W V π :=
   ⟨fun f f' hff q hq => h.1 f f' (fun r hr => hff r (hsub r hr)) q hq, h.2⟩
 
-/-- the identity WRITES NOTHING — the empty write window is inhabited, so `V` is not forced to
+/-- the identity writes nothing — the empty write window is inhabited, so `V` is not forced to
     be `W` by vacuity. -/
 theorem WindowLocalRW.id (W : Nat → Prop) : WindowLocalRW W (fun _ => False) id :=
   ⟨fun _ _ _ _ hq => absurd hq (fun h => h), fun _ _ _ => rfl⟩
 
-/-- two calls on the SAME pair of windows compose.  the middle step is the one that needs the
-    frame: `π₁ f` and `π₁ f'` agree on all of `W`, not just on `V`, because off `V` they ARE `f`
+/-- two calls on the same pair of windows compose.  the middle step is the one that needs the
+    frame: `π₁ f` and `π₁ f'` agree on all of `W`, not just on `V`, because off `V` they are `f`
     and `f'`. -/
 theorem WindowLocalRW.comp {W V : Nat → Prop} {π1 π2 : BasisFn → BasisFn}
     (h1 : WindowLocalRW W V π1) (h2 : WindowLocalRW W V π2) :
@@ -128,11 +128,11 @@ theorem WindowLocalRW.comp {W V : Nat → Prop} {π1 π2 : BasisFn → BasisFn}
 
 /-! ## §2  `gOut` — the write footprint of a `Gate`, the dual of `gIn`
 
-`gIn P g` (`GateLocality.lean` §1) says every wire the gate TOUCHES satisfies `P`.  `gOut P g` says
-every wire it WRITES satisfies `P` — so a `CX`'s control and a `CCX`'s two controls are exempt.
+`gIn P g` (`GateLocality.lean` §1) says every wire the gate touches satisfies `P`.  `gOut P g` says
+every wire it writes satisfies `P` — so a `CX`'s control and a `CCX`'s two controls are exempt.
 That asymmetry is exactly the powerProduct situation: the address band is read by controls only. -/
 
-/-- every wire a gate WRITES satisfies `P`.  controls are NOT written: `gOut P (CX c t) = P t`. -/
+/-- every wire a gate writes satisfies `P`.  controls are not written: `gOut P (CX c t) = P t`. -/
 def gOut (P : Nat → Prop) : Gate → Prop
   | .I         => True
   | .X q       => P q
@@ -140,8 +140,8 @@ def gOut (P : Nat → Prop) : Gate → Prop
   | .CCX _ _ c => P c
   | .seq g h   => gOut P g ∧ gOut P h
 
-/-- **A GATE FIXES EVERY WIRE OUTSIDE ITS WRITE FOOTPRINT** — the frame half of `WindowLocalRW`
-    for a `Gate` tree, at the WRITE window. -/
+/-- **A gate fixes every wire outside its write footprint** — the frame half of `WindowLocalRW`
+    for a `Gate` tree, at the write window. -/
 theorem applyNat_frame_gOut (P : Nat → Prop) :
     ∀ g : Gate, gOut P g → ∀ (f : BasisFn) (q : Nat), ¬ P q → Gate.applyNat g f q = f q := by
   intro g
@@ -205,7 +205,7 @@ theorem gOut_downGate (P : Nat → Prop) (gt : Nat → Gate) :
       intro seed hs h
       exact ih (Gate.seq seed (gt t)) ⟨hs, h t (by omega)⟩ (fun k hk => h k (by omega))
 
-/-- **A `CCX` LEVEL WRITES ONLY ITS TARGET BAND** — the two control bands are read-only.  This
+/-- **A `CCX` level writes only its target band** — the two control bands are read-only.  This
     is the shape `powerProduct`'s body has, and the reason its address band can ride. -/
 theorem gOut_ccxLevel (P : Nat → Prop) (ca cs da ds ta ts : Nat) :
     ∀ m, (∀ k, k < m → P (ta + ts * k)) → gOut P (ccxLevel ca cs da ds ta ts m) :=
@@ -221,7 +221,7 @@ theorem gOut_xLevel (P : Nat → Prop) (ta ts : Nat) :
     ∀ m, (∀ k, k < m → P (ta + ts * k)) → gOut P (xLevel ta ts m) :=
   gOut_ascGate P (xCell ta ts)
 
-/-- **THE LEAF**: a gate whose wires are all in `W` and whose TARGETS are all in `V` is
+/-- **The leaf**: a gate whose wires are all in `W` and whose targets are all in `V` is
     `WindowLocalRW W V`.  `gIn` is discharged by `GateLocality` §1–§2; `gOut` by the combinators
     just above. -/
 theorem WindowLocalRW.ofGate (W V : Nat → Prop) (hsub : ∀ q, V q → W q) (g : Gate)
@@ -237,9 +237,9 @@ line is common, and it is stated here once for the two-window rules of §4.
 
 Content: `satCells` is stabilisation by `cellsProj`; a pair channel moves the basis expansion of
 `ρ` label-wise; an entry whose two labels are not both met by `L` is `0` (`entries_of_stab`).  So
-the ONLY thing that can be asked of `π` is what it does to the labels `L` admits. -/
+the only thing that can be asked of `π` is what it does to the labels `L` admits. -/
 
-/-- **`π` MAPS LABELS-MEETING-`L` TO LABELS-MEETING-`M` ⟹ `CellStep`.** -/
+/-- **`π` maps labels-meeting-`L` to labels-meeting-`M` ⟹ `CellStep`.** -/
 theorem CellStep.ofMeet {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (L M : List (Nat × Bool))
     (hLdim : ∀ p ∈ L, p.1 < dim) (hMdim : ∀ p ∈ M, p.1 < dim)
@@ -270,8 +270,8 @@ theorem CellStep.ofMeet {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
 
 /-! ## §4  The two-window call rule
 
-The `hmeet` of §3, computed from TWO windows.  A caller state in `L` is a combination of labels `f`
-meeting `L`; each such `f` agrees with the callee's canonical input `g₀` on the READ window `W`
+The `hmeet` of §3, computed from two windows.  A caller state in `L` is a combination of labels `f`
+meeting `L`; each such `f` agrees with the callee's canonical input `g₀` on the read window `W`
 (that is `hW` + `hpre` + `hg₀`, unchanged).  Then, per post cell `p`:
 
   * `V p.1` — `π f` and `π g₀` agree there (`hcongr`, from agreement on `W`), so the value is read
@@ -279,10 +279,10 @@ meeting `L`; each such `f` agrees with the callee's canonical input `g₀` on th
   * `¬ V p.1` — `π f p.1 = f p.1` (`hframe`), so the value is read off the CALLER's pre: `hpostF`.
 
 The second bullet is the new one: it now fires on all of `W \ V`, where `ofCall` would have sent
-the cell to `hpostW`.  `V ⊆ W` is NOT needed for soundness and is therefore not a hypothesis. -/
+the cell to `hpostW`.  `V ⊆ W` is not needed for soundness and is therefore not a hypothesis. -/
 
-/-- **THE READ/WRITE CALL RULE.**  `W` feeds `hcongr`; `V` feeds `hframe` and the post
-    split.  Cells of the caller's post inside `W \ V` RIDE: they are discharged from `L`. -/
+/-- **The read/write call rule.**  `W` feeds `hcongr`; `V` feeds `hframe` and the post
+    split.  Cells of the caller's post inside `W \ V` ride: they are discharged from `L`. -/
 theorem CellStep.ofCallRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (W V : Nat → Prop)
     (hcongr : ∀ f f' : BasisFn, (∀ q, W q → f q = f' q) → ∀ q, V q → π f q = π f' q)
@@ -321,9 +321,9 @@ theorem CellStep.ofCallRWLocal {dim : Nat} (C : BaseCom dim) (π : BasisFn → B
     CellStep dim C L M :=
   CellStep.ofCallRW C π hpair W V hloc.1 hloc.2 L M Lpre g0 hLdim hMdim hW hpre hg0 hpostV hpostF
 
-/-- **THE RULE A LINK ACTUALLY CITES.**  The callee's post is the cell list `Mc` that
+/-- **The rule a link actually cites.**  The callee's post is the cell list `Mc` that
     `specTriple_meets` hands back; the caller's post is drawn from `Mc` only where the callee
-    WRITES (`hM` at `V`), and from the caller's own pre everywhere else (`hpostF` at `¬V`).
+    writes (`hM` at `V`), and from the caller's own pre everywhere else (`hpostF` at `¬V`).
 
 Compare `CellStep.ofCallCells`: there `hM` is quantified over `W p.1`, so a read-only band inside
 the footprint had to be a member of the callee's `ensures`.  That is the demand no `spec` block
@@ -342,8 +342,8 @@ theorem CellStep.ofCallCellsRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → B
   CellStep.ofCallRWLocal C π hpair W V hloc L M Lpre g0 hLdim hMdim hW hpre hg0
     (fun p hp hv => hMc p (hM p hp hv)) hpostF
 
-/-- **THE `ofRow` FORM**: the READ window is fixed to the wires the callee's `assumes`
-    names, so `hW` disappears, and only the WRITE window `V` is left to choose.  This is the
+/-- **The `ofRow` form**: the read window is fixed to the wires the callee's `assumes`
+    names, so `hW` disappears, and only the write window `V` is left to choose.  This is the
     two-window rule a paper-lane link should cite. -/
 theorem CellStep.ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (V : Nat → Prop)
@@ -361,11 +361,11 @@ theorem CellStep.ofRowRW {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn
 
 /-! ## §5  Anti-vacuity and strictness
 
-At `V := W` the two-window rules are the one-window ones.  This section shows they are STRICTLY
+At `V := W` the two-window rules are the one-window ones.  This section shows they are strictly
 stronger, on the
 smallest instance of the powerProduct shape: a `CX` whose control is a read-only "address" wire and
-whose target is the callee's output.  All of `ofCallCellsRW`'s hypotheses hold, the step is TRUE,
-and `ofCallCells`'s `hM` — quantified over the READ window — is FALSE for the same data. -/
+whose target is the callee's output.  All of `ofCallCellsRW`'s hypotheses hold, the step is true,
+and `ofCallCells`'s `hM` — quantified over the read window — is false for the same data. -/
 
 /-- `gOut` does not see controls (that is the whole asymmetry)… -/
 theorem gOut_ignores_controls : gOut (fun q => q = 1) (Gate.CX 0 1) := rfl
@@ -376,10 +376,10 @@ theorem gOut_is_refutable : ¬ gOut (fun q => q < 3) (Gate.CX 0 5) := by
   have h5 : (5 : Nat) < 3 := h
   omega
 
-/-- **STRICTLY STRONGER.**  `dim = 2`, `C = CX 0 1`: the read window is `{0,1}`, the write
+/-- **Strictly stronger.**  `dim = 2`, `C = CX 0 1`: the read window is `{0,1}`, the write
     window is `{1}`.  The callee's post `Mc = [(1,1)]` is silent about wire `0` — exactly as
     `spec powerProduct`'s `ensures` is silent about the address band — yet the caller's post
-    `M = [(0,1),(1,1)]` names it, because it RIDES.  `ofCallCellsRW` proves the step; the shipped
+    `M = [(0,1),(1,1)]` names it, because it rides.  `ofCallCellsRW` proves the step; the shipped
     `ofCallCells`'s `hM` is false on this data, so it cannot. -/
 theorem ofCallCellsRW_is_strictly_stronger_than_ofCallCells :
     ∃ (C : BaseCom 2) (π : BasisFn → BasisFn) (W V : Nat → Prop)

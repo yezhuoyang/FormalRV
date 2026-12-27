@@ -38,7 +38,7 @@ theorem iqrFloor_le (wExp mv nA : Nat) : iqrFloor wExp mv nA ≤ mv * wExp :=
 /-- `D = ladderLen(wExp, nA, m, 0)`, in ℕ. -/
 def iqrDepth (wExp mv nA : Nat) : Nat := mv * wExp - iqrFloor wExp mv nA
 
-/-- the circuit `gIdealIQFTRead` lowers to: stages `D … D+wExp-1` of the SAME swap-free
+/-- the circuit `gIdealIQFTRead` lowers to: stages `D … D+wExp-1` of the same swap-free
     inverse-QFT ladder the vanilla lane already proved, over the band starting at `expWire + L`. -/
 noncomputable def iqrCom (dim base' D w : Nat) : BaseCom dim :=
   ascCom (fun j => stageCom dim base' (D + j)) w
@@ -67,7 +67,7 @@ theorem iqr_writeBits_eq_bandOverW (b n V : Nat) (g : BasisFn) :
       FormalRV.QParam.Ex1W.bandOverW_off g (fun i => b + i) V n w (fun i hi => h i hi)
     rw [h1, h2]
 
-/-- the THREE-band `assumes` writer, as ONE `bandOverW` over the `p` background. -/
+/-- the three-band `assumes` writer, as one `bandOverW` over the `p` background. -/
 theorem iqr_writeBits_splice (b D wd x z : Nat) (g : BasisFn) (hx : x < 2 ^ D) :
     writeBits (strideWires (b + D) 1 wd) z (writeBits (strideWires b 1 D) x g)
       = bandOverW g (fun i => b + i) (D + wd) (x + 2 ^ D * z) := by

@@ -31,7 +31,7 @@ open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 
 /-! ## §12. The read-off is one object — `Tr(P ρ)` and `Tr(P ρ Pᴴ)` merged
 
-**A DIVERGENCE FROM §1 DJ, FOUND BY COMPARING THE TWO SPEC FILES, AND CLOSED HERE.**
+**A divergence from §1 DJ, found by comparing the two spec files, and closed here.**
 
 The two exercises spell the Born read-off differently:
 
@@ -41,15 +41,15 @@ The two exercises spell the Born read-off differently:
 | read-off | `Tr(P ρ Pᴴ)`, then `.re` | `Tr(P ρ)`, stays in ℂ |
 
 `NORM.md`: *"if two evaluators disagree, that is a defect to close, not a distinction to
-maintain."*  They do NOT disagree — but the reason is a THEOREM, and nothing in the tree stated it:
+maintain."*  They do not disagree — but the reason is a theorem, and nothing in the tree stated it:
 `P` is Hermitian and idempotent, so `Pᴴ P = P` and cyclicity of the trace collapses the sandwich.
 
 **`readsProb_eq_born_sandwich` is that theorem**, and `readsProb_one` closes the loop to the
-SHIPPED one-wire read-off `CircBornRail.outcomeProb` — the exact counterpart of
-`FormalRV.Examples.DJ.Spec.probAllRecordsZero_one`.  ⇒ §2's `readsProb` is an EXTENSION of the canonical
+shipped one-wire read-off `CircBornRail.outcomeProb` — the exact counterpart of
+`FormalRV.Examples.DJ.Spec.probAllRecordsZero_one`.  ⇒ §2's `readsProb` is an extension of the canonical
 read-off, not a second one, and that is now compiled rather than asserted.
 
-§3's docstring already CLAIMED `recProj` "is itself a projector".  That was prose; §12.2 is the
+§3's docstring already claimed `recProj` "is itself a projector".  That was prose; §12.2 is the
 same sentence as theorems, and `readsProb`'s agreement with the canonical read-off depends on it.
 
 Two imports were added for this and for nothing else: `FormalRV.Core.UComUnitary`
@@ -57,16 +57,16 @@ Two imports were added for this and for nothing else: `FormalRV.Core.UComUnitary
 is the point — connecting to the shipped read-off is what "one semantics" means here.
 -/
 
--- `ᴴ` is SCOPED notation in `Matrix`, and this file does not open it above.  §12 only.
+-- `ᴴ` is scoped notation in `Matrix`, and this file does not open it above.  §12 only.
 open Matrix
 
 /-! #### §12.1 A computational-basis projector is Hermitian and idempotent -/
 
 /-! #### §12.2 Grover's `recProj` really is a projector — the docstring's claim, compiled
 
-The docstring of `recProj` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) says: *"A product of computational-basis projectors at DISTINCT
-wires, so it is itself a projector."*  That is PROSE.  Everything below is that sentence made into
-theorems, because `readsProb`'s agreement with the shipped Born read-off DEPENDS on it. -/
+The docstring of `recProj` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) says: *"A product of computational-basis projectors at distinct
+wires, so it is itself a projector."*  That is prose.  Everything below is that sentence made into
+theorems, because `readsProb`'s agreement with the shipped Born read-off depends on it. -/
 
 theorem recProj_succ (dim rec n s : Nat) :
     recProj dim rec (n + 1) s = recProj dim rec n s * proj (rec + n) dim (s.testBit n) := by
@@ -74,7 +74,7 @@ theorem recProj_succ (dim rec n s : Nat) :
   rw [List.range_succ, List.foldl_append]
   rfl
 
-/-- The band projector commutes with any single-wire projector OFF the band. -/
+/-- The band projector commutes with any single-wire projector off the band. -/
 theorem recProj_comm (dim rec s q : Nat) (b : Bool) : ∀ n, (∀ i, i < n → rec + i ≠ q) →
     recProj dim rec n s * proj q dim b = proj q dim b * recProj dim rec n s := by
   intro n
@@ -120,13 +120,13 @@ theorem recProj_idem (dim rec s : Nat) : ∀ n,
 
 /-! #### §12.3 The merge — `Tr(P ρ)` and `Tr(P ρ Pᴴ)` are the same number -/
 
-/-- **ONE READ-OFF, TWO SPELLINGS.**  §2 Grover's `readsProb` is `Tr(P ρ)`; §1 DJ's
+/-- **One read-off, two spellings.**  §2 Grover's `readsProb` is `Tr(P ρ)`; §1 DJ's
     `probAllRecordsZero` is `(Tr(P ρ Pᴴ)).re`.  They are the same object, and this is why: `P` is
     Hermitian and idempotent, so `Pᴴ P = P` and cyclicity collapses the sandwich.
 
-    Without this the exercise suite would carry TWO Born read-offs for one quantity — the exact
+    Without this the exercise suite would carry two Born read-offs for one quantity — the exact
     shape `NORM.md` forbids ("if two evaluators disagree, that is a defect to close, not a
-    distinction to maintain").  Nothing in the tree stated it; the agreement was PROSE. -/
+    distinction to maintain").  Nothing in the tree stated it; the agreement was prose. -/
 theorem readsProb_eq_born_sandwich (dim rec n s : Nat) (ρ : DensityMat dim) :
     readsProb dim rec n s ρ
       = Matrix.trace (recProj dim rec n s * ρ * (recProj dim rec n s)ᴴ) := by
@@ -136,7 +136,7 @@ theorem readsProb_eq_born_sandwich (dim rec n s : Nat) (ρ : DensityMat dim) :
 
 /-- …and therefore the shipped one-wire read-off `CircBornRail.outcomeProb` agrees with Grover's at
     a single record wire, exactly as `FormalRV.Examples.DJ.Spec.probAllRecordsZero_one` does for DJ.  This
-    is the evidence that §2's `readsProb` is an EXTENSION of the canonical read-off and not a
+    is the evidence that §2's `readsProb` is an extension of the canonical read-off and not a
     second one. -/
 theorem readsProb_one (dim r : Nat) (s : Nat) (ρ : DensityMat dim) :
     (readsProb dim r 1 s ρ).re
@@ -158,39 +158,39 @@ theorem readsProb_one (dim r : Nat) (s : Nat) (ρ : DensityMat dim) :
 
 /-! ## §13. `R` — the cost column.  `grover_R_count` is discharged (`§13.7`)
 
-**The RESOURCE path, and it stays independent**: nothing in this section mentions `BaseCom`,
+**The resource path, and it stays independent**: nothing in this section mentions `BaseCom`,
 `c_eval` or a matrix, exactly as §5 requires.  It is `Circ.costN?`, the shipped walk, on the
-ELABORATE — the rail the module doc's residual (a) identifies as the dischargeable one.  The end of it,
-`grover_R_count_holds`, is UNCONDITIONAL: no hypothesis beyond `2 ≤ n`, ∀ `k` (including `k = 0`),
+elaborate — the rail the module doc's residual (a) identifies as the dischargeable one.  The end of it,
+`grover_R_count_holds`, is unconditional: no hypothesis beyond `2 ≤ n`, ∀ `k` (including `k = 0`),
 ∀ marked string `s`, ∀ ancilla and record base.
 
-The pieces that are NOT routine, in the order they compose:
+The pieces that are not routine, in the order they compose:
 
   * `cost_reverse` — **cost is invariant under `Circ.reverse` on the fragment the uncompute lives
-    in.**  `elab_inv` is elaborate-THEN-reverse, so `mcz`'s uncompute reaches the cost walk as a
-    REVERSED term, and `reverse` swaps `seq` operands — so this is exactly commutativity of `Cost`
+    in.**  `elab_inv` is elaborate-then-reverse, so `mcz`'s uncompute reaches the cost walk as a
+    reversed term, and `reverse` swaps `seq` operands — so this is exactly commutativity of `Cost`
     `+`, which is why it is a theorem and not a `rfl`.
   * `cost_unrollAsc_const` / `cost_unrollAsc_maskIf` — the cost of an unrolled loop at abstract trip
-    count, in the `unrollAsc` form `elabAt` actually produces: the first for a CONSTANT cell, the
+    count, in the `unrollAsc` form `elabAt` actually produces: the first for a constant cell, the
     second for a cell a compile-time predicate switches on and off, whose answer is a `filter`
     length — which is literally `zeroBits`.
   * `andChain_cost` — **the AND chain costs `n − 2` Toffoli at abstract `n`.**  One `CCX` seed
     plus `n − 3` loop cells.  ℕ-truncation is load-bearing: `1 + (n − 3) = n − 2` needs `3 ≤ n`,
     which is exactly the branch `mcz`'s `ite` sends us down.
-  * `mcz_cost` — **one closed form covers BOTH branches of the compile-time `ite`.**  At
+  * `mcz_cost` — **one closed form covers both branches of the compile-time `ite`.**  At
     `n ≥ 3` the chain, the phase kick and the `.inv` are all live; at `n = 2` the `ite` erases the
-    chain entirely and `2(n−2) = 0` by the SAME truncation.  That the two meet is a theorem, not a
+    chain entirely and `2(n−2) = 0` by the same truncation.  That the two meet is a theorem, not a
     convention — and it is why `groverCost`'s `4k(n−2)` needs no side condition at `n = 2`.
-  * `costN_env_irrel` — **the cost walk does not read the environment on a GROUND elaborate.**
+  * `costN_env_irrel` — **the cost walk does not read the environment on a ground elaborate.**
     Forced by the `k`-loop, which elaborates its body under `("t", j) :: env` while the cost is read
-    at the OUTER `env` — the same two-environment split the `W` column hit at `toBaseCom`.  It is
-    not a workaround: it says the RESOURCE reading of an elaborated program is a property of the
+    at the outer `env` — the same two-environment split the `W` column hit at `toBaseCom`.  It is
+    not a workaround: it says the resource reading of an elaborated program is a property of the
     term alone, which is precisely what lets `R` be an independent column.
 
-§7's five `#guard` pins remain INSTANTIATION, which the norm says is never the claim; they are now
+§7's five `#guard` pins remain instantiation, which the norm says is never the claim; they are now
 redundant with `grover_R_count_holds` and are kept only as a cheap regression tripwire.
-This section does NOT touch `grover_R_count_symbolic`: the two are different statements about
-different objects — the concrete walk on the ELABORATE versus a single `CostExpr` witnessing it
+This section does not touch `grover_R_count_symbolic`: the two are different statements about
+different objects — the concrete walk on the elaborate versus a single `CostExpr` witnessing it
 symbolically — and nothing here makes the latter true.  The latter is proved in
 `FormalRV/Examples/Grover/SClose.lean` §8 (`grover_R_holds`), by re-walking the symbolic object
 with the same fold lemmas.
@@ -203,7 +203,7 @@ descent are not about Grover, so they live in `FormalRV/QParamSpec/Basis/CostAlg
 are opened above. -/
 
 
-/-- **THE AND CHAIN COSTS `n − 2` TOFFOLI**, at abstract `n` — one `CCX` seed plus `n − 3` loop
+/-- **The AND chain costs `n − 2` Toffoli**, at abstract `n` — one `CCX` seed plus `n − 3` loop
     cells.  ℕ-truncation is load-bearing: at `n = 3` the loop is empty and `1 + 0 = n − 2`; the
     identity `1 + (n − 3) = n − 2` needs `3 ≤ n`, which is exactly where `mcz`'s `ite` sends us. -/
 theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
@@ -223,7 +223,7 @@ theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
             (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
             ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))).costN? 0 env aenv = _
   rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_CCX, FormalRV.QParam.elab_forRange]
-  -- `g` must be given EXPLICITLY: `rw` cannot infer the cell family from the hypothesis alone.
+  -- `g` must be given explicitly: `rw` cannot infer the cell family from the hypothesis alone.
   have hloop := cost_unrollAsc_const env aenv 0 ({ t := 7, toff := 1 } : Cost)
     (g := fun k => elabAt groverGenv aenv (f + 1)
       (("j", (GExpr.lit 1).eval env aenv + k) :: env)
@@ -273,19 +273,19 @@ theorem andChain_elab_cRev (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : G
   · rw [FormalRV.QParam.elab_forRange]
     exact cRev_unrollAsc (fun j => by rw [FormalRV.QParam.elab_CCX]; rfl) _
 
-/-- **`mcz`'s COST AT ABSTRACT `n`, UNCOMPUTE INCLUDED — ONE FORMULA FOR `n ≥ 2`.**
+/-- **`mcz`'s cost at abstract `n`, uncompute included — one formula for `n ≥ 2`.**
 
     `2(n−2)` Toffoli — the chain and its reverse — and `3` Clifford for the phase kick, which is a
     `ctrl`-`Rz` at `k = 0`, i.e. `crzCost 0 = { cliff := 3 }`.
 
-    **The two branches of the compile-time `ite` are proved SEPARATELY and meet in ONE closed
+    **The two branches of the compile-time `ite` are proved separately and meet in one closed
     form.**  At `n = 2` there is no chain, no ancilla and no `.inv` — the `CZ 0 1` branch — and
     `2(n−2) = 0` by the same ℕ-truncation that `groverCost`'s `4k(n−2)` relies on.  At `n ≥ 3` the
     chain, its `.inv`, and the phase kick are all live.  That one expression covers both branches
-    is a THEOREM here, not a convention.
+    is a theorem here, not a convention.
 
-    The uncompute costs the same as the chain by `cost_reverse`, NOT by assumption: `elab_inv` is
-    elaborate-THEN-reverse, so the uncompute reaches the cost walk as a genuinely reversed term. -/
+    The uncompute costs the same as the chain by `cost_reverse`, not by assumption: `elab_inv` is
+    elaborate-then-reverse, so the uncompute reaches the cost walk as a genuinely reversed term. -/
 theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
     (hn : 2 ≤ nE.eval env aenv) :
     (elabAt groverGenv aenv (f + 9) env
@@ -324,10 +324,10 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
         (.lit (ancE.eval env aenv)) (by rw [hlit]; exact hn3)
       rw [hlit] at this
       exact this
-    -- the uncompute: `cost_reverse` on the elaborate of the FORWARD call, at the SAME fuel.
-    -- THE FUEL SHIFTED BY ONE WHEN `.inv` WENT AWAY, and the offsets below record it.  The old
-    -- `elab_inv` was a CONSTRUCTOR step: it consumed a fuel level (`f+1 ↦ f`) because the node was
-    -- a node.  `elab_callRev` peels a NAME, and the call underneath is elaborated at the fuel the
+    -- the uncompute: `cost_reverse` on the elaborate of the forward call, at the same fuel.
+    -- The fuel shifted by one when `.inv` went away, and the offsets below record it.  The old
+    -- `elab_inv` was a constructor step: it consumed a fuel level (`f+1 ↦ f`) because the node was
+    -- a node.  `elab_callRev` peels a name, and the call underneath is elaborated at the fuel the
     -- reversed call had — so both helpers are now instantiated one level higher.
     have hC : (elabAt groverGenv aenv (f + 5) env
         (Circ.callRev "andChain"
@@ -383,10 +383,10 @@ theorem xBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) :
       (fun k => rfl)]
   simp [nexpr_eval]
 
--- The X-mask is the ONE place `R` depends on the marked string.
+-- The X-mask is the one place `R` depends on the marked string.
 
-/-- A band whose cell is present or absent per a compile-time predicate costs the NUMBER OF
-    CELLS THE PREDICATE ADMITS — the `filter`-length form, which is exactly `zeroBits`. -/
+/-- A band whose cell is present or absent per a compile-time predicate costs the number of
+    cells the predicate admits — the `filter`-length form, which is exactly `zeroBits`. -/
 theorem cost_unrollAsc_maskIf (env : VarEnv) (aenv : ArrEnv) (p : Nat → Bool) {g : Nat → Circ}
     (hg : ∀ k, (g k).costN? 0 env aenv
       = some (if p k then ({} : Cost) else { cliff := 1 })) :
@@ -404,8 +404,8 @@ theorem cost_unrollAsc_maskIf (env : VarEnv) (aenv : ArrEnv) (p : Nat → Bool) 
       · simp [hp, cost_add_eq]
       · simp [hp, cost_add_eq]
 
-/-- **THE X-MASK COSTS `zeroBits s n`** — one `X` on every low bit of `s` that is ZERO, and
-    nothing on the bits that are one.  This is the ONLY point at which Grover's resource line
+/-- **The X-mask costs `zeroBits s n`** — one `X` on every low bit of `s` that is zero, and
+    nothing on the bits that are one.  This is the only point at which Grover's resource line
     depends on the marked string, which is why `groverCost` carries `s` at all. -/
 theorem xMask_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) (sv : Nat) :
     (elabAt groverGenv aenv (f + 3) env
@@ -434,7 +434,7 @@ theorem xMask_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) (sv : N
 
 /-! #### §13.6 Oracle and diffusion -/
 
-/-- **THE ORACLE'S COST**: two X-masks and one `mcz`. -/
+/-- **The oracle's cost**: two X-masks and one `mcz`. -/
 theorem groverOracle_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE sE ancE : GExpr)
     (hn : 2 ≤ nE.eval env aenv) :
     (elabAt groverGenv aenv (f + 12) env
@@ -465,7 +465,7 @@ theorem groverOracle_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE sE ancE :
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq]
   exact ⟨by omega, by omega, by omega, trivial, trivial⟩
 
-/-- **THE DIFFUSION'S COST**: four uniform bands and one `mcz`. -/
+/-- **The diffusion's cost**: four uniform bands and one `mcz`. -/
 theorem groverDiffusion_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (hn : 2 ≤ (GExpr.var "n").eval env aenv) :
     (elabAt groverGenv aenv (f + 12) env FormalRV.QParamSpec.Programs.groverDiffusion).costN? 0 env aenv
@@ -490,11 +490,11 @@ theorem groverDiffusion_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
 
 /-! #### §13.7 The environment is irrelevant on a ground elaborate, and the assembly -/
 
-/-- **THE COST WALK DOES NOT READ THE ENVIRONMENT ON A GROUND ELABORATE.**
+/-- **The cost walk does not read the environment on a ground elaborate.**
 
     Needed because the `k`-loop elaborates its body under `("t", j) :: env` while the cost walk
-    runs at the OUTER `env` — the same two-environment split the `W` column hit at `toBaseCom`.
-    It is not a workaround: it says the RESOURCE reading of an ELABORATED program is a property of
+    runs at the outer `env` — the same two-environment split the `W` column hit at `toBaseCom`.
+    It is not a workaround: it says the resource reading of an elaborated program is a property of
     the term alone, which is exactly why `R` can be an independent column. -/
 theorem costN_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ),
     FormalRV.QParam.isGround c = true → ∀ n, c.costN? n env aenv = c.costN? n env' aenv := by
@@ -540,7 +540,7 @@ theorem costN_env_irrel (aenv : ArrEnv) (env env' : VarEnv) : ∀ (c : Circ),
               | some x, some y => some (x + y) | _, _ => none)
       rw [iha env env' h.1 n, ihb env env' h.2 n]
 
-/-- **ONE GROVER ITERATION** — oracle then diffusion.  TWO ENVIRONMENTS: the body is
+/-- **One Grover iteration** — oracle then diffusion.  Two environments: the body is
     elaborated under the loop's binder, the cost read at the outer environment. -/
 theorem iter_cost (aenv : ArrEnv) (envE envC : VarEnv) (f : Nat)
     (hn : 2 ≤ (GExpr.var "n").eval envE aenv) :
@@ -567,8 +567,8 @@ theorem iter_cost (aenv : ArrEnv) (envE envC : VarEnv) (f : Nat)
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq]
   exact ⟨by omega, by omega, by omega, trivial, trivial⟩
 
-/-- **THE `k`-LOOP** — `k` identical iterations.  At `k = 0` this is `some {}`: the closed
-    form's `28k(n−2)` is `0`, so the ZERO-TRIP case is covered by the same expression rather than
+/-- **The `k`-loop** — `k` identical iterations.  At `k = 0` this is `some {}`: the closed
+    form's `28k(n−2)` is `0`, so the zero-trip case is covered by the same expression rather than
     excluded by a side condition. -/
 theorem kLoop_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (hn : 2 ≤ (GExpr.var "n").eval env aenv) :
@@ -596,11 +596,11 @@ theorem kLoop_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
       (fun j => iter_cost aenv (("t", (GExpr.lit 0).eval env aenv + j) :: env) env f hn)]
   simp [nexpr_eval]
 
-/-- **THE RECORD BAND** — `n` measurements and `n` Clifford (each cell is `measure ⨾ cif (X)`,
+/-- **The record band** — `n` measurements and `n` Clifford (each cell is `measure ⨾ cif (X)`,
     and classical feedback does not raise the gate class).
 
-    **THE CLIFFORD FIGURE FELL FROM `2n` TO `n`, AND THAT IS THE CELL, NOT A RELAXED CLAIM.**
-    `Circ.mzRecord q r` was `measure q q ⨾ cif q (CX q r ⨾ X q)` — TWO Cliffords per released qubit,
+    **The Clifford figure fell from `2n` to `n`, and that is the cell, not a relaxed claim.**
+    `Circ.mzRecord q r` was `measure q q ⨾ cif q (CX q r ⨾ X q)` — two Cliffords per released qubit,
     the `CX` copying the outcome onto a durable wire.  `Circ.mzInto q r` is
     `measure q r ⨾ cif r (X q)`: the measurement writes `r` itself, so only the reset remains. -/
 theorem recordBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE recE : GExpr) :
@@ -616,7 +616,7 @@ theorem recordBand_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE recE : GExp
       (fun k => rfl)]
   simp [nexpr_eval]
 
-/-- **THE WHOLE PROGRAM'S COST, AT ABSTRACT `n`, `k` AND `s`** — the opening `H`-layer, the
+/-- **The whole program's cost, at abstract `n`, `k` and `s`** — the opening `H`-layer, the
     `k`-loop, the record band. -/
 theorem groverProg_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
     (hn : 2 ≤ (GExpr.var "n").eval env aenv) :
@@ -644,13 +644,13 @@ theorem groverProg_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat)
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq]
   refine ⟨by ring, by ring, by ring, ?_, ?_⟩ <;> first | trivial | omega
 
-/-- **`grover_R_count` — DISCHARGED.**  The shipped concrete cost walk on the elaborate
-    equals `groverCost n k s` at EVERY parameter point with `n ≥ 2`, for every `k` (including
+/-- **`grover_R_count` — discharged.**  The shipped concrete cost walk on the elaborate
+    equals `groverCost n k s` at every parameter point with `n ≥ 2`, for every `k` (including
     `k = 0`), every marked string `s`, and every ancilla / record base.
 
-    This is the `R` line the norm asks for and NOT `grover_R_count_symbolic`, which is about the
-    SYMBOLIC object and which no amount of work here makes true.  It is nonetheless TRUE and
-    PROVED — `FormalRV.Examples.Grover.SClose.grover_R_holds` — so the two walks agree at every parameter point. -/
+    This is the `R` line the norm asks for and not `grover_R_count_symbolic`, which is about the
+    symbolic object and which no amount of work here makes true.  It is nonetheless true and
+    proved — `FormalRV.Examples.Grover.SClose.grover_R_holds` — so the two walks agree at every parameter point. -/
 theorem grover_R_count_holds : grover_R_count := by
   intro n k s anc rec hn
   show (elabAt groverGenv [] (15 + 17) (groverEnv n k s anc rec) groverProg).costN? 0

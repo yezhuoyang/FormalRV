@@ -125,7 +125,7 @@ abbrev MpfDefines (genv : GadgetEnv) : Prop :=
                 Circ.skip))
 
 set_option maxHeartbeats 2000000 in
-/-- the `maskedPhaseFlips` CALL, at ARBITRARY argument expressions, lowers to `mpfCom`. -/
+/-- the `maskedPhaseFlips` call, at arbitrary argument expressions, lowers to `mpfCom`. -/
 theorem mpf_arg_lower (genv : GadgetEnv) (hdef : MpfDefines genv) (dim f : Nat) (aenv : ArrEnv)
     (eenv venv : VarEnv)
     (kLE kHE plE phE toE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -206,7 +206,7 @@ abbrev uppBody (W PB PS SL SS KL KH PL PH TO CB : GExpr) : Circ :=
   Circ.seq (Circ.forRange "i" (.lit 0) W (uppCell PB PS SL SS CB))
     (Circ.call "maskedPhaseParity" [W, KL, KH, PL, PH, TO, CB] (MapExpr.gen (.var "#i")))
 
-/-- **THE TRANSCRIPTION IS THE FILE.** -/
+/-- **The transcription is the file.** -/
 theorem upp_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "ge2021UnlookPhaseup" = some d
       ∧ d.params = ["W", "posBase", "posStride", "segLen", "segStride", "kL", "kH",

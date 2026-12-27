@@ -29,7 +29,7 @@ noncomputable def ascCom (dim : Nat) (cell : Nat → BaseCom dim) : Nat → Base
   | 0     => Com.cskip
   | k + 1 => Com.useq (ascCom dim cell k) (cell k)
 
-/-- …and the matrix it conjugates by.  The NEW factor is on the LEFT: `useq a b` runs `a` first,
+/-- …and the matrix it conjugates by.  The new factor is on the left: `useq a b` runs `a` first,
     so `b`'s matrix multiplies last. -/
 noncomputable def ascMat (dim : Nat) (M : Nat → Square dim) : Nat → Square dim
   | 0     => 1
@@ -47,7 +47,7 @@ theorem ascMat_succ (dim : Nat) (M : Nat → Square dim) (k : Nat) :
 
 /-! ## §2 The channel identity -/
 
-/-- **A FOLD OF CONJUGATIONS CONJUGATES BY THE FOLD.** -/
+/-- **A fold of conjugations conjugates by the fold.** -/
 theorem c_eval_ascCom (dim : Nat) (cell : Nat → BaseCom dim) (M : Nat → Square dim)
     (hcell : ∀ (k : Nat) (ρ : DensityMat dim), c_eval (cell k) ρ = M k * ρ * (M k).conjTranspose) :
     ∀ (m : Nat) (ρ : DensityMat dim),
@@ -66,9 +66,9 @@ theorem c_eval_ascCom (dim : Nat) (cell : Nat → BaseCom dim) (M : Nat → Squa
 
 /-! ## §3 The basis action -/
 
-/-- **A DIAGONAL FOLD IS THE PRODUCT OF ITS SCALARS.**
+/-- **A diagonal fold is the product of its scalars.**
 
-The hypothesis is BOUNDED (`k < m`) for the reason every loop rule in this tree is: a cell family
+The hypothesis is bounded (`k < m`) for the reason every loop rule in this tree is: a cell family
 is only constrained where the loop actually runs it, and an unbounded version is unmeetable by a
 `.prog` whose wire-fit `requires` is itself bounded. -/
 theorem ascMat_on_basis (dim : Nat) (M : Nat → Square dim) (φ : Nat → ℂ) (f : BasisFn) :
@@ -97,7 +97,7 @@ theorem ascCom_eq_foldl (dim : Nat) (cell : Nat → BaseCom dim) :
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ← ih]
       rfl
 
-/-- **AN ASCENDING `Circ` LOOP LOWERS TO `ascCom`** — the cell's own lowering is the only
+/-- **An ascending `Circ` loop lowers to `ascCom`** — the cell's own lowering is the only
 thing that names what the loop does. -/
 theorem toBaseCom_unrollAsc_asc {dim : Nat} (aenv : ArrEnv) (venv : List (String × Nat))
     (off : Nat) (g : Nat → Circ) (cell : Nat → BaseCom dim)
@@ -109,11 +109,11 @@ theorem toBaseCom_unrollAsc_asc {dim : Nat} (aenv : ArrEnv) (venv : List (String
 
 /-! ## §4b An involution repeated — `H^n` is `I` or `H`
 
-`primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times, and its `ensures` is a Σ whose
+`primer`'s `hLayerCollapsed` applies `H` to one wire `n` times, and its `ensures` is a Σ whose
 coefficients (`hIter`) are exactly that parity case split. The content is `H² = I` and nothing
 else, so it is stated over an arbitrary involution and the `H` instance is a corollary. -/
 
-/-- **A CONSTANT PRODUCT OF AN INVOLUTION COLLAPSES BY PARITY.** -/
+/-- **A constant product of an involution collapses by parity.** -/
 theorem ascMat_const_involutive (dim : Nat) (M : Square dim) (hM : M * M = 1) :
     ∀ n, ascMat dim (fun _ => M) n = if n % 2 = 0 then 1 else M := by
   intro n
@@ -125,7 +125,7 @@ theorem ascMat_const_involutive (dim : Nat) (M : Square dim) (hM : M * M = 1) :
       · rw [ite_eq_left hk, Matrix.mul_one, ite_eq_right (by omega)]
       · rw [ite_eq_right hk, hM, ite_eq_left (by omega)]
 
-/-- **`n` `H`s ON ONE WIRE, AS A CONJUGATION.**  The form `specTriple_of_conjugation`
+/-- **`n` `H`s on one wire, as a conjugation.**  The form `specTriple_of_conjugation`
     consumes: `I` at even `n`, `H` at odd `n`. -/
 theorem c_eval_hRepeat (dim q : Nat) (hq : q < dim) (n : Nat) (ρ : DensityMat dim) :
     c_eval ((List.range n).foldl
@@ -138,7 +138,7 @@ theorem c_eval_hRepeat (dim q : Nat) (hq : q < dim) (n : Nat) (ρ : DensityMat d
 
 /-! ## §5 Anti-vacuity -/
 
-/-- §3 IS NOT VACUOUS, AND NOT AT A TRIVIAL SCALAR: two `Z`s on wire `0` over `|1⟩` multiply to
+/-- §3 is not vacuous, and not at a trivial scalar: two `Z`s on wire `0` over `|1⟩` multiply to
 `(-1)*(-1) = 1`, and the rule computes that product rather than assuming it. -/
 theorem ascMat_on_basis_is_satisfiable (dim : Nat) (hd : 0 < dim) :
     ascMat dim (fun _ => uc_eval (BaseUCom.Z 0 : BaseUCom dim)) 2

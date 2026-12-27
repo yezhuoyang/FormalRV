@@ -183,7 +183,7 @@ theorem tcount_sqir_style_modAddConst_clean_candidate
         tcount_sqir_style_compareConst_candidate]
   omega
 
-/-- **THE clean modular add-constant gate (= `ModularAdder/Cuccaro`'s gate):
+/-- **The clean modular add-constant gate (= `ModularAdder/Cuccaro`'s gate):
 T-count = 56·bits** (0 in the dispatched `c = 0` identity case) — the object
 verified by `sqir_style_modAddConst_clean_gate`'s correctness bundle. -/
 theorem tcount_sqir_style_modAddConst_clean_gate (bits N c : Nat) :
@@ -211,8 +211,8 @@ private theorem tcount_sqir_style_controlledModAddConst_candidate
         tcount_sqir_conditionalSubConstGate, tcount_sqir_controlledCompareConst]
   omega
 
-/-- **THE controlled clean modular add-constant gate: T-count = 56·bits**
-(0 for `c = 0`).  ModMult's `112·bits²` = `2 × bits ×` THIS count — the
+/-- **The controlled clean modular add-constant gate: T-count = 56·bits**
+(0 for `c = 0`).  ModMult's `112·bits²` = `2 × bits ×` this count — the
 per-layer anchor beneath the proven composite. -/
 theorem tcount_sqir_style_controlledModAddConst_gate
     (bits q_start N c controlIdx flagPos : Nat) :

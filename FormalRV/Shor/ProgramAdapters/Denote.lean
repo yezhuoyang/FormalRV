@@ -49,7 +49,7 @@ checked by the kernel.
 namespace FormalRV.Shor.ProgramAdapters.Denote
 
 
--- These modules previously LIVED in `FormalRV.Shor.Program`, so the frozen layer's names
+-- These modules previously lived in `FormalRV.Shor.Program`, so the frozen layer's names
 -- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
 -- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
 open FormalRV.Shor.Program
@@ -83,8 +83,8 @@ def ShorCfg.env (cfg : ShorCfg) : List (String × Nat) :=
 
 /-! ## 2. The structural matcher. -/
 
-/-- What a matching program yields: the two binder names it uses, and the four ARGUMENT
-    EXPRESSIONS its `modMulMCP` call is applied to (data width, modulus, multiplier base,
+/-- What a matching program yields: the two binder names it uses, and the four argument
+    expressions its `modMulMCP` call is applied to (data width, modulus, multiplier base,
     inverse base). Everything the denotation needs is read out of the program text. -/
 structure ShorSkeleton where
   /-- Name of the precision-width parameter (`"m"` in the frozen program). -/
@@ -95,9 +95,9 @@ structure ShorSkeleton where
   bitsE : GExpr
   /-- The modulus argument expression. -/
   NE    : GExpr
-  /-- The BASE of the multiplier argument (the `a` in `a^(2^(m-1-j)) mod N`). -/
+  /-- The base of the multiplier argument (the `a` in `a^(2^(m-1-j)) mod N`). -/
   aE    : GExpr
-  /-- The BASE of the inverse-multiplier argument. -/
+  /-- The base of the inverse-multiplier argument. -/
   ainvE : GExpr
 deriving Repr, DecidableEq
 
@@ -113,7 +113,7 @@ deriving Repr, DecidableEq
       ⨾ prim "measure_phase" [var m]
 
     and returns the argument expressions. Every occurrence of the precision variable must be
-    the SAME name, the loop binder must be the one the exponent uses, the exponent must be
+    the same name, the loop binder must be the one the exponent uses, the exponent must be
     LSB-first `m-1-j` (assumption A2), and all three moduli must be the same expression.
     Anything else — a missing stage, a permuted stage, an MSB-first exponent, a different
     gadget name, a non-zero loop start — returns `none`. -/
@@ -138,9 +138,9 @@ def matchShorProgram : Circ → Option ShorSkeleton
 
 /-! ## 3. The denotation. -/
 
-/-- **THE TOP-LEVEL DENOTATION.** `denoteShorProgram cfg p` is the Shor success probability
-    OF THE PROGRAM TEXT `p`: it matches `p` against the skeleton, evaluates the argument
-    expressions it finds THERE in `cfg`'s environment, and returns the repo's
+/-- **The top-level denotation.** `denoteShorProgram cfg p` is the Shor success probability
+    of the program text `p`: it matches `p` against the skeleton, evaluates the argument
+    expressions it finds there in `cfg`'s environment, and returns the repo's
     `probability_of_success` at the AST oracle family those arguments generate.
 
     Note what is read from `p` and what from `cfg`: the base `a`, the modulus `N`, the data
@@ -150,7 +150,7 @@ def matchShorProgram : Circ → Option ShorSkeleton
 
     The interpretation of the three `prim` stages is assumption A1: `probability_of_success`
     unfolds to `QPE_var_lsb` on `|0…0⟩|1⟩|0…0⟩` followed by the Born-rule sum, which is what
-    `npar_H ; controlled-powers ; QFTinv ; measure_phase` is DECLARED to mean. -/
+    `npar_H ; controlled-powers ; QFTinv ; measure_phase` is declared to mean. -/
 noncomputable def denoteShorProgram (cfg : ShorCfg) (p : Circ) : Option ℝ :=
   match matchShorProgram p with
   | none   => none
@@ -172,7 +172,7 @@ theorem matchShorProgram_shorProgram :
       = some { mVar := "m", jVar := "j", bitsE := var "bits", NE := var "N"
              , aE := var "a", ainvE := var "ainv" } := rfl
 
-/-- **THE LINK — the frozen syntax denotes the existing semantics.**
+/-- **The link — the frozen syntax denotes the existing semantics.**
 
     The denotation of `shorProgram` is exactly the quantity
     `SpecTransplant.astShorProgram_correct` bounds. Proved by `rfl`: the matcher runs on the
@@ -186,14 +186,14 @@ theorem denote_shorProgram_eq (cfg : ShorCfg) :
 
 /-! ## 4. The capstone, about the frozen program. -/
 
-/-- **CAPSTONE — vanilla Shor's success bound, stated about the FROZEN PROGRAM.**
+/-- **Capstone — vanilla Shor's success bound, stated about the frozen program.**
 
-    The program `shorProgram` DENOTES a probability, and that probability is `≥ κ/(log₂ N)⁴`.
+    The program `shorProgram` denotes a probability, and that probability is `≥ κ/(log₂ N)⁴`.
     The bound is now attached to the program text: `denoteShorProgram cfg shorProgram` is a
     function of `shorProgram`, so it cannot be satisfied by a different program (see the
     guards in §5).
 
-    Proof: rewrite with `denote_shorProgram_eq` and apply the EXISTING
+    Proof: rewrite with `denote_shorProgram_eq` and apply the existing
     `SpecTransplant.astShorProgram_correct_wt`. Nothing is re-proved. -/
 theorem shorProgram_succeeds (cfg : ShorCfg)
     (h_basic : BasicSetting cfg.a cfg.r cfg.N cfg.m cfg.bits)
@@ -225,12 +225,12 @@ theorem shorProgram_succeeds_of_wt (cfg : ShorCfg)
 
 If the matcher were trivially total, §4 would say nothing. These `#guard`s (kernel-checked
 every build) show it rejects mangled programs, and the `rfl` theorems show that a program
-which differs only in its ARGUMENTS denotes a different probability. -/
+which differs only in its arguments denotes a different probability. -/
 
 -- The frozen program is denotable.
 #guard (matchShorProgram shorProgram).isSome
 
--- A mangled program (the whole controlled-powers loop deleted) denotes NOTHING.
+-- A mangled program (the whole controlled-powers loop deleted) denotes nothing.
 /-- The QPE skeleton with the oracle loop removed. -/
 def progNoLoop : Circ :=
   prim "npar_H" [var "m"] ⨾ prim "QFTinv" [var "m"] ⨾ prim "measure_phase" [var "m"]
@@ -344,8 +344,8 @@ def progSwapped : Circ :=
 
 #guard matchShorProgram progSwapped ≠ matchShorProgram shorProgram
 
-/-- …and it denotes the success probability of the SWAPPED family — a different real number
-    expression, with `cfg.ainv` in the base position. The bound of §4 is NOT available for it. -/
+/-- …and it denotes the success probability of the swapped family — a different real number
+    expression, with `cfg.ainv` in the base position. The bound of §4 is not available for it. -/
 theorem denote_progSwapped (cfg : ShorCfg) :
     denoteShorProgram cfg progSwapped
       = some (probability_of_success cfg.ainv cfg.r cfg.N cfg.m cfg.bits
@@ -353,7 +353,7 @@ theorem denote_progSwapped (cfg : ShorCfg) :
                 (astModMulFamily cfg.ainv cfg.a cfg.N cfg.bits)) := rfl
 
 /-- The data-width argument changed from `bits` to `m` in the program text: the denotation
-    follows the TEXT (the family is now built at width `cfg.m`), which is the whole point. -/
+    follows the text (the family is now built at width `cfg.m`), which is the whole point. -/
 def progWidthM : Circ :=
   prim "npar_H" [var "m"]
     ⨾ forRange "j" (lit 0) (var "m")
@@ -374,7 +374,7 @@ theorem denote_progWidthM (cfg : ShorCfg) :
 
 end FormalRV.Shor.ProgramAdapters.Denote
 
--- Axiom-cleanliness gate: the frozen-program denotation and its capstone add NO axioms.
+-- Axiom-cleanliness gate: the frozen-program denotation and its capstone add no axioms.
 #verify_clean FormalRV.Shor.ProgramAdapters.Denote.matchShorProgram_shorProgram
 #verify_clean FormalRV.Shor.ProgramAdapters.Denote.denote_shorProgram_eq
 #verify_clean FormalRV.Shor.ProgramAdapters.Denote.shorProgram_succeeds

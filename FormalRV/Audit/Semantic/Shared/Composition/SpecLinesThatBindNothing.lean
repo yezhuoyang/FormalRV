@@ -40,12 +40,12 @@ open FormalRV.Shor.Program.GateLang
 
 /-! ## §1 What `specCostOK` alone does not see
 
-These do NOT say the artifact's lines are decorative — §2 shows they are not.  They say that
-`specCostOK` BY ITSELF is blind to these keys, which is precisely why `specSat` must conjoin the
+These do not say the artifact's lines are decorative — §2 shows they are not.  They say that
+`specCostOK` by itself is blind to these keys, which is precisely why `specSat` must conjoin the
 other two checkers.  If anyone ever treats `specCostOK` as "the resource column", these are the
 theorems that say why that is wrong. -/
 
-/-- **THE GENERAL SHAPE.**  A key whose `specCostOK` arm is the catch-all contributes nothing
+/-- **The general shape.**  A key whose `specCostOK` arm is the catch-all contributes nothing
 *to `specCostOK`*: prepending it to a parsed block's `resource` leaves that predicate unchanged. -/
 theorem specCostOK_alone_is_blind_to (k : ResKey)
     (hk : ∀ (cost : Cost) (x : ℤ),
@@ -88,14 +88,14 @@ theorem specCostOK_alone_is_blind_to_qubits (b : SpecBlock) (de : DefEnv) (fuel 
 
 /-! ## §2 The guard — the whole obligation does read them
 
-IF EITHER THEOREM BELOW STOPS COMPILING, A RESOURCE CHECKER HAS BEEN DROPPED FROM `specSat` AND
-THE 321 LINES ARE DECORATIVE AGAIN.  That is why they are kept: the build reports the regression,
+If either theorem below stops compiling, A resource checker has been dropped from `specSat` and
+the 321 lines are decorative again.  That is why they are kept: the build reports the regression,
 so nobody has to re-run an audit. -/
 
-/-- **A WRITTEN `depth:` LINE CONSTRAINS THE PROGRAM.**  From `specSat` alone — no extra
-hypothesis — the elaborated circuit's scheduled depth must EQUAL the value the artifact writes.
+/-- **A written `depth:` line constrains the program.**  From `specSat` alone — no extra
+hypothesis — the elaborated circuit's scheduled depth must equal the value the artifact writes.
 
-This replaces the `depth_line_binds_nothing` tripwire, which was TRUE until today.  It could not
+This replaces the `depth_line_binds_nothing` tripwire, which was true until today.  It could not
 even be stated while `specSat` lived upstream of `specLayeringOK`. -/
 theorem depth_line_constrains_the_program
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (genv : GadgetEnv) (aenv : ArrEnv)
@@ -111,7 +111,7 @@ theorem depth_line_constrains_the_program
   obtain ⟨_, _, _, _, hlay, _, _⟩ := h dim env hpre
   exact hlay ResKey.depth v (List.mem_cons_self ..)
 
-/-- **AND A KEY NOTHING CHECKS CANNOT BE WRITTEN AT ALL.**  `qubits`/`ops`/`width` make
+/-- **And a key nothing checks cannot be written at all.**  `qubits`/`ops`/`width` make
 the block unsatisfiable outright, so the 218 unbacked lines are a build failure now. -/
 theorem unbacked_key_cannot_be_written
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (genv : GadgetEnv) (aenv : ArrEnv)

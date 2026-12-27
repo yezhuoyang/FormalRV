@@ -72,7 +72,7 @@ def sqirCuccaroLayout : MultiplierStepLayout where
 /-! ### Fine-grained per-position aliases
 
 These 5 aliases expose per-position facts that the 6-conjunct
-`ControlledModAddImpl.clean` bundle does NOT cover.
+`ControlledModAddImpl.clean` bundle does not cover.
 
 The clean bundle is value-level (target/read/topCarry/flag/control);
 these aliases are bit/position-level.  They are interface exposure
@@ -162,7 +162,7 @@ The proof mirrors the original 4-step skeleton:
 4. Close with the Level-1 `ControlledModAdd.clean_targetDecode`
    projection applied to `ControlledModAdd.sqirCuccaroImpl`.
 
-The original `modmult_step_target_decode` is NOT changed. -/
+The original `modmult_step_target_decode` is not changed. -/
 theorem sqirCuccaro_step_targetDecode_via_interface
     (bits N a j m acc : Nat) (hbits : 1 ≤ bits)
     (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hN2 : 2 * N ≤ 2^bits)
@@ -392,7 +392,7 @@ theorem sqirCuccaro_step_gate_wellTyped_matches_old
 /-! ### Preserves-all-control-bits via interfaces (Phase R6e)
 
 `sqirCuccaro_step_preserves_all_control_bits_via_interface` proves the
-across-bit preservation fact: after the step gate runs, EVERY
+across-bit preservation fact: after the step gate runs, every
 multiplier control bit `k < bits` is preserved as `m.testBit k`
 (not just the `k = j` one).
 
@@ -458,12 +458,12 @@ in the loop instructions).  It calls the original
 `modmult_step_state_eq` (`FormalRV/Arithmetic/ModMult/Internal/PrefixInvariant/StateEq.lean`) directly,
 because the original `funext q` proof depends on per-position lemmas
 (`modmult_step_above_layout_false`, `_flag0_false`,
-`_carry_in_restored`, `_target_bit`, `_read_bit`) that are NOT
+`_carry_in_restored`, `_target_bit`, `_read_bit`) that are not
 exposed by the 6-conjunct `ControlledModAddImpl.clean` bundle.
 
 Routing through interface requires either:
 1. enriching the clean bundle with per-position conjuncts (a deeper
-   refactor reserved as R5b'), OR
+   refactor reserved as R5b'), or
 2. adding 3 supplementary per-position aliases
    (`sqirCuccaro_flag0_false`, `_carry_in_restored`, `_above_layout_false`)
    and replaying the case-split funext proof.

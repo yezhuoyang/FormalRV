@@ -29,7 +29,7 @@ Both names below are the canonical, already-defined objects (re-surfaced here
 so the spine has a single "Definition" entry point); `IQFT n` is a reducible
 alias for the circuit the correctness theorem is stated about. -/
 
-/-- **THE n-qubit inverse-QFT circuit** — bit-reversal SWAP cascade then the
+/-- **The n-qubit inverse-QFT circuit** — bit-reversal SWAP cascade then the
 phase-ladder countdown, on `n` qubits.  Reducible alias of the canonical
 `real_QFTinv_layer n` (= framework `BaseUCom.QFTinv n`).
 

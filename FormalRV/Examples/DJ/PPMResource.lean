@@ -48,21 +48,21 @@ open FormalRV.QParamSpecPPM
 
 qppm_file_def exDJ from "FormalRV/Examples/DJ/DJLegacy.qppm"
 
-/-- A parameter point.  `rec` is the record BASE; it moves the record band and must not move the
+/-- A parameter point.  `rec` is the record base; it moves the record band and must not move the
 measurement count, which §2 exercises by varying it. -/
 def pt (n a rec : Nat) : VarEnv := [("n", n), ("a", a), ("rec", rec)]
 
 /-! ## §2 The resource bound — compiler-checked, at eleven points, both parameters varied
 
-`#guard`, NOT `theorem`.  See the module docstring: `lowerAt` goes through `eventsIn`, whose recursion the
-kernel will not reduce, so `decide`/`rfl` fail here while `#eval` answers instantly.  These DO run
+`#guard`, not `theorem`.  See the module docstring: `lowerAt` goes through `eventsIn`, whose recursion the
+kernel will not reduce, so `decide`/`rfl` fail here while `#eval` answers instantly.  These do run
 at build time — a `#guard` that fails is a build error — so they are a gate, just not a kernel one.
 
-THE POINTS ARE CHOSEN AGAINST THE PREDECESSOR'S MISTAKE: three values of `n`, and for each an
+The points are chosen against the predecessor's mistake: three values of `n`, and for each an
 `a` from all-clear to all-set, plus two values of `rec`.  A table along fixed `a` is exactly what
-produced "the line is FALSE". -/
+produced "the line is false". -/
 
--- the bound HOLDS, everywhere
+-- the bound holds, everywhere
 #guard specPPMCostLE exDJ (pt 1 0 1) 64
 #guard specPPMCostLE exDJ (pt 1 1 1) 64
 #guard specPPMCostLE exDJ (pt 2 0 1) 64
@@ -78,7 +78,7 @@ produced "the line is FALSE". -/
 /-! ### §2a The bound is tight — the anti-vacuity `≤` cannot do without
 
 `≤` alone is satisfied by declaring any large number, so an inequality with no attainment witness
-is evidence of nothing.  The ceiling is ATTAINED exactly when every bit of `a` below `n` is set:
+is evidence of nothing.  The ceiling is attained exactly when every bit of `a` below `n` is set:
 the compile-time branch fires on every trip and no `CX` is skipped. -/
 
 #guard (costOf (lowerAt exDJ (pt 1 1 1) 64)).meas == 25
@@ -97,9 +97,9 @@ If `specPPMCostOK` and `specPPMCostLE` agreed here the weakening would buy nothi
 #guard (costOf (lowerAt exDJ (pt 2 1 1) 64)).meas == 38
 #guard (costOf (lowerAt exDJ (pt 3 5 1) 64)).meas == 57
 
-/-! **THE PREDECESSOR'S `n = 3` FIGURE, REFUTED.**  It recorded `counted 51`; the ground count
+/-! **The predecessor's `n = 3` figure, refuted.**  It recorded `counted 51`; the ground count
 is `45` at `a = 0`, `57` at `a = 5` and `63` at `a = 7`, and **no `a` gives 51**.
-A `/-- … -/` DOCSTRING CANNOT PRECEDE A `#guard` — a doc comment attaches to a DECLARATION and
+A `/-- … -/` docstring cannot precede a `#guard` — a doc comment attaches to a declaration and
 `#guard` is a command, so this is a section comment. -/
 #guard (costOf (lowerAt exDJ (pt 3 0 1) 64)).meas == 45
 #guard (costOf (lowerAt exDJ (pt 3 5 1) 64)).meas != 51
@@ -108,7 +108,7 @@ A `/-- … -/` DOCSTRING CANNOT PRECEDE A `#guard` — a doc comment attaches to
 
 /-! ### §2c The lowering drops nothing
 
-WITHOUT THIS THE BOUND IS ABOUT A SHORTER PROGRAM.  `refusalsAt` counts events the ground rail
+Without this the bound is about a shorter program.  `refusalsAt` counts events the ground rail
 refused, un-inlined calls, and Clifford frames it cannot represent; a nonzero value would mean the
 ground side is not the whole program and `≤` would hold for the wrong reason. -/
 
@@ -119,9 +119,9 @@ ground side is not the whole program and `≤` would hold for the wrong reason. 
 
 /-! ### §2d `magicT: 0` is the truth here, not an artefact of a weak counter
 
-`Spec.lean`'s header records that `magicT` UNDER-counts in general (a depth-≥4 rotation consumes
+`Spec.lean`'s header records that `magicT` under-counts in general (a depth-≥4 rotation consumes
 further magic with no `.useT`).  For `DJLegacy` it is nevertheless a real claim: the program is
-CLIFFORD — every rotation is π/2 or π/4 — so zero is the fact. -/
+Clifford — every rotation is π/2 or π/4 — so zero is the fact. -/
 
 #guard (costOf (lowerAt exDJ (pt 3 7 1) 64)).magicT == 0
 #guard (costOf (lowerAt exDJ (pt 3 7 1) 64)).magicCCZ == 0
@@ -154,28 +154,28 @@ theorem exDJ_gadget_spec_is_unspecified_and_resource :
 2 * (pL * NL_djOracle(n, a) + pT * NT_djOracle(n, a) + pI * N_I)",
         "  resource   { meas: 6·n, frame: 8·n, magicT: 0, synthEps: 0 }"] := by decide
 
-/-- **EVERY SPEC BLOCK IN THE FILE IS EXACTLY TWO LINES LONG.**  With the two theorems above
-naming what those lines ARE, this settles the content over ALL blocks rather than over the two this
+/-- **Every spec block in the file is exactly two lines long.**  With the two theorems above
+naming what those lines are, this settles the content over all blocks rather than over the two this
 file happens to spell out: there is no room for a semantic clause anywhere.
 
-STATED AS A LENGTH, NOT AS `startsWith`.  A predicate form (*"no line opens `requires` …"*) reads
-better and does NOT reduce in the kernel — `String.trim`/`String.startsWith` walk `String.Pos`,
+Stated as a length, not as `startsWith`.  A predicate form (*"no line opens `requires` …"*) reads
+better and does not reduce in the kernel — `String.trim`/`String.startsWith` walk `String.Pos`,
 which `decide` gets stuck on.  The `#guard` below carries that phrasing at the compiler. -/
 theorem exDJ_every_spec_block_is_two_lines :
     exDJ.specs.map (fun s => s.2.length) = [2, 2] := by decide
 
-/-! the same fact in the phrasing a reader wants, at the COMPILER (see above for why not the
+/-! the same fact in the phrasing a reader wants, at the compiler (see above for why not the
 kernel): no `requires`/`assumes`/`outcomes` line, and every `ensures` line is `ensures unspecified`. -/
 #guard exDJ.specs.all (fun s => s.2.all (fun l =>
   !(l.trimAscii.copy.startsWith "requires" || l.trimAscii.copy.startsWith "assumes"
     || l.trimAscii.copy.startsWith "outcomes")
   && (!l.trimAscii.copy.startsWith "ensures" || (l.replace " " "").startsWith "ensuresunspecifiedwithin")))
 
-/-- THE ANTI-VACUITY FOR §2: the file DOES claim two of the five cost keys, so the bound above is
+/-- The anti-vacuity for §2: the file does claim two of the five cost keys, so the bound above is
 not a statement about the empty set.
 
-AND `frame` IS NOT ONE OF THEM.  The artifact writes `frame`; the checker's key is `correct`.
-So the `frame` column is DECLARED AND NEVER VERIFIED — a hole in the checker, not in the file, and
+And `frame` is not one of them.  The artifact writes `frame`; the checker's key is `correct`.
+So the `frame` column is declared and never verified — a hole in the checker, not in the file, and
 the reason a green `specPPMCostOK` on any Exercise is weaker than it looks. -/
 theorem exDJ_claims_two_cost_keys :
     resourceKeysPresent exDJ = ["meas", "magicT"] := by decide

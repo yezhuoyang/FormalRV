@@ -3,7 +3,7 @@ import FormalRV.Descent.Passes.Ground.GroundSource
 /-!
 # A source call means its body with the parameters bound
 
-The source elaborator inlines a call by substituting LITERAL arguments into the callee body
+The source elaborator inlines a call by substituting literal arguments into the callee body
 (`At.call_id`); the per-parameter semantics of a `.qppm` program binds the parameters in the
 environment instead (`inst`).  The two agree when no gadget captures a global — no callee reads,
 as a global, a name its caller binds as a formal (`NoCapture`) — and every call is a forward,

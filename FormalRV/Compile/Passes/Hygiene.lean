@@ -378,7 +378,7 @@ def alphaB (R : String → List String) : Ren → QParamPPMAST → QParamPPMAST 
   | σ, .forRangeDown v hi b, .forRangeDown v' hi' b' =>
       hi' == renE σ hi && binderOK R σ v v' b && alphaB R ((v, v') :: σ) b b'
   | σ, .call n args m, .call n' args' m' => n' == n && args' == args.map (renE σ) && m' == renM σ m
-  -- REFUSAL: a negated guard's body would need renaming, and that law is not proved yet
+  -- Refusal: a negated guard's body would need renaming, and that law is not proved yet
   | _, .condNot _ _, _ => false
   | _, .nop, .nop => true
   | σ, p, p' => isLeafB p && p' == renLeaf σ p

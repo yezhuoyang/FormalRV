@@ -143,7 +143,7 @@ theorem trip_binds (c : Ctx) (dim P G L R ob k : Nat) :
       ob)) (foldBinds dim (L - G) (R + k * L + G) (R + (k + 1) * L) (R + P * L + k) ob) := by
   simp [Binds, bindCtx, Ctx.lookupVar]
 
-/-- **`geFoldRunways` FROM ITS `geFoldOne` ROWS.** -/
+/-- **`geFoldRunways` from its `geFoldOne` rows.** -/
 theorem fa_parsedCall (F dim bits G L R ob : Nat) (c : Ctx)
     (hc : Binds c (faBinds dim bits G L R ob)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,
@@ -206,7 +206,7 @@ theorem fa_rowAction (F dim bits G L R ob : Nat) (c : Ctx)
     (fun g _ ↦ fullKet_wires newDefs _ dim _ foldQ (hc.get "dim" dim))
     (fun g ↦ fa_req _ _ (hc.amp g) hbb Gm) hrow
 
-/-- **`geUnfoldRunways` FROM ITS `geUnfoldOne` ROWS.** -/
+/-- **`geUnfoldRunways` from its `geUnfoldOne` rows.** -/
 theorem ua_parsedCall (F dim bits G L R ob : Nat) (c : Ctx)
     (hc : Binds c (faBinds dim bits G L R ob)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

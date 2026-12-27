@@ -38,7 +38,7 @@ open Matrix
 
 qparmspec_def gVentReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "ventCorrectAt"
 
-/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- Anti-drift.  `specTriple` reads a missing `ensures` as **False**. -/
 theorem gVentReq_is_a_full_triple :
     (gVentReq.assumes.isSome && gVentReq.ensures.isSome) = true := rfl
 
@@ -76,7 +76,7 @@ theorem vc_ensures : gVentReq.ensures = some { ket := vcFamily true } := rfl
 /-! ## §2 The lowering
 
 `when c[e]: Z(t)` is `Circ.cif e (Circ.Rz t (.lit 0))`, and `Circ.toBaseCom` sends it to
-`Com.meas e (Com.embedU (Rz (-π/2^0) t)) Com.cskip` — the record index UNSHIFTED, the qubit index
+`Com.meas e (Com.embedU (Rz (-π/2^0) t)) Com.cskip` — the record index unshifted, the qubit index
 shifted by `off` (here `0`). -/
 
 /-- the angle a `Z` carries on the canonical rail: `Rz q 0` is `-π/2^0`. -/
@@ -90,7 +90,7 @@ noncomputable abbrev vcChain (dim mB st tB tS : Nat) : Nat → BaseCom dim :=
   FormalRV.QParam.ExE.comAsc (vcCell dim mB st tB tS)
 
 set_option maxHeartbeats 1000000 in
-/-- **`ventCorrectAt` LOWERS TO `vcChain`** — off the `.prog`, not off a transcription. -/
+/-- **`ventCorrectAt` lowers to `vcChain`** — off the `.prog`, not off a transcription. -/
 theorem ventCorrectAt_lower (dim mB st width tB tS F : Nat) (env venv : List (String × Nat))
     (aenv : ArrEnv := []) :
     (elabAt gGadgets aenv (F + 5) env
@@ -130,7 +130,7 @@ theorem vcCell_pure (dim mB st tB tS k : Nat) (hm : mB + st * k < dim) (ht : tB 
   · rw [ite_eq_right hf]
     rfl
 
-/-- **THE VENT IS THE IDENTITY ON A BASIS STATE.**  Every wire, every trip count. -/
+/-- **The vent is the identity on a basis state.**  Every wire, every trip count. -/
 theorem vcChain_pure (dim mB st tB tS N : Nat)
     (hm : ∀ k, k < N → mB + st * k < dim) (ht : ∀ k, k < N → tB + tS * k < dim) :
     ∀ W, W ≤ N → ∀ f : BasisFn,
@@ -155,12 +155,12 @@ noncomputable def vcOut (tB tS width y : Nat) : BasisFn :=
 
 /-! ## §6 The phase itself — the half `specTriple` cannot see
 
-STATED ON THE VECTOR, because that is where a phase lives.  `vcU` is the vent's action once the
-record bits are DEFINITE: cell `b` contributes its `Rz` exactly when `c[mBase + stride*b]` reads
+Stated on the vector, because that is where a phase lives.  `vcU` is the vent's action once the
+record bits are definite: cell `b` contributes its `Rz` exactly when `c[mBase + stride*b]` reads
 `1`, which on a basis state is a `Bool`, not a branch.  §6c is the paper's claim
 `(-1)^popcount(mr ∧ y)`. -/
 
-/-- the vent's operator on a basis state — the `Com.meas` branch RESOLVED by `f`. -/
+/-- the vent's operator on a basis state — the `Com.meas` branch resolved by `f`. -/
 noncomputable def vcU (dim mB st tB tS : Nat) (f : BasisFn) :
     Nat → Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ
   | 0     => 1
@@ -168,13 +168,13 @@ noncomputable def vcU (dim mB st tB tS : Nat) (f : BasisFn) :
       (if f (mB + st * n) then uc_eval (BaseUCom.Rz vcAngle (tB + tS * n) : BaseUCom dim) else 1)
         * vcU dim mB st tB tS f n
 
-/-- …and the SIGN it multiplies by. -/
+/-- …and the sign it multiplies by. -/
 noncomputable def vcSign (mB st tB tS : Nat) (f : BasisFn) : Nat → ℂ
   | 0     => 1
   | n + 1 =>
       (if f (mB + st * n) && f (tB + tS * n) then (-1 : ℂ) else 1) * vcSign mB st tB tS f n
 
-/-- **THE ANGLE A `Z` CARRIES IS A SIGN.**  `Rz q 0` is `-π/2^0 = -π`, and
+/-- **The angle a `Z` carries is a sign.**  `Rz q 0` is `-π/2^0 = -π`, and
 `exp(-π i) = -1`.  `Circ.Z` really is `Rz _ (.lit 0)` (`GateLang.lean:482`), so this — not a
 `Gate.Z` — is what the vent emits. -/
 theorem vcAngle_exp : Complex.exp ((vcAngle : ℂ) * Complex.I) = -1 := by
@@ -207,7 +207,7 @@ theorem vcU_vec (dim mB st tB tS N : Nat) (ht : ∀ k, k < N → tB + tS * k < d
         rw [hm]
         simp
 
-/-- the sign is `±1`, hence a UNIT, at every trip count. -/
+/-- the sign is `±1`, hence a unit, at every trip count. -/
 theorem vcSign_unit (mB st tB tS : Nat) (f : BasisFn) :
     ∀ W, vcSign mB st tB tS f W * star (vcSign mB st tB tS f W) = 1
   | 0     => by simp [vcSign]
@@ -222,9 +222,9 @@ theorem FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (dim : Nat) (A 
     A * (v * vᴴ) * Aᴴ = (A * v) * (A * v)ᴴ := by
   simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
-/-- **AND THE VENT'S `Com` IS THAT CONJUGATION.**  Not a transcription: the `Com.meas`
+/-- **And the vent's `Com` is that conjugation.**  Not a transcription: the `Com.meas`
 chain and `vcU` agree as channels on every basis state, which is what makes §6c a statement about
-the CIRCUIT and not about a hand-written operator. -/
+the circuit and not about a hand-written operator. -/
 theorem vcChain_is_vcU (dim mB st tB tS N : Nat)
     (hm : ∀ k, k < N → mB + st * k < dim) (ht : ∀ k, k < N → tB + tS * k < dim) (f : BasisFn) :
     ∀ W, W ≤ N → c_eval (vcChain dim mB st tB tS W) (pureOf dim f)
@@ -250,7 +250,7 @@ theorem vcCount_succ (width mr y : Nat) :
   rw [vcCount, vcCount, List.range_succ, List.filter_append, List.length_append]
   by_cases hb : Nat.testBit mr width && Nat.testBit y width <;> simp [hb]
 
-/-- **IT IS THE REPO'S OWN `popCount` OF `mr &&& y`** — the value
+/-- **It is the repo's own `popCount` of `mr &&& y`** — the value
 `popCountBelow(width, ·)` produces (`Resource/Adders.gPopCountBelow_app_value`). -/
 theorem vcCount_eq_popCount (width mr y : Nat) :
     vcCount width mr y = FormalRV.QParamSpec.QParamSpec.popCount (mr &&& y) width := by
@@ -259,9 +259,9 @@ theorem vcCount_eq_popCount (width mr y : Nat) :
   refine List.filter_congr (fun b _ => ?_)
   simp [Nat.testBit_and]
 
-/-- **THE SIGN THE VENT APPLIES IS `(-1)^#{b < width : mr_b ∧ y_b}`.**
+/-- **The sign the vent applies is `(-1)^#{b < width : mr_b ∧ y_b}`.**
 
-AND THIS IS WHERE THE `requires`'s CROSS-INDEX SEPARATION IS SPENT.  The state column
+And this is where the `requires`'s cross-index separation is spent.  The state column
 (§5) never needed it; here it is what lets the record band still read `mr` after the target
 band's write, and without it the sign is a different function. -/
 theorem vcSign_value (mB st tB tS width mr y : Nat) (hst : 0 < st) (htS : 0 < tS)
@@ -280,7 +280,7 @@ theorem vcSign_value (mB st tB tS width mr y : Nat) (hst : 0 < st) (htS : 0 < tS
         vcCount_succ, hmb, htb, pow_add]
       by_cases hb : Nat.testBit mr W && Nat.testBit y W <;> simp [hb]
 
-/-- **`ventCorrectAt`'s PHASE, PROVED.**  The vent multiplies its input basis state by
+/-- **`ventCorrectAt`'s phase, proved.**  The vent multiplies its input basis state by
 `(-1)^popCount(mr &&& y)` — the coefficient the `ensures` names.
 
 `FormalRV/Audit/Gidney2025/Semantic/Composition/BitAndValue.lean` connects this coefficient to the parsed

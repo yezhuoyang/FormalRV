@@ -49,16 +49,16 @@ open FormalRV.QParamPPM.ToCirc
 
 /-! ## §1 The denotation of A PPM program -/
 
-/-- **THE ONE ARROW FROM A PPM PROGRAM TO `BaseCom`.**  Inline the gadget calls, translate the
+/-- **The one arrow from A PPM program to `BaseCom`.**  Inline the gadget calls, translate the
 leaves with slot allocation, then the repo's single lowering.
 
-`Option`-valued, and the `none` cases are REAL: `toCircFresh` refuses `rot`, `ppmRot`, `frameC`,
+`Option`-valued, and the `none` cases are real: `toCircFresh` refuses `rot`, `ppmRot`, `frameC`,
 `prepMagic .cczState` and `call`.  Census over all 227 corpus units: `rot 0`, `frameC 0`,
 `cczState 0`, **`ppmRot 13`**, `call 316` (structural — `inlineCalls` resolves those).
-`ppmRot` must STAY refused: a symbolic-depth rotation has no exact Clifford+T form, so any circuit
+`ppmRot` must stay refused: a symbolic-depth rotation has no exact Clifford+T form, so any circuit
 for it would be fabricated.  An obligation about a program containing one is unstatable, not hard —
-and `ppmSpecSat` below is FALSE for such a program rather than vacuously true, because it demands
-the lowering SUCCEED. -/
+and `ppmSpecSat` below is false for such a program rather than vacuously true, because it demands
+the lowering succeed. -/
 noncomputable def ppmDenote (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv) (dim : Nat)
     (ancBase mBase measAnc : GExpr) (env : VarEnv) (p : QParamPPMAST) : Option (BaseCom dim) :=
   (toCircFreshInlined genv ifuel ancBase mBase measAnc p).bind
@@ -66,40 +66,40 @@ noncomputable def ppmDenote (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv) 
 
 /-! ## §2 The obligation -/
 
-/-- **THE PARAMETER POINT — ONE, DERIVED FROM THE CIRCUIT'S OWN ENVIRONMENT.**
+/-- **The parameter point — one, derived from the circuit's own environment.**
 
-**THIS FIXES A DEFECT THAT MADE `ppmSpecSat` UNPROVABLE FOR EVERY PARAMETRIC PROGRAM.**  The
-previous shape quantified the two environments INDEPENDENTLY:
+**This fixes a defect that made `ppmSpecSat` unprovable for every parametric program.**  The
+previous shape quantified the two environments independently:
 
     ∀ dim (e : List (String × ℂ)), b.pre … {vars := ("dim",dim) :: e} →
       ∀ (env : VarEnv), ∃ C, ppmDenote … env p = some C ∧ specTriple b … {vars := … e} dim C
 
-`env` (ℕ-valued) builds the CIRCUIT; `e` (ℂ-valued) reads the SPEC; nothing tied them.  So the
+`env` (ℕ-valued) builds the circuit; `e` (ℂ-valued) reads the spec; nothing tied them.  So the
 obligation demanded the triple even when `env` says `n = 5` and `e` says `n = 3` — at which point
-the loop's trip count and the band's width disagree and the triple is FALSE.
+the loop's trip count and the band's width disagree and the triple is false.
 
-IT WAS INVISIBLE ON THE ONLY UNITS THAT HAD BEEN CLOSED.  `Pauli`'s program is
-`frame X q[0]` and `PauliSeq`'s is `frame X q[0]; frame X q[1]` — LITERAL wires, so `ppmDenote`
+It was invisible on the only units that had been closed.  `Pauli`'s program is
+`frame X q[0]` and `PauliSeq`'s is `frame X q[0]; frame X q[1]` — literal wires, so `ppmDenote`
 does not depend on `env` at all and the free quantifier was harmless.  Every one of the twelve real
-`PPM/Examples` artifacts IS parametric, so all of them were unprovable and nothing said so.
+`PPM/Examples` artifacts is parametric, so all of them were unprovable and nothing said so.
 
-⇒ the spec now reads the SAME point the circuit is built at.  A name the spec mentions and the
-environment does not still evaluates to `0`, exactly as before — this weld fixes the AGREEMENT of
+⇒ the spec now reads the same point the circuit is built at.  A name the spec mentions and the
+environment does not still evaluates to `0`, exactly as before — this weld fixes the agreement of
 the two environments, not the totality of either. -/
 def ctxOfEnv (dim : Nat) (env : VarEnv) : Ctx :=
   { vars := ("dim", ((dim : ℕ) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : ℕ) : ℂ))) }
 
-/-- **THE WELD, USABLE.**  A name the CIRCUIT reads out of `env` and the SPEC reads out of
+/-- **The weld, usable.**  A name the circuit reads out of `env` and the spec reads out of
 `ctxOfEnv dim env` are the same number.  This is the lemma every parametric row needs, and it is
 what the old shape could not have had.
 
-`s ≠ "dim"` because `ctxOfEnv` puts the width FIRST: a program parameter actually called `dim`
-would be shadowed by it.  `Ctx.lookupVar` and `GExpr.eval`'s `.var` arm are the SAME `find?` with
+`s ≠ "dim"` because `ctxOfEnv` puts the width first: a program parameter actually called `dim`
+would be shadowed by it.  `Ctx.lookupVar` and `GExpr.eval`'s `.var` arm are the same `find?` with
 the same predicate, so past the head the two walks coincide step for step. -/
 theorem ctxOfEnv_lookupVar (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (s : String)
     (hs : ¬ ("dim" = s)) :
     (ctxOfEnv dim env).lookupVar s = (((GExpr.var s).eval env aenv : ℕ) : ℂ) := by
-  -- the head test is a `BEq` MATCH, not an `if`, so it needs the `== = false` form to reduce.
+  -- the head test is a `BEq` match, not an `if`, so it needs the `== = false` form to reduce.
   have hd : (("dim" : String) == s) = false := by simpa using! hs
   simp only [ctxOfEnv, Ctx.lookupVar, nexpr_eval, List.find?_cons, hd]
   induction env with
@@ -110,21 +110,21 @@ theorem ctxOfEnv_lookupVar (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (s : Strin
       · simp only [List.find?_cons, h, Bool.false_eq_true, ite_false]
         simpa [h] using! ih
 
-/-- **PPM PROGRAM ⊨ SPEC.**
+/-- **PPM program ⊨ spec.**
 
-Read: at every `dim` and every environment the parsed `requires` admits, the PPM program LOWERS,
+Read: at every `dim` and every environment the parsed `requires` admits, the PPM program lowers,
 and its channel takes the parsed `assumes` to the parsed `ensures`.
 
-THE SHAPE IS `QParamMeaning.specSat`'s, deliberately — same `∀ dim, ∀ e, pre → ∀ env, ∃ C`
+The shape is `QParamMeaning.specSat`'s, deliberately — same `∀ dim, ∀ e, pre → ∀ env, ∃ C`
 skeleton, same `specTriple` on the nose.  Only the arrow differs (`ppmDenote` for
 `elabAt … |>.toBaseCom`), which is exactly what makes the transport in §3 a statement about the
-COMPILATION and not about two unrelated propositions.
+compilation and not about two unrelated propositions.
 
-THE `∃ C` IS NOT A LOOPHOLE HERE, BUT IT IS THE PLACE ONE WOULD LIVE.  `C` is pinned by an
-EQUATION to `ppmDenote …`, not merely asserted to exist, so it cannot be witnessed by a convenient
+The `∃ C` is not a loophole here, but it is the place one would live.  `C` is pinned by an
+equation to `ppmDenote …`, not merely asserted to exist, so it cannot be witnessed by a convenient
 circuit.  Compare the standing trap: a bare `∃ c` statement is satisfied by `c = 0`.
 
-AND IT IS STILL CONDITIONAL ON `b.pre` BEING SATISFIABLE.  An unsatisfiable `requires` makes
+And it is still conditional on `b.pre` being satisfiable.  An unsatisfiable `requires` makes
 this true and empty.  `ppmSpecSat_nonvacuous` below is the companion obligation, and no unit should
 be reported as proved without it. -/
 noncomputable def ppmSpecSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
@@ -136,14 +136,14 @@ noncomputable def ppmSpecSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
         ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p = some C
         ∧ specTriple b de fuel (ctxOfEnv dim env) dim C
 
-/-- **THE COMPANION THAT KEEPS `ppmSpecSat` FROM BEING FREE.**
+/-- **The companion that keeps `ppmSpecSat` from being free.**
 
-AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE.  This corpus has shipped that defect before —
+An unsatisfiable hypothesis passes every gate.  This corpus has shipped that defect before —
 a `∀ k` cell hypothesis that no `k` satisfied, and a `requires` whose bound names were free and so
-read as `0 = 0`.  A unit is only proved when BOTH this and `ppmSpecSat` are.
+read as `0 = 0`.  A unit is only proved when both this and `ppmSpecSat` are.
 
 Read: there is at least one `dim` and one environment the precondition admits. -/
--- AT `ctxOfEnv` TOO, for the same reason `ppmSpecSat` is: a witness at some FREE `e` would not
+-- At `ctxOfEnv` too, for the same reason `ppmSpecSat` is: a witness at some free `e` would not
 --   show the obligation is inhabited, because the obligation only ever visits points a real
 --   environment produces.
 def ppmSpecSat_nonvacuous (b : SpecBlock) (de : DefEnv) (fuel : Nat) : Prop :=
@@ -151,21 +151,21 @@ def ppmSpecSat_nonvacuous (b : SpecBlock) (de : DefEnv) (fuel : Nat) : Prop :=
 
 /-! ## §3 The transport, stated
 
-The `.prog` obligation and the `.qppm` obligation differ in ONE place — the arrow into `Circ`.
+The `.prog` obligation and the `.qppm` obligation differ in one place — the arrow into `Circ`.
 So the whole transport is the agreement of two circuits under `Circ.toBaseCom`, and it factors:
 
 | piece | status |
 |---|---|
-| (a) the DICTIONARY — the product of the symbolic rotations IS the gate | ✅ `gateRots_denote_applyNat`; `CheckGateDictionaryBridge` |
-| (b1) the CORRECTION ALGEBRA — two independent `when`s = the parity `.correct` | ✅ `QuarterRotAlgebra.lean`, axiom-clean |
-| (b2) the CHANNEL IDENTITY — the 4-branch gadget IS `exp(∓iπP/4)` | ✅ at the `Z` and `X` axes; the MULTI-FACTOR axis (`Z⊗X`, i.e. every `CX`) is numeric-only |
-| (c) COMPOSITION along the gadget chain | open |
+| (a) the dictionary — the product of the symbolic rotations is the gate | ✅ `gateRots_denote_applyNat`; `CheckGateDictionaryBridge` |
+| (b1) the correction algebra — two independent `when`s = the parity `.correct` | ✅ `QuarterRotAlgebra.lean`, axiom-clean |
+| (b2) the channel identity — the 4-branch gadget is `exp(∓iπP/4)` | ✅ at the `Z` and `X` axes; the multi-factor axis (`Z⊗X`, i.e. every `CX`) is numeric-only |
+| (c) composition along the gadget chain | open |
 
-SO A UNIT WHOSE ROTATIONS ARE MULTI-FACTOR — anything containing a `CX` — IS BLOCKED ON (b2),
+So a unit whose rotations are multi-factor — anything containing a `CX` — is blocked on (b2),
 not on this file.  `primer`'s `probe` and `kickbackCX` are exactly that case. -/
 
-/-- **THE TRANSPORT OBLIGATION, AS A PROPOSITION.**  If the PPM program's denotation agrees with
-the source circuit's, the `.prog` triple carries to the `.qppm` one — for the SAME parsed block.
+/-- **The transport obligation, as a proposition.**  If the PPM program's denotation agrees with
+the source circuit's, the `.prog` triple carries to the `.qppm` one — for the same parsed block.
 
 Stated as a hypothesis rather than proved here on purpose: it is the (a)+(b1)+(b2)+(c) theorem
 above, and writing it down separates "the obligation exists and is the right shape" from "the
@@ -179,7 +179,7 @@ theorem ppmSpecSat_of_denote_eq
     (hAgree : ∀ (dim : Nat) (env : VarEnv),
         ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p
           = src.toBaseCom aenv dim env 0)
-    -- and the SOURCE circuit satisfies the block
+    -- and the source circuit satisfies the block
     (hSrc : ∀ (dim : Nat) (env : VarEnv),
         b.pre de fuel (ctxOfEnv dim env) →
           ∃ C : BaseCom dim,
@@ -192,23 +192,23 @@ theorem ppmSpecSat_of_denote_eq
 
 /-! ## §3b The same transport, at channel equality — and it is the one that applies
 
-**`ppmSpecSat_of_denote_eq` DEMANDS `ppmDenote … = src.toBaseCom …`, AND THAT IS FALSE OF EVERY
-UNIT IN THIS CORPUS — INCLUDING THE ONES IT WAS WRITTEN FOR.**  The compiler does not emit the
+**`ppmSpecSat_of_denote_eq` demands `ppmDenote … = src.toBaseCom …`, and that is false of every
+unit in this corpus — including the ones it was written for.**  The compiler does not emit the
 source term back: `X(0)` compiles to `frame X q[0]`, which `toCircFresh` lowers to
 `Circ.seq Circ.skip (Circ.X (add (lit 0) (lit 0)))` — a `skip` from `frameCirc`'s `foldl` seed and
 a placement offset, neither of them in the source.  `toBaseCom` then gives
 `Com.useq Com.cskip (embedU (X 0))`, which is not the syntactic term `embedU (X 0)`.
 
-AND IT DOES NOT NEED TO BE.  `specTriple` reads `C` in exactly one place — `c_eval C ρin` — so
-what the transport actually requires is that the two commands are the SAME CHANNEL.  That relation
+And it does not need to be.  `specTriple` reads `C` in exactly one place — `c_eval C ρin` — so
+what the transport actually requires is that the two commands are the same channel.  That relation
 is the repo's own `c_equiv` (`Core/DensitySem.lean`), with `c_useq_congr`, `c_cskip_useq` and
 `c_meas_congr` already proved about it; no new machinery.
 
-IT IS A WEAKENING OF THE HYPOTHESIS, NOT OF THE CONCLUSION.  `ppmSpecSat` is unchanged — the same
+It is a weakening of the hypothesis, not of the conclusion.  `ppmSpecSat` is unchanged — the same
 proposition, about the same `ppmDenote`.  What changes is that a proof may now discharge it by
 exhibiting a channel-equal command rather than a syntactically equal one. -/
 
-/-- **`specTriple` SEES THE COMMAND ONLY THROUGH ITS CHANNEL.**
+/-- **`specTriple` sees the command only through its channel.**
 
 The one lemma the channel-level transport needs, and the reason it is sound: `C` occurs in
 `specTriple` exactly once, inside `c_eval C ρin`, so two commands with the same `c_eval` satisfy
@@ -221,7 +221,7 @@ theorem specTriple_congr_cEquiv {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : 
   intro hs
   simpa [h] using! hs
 
-/-- …and the same for the PRECONDITION, which reads `binders` and `requires`. -/
+/-- …and the same for the precondition, which reads `binders` and `requires`. -/
 theorem pre_congr_fields {b b' : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     (hb : b.binders = b'.binders) (hr : b.requires = b'.requires) :
     b.pre de fuel c → b'.pre de fuel c := by
@@ -229,12 +229,12 @@ theorem pre_congr_fields {b b' : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
   rw [hb, hr]
   exact id
 
-/-- **THE TRANSPORT THAT THE SMALL LADDER ACTUALLY USES.**
+/-- **The transport that the small ladder actually uses.**
 
-Read: at every point the `requires` admits, the PPM program LOWERS, and what it lowers to is the
+Read: at every point the `requires` admits, the PPM program lowers, and what it lowers to is the
 same channel as some command already known to satisfy the block.
 
-THE `∃ Cs` IS NOT A LOOPHOLE.  `Cs` must satisfy `specTriple`, which is the whole obligation —
+The `∃ Cs` is not a loophole.  `Cs` must satisfy `specTriple`, which is the whole obligation —
 so a convenient witness buys nothing.  What the existential buys is that the caller may name the
 command its `.prog`-side theorem is stated about, instead of having to make the compiler emit it. -/
 theorem ppmSpecSat_of_denote_cEquiv
@@ -253,11 +253,11 @@ theorem ppmSpecSat_of_denote_cEquiv
 
 /-! ## §4 The anti-vacuity controls
 
-A transport theorem that held of ANY two programs would be worthless.  These pin that `ppmSpecSat`
-is a real constraint: it is FALSE when the lowering fails, and it does not follow from nothing. -/
+A transport theorem that held of any two programs would be worthless.  These pin that `ppmSpecSat`
+is a real constraint: it is false when the lowering fails, and it does not follow from nothing. -/
 
-/-- **A PROGRAM THAT DOES NOT LOWER DOES NOT SATISFY ANY SPEC** — the obligation demands the
-lowering succeed, so a refused leaf makes it FALSE, not vacuously true.  This is the property that
+/-- **A program that does not lower does not satisfy any spec** — the obligation demands the
+lowering succeed, so a refused leaf makes it false, not vacuously true.  This is the property that
 keeps `ppmRot`'s 13 corpus sites from silently counting as proved. -/
 theorem ppmSpecSat_false_of_denote_none
     {b : SpecBlock} {de : DefEnv} {fuel : Nat} {genv : PPMGadgetEnv} {ifuel : Nat}

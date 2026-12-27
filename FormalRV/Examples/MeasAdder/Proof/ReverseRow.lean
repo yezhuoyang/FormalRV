@@ -53,7 +53,7 @@ composition goes through `MxL` / `MxL_push'` / `MxL_seq'` (`State.lean`, `Basis/
 `measANDNRelease_correct` (§16h) as its worked example. -/
 
 /-- the Nat reading of the file's `vRevSeg`.  `vRevSeg(m+1,j,x) = vMInt(j - m, vRevSeg(m,j,x))`,
-    so the recursion applies `vMInt` at a DESCENDING index and the innermost application is at
+    so the recursion applies `vMInt` at a descending index and the innermost application is at
     `j`, not at `j - m`. -/
 def vRevSegNat : Nat → Nat → Nat → Nat
   | 0,     _, x => x
@@ -79,14 +79,14 @@ theorem ma_vRevSeg_unfold (F : Nat) (c : Ctx) (M J X : SExpr) :
   rw [vRevSeg_lookup]
   rfl
 
-/-- **`vRevSeg` AS A VALUE.**
+/-- **`vRevSeg` as a value.**
 
-**THE FUEL GROWS BY TWO PER LEVEL AND THE CONSTANT IS `ma_vMInt_value`'s, NOT MINE.**  That
+**The fuel grows by two per level and the constant is `ma_vMInt_value`'s, not mine.**  That
 lemma puts its call at `F+8` with its arguments at `F+7`; the recursive `vRevSeg` sits in an
-ARGUMENT, so one level costs 1 to enter `vRevSeg` plus the gap `vMInt` opens.  The bound is
+argument, so one level costs 1 to enter `vRevSeg` plus the gap `vMInt` opens.  The bound is
 `F + 2*m + 9`, and at level `m+1` the inner call lands at exactly `F + 2*m + 9` — the IH.
 
-`hmj : m ≤ j` IS LOAD-BEARING, NOT HOUSEKEEPING.  `ma_vMInt_value` demands `1 ≤ I`, and the
+`hmj : m ≤ j` is load-bearing, not housekeeping.  `ma_vMInt_value` demands `1 ≤ I`, and the
 index here is `j - m`; at `m = j` the innermost application is `vMInt 1` and one step further
 would be `vMInt 0`, which that lemma refuses.  The corpus meets it exactly: the row instantiates
 at `m = j = n-2`. -/
@@ -94,11 +94,11 @@ theorem ma_vRevSeg_value (j x : Nat) :
     ∀ (m F : Nat) (c : Ctx) (Me Je Xe : SExpr), m ≤ j →
       (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
       (∀ f, SExpr.evalF maDefs f c Je = (j : ℂ)) →
-      -- ONE FUEL, NOT `∀ f`, AND THE DIFFERENCE IS THE WHOLE LEMMA'S REACHABILITY.
+      -- One fuel, not `∀ f`, and the difference is the whole lemma's reachability.
       --   `SExpr.evalF`'s zero-fuel arm is `| 0, _, .app _ _ => 0` (`FormalRV/QParamSpec/QParam/QParamExpr.lean`), so a
-      --   `∀ f` hypothesis on `Xe` FORCES `x = 0` the moment `Xe` is an application — and the row
+      --   `∀ f` hypothesis on `Xe` forces `x = 0` the moment `Xe` is an application — and the row
       --   this lemma exists for puts `vMLast[n-1, x]` in exactly that slot.  Stated with `∀ f`
-      --   the lemma is UNSATISFIABLE at its own use site: green, clean, and unusable.
+      --   the lemma is unsatisfiable at its own use site: green, clean, and unusable.
       SExpr.evalF maDefs (F + 2*m + 8) c Xe = (x : ℂ) →
       SExpr.evalF maDefs (F + 2*m + 9) c (SExpr.app "vRevSeg" [Me, Je, Xe])
         = ((vRevSegNat m j x : Nat) : ℂ) := by
@@ -155,11 +155,11 @@ theorem ma_vRevSeg_value (j x : Nat) :
       · have : F + 2*M + 2 + 7 = F + 2*M + 9 := by omega
         rw [this]; exact hrec
 
-/-- ANTI-VACUITY — reachable over the corpus's own `maDefs` at `m = j = 2`: two real levels of
-the `vMInt` nesting, indices `2` then `1` (the tightest `1 ≤ I` allows), AT A VALUE THAT MOVES.
+/-- Anti-vacuity — reachable over the corpus's own `maDefs` at `m = j = 2`: two real levels of
+the `vMInt` nesting, indices `2` then `1` (the tightest `1 ≤ I` allows), at a value that moves.
 
-**THE FIRST VERSION OF THIS WITNESS WAS ITSELF VACUOUS, TWICE OVER.**  It used `x = 7`, and
-`vRevSegNat 2 2 7 = 7` — the IDENTITY, so the lemma would have stayed green if `vRevSeg` were
+**The first version of this witness was itself vacuous, twice over.**  It used `x = 7`, and
+`vRevSegNat 2 2 7 = 7` — the identity, so the lemma would have stayed green if `vRevSeg` were
 `fun _ _ x => x`.  `x = 292 ↦ 1732` is a genuine three-stage move; 3072 of the first 4096 inputs
 move, so hitting a fixed point was luck, not scarcity. -/
 theorem ma_vRevSeg_value_is_satisfiable (F : Nat) (c : Ctx) :
@@ -169,17 +169,17 @@ theorem ma_vRevSeg_value_is_satisfiable (F : Nat) (c : Ctx) :
   ma_vRevSeg_value 2 292 2 F c _ _ _ (by omega)
     (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
-/-- and the witness really is non-degenerate — the value MOVES. -/
+/-- and the witness really is non-degenerate — the value moves. -/
 theorem ma_vRevSeg_witness_is_not_the_identity : vRevSegNat 2 2 292 ≠ 292 := by decide
 
 /-! ### the loop ⟷ define bridge
 
 The gadget body is `for 0 ≤ k < n-2: gidneyMeasInteriorRev(n-2-k, …)`, i.e. a `foldl` applying
-`vMInt` at a DESCENDING index; the `define` is a right-nested recursion.  This says they are the
+`vMInt` at a descending index; the `define` is a right-nested recursion.  This says they are the
 same function — the same shape `majWordN_foldl` and `bandWordN_foldl` carry for their words.
 
-THE DIRECTIONS AGREE, AND THAT IS CHECKED HERE RATHER THAN ASSUMED.  `(List.range m).foldl`
-applies `k = 0` FIRST, and `vRevSegNat (m+1)` applies `vMIntNat (j-m)` OUTERMOST — i.e. LAST.  So
+The directions agree, and that is checked here rather than assumed.  `(List.range m).foldl`
+applies `k = 0` first, and `vRevSegNat (m+1)` applies `vMIntNat (j-m)` outermost — i.e. Last.  So
 the loop's first trip is the recursion's innermost application.  Had they disagreed the row would
 need a `List.reverse`, which is what `inverse-folds-peel-opposite-ends` records going wrong. -/
 theorem vRevSegNat_foldl (j x : Nat) : ∀ m : Nat,
@@ -220,7 +220,7 @@ open Matrix
 
 /-! ## P1 `bandMix` is Hermitian and lives under any projector that only reads below the band
 
-BOTH MOVED to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §2 and exported back here.
+Both moved to `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §2 and exported back here.
 Neither mentions a gadget, a program or an artifact — they are facts about `bandMix`, which is
 itself on the rail now. -/
 
@@ -311,15 +311,15 @@ theorem ma_release_chan (dim I CB : Nat) (hd : 3*I+2 < dim) (hsd : CB < dim)
 
 /-! ## P4 the BaseCom-level mixture ledger
 
-`MxLC`, `MxLC_seq'` and `MxLC_pure_seq` MOVED to
+`MxLC`, `MxLC_seq'` and `MxLC_pure_seq` moved to
 `FormalRV/QParamSpec/Basis/MeasChainBasis.lean` §5 and are exported back here.
 
-**THIS IS THE RULE THE `IsPairChannel` TABLE CANNOT STATE.**  Every canonical composition
+**This is the rule the `IsPairChannel` table cannot state.**  Every canonical composition
 rule in `FormalRV/QParamSpec/Triple/SpecTripleCallFrame.lean` takes `hpair : IsPairChannel`, and a pair channel
-maps a coherence to a coherence while a MEASUREMENT maps it to a MIXTURE.  `MxLC` is what a
-measuring callee DOES satisfy, `MxLC_seq'` composes two of them, and `MxLC_pure_seq` composes a
+maps a coherence to a coherence while a measurement maps it to a mixture.  `MxLC` is what a
+measuring callee does satisfy, `MxLC_seq'` composes two of them, and `MxLC_pure_seq` composes a
 unitary prefix with a measuring tail.  Keeping them in this example-named file is what kept them
-out of reach of `FormalRV/QParamSpec/Basis/Arithmetic/MxLCFold.lean` and `Basis/ForgetMix.lean`, which had to import THIS file —
+out of reach of `FormalRV/QParamSpec/Basis/Arithmetic/MxLCFold.lean` and `Basis/ForgetMix.lean`, which had to import this file —
 an upward edge from the rail into `Examples/`.  `MxLC_revLoop` below stays: it names this lane's
 `vMInt` / `vRevSeg`. -/
 
@@ -490,7 +490,7 @@ theorem maIntRevComAt_zero (dim I CB : Nat) :
 theorem maFirstRevComAt_zero (dim CB : Nat) :
     maFirstRevComAt dim 0 CB = maFirstRevCom dim CB := rfl
 
-/-- the whole reverse sweep, lowered — a leaf, a `for` at a SYMBOLIC trip count, a leaf. -/
+/-- the whole reverse sweep, lowered — a leaf, a `for` at a symbolic trip count, a leaf. -/
 theorem maRev_lower (dim off J CB : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 20 [("n", J+2), ("cb", CB)]
         (Circ.call "gidneyMeasReverse" [GExpr.var "n", GExpr.var "cb"] MapExpr.idM)).toBaseCom
@@ -671,7 +671,7 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     intro f
     have h := valN_sub maDefs f cc _ _ (J+2) 2 (hvn f) (evalF_lit_any _ _ _ _) (by omega)
     simpa using! h
-  -- the `ensures` VALUE, three `define` levels deep
+  -- the `ensures` value, three `define` levels deep
   have hlast : SExpr.evalF maDefs (F+2*J+8) cc
       (SExpr.app "vMLast" [SExpr.sub (.var "n") (.lit 1), .var "x"])
       = ((vMLastNat (J+1) jx : Nat) : ℂ) := by
@@ -693,7 +693,7 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     refine ma_vMFirst_value (F+2*J+3) cc _ _ ?_
     have e2 : F+2*J+3+6 = F+2*J+9 := by omega
     rw [e2]; exact hseg
-  -- the input band write, and the composite action ON it
+  -- the input band write, and the composite action on it
   have hbasis : basisOf maDefs (F+2*J+10) cc
       (Writer.ketE (SExpr.var "x")
         (Band.range Space.q (SExpr.lit 0) (SExpr.mul (.lit 3) (.var "n"))))
@@ -722,7 +722,7 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     exact MxLC_maRev dim J CB (by omega) (by omega) (by omega) _
       (fun i hi => by rw [writeBits_range, ite_eq_right (by omega)])
 
-/-- **THE TWO HALVES MEET** — the circuit is the CORPUS's own lowering. -/
+/-- **The two halves meet** — the circuit is the CORPUS's own lowering. -/
 theorem gidneyMeasReverse_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
     (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
     (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim)
@@ -735,9 +735,9 @@ theorem gidneyMeasReverse_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
   cases hC
   exact gidneyMeasReverse_correct F c dim J CB hNc hdim hcbn hcbd
 
-/-- **ANTI-VACUITY.**  `2 ≤ n`, `3*n ≤ dim`, `cb + n ≤ dim`, `3*n ≤ cb` and `hC` are ALL
-    discharged together at the SMALLEST point the `requires` admits — `n = 2`, `cb = 6`,
-    `dim = 8` — and `hC` is SUPPLIED by the corpus's own lowering, not assumed. -/
+/-- **Anti-vacuity.**  `2 ≤ n`, `3*n ≤ dim`, `cb + n ≤ dim`, `3*n ≤ cb` and `hC` are all
+    discharged together at the smallest point the `requires` admits — `n = 2`, `cb = 6`,
+    `dim = 8` — and `hC` is supplied by the corpus's own lowering, not assumed. -/
 theorem gidneyMeasReverse_row_is_satisfiable (F : Nat) :
     ∃ C : BaseCom 8,
       (FormalRV.QParam.elabAt maGadgets [] 20 [("n", 0+2), ("cb", 6)]
@@ -749,7 +749,7 @@ theorem gidneyMeasReverse_row_is_satisfiable (F : Nat) :
     gidneyMeasReverse_meets_its_spec F { vars := [("n", ((2 : Nat) : ℂ))] } 8 0 6
       rfl (by omega) (by omega) (by omega) _ (maRev_lower_zero 8 0 6)⟩
 
-/-- …AND THE WITNESS POINT IS ADMITTED BY THE PARSED `requires` ITSELF. -/
+/-- …and the witness point is admitted by the parsed `requires` itself. -/
 theorem gidneyMeasReverse_requires_is_satisfiable (F : Nat) :
     maGidneyMeasReverseReq.pre maDefs (F + 2*0 + 10)
       { vars := [("dim", ((8:Nat) : ℂ)), ("n", ((2:Nat) : ℂ)), ("cb", ((6:Nat) : ℂ))] } := by

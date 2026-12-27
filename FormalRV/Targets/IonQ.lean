@@ -154,7 +154,7 @@ parts in consecutive record slots, `Run/Parts`); and the two lookups
 (`Run/Lookup.qrom2_run`, `qrom1_run`: `2^e − 1` releases, the table entry at the address added
 into the outputs); and the phase repair (`Run/PfChain.pfStep_run`, `pfFinish_run`: the
 unary iteration's chain of ANDs; `Run/PhaseFix.phaseFix_run`: the repair, a signed run whose
-sign is, by `phaseFix_sign`, the control's AND with the five parities of the clearing records
+sign is, by `phaseFix_sign`, the control's and with the five parities of the clearing records
 against the tables' entries at the address, the sign the clearings leave, `clearSign_recPar`);
 and the masks added to a coordinate (`Run/AddMask.addMask_run`).  Each unsigned call of the
 point addition is a part in its slot of records (`Run/Lookup.qrom2_runs`, `qrom1_runs`;

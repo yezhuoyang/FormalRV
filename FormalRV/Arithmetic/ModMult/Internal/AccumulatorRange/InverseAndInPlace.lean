@@ -129,7 +129,7 @@ theorem modmult_inplace_candidate_state_eq
 Built on:
 - `modmult_const_gate_state_eq_from_qstart` (`PrefixInvariant/CleanBundle.lean`).
 - `modmult_swap_acc_mult_apply_qstart` (`AccumulatorRange/SwapQStart.lean`).
-- `modmult_inverse_clear_arith` (q_start-INDEPENDENT, above). -/
+- `modmult_inverse_clear_arith` (q_start-independent, above). -/
 
 /-- q_start port of `modmult_inplace_candidate_state_eq`.
 

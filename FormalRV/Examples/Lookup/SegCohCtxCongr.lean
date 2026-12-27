@@ -25,7 +25,7 @@ set_option maxHeartbeats 1000000
 
 /-! ## §5 `unaryQROMCoh` ⟵ `unaryQROMSegCoh`, generically
 
-THE TWO BLOCKS' BINDER PREFIXES DIFFER BY ONE `∀ u < 2`, so `underBinders` hands their bodies
+The two blocks' binder prefixes differ by one `∀ u < 2`, so `underBinders` hands their bodies
 contexts that differ by exactly one `Ctx.withVar "u"` — and §0–§4 is what carries an assertion
 across that difference.  Nothing below fixes `d`, `W`, `dim`, the layout, the table, the `DefEnv`
 or the fuel. -/
@@ -96,7 +96,7 @@ theorem toVec_sumKetU_nf (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e ue : SExpr)
                     (fun _ => false)))).sum :=
   toVec_sumBasis de fuel c dim "k" _ "α" _ (wrapWU e ue) (wrapWU_isBasis e ue) _ rfl
 
-/-- **THE `u = 1` SLICE, AT THE STATE LEVEL AND GENERICALLY.**  The segment block's ket
+/-- **The `u = 1` slice, at the state level and generically.**  The segment block's ket
     denotes the coherent block's whenever (i) the ctl value's bit 0 is `b` and (ii) the two pos
     expressions agree as indices. -/
 theorem toVec_sumKetU_eq_sumKet (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e1 e2 ue : SExpr)
@@ -110,8 +110,8 @@ theorem toVec_sumKetU_eq_sumKet (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e1 e2 
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
   rw [basisOf_wrapWU, basisOf_wrapWL, hb j, basisOf_coreW_pos_congr de fuel _ e1 e2 _ (hpos j)]
 
-/-- **…AND THEY NAME THE SAME WIRES, UNCONDITIONALLY** — `Writer.wires` reads BANDS, and the
-    two ctl writers carry the SAME band. -/
+/-- **…and they name the same wires, unconditionally** — `Writer.wires` reads bands, and the
+    two ctl writers carry the same band. -/
 theorem wires_sumKetU_eq_sumKet (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 ue : SExpr) (b : Bool) :
     Ket.wires de fuel c (sumKetU e1 ue) = Ket.wires de fuel c (sumKet e2 b) := rfl
 
@@ -146,13 +146,13 @@ theorem var_u_fresh (nm : String) (h : nm ≠ "u") : FreshOff ["u"] (SExpr.var n
 
 /-! ### §5d The row -/
 
-/-- **`unaryQROMCoh`'s ROW IS `unaryQROMSegCoh`'s AT `u = 1` — AT EVERY POINT.**
+/-- **`unaryQROMCoh`'s row is `unaryQROMSegCoh`'s at `u = 1` — at every point.**
 
-THE TWO SIDE CONDITIONS ARE HONEST, AND NEITHER IS ABOUT THE CIRCUIT:
+The two side conditions are honest, and neither is about the circuit:
 * `hde` — no `define` body in the environment mentions the segment block's own binder `u`.  It is
-  DECIDABLE, and true of `Lookup.prog`'s own `lkDefs`.  Without it a `define` could read `u`
+  decidable, and true of `Lookup.prog`'s own `lkDefs`.  Without it a `define` could read `u`
   and the coherent block's assertions would not be `u`-blind.
-* `hfuel` — `xorLow(…)` is a `define` CALL, and at fuel `0` it evaluates to `0` on both sides,
+* `hfuel` — `xorLow(…)` is a `define` call, and at fuel `0` it evaluates to `0` on both sides,
   which would make the `ensures` agree for the wrong reason. -/
 theorem lkCoh_row_of_lkSeg_row_generic
     (de : DefEnv) (fuel dim : Nat) (c : Ctx) (C : BaseCom dim)
@@ -168,7 +168,7 @@ theorem lkCoh_row_of_lkSeg_row_generic
     rw [he, toN_natCast]
     omega
   have hs := hseg jy hjy 1 h2 g
-  -- the two contexts, and the ONE `withVar` between them
+  -- the two contexts, and the one `withVar` between them
   set cohC : Ctx := ctxAtG c jy g with hcohC
   have hseg_ctx : segCtxAtG c jy 1 g = cohC.withVar "u" ((1 : Nat) : ℂ) :=
     segCtx_is_cohCtx_withVar c jy 1 g
@@ -243,9 +243,9 @@ end FormalRV.Examples.Lookup.SegToCoh
 
 /-! ## §6 Anti-vacuity — the whole hypothesis bundle has a model, and the row is closed
 
-A reduction whose hypotheses no point satisfies is worth nothing.  §6 discharges BOTH side
-conditions at the corpus's own environment and then produces a **CLOSED `Prop`**: the segment row
-at `d = 2` is PROVED (`SegCohD2Run.unaryQROMSegCoh_row_at_d2`), so `unaryQROMCoh`'s row at that
+A reduction whose hypotheses no point satisfies is worth nothing.  §6 discharges both side
+conditions at the corpus's own environment and then produces a **closed `Prop`**: the segment row
+at `d = 2` is proved (`SegCohD2Run.unaryQROMSegCoh_row_at_d2`), so `unaryQROMCoh`'s row at that
 point follows with no hypothesis and no new circuit content. -/
 
 namespace FormalRV.Examples.Lookup.SegToCoh
@@ -257,7 +257,7 @@ open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Framework
 
-/-- ✅ **`Lookup.prog`'s OWN `define` TABLE NEVER MENTIONS `u`** — the seven bodies use
+/-- ✅ **`Lookup.prog`'s own `define` table never mentions `u`** — the seven bodies use
     `e k n x b s m ss ps sl off j rows wd` and the array `T`, and nothing else. -/
 theorem lkDefs_u_fresh : DefEnvFresh lkDefs ["u"] := by
   intro p hp s hs
@@ -276,9 +276,9 @@ example : ∀ (C : BaseCom 10), specTriple lkSegReq lkDefs 64 ctx2 10 C →
 
 `LookupGeneric.lookup_row_of_coh_row_of_offsets` already turns `lookup` into `unaryQROMCoh`
 generically (three scalars of the caller's `Ctx` and the `X(ctlW)` prefix).  Chaining it with §5
-collapses the corpus's THREE Lookup rows into ONE obligation — `unaryQROMSegCoh`'s. -/
+collapses the corpus's three Lookup rows into one obligation — `unaryQROMSegCoh`'s. -/
 
-/-- **`lookup` ⟸ `unaryQROMSegCoh`, GENERICALLY** — no numeral for `d`, `W`, `dim`, the
+/-- **`lookup` ⟸ `unaryQROMSegCoh`, generically** — no numeral for `d`, `W`, `dim`, the
     layout or the table anywhere in the statement. -/
 theorem lookup_row_of_lkSeg_row_generic
     (de : DefEnv) (fuel dim w : Nat) (c : Ctx) (C : BaseCom dim)
@@ -290,7 +290,7 @@ theorem lookup_row_of_lkSeg_row_generic
   LookupGeneric.lookup_row_of_coh_row_of_offsets de fuel dim w c C hfuel hw hctl ht hb
     (lkCoh_row_of_lkSeg_row_generic de fuel dim c C hde hfuel hseg)
 
-/-- **THE `u` BINDER IS LOAD-BEARING, NOT DECORATIVE** — the segment block's control wire
+/-- **The `u` binder is load-bearing, not decorative** — the segment block's control wire
     carries bit `0` of `u`'s value, so the `ju = 1` instantiation is doing work.  (Compare
     `LookupGeneric.ctl_flip_is_observable`, which refutes the same thing for the `X(ctlW)`
     prefix.) -/

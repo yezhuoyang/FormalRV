@@ -41,7 +41,7 @@ theorem wires_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
 /-! ## §2 One cell of a strided ket
 
 The mirror of `writerCells_range_mem`.  A row consumes this to learn, of an arbitrary cell the
-writer produced, WHICH wire it is and WHICH bit it carries — the strided case differs only in that
+writer produced, which wire it is and which bit it carries — the strided case differs only in that
 the wire is `lo + st * j` where the contiguous one is `j`. -/
 
 theorem writerCells_strided_mem (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST e : SExpr)
@@ -104,10 +104,10 @@ theorem wires_targetBand (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr) (W
 
 /-! ## §5 The same band in `c`-space — and the `recBase` it carries
 
-`Band.wires` PREPENDS `c.recBase` to a `Space.c` band, and NOTHING ON THE CIRCUIT SIDE DOES:
-`Circ.toBaseCom`'s `.measure` and `.cif` arms read the record index UNSHIFTED (`GateLangLower.lean`
-says so in its own comment — *"THE RECORD INDEX IS **NOT** SHIFTED BY `off`"*).  So a row whose
-gadget READS `c[e]` has to pin `recBase = 0`, or the assertion and the circuit are talking about
+`Band.wires` prepends `c.recBase` to a `Space.c` band, and nothing on the circuit side does:
+`Circ.toBaseCom`'s `.measure` and `.cif` arms read the record index unshifted (`GateLangLower.lean`
+says so in its own comment — *"the record index is **not** shifted by `off`"*).  So a row whose
+gadget reads `c[e]` has to pin `recBase = 0`, or the assertion and the circuit are talking about
 different wires.  That pin is a hypothesis here rather than a silent assumption. -/
 
 theorem wires_strided_c (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
@@ -128,17 +128,17 @@ theorem wires_strided_c (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
 /-! ## §V Anti-vacuity — the stride-zero arm is reachable, and dropping `0 < st` is false
 
 `Band.wires` has an explicit `if st == 0 then []` arm, so a strided band whose stride evaluates
-to zero has NO wires at all.  §1's conclusion at `st = 0` would say the wire list is
+to zero has no wires at all.  §1's conclusion at `st = 0` would say the wire list is
 `(List.range n).map (fun _ => lo)` — a nonempty list of copies of `lo` as soon as `n > 0`.  So the
 hypothesis is not bookkeeping: without it §1 is false, and `wires_strided_stride_zero` below is the
 counterexample.
 
-The second control checks §1 is not silently about the CONTIGUOUS band: at stride 3 the list
+The second control checks §1 is not silently about the contiguous band: at stride 3 the list
 `[1, 4, 7]` is not `List.range 3`, so nothing here could have been proved by reusing §9b. -/
 
 section AntiVacuity
 
-/-- CONTROL 1.  At stride `0` the band is EMPTY, so §1's conclusion fails for every `n > 0`. -/
+/-- Control 1.  At stride `0` the band is empty, so §1's conclusion fails for every `n > 0`. -/
 theorem wires_strided_stride_zero (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
     (hst : SExpr.evalF de F c ST = ((0 : Nat) : ℂ)) :
     Band.wires de F c (Band.strided Space.q LO HI ST) = [] := by
@@ -149,7 +149,7 @@ theorem wires_strided_stride_zero (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : 
 
 example : ([] : List Nat) ≠ (List.range 2).map (fun j => 5 + 0 * j) := by decide
 
-/-- CONTROL 2.  A stride-3 band is not a contiguous one — §9b could not have covered this. -/
+/-- Control 2.  A stride-3 band is not a contiguous one — §9b could not have covered this. -/
 example : (List.range 3).map (fun j => 1 + 3 * j) ≠ List.range 3 := by decide
 
 end AntiVacuity

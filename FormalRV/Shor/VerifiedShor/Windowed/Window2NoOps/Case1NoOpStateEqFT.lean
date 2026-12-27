@@ -72,7 +72,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
     rw [ite_eq_left h_flag_lo]
-  -- For (F, T), CCX1 XOR = F XOR (F AND F) = F. Same no-op structure as TT.
+  -- For (F, T), CCX1 XOR = F XOR (F and F) = F. Same no-op structure as TT.
   by_cases hq_b1 : q = b1Idx
   · rw [hq_b1]
     unfold toyWindow2Case1Gate toyWindow2Case3Input

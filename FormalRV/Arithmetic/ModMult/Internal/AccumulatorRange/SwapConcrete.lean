@@ -176,7 +176,7 @@ theorem modmult_swap_acc_mult_apply
       rw [h_lhs]
       -- RHS: modmult_input_F bits acc m at mult_control_idx bits i = acc.testBit i.
       exact (mult_input_control_bit bits acc m i hi).symm
-    · -- Other positions: unchanged by swap, AND modmult_input_F at q with swapped args
+    · -- Other positions: unchanged by swap, and modmult_input_F at q with swapped args
       --   equals modmult_input_F at q with original args (since both depend only on
       --   workspace structure, not m or acc, at these positions).
       have h_not_target : ∀ i, i < bits → q ≠ modmult_target_idx i := by
@@ -214,7 +214,7 @@ theorem modmult_swap_acc_mult_apply
               -- "b position" is q_start + 2*i + 1 for some i.  We have q ≥ 2, q - 2 = 2*i + 1
               -- for some i ≥ 0.  Need i < bits for it to be a "target bit" in our layout.
               -- Since q < 2 + 2*bits + 1, q - 2 < 2*bits + 1, so 2*i + 1 < 2*bits + 1, i.e., i < bits.
-              -- So q IS a target bit (modmult_target_idx i = 2 + 2*i + 1 = q).
+              -- So q is a target bit (modmult_target_idx i = 2 + 2*i + 1 = q).
               -- Contradiction with h_not_target.
               exfalso
               have hi_bound : (q - 2 - 1) / 2 < bits := by omega

@@ -436,8 +436,8 @@ theorem Ripple_of_firstTagged_none : ∀ (bound : Nat) (L : List (Bool × List N
       · exact ih h p
       · exact absurd h (by simp [firstTagged])
 
-/-- `Ripple`'s dependence on the incoming frontier is ENTIRELY through `firstTagged`.
-    DEDUP: the kLoop lane delivered this same rule under the name `Ripple_relax_front`; one
+/-- `Ripple`'s dependence on the incoming frontier is entirely through `firstTagged`.
+    Dedup: the kLoop lane delivered this same rule under the name `Ripple_relax_front`; one
     copy is kept and every consumer routed through it. -/
 theorem Ripple_refront (bound : Nat) : ∀ (L : List (Bool × List Nat)) (p q : Option (List Nat)),
     Ripple bound p L →
@@ -659,9 +659,9 @@ theorem m_range_negative_control :
 /-! ## §M4.  Membership through the loop fold.
 
 The wire-range side conditions of every block rule are discharged, at the top of the assembly,
-from ONE fact: every wire occurring in an entry of the whole program's supports list is a wire of
-the program (`opSupports_mem_wires`, §24).  To USE that fact on a wire buried inside the `k`-loop
-we need the entry carrying it to be a MEMBER of the whole list — hence these two rungs. -/
+from one fact: every wire occurring in an entry of the whole program's supports list is a wire of
+the program (`opSupports_mem_wires`, §24).  To use that fact on a wire buried inside the `k`-loop
+we need the entry carrying it to be a member of the whole list — hence these two rungs. -/
 
 /-- The accumulator survives an appending fold. -/
 theorem mem_foldl_append_acc {α : Type} (L : Nat → List α) (x : α) :

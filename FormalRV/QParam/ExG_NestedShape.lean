@@ -43,7 +43,7 @@ The semantic route is the canonical one: `elabAt` (`Circ.instantiate`) to a grou
   `nested_N_false_at_alias`, a configuration where the spec is false while `S` still holds.
 -/
 
--- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard (a mistyped identifier
+-- An auto-bound implicit in a theorem statement is a vacuity hazard (a mistyped identifier
 -- silently becomes a fresh universal variable). Off, as in `FormalRV/QParam/Elab.lean`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -67,8 +67,8 @@ open FormalRV.Shor.Program.Layering.Serial
 Every statement in this section is an equation between `Circ`s. `dim` does not appear and could
 not: nothing here knows what a qubit is. -/
 
-/-- **THE CELL** — the gadget the inner loop calls. It BORROWS the ancilla `a`, computes
-    `x ∧ y` into it, spends it on `t`, and UNCOMPUTES it. Four formals, three gates.
+/-- **The cell** — the gadget the inner loop calls. It borrows the ancilla `a`, computes
+    `x ∧ y` into it, spends it on `t`, and uncomputes it. Four formals, three gates.
 
     This is the smallest object with the property the exercise is about: the ancilla is written,
     read and restored *inside one trip*, so the next trip may use the same wire. -/
@@ -86,13 +86,13 @@ def cellEnv : GadgetEnv := [andCell]
 
 theorem cellEnv_find : cellEnv.find "andCell" = some andCell := rfl
 
-/-- The GROUND cell — what one trip elaborates to. Still a `Circ`. -/
+/-- The ground cell — what one trip elaborates to. Still a `Circ`. -/
 def cellCirc (x y t a : Nat) : Circ :=
   Circ.CCX (.lit x) (.lit y) (.lit a)
     ⨾ (Circ.CX (.lit a) (.lit t) ⨾ Circ.CCX (.lit x) (.lit y) (.lit a))
 
-/-- **THE NESTED SHAPE.** Outer loop over `m`, inner loop over `k`, body a `call` that borrows
-    and returns the ancilla, all under an `embed`. Every wire and every bound is a PARAMETER read
+/-- **The nested shape.** Outer loop over `m`, inner loop over `k`, body a `call` that borrows
+    and returns the ancilla, all under an `embed`. Every wire and every bound is a parameter read
     from the ambient environment, so the object below is parametric in all seven. -/
 def nested : Circ :=
   Circ.embed (.var "off")
@@ -108,7 +108,7 @@ def nested : Circ :=
 
 E1's condition for a loop is that no name the body reads is the loop's own binder; F1's capture
 condition is the same statement for a call's arguments, which `instantiate` evaluates in the
-EXTENDED environment. Both are decided by these equations — and they are equations, not
+extended environment. Both are decided by these equations — and they are equations, not
 assumptions. -/
 
 /-- **`W` (binders).** Neither loop binder shadows any layout parameter the body reads. Ten
@@ -120,7 +120,7 @@ theorem nested_W_binders :
     ∧ (("k" == "anc") = false) :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Reading a layout parameter through BOTH loop binders. -/
+/-- Reading a layout parameter through both loop binders. -/
 theorem eval_thru_binders (w : String) (hm : ("m" == w) = false) (hk : ("k" == w) = false)
     (m k : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (GExpr.var w).eval (("k", k) :: ("m", m) :: env) aenv = (GExpr.var w).eval env aenv := by
@@ -128,7 +128,7 @@ theorem eval_thru_binders (w : String) (hm : ("m" == w) = false) (hk : ("k" == w
 
 /-! ### §1.2 The call rule at the cell -/
 
-/-- **ONE TRIP.** The call elaborates to the ground three-gate cell at the argument VALUES.
+/-- **One trip.** The call elaborates to the ground three-gate cell at the argument values.
     Abstract fuel, abstract environment, abstract argument expressions. -/
 theorem elab_cellCall (aenv : ArrEnv) (f : Nat) (env : VarEnv) (x y t a : GExpr) :
     elabAt cellEnv aenv (f + 4) env (Circ.call "andCell" [x, y, t, a] MapExpr.idM)
@@ -138,9 +138,9 @@ theorem elab_cellCall (aenv : ArrEnv) (f : Nat) (env : VarEnv) (x y t a : GExpr)
 
 /-! ### §1.3 The layer-1 theorem -/
 
-/-- **THE NESTED ELABORATION IS THE DOUBLE COMPOSITION.** `∀ off, M, K, xb, yb, acc, anc`,
+/-- **The nested elaboration is the double composition.** `∀ off, M, K, xb, yb, acc, anc`,
     `∀ fuel ≥ 7`, `∀ env`, `∀ aenv`. No loop is unrolled at a number and no gadget is evaluated:
-    the two `unrollAsc`s are the abstract ACCUMULATE shapes of `Elab.lean`. -/
+    the two `unrollAsc`s are the abstract accumulate shapes of `Elab.lean`. -/
 theorem elab_nested (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb acc anc : Nat)
     (hoff : (GExpr.var "off").eval env aenv = off)
     (hM : (GExpr.var "M").eval env aenv = M)
@@ -185,13 +185,13 @@ theorem elab_nested (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb acc 
 /-! ## §2. Layer 2 — the target
 
 `Circ` does not appear in this section, and neither does `elabAt`, `GExpr` or an environment.
-Delete §1 and §3-§5 and everything here still compiles. That separation IS the design under
+Delete §1 and §3-§5 and everything here still compiles. That separation is the design under
 test. -/
 
-/-- **A `BaseCom` ACTS AS a bit-map.** The measurement-free command extracts to a unitary
+/-- **A `BaseCom` acts as a bit-map.** The measurement-free command extracts to a unitary
     (`Lang.comUnitary`) and that unitary permutes computational basis states along `F`.
 
-    A `Prop` about the TARGET: it takes no circuit and defines no semantics. -/
+    A `Prop` about the target: it takes no circuit and defines no semantics. -/
 def ActsOnBasis {dim : Nat} (C : BaseCom dim) (F : (Nat → Bool) → (Nat → Bool)) : Prop :=
   ∃ u : BaseUCom dim, comUnitary C = some u ∧
     ∀ f : Nat → Bool, uc_eval u * f_to_vec dim f = f_to_vec dim (F f)
@@ -203,7 +203,7 @@ theorem ActsOnBasis_cskip {dim : Nat} (hd : 0 < dim) :
   rw [uc_eval_SKIP_eq_one hd, Matrix.one_mul]
   rfl
 
-/-- **COMPOSITION.** `a` then `b` acts as `G ∘ F`. This is the only rule the loop folds use. -/
+/-- **Composition.** `a` then `b` acts as `G ∘ F`. This is the only rule the loop folds use. -/
 theorem ActsOnBasis_useq {dim : Nat} {a b : BaseCom dim}
     {F G : (Nat → Bool) → (Nat → Bool)}
     (ha : ActsOnBasis a F) (hb : ActsOnBasis b G) :
@@ -230,29 +230,29 @@ theorem ActsOnBasis_CX {dim : Nat} (a b : Nat) (ha : a < dim) (hb : b < dim) (ha
 
 /-! ### §2.1 The cell's action, and the ancilla invariant -/
 
-/-- **THE CELL'S ACTION.** `t` receives `a ⊕ (x ∧ y)`; nothing else moves. Note what is NOT here:
+/-- **The cell's action.** `t` receives `a ⊕ (x ∧ y)`; nothing else moves. Note what is not here:
     no update at `a`. The ancilla comes back unconditionally — which is exactly why one wire can
     serve every trip. -/
 def cellAct (x y t a : Nat) (f : Nat → Bool) : Nat → Bool :=
   update f t (xor (f t) (xor (f a) (f x && f y)))
 
-/-- **`A`, AT ONE TRIP.** The cell does not move the ancilla. Needs only `a ≠ t`. -/
+/-- **`A`, at one trip.** The cell does not move the ancilla. Needs only `a ≠ t`. -/
 theorem cellAct_ancilla (x y t a : Nat) (hat : a ≠ t) (f : Nat → Bool) :
     cellAct x y t a f a = f a :=
   update_neq f t a _ hat
 
-/-- The cell moves NOTHING but its target — the confinement half. -/
+/-- The cell moves nothing but its target — the confinement half. -/
 theorem cellAct_off_target (x y t a w : Nat) (hwt : w ≠ t) (f : Nat → Bool) :
     cellAct x y t a f w = f w :=
   update_neq f t w _ hwt
 
-/-- The `BaseCom` one trip lowers to. A `Nat`-indexed TARGET term; no `Circ`. -/
+/-- The `BaseCom` one trip lowers to. A `Nat`-indexed target term; no `Circ`. -/
 noncomputable def cellCom (dim x y t a : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim (Gate.CCX x y a)))
     (Com.useq (Com.embedU (BaseUCom.CNOT a t))
       (Com.embedU (FormalRV.Arithmetic.Gate.toUCom dim (Gate.CCX x y a))))
 
-/-- **THE CELL IS `cellAct`.** Compute / spend / uncompute collapses to a single update at `t`.
+/-- **The cell is `cellAct`.** Compute / spend / uncompute collapses to a single update at `t`.
     ∀ dim, ∀ four pairwise-distinct in-range wires. -/
 theorem cellCom_acts {dim : Nat} (x y t a : Nat)
     (hx : x < dim) (hy : y < dim) (ht : t < dim) (ha : a < dim)
@@ -280,8 +280,8 @@ theorem cellCom_acts {dim : Nat} (x y t a : Nat)
 
 /-! ### §2.2 The double fold — the target side of "the nested elaboration is the composition" -/
 
-/-- The ACCUMULATE fold of a family of bit-maps, matching `Elab.unrollAsc`'s shape exactly:
-    trip `n` runs LAST. -/
+/-- The accumulate fold of a family of bit-maps, matching `Elab.unrollAsc`'s shape exactly:
+    trip `n` runs last. -/
 def foldAct (F : Nat → (Nat → Bool) → (Nat → Bool)) : Nat → (Nat → Bool) → (Nat → Bool)
   | 0,     f => f
   | n + 1, f => F n (foldAct F n f)
@@ -292,8 +292,8 @@ theorem foldAct_zero (F : Nat → (Nat → Bool) → (Nat → Bool)) (f : Nat �
 theorem foldAct_succ (F : Nat → (Nat → Bool) → (Nat → Bool)) (n : Nat) (f : Nat → Bool) :
     foldAct F (n + 1) f = F n (foldAct F n f) := rfl
 
-/-- **THE INVARIANT RULE.** A wire no cell moves is not moved by any number of trips. This is
-    the induction the `A` obligation runs on, stated at an ABSTRACT family. -/
+/-- **The invariant rule.** A wire no cell moves is not moved by any number of trips. This is
+    the induction the `A` obligation runs on, stated at an abstract family. -/
 theorem foldAct_fixes (F : Nat → (Nat → Bool) → (Nat → Bool)) (w : Nat)
     (h : ∀ k (g : Nat → Bool), F k g w = g w) :
     ∀ (n : Nat) (f : Nat → Bool), foldAct F n f w = f w := by
@@ -306,12 +306,12 @@ theorem foldAct_fixes (F : Nat → (Nat → Bool) → (Nat → Bool)) (w : Nat)
 def rowAct (xb yb t a K m : Nat) : (Nat → Bool) → (Nat → Bool) :=
   foldAct (fun k => cellAct (xb + m) (yb + k) t a) K
 
-/-- **THE WHOLE NEST'S ACTION** — the double composition. -/
+/-- **The whole nest's action** — the double composition. -/
 def nestedAct (xb yb t a M K : Nat) : (Nat → Bool) → (Nat → Bool) :=
   foldAct (fun m => rowAct xb yb t a K m) M
 
-/-- **THE STATE AFTER `m` COMPLETE OUTER TRIPS AND `j` INNER TRIPS OF ROW `m`** — the object the
-    "clean after EVERY trip" obligation is about. -/
+/-- **The state after `m` complete outer trips and `j` inner trips of row `m`** — the object the
+    "clean after every trip" obligation is about. -/
 def partialAct (xb yb t a K m j : Nat) : (Nat → Bool) → (Nat → Bool) :=
   fun f => foldAct (fun k => cellAct (xb + m) (yb + k) t a) j
              (foldAct (fun m' => rowAct xb yb t a K m') m f)
@@ -319,7 +319,7 @@ def partialAct (xb yb t a K m j : Nat) : (Nat → Bool) → (Nat → Bool) :=
 theorem nestedAct_eq_partial (xb yb t a M K : Nat) :
     nestedAct xb yb t a M K = partialAct xb yb t a K M 0 := rfl
 
-/-- **`A` ON THE TARGET: THE ANCILLA IS UNTOUCHED AFTER EVERY TRIP OF EITHER LOOP.**
+/-- **`A` on the target: the ancilla is untouched after every trip of either loop.**
     ∀ m, ∀ j — not merely at the end. Induction over both loops, via `foldAct_fixes` twice. -/
 theorem partialAct_ancilla (xb yb t a K m j : Nat) (hat : a ≠ t) (f : Nat → Bool) :
     partialAct xb yb t a K m j f a = f a := by
@@ -332,7 +332,7 @@ theorem partialAct_ancilla (xb yb t a K m j : Nat) (hat : a ≠ t) (f : Nat → 
   rw [foldAct_fixes _ a (fun k g => hcell m k g) j,
     foldAct_fixes _ a (fun m' g => hrow m' g) m]
 
-/-- **CONFINEMENT.** The nest moves the accumulator and NOTHING else — not the data bands, not
+/-- **Confinement.** The nest moves the accumulator and nothing else — not the data bands, not
     the ancilla, not any wire outside. -/
 theorem nestedAct_confined (xb yb t a M K w : Nat) (hwt : w ≠ t) (f : Nat → Bool) :
     nestedAct xb yb t a M K f w = f w := by
@@ -345,7 +345,7 @@ theorem nestedAct_confined (xb yb t a M K w : Nat) (hwt : w ≠ t) (f : Nat → 
 
 This is the only section where a `Circ` and a state appear in one statement. -/
 
-/-- **THE PROGRAM REALISES A BIT-MAP.** One `Prop`, joining the shipped lowering to §2. -/
+/-- **The program realises a bit-map.** One `Prop`, joining the shipped lowering to §2. -/
 def Realises (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (c : Circ)
     (F : (Nat → Bool) → (Nat → Bool)) : Prop :=
   ∃ C : BaseCom dim, c.toBaseCom aenv dim env off = some C ∧ ActsOnBasis C F
@@ -372,9 +372,9 @@ theorem Realises_embed {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off o : Nat) 
     (hb : Realises dim aenv env (off + o) b F) :
     Realises dim aenv env off (Circ.embed (.lit o) b) F := hb
 
-/-- **THE LOOP RULE FOR CORRECTNESS.** If every trip realises its own bit-map, the ascending
-    loop realises the fold — ∀ trip count, at an ABSTRACT body family. This is the rule the
-    exercise tests, and it is used TWICE below, once per loop. -/
+/-- **The loop rule for correctness.** If every trip realises its own bit-map, the ascending
+    loop realises the fold — ∀ trip count, at an abstract body family. This is the rule the
+    exercise tests, and it is used twice below, once per loop. -/
 theorem Realises_unrollAsc {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (F : Nat → (Nat → Bool) → (Nat → Bool)) :
     ∀ n : Nat, (∀ k, k < n → Realises dim aenv env off (g k) (F k)) →
@@ -389,7 +389,7 @@ theorem Realises_unrollAsc {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env : Var
       exact Realises_seq aenv env off (ih (fun k hk => h k (Nat.lt_succ_of_lt hk)))
         (h n (Nat.lt_succ_self n))
 
-/-- The ground cell, lowered. `off` is accumulated by the LOWERING: elaboration does not push
+/-- The ground cell, lowered. `off` is accumulated by the lowering: elaboration does not push
     offsets into leaves (`Elab.elab_embed_is_not_flattened`). -/
 theorem toBaseCom_cellCirc (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off x y t a : Nat) :
     (cellCirc x y t a).toBaseCom aenv dim env off
@@ -431,7 +431,7 @@ structure NestedWF (dim off xb yb acc anc M K : Nat) : Prop where
   accdim : off + acc < dim
   ancdim : off + anc < dim
 
-/-- **`W` IS SATISFIABLE, AT EVERY WIDTH.** The contiguous layout `x | y | acc | anc` inside
+/-- **`W` is satisfiable, at every width.** The contiguous layout `x | y | acc | anc` inside
     `dim = off + M + K + 2`. An unsatisfiable `W` makes every theorem below vacuous; this is the
     control against that. -/
 theorem nested_W_inhabited (off M K : Nat) :
@@ -449,7 +449,7 @@ theorem nested_W_inhabited (off M K : Nat) :
 
 /-! ### §3.2 `S` — the C-spec -/
 
-/-- **`S` — THE NESTED GADGET REALISES THE DOUBLE COMPOSITION.**
+/-- **`S` — the nested gadget realises the double composition.**
 
     ∀ `dim > 0`, ∀ `off, M, K, xb, yb, acc, anc` satisfying `W`, ∀ fuel `≥ 7`, ∀ `env`, ∀ `aenv`:
     the program elaborates, lowers, extracts, and the extracted unitary permutes every
@@ -484,7 +484,7 @@ theorem nested_S {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (f : Nat) (env : Var
     show off + (yb + k) = (off + yb) + k from (Nat.add_assoc off yb k).symm] at h
   exact h
 
-/-- **`S`, ON THE CANONICAL DENSITY CHANNEL.** The same claim through `c_eval` and the repo's own
+/-- **`S`, on the canonical density channel.** The same claim through `c_eval` and the repo's own
     `|f⟩⟨f|` — the form a caller downstream of the lowering wants. -/
 theorem nested_S_c_eval {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (off M K xb yb acc anc : Nat) (wf : NestedWF dim off xb yb acc anc M K)
@@ -504,7 +504,7 @@ theorem nested_S_c_eval {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (f : Nat) (en
     nested_S hd aenv f env off M K xb yb acc anc wf hoff hM hK hxb hyb hacc hanc
   exact ⟨C, hC, fun fb => c_eval_pureOf_label hd C u hu fb _ (hact fb)⟩
 
-/-- **`S`, CONFINEMENT HALF.** Everything except the accumulator comes back unchanged. -/
+/-- **`S`, confinement half.** Everything except the accumulator comes back unchanged. -/
 theorem nested_S_confined (off xb yb acc anc M K w : Nat) (hw : w ≠ off + acc)
     (fb : Nat → Bool) :
     nestedAct (off + xb) (off + yb) (off + acc) (off + anc) M K fb w = fb w :=
@@ -512,7 +512,7 @@ theorem nested_S_confined (off xb yb acc anc M K w : Nat) (hw : w ≠ off + acc)
 
 /-! ### §3.3 `A` — ancilla cleanliness -/
 
-/-- **`A` — THE BORROWED WIRE IS `|0⟩` AFTER EVERY TRIP OF EITHER LOOP.**
+/-- **`A` — the borrowed wire is `|0⟩` after every trip of either loop.**
 
     ∀ m, ∀ j: not only at the end. The obligation is stated on the state the program actually
     reaches, which is why it is `partialAct` and not `nestedAct`. -/
@@ -528,14 +528,14 @@ theorem nested_A_at_end (off xb yb acc anc M K : Nat) (haccanc : acc ≠ anc)
     nestedAct (off + xb) (off + yb) (off + acc) (off + anc) M K fb (off + anc) = false :=
   nested_A off xb yb acc anc K haccanc fb h0 M 0
 
-/-- **THE PROGRAM PREFIX** — `m` complete outer trips, then `j` inner trips of row `m`. This is
+/-- **The program prefix** — `m` complete outer trips, then `j` inner trips of row `m`. This is
     a `Circ`: "after every trip" is a claim about a program the machine actually runs, not only
     about an intermediate value of a fold. -/
 def nestedPrefix (K xb yb acc anc m j : Nat) : Circ :=
   unrollAsc (fun m' => unrollAsc (fun k => cellCirc (xb + m') (yb + k) acc anc) K) m
     ⨾ unrollAsc (fun k => cellCirc (xb + m) (yb + k) acc anc) j
 
-/-- **EVERY PREFIX OF THE PROGRAM REALISES THE CORRESPONDING PREFIX OF THE FOLD.** So the
+/-- **Every prefix of the program realises the corresponding prefix of the fold.** So the
     `A` obligation below is about the state the hardware is in mid-loop. -/
 theorem Realises_nestedPrefix {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env : VarEnv)
     (off M K xb yb acc anc m j : Nat) (wf : NestedWF dim off xb yb acc anc M K)
@@ -567,8 +567,8 @@ theorem Realises_nestedPrefix {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env : 
   · exact Realises_unrollAsc hd aenv env off _ _ j
       (fun k hk => cell m hm k (Nat.lt_of_lt_of_le hk hj))
 
-/-- **`A` ON THE PROGRAM.** After `m` outer trips and `j` inner trips — for EVERY `m < M` and
-    EVERY `j ≤ K` — the program's own lowering leaves the borrowed wire in `|0⟩`. -/
+/-- **`A` on the program.** After `m` outer trips and `j` inner trips — for every `m < M` and
+    every `j ≤ K` — the program's own lowering leaves the borrowed wire in `|0⟩`. -/
 theorem nested_A_program {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env : VarEnv)
     (off M K xb yb acc anc m j : Nat) (wf : NestedWF dim off xb yb acc anc M K)
     (hm : m < M) (hj : j ≤ K) (fb : Nat → Bool) (h0 : fb (off + anc) = false) :
@@ -590,8 +590,8 @@ Nothing in this section mentions a state, a matrix or `dim`. It shares exactly o
 
 /-! ### §4.1 `R` count -/
 
-/-- **THE COUNT RULE FOR A LOOP.** An index-independent body costs `n ×` its own cost, ∀ n, at
-    an ABSTRACT body family. -/
+/-- **The count rule for a loop.** An index-independent body costs `n ×` its own cost, ∀ n, at
+    an abstract body family. -/
 theorem costN?_unrollAsc (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ) (c : Cost) :
     ∀ n : Nat, (∀ k, k < n → (g k).costN? 0 env aenv = some c) →
       (unrollAsc g n).costN? 0 env aenv = some (Cost.scale n c) := by
@@ -611,8 +611,8 @@ theorem costN?_unrollAsc (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ) (c : 
 theorem costN?_cellCirc (env : VarEnv) (aenv : ArrEnv) (x y t a : Nat) :
     (cellCirc x y t a).costN? 0 env aenv = some { t := 14, toff := 2, cliff := 1 } := rfl
 
-/-- **`R` count — THE EXACT COST, ∀ M ∀ K.** `outer · inner · cost(body)`, as the spec asks,
-    and an EQUATION on the shipped `Circ.cost?`, not a bound. -/
+/-- **`R` count — the exact cost, ∀ M ∀ K.** `outer · inner · cost(body)`, as the spec asks,
+    and an equation on the shipped `Circ.cost?`, not a bound. -/
 theorem nested_R_count (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb acc anc : Nat)
     (hoff : (GExpr.var "off").eval env aenv = off)
     (hM : (GExpr.var "M").eval env aenv = M)
@@ -637,7 +637,7 @@ theorem nested_R_count (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb a
 This is the obligation `SPECS.md` flags as needing a rule the repo does not have. The four
 lemmas below are that rule, and none of them mentions this gadget. -/
 
-/-- **THE MISSING `Nodup` RULE, PART 1 (the accumulator invariant).** -/
+/-- **The missing `Nodup` rule, part 1 (the accumulator invariant).** -/
 theorem nodup_eraseDupsBy_loop :
     ∀ (l acc : List Nat), acc.Nodup →
       (List.eraseDupsBy.loop (fun x y => x == y) l acc).Nodup := by
@@ -660,13 +660,13 @@ theorem nodup_eraseDupsBy_loop :
           intro hmem
           exact hq a hmem (by simp)
 
-/-- **THE MISSING `Nodup` RULE, PART 1.** `List.eraseDups` really does deduplicate. Lean core
+/-- **The missing `Nodup` rule, part 1.** `List.eraseDups` really does deduplicate. Lean core
     ships `List.mem_eraseDups` and no `Nodup` companion, so every length claim about a footprint
     was previously unstatable. -/
 theorem nodup_eraseDups (l : List Nat) : l.eraseDups.Nodup :=
   nodup_eraseDupsBy_loop l [] List.nodup_nil
 
-/-- **PART 2.** The repo's own `Circ.footprint` is duplicate-free
+/-- **Part 2.** The repo's own `Circ.footprint` is duplicate-free
     (`footprint = wires.eraseDups.mergeSort`, and `mergeSort` is a permutation). -/
 theorem footprint_nodup (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
     (Circ.footprint env aenv c).Nodup :=
@@ -680,7 +680,7 @@ theorem mem_footprint_iff (env : VarEnv) (aenv : ArrEnv) (c : Circ) (w : Nat) :
   · intro h; exact List.mem_eraseDups.mp (hperm.mem_iff.mp h)
   · intro h; exact hperm.mem_iff.mpr (List.mem_eraseDups.mpr h)
 
-/-- **THE CARDINALITY RULE.** A wire budget that COVERS the circuit bounds its footprint —
+/-- **The cardinality rule.** A wire budget that covers the circuit bounds its footprint —
     counting each wire once, however many gates use it. This is the only reason a reused ancilla
     costs one qubit rather than one per trip. -/
 theorem footprint_length_le (env : VarEnv) (aenv : ArrEnv) (c : Circ) (L : List Nat)
@@ -689,8 +689,8 @@ theorem footprint_length_le (env : VarEnv) (aenv : ArrEnv) (c : Circ) (L : List 
   (List.subperm_of_subset (footprint_nodup env aenv c)
     (fun w hw => h w ((mem_footprint_iff env aenv c w).mp hw))).length_le
 
-/-- **THE REUSE RULE.** The wires of a loop are the UNION over its trips — so a budget that
-    covers ONE trip covers ALL of them. ∀ n, at an abstract body family. -/
+/-- **The reuse rule.** The wires of a loop are the union over its trips — so a budget that
+    covers one trip covers all of them. ∀ n, at an abstract body family. -/
 theorem wires_unrollAsc_subset (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ) (L : List Nat) :
     ∀ n : Nat, (∀ k, k < n → ∀ w ∈ Circ.wires env aenv (g k), w ∈ L) →
       ∀ w ∈ Circ.wires env aenv (unrollAsc g n), w ∈ L := by
@@ -707,11 +707,11 @@ theorem wires_unrollAsc_subset (env : VarEnv) (aenv : ArrEnv) (g : Nat → Circ)
       · exact ih (fun k hk => h k (Nat.lt_succ_of_lt hk)) w h1
       · exact h n (Nat.lt_succ_self n) w h2
 
-/-- The wires ONE trip touches — three gates, four distinct wires. -/
+/-- The wires one trip touches — three gates, four distinct wires. -/
 theorem wires_cellCirc (env : VarEnv) (aenv : ArrEnv) (x y t a : Nat) :
     Circ.wires env aenv (cellCirc x y t a) = [x, y, a, a, t, x, y, a] := rfl
 
-/-- The wire budget of the nested gadget: the two bands, the accumulator, and the ONE ancilla. -/
+/-- The wire budget of the nested gadget: the two bands, the accumulator, and the one ancilla. -/
 def wireBudget (xb yb acc anc M K : Nat) : List Nat :=
   (List.range M).map (fun m => xb + m)
     ++ (List.range K).map (fun k => yb + k)
@@ -744,7 +744,7 @@ theorem mem_wireBudget_anc (xb yb acc anc M K : Nat) :
   exact List.mem_append_right _ h
 
 /-- Every wire the whole nest touches is in the budget — the containment `footprint_length_le`
-    consumes. This is where the REUSE happens: `M·K` trips, one budget. -/
+    consumes. This is where the reuse happens: `M·K` trips, one budget. -/
 theorem nested_wires_subset (env : VarEnv) (aenv : ArrEnv) (M K xb yb acc anc : Nat) :
     ∀ w ∈ Circ.wires env aenv
         (unrollAsc (fun m => unrollAsc (fun k => cellCirc (xb + m) (yb + k) acc anc) K) M),
@@ -763,7 +763,7 @@ theorem nested_wires_subset (env : VarEnv) (aenv : ArrEnv) (M K xb yb acc anc : 
   · exact h ▸ mem_wireBudget_y xb yb acc anc M K k hk
   · exact h ▸ mem_wireBudget_anc xb yb acc anc M K
 
-/-- **`R` SPACE — THE QUBIT COUNT IS NOT MULTIPLIED BY THE TRIP COUNT.**
+/-- **`R` space — the qubit count is not multiplied by the trip count.**
 
     `M + K + 2` wires, ∀ M ∀ K — while `nested_R_count` says the gate count is `3·M·K`. The
     ancilla appears once in the budget and is used `M·K` times. This is the GE2021 recycling
@@ -792,8 +792,8 @@ theorem nested_R_space (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb a
   obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hw
   exact List.mem_map.mpr ⟨v, nested_wires_subset env aenv M K xb yb acc anc v hv, rfl⟩
 
-/-- **SPACE IS ADDITIVE WHILE COUNT IS MULTIPLICATIVE.** At `M = K = n`: at most `2n + 2`
-    qubits and exactly `2n²` Toffoli. The gap IS the recycling. -/
+/-- **Space is additive while count is multiplicative.** At `M = K = n`: at most `2n + 2`
+    qubits and exactly `2n²` Toffoli. The gap is the recycling. -/
 theorem nested_R_space_vs_count (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (off n xb yb acc anc : Nat)
     (hoff : (GExpr.var "off").eval env aenv = off)
@@ -814,21 +814,21 @@ theorem nested_R_space_vs_count (aenv : ArrEnv) (f : Nat) (env : VarEnv)
 
 /-! ### §4.3 `R` depth — E1's disjointness argument provably fails here
 
-B1 gets depth `1` because its `n` gates sit on pairwise-DISJOINT wires. Here every one of the
-`2·M·K` Toffolis touches the SAME borrowed wire, so no two can share a layer and the ASAP
-schedule is fully SERIAL. That contrast is what E1's `R` line is about, and the rule below is its
+B1 gets depth `1` because its `n` gates sit on pairwise-disjoint wires. Here every one of the
+`2·M·K` Toffolis touches the same borrowed wire, so no two can share a layer and the ASAP
+schedule is fully serial. That contrast is what E1's `R` line is about, and the rule below is its
 second clause, proved once and for all.
 
 `FormalRV/Shor/Program/Layering.lean` validates `toffoliDepth` / `maxLayerWidth` by `#guard`
 alone (its §4: eight sizes of `serialChain` and `disjointLayer`); the module contains no theorem.
-Sibling exercises in this directory state what the schedule IGNORES (Clifford-blindness);
-`layerWidthsOf_serial` states what it DOES, at an abstract operation list. -/
+Sibling exercises in this directory state what the schedule ignores (Clifford-blindness);
+`layerWidthsOf_serial` states what it does, at an abstract operation list. -/
 
 /-! #### The `Array` facts the ASAP scheduler runs on -/
 
 /-! #### `foldl max` — the "latest wire" the scheduler waits on -/
 
--- foldl_max_le: the ONE copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
+-- foldl_max_le: the one copy is FormalRV.Core.foldl_max_le (Core/FoldMax.lean); the globally-bounded shape is foldl_max_le_of_forall.
 
 /-- The ready-time the scheduler reads is exactly the shared wire's, when it dominates. -/
 theorem foldl_max_eq (r : Nat → Nat) (w : Nat) (hle : ∀ q, r q ≤ r w) (s : List Nat)
@@ -838,7 +838,7 @@ theorem foldl_max_eq (r : Nat → Nat) (w : Nat) (hle : ∀ q, r q ≤ r w) (s :
 
 /-! #### The serialisation rule -/
 
-/-- **THE SCHEDULER INVARIANT.** Every tracked wire is at or behind the shared wire `w`, and the
+/-- **The scheduler invariant.** Every tracked wire is at or behind the shared wire `w`, and the
     layer histogram is `w`'s ready-time ones. -/
 structure SerialInv (bound w : Nat) (st : SchedSt) : Prop where
   size : st.ready.size = bound
@@ -909,8 +909,8 @@ theorem foldl_stepSched_serial (bound w : Nat) (hw : w < bound) :
       rw [List.foldl_cons, hstep2, hstep, List.countP_cons]
       cases b <;> simp <;> omega
 
-/-- **E1's SECOND CLAUSE, PROVED.** If every operation touches a common wire, the ASAP
-    schedule is FULLY SERIAL: one Toffoli per layer, `Toffoli-count` layers. No two gates ever
+/-- **E1's second clause, proved.** If every operation touches a common wire, the ASAP
+    schedule is fully serial: one Toffoli per layer, `Toffoli-count` layers. No two gates ever
     share a layer, so there is no parallelism to claim. -/
 theorem layerWidthsOf_serial (bound w : Nat) (hw : w < bound) (sups : List (Bool × List Nat))
     (h : ∀ op ∈ sups, w ∈ op.2) :
@@ -1006,9 +1006,9 @@ theorem nested_mem_anc (env : VarEnv) (aenv : ArrEnv) (off M K xb yb acc anc : N
   show off + anc ∈ (Circ.wires env aenv _).map (fun v => off + v)
   exact List.mem_map.mpr ⟨anc, hout, rfl⟩
 
-/-- **`R` DEPTH — `2·M·K` LAYERS OF WIDTH ONE.** Every Toffoli touches the borrowed wire, so
-    the ASAP schedule serialises completely: the depth EQUALS the Toffoli count and no layer ever
-    holds two gates. Compare B1, whose `n` gates fit in ONE layer because their wires are
+/-- **`R` depth — `2·M·K` layers of width one.** Every Toffoli touches the borrowed wire, so
+    the ASAP schedule serialises completely: the depth equals the Toffoli count and no layer ever
+    holds two gates. Compare B1, whose `n` gates fit in one layer because their wires are
     disjoint — the same rule, the opposite side of the disjointness hypothesis. -/
 theorem nested_R_depth (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb acc anc : Nat)
     (hM0 : 0 < M) (hK0 : 0 < K)
@@ -1055,7 +1055,7 @@ theorem nested_R_depth (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off M K xb yb a
 
 /-! ### §5.1 It moves a state -/
 
-/-- **`N` (moves).** With both data bits set and the ancilla clean, one `1 × 1` nest FLIPS the
+/-- **`N` (moves).** With both data bits set and the ancilla clean, one `1 × 1` nest flips the
     accumulator. So neither the gadget nor `nestedAct` is the identity. -/
 theorem nested_N_moves (xb yb t a : Nat) (f : Nat → Bool)
     (hx : f xb = true) (hy : f yb = true) (h0 : f a = false) :
@@ -1092,7 +1092,7 @@ theorem nested_N_zero_trip (aenv : ArrEnv) (f : Nat) (env : VarEnv) (off K xb yb
     unrollAsc_zero]
 
 /-- **`N` (the binder condition is load-bearing).** A layout parameter named after a loop binder
-    is CAPTURED: it reads the loop INDEX, not the caller's value, and so names a different wire
+    is captured: it reads the loop index, not the caller's value, and so names a different wire
     on every trip. This is why `nested_W_binders` is part of `W`. -/
 theorem nested_N_binder_capture (env : VarEnv) (aenv : ArrEnv) (m k v : Nat)
     (hv : (GExpr.var "m").eval env aenv = v) (hne : m ≠ v) :
@@ -1106,20 +1106,20 @@ theorem nested_N_binder_capture (env : VarEnv) (aenv : ArrEnv) (m k v : Nat)
 `SPECS.md` §G1 asks for *"an ancilla that aliases the data band, where `A` fails while `S` still
 appears to hold — the exact defect no value proof detects."*
 
-**A SPEC CORRECTION, RECORDED RATHER THAN QUIETLY REPAIRED.** Taken literally, an ancilla
-aliasing a wire the cell READS makes the cell's own `CCX x y a` have a repeated index, so it is
+**A spec correction, recorded rather than quietly repaired.** Taken literally, an ancilla
+aliasing a wire the cell reads makes the cell's own `CCX x y a` have a repeated index, so it is
 refused one level lower — by A3's `W` (pairwise distinctness), not by `A`. It is therefore not a
 witness that `A` can fail while `S` holds; it is a witness that the leaf is not the gate it
 claims to be. And this gadget's ancilla is restored *unconditionally* (`cellAct_ancilla` needs
 only `a ≠ t`), so no aliasing between trips can dirty it either.
 
-The realisable configuration with exactly the requested PROPERTY is the ACCUMULATOR landing in
+The realisable configuration with exactly the requested property is the accumulator landing in
 the `x` band (`W.xacc` violated, `t = x`): every leaf stays well-formed, `S` is still true at
-`t`, and the uncompute now reads a wire the cell itself wrote — so the ancilla comes back DIRTY.
+`t`, and the uncompute now reads a wire the cell itself wrote — so the ancilla comes back dirty.
 That is proved below, and `nested_N_false_at_alias` upgrades it from "the formula differs" to
 "no unitary realises `cellAct` there". -/
 
-/-- The action the cell REALLY has when the accumulator aliases the `x` band (`t = x`): the three
+/-- The action the cell really has when the accumulator aliases the `x` band (`t = x`): the three
     updates, unsimplified, exactly as the three leaves compose. -/
 def aliasComp (x y a : Nat) : (Nat → Bool) → (Nat → Bool) :=
   fun f =>
@@ -1128,7 +1128,7 @@ def aliasComp (x y a : Nat) : (Nat → Bool) → (Nat → Bool) :=
         ((fun g : Nat → Bool => update g a (xor (g a) (g x && g y))) f))
 
 /-- The aliased cell lowers and extracts exactly as the well-formed one does — the defect is
-    invisible to the LOWERING. -/
+    invisible to the lowering. -/
 theorem aliasComp_acts {dim : Nat} (x y a : Nat) (hx : x < dim) (hy : y < dim) (ha : a < dim)
     (hxy : x ≠ y) (hxa : x ≠ a) (hya : y ≠ a) :
     ActsOnBasis (cellCom dim x y x a) (aliasComp x y a) := by
@@ -1137,7 +1137,7 @@ theorem aliasComp_acts {dim : Nat} (x y a : Nat) (hx : x < dim) (hy : y < dim) (
   have hcomp := ActsOnBasis_useq h1 (ActsOnBasis_useq h2 h1)
   exact hcomp
 
-/-- **`A` FAILS.** The borrowed wire comes back at `|1⟩` from `|0⟩`. -/
+/-- **`A` fails.** The borrowed wire comes back at `|1⟩` from `|0⟩`. -/
 theorem cell_alias_A_fails (x y a : Nat) (hxy : x ≠ y) (hxa : x ≠ a) (hya : y ≠ a)
     (f : Nat → Bool) (hx : f x = true) (hy : f y = true) (h0 : f a = false) :
     aliasComp x y a f a = true := by
@@ -1147,8 +1147,8 @@ theorem cell_alias_A_fails (x y a : Nat) (hxy : x ≠ y) (hxa : x ≠ a) (hya : 
     update_neq _ _ _ _ hax, update_neq _ _ _ _ hyx, hx, hy, h0]
   rfl
 
-/-- **…WHILE `S` STILL HOLDS.** At the accumulator the realised action and the specified one
-    AGREE, so every value theorem passes. This is the defect no `S` proof detects. -/
+/-- **…while `S` still holds.** At the accumulator the realised action and the specified one
+    agree, so every value theorem passes. This is the defect no `S` proof detects. -/
 theorem cell_alias_S_holds (x y a : Nat) (hxa : x ≠ a) (f : Nat → Bool) :
     aliasComp x y a f x = cellAct x y x a f x := by
   have hax : a ≠ x := Ne.symm hxa
@@ -1172,8 +1172,8 @@ theorem twoHot_y (x y : Nat) (h : y ≠ x) : twoHot x y y = true := by simp [two
 theorem twoHot_other (x y a : Nat) (hax : a ≠ x) (hay : a ≠ y) : twoHot x y a = false := by
   simp [twoHot, hax, hay]
 
-/-- **`N` — THE SPEC IS FALSE AT THE NAMED CONFIGURATION.** When the accumulator aliases the
-    `x` band, NO unitary realises `cellAct` — so `nested_S`'s `W` hypothesis `xacc` is not
+/-- **`N` — the spec is false at the named configuration.** When the accumulator aliases the
+    `x` band, no unitary realises `cellAct` — so `nested_S`'s `W` hypothesis `xacc` is not
     decoration. And by `cell_alias_S_holds` the failure is invisible at the accumulator: only
     `A` sees it. -/
 theorem nested_N_false_at_alias {dim : Nat} (x y a : Nat) (hx : x < dim) (hy : y < dim)
@@ -1198,8 +1198,8 @@ theorem nested_N_false_at_alias {dim : Nat} (x y a : Nat) (hx : x < dim) (hy : y
 /-! ### §5.4 The hypotheses are satisfiable — the control against a vacuous spec
 
 Every theorem in §3 and §4 carries seven environment equations and (for `S`) a `NestedWF`. If no
-environment satisfied them SIMULTANEOUSLY, all of it would be true and empty. Here is the
-environment, and here is every headline FIRING at it, at every `off`, `M`, `K`. -/
+environment satisfied them simultaneously, all of it would be true and empty. Here is the
+environment, and here is every headline firing at it, at every `off`, `M`, `K`. -/
 
 /-- The layout environment: one binding per parameter the program reads. -/
 def layoutEnv (off M K xb yb acc anc : Nat) : VarEnv :=
@@ -1215,7 +1215,7 @@ theorem layoutEnv_reads (off M K xb yb acc anc : Nat) (aenv : ArrEnv) :
     ∧ (GExpr.var "anc").eval (layoutEnv off M K xb yb acc anc) aenv = anc :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **EVERY HEADLINE FIRES AT ONE ENVIRONMENT.** The contiguous layout `x | y | acc | anc`
+/-- **Every headline fires at one environment.** The contiguous layout `x | y | acc | anc`
     of `nested_W_inhabited`, at `dim = off + M + K + 2`: `S`, `A`, `R` count, `R` space and
     `R` depth, all at once, ∀ off ∀ M ≥ 1 ∀ K ≥ 1 ∀ fuel ≥ 7. Nothing here is a hypothesis. -/
 theorem nested_all_fire (aenv : ArrEnv) (f : Nat) (off M K : Nat) (hM : 0 < M) (hK : 0 < K) :
@@ -1240,7 +1240,7 @@ theorem nested_all_fire (aenv : ArrEnv) (f : Nat) (off M K : Nat) (hM : 0 < M) (
   · exact (nested_R_depth aenv f _ off M K 0 M (M + K) (M + K + 1) hM hK
       h1 h2 h3 h4 h5 h6 h7).1
 
-/-- **THE FOOTPRINT IS NOT EMPTY, AND THE ANCILLA IS IN IT.** Without this the `≤ M + K + 2`
+/-- **The footprint is not empty, and the ancilla is in it.** Without this the `≤ M + K + 2`
     bound could be a claim about a circuit that touches nothing. -/
 theorem nested_R_space_nonvacuous (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (off M K xb yb acc anc : Nat) (hM : 0 < M) (hK : 0 < K)

@@ -23,7 +23,7 @@ address bit under each record whose table bit is set.
   with the bit as it is;
 * `phaseFix_run`: the loop over the counter and `iqPfFinish`, a signed run (`SRel`) whose sign is
   the XOR of the steps' (`pfSign`), the ancillas clear at the end, the steps' records `pfRecs`;
-* `phaseFix_sign`: that sign is the control's AND with the five parities at the tables' entries
+* `phaseFix_sign`: that sign is the control's and with the five parities at the tables' entries
   of the address, the only counter whose chain matches it (`pfLast_true`);
 * `clearSign_recPar`: the sign a register clearing leaves is the same parity, so the two cancel.
 -/
@@ -695,7 +695,7 @@ theorem xorUpTo_false {B : Nat → Bool} : ∀ m, (∀ k < m, B k = false) → x
       rfl
 
 /-- **The sign of the repair**: over the counter, only the value whose chain matches the address
-contributes, so the repair's sign is the control's AND with the five parities of the tables'
+contributes, so the repair's sign is the control's and with the five parities of the tables'
 entries at the address `regVal a0 (L + 1) f`, its low bit `a0` and its `L` bits above. -/
 theorem phaseFix_sign {L aTop ctl a0 cbC nb : Nat} {f : Word} (gx gy g3 : Nat → Nat)
     (hL : 1 ≤ L) (hA : aTop = a0 + L) :

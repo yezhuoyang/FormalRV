@@ -59,7 +59,7 @@ theorem ideal_push (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
       idealRotations dim env aenv off rs (ideal dim env aenv off p ρ) :=
   idealRotations_append dim env aenv off p.rots rs ρ
 
-/-- The residual is ideal on BOTH sides of a recursive compiler step. In particular, the
+/-- The residual is ideal on both sides of a recursive compiler step. In particular, the
 intermediate residual in `seq` cancels by substitution, not by inverting an approximation. -/
 noncomputable def PendingBound (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (W : List Nat) (pin pout : PendingRun) (Cp Cs : BaseCom dim)

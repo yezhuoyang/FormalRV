@@ -227,7 +227,7 @@ record no cell selects is never measured, so a pair may disagree on it and keep 
 noncomputable def czKappa (x y : Nat) (a b : Nat → Bool) : ℂ :=
   (-1 : ℂ) ^ ind (a x && a y) * (-1 : ℂ) ^ ind (b x && b y)
 
-/-- one parity cell on ANY pair: the record's `cifKappa` when the cell is selected -/
+/-- one parity cell on any pair: the record's `cifKappa` when the cell is selected -/
 theorem parCell_pair_any (dim : Nat) (m : Bool) (r x y : Nat) (hr : r < dim) (hx : x < dim)
     (hy : y < dim) (hxy : x ≠ y) (a b : Nat → Bool) :
     c_eval (parCell dim m r x y) (outerOf dim a b) =

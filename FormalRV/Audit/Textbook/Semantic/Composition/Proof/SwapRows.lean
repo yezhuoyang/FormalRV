@@ -214,12 +214,12 @@ theorem revRegSwap_ensures : shRevRegSwapReq.ensures
 
 /-! ### The reversing-SWAP shape, stated once for every block that has it
 
-`encodeAdapter` is `revRegSwap` at CONCRETE offsets: same two `Band.range` writers holding
+`encodeAdapter` is `revRegSwap` at concrete offsets: same two `Band.range` writers holding
 `u`/`v` and then `rev(w,v)`/`rev(w,u)`, but with `q[0,bits)` and `q[3*bits+3, 4*bits+3)` in place of
-`q[oA,oA+n)`.  Opening the four endpoint expressions AND the width expression turns the second row
+`q[oA,oA+n)`.  Opening the four endpoint expressions and the width expression turns the second row
 into an instance — the same move that made `condSub` free.
 
-`We` occurs in the `rev` calls only; the binder bounds `u,v < 2^We` are NEVER USED, because a
+`We` occurs in the `rev` calls only; the binder bounds `u,v < 2^We` are never used, because a
 swap does not care how large the values are — it moves whole wires.  So the shape needs no
 hypothesis about them, which is why one `hWe` at the fully-extended context suffices. -/
 set_option maxHeartbeats 4000000 in
@@ -375,11 +375,11 @@ gadget encodeAdapter[q: 4*bits + 3](bits):
 ```
 
 No proof: `revSwap_shape_correct` at `(loA,hiA,loB,hiB,We) = (0, bits, 3*bits+3, 4*bits+3, bits)`.
-Second time the SLOT-generalisation has paid for a whole row (after `condSub`).
+Second time the slot-generalisation has paid for a whole row (after `condSub`).
 
-The LOWERING will NOT go through by rewriting the offset first.  `elabAt` literalises the
-argument by EVALUATING it, so `lit (bits + (2 + (2*bits+1) + 0))` and `lit (3*bits+3)` elaborate to
-DIFFERENT terms at a symbolic `bits` — they are propositionally but not definitionally equal.
+The lowering will not go through by rewriting the offset first.  `elabAt` literalises the
+argument by evaluating it, so `lit (bits + (2 + (2*bits+1) + 0))` and `lit (3*bits+3)` elaborate to
+different terms at a symbolic `bits` — they are propositionally but not definitionally equal.
 Rewrite the GOAL's right-hand side into the raw form and quote `revRegSwap_lower_G` unrewritten;
 rewriting the pin instead breaks the defeq that makes the `exact` work. -/
 
@@ -457,17 +457,17 @@ gadget swapAccMult[q: 4*bits + 3](bits):
     qubitSwap(2+2*s+1, 2+(2*bits+1)+s) @ id()
 ```
 
-Third and last user of §S.  The point of stating `swapFold_at` over ARBITRARY maps is visible
-here: `revRegSwap` pairs contiguous-with-reversed-contiguous, this one pairs a STRIDED odd band
-with a CONTIGUOUS accumulator, and the fold lemma is quoted unchanged.  Injectivity and
+Third and last user of §S.  The point of stating `swapFold_at` over arbitrary maps is visible
+here: `revRegSwap` pairs contiguous-with-reversed-contiguous, this one pairs a strided odd band
+with a contiguous accumulator, and the fold lemma is quoted unchanged.  Injectivity and
 disjointness are pure `omega` at these maps.
 
-The `assumes` is a SIX-factor tensor and three of the factors are never touched — wires 0,1,2
-and the whole EVEN band.  Those cost four `z`-reads, and the even band is disjoint from the swap
-only because the swapped wires are ODD (`2+2s+1`); nothing in the `requires` says so, it is forced
-by the wire ARITHMETIC.
+The `assumes` is a six-factor tensor and three of the factors are never touched — wires 0,1,2
+and the whole even band.  Those cost four `z`-reads, and the even band is disjoint from the swap
+only because the swapped wires are odd (`2+2s+1`); nothing in the `requires` says so, it is forced
+by the wire arithmetic.
 
-Do NOT put `List.mem_map` in the outer `simp only … at hp`: it rewrites the three SINGLETON
+Do not put `List.mem_map` in the outer `simp only … at hp`: it rewrites the three singleton
 bands' membership into an existential too, and the `subst` for those branches then fails.  Split
 it per branch. -/
 
@@ -577,7 +577,7 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
   have hwO := wires_saOdd F cc bits hb0 (hn _)
   have hwE := wires_saEven F cc bits hb0 (hn _)
   have hwA := wires_saAcc F cc bits (hn _)
-  -- the ASSUMES state, named
+  -- the assumes state, named
   set z : BasisFn :=
     writeBits (strideWires (2*bits+3) 1 bits) ju
       ((strideWires 4 2 bits).foldl (fun g q => setAt g q false)
@@ -654,7 +654,7 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
       exact ⟨by omega, by
         rw [swapFold_off saA (saB bits) z 2 bits (fun i hi => by
               simp only [saA, saB]; exact ⟨by omega, by omega⟩), hzL 2 (by omega)]⟩
-    · -- the ODD band now holds `u`
+    · -- the odd band now holds `u`
       simp only [List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 3 2 bits q hq
@@ -662,7 +662,7 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
       simp only [hqe, show 3 + 2*q.2 = saA q.2 from by simp only [saA]; omega]
       rw [(swapFold_at saA (saB bits) z bits hwaI hwbI hab bits (le_refl bits) q.2 hlt).1,
           hzB q.2 hlt]
-    · -- the ZERO band, untouched
+    · -- the zero band, untouched
       simp only [List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 4 2 bits q hq
@@ -670,7 +670,7 @@ theorem swapAccMult_correct (F : Nat) (c : Ctx) (dim bits : Nat)
       simp only [hqe]
       rw [swapFold_off saA (saB bits) z (4 + 2*q.2) bits (fun i hi => by
             simp only [saA, saB]; exact ⟨by omega, by omega⟩), hzE q.2 hlt]
-    · -- the ACCUMULATOR now holds `v`
+    · -- the accumulator now holds `v`
       simp only [List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (2*bits+3) 1 bits q hq

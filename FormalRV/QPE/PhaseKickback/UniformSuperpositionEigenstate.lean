@@ -110,7 +110,7 @@ private theorem inv_sqrt_two_pow_one :
   field_simp
   exact_mod_cast h_sq.symm
 
-/-- **PURE H-ON-ZEROS UNIFORM SUPERPOSITION.** The Hadamard column
+/-- **Pure H-on-zeros uniform superposition.** The Hadamard column
 on `m` qubits applied to the all-zeros state produces the uniform
 superposition `(1/√2^m) · ∑_x |x⟩`. Requires `0 < m` because at
 `m = 0` the framework's `pad_u 0 0` returns zero. Inducts on `m`:
@@ -171,7 +171,7 @@ theorem npar_H_kron_zeros_pure_eq_uniform_sum :
         rw [← Finset.sum_add_distrib]
         rfl
 
-/-- **TENSORED H-ON-ZEROS UNIFORM SUPERPOSITION.** The H column on
+/-- **Tensored H-on-zeros uniform superposition.** The H column on
 `m` control qubits applied to `kron_vec (kron_zeros m) ψ` produces
 the uniform-superposition state on the control register tensored with
 the unchanged data state `ψ`. Combines the pure theorem with
@@ -235,7 +235,7 @@ theorem shifted_oracle_eigen_on_uniform_control_sum
   rw [← Finset.smul_sum]
   rw [smul_comm]
 
-/-- **UNCONDITIONAL PRE-QFT QPE EIGENSTATE THEOREM.**
+/-- **Unconditional pre-QFT QPE eigenstate theorem.**
 
 The full pre-QFT QPE composition on a data-register eigenstate `ψ`:
 applying `npar_H m` then `controlled_powers` to `|0^m⟩ ⊗ ψ` produces

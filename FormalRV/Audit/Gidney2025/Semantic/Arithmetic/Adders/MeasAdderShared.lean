@@ -46,12 +46,12 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
 /-! ## §1 The two artifacts emit the same adder, at symbolic arguments
 
-The FUEL is a numeral and the ARGUMENTS are symbolic, and that combination is the point:
-`Circ.instantiate` recurses on fuel, which bounds CALL DEPTH — not loop length.  A `for` at a
-symbolic bound is produced in ONE step as an `unrollAsc` at that bound, so a fixed numeral fuel
+The fuel is a numeral and the arguments are symbolic, and that combination is the point:
+`Circ.instantiate` recurses on fuel, which bounds call depth — not loop length.  A `for` at a
+symbolic bound is produced in one step as an `unrollAsc` at that bound, so a fixed numeral fuel
 suffices at every width.  Nothing here is instantiated at a concrete `n`.
 
-Each statement is the real elaborator on the real parse of BOTH files; nothing is restated as a
+Each statement is the real elaborator on the real parse of both files; nothing is restated as a
 Lean `def`. -/
 
 /-- the base cell — `CCX(0,1,2); CX(2,3); CX(2,4)` in both files. -/
@@ -59,12 +59,12 @@ theorem gidneyFirst_agrees (aenv : ArrEnv) (env : VarEnv) :
     elabAt maGadgets aenv 4 env (Circ.call "gidneyFirst" [] MapExpr.idM)
       = elabAt gGadgets aenv 4 env (Circ.call "gidneyFirst" [] MapExpr.idM) := rfl
 
-/-- the interior cell, at a SYMBOLIC index. -/
+/-- the interior cell, at a symbolic index. -/
 theorem gidneyInterior_agrees (aenv : ArrEnv) (env : VarEnv) (i : Nat) :
     elabAt maGadgets aenv 4 env (Circ.call "gidneyInterior" [.lit i] MapExpr.idM)
       = elabAt gGadgets aenv 4 env (Circ.call "gidneyInterior" [.lit i] MapExpr.idM) := rfl
 
-/-- the guarded last cell.  `if i ≠ 0` does NOT decide at a symbolic `i` — and it does not
+/-- the guarded last cell.  `if i ≠ 0` does not decide at a symbolic `i` — and it does not
     need to: both sides emit the same undecided `ite`, so the terms are equal anyway. -/
 theorem gidneyLast_agrees (aenv : ArrEnv) (env : VarEnv) (i : Nat) :
     elabAt maGadgets aenv 4 env (Circ.call "gidneyLast" [.lit i] MapExpr.idM)
@@ -95,7 +95,7 @@ theorem gidneyMeasFirstRev_agrees (aenv : ArrEnv) (env : VarEnv) (cb : Nat) :
     elabAt maGadgets aenv 6 env (Circ.call "gidneyMeasFirstRev" [.lit cb] MapExpr.idM)
       = elabAt gGadgets aenv 6 env (Circ.call "gidneyMeasFirstRev" [.lit cb] MapExpr.idM) := rfl
 
-/-- **THE MEASURED-UNCOMPUTE TAIL — the one gadget whose TEXT differs.**
+/-- **The measured-uncompute tail — the one gadget whose text differs.**
     `max(0, n-2)` against `n-2`; see the header.  The split makes the `ifLt`'s comparison concrete
     in each branch, and `n` stays symbolic in every other position. -/
 theorem gidneyMeasReverse_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
@@ -103,10 +103,10 @@ theorem gidneyMeasReverse_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
       = elabAt gGadgets aenv 12 env (Circ.call "gidneyMeasReverse" [.lit n, .lit cb] MapExpr.idM)
   := by match n with | 0 => rfl | 1 => rfl | 2 => rfl | (k + 3) => rfl
 
-/-- **AND THE WHOLE MEASURED ADDER, AT EVERY WIDTH.**  One call pulling in
+/-- **And the whole measured adder, at every width.**  One call pulling in
     `gidneyForward`, `gidneyForwardProp`, `gidneyFirst`, `gidneyInterior`, `gidneyLast`,
     `finalCxCascade`, `gidneyMeasReverse` and the three `Meas*Rev` cells — so it pins the entire
-    shared core in ONE equation, and it is the gadget `MeasAdderLegacy.prog`'s proved row is about. -/
+    shared core in one equation, and it is the gadget `MeasAdderLegacy.prog`'s proved row is about. -/
 theorem gidneyAddMeasured_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
     elabAt maGadgets aenv 20 env (Circ.call "gidneyAddMeasured" [.lit n, .lit cb] MapExpr.idM)
       = elabAt gGadgets aenv 20 env (Circ.call "gidneyAddMeasured" [.lit n, .lit cb] MapExpr.idM)
@@ -114,13 +114,13 @@ theorem gidneyAddMeasured_agrees (aenv : ArrEnv) (env : VarEnv) (n cb : Nat) :
 
 /-! ## §2 The transport — `Gidney2025.prog` inherits the lowerings
 
-§1 says the two artifacts emit the same `Circ`.  This turns that into USABLE FACTS: every lowering
+§1 says the two artifacts emit the same `Circ`.  This turns that into usable facts: every lowering
 `FormalRV/Examples/MeasAdder/Proof.lean` proves — the elaborated gadget as an explicit `BaseCom` — now holds in
-`gGadgets` too, by ONE rewrite each.  Not a single circuit is re-lowered.
+`gGadgets` too, by one rewrite each.  Not a single circuit is re-lowered.
 
 The `VarEnv`s here are MeasAdder's, because the arguments are passed as `GExpr.var` and read from
-the environment.  That costs nothing on the Gidney side: the env is used only to EVALUATE the
-argument, and each gadget then substitutes the value into its OWN parameter name — which is why
+the environment.  That costs nothing on the Gidney side: the env is used only to evaluate the
+argument, and each gadget then substitutes the value into its own parameter name — which is why
 `gidneyForwardProp` transports even though `MeasAdderLegacy.prog` calls its parameter `m` and
 `Gidney2025.prog` calls it `nSeg`.
 
@@ -202,7 +202,7 @@ theorem g_gidneyMeasFirstRev_lower (dim off CB : Nat) :
             (Circ.call "gidneyMeasFirstRev" [GExpr.var "cb"] MapExpr.idM) from rfl]
   exact gidneyMeasFirstRev_lower dim off CB
 
-/-- **AND THE WHOLE MEASURED ADDER, LOWERED, IN GIDNEY'S ENVIRONMENT.**
+/-- **And the whole measured adder, lowered, in Gidney's environment.**
 
 The `match J` is the `max(0, n-2)` split of §1 pushed one level down: here `n` is already `J+2`,
 so the residual comparison is on `J` itself. -/
@@ -223,13 +223,13 @@ theorem g_maAdd_lower (dim off J CB : Nat) :
 /-! ## §3 `gidneyAddNoCarry`, lowered — the first gadget MeasAdder does not have
 
 `Gidney2025.prog`'s carry-free adder is `gidneyForwardProp(n-1)`, `finalCxCascade(n)`, and a
-measured-uncompute loop whose cell is an `if`.  All four callees are SHARED with
+measured-uncompute loop whose cell is an `if`.  All four callees are shared with
 `MeasAdderLegacy.prog` (§1), so this needs no new circuit reasoning — only the plumbing that puts the
 three parts together.
 
-**THE LOOP CELL'S GUARD CANNOT BE RESOLVED STRUCTURALLY.**  `gidneyForwardProp`'s cell tests
-`i ≠ 0`, so `cases k` decides it; here the test is `n-2-k ≠ 0`, which depends on BOTH the symbolic
-width and the trip.  So the cell is DEFINED with the `if` and the lowering splits on it — the
+**The loop cell's guard cannot be resolved structurally.**  `gidneyForwardProp`'s cell tests
+`i ≠ 0`, so `cases k` decides it; here the test is `n-2-k ≠ 0`, which depends on both the symbolic
+width and the trip.  So the cell is defined with the `if` and the lowering splits on it — the
 honest shape, and the reason `ncCell` is an `if` rather than a match on `k`. -/
 
 /-- the measured-uncompute cell of `gidneyAddNoCarry` at trip `k`: the interior release while
@@ -259,7 +259,7 @@ noncomputable def ncCell (dim off N CB k : Nat) : BaseCom dim :=
                (off + (3 * (N - 2 - k) + 2)) (CB + k)
                (-(Real.pi / (2 : ℝ) ^ (0 : ℕ))))))
 
-/-- **THE CARRY-FREE ADDER, LOWERED, AT A SYMBOLIC WIDTH.**
+/-- **The carry-free adder, lowered, at a symbolic width.**
 
 The three parts are `MeasAdderLegacy.prog`'s own `fpCell` and `relCom` — nothing is re-derived.  This
 is the fact `addConstNoCarry` and `conditionalAddPNC` sit on, and through them `gLoop2Step`. -/
@@ -377,7 +377,7 @@ theorem g_addNoCarry_lower (dim off N CB F : Nat) (env venv : List (String × Na
 
 /-! ## §4 The semantics — `Gidney2025.prog`'s measured adder adds
 
-Everything above is circuits.  This is the first SEMANTIC fact to cross into the Gidney lane, and
+Everything above is circuits.  This is the first semantic fact to cross into the Gidney lane, and
 it costs two lines, because `FormalRV/Examples/MeasAdder/Proof.lean`'s rows are stated over the very
 `BaseCom` §2's `g_maAdd_lower` produces:
 
@@ -392,8 +392,8 @@ and `MeasAdderLegacy.prog`'s `measAdder` block is
 — addition mod `2^n`, with the carry band returning to `|0⟩`.  So the circuit `Gidney2025.prog`
 emits for `gidneyAddMeasured` satisfies that obligation.
 
-**READ THE CONCLUSION EXACTLY.**  It is `specTriple maMeasAdderReq` — `MeasAdderLegacy.prog`'s
-block, not a Gidney one, because `Gidney2025.prog` DECLARES NO `spec` for this gadget.  This is
+**Read the conclusion exactly.**  It is `specTriple maMeasAdderReq` — `MeasAdderLegacy.prog`'s
+block, not a Gidney one, because `Gidney2025.prog` declares no `spec` for this gadget.  This is
 not a row and the ledger does not move.  What it is: the addition property, available in Gidney's
 environment, for whatever downstream row needs it.
 
@@ -408,7 +408,7 @@ open FormalRV.QParamSpec.QParamSpec (Ctx)
 open FormalRV.QParamSpec.QParamSpec.Meaning (specTriple)
 open FormalRV.Examples.MeasAdder (maMeasAdderReq maDefs measAdder_correct)
 
-/-- **THE CIRCUIT `Gidney2025.prog` EMITS FOR `gidneyAddMeasured` ADDS.**
+/-- **The circuit `Gidney2025.prog` emits for `gidneyAddMeasured` adds.**
 
 `|a⟩ ⊗ |b⟩ ⊗ |0⟩ → |a⟩ ⊗ |(a+b) % 2^n⟩ ⊗ |0⟩` on the three interleaved stride-3 bands, at every
 width `n = J+2`, with the carry band released — `MeasAdderLegacy.prog`'s `measAdder` obligation,
@@ -429,10 +429,10 @@ theorem g_addMeasured_adds (F : Nat) (c : Ctx) (dim J : Nat)
 
 §3's `ncCell` was written out by hand from `mIntRev_lower` / `gidneyMeasFirstRev_lower`'s
 right-hand sides, which is how a lane quietly acquires a private copy of a shared definition.  It
-did not: the two branches ARE `FormalRV/Examples/MeasAdder/Proof.lean`'s `maIntRevComAt` and
+did not: the two branches are `FormalRV/Examples/MeasAdder/Proof.lean`'s `maIntRevComAt` and
 `maFirstRevComAt`, and this is the `rfl` that says so.
 
-**AND THAT IS WHAT UNLOCKS THE MIXTURE LEDGER.**  `MxLC dim base k C F` says a channel `C` acts
+**And that is what unlocks the mixture ledger.**  `MxLC dim base k C F` says a channel `C` acts
 as the basis map `F` with a mixture over `k` record slots at `base`, and `Corpus/MeasAdder` proves
 it for exactly these two cells (`MxLC_maIntRev`, `MxLC_maFirstRev`) and composes them with
 `MxLC_seq'` / `MxLC_revLoop`.  With this identity those entries apply to `gidneyAddNoCarry`'s loop
@@ -449,7 +449,7 @@ theorem ncCell_eq_maCells (dim off N CB k : Nat) :
 
 /-! ## §6 The carry-free tail's mixture ledger
 
-`Corpus/MeasAdder/Proof.lean:MxLC_maRev` is the same theorem for the carry-COMPUTING tail.  This is
+`Corpus/MeasAdder/Proof.lean:MxLC_maRev` is the same theorem for the carry-computing tail.  This is
 that proof minus its `MxLC_maLastRev` step, with the record base at `CB` rather than `CB+1` — which
 is precisely the difference between the two artifacts' tails (`gidneyMeasReverse` opens with a
 `MeasLastRev` on slot `cb`; `gidneyAddNoCarry`'s loop does not).
@@ -458,7 +458,7 @@ Nothing about the measured release is re-analysed.  `MxLC_revLoop` is already ge
 cell, and §5's `ncCell_eq_maCells` makes `MxLC_maIntRev` / `MxLC_maFirstRev` apply verbatim. -/
 
 /-- two cell families agreeing below the trip count fold alike.  `ncCell` carries its guard, so
-    it is not syntactically `maIntRevCom` at any trip; it only AGREES with it for `k < J`, and the
+    it is not syntactically `maIntRevCom` at any trip; it only agrees with it for `k < J`, and the
     fold over `List.range J` never looks further. -/
 theorem foldl_useq_congr {dim : Nat} (g h : Nat → BaseCom dim) (m : Nat)
     (H : ∀ k, k < m → g k = h k) :
@@ -473,7 +473,7 @@ theorem foldl_useq_congr {dim : Nat} (g h : Nat → BaseCom dim) (m : Nat)
           List.foldl_cons, List.foldl_cons, List.foldl_nil, List.foldl_nil,
           ih (fun k hk => H k (by omega)) acc, H p (by omega)]
 
-/-- **THE CARRY-FREE MEASURED TAIL, AS A MIXTURE LEDGER ENTRY.**  `J+1` record slots from
+/-- **The carry-free measured tail, as a mixture ledger entry.**  `J+1` record slots from
     `CB`, acting on the data as `vMFirst ∘ vRevSeg J J` — the carry-computing tail's map without
     its `vMLast`. -/
 theorem MxLC_ncTail (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 6 ≤ CB)
@@ -483,7 +483,7 @@ theorem MxLC_ncTail (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 6
         (fun acc k => Com.useq acc (ncCell dim 0 (J + 2) CB k)) Com.cskip)
       (fun f => vMFirst (vRevSeg J J f)) := by
   obtain ⟨CB', rfl⟩ : ∃ c, CB = c + 1 := ⟨CB - 1, by omega⟩
-  -- the interior trips: `ncCell` at `k < J` IS `maIntRevCom`
+  -- the interior trips: `ncCell` at `k < J` is `maIntRevCom`
   have hcell : ∀ k, k < J →
       ncCell dim 0 (J + 2) (CB' + 1) k = maIntRevCom dim (J - k) (CB' + 1 + k) := by
     intro k hk
@@ -499,7 +499,7 @@ theorem MxLC_ncTail (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 6
       (fun k _ => MxLC_maIntRev dim (J - k) (CB' + 1 + k) (by omega) (by omega) (by omega)
         (by omega))
       J (le_refl J)
-  -- the last trip: the guard fails, and `ncCell` IS `maFirstRevCom`
+  -- the last trip: the guard fails, and `ncCell` is `maFirstRevCom`
   have hfr : MxLC dim (CB' + 1 + J) 1 (ncCell dim 0 (J + 2) (CB' + 1) J) vMFirst := by
     have he : ncCell dim 0 (J + 2) (CB' + 1) J = maFirstRevCom dim (CB' + 1 + J) := by
       rw [ncCell_eq_maCells, ite_eq_left (by omega), maFirstRevComAt_zero]
@@ -514,8 +514,8 @@ theorem MxLC_ncTail (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 6
 
 /-! ## §V Anti-vacuity
 
-Two circuits that both elaborated to `Circ.skip` — or that were both still UN-INLINED calls —
-would satisfy §1 and mean nothing.  At fuel `0` elaboration is the IDENTITY, not a failure
+Two circuits that both elaborated to `Circ.skip` — or that were both still un-inlined calls —
+would satisfy §1 and mean nothing.  At fuel `0` elaboration is the identity, not a failure
 (`elab_fuel_zero`), so the second control is not redundant with the first. -/
 
 theorem gidneyAddMeasured_is_not_trivial :

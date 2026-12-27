@@ -15,7 +15,7 @@ namespace FormalRV.SQIRPort
 
 open FormalRV.Framework
 
-/-- **Inverse QFT — circuit correctness (THE headline).**
+/-- **Inverse QFT — circuit correctness (the headline).**
 
 For every `n ≥ 1`, the real inverse-QFT circuit evaluates to the ideal
 inverse-QFT matrix:
@@ -34,7 +34,7 @@ theorem iqft_wellTyped (n : Nat) (hn : 0 < n) :
     UCom.WellTyped n (IQFT n) :=
   wellTyped_real_QFTinv_layer n hn
 
-/-- **Inverse QFT — verified bundle (correctness AFTER well-typedness).** The
+/-- **Inverse QFT — verified bundle (correctness after well-typedness).** The
 single circuit `IQFT n` is simultaneously `WellTyped` on `n` qubits and equal,
 as a unitary, to the ideal `IQFT_matrix n`. -/
 theorem iqft_correct_verified (n : Nat) (hn : 0 < n) :

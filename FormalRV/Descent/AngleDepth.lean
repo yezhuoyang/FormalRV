@@ -38,7 +38,7 @@ open FormalRV.PPM.Prog
 /-! ## §1. The depth-parametric angle. -/
 
 /-- **The depth-parametric rotation angle** `π / 2 ^ exp`.  A one-field structure over `Nat`
-rather than an enum: the angle alphabet becomes a PARAMETER of the IR instead of a fixed
+rather than an enum: the angle alphabet becomes a parameter of the IR instead of a fixed
 four-element type.  `exp = 0,1,2,3` are exactly the existing `pi, piHalf, piQuarter, piEighth`
 (§2); `exp ≥ 4` is the extension the exact QFT needs and the T-only PPM target lacks. -/
 structure RAngleN where
@@ -109,9 +109,9 @@ theorem toRAngle?_val {r : RAngleN} {a : RAngle} (h : toRAngle? r = some a) : a.
   | 3 => simp [toRAngle?] at h; subst h; norm_num [RAngleN.val, RAngle.val]
   | (n + 4) => simp [toRAngle?] at h
 
-/-- **THE TRUNCATION THEOREM.**  A depth-parametric angle is denotable by the EXISTING
+/-- **The truncation theorem.**  A depth-parametric angle is denotable by the existing
 four-constructor IR **iff its depth is at most 3**.  This is `Prims.RAngle_representable_iff`
-(`RAngle_representable_iff` in `FormalRV/Descent/Prims.lean`) read at the new type; the obstruction is REUSED, not reproved. -/
+(`RAngle_representable_iff` in `FormalRV/Descent/Prims.lean`) read at the new type; the obstruction is reused, not reproved. -/
 theorem RAngleN_representable_iff (r : RAngleN) :
     (∃ a : RAngle, a.val = r.val) ↔ r.exp ≤ 3 := by
   simpa [RAngleN.val] using! FormalRV.Descent.Prims.RAngle_representable_iff r.exp
@@ -122,7 +122,7 @@ theorem RAngleN_not_representable {r : RAngleN} (h : 4 ≤ r.exp) (a : RAngle) :
   have := (RAngleN_representable_iff r).mp ⟨a, hv⟩
   omega
 
-/-- **The extension is STRICT** — a concrete witness, so "`RAngleN` extends `RAngle`" is not a
+/-- **The extension is strict** — a concrete witness, so "`RAngleN` extends `RAngle`" is not a
 docstring claim.  (Non-degeneracy: `⟨4⟩.val = π/16 > 0`.) -/
 theorem exists_RAngleN_not_RAngle : ∃ r : RAngleN, (0 < r.val) ∧ ∀ a : RAngle, a.val ≠ r.val :=
   ⟨⟨4⟩, RAngleN.val_pos _, fun a => RAngleN_not_representable (by decide) a⟩
@@ -221,11 +221,11 @@ theorem RotN.toRot?_width {r : RotN} {r' : Rot} (h : r.toRot? = some r') :
 
 /-! ## §4. `magicDepth` and the expressibility theorem.
 
-`magicDepth` is the MAXIMUM angle exponent occurring in a list / layer / program of extended
+`magicDepth` is the maximum angle exponent occurring in a list / layer / program of extended
 rotations.  It is a purely syntactic walk in the style of `Resource/RotationCount.lean`, and it is
-NOT a cost model — see Scope in the module docstring. -/
+not a cost model — see Scope in the module docstring. -/
 
-/-- The maximum exponent over a list of extended ANGLES. -/
+/-- The maximum exponent over a list of extended angles. -/
 def magicDepthA : List RAngleN → Nat
   | []     => 0
   | r :: t => max r.exp (magicDepthA t)
@@ -336,8 +336,8 @@ def toRotProg? : RotNProg → Option RotProg
       | some L', some p' => some (L' :: p')
       | _, _ => none
 
-/-- **THE EXPRESSIBILITY THEOREM (list level).**  A list of extended rotations converts into
-the EXISTING four-angle IR **iff its magic depth is at most 3**.  Both directions: `≤ 3` gives an
+/-- **The expressibility theorem (list level).**  A list of extended rotations converts into
+the existing four-angle IR **iff its magic depth is at most 3**.  Both directions: `≤ 3` gives an
 actual `List Rot`, `≥ 4` gives `none`. -/
 theorem toRots?_isSome_iff (rs : List RotN) :
     (toRots? rs).isSome = true ↔ magicDepth rs ≤ 3 := by
@@ -351,7 +351,7 @@ theorem toRots?_isSome_iff (rs : List RotN) :
       rw [max_le_iff, ← RotN.toRot?_isSome_iff, ← ih]
       cases hr : r.toRot? <;> cases ht : toRots? t <;> simp
 
-/-- **THE EXPRESSIBILITY THEOREM (program level).** -/
+/-- **The expressibility theorem (program level).** -/
 theorem toRotProg?_isSome_iff (p : RotNProg) :
     (toRotProg? p).isSome = true ↔ magicDepthProg p ≤ 3 := by
   induction p with
@@ -386,7 +386,7 @@ theorem toRotProg?_ofRotProg (p : RotProg) :
       rw [toRots?_ofRots, ih]
 
 /-- **Down-conversion is value-preserving**: the recovered `Rot` list has exactly the same signed
-angles.  So "expressible at depth ≤ 3" is expressibility of the SAME rotations, not of some
+angles.  So "expressible at depth ≤ 3" is expressibility of the same rotations, not of some
 approximation. -/
 theorem toRots?_theta {rs : List RotN} {out : List Rot} (h : toRots? rs = some out) :
     out.map Rot.theta = rs.map RotN.theta := by
@@ -442,26 +442,26 @@ theorem rungAngle_val (d : Nat) : (rungAngle d).val = Real.pi / 2 ^ (d + 2) := r
 
 theorem rungAngle_exp (d : Nat) : (rungAngle d).exp = d + 2 := rfl
 
-/-- **EVERY RUNG IS EXPRESSIBLE IN `RAngleN`** — at every distance, with no error term and no
-synthesis obligation at the SYNTAX level.  This is trivial by construction, and that triviality is
-exactly the deliverable: the depth-parametric IR can NAME the exact QFT, whereas
+/-- **Every rung is expressible in `RAngleN`** — at every distance, with no error term and no
+synthesis obligation at the syntax level.  This is trivial by construction, and that triviality is
+exactly the deliverable: the depth-parametric IR can name the exact QFT, whereas
 `Prims.QFTinv_rung_not_representable` says the four-angle IR cannot from `d = 2` on. -/
 theorem rungAngle_expressible (d : Nat) : ∃ r : RAngleN, r.val = Real.pi / 2 ^ (d + 2) :=
   ⟨rungAngle d, rfl⟩
 
-/-- The four-angle side of the same rung, REUSED from `Prims.QFTinv_rung_representable_iff`
+/-- The four-angle side of the same rung, reused from `Prims.QFTinv_rung_representable_iff`
 (`QFTinv_rung_representable_iff` in `FormalRV/Descent/Prims.lean`). -/
 theorem rungAngle_RAngle_representable_iff (d : Nat) :
     (∃ a : RAngle, a.val = (rungAngle d).val) ↔ d ≤ 1 := by
   simpa [rungAngle_val] using! FormalRV.Descent.Prims.QFTinv_rung_representable_iff d
 
-/-- The negative form, REUSED from `Prims.QFTinv_rung_not_representable` (`FormalRV/Descent/Prims.lean`).
-SINGLE-angle statement — see Scope in the module docstring. -/
+/-- The negative form, reused from `Prims.QFTinv_rung_not_representable` (`FormalRV/Descent/Prims.lean`).
+Single-angle statement — see Scope in the module docstring. -/
 theorem rungAngle_not_RAngle (d : Nat) (hd : 2 ≤ d) (a : RAngle) : a.val ≠ (rungAngle d).val := by
   rw [rungAngle_val]
   exact FormalRV.Descent.Prims.QFTinv_rung_not_representable d hd a
 
-/-- The rung angles of an EXACT `m`-wire inverse QFT: one per distance `d ∈ {1, …, m−1}`. -/
+/-- The rung angles of an exact `m`-wire inverse QFT: one per distance `d ∈ {1, …, m−1}`. -/
 def iqftRungAngles (m : Nat) : List RAngleN := (List.range' 1 (m - 1)).map rungAngle
 
 theorem iqftRungAngles_all_rungs (m : Nat) :
@@ -483,12 +483,12 @@ theorem iqftRungAngles_magicDepth_ge (m : Nat) (hm : 2 ≤ m) :
   have he : (rungAngle (m - 1)).exp = (m - 1) + 2 := rfl
   omega
 
-/-- **THE ASYMMETRY, IN ONE STATEMENT.**  For `m ≥ 3` the exact `m`-wire inverse QFT is
-* NAMEABLE in the depth-parametric IR at every rung, exactly, with no error term; and
-* OUT of the depth-3 truncation, hence not expressible in the existing four-angle `RAngle` IR.
+/-- **The asymmetry, in one statement.**  For `m ≥ 3` the exact `m`-wire inverse QFT is
+* nameable in the depth-parametric IR at every rung, exactly, with no error term; and
+* out of the depth-3 truncation, hence not expressible in the existing four-angle `RAngle` IR.
 
-Making the depth a PARAMETER is therefore necessary and sufficient to state the exact QFT at this
-tier.  This says nothing about FAULT-TOLERANT realizability of the extended angles — that is the
+Making the depth a parameter is therefore necessary and sufficient to state the exact QFT at this
+tier.  This says nothing about fault-tolerant realizability of the extended angles — that is the
 M4 synthesis contract, not delivered here. -/
 theorem exact_iqft_expressible_but_not_at_depth_three (m : Nat) (hm : 3 ≤ m) :
     (∀ d, ∃ r : RAngleN, r.val = Real.pi / 2 ^ (d + 2)) ∧
@@ -506,7 +506,7 @@ adjacent band.  `demoLow` sits at depth 3 (the last expressible rung) and `demoH
 /-- Depth 3 — a `T`-level rotation, the deepest angle the existing IR has. -/
 def demoLow : List RotN := [⟨false, ⟨3⟩, [⟨0, PKind.z⟩]⟩]
 
-/-- Depth 4 — `π/16`, the first angle the existing IR does NOT have. -/
+/-- Depth 4 — `π/16`, the first angle the existing IR does not have. -/
 def demoHigh : List RotN := [⟨false, ⟨4⟩, [⟨0, PKind.z⟩]⟩]
 
 #guard magicDepth demoLow == 3
@@ -523,7 +523,7 @@ def demoHigh : List RotN := [⟨false, ⟨4⟩, [⟨0, PKind.z⟩]⟩]
 #guard toRots? (([⟨false, RAngle.piQuarter, [⟨1, PKind.x⟩]⟩] : List Rot).map ofRot)
         == some [(⟨false, RAngle.piQuarter, [⟨1, PKind.x⟩]⟩ : Rot)]
 
-/-- **JOINT NON-DEGENERATE WITNESS**, kernel-decided: the boundary is exercised on BOTH sides at
+/-- **Joint non-degenerate witness**, kernel-decided: the boundary is exercised on both sides at
 adjacent depths, with the well-formedness readout non-trivial on each. -/
 theorem angleDepth_boundary_witness :
     magicDepth demoLow = 3 ∧ (toRots? demoLow).isSome = true ∧
@@ -531,7 +531,7 @@ theorem angleDepth_boundary_witness :
     (demoLow.all RotN.wf) = true ∧ (demoHigh.all RotN.wf) = true := by
   decide
 
-/-- The same boundary at the REAL-VALUED level, so the witness is not merely syntactic:
+/-- The same boundary at the real-valued level, so the witness is not merely syntactic:
 `π/8` is an `RAngle`, `π/16` is not, and both are strictly positive. -/
 theorem angleDepth_boundary_witness_val :
     (∃ a : RAngle, a.val = (⟨3⟩ : RAngleN).val) ∧

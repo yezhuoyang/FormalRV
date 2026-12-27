@@ -33,7 +33,7 @@ transform (`qftBound`).
   artifact, the 21 controlled twins included, and compares them with the noise block.
 * `noise_fresh`: the row's clauses and definitions read no name of the noise specification.
 
-This is the parse and its pins.  That a located realisation of the artifact MEETS the row is
+This is the parse and its pins.  That a located realisation of the artifact meets the row is
 `artifact_meets_printed_spec` (`ArtifactMeetsPrintedSpec.lean`).
 -/
 

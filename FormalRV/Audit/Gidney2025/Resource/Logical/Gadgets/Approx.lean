@@ -28,7 +28,7 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §32a The parse — `gPrimes` and `gApproxModexp`, off the `repr` dump
 
-`gPrimes` HAS NO `spec` BLOCK.  It is one of the 52 gadgets and NOT one of the 25 `resource`
+`gPrimes` has no `spec` block.  It is one of the 52 gadgets and not one of the 25 `resource`
 blocks; it exists because `firstOriginsX` refuses a `for` loop as a `surelyOrigin`, so the loop had
 to become a unit of its own.  It therefore gets a pricing lemma and no column. -/
 
@@ -397,22 +397,22 @@ theorem approxBody_substE (x : GExpr) :
 
 /-! ### §32b The ledger
 
-`pAt` IS BOUNDED, AND THAT IS WHAT MAKES THE PER-PRIME PRECONDITIONS UNIFORM.  `pAt(i)` is one
-of six literals, the largest `65171`, so `pAt(i) - 1 < 2^cl` for EVERY `i` as soon as
+`pAt` is bounded, and that is what makes the per-prime preconditions uniform.  `pAt(i)` is one
+of six literals, the largest `65171`, so `pAt(i) - 1 < 2^cl` for every `i` as soon as
 `65171 ≤ 2^cl` — one scalar conjunct in place of a `∀ i < P`. -/
 
 theorem pAtN_le (i : Nat) : pAtN i ≤ 65171 := by
   simp only [pAtN]; split_ifs <;> norm_num
 
-/-- the `i`-th prime's ledger: `gOnePrime`'s six-callee cost with the TWO array reads discharged
-    against `pAt` and the FOUR cube offsets at `i·primeStride + off…`. -/
+/-- the `i`-th prime's ledger: `gOnePrime`'s six-callee cost with the two array reads discharged
+    against `pAt` and the four cube offsets at `i·primeStride + off…`. -/
 def onePrimeAt (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) (i : Nat) : Cost :=
   onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     (pAtN i - 1) (pAtN i) (i * psv + o1v) (i * psv + o3cv) (i * psv + o3bv)
     (i * psv + o4v) tanf tbar
 
-/-- `gPrimes` IS `P` PRIMES AND NOTHING ELSE — the field-wise `Σ` that
+/-- `gPrimes` is `P` primes and nothing else — the field-wise `Σ` that
     `cost_call_forRange_sum_bdd` produces, written out so the pricing lemma's conclusion is
     `rfl`-shaped. -/
 def primesCost (Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -433,7 +433,7 @@ def primesCost (Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       (onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
         psv o1v o3bv o3cv o4v tanf tbar k).meas }
 
-/-- `gApproxModexp` IS THREE STATEMENTS: the mask cascade, the `P` primes, and the tail — in
+/-- `gApproxModexp` is three statements: the mask cascade, the `P` primes, and the tail — in
     exactly the nesting `Grover.cost_seq` produces off the right-nested `⨾` spine. -/
 def approxCost (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) : Cost :=
@@ -444,20 +444,20 @@ def approxCost (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
 
 /-! ### §32c The circuit half
 
-**THE FUEL FLOORS, COMPUTED FROM THE PARSE.**  `gPrimes` is one `for` over one `.call`, and
+**The fuel floors, computed from the parse.**  `gPrimes` is one `for` over one `.call`, and
 `cost_call_forRange_sum_bdd` concludes at `F + 2` with the cell at `F` — the call peel and the
 `forRange` peel, one level each — so with `gOnePrime` demanding `+57` the `gPrimes` column sits at
 **`f + 59`**.  `gApproxModexp` is a right-nested three-statement `⨾` spine: the call peel puts the
-body at `F₀−1`, `scatterBand` sits at `F₀−2` and BOTH `gPrimes` and `tailAfterPrimes` at `F₀−3`.
+body at `F₀−1`, `scatterBand` sits at `F₀−2` and both `gPrimes` and `tailAfterPrimes` at `F₀−3`.
 The three demands are `3`, `59`, `25`, so the three floors are `5`, **`62`**, `28`, and `F₀ = 62`
 is `gPrimes`'s. -/
 
 set_option maxHeartbeats 1000000 in
-/-- **`gPrimes`'s PRICE** — `P` trips, each a whole `gOnePrime`, at ABSTRACT widths.
+/-- **`gPrimes`'s price** — `P` trips, each a whole `gOnePrime`, at abstract widths.
 
-**`hPm1` AND `hPmod` ARE NOT IN `spec gApproxModexp`'s `requires`, AND THAT IS A FINDING, NOT A
-CONVENIENCE.**  `spec gOnePrime` carries `Pmod[i] = pAt(i)` and `Pm1[i] = pAt(i) - 1`; the block
-that CALLS it, `P` times, carries neither — nor `2 ≤ cl`, `cl ≤ D`, `2 ≤ W3a`, `0 < W3b`,
+**`hPm1` and `hPmod` are not in `spec gApproxModexp`'s `requires`, and that is a finding, not a
+convenience.**  `spec gOnePrime` carries `Pmod[i] = pAt(i)` and `Pm1[i] = pAt(i) - 1`; the block
+that calls it, `P` times, carries neither — nor `2 ≤ cl`, `cl ≤ D`, `2 ≤ W3a`, `0 < W3b`,
 `0 < w3` or `2 ≤ w4`.  Nine preconditions the callee demands and the caller does not state.  They
 are hypotheses here, named and satisfiable, and §32f reports the gap against the artifact. -/
 theorem gPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -536,16 +536,16 @@ theorem gPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     rw [hiv, (hcons "primeStride" rfl).trans hps, (hcons "offL4" rfl).trans ho4]
 
 set_option maxHeartbeats 1000000 in
-/-- **`gApproxModexp`'s CIRCUIT HALF** — the mask cascade, `P` primes, and the tail.
+/-- **`gApproxModexp`'s circuit half** — the mask cascade, `P` primes, and the tail.
 
-FUEL `f + 62`, FLOOR FROM THE PARSE: body at `F₀−1`, `scatterBand` at `F₀−2`, and BOTH `gPrimes`
+Fuel `f + 62`, floor from the parse: body at `F₀−1`, `scatterBand` at `F₀−2`, and both `gPrimes`
 and `tailAfterPrimes` at `F₀−3` (they are the two children of the same innermost `.seq`).  The
 three demands are `3`, `59`, `25`; the three floors `5`, **`62`**, `28`.
 
-`tailAfterPrimes`'s ARGUMENT IS THE RECORD BASE, NOT THE CUBE OFFSET.  Its `tOff` is
+`tailAfterPrimes`'s argument is the record base, not the cube offset.  Its `tOff` is
 `P·primeStride` read off the surrounding environment — which is why `htv` is a hypothesis about
 `(.mul (.var "P") (.var "primeStride"))` and the twelve-line `cb + …` argument the artifact writes
-at the call site moves NO key. -/
+at the call site moves no key. -/
 theorem gApproxModexp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
     (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv psv o1v o3bv o3cv o4v : Nat)
@@ -602,9 +602,9 @@ theorem gApproxModexp_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §32e The spec half — the three `Approx` lines, off the parse
 
-**THE Σ IS THE WHOLE POINT.**  `toffApprox(nP) = (Σ i < nP . toffOnePrime(i)) + toffTail(…)`,
-and the CIRCUIT side is `cost_call_forRange_sum_bdd`'s field-wise `Σ` over the same range.  The two
-`Σ`s are the same function of `i` term for term — which is exactly what §31b's `Ctx`-GENERAL
+**The Σ is the whole point.**  `toffApprox(nP) = (Σ i < nP . toffOnePrime(i)) + toffTail(…)`,
+and the circuit side is `cost_call_forRange_sum_bdd`'s field-wise `Σ` over the same range.  The two
+`Σ`s are the same function of `i` term for term — which is exactly what §31b's `Ctx`-general
 `*OnePrime_app_value` lemmas buy: a `Ctx`-pinned value lemma cannot be spent under a binder. -/
 
 qparmspec_def gApproxReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gApproxModexp"
@@ -635,9 +635,9 @@ theorem gMeasApprox_lookup :
             (SExpr.app "measTail" [SExpr.mul (.var "nP") (.var "primeStride")]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- `maskBits` IS THE FIRST SUMMAND AND IT IS THE `scatterBand` CASCADE.  The parse associates
+/-- `maskBits` is the first summand and it is the `scatterBand` cascade.  The parse associates
     as `(maskBits + Σ) + cliffTail`, the circuit ledger as `maskBits + (Σ + cliffTail)`; the two
-    are equal and NOT syntactically so, which is why the `clifford` arm ends in `omega`. -/
+    are equal and not syntactically so, which is why the `clifford` arm ends in `omega`. -/
 theorem gCliffApprox_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffApprox") = some ("cliffApprox", d)
       ∧ d.params = ["nP"]
@@ -648,7 +648,7 @@ theorem gCliffApprox_lookup :
             (SExpr.app "cliffTail" [SExpr.mul (.var "nP") (.var "primeStride")]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- TWENTY-TWO VARIABLES AND TWO ARRAY CHANNELS.  NO `i`: the loop index is BOUND by the `Σ`
+/-- Twenty-two variables and two array channels.  No `i`: the loop index is bound by the `Σ`
     here, unlike `gCtxOP` where it is `gOnePrime`'s own formal. -/
 noncomputable def gCtxAM (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) : Ctx :=
@@ -687,7 +687,7 @@ theorem gCtxAM_arrs (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv 
 set_option maxHeartbeats 1000000 in
 /-- `toffApprox(P)` — `P` identical per-prime Toffoli counts plus the tail's.
 
-THE FUEL IS FIXED BY `specCostOK … 64 …`: the `toffApprox` peel puts the body at `63`, so the
+The fuel is fixed by `specCostOK … 64 …`: the `toffApprox` peel puts the body at `63`, so the
 `Σ`'s cell instantiates `toffOnePrime_app_value` at `58 + 5` and the tail at `59 + 4`. -/
 theorem toffApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
@@ -806,12 +806,12 @@ theorem measApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v
       ((hup "W4" rfl).trans hW4) ((hup "f" rfl).trans hfv) (by omega) hcl2 hclD hWa
 
 set_option maxHeartbeats 4000000 in
-/-- `cliffApprox(P)` — the ONE line that reads the primes, `P` times over.
+/-- `cliffApprox(P)` — the one line that reads the primes, `P` times over.
 
-`hclbig : 65171 ≤ 2^cl` REPLACES A `∀ i < P` PRECONDITION.  `spec gOnePrime` demands
-`pAt(i) - 1 < 2^cl` at each `i`; `pAtN_le` says every `pAt(i)` is at most `65171`, so ONE scalar
+`hclbig : 65171 ≤ 2^cl` replaces a `∀ i < P` precondition.  `spec gOnePrime` demands
+`pAt(i) - 1 < 2^cl` at each `i`; `pAtN_le` says every `pAt(i)` is at most `65171`, so one scalar
 conjunct discharges all `P` of them.  That is not a weakening — it is strictly stronger than the
-family, and it is what makes the caller's precondition a SCALAR the pre-flight could in principle
+family, and it is what makes the caller's precondition a scalar the pre-flight could in principle
 search for. -/
 theorem cliffApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
@@ -941,7 +941,7 @@ theorem approxCost_meas (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv 
            psv o1v o3bv o3cv o4v tanf tbar).meas + tailMeasN W1v w1v Dv := by
   simp [approxCost, scatterBandCost, tailCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
 
-/-- THE ASSOCIATION DIFFERS FROM THE PARSE'S.  The `define` writes `(maskBits + Σ) + cliffTail`;
+/-- The association differs from the parse's.  The `define` writes `(maskBits + Σ) + cliffTail`;
     the ledger nests as `maskBits + (Σ + cliffTail)`.  Equal, not syntactically so. -/
 theorem approxCost_cliff (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) :
@@ -953,7 +953,7 @@ theorem approxCost_cliff (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv
   simp [approxCost, scatterBandCost, tailCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
   omega
 
-/-- `rot = 0` ON EVERY PRIME AND ON THE TAIL, SO ON THE WHOLE BLOCK.  The vents are CZs. -/
+/-- `rot = 0` on every prime and on the tail, so on the whole block.  The vents are CZs. -/
 theorem approxCost_rot (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) :
     (approxCost mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -965,7 +965,7 @@ theorem approxCost_rot (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv t
     (k * psv + o4v) tanf tbar)]
   simp
 
-/-- `t = 7·toff` SURVIVES THE `Σ` — `Finset.mul_sum` is the whole content. -/
+/-- `t = 7·toff` survives the `Σ` — `Finset.mul_sum` is the whole content. -/
 theorem approxCost_t (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) :
     (approxCost mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -979,10 +979,10 @@ theorem approxCost_t (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     (k * psv + o4v) tanf tbar), ← Finset.mul_sum]
   ring
 
-/-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
+/-- Five keys, all five `specCostOK`-constrained.
 
-**SEVEN OF THESE HYPOTHESES ARE *NOT* IN `spec gApproxModexp`'s OWN `requires`.**  `hD2` and
-`hm2` are (`2 ≤ D`, `W1*w1 < m + w1`); `hcl2`, `hclD`, `hclbig`, `hWa`, `hWb` are NOT.  They are
+**Seven of these hypotheses are *not* in `spec gApproxModexp`'s own `requires`.**  `hD2` and
+`hm2` are (`2 ≤ D`, `W1*w1 < m + w1`); `hcl2`, `hclD`, `hclbig`, `hWa`, `hWb` are not.  They are
 `spec gOnePrime`'s, and this block calls `gOnePrime` `P` times.  See §32j. -/
 theorem gApproxModexp_R_count_parsed (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv
     trv psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
@@ -1025,10 +1025,10 @@ theorem gApproxModexp_R_count_parsed (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv
 /-! ### §32h `gApproxModexp` — the twenty-fourth column, welded -/
 
 set_option maxHeartbeats 1000000 in
-/-- **`gApproxModexp`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
-    ELABORATED call, at ABSTRACT widths, over `P` whole primes and a tail.
+/-- **`gApproxModexp`'s column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    elaborated call, at abstract widths, over `P` whole primes and a tail.
 
-FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+Faithfulness: `clifford`, `t` and `meas` are internal consistency only.  Gidney 2025 publishes
 Toffolis and qubits; no Clifford, T or measurement column exists in the paper. -/
 theorem gApproxModexp_R_count_parsed_holds
     (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -1076,9 +1076,9 @@ theorem gApproxModexp_R_count_parsed_holds
 
 /-! ### §32i The controls -/
 
-/-- THE WITNESS ENVIRONMENT.  `P = 2`, NOT `1`, AND NOT BY ACCIDENT: `cliffOnePrime(i)` reads
-    `pAt(i)`, and `pAt(0) = 35597 ≠ 44071 = pAt(1)`, so at `P = 2` the `clifford` Σ is a sum of TWO
-    DIFFERENT terms.  At `P = 1` a ledger that had dropped the `i`-dependence entirely would still
+/-- The witness environment.  `P = 2`, not `1`, and not by accident: `cliffOnePrime(i)` reads
+    `pAt(i)`, and `pAt(0) = 35597 ≠ 44071 = pAt(1)`, so at `P = 2` the `clifford` Σ is a sum of two
+    different terms.  At `P = 1` a ledger that had dropped the `i`-dependence entirely would still
     match. -/
 def gAMEnv : VarEnv :=
   [ ("maskBits", 1), ("P", 2)
@@ -1087,15 +1087,15 @@ def gAMEnv : VarEnv :=
   , ("trunc", 4), ("primeStride", 8192)
   , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 3072), ("offL4", 4096) ]
 
-/-- **`Pmod` AND `Pm1` ARE `pAt` AND `pAt − 1` HERE, AND THAT IS THE PRECONDITION, NOT A
-    CONVENIENCE.**  `spec gOnePrime`'s conjuncts 4 and 5 say exactly this; `spec gApproxModexp`
+/-- **`Pmod` and `Pm1` are `pAt` and `pAt − 1` here, and that is the precondition, not a
+    convenience.**  `spec gOnePrime`'s conjuncts 4 and 5 say exactly this; `spec gApproxModexp`
     does not say it, which is why it is a hypothesis of the theorem above and a table here. -/
 def gAMArr : ArrEnv :=
   [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
   , ("Pmod", pAtN), ("Pm1", fun k => pAtN k - 1) ]
 
-/-- **ANTI-VACUITY, AT A POINT WHERE ALL 24 CONJUNCTS OF `spec gApproxModexp`'s OWN `requires`
-    HOLD — AND ALL 9 OF ITS CALLEE'S THAT IT DOES NOT STATE.**
+/-- **Anti-vacuity, at a point where all 24 conjuncts of `spec gApproxModexp`'s own `requires`
+    hold — and all 9 of its callee's that it does not state.**
 
 `python3 scripts/checks/ProbeG25OnePrimeAdmissible.py --approx` prints both lists, labelled, at
 
@@ -1104,15 +1104,15 @@ def gAMArr : ArrEnv :=
     expBase 0  dlogBase 2  accBase 59  resBase 71  helpBase 125  addrBase 179
     ppBase 187  top 203  cb 0  recBase 27295  recTop 27345  dim 27345
 
-and reports **33 of 33 TRUE — 24 from the block's OWN `requires`, 9 from its CALLEE's and ABSENT
-from its own**.  `--i 1` separately confirms `spec gOnePrime` is ADMISSIBLE at the SECOND prime,
+and reports **33 of 33 true — 24 from the block's own `requires`, 9 from its CALLEE's and absent
+from its own**.  `--i 1` separately confirms `spec gOnePrime` is admissible at the second prime,
 both `∀`-conjuncts over their own full range — so the chain is real at every link this witness
 uses, not only at `i = 0`.
 
-**`spec gApproxModexp` HAS NO BINDER PREFIX** — the block opens straight into `requires`.
+**`spec gApproxModexp` has no binder prefix** — the block opens straight into `requires`.
 Checked, not assumed.
 
-`P = 2` AND `D > cl` AND `W3a > 2` ARE ALL LOAD-BEARING.  `P = 1` would let a ledger that
+`P = 2` and `D > cl` and `W3a > 2` are all load-bearing.  `P = 1` would let a ledger that
 dropped `cliffOnePrime`'s `i`-dependence pass; `D = cl` empties the `gLoop2`/`gUnloop2` loops;
 `W3a = 2` empties the `gLoop3`/`gUnloop3` round loops. -/
 theorem gApproxModexp_column_is_satisfiable :

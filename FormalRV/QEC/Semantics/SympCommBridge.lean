@@ -47,7 +47,7 @@ open FormalRV.QEC.Semantics.Instr
 /-- Two single-qubit Paulis anticommute. -/
 def antic (p q : Pauli) : Bool := ! Pauli.commutes p q
 
-/-- **THE ANTICOMMUTING HALF.**  Its companion, `Pauli.toMatrix_comm_of_commutes`, already exists;
+/-- **The anticommuting half.**  Its companion, `Pauli.toMatrix_comm_of_commutes`, already exists;
 this is the case that was missing.  Sixteen single-qubit pairs — the honest base case of the
 induction in §2, not an enumeration of anything that grows. -/
 theorem toMatrix_anticomm (p q : Pauli) (h : Pauli.commutes p q = false) :
@@ -56,7 +56,7 @@ theorem toMatrix_anticomm (p q : Pauli) (h : Pauli.commutes p q = false) :
     (ext i j; fin_cases i <;> fin_cases j <;>
       simp [Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two, Matrix.neg_apply])
 
-/-- **THE UNIFIED SINGLE-QUBIT LAW.**  `PQ = (−1)^{antic} QP`. -/
+/-- **The unified single-qubit law.**  `PQ = (−1)^{antic} QP`. -/
 theorem toMatrix_sign (p q : Pauli) :
     Pauli.toMatrix p * Pauli.toMatrix q
       = sgn (antic p q) • (Pauli.toMatrix q * Pauli.toMatrix p) := by
@@ -73,7 +73,7 @@ def anticParity : Nat → (Nat → Pauli) → (Nat → Pauli) → Bool
   | n + 1, f, g =>
       xor (antic (f 0) (g 0)) (anticParity n (fun i => f (i + 1)) (fun i => g (i + 1)))
 
-/-- **THE COMMUTATION LAW AT ARBITRARY WIDTH.**  ∀ n, ∀ two Pauli assignments: the matrices
+/-- **The commutation law at arbitrary width.**  ∀ n, ∀ two Pauli assignments: the matrices
 commute up to the sign given by the XOR of their per-qubit anticommutations.
 
 The proof is one induction over the Kronecker recursion, using `Matrix.mul_kronecker_mul` and the
@@ -116,7 +116,7 @@ theorem opsMat_comm_sign (n : Nat) (f g : Nat → Pauli) :
       rw [hs]
       rfl
 
-/-- **THE BRIDGE.**  Even anticommutation parity ⟹ the matrices commute. -/
+/-- **The bridge.**  Even anticommutation parity ⟹ the matrices commute. -/
 theorem opsMat_comm_of_parity (n : Nat) (f g : Nat → Pauli)
     (h : anticParity n f g = false) :
     opsMat n f * opsMat n g = opsMat n g * opsMat n f := by
@@ -141,7 +141,7 @@ def pauliOfBits (x z : Bool) : Pauli :=
   | false, true  => .Z
   | true,  true  => .Y
 
-/-- **THE PER-QUBIT SYMPLECTIC IDENTITY.**  `antic = x₁z₂ ⊕ z₁x₂`, on the nose.  Proved by
+/-- **The per-qubit symplectic identity.**  `antic = x₁z₂ ⊕ z₁x₂`, on the nose.  Proved by
 case analysis on four `Bool`s — a split on a two-element type, not an enumeration. -/
 theorem antic_pauliOfBits (x₁ z₁ x₂ z₂ : Bool) :
     antic (pauliOfBits x₁ z₁) (pauliOfBits x₂ z₂) = xor (x₁ && z₂) (z₁ && x₂) := by
@@ -155,7 +155,7 @@ carried, is redundant and has been removed. -/
 
 open FormalRV.Framework.Boolean (parity_succ)
 
-/-- **THE CONS LAW.**  This is the only fact about `dotBit` the bridge needs. -/
+/-- **The cons law.**  This is the only fact about `dotBit` the bridge needs. -/
 theorem dotBit_cons (a b : Bool) (as bs : BoolVec) :
     dotBit (a :: as) (b :: bs) = xor (a && b) (dotBit as bs) := by
   show decide ((((a, b) :: (as.zip bs)).countP (fun p => p.1 && p.2)) % 2 = 1) = _
@@ -163,7 +163,7 @@ theorem dotBit_cons (a b : Bool) (as bs : BoolVec) :
   cases a <;> cases b <;> simp [parity_succ, dotBit]
 
 /-- Pure Boolean rearrangement.  `xor` is associative and commutative, so this is AC-normalisation
-— NOT a case split.  (An earlier draft proved it by sixteen `rfl`s; that was enumeration standing
+— not a case split.  (An earlier draft proved it by sixteen `rfl`s; that was enumeration standing
 in for algebra.) -/
 theorem xor_rearrange (P Q U V : Bool) :
     xor (xor P Q) (xor U V) = xor (xor P U) (xor Q V) := by
@@ -181,7 +181,7 @@ theorem pauliFn_shift (a c : Bool) (as cs : BoolVec) :
     (fun i => pauliFn (a :: as) (c :: cs) (i + 1)) = pauliFn as cs := by
   funext i; rfl
 
-/-- **THE GLUE LEMMA.**  The anticommutation parity of the Pauli assignments named by two
+/-- **The glue lemma.**  The anticommutation parity of the Pauli assignments named by two
 symplectic bit-vector pairs is exactly their symplectic form `x₁·z₂ ⊕ z₁·x₂`.
 
 ∀ width, ∀ four vectors of that width.  One induction; the arithmetic is `dotBit_cons` and the
@@ -219,7 +219,7 @@ theorem anticParity_pauliFn : ∀ (n : Nat) (x₁ z₁ x₂ z₂ : BoolVec),
           dotBit_cons, dotBit_cons]
       exact xor_rearrange _ _ _ _
 
-/-- **THE BRIDGE, END TO END.**  The checker's `sympBit` — a `GF(2)` computation on
+/-- **The bridge, end to end.**  The checker's `sympBit` — a `GF(2)` computation on
 `BoolVec`s — decides whether two `2^m × 2^m` complex matrices commute.
 
 This is the statement `PPMInstrument` §6 named as an open obligation. -/
@@ -251,8 +251,8 @@ theorem opsMat_comm_of_sympBit (m : Nat) (p q : Symp.SPauli)
 
 /-! ## §4. Discharging the instrument's hypothesis at arbitrary width. -/
 
-/-- **THE COMPOSITION.**  A family of Pauli assignments that pairwise commute in the
-`GF(2)` sense yields matrices satisfying BOTH hypotheses of `prod_eigen` — involution comes free
+/-- **The composition.**  A family of Pauli assignments that pairwise commute in the
+`GF(2)` sense yields matrices satisfying both hypotheses of `prod_eigen` — involution comes free
 from `opsMat_mul_self`, commutation from §2.  So the decode theorem now applies at any width. -/
 theorem decode_from_parity (n : Nat) (fs : List (Nat → Pauli)) (m : List Bool)
     (hlen : fs.length = m.length)
@@ -275,14 +275,14 @@ def zAt (k : Nat) : Nat → Pauli := fun i => if i = k then .Z else .I
 /-- `X` on qubit `k`. -/
 def xAt (k : Nat) : Nat → Pauli := fun i => if i = k then .X else .I
 
-/-- **TWO `Z`s ON DIFFERENT QUBITS COMMUTE** — parity `false`, at width 3. -/
+/-- **Two `Z`s on different qubits commute** — parity `false`, at width 3. -/
 theorem zAt_zAt_parity : anticParity 3 (zAt 0) (zAt 1) = false := by decide
 
-/-- **SO THEIR MATRICES COMMUTE**, via the bridge and not by computing `8 × 8` matrices. -/
+/-- **So their matrices commute**, via the bridge and not by computing `8 × 8` matrices. -/
 theorem zAt_zAt_comm : opsMat 3 (zAt 0) * opsMat 3 (zAt 1) = opsMat 3 (zAt 1) * opsMat 3 (zAt 0) :=
   opsMat_comm_of_parity 3 (zAt 0) (zAt 1) zAt_zAt_parity
 
-/-- **`X` AND `Z` ON THE SAME QUBIT ANTICOMMUTE** — parity `true`, so the dichotomy is not
+/-- **`X` and `Z` on the same qubit anticommute** — parity `true`, so the dichotomy is not
 vacuously one-sided. -/
 theorem xAt_zAt_parity : anticParity 3 (xAt 1) (zAt 1) = true := by decide
 
@@ -290,7 +290,7 @@ theorem xAt_zAt_anticomm :
     opsMat 3 (xAt 1) * opsMat 3 (zAt 1) = -(opsMat 3 (zAt 1) * opsMat 3 (xAt 1)) :=
   opsMat_anticomm_of_parity 3 (xAt 1) (zAt 1) xAt_zAt_parity
 
-/-- **TWO ANTICOMMUTING PAIRS COMMUTE** — `X₀Z₁` against `Z₀X₁`: each qubit contributes an
+/-- **Two anticommuting pairs commute** — `X₀Z₁` against `Z₀X₁`: each qubit contributes an
 anticommutation, and the two cancel.  This is the case a naive "disjoint support" test gets wrong,
 and the parity gets right. -/
 def xz01 : Nat → Pauli := fun i => if i = 0 then .X else if i = 1 then .Z else .I
@@ -301,7 +301,7 @@ theorem xz01_zx01_parity : anticParity 3 xz01 zx01 = false := by decide
 theorem xz01_zx01_comm : opsMat 3 xz01 * opsMat 3 zx01 = opsMat 3 zx01 * opsMat 3 xz01 :=
   opsMat_comm_of_parity 3 xz01 zx01 xz01_zx01_parity
 
-/-- **THE DECODE THEOREM ON A GENUINELY PARALLEL FAMILY**, with the commutation hypothesis
+/-- **The decode theorem on a genuinely parallel family**, with the commutation hypothesis
 discharged through the bridge rather than by matrix computation.  Two commuting observables at
 width 3, outcomes `(1,0)`, so the XOR is `1` and their product reads `−1`. -/
 theorem parallel_decode_width3 :
@@ -317,7 +317,7 @@ theorem parallel_decode_width3 :
   · decide
   · decide
 
-/-- **AND THE `GF(2)` SIDE AGREES** on a concrete pair: the per-qubit identity is not vacuous. -/
+/-- **And the `GF(2)` side agrees** on a concrete pair: the per-qubit identity is not vacuous. -/
 theorem antic_matches_symplectic_bit :
     antic (pauliOfBits true false) (pauliOfBits false true) = true
     ∧ antic (pauliOfBits true false) (pauliOfBits true false) = false
@@ -326,7 +326,7 @@ theorem antic_matches_symplectic_bit :
 
 /-! ## §7. The pipeline, simplified.
 
-The point of the bridge is not to add an obligation but to REMOVE one.  `mergedIsotropicOK` is a
+The point of the bridge is not to add an obligation but to remove one.  `mergedIsotropicOK` is a
 `GF(2)` `all`-check the verifier already performs; §7 shows it *is* pairwise commutation of the
 corresponding operators, so the decode theorem's hypothesis costs nothing extra.
 
@@ -336,7 +336,7 @@ This is the elegance the pipeline should have: one clause, checked once, doing a
 noncomputable def rowMat (m : Nat) (r : Symp.SPauli) : Matrix (Fin (2 ^ m)) (Fin (2 ^ m)) ℂ :=
   opsMat m (pauliFn (Symp.xs m r) (Symp.zs m r))
 
-/-- **ISOTROPY IS COMMUTATION.**  The verifier's `mergedIsotropicOK` clause, read as a
+/-- **Isotropy is commutation.**  The verifier's `mergedIsotropicOK` clause, read as a
 statement about `2^m × 2^m` complex matrices. -/
 theorem isotropic_gives_commuting (m : Nat) (S : BoolMat)
     (hlen : ∀ r ∈ S, r.length = 2 * m) (h : Symp.isotropic m S = true) :
@@ -347,7 +347,7 @@ theorem isotropic_gives_commuting (m : Nat) (S : BoolMat)
   have h2 := (List.all_eq_true.mp h1) q hq
   simpa using! h2
 
-/-- **THE DECODE THEOREM, FROM A CLAUSE THE CHECKER ALREADY RUNS.**
+/-- **The decode theorem, from a clause the checker already runs.**
 
 Given an isotropic generator set and any selection of it, XOR-ing the selected generators' outcomes
 reads their product — ∀ width, ∀ selection, ∀ outcome string of matching length.  The involution

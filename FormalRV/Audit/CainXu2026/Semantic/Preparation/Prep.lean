@@ -43,19 +43,19 @@ qparmspec_def cxPrepMaskedReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" f
         assumes   {{ |y⟩_q[addBase, addBase + n) }}
         ensures   {{ |xorN(n, y, cst)⟩_q[addBase, addBase + n) }}
 
-**THE PREVIOUS DESIGN ALREADY SOLVED THE HARD PART OF THIS ROW, AND IT IS THE `if`.**
+**The previous design already solved the hard part of this row, and it is the `if`.**
 `FormalRV/Arithmetic/Corpus/CorpusArithCuccaro.ccPcCell_lower` is the same cell over
 `cuccaro.prog`'s `ccPrepareConstRead`, and its docstring states the trap outright:
 
-  `(if p then a else b).toBaseCom` is NOT `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom`
-    at a symbolic `p` — do the `by_cases` FIRST, then `elab_ite`.
+  `(if p then a else b).toBaseCom` is not `rfl`-equal to `if p then a.toBaseCom else b.toBaseCom`
+    at a symbolic `p` — do the `by_cases` first, then `elab_ite`.
 
 That is quoted, not rediscovered.  The two `ensures` are also the same shape — `xorN(bits, u, cst)`
 there, `xorN(n, y, cst)` here — which is the tell that `CainXu2026.prog` was transcribed from the
 same family.
 
-WHAT IS **NOT** REUSABLE: `ccPrepareConstRead`'s row goes through §12c's `gateCom` TRANSPLANT
-because a `cuccaro_prepareConstRead` GATE exists to transplant from.  Cain–Xu's `cPrepConst` has no
+What is **not** reusable: `ccPrepareConstRead`'s row goes through §12c's `gateCom` transplant
+because a `cuccaro_prepareConstRead` gate exists to transplant from.  Cain–Xu's `cPrepConst` has no
 `Gate`-level twin, so this row goes through §4 + §5 directly.  The `if` handling transfers; the transplant does not. -/
 
 -- `constFlip_fold_eq` is in `ConstPrepBasis` (opened above as `BasisConstPrep`): `cPrepConst` is
@@ -63,11 +63,11 @@ because a `cuccaro_prepareConstRead` GATE exists to transplant from.  Cain–Xu'
 
 /-! ### §6a The circuit — the `if` must be split before `elab_ite`
 
-FUEL `F+4`: `.call` (1) + `elab_forRange` (1) + the `ite` (1) + the leaf (1).  One more level
+Fuel `F+4`: `.call` (1) + `elab_forRange` (1) + the `ite` (1) + the leaf (1).  One more level
 than `qclaNotB` and for exactly one reason — the conditional is a term the elaborator must step
 through. -/
 
-/-- `cPrepConst`'s lowering AT `cxGadgets`.  The shared theorem does all the work; the one
+/-- `cPrepConst`'s lowering at `cxGadgets`.  The shared theorem does all the work; the one
 `rfl` is the check that `CainXu2026.prog` really defines this gadget with this body. -/
 theorem cPrepConst_lower (dim addBase cst n F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F+4) env
@@ -93,19 +93,19 @@ theorem cPrepConst_lower (dim addBase cst n F : Nat) (env venv : List (String ×
         assumes   {{ |f⟩_q[ctrlIdx] ⊗ |y⟩_q[addBase, addBase + n) }}
         ensures   {{ |f⟩_q[ctrlIdx] ⊗ |xorN(n, y, f*cst)⟩_q[addBase, addBase + n) }}
 
-`§6`'s cell with the flip made CONDITIONAL on a wire instead of unconditional.  The `assumes` is
-a TENSOR whose FIRST factor is a single wire, so the band write sits ON TOP of the control — which
+`§6`'s cell with the flip made conditional on a wire instead of unconditional.  The `assumes` is
+a tensor whose first factor is a single wire, so the band write sits on top of the control — which
 is exactly the shape Rail §9e's `update_writeBits_stride` docstring records
-(*"the base state is ARBITRARY, not `fun _ => false`"*).
+(*"the base state is arbitrary, not `fun _ => false`"*).
 
-THE CONTROL IS READ ON EVERY TRIP, THROUGH THE BAND WRITE.  `ctrlIdx ≠ addBase + i` is what makes
+The control is read on every trip, through the band write.  `ctrlIdx ≠ addBase + i` is what makes
 that read stable; without it the `k`-th trip could read a wire an earlier trip had flipped. -/
 
 -- `ctrlFlip_fold_eq` is in `ConstPrepBasis` as well, for the same reason.
 
 /-! ### §7a The circuit -/
 
-/-- `cPrepMasked`'s lowering AT `cxGadgets`. -/
+/-- `cPrepMasked`'s lowering at `cxGadgets`. -/
 theorem cPrepMasked_lower (dim ctrlIdx addBase cst n F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F+4) env
         (Circ.call "cPrepMasked" [GExpr.lit ctrlIdx, GExpr.lit addBase, GExpr.lit cst,

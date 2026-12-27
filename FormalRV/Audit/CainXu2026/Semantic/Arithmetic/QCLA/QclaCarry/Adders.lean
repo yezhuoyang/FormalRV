@@ -38,10 +38,10 @@ open FormalRV.QParamSpec.CorpusShor (carryAtBody)
     qclaInitP(n-1, qa+st, qb+st, st)          for 0 ≤ k < n-1: CX (…+st*k, …+st*k)
     qclaCarry(n, lg, qb, st, qz, qx)
 
-THE FIRST TWO ARE ALREADY `CcxLevelBasis` LEVELS — `ccxLevel qa st qb st (qz+1) 1 n` and
+The first two are already `CcxLevelBasis` levels — `ccxLevel qa st qb st (qz+1) 1 n` and
 `cxLevel (qa+st) st (qb+st) st (n-1)` — so nothing new is unrolled here.
 
-`qclaInitP` IS CALLED AT WIDTH `n − 1` FROM INDEX 1, which is why bit `0` of the `qb` band keeps
+`qclaInitP` is called at width `n − 1` from index 1, which is why bit `0` of the `qb` band keeps
 its input value; `CarryTreeBasis` §6's `p₀` exemption is that call site, seen from the other end. -/
 
 theorem qclaInitG_lower_gate (dim n qa qb st qz F : Nat) (env venv : VarEnv) :
@@ -92,12 +92,12 @@ theorem qclaInitP_lower_gate (dim m qa qb st F : Nat) (env venv : VarEnv) :
 /-! ## §30 What `qclaCompute` computes
 
     stage 1  qclaInitG   z band  ⟵  `2·(u AND v)`         (targets are `qz`, controls `qa`/`qb`)
-    stage 2  qclaInitP   b band  ⟵  `u XOR v` ABOVE BIT 0  (targets are `qb`, controls `qa`)
+    stage 2  qclaInitP   b band  ⟵  `u XOR v` above bit 0  (targets are `qb`, controls `qa`)
     stage 3  qclaCarry   z band  ⟵  `cWordPG(n, p, g)`
 
 and §6's `cPG_eq_carryAtB` turns the last into the `carryWord` the block's `ensures` names.
 
-THE TWO WORDS ARE NAMED HERE so the row can talk about them: `g = u &&& v` and
+The two words are named here so the row can talk about them: `g = u &&& v` and
 `p = xorN(n, u − u%2, v)`, which is the artifact's own spelling. -/
 
 /-- bit 0 is the only one `u − u%2` changes — which is why `qclaInitP`'s width-`n−1` call from
@@ -119,7 +119,7 @@ theorem testBit_cmpG (u v i : Nat) :
     Nat.testBit (cmpG u v) i = (Nat.testBit u i && Nat.testBit v i) := by
   rw [cmpG, Nat.testBit_and]
 
-/-- `cmpP` MEETS `cPG_eq_carryAtB`'s HYPOTHESIS — above bit 0, and unconditionally, because
+/-- `cmpP` meets `cPG_eq_carryAtB`'s hypothesis — above bit 0, and unconditionally, because
 `u`,`v` and `cmpP` are all below `2^n`. -/
 theorem testBit_cmpP (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
     ∀ i, 1 ≤ i → Nat.testBit (cmpP n u v) i = xor (Nat.testBit u i) (Nat.testBit v i) := by
@@ -135,7 +135,7 @@ theorem testBit_cmpP (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
     rw [h1, h2, h3]
     rfl
 
-/-- **THE (p,g) CARRY OF `qclaCompute`'S TWO WORDS IS THE RIPPLE CARRY OF `u` AND `v`.** -/
+/-- **The (p,g) carry of `qclaCompute`'S two words is the ripple carry of `u` and `v`.** -/
 theorem cPG_cmp_eq_carryAtB (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) :
     ∀ k, cPG (cmpP n u v) (cmpG u v) k = carryAtB u v k :=
   cPG_eq_carryAtB u v _ _ (testBit_cmpG u v) (testBit_cmpP n u v hu hv)
@@ -149,14 +149,14 @@ theorem bitWord_cPG_cmp (n u v : Nat) (hu : u < 2 ^ n) (hv : v < 2 ^ n) (w : Nat
 /-! ## §32 The value chain for `carryAt` / `carryWord`
 
 `qclaCompute`'s `ensures` names `carryWord(n,u,v)`, which is a `Σ` over `carryAt`, which is a
-RECURSIVE `define` whose body calls `maj3` — three `define`s deep.  **AN UNRESOLVED `app`
-EVALUATES TO `0` SILENTLY**, so without this section the row would be green about the constant
+recursive `define` whose body calls `maj3` — three `define`s deep.  **An unresolved `app`
+evaluates to `0` silently**, so without this section the row would be green about the constant
 zero on the whole `qz` band.
 
-**EACH LEVEL COSTS TWO FUELS, NOT ONE.**  `carryAt k` unfolds to a `maj3` application whose
-ARGUMENTS include `carryAt (k-1)`, and an `.app` spends one fuel before its arguments are
+**Each level costs two fuels, not one.**  `carryAt k` unfolds to a `maj3` application whose
+arguments include `carryAt (k-1)`, and an `.app` spends one fuel before its arguments are
 evaluated — so the recursion descends through `maj3` as well as through itself.  The budget is
-`2k + 1`, and at `k + 1` the chain would silently read a SHORTER carry. -/
+`2k + 1`, and at `k + 1` the chain would silently read a shorter carry. -/
 
 abbrev maj3Body : SExpr :=
   SExpr.xor (.var "z")
@@ -178,7 +178,7 @@ theorem cx_carryWord_lookup : cxDefs.find? (fun q => q.1 == "carryWord")
             (SExpr.mul (SExpr.app "carryAt" [.var "j", .var "u", .var "v", .lit 0])
               ((SExpr.lit 2).pow (.var "j"))) }) := rfl
 
-/-- the unfold with the vars list WRITTEN OUT — see `carryAt_unfold` for why. -/
+/-- the unfold with the vars list written out — see `carryAt_unfold` for why. -/
 theorem cx_maj3_unfold (F : Nat) (c : Ctx) (A B Z : SExpr) :
     SExpr.evalF cxDefs (F + 1) c (SExpr.app "maj3" [A, B, Z])
       = SExpr.evalF cxDefs F
@@ -207,14 +207,14 @@ theorem cx_maj3_value (F : Nat) (c : Ctx) (A B Z : SExpr) (a b z : Bool)
       { c with vars := [("u", SExpr.evalF cxDefs F c A), ("v", SExpr.evalF cxDefs F c B),
                         ("z", SExpr.evalF cxDefs F c Z)] ++ c.vars } (SExpr.var "z")
       = ((boolN z : Nat) : ℂ) := valN_var _ _ _ _ _ (by exact hz)
-  -- OUTERMOST FIRST: `← boolN_mul` cannot fire while the head is still an `xor`.
+  -- Outermost first: `← boolN_mul` cannot fire while the head is still an `xor`.
   rw [show maj3B a b z = xor z (xor a z && xor b z) from rfl, ← boolN_xor, ← boolN_mul,
     ← boolN_xor, ← boolN_xor]
   exact valN_xor _ _ _ _ _ _ _ hz'
     (evalF_mul_nat _ _ _ _ _ _ _ (valN_xor _ _ _ _ _ _ _ hu' hz')
       (valN_xor _ _ _ _ _ _ _ hv' hz'))
 
-/-- THE UNFOLD WITH THE VARS LIST WRITTEN OUT.  `evalF_app_any` carries them as
+/-- The unfold with the vars list written out.  `evalF_app_any` carries them as
 `params.zip (List.map …)`, which `rw` cannot see through — the value hypotheses would be trapped
 inside a mapped lambda.  `cFromPG_unfold` is the same trick. -/
 theorem carryAt_unfold (F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr) :
@@ -228,7 +228,7 @@ theorem carryAt_unfold (F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr) :
   evalF_app_any cxDefs F c "carryAt" "carryAt" _ _ cx_carryAt_lookup
 
 set_option maxHeartbeats 2000000 in
-/-- **`carryAt(k, u, v, 0)` IS `CarryTreeBasis.carryAtB`.**  Fuel `2k + 1`: the
+/-- **`carryAt(k, u, v, 0)` is `CarryTreeBasis.carryAtB`.**  Fuel `2k + 1`: the
 recursion descends through `maj3` as well as through itself. -/
 theorem cx_carryAt_value (uv vv : Nat) :
     ∀ (k F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr),
@@ -298,7 +298,7 @@ theorem cx_carryAt_value (uv vv : Nat) :
         rw [carryAtB_succ, show F + (2 * K + 2) = (F + (2 * K + 1)) + 1 from by omega]
         exact cx_maj3_value (F + (2 * K + 1)) c' _ _ _ _ _ _ hrec hbv hbu
 
-/-- the unfold with the vars list WRITTEN OUT. -/
+/-- the unfold with the vars list written out. -/
 theorem carryWord_unfold (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) :
     SExpr.evalF cxDefs (F + 1) c (SExpr.app "carryWord" [Ne, Ue, Ve])
       = SExpr.evalF cxDefs F
@@ -311,9 +311,9 @@ theorem carryWord_unfold (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) :
   evalF_app_any cxDefs F c "carryWord" "carryWord" _ _ cx_carryWord_lookup
 
 set_option maxHeartbeats 4000000 in
-/-- **`carryWord(n, u, v)` IS THE WORD WHOSE BIT `j` IS THE RIPPLE CARRY INTO `j`.**
+/-- **`carryWord(n, u, v)` is the word whose bit `j` is the ripple carry into `j`.**
 
-FUEL `F + (2n + 2)`: the `Σ` costs one `.app`, and its body must afford `carryAt` at the LARGEST
+Fuel `F + (2n + 2)`: the `Σ` costs one `.app`, and its body must afford `carryAt` at the largest
 index the binder reaches — which is `n`, at `2n + 1`. -/
 theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
     (hN : SExpr.evalF cxDefs (F + (2 * n + 1)) c Ne = ((n : Nat) : ℂ))
@@ -331,7 +331,7 @@ theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
   refine Eq.trans (valN_sum cxDefs (F + (2 * n + 1)) c' "j" _ _ (n + 1)
     (fun j => boolN (carryAtB uv vv j) * 2 ^ j) hbd (fun j hj => ?_)) ?_
   · -- `carryAt j` gets fuel `(F + 2n − 2j) + (2j + 1) = F + 2n + 1`, which is why the budget
-    --   had to be stated as a SUM: each trip spends a different split of the same total.
+    --   had to be stated as a sum: each trip spends a different split of the same total.
     have hsplit : F + (2 * n + 1) = (F + 2 * n - 2 * j) + (2 * j + 1) := by omega
     have hfix : F + 2 * n - 2 * j + 2 * j = F + 2 * n := by omega
     refine evalF_mul_nat _ _ _ _ _ _ _ ?_
@@ -346,8 +346,8 @@ theorem cx_carryWord_value (uv vv n F : Nat) (c : Ctx) (Ne Ue Ve : SExpr)
 
 /-! ## §34 `qclaCompute`'s row
 
-ONLY THE **PRE** ENCODING IS NEEDED.  `specTriple_of_basis_relabel`'s first obligation compares
-the `ensures` CELLS against `act c'`, and `computeGate_action` already gives `act` on all four
+Only the **pre** encoding is needed.  `specTriple_of_basis_relabel`'s first obligation compares
+the `ensures` cells against `act c'`, and `computeGate_action` already gives `act` on all four
 bands — so unlike §21 there is no second encoding to build and no `funext` over all wires. -/
 
 qparmspec_def cxComputeReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
@@ -375,7 +375,7 @@ deriving them needs `SProp'.holds` elimination lemmas. -/
 
 `qclaCompute` runs `G ; P ; Carry`; `qclaComputeInv` runs `CarryInv ; P ; G`.  The middle two
 cancel because `cxLevel`/`ccxLevel` are involutions, the outer two because §26 already showed the
-carry tree telescopes — so the composite cancellation costs three rewrites and says NOTHING about
+carry tree telescopes — so the composite cancellation costs three rewrites and says nothing about
 carries, exactly as §26 said nothing about them. -/
 
 noncomputable def computeInvGate (n lg qa qb st qz qx : Nat) : Gate :=
@@ -424,7 +424,7 @@ qparmspec_def cxComputeInvReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 /-! ## §41 `qclaOutOfPlace` — the headline adder
 
     qclaCompute(n, lg, qa, qb, st, qz, qx)      qz ⟵ carry word, qb ⟵ propagate word
-    qclaSumOut(n, qb, st, qz)                   qz ⟵ carry ⊕ propagate, on the LOW n wires
+    qclaSumOut(n, qb, st, qz)                   qz ⟵ carry ⊕ propagate, on the low n wires
     CX(qa, qz)                                  repairs bit 0, which `qclaInitP` never touched
     qclaInitP(n - 1, qa + st, qb + st, st)      qb ⟵ v again
 
@@ -437,9 +437,9 @@ word is the ripple carry, so that `c_j ⊕ u_j ⊕ v_j` is `testBit (u + v) j`.
 
 /-! ## §43 The `qclaOutOfPlace` row — `ensures |u + v⟩`
 
-THE FUEL DROPS BACK TO `F + 2`.  `qclaCompute`'s row needs `F + (2n + 2)` because its `ensures`
-names `carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A ROW'S
-FUEL IS A PROPERTY OF ITS `ensures` TEXT, NOT OF ITS CIRCUIT — the circuit here is strictly bigger
+The fuel drops back to `F + 2`.  `qclaCompute`'s row needs `F + (2n + 2)` because its `ensures`
+names `carryWord`; this one names `u + v`, which is an SExpr `add` and costs no fuel at all.  ⇒ A row's
+fuel is a property of its `ensures` text, not of its circuit — the circuit here is strictly bigger
 than `qclaCompute`'s. -/
 
 qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
@@ -448,15 +448,15 @@ qparmspec_def cxOutOfPlaceReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 /-! ## §44 `qclaInPlace` — eight stages, lowered
 
     1  qclaInitG(n - 1, qa, qb, st, qz)          qz ⟵ generate word, width n-1
-    2  qclaInitP(n, qa, qb, st)                  FULL WIDTH, FROM INDEX 0 — unlike `qclaCompute`
+    2  qclaInitP(n, qa, qb, st)                  full width, from index 0 — unlike `qclaCompute`
     3  qclaCarry(n - 1, LGM, qb, st, qz, qx)     qz ⟵ the carries of (u, v)
-    4  qclaSumIn(n - 1, qb + st, st, qz + 1)     qb ⟵ THE SUM.  ⭐ the answer is already here
+    4  qclaSumIn(n - 1, qb + st, st, qz + 1)     qb ⟵ the sum.  ⭐ the answer is already here
     5  qclaNotB(n - 1, qb, st)                   ═╗
-    6  qclaInitP(n - 2, qa + st, qb + st, st)     ║ …and stages 5–8 exist ONLY to clear `qz`,
-    7  qclaComputeInv(n - 1, LGM, qa, qb, st, …)  ║ which they do WITHOUT `v` — see §7 of
+    6  qclaInitP(n - 2, qa + st, qb + st, st)     ║ …and stages 5–8 exist only to clear `qz`,
+    7  qclaComputeInv(n - 1, LGM, qa, qb, st, …)  ║ which they do without `v` — see §7 of
     8  qclaNotB(n - 1, qb, st)                   ═╝ `CarryTreeBasis`.
 
-`LGM = lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` is a NAT-SUBTRACTION IDIOM FOR AN `if`: it is
+`LGM = lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` is a NAT-subtraction idiom for an `if`: it is
 `lg - 1` when `n = 2^lg` and `lg` otherwise, which is exactly what the inner call's own
 `2^lg' ≤ n-1 < 2·2^lg'` needs.  Measured at every width to 19 before any of this was written. -/
 
@@ -579,12 +579,12 @@ theorem qclaInPlace_lower (dim n lg qa qb st qz qx F : Nat) (env venv : VarEnv) 
 /-! ## §45 The two arithmetic preliminaries — the width idiom, and the complemented sum
 
 Neither is deep, and both are the kind of thing that silently goes wrong: `lgIn` is a NAT
-SUBTRACTION STANDING IN FOR AN `if`, and `ipW` is where "complement the low `n-1` bits" becomes a
+subtraction standing in for an `if`, and `ipW` is where "complement the low `n-1` bits" becomes a
 number. -/
 
-/-- **`lgIn` REALLY IS THE INNER CALL'S OWN `lg`.**  The artifact writes
+/-- **`lgIn` really is the inner call's own `lg`.**  The artifact writes
 `lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` because the `.prog` grammar has no `if`; the term is
-`lg - 1` when `n = 2^lg` and `lg` otherwise, and BOTH branches land inside `qclaCarry`'s
+`lg - 1` when `n = 2^lg` and `lg` otherwise, and both branches land inside `qclaCarry`'s
 `2^lg' ≤ n-1 < 2·2^lg'`. -/
 theorem lgIn_bounds (n lg : Nat) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
     2 ^ lgIn n lg ≤ n - 1 ∧ n - 1 < 2 * 2 ^ lgIn n lg := by
@@ -612,7 +612,7 @@ theorem lgIn_bounds (n lg : Nat) (h2n : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2
     rw [hgi]
     omega
 
-/-- the value stages 5–6 are heading for: the sum with its low `n - 1` bits COMPLEMENTED. -/
+/-- the value stages 5–6 are heading for: the sum with its low `n - 1` bits complemented. -/
 def ipW (n s : Nat) : Nat := s ^^^ (2 ^ (n - 1) - 1)
 
 theorem testBit_ipW (n s i : Nat) :

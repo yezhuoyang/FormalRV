@@ -23,7 +23,7 @@ open FormalRV.Shor.EkeraHastad.EkeraHastad (cresid)
 
 /-! ## §1 The bound evaluates
 
-THIS IS THE STEP THAT MAKES THE LANE MEAN ANYTHING.  A Born bound whose right-hand side is an
+This is the step that makes the lane mean anything.  A Born bound whose right-hand side is an
 uninterpreted `SExpr` is compatible with `0 ≤ Pr[…]`. -/
 
 /-- the artifact's `1/8` really is one eighth, at every `de`, `fuel` and ctx — it is a closed
@@ -40,7 +40,7 @@ without a `first word ≠ 0` conjunct an all-zeros record would be a good pair, 
 three headline bounds would hold with probability one for a program that computes nothing.  The
 recoverable event excludes a zero first word on its own (`not_recoverable_zero_first_word`). -/
 
-/-- **THE RECOVERABLE EVENT EXCLUDES A ZERO FIRST WORD.** At `j = 0` the vector `a = 1` of the
+/-- **The recoverable event excludes a zero first word.** At `j = 0` the vector `a = 1` of the
 lattice `L_0` has residue `0`, so the no-short-vector clause fails for every `r₀ ≥ 2`: an all-zero
 first register is never recoverable. (The RSA-2048 paper points take `r₀ = 2^1006`.) -/
 theorem not_recoverable_zero_first_word (ℓ m d A r₀ k : ℕ) (hr : 2 ≤ r₀) :
@@ -66,7 +66,7 @@ def vanillaShorBound : SExpr :=
           (SExpr.prod "i" ((SExpr.var "k").add (SExpr.lit 1)) ((SExpr.var "i").add (SExpr.lit 1)))
           (SExpr.var "N") (SExpr.lit 1) (SExpr.lit 0))))
 
-/-- CONTROL — **THE FOUR VERSIONS DO NOT ALL DECLARE THE SAME BOUND.**  Gidney 2025 says `1/8`;
+/-- Control — **the four versions do not all declare the same bound.**  Gidney 2025 says `1/8`;
 vanilla Shor says the expression that decays with `N`.  So a reader cannot transfer one headline's
 number to another version. -/
 theorem the_bounds_are_not_all_equal :
@@ -89,9 +89,9 @@ it). The pin and the zero-record theorem below are stated for
 that event: a band read of an all-zero register is `0` (`bandRead_zero_regs`). `wordRev_of_zero`
 is kept as a fact about the program's `wordRev` define; the event does not use it. -/
 
-/-- `evalF`'s `.sum` arm folds over the range COERCED TO `ℂ`, not over the raw `List Nat` — the
+/-- `evalF`'s `.sum` arm folds over the range coerced to `ℂ`, not over the raw `List Nat` — the
 elaborator put the cast on the list, not on the binder.  So the vanishing lemma is stated by
-MEMBERSHIP, which does not care about the list's shape. -/
+membership, which does not care about the list's shape. -/
 theorem foldl_add_zero_of_mem (f : ℂ → ℂ) :
     ∀ (L : List ℂ), (∀ k ∈ L, f k = 0) → ∀ acc : ℂ,
       L.foldl (fun acc k => acc + f k) acc = acc := by
@@ -116,7 +116,7 @@ theorem bandFold_zero (g : Nat → Bool) (hg : ∀ w, g w = false) (a stv : Nat)
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih, hg]
       simp
 
-/-- **A BAND READS `0` ON AN ALL-ZERO REGISTER** — at either stride arm, so no side condition. -/
+/-- **A band reads `0` on an all-zero register** — at either stride arm, so no side condition. -/
 theorem bandRead_zero_regs (de : DefEnv) (fuel : Nat) (c : Ctx)
     (hregs : ∀ w, c.regs w = false) (sp : Space) (lo hi st : SExpr) :
     SExpr.evalF de fuel c (SExpr.bandRead sp lo hi st) = ((0 : Nat) : ℂ) := by
@@ -125,7 +125,7 @@ theorem bandRead_zero_regs (de : DefEnv) (fuel : Nat) (c : Ctx)
   · simp
   · rw [bandFold_zero c.regs hregs _ _ _ 0]
 
-/-- **THE ARTIFACT'S EVENT FORCES A NONZERO FIRST WORD.**
+/-- **The artifact's event forces a nonzero first word.**
 
 Any record satisfying the parsed `outcomes` predicate has `toI` of its first-word expression
 nonzero — read straight off the `and`/`≠` structure §3 pinned. -/
@@ -137,15 +137,15 @@ theorem event_forces_nonzero_first_word (de : DefEnv) (fuel : Nat) (c : Ctx)
   simp only [SProp'.holds, CmpOp.rel, SExpr.evalF] at h2
   simpa [toI] using! h2
 
-/-- **AN ALL-ZERO REGISTER FAILS THE EVENT.**
+/-- **An all-zero register fails the event.**
 
 For any predicate of the artifact's shape — anything `∧ ⟨a band read⟩ ≠ 0` — a register that is
 identically `|0⟩` does not satisfy it, at every `define` environment and fuel: the band reads `0`
-there (`bandRead_zero_regs`).  With §2 that says the headline `≥ 1/8` is UNREACHABLE for a circuit
+there (`bandRead_zero_regs`).  With §2 that says the headline `≥ 1/8` is unreachable for a circuit
 that computes nothing.
 
-THIS IS THE DEFECT `4070f5ab` REPAIRED, CLOSED AS A THEOREM.  Before the repair the predicate was
-just `ehGoodPair(…)`, which is TRUE at `j = k = 0`, so the bound held with probability ONE for the
+This is the defect `4070f5ab` repaired, closed as a theorem.  Before the repair the predicate was
+just `ehGoodPair(…)`, which is true at `j = k = 0`, so the bound held with probability one for the
 empty circuit. -/
 theorem zeros_record_fails_the_event (de : DefEnv) (fuel : Nat) (c : Ctx) (l : SProp')
     (hregs : ∀ w, c.regs w = false) (sp : Space) (lo hi st : SExpr) :
@@ -163,8 +163,8 @@ CainXu2026 carry Ekerå's recoverable bound and the short logarithm of his offse
 `d = (p − 1)/2 + (q − 1)/2 − 2^m`, so `p + q = 2(d + 2^m + 1)`. These are conditional conversions
 only.
 
-WHAT IS ASSUMED, NAMED: `hEH` is Ekerå–Håstad lattice recovery, stated AGAINST THE ARTIFACT'S OWN
-PREDICATE — every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short
+What is assumed, named: `hEH` is Ekerå–Håstad lattice recovery, stated against the artifact's own
+predicate — every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short
 discrete logarithm `d`.  That is classical post-processing the papers cite rather than prove, and
 it is assumed here exactly as they assume it.
 
@@ -173,7 +173,7 @@ this file does not establish that the actual circuit satisfies the row. -/
 
 #verify_clean not_recoverable_zero_first_word
 
-/-- ANTI-VACUITY — **THE RSA SETTING IS INHABITED AND THE FACTOR IS PROPER.**  At
+/-- Anti-vacuity — **the RSA setting is inhabited and the factor is proper.**  At
 `N = 15 = 3·5`, `m = 1`, `d = (3 − 1)/2 + (5 − 1)/2 − 2 = 1`: `2(d + 2^m + 1) = 8 = 3 + 5`, and the
 conclusion's `p ∣ N ∧ 1 < p ∧ p < N` is a real statement about a real factorisation. -/
 theorem the_factoring_conclusion_is_inhabited :

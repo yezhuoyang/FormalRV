@@ -15,7 +15,7 @@ namespace FormalRV.SQIRPort
 
 /-- **Generic branch of `r_found_1_core`**: case when
 `s_closest m k r * r ≠ k * 2^m` (i.e., `v ≠ k/r` as ℝ). Khinchin returns
-a SMALLEST N_step < T_v (CF termination index) with `convs N_step = k/r`.
+a smallest N_step < T_v (CF termination index) with `convs N_step = k/r`.
 At this N_step, `¬ TerminatedAt N_step` and (usually) `¬ TerminatedAt
 (N_step + 1)`. The spine proof goes through. The two non-termination
 TODOs are now scoped to this branch and tractable via smallest-N_step
@@ -99,7 +99,7 @@ theorem TODO_r_found_1_core_generic
   have h_N_step_bound : N_step ≤ 2 * m + 1 :=
     N_step_le_2m_plus_1 v N_step r m h_dens h_not_term_alt h_r_lt_2m
   -- Step 5: Bridge OF_post_step N_step (s_closest m k r) m = r via the at_n
-  -- variant (only needs ¬ TerminatedAt N_step, NOT N_step + 1). This avoids
+  -- variant (only needs ¬ TerminatedAt N_step, not N_step + 1). This avoids
   -- the boundary case where mathlib's CF may terminate exactly at N_step + 1.
   have h_bridge := mathlib_OF_post_step_nat_eq_OF_post_step_at_n N_step (s_closest m k r) m
     h_not_term_N_step

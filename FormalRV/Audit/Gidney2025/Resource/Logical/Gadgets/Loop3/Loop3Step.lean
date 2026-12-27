@@ -46,7 +46,7 @@ theorem gLoop3Step_defines :
       ∧ d.body = HoareLoop3A2Lowering.body :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- the step's vector, written at `ell = e + 1` so that every field is ADDITIVE.  `2 ≤ ell` is
+/-- the step's vector, written at `ell = e + 1` so that every field is additive.  `2 ≤ ell` is
     the block's own `requires`; `1 ≤ ell` is all the circuit half needs, and writing `e + 1` is what
     discharges `gidneyAddNoCarry`'s `n = j + 2` and `gidneyModAddBackRec`'s `bits = j + 1` without
     a monus anywhere. -/
@@ -76,13 +76,13 @@ theorem gLoop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §22c The spec half — three `define`s, all three stated generally
 
-**STATED AT AN ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s THE FIRST TIME.**  §19b and §20a
-each had to RE-DERIVE a `Ctx`-pinned value lemma to spend it under a `Σ` binder; `gLoop3`'s
+**Stated at an arbitrary `Ctx` and arbitrary argument `SExpr`s the first time.**  §19b and §20a
+each had to re-derive a `Ctx`-pinned value lemma to spend it under a `Σ` binder; `gLoop3`'s
 `cliffL3` is exactly `Σ j < WA−2 . Σ k < WB . cliffL3Step(…)`, so a pinned version of the three
 below would have to be re-derived immediately.  They are general here, and `gLoop3Step`'s own
-column is the INSTANCE. -/
+column is the instance. -/
 
-/-- RAIL-SHAPED: `cliffBack(bits, p)` at arbitrary arguments and an arbitrary context.  §12e's
+/-- Rail-shaped: `cliffBack(bits, p)` at arbitrary arguments and an arbitrary context.  §12e's
     `cliffBack_evalF` is this at `gCtxB` and at literal fuel `64`; it cannot be spent under a
     binder. -/
 theorem cliffBack_app_value (F : Nat) (c : Ctx) (bE pE : SExpr) (bv pv : Nat)
@@ -186,7 +186,7 @@ theorem measL3Step_app_value (F : Nat) (c : Ctx) (wE eE : SExpr) (wv ev : Nat)
         (by rw [evalF_var_any, he1])))
     (evalF_lit_any _ _ _ _)
 
-/-- `cliffL3Step(wW, ellW, md, tOff)` AT ARBITRARY ARGUMENTS AND AN ARBITRARY CONTEXT, with
+/-- `cliffL3Step(wW, ellW, md, tOff)` at arbitrary arguments and an arbitrary context, with
     the table read through `Ctx.arrs`.  Written at `ellW = e + 1` so that `cliffAdd(ellW+1)`'s
     ℕ-monus `14·(e+2) − 15` is honest without a side condition. -/
 theorem cliffL3Step_app_value (F : Nat) (c : Ctx) (wE eE mE tE : SExpr)
@@ -210,9 +210,9 @@ theorem cliffL3Step_app_value (F : Nat) (c : Ctx) (wE eE mE tE : SExpr)
   have hm1 : c1.lookupVar "md" = ((mv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hm]
   have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, ht]
   have harr1 : ∀ j, c1.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := by rw [hc1]; exact harr
-  -- THE SAME SUB-EXPRESSION AT TWO FUELS.  `.add`/`.mul` do not spend fuel but `.app` does, so
+  -- The same sub-expression at two fuels.  `.add`/`.mul` do not spend fuel but `.app` does, so
   -- `ellW + 1` is read at `F + 3` inside `cliffLk`/`cliffAdd` and at `F + 4` inside `2·(ellW+1)`.
-  -- One `have` cannot serve both; a fuel mismatch here is a TYPE error, not a wrong number.
+  -- One `have` cannot serve both; a fuel mismatch here is a type error, not a wrong number.
   have he2 : SExpr.evalF gDefs (F + 3) c1 (SExpr.add (.var "ellW") (.lit 1))
       = (((e + 2 : ℕ)) : ℂ) := by
     refine Eq.trans (evalF_add_nat gDefs (F + 3) c1 _ _ (e + 1) 1
@@ -313,7 +313,7 @@ theorem gLoop3Step_resource_is_the_parse :
       , (ResKey.clifford,
           .app "cliffL3Step" [.var "w3", .var "ell", .var "modulus", .var "tOff"]) ] := rfl
 
-/-- FIVE keys, all five `specCostOK`-constrained, and **no hypothesis at all on the SPEC side**:
+/-- Five keys, all five `specCostOK`-constrained, and **no hypothesis at all on the spec side**:
     every `define` in the three lines is additive except `cliffAdd(ell+1)`, whose monus
     `14·(e+2) − 15` is non-negative for every `e`. -/
 theorem gLoop3Step_R_count_parsed (dim w3 e mdv tv : Nat) (tb : Nat → Nat) :
@@ -348,8 +348,8 @@ theorem gLoop3Step_R_count_parsed (dim w3 e mdv tv : Nat) (tb : Nat → Nat) :
       (by rw [evalF_var_any, look_l3w]) (by rw [evalF_var_any, look_l3ell])
       (by rw [evalF_var_any, look_l3md]) (by rw [evalF_var_any, look_l3t])
 
-/-- **`gLoop3Step`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, at a REAL
-    table on both channels.  `1 ≤ w3` is spent on the CIRCUIT half only (`lookupPP`'s `1 ≤ a`);
+/-- **`gLoop3Step`'s column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, at a real
+    table on both channels.  `1 ≤ w3` is spent on the circuit half only (`lookupPP`'s `1 ≤ a`);
     `ell = e + 1` is the block's own `2 ≤ ell` weakened to what the two adders actually need. -/
 theorem gLoop3Step_R_count_parsed_holds (dim w3v e mdv tv : Nat) (tb : Nat → Nat)
     (env : VarEnv) (off : Nat)
@@ -367,7 +367,7 @@ theorem gLoop3Step_R_count_parsed_holds (dim w3v e mdv tv : Nat) (tb : Nat → N
       w3v e mdv tv tb haenv hwE heE hmdE htE hw)
     (gLoop3Step_R_count_parsed dim w3v e mdv tv tb)
 
-/-- ANTI-VACUITY, **INSIDE `gLoop3Step`'s OWN `requires`**, EVERY CONJUNCT CHECKED NUMERICALLY at
+/-- Anti-vacuity, **inside `gLoop3Step`'s own `requires`**, every conjunct checked numerically at
     `w3 = 2, ell = 2, modulus = 3, dlogBase = 0, resBase = 4, addrBase = 12, ppBase = 16,
     helpBase = 0, j = 2, k = 0, tOff = 0, rslot = 18, cb = 0`, with `W3a = 3`, `W3b = 1`,
     `dim = 256`, `recTop = 64`:
@@ -396,24 +396,24 @@ theorem gLoop3Step_column_is_satisfiable :
     (.lit 2) (.lit 2) (.lit 3) (.lit 0) (.lit 4) (.lit 12) (.lit 16) (.lit 0) (.lit 2) (.lit 0)
     (.lit 0) (.lit 18) (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl (by norm_num)
 
-/-- …and the witness prices to a NONZERO vector on FOUR of the five keys — `toffoli 15`,
+/-- …and the witness prices to a nonzero vector on four of the five keys — `toffoli 15`,
     `t 105`, `clifford 188`, `meas 19`.  The `188` is `8 + 89 + 27 + 6 + 34 + 24`:
     four `cxCascade(2)`,
-    one `lookupPP(4, 3)` reading a REAL table, one `cliffAdd(3)`, one `mxDescending(3)` and one
+    one `lookupPP(4, 3)` reading a real table, one `cliffAdd(3)`, one `mxDescending(3)` and one
     `cliffBack(2, 3)`. -/
 theorem gLoop3Step_witness_cost_is_nonzero :
     l3StepCost 2 1 0 3 (fun i => i) = { t := 105, toff := 15, cliff := 188, meas := 19 } := by
   simp only [l3StepCost, lookupPPCost, cxTableN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- AND THE TABLE IS LOAD-BEARING: with the EMPTY table the `clifford` key drops by
+/-- And the table is load-bearing: with the empty table the `clifford` key drops by
     `2 * Σ_{s<16} popCount(s, 3) = 48`.  A table-blind column would be green at both. -/
 theorem gLoop3Step_column_is_not_table_blind :
     (l3StepCost 2 1 0 3 (fun i => i)).cliff = 188
   ∧ (l3StepCost 2 1 0 3 (fun _ => 0)).cliff = 140 := by
   constructor <;> · simp only [l3StepCost, lookupPPCost, cxTableN]; decide
 
-/-- AND THE MODULUS IS LOAD-BEARING TOO — `popCount 3 3 = 2` vs `popCount 7 3 = 3`, so the two
+/-- And the modulus is load-bearing too — `popCount 3 3 = 2` vs `popCount 7 3 = 3`, so the two
     columns differ by exactly `2`. -/
 theorem l3StepCost_moves_with_modulus :
     (l3StepCost 2 1 0 3 (fun i => i)).cliff = 188

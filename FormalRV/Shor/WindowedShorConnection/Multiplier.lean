@@ -27,7 +27,7 @@ open FormalRV.Shor.VerifiedShor.Windowed
     With `h_tw` (`swapTargetWindows_h_tw`) and `h_unload`
     (`windowed_unload_concrete`) both now proven, the 5-stage in-place
     composition `windowedInplaceModMul_roundTrip` becomes an
-    UNCONDITIONAL Boolean round-trip of the canonical `encodeDataZeroAnc`
+    unconditional Boolean round-trip of the canonical `encodeDataZeroAnc`
     layout: `|x⟩|0⟩ ↦ |(c·x) % N⟩|0⟩`.  This is the windowed (Pipeline C)
     analogue of `modmult_inplace_candidate`, and the exact
     `EncodeRoundTripModMul.roundTrip` obligation for the windowed
@@ -47,7 +47,7 @@ noncomputable def windowedInplaceModMulGate (c N ainv bits : Nat) : Gate :=
           bits 0 (wb0Idx bits) (wb1Idx bits) (wnumWin bits))
         (windowedSwapLoadAdapter bits (wb0Idx bits) (wb1Idx bits) (wnumWin bits))))
 
-/-- **The windowed in-place modular multiplier is correct — UNCONDITIONAL.**
+/-- **The windowed in-place modular multiplier is correct — unconditional.**
     Discharges the two swap obligations of `windowedInplaceModMul_roundTrip`
     with the now-proven `swapTargetWindows_h_tw` and
     `windowed_unload_concrete`. -/
@@ -199,7 +199,7 @@ theorem windowed2SelectedAddGate_wellTyped
              (h_b0_lt n hlt) (h_b1_lt n hlt) (h_b0_ne_b1 n hlt)
              (h_b0_ne_flag n hlt) (h_b1_ne_flag n hlt)⟩
 
-/-- **`h_sel_wt` — CLOSED at the concrete layout.**  The window
+/-- **`h_sel_wt` — closed at the concrete layout.**  The window
     selected-add gate is well-typed at `bits + anc` for `anc ≥ 2·bits+11`,
     discharging the obligation the headline previously carried. -/
 theorem windowedSelectedAdd_wellTyped_concrete

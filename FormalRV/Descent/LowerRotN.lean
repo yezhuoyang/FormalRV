@@ -53,12 +53,12 @@ open Matrix
 /-! ## §1. Numeric validation first — a Float statevector simulator.
 
 Per the repo's standing rule (a phase/adaptive gadget is invisible to value guards, and a guard
-that restates its own input certifies nothing), the cascade is validated BEFORE any proof by an
-INDEPENDENT executable simulator: `applyPF`/`projPF` implement the Pauli action and the branch
+that restates its own input certifies nothing), the cascade is validated before any proof by an
+independent executable simulator: `applyPF`/`projPF` implement the Pauli action and the branch
 projector directly from the matrix definitions, `runPF` re-implements `progDenote`'s statement
-walk, and the ORACLE is the physics target — for `P = Z[0]` the exact `e^{-iθP}` is
+walk, and the oracle is the physics target — for `P = Z[0]` the exact `e^{-iθP}` is
 `diag(e^{-iθ}, e^{+iθ})`, so the data-`|1⟩` run must equal `e^{2iθ}` times the data-`|0⟩` run,
-componentwise, on every LIVE branch.  Three NEGATIVE CONTROLS accompany every band. -/
+componentwise, on every live branch.  Three negative controls accompany every band. -/
 
 private structure Cx where
   re : Float
@@ -126,22 +126,22 @@ private def runPF (w : Nat) (om : List Bool) : List Bool → PPMProg → Array C
 
 /-! ## §2. The cascade programs. -/
 
-/-- The FIRST (unconditional) block of a cascade: joint measurement, `X`-destruction of the
+/-- The first (unconditional) block of a cascade: joint measurement, `X`-destruction of the
 magic wire `q`, Pauli repair.  No `useT`: at depth `≥ 4` the consumed state is not a T state. -/
 def headBlock (P : PauliProduct) (q c : Nat) : PPMProg :=
   [.measure c (P ++ [⟨q, .z⟩]),
    .measure (c + 1) [⟨q, .x⟩],
    .correct [c + 1] P []]
 
-/-- A NON-TERMINAL block, conditional on the single selector slot `s`.  When `s = 0` the block
-is SKIPPED: it measures `Z[g]` on the `|0⟩` flag instead, which is deterministic, so both of
+/-- A non-terminal block, conditional on the single selector slot `s`.  When `s = 0` the block
+is skipped: it measures `Z[g]` on the `|0⟩` flag instead, which is deterministic, so both of
 its outcome slots are forced to `0` and its `correct` is inert. -/
 def condBlock (P : PauliProduct) (g q s c : Nat) : PPMProg :=
   [.measureSel [s] c (P ++ [⟨q, .z⟩]) [⟨g, .z⟩],
    .measureSel [s] (c + 1) [⟨q, .x⟩] [⟨g, .z⟩],
    .correct [c + 1] P []]
 
-/-- The TERMINAL `π/8` block, conditional on `s`.  When it runs it is LITERALLY the existing
+/-- The terminal `π/8` block, conditional on `s`.  When it runs it is literally the existing
 T-block (`lowerRot` in `FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean`): `measureSel2` with selector-1 `= s` true reduces to
 "`Y` if the joint outcome was `1`, else `X`". -/
 def condTail (neg : Bool) (P : PauliProduct) (g q s c : Nat) : PPMProg :=
@@ -150,7 +150,7 @@ def condTail (neg : Bool) (P : PauliProduct) (g q s c : Nat) : PPMProg :=
    .measureSel2 [s] [c] (c + 1) [⟨g, .z⟩] [⟨g, .z⟩] [⟨q, .x⟩] [⟨q, .y⟩],
    .correct (if neg then [c, c + 1] else [c + 1]) P []]
 
-/-- The last `k` blocks of a cascade, each conditional on the preceding block's FIRST outcome. -/
+/-- The last `k` blocks of a cascade, each conditional on the preceding block's first outcome. -/
 def cascTail (neg : Bool) (P : PauliProduct) (g : Nat) :
     Nat → Nat → Nat → Nat → PPMProg
   | 0,       _, _, _ => []
@@ -178,7 +178,7 @@ def rotSlotsN (r : RotN) : Nat :=
   | 3 => 2
   | (k + 4) => 2 * (k + 2)
 
-/-- **THE DEPTH-PARAMETRIC LOWERING.**  Depth `≤ 3` reproduces `lowerRot` verbatim
+/-- **The depth-parametric lowering.**  Depth `≤ 3` reproduces `lowerRot` verbatim
 (`lowerRotN_ofRot`); depth `e ≥ 4` emits the `e − 2`-block adaptive cascade with the flag at
 wire `a` and the magic wires at `a+1 … a+e−2`. -/
 def lowerRotN (a c : Nat) (r : RotN) : PPMProg :=
@@ -198,27 +198,27 @@ def lowerRotN (a c : Nat) (r : RotN) : PPMProg :=
   | (k + 4) =>
       headBlock r.axis (a + 1) c ++ cascTail r.neg r.axis a (k + 1) (a + 2) c (c + 2)
 
-/-- **LOWER A ROTATION SEQUENCE**, threading the ancilla and slot counters.
+/-- **Lower a rotation sequence**, threading the ancilla and slot counters.
 
-THIS WAS DEFINED TWICE, BYTE FOR BYTE, IN TWO NAMESPACES — and the duplication was not
+This was defined twice, byte for byte, in two namespaces — and the duplication was not
 cosmetic, it was the reason a proof did not apply to the compiler:
 
-    FormalRV.QParamPPM.lowerFlatN            (`Descent/CoherentPPM.lean:1111`) — what the EMITTER uses
-    FormalRV.Descent.ExactShorPPM.lowerFlatN (`Descent/ExactShorPPM.lean:158`) — what the THEOREM is about
+    FormalRV.QParamPPM.lowerFlatN            (`Descent/CoherentPPM.lean:1111`) — what the emitter uses
+    FormalRV.Descent.ExactShorPPM.lowerFlatN (`Descent/ExactShorPPM.lean:158`) — what the theorem is about
 
 `ExactShorPPM.lowerFlatN_denote` proves that the lowering of an arbitrary `List RotN` denotes that
-sequence's own unitary, on every measurement branch, at every depth.  Because it named the SECOND
+sequence's own unitary, on every measurement branch, at every depth.  Because it named the second
 constant, it said nothing whatever about the program `Circ.toQParamPPMAST` actually produces.  Two
 definitionally-equal constants are still two constants.
 
-ONE DEFINITION, HERE, BESIDE `lowerRotN`/`rotAncN`/`rotSlotsN` — the module that already owns
-every ingredient and that BUILDS.  Both former sites import this file already. -/
+One definition, here, beside `lowerRotN`/`rotAncN`/`rotSlotsN` — the module that already owns
+every ingredient and that builds.  Both former sites import this file already. -/
 def lowerFlatN (a c : Nat) : List RotN → PPMProg
   | []      => []
   | r :: rs => lowerRotN a c r ++ lowerFlatN (a + rotAncN r) (c + rotSlotsN r) rs
 
-/-- **The DISTILLATION LEDGER.**  The depths of the magic states a depth-`e` rotation consumes
-BESIDES its one T state, deepest first: `e, e−1, …, 4`.  A NAMED OBLIGATION — this module
+/-- **The distillation ledger.**  The depths of the magic states a depth-`e` rotation consumes
+besides its one T state, deepest first: `e, e−1, …, 4`.  A named obligation — this module
 does not produce, price, or bound the cost of these states. -/
 def deepMagicDepths (e : Nat) : List Nat := ((List.range' 4 (e - 3)).reverse)
 
@@ -246,16 +246,16 @@ private def demoProg (e : Nat) : PPMProg := lowerRotN 1 0 ⟨false, ⟨e⟩, [�
 #guard (List.range 9).all (fun e => PPMProg.cwidth (demoProg e)
         == rotSlotsN ⟨false, ⟨e⟩, [⟨0, PKind.z⟩]⟩) == true
 #guard [2, 3, 4, 5, 6, 7, 8].map (fun e => PPMProg.cwidth (demoProg e)) == [2, 2, 4, 6, 8, 10, 12]
--- one T state per rotation at EVERY depth ≥ 3 (and none for the Clifford π/4 block)
+-- one T state per rotation at every depth ≥ 3 (and none for the Clifford π/4 block)
 #guard [0, 1, 2, 3, 4, 5, 6, 7, 8].map (fun e => countMagicT (demoProg e))
         == [0, 0, 0, 1, 1, 1, 1, 1, 1]
 #guard [3, 4, 5, 6].map (fun e => deepMagicDepths e) == [[], [4], [5, 4], [6, 5, 4]]
--- NEGATIVE CONTROL on the slot discipline: a forward selector reference must be REJECTED
+-- Negative control on the slot discipline: a forward selector reference must be rejected
 #guard PPMProg.wf [PPMStmt.measureSel [0] 0 [⟨0, .z⟩] [⟨1, .z⟩]] == false
--- NEGATIVE CONTROL on `lowerRotN_wf`'s `sortedStrict` hypothesis: it is LOAD-BEARING
+-- Negative control on `lowerRotN_wf`'s `sortedStrict` hypothesis: it is load-bearing
 #guard PPMProg.wf (lowerRotN 2 0 ⟨false, ⟨4⟩, [⟨1, PKind.z⟩, ⟨0, PKind.z⟩]⟩) == false
 #guard PPMProg.wf (lowerRotN 2 0 ⟨false, ⟨4⟩, [⟨0, PKind.z⟩, ⟨1, PKind.z⟩]⟩) == true
--- NEGATIVE CONTROL on the cascade shape: the terminal block is NOT a plain `measureSel`
+-- Negative control on the cascade shape: the terminal block is not a plain `measureSel`
 #guard (demoProg 5).any (fun st => match st with | .measureSel2 .. => true | _ => false) == true
 #guard (demoProg 3).any (fun st => match st with | .measureSel2 .. => true | _ => false) == false
 
@@ -271,7 +271,7 @@ private def initVF (e : Nat) (d : Bool) (fudge : Float) : Array Cx :=
 
 private def bitsF (n k : Nat) : List Bool := (List.range k).map (fun i => n.testBit i)
 
-/-- Worst relative residual against `diag(e^{-iθ}, e^{+iθ})`, and the number of LIVE branches. -/
+/-- Worst relative residual against `diag(e^{-iθ}, e^{+iθ})`, and the number of live branches. -/
 private def sweepF (e : Nat) (p : PPMProg) (fudge : Float) : Float × Nat :=
   let nb := e - 2
   let w := 2 + nb
@@ -286,13 +286,13 @@ private def sweepF (e : Nat) (p : PPMProg) (fudge : Float) : Float × Nat :=
         (fun m t => fmax m (Cx.nrm (Cx.sub v1[2 * t + 1]! (Cx.mul v0[2 * t]! ph)))) 0.0
       (fmax acc.1 (r / nr), acc.2 + 1)) (0.0, 0)
 
-/-- NEGATIVE CONTROL (a): destroy the terminal block in `X` on BOTH first-outcome branches
+/-- Negative control (a): destroy the terminal block in `X` on both first-outcome branches
 (i.e. forget that the `π/4` repair is absorbed into the axis). -/
 private def badAxis : PPMStmt → PPMStmt
   | .measureSel2 s1 s2 d P00 P01 P10 _ => .measureSel2 s1 s2 d P00 P01 P10 P10
   | st => st
 
-/-- NEGATIVE CONTROL (b): strip the skip logic — every block runs unconditionally. -/
+/-- Negative control (b): strip the skip logic — every block runs unconditionally. -/
 private def badSkip : PPMStmt → PPMStmt
   | .measureSel _ d Pt _ => .measure d Pt
   | .measureSel2 _ _ d _ _ P10 _ => .measure d P10
@@ -305,7 +305,7 @@ private def sweepProg (e : Nat) : PPMProg :=
 
 #guard sweepProg 4 == demoProg 4
 
--- THE CASCADE IS EXACT at every depth 3 … 6, and the live-branch count is `3·2^(e−2) − 2`.
+-- The cascade is exact at every depth 3 … 6, and the live-branch count is `3·2^(e−2) − 2`.
 #guard (sweepF 3 (sweepProg 3) 1.0).1 < 1e-12
 #guard (sweepF 4 (sweepProg 4) 1.0).1 < 1e-12
 #guard (sweepF 5 (sweepProg 5) 1.0).1 < 1e-12
@@ -315,7 +315,7 @@ private def sweepProg (e : Nat) : PPMProg :=
 #guard (sweepF 4 ((sweepProg 4).map badAxis) 1.0).1 > 1e-2
 #guard (sweepF 5 ((sweepProg 5).map badAxis) 1.0).1 > 1e-2
 #guard (sweepF 6 ((sweepProg 6).map badAxis) 1.0).1 > 1e-2
--- (b) no skip logic — and note the live-branch count BLOWS UP, the second signature of the bug
+-- (b) no skip logic — and note the live-branch count blows up, the second signature of the bug
 #guard (sweepF 4 ((sweepProg 4).map badSkip) 1.0).1 > 1e-2
 #guard (sweepF 5 ((sweepProg 5).map badSkip) 1.0).1 > 1e-2
 #guard [4, 5].map (fun e => (sweepF e ((sweepProg e).map badSkip) 1.0).2) == [16, 64]
@@ -326,9 +326,9 @@ private def sweepProg (e : Nat) : PPMProg :=
 
 /-! ## §5. The conservative extension, and well-formedness. -/
 
-/-- **AGREEMENT AT DEPTH ≤ 3.**  On the image of the embedding `ofRot`
-(`ofRot` in `FormalRV/Descent/AngleDepth.lean`) the new lowering IS the old one — syntactically, not merely
-denotationally.  That is what makes `lowerRotN` a CONSERVATIVE EXTENSION of `lowerRot`. -/
+/-- **Agreement at depth ≤ 3.**  On the image of the embedding `ofRot`
+(`ofRot` in `FormalRV/Descent/AngleDepth.lean`) the new lowering is the old one — syntactically, not merely
+denotationally.  That is what makes `lowerRotN` a conservative extension of `lowerRot`. -/
 theorem lowerRotN_ofRot (a c : Nat) (r : Rot) : lowerRotN a c (ofRot r) = lowerRot a c r := by
   obtain ⟨neg, ang, axis⟩ := r
   cases ang <;> rfl
@@ -341,7 +341,7 @@ theorem rotSlotsN_ofRot (r : Rot) : rotSlotsN (ofRot r) = rotSlots r := by
   obtain ⟨neg, ang, axis⟩ := r
   cases ang <;> rfl
 
-/-- Sortedness of the joint axis, REUSED from `sortedStrict_append_single` in `FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean`. -/
+/-- Sortedness of the joint axis, reused from `sortedStrict_append_single` in `FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean`. -/
 theorem joint_sorted (P : PauliProduct) (q : Nat) (hs : sortedStrict P = true)
     (hw : PauliProduct.width P ≤ q) : sortedStrict (P ++ [⟨q, .z⟩]) = true :=
   sortedStrict_append_single P q .z hs
@@ -353,7 +353,7 @@ theorem joint_width (P : PauliProduct) (q : Nat) (hw : PauliProduct.width P ≤ 
   show max _ (max (q + 1) 0) ≤ _
   omega
 
-/-- Every statement of a conditional block is LOW for the block's own width. -/
+/-- Every statement of a conditional block is low for the block's own width. -/
 theorem condBlock_low (P : PauliProduct) (g q s c : Nat) (hg : g < q)
     (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ q) :
     ∀ st ∈ condBlock P g q s c, stmtLow (q + 1) st = true := by
@@ -420,11 +420,11 @@ theorem lowerRotN_cwidth (a c : Nat) (r : RotN) :
       rw [PPMProg.cwidth_append, headBlock_cwidth, cascTail_cwidth]
       omega
 
-/-- **THE CASCADE TAIL EMITS EXACTLY ONE `useT`, at every `k ≥ 1`.**  `useT` comes only from the
-terminal `π/8` block, so `countMagicT` remains an honest T-count and does NOT silently absorb the
+/-- **The cascade tail emits exactly one `useT`, at every `k ≥ 1`.**  `useT` comes only from the
+terminal `π/8` block, so `countMagicT` remains an honest T-count and does not silently absorb the
 deeper magic states — those are the named obligation `deepMagicDepths`.
 
-Scope: this is about `cascTail`, not about a whole rotation. Per ROTATION the count is
+Scope: this is about `cascTail`, not about a whole rotation. Per rotation the count is
 `if 3 ≤ exp then 1 else 0` — it is **zero** at depths 0–2 (`π`, `π/2`, `π/4` emit no magic at all),
 so "one per rotation at every depth" would be false. -/
 theorem cascTail_magicT (neg : Bool) (P : PauliProduct) (g : Nat) :
@@ -490,9 +490,9 @@ theorem cascTail_wf (neg : Bool) (P : PauliProduct) (g : Nat)
           cascTail_wf neg P g hs hne (k + 1) (q + 1) c (c + 2) (by omega) (by omega)]
       rfl
 
-/-- **THE LOWERING IS WELL-FORMED AT EVERY DEPTH.**  Slots bind sequentially from `c`, every
+/-- **The lowering is well-formed at every depth.**  Slots bind sequentially from `c`, every
 selector and every correction references only already-bound outcomes, and every emitted Pauli
-product is canonical and nonempty — proved by induction on the depth, NOT by `decide`. -/
+product is canonical and nonempty — proved by induction on the depth, not by `decide`. -/
 theorem lowerRotN_wf (a c : Nat) (r : RotN) (hs : sortedStrict r.axis = true)
     (hne : r.axis.isEmpty = false) (hw : PauliProduct.width r.axis ≤ a) :
     PPMProg.wfFrom c (lowerRotN a c r) = true := by
@@ -530,7 +530,7 @@ theorem lowerRotN_wf_zero (a : Nat) (r : RotN) (hs : sortedStrict r.axis = true)
 
 `TBlock.lean` proves the four branches of the teleport block only at `θ = π/8`, and only with
 the `π/4` repair already absorbed into the `Y` axis.  The cascade needs the **`X`-destruction**
-block at an ARBITRARY real `θ`, whose `a = 1` branch deliberately leaves the conjugate rotation
+block at an arbitrary real `θ`, whose `a = 1` branch deliberately leaves the conjugate rotation
 `e^{+iθP}` standing — that residue is what the next block repairs.  These four identities are
 the new mathematical content of this module; everything above depth 3 rests on them.
 
@@ -598,7 +598,7 @@ theorem xBlock_branch_01 (n : Nat) (θ : ℝ) (P : PauliProduct)
     simp only [h, ite_true] <;> push_cast <;> ring_nf <;>
     simp only [Complex.I_sq, hpy] <;> ring
 
-/-- **THE CASCADE'S REASON TO EXIST.**  On the `a = 1` branch the block leaves the CONJUGATE
+/-- **The cascade's reason to exist.**  On the `a = 1` branch the block leaves the conjugate
 rotation `e^{+iθP}` — an error of angle `2θ`, which is `π/2^(e−1)`: one depth shallower.  For
 `θ = π/4` and `θ = π/8` that repair is a Pauli resp. an axis twist (the existing S- and
 T-blocks); from `θ = π/16` it is a genuine rotation, hence another block. -/
@@ -672,14 +672,14 @@ noncomputable def xAncOut (b : Bool) : ℂ := if b then -1 else 1
 /-- The signed angle the block actually realizes on its first outcome. -/
 noncomputable def xTheta (θ : ℝ) (a : Bool) : ℝ := if a then -θ else θ
 
-/-- The branch scalar of a SKIPPED block: `1` on its one live branch, `0` on the three
+/-- The branch scalar of a skipped block: `1` on its one live branch, `0` on the three
 branches a `|0⟩` flag makes impossible. -/
 noncomputable def skipScal (ω : Nat → Bool) (c : Nat) : ℂ :=
   if ω c || ω (c + 1) then 0 else 1
 
-/-- **ONE UNCONDITIONAL BLOCK, AT ANY ANGLE.**  Uniform on all four branches: the emitted
+/-- **One unconditional block, at any angle.**  Uniform on all four branches: the emitted
 `correct` cancels the Pauli residue, so the data factor is `e^{∓iθP}` with the sign given by
-the FIRST outcome. -/
+the first outcome. -/
 theorem headBlock_denote (n : Nat) (θ : ℝ) (P : PauliProduct)
     (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ n)
     (hk : ∀ f ∈ P, f.kind = PKind.z ∨ f.kind = PKind.x)
@@ -721,13 +721,13 @@ theorem zflag_lift (n g : Nat) (hg : g < n) (μ : ℂ) (Φ : Fin (2 ^ n) → ℂ
   rw [mulVec_axis_tensorHigh' n [⟨g, .z⟩] rfl (by
         show max (g + 1) 0 ≤ n; omega) 1 μ Φ, hΦ]
 
-/-- The flag wire, freshly allocated at amplitude `0`, IS a `+1` `Z`-eigenstate. -/
+/-- The flag wire, freshly allocated at amplitude `0`, is a `+1` `Z`-eigenstate. -/
 theorem zflag_base (m : Nat) (χ : Fin (2 ^ m) → ℂ) :
     (axisMat (m + 1) [(⟨m, .z⟩ : PFactor)]).mulVec (tensorHigh m 1 0 χ)
       = tensorHigh m 1 0 χ := by
   rw [mulVec_zn_tensorHigh, neg_zero]
 
-/-- Measuring a `+1` eigenstate is DETERMINISTIC: outcome `0` leaves it alone, outcome `1` is
+/-- Measuring a `+1` eigenstate is deterministic: outcome `0` leaves it alone, outcome `1` is
 the zero vector.  This is what forces both slots of a skipped block to `0`. -/
 theorem projHalf_eigen (d : Nat) (Q : PauliProduct) (v : Fin (2 ^ d) → ℂ)
     (hv : (axisMat d Q).mulVec v = v) (b : Bool) :
@@ -758,7 +758,7 @@ theorem extendTrace_two_lt (ω : Nat → Bool) (outs : List Bool) (s : Nat)
 
 /-! ### The conditional blocks. -/
 
-/-- With the selector SET, a conditional block is the unconditional one — statement by
+/-- With the selector set, a conditional block is the unconditional one — statement by
 statement, matrix by matrix. -/
 theorem condBlock_progDenote_run (n g s : Nat) (P : PauliProduct)
     (ω : Nat → Bool) (outs : List Bool) (hs2 : s < outs.length)
@@ -770,7 +770,7 @@ theorem condBlock_progDenote_run (n g s : Nat) (P : PauliProduct)
     Nat.zero_add, Matrix.one_mul]
   simp only [xorParity_single, getD_append_lt _ _ _ hs2, hsel, ite_true]
 
-/-- **A SKIPPED BLOCK IS THE IDENTITY OR THE ZERO MAP.**  Measuring `Z` on the `|0⟩` flag
+/-- **A skipped block is the identity or the zero map.**  Measuring `Z` on the `|0⟩` flag
 forces both outcome slots to `0`; the block's `correct` is then inert and the state is
 untouched.  On the three impossible branches the denotation is exactly `0`. -/
 theorem condBlock_denote_skip (n g : Nat) (hg : g < n) (P : PauliProduct)
@@ -802,7 +802,7 @@ theorem condBlock_denote_skip (n g : Nat) (hg : g < n) (P : PauliProduct)
   · simp only [ite_true, Bool.true_or, zero_smul,
       Matrix.mulVec_zero, Matrix.mulVec_zero]
 
-/-- With the selector SET, the terminal block IS the repo's `π/8` T-block
+/-- With the selector set, the terminal block is the repo's `π/8` T-block
 (`lowerRot` in `FormalRV/PauliRotation/Compiler/ToPPM/Lowering.lean`) — `measureSel2`'s first selector being true reduces its four-way choice
 to the T-block's own two-way `Y`/`X` selection.  This is what makes `lowerRot_denote_eighth`
 the base case rather than a re-proof. -/
@@ -861,7 +861,7 @@ theorem condTail_denote_skip (neg : Bool) (n g : Nat) (hg : g < n) (P : PauliPro
 
 The angle bookkeeping: a `k`-block tail realizes `±π/2^(k+2)`, its first block consumes the
 magic state `(1, e^{2iθ})` at that angle, and — the engine of the whole construction —
-`2 · tTheta (k+2) = tTheta (k+1)`, i.e. the error a block leaves on its bad outcome is EXACTLY
+`2 · tTheta (k+2) = tTheta (k+1)`, i.e. the error a block leaves on its bad outcome is exactly
 the angle the remaining, one-block-shorter tail realizes. -/
 
 /-- The signed angle a `k`-block tail realizes: `±π/2^(k+2)` (and `0` for the empty tail). -/
@@ -874,7 +874,7 @@ noncomputable def tAmps (neg : Bool) : Nat → List ℂ
   | 0 => []
   | k + 1 => phaseC (2 * tTheta neg (k + 1)) :: tAmps neg k
 
-/-- **THE HALVING IDENTITY** — the reason the cascade terminates and is EXACT: the residual
+/-- **The halving identity** — the reason the cascade terminates and is exact: the residual
 error `2θ` of a depth-`e` block is precisely the rotation the depth-`(e−1)` tail performs. -/
 theorem tTheta_double (neg : Bool) (k : Nat) :
     2 * tTheta neg (k + 2) = tTheta neg (k + 1) := by
@@ -921,7 +921,7 @@ noncomputable def tailScal (neg : Bool) (ω : Nat → Bool) : Nat → Nat → Bo
         xScal (tTheta neg (k + 2)) (ω c) (ω (c + 1)) * tailScal neg ω (k + 1) (c + 2) (ω c)
       else skipScal ω c * tailScal neg ω (k + 1) (c + 2) false
 
-/-- The collapsed magic amplitudes of a `k`-block tail.  A SKIPPED block leaves its magic
+/-- The collapsed magic amplitudes of a `k`-block tail.  A skipped block leaves its magic
 state untouched — its amplitude is still the input `e^{2iθ}`. -/
 noncomputable def tailOut (neg : Bool) (ω : Nat → Bool) : Nat → Nat → Bool → List ℂ
   | 0, _, _ => []
@@ -932,7 +932,7 @@ noncomputable def tailOut (neg : Bool) (ω : Nat → Bool) : Nat → Nat → Boo
 
 /-! ### The flag commutes with the data axis. -/
 
-/-- Two involutions whose product is an involution COMMUTE — pure algebra, applied to the
+/-- Two involutions whose product is an involution commute — pure algebra, applied to the
 `snoc` split `axisMat (P ++ [Z g]) = axisMat P · axisMat (Z g)` (`axisMat_snoc_split` in `FormalRV/PauliRotation/Compiler/ToPPM/BlockIdentities.lean`). -/
 theorem axisMat_comm_flag (n : Nat) (P : PauliProduct) (g : Nat)
     (hbelow : ∀ f ∈ P, f.qubit < g) :
@@ -971,7 +971,7 @@ theorem comm_rotOf {d : Type*} [Fintype d] [DecidableEq d] (θ : ℝ) (M N : Mat
   rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
       Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul, h]
 
-/-- **THE FLAG SURVIVES THE ROTATION.**  A data rotation on wires strictly below the flag
+/-- **The flag survives the rotation.**  A data rotation on wires strictly below the flag
 leaves the flag a `+1` `Z`-eigenstate — so the skip mechanism keeps working after any number
 of blocks have fired. -/
 theorem zflag_rot (n g : Nat) (θ : ℝ) (P : PauliProduct)
@@ -984,7 +984,7 @@ theorem zflag_rot (n g : Nat) (θ : ℝ) (P : PauliProduct)
 
 /-! ### The base case: the terminal `π/8` block, both chiralities. -/
 
-/-- **THE BASE CASE IS THE REPO'S OWN T-BLOCK THEOREM.**  `lowerRot_denote_eighth`
+/-- **The base case is the repo's own T-block theorem.**  `lowerRot_denote_eighth`
 (`lowerRot_denote_eighth` in `FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean`) is applied verbatim on the running branch; the skipped branch is
 `condTail_denote_skip`. -/
 theorem condTail_denote (neg : Bool) (n g : Nat) (hgn : g < n) (P : PauliProduct)
@@ -1024,12 +1024,12 @@ theorem condTail_denote (neg : Bool) (n g : Nat) (hgn : g < n) (P : PauliProduct
         unfold Rot.denote
         rw [tTheta_one_eq neg P]]
 
-/-- **THE CASCADE THEOREM (tail form), AT EVERY DEPTH.**  A `k`-block adaptive tail,
+/-- **The cascade theorem (tail form), at every depth.**  A `k`-block adaptive tail,
 run on `Φ ⊗ (magic states)` with the flag at wire `g` in `|0⟩`, equals an explicit branch
-scalar times `e^{∓i·(π/2^(k+2))·P}` applied to the data — when its selector is SET; and the
-identity (or, on the branches the flag makes impossible, `0`) when its selector is CLEAR.
+scalar times `e^{∓i·(π/2^(k+2))·P}` applied to the data — when its selector is set; and the
+identity (or, on the branches the flag makes impossible, `0`) when its selector is clear.
 
-The induction is on the NUMBER OF BLOCKS, with the repo's `π/8` teleport-block theorem
+The induction is on the number of blocks, with the repo's `π/8` teleport-block theorem
 (`lowerRot_denote_eighth` in `FormalRV/PauliRotation/Compiler/ToPPM/RotStep.lean`) as the base case.  The step is `xBlock_branch_*` (the block leaves
 `e^{±iθP}` on its bad outcome) composed with `tTheta_double` (the shorter tail realizes exactly
 `2θ`) — the two facts that make the cascade exact. -/
@@ -1077,7 +1077,7 @@ theorem cascTail_denote (neg : Bool) (P : PauliProduct)
             (condBlock_low P g n s outs.length hgn hs hwn) ω outs
             (tensorHigh n 1 (phaseC (2 * tTheta neg (k + 2))) Φ)]
       cases hsel : outs.getD s false
-      · -- SKIPPED: the flag forces both slots to 0, the state is untouched, and the whole
+      · -- Skipped: the flag forces both slots to 0, the state is untouched, and the whole
         -- remaining tail is skipped too.
         rw [condBlock_denote_skip n g hgn P _ Φ hΦ s ω outs hs2 hsel, stateOver_smul,
             Matrix.mulVec_smul]
@@ -1105,7 +1105,7 @@ theorem cascTail_denote (neg : Bool) (P : PauliProduct)
             rw [hz, zero_mul]
           simp only [hz, hz2, zero_smul]
           rfl
-      · -- RUNS: one `X`-destruction block, then the one-block-shorter tail repairs its error.
+      · -- Runs: one `X`-destruction block, then the one-block-shorter tail repairs its error.
         rw [condBlock_progDenote_run n g s P ω outs hs2 hsel,
             headBlock_denote n (tTheta neg (k + 2)) P hs hwn hkk ω outs Φ,
             stateOver_smul, Matrix.mulVec_smul]
@@ -1143,17 +1143,17 @@ theorem RotN_denote_deep (neg : Bool) (P : PauliProduct) (k m : Nat) :
   rw [FormalRV.Descent.RotN.denote_def]
   congr 1
 
-/-- **`lowerRotN` IS EXACT AT EVERY DEPTH `≥ 4`.**  On each outcome branch the emitted
+/-- **`lowerRotN` is exact at every depth `≥ 4`.**  On each outcome branch the emitted
 `PPMProg`, run on `ψ ⊗ |0⟩_flag ⊗ (the `e−2` magic states)`, equals an explicit branch scalar
-times the extended rotation's OWN matrix semantics `RotN.denote` (`FormalRV/Descent/RotN.lean`)
+times the extended rotation's own matrix semantics `RotN.denote` (`FormalRV/Descent/RotN.lean`)
 applied to the data, tensored with the collapsed ancillas.  No approximation, no synthesis
 contract, no `native_decide`.
 
-Together with `lowerRotN_ofRot` (depth `≤ 3` IS the old `lowerRot`, syntactically) this makes
-`lowerRotN` a total, exact, CONSERVATIVE extension of the repo's lowering to the whole
+Together with `lowerRotN_ofRot` (depth `≤ 3` is the old `lowerRot`, syntactically) this makes
+`lowerRotN` a total, exact, conservative extension of the repo's lowering to the whole
 depth-parametric angle IR.
 
-The `e − 3` deeper magic states are a NAMED DISTILLATION OBLIGATION (`deepMagicDepths`);
+The `e − 3` deeper magic states are a named distillation obligation (`deepMagicDepths`);
 this theorem assumes them present, exactly as the existing T-block theorem assumes `|T⟩`. -/
 theorem lowerRotN_denote_deep (neg : Bool) (P : PauliProduct)
     (hs : sortedStrict P = true)
@@ -1223,9 +1223,9 @@ A joint witness that the deepest band actually exercised above is (a) genuinely 
 existing four-angle IR, so this is not a re-derivation of `lowerRot`, and (b) a well-formed
 program with the expected honest resource readouts. -/
 
-/-- **JOINT NON-DEGENERATE WITNESS** at the first inexpressible depth: `π/16` is denoted
-exactly by `lowerRotN`, is NOT the value of any `RAngle`, and the emitted program is
-well-formed with `2 · (e−2) = 4` slots, ONE T state and ONE deeper magic state. -/
+/-- **Joint non-degenerate witness** at the first inexpressible depth: `π/16` is denoted
+exactly by `lowerRotN`, is not the value of any `RAngle`, and the emitted program is
+well-formed with `2 · (e−2) = 4` slots, one T state and one deeper magic state. -/
 theorem lowerRotN_depth_four_witness :
     (∀ a : RAngle, a.val ≠ (⟨4⟩ : RAngleN).val) ∧
     PPMProg.wf (lowerRotN 1 0 (⟨false, ⟨4⟩, [⟨0, PKind.z⟩]⟩ : RotN)) = true ∧
@@ -1236,7 +1236,7 @@ theorem lowerRotN_depth_four_witness :
   refine ⟨fun a => RAngleN_not_representable (by decide) a, by decide, by decide, by decide,
     by decide, by decide⟩
 
-/-- The extension is STRICT as a LOWERING, not merely as an angle alphabet: at depth `4` the
+/-- The extension is strict as a lowering, not merely as an angle alphabet: at depth `4` the
 emitted program is not in the image of `lowerRot` at all — it binds four outcome slots, while
 every `lowerRot` block binds at most two. -/
 theorem lowerRotN_strictly_extends :
@@ -1247,7 +1247,7 @@ theorem lowerRotN_strictly_extends :
   rw [lowerRot_cwidth]
   cases ang <;> simp [rotSlots]
 
-/-- **THE DEEP THEOREM'S HYPOTHESES ARE JOINTLY SATISFIABLE.**  An explicit `π/16` instance on
+/-- **The deep theorem's hypotheses are jointly satisfiable.**  An explicit `π/16` instance on
 one data wire — so `lowerRotN_denote_deep` is not an implication out of a contradiction. -/
 theorem lowerRotN_denote_deep_instance (ω : Nat → Bool) (ψ : Fin (2 ^ 1) → ℂ) :
     (progDenote (ampsWidth 1 (0 :: tAmps false 2)) ω []

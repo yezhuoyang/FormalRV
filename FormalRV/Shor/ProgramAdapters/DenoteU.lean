@@ -50,7 +50,7 @@ analysis (`SQIRPort.Shor_correct_var`) and the success bound `astShorProgram_cor
 namespace FormalRV.Shor.ProgramAdapters.DenoteU
 
 
--- These modules previously LIVED in `FormalRV.Shor.Program`, so the frozen layer's names
+-- These modules previously lived in `FormalRV.Shor.Program`, so the frozen layer's names
 -- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
 -- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
 open FormalRV.Shor.Program
@@ -63,7 +63,7 @@ open GExpr Circ
 /-! ## 1. Splitting the measurement stage off the unitary prefix.
 
 The unitary part of a program is everything before the trailing `measure_phase` stage.  The split
-is STRUCTURAL (it walks the program's own `seq` spine), computable, and `#guard`ed below. -/
+is structural (it walks the program's own `seq` spine), computable, and `#guard`ed below. -/
 
 /-- Strip a trailing `prim "measure_phase" [var mv]` stage off the right end of a program's `seq`
     spine, returning the remaining (unitary) prefix and the name of the measured width parameter.
@@ -78,7 +78,7 @@ def splitMeasure : Circ → Option (Circ × String)
           | _ => none
   | _ => none
 
-/-- The split of the FROZEN program is exactly `progNoMeasure` plus a `measure_phase` on `m`. -/
+/-- The split of the frozen program is exactly `progNoMeasure` plus a `measure_phase` on `m`. -/
 theorem splitMeasure_shorProgram : splitMeasure shorProgram = some (progNoMeasure, "m") := rfl
 
 /-! ## 2. The compositional unitary denotation. -/
@@ -89,16 +89,16 @@ abbrev dimOf (env : List (String × Nat)) (mv : String) (bitsE : GExpr) : Nat :=
   (GExpr.var mv).eval env
     + (bitsE.eval env + FormalRV.Arithmetic.sqir_modmult_rev_anc (bitsE.eval env))
 
-/-- **THE UNITARY DENOTATION.** Denotes a program's `seq` spine stage by stage into the repo's own
+/-- **The unitary denotation.** Denotes a program's `seq` spine stage by stage into the repo's own
     `BaseUCom` builders; any node it does not recognise denotes `none`.
 
     `mv` / `jv` / `bitsE` are the precision-variable name, the loop-binder name and the data-width
-    expression, all READ OFF the program text by `Denote.matchShorProgram` before this function is
+    expression, all read off the program text by `Denote.matchShorProgram` before this function is
     called (they fix the register widths, which are type indices here, so they cannot be discovered
     during the traversal); every node the traversal meets is checked against them.
 
     The oracle at loop iteration `i` is the program's own argument expressions
-    `aArg`, `ainvArg` EVALUATED in the environment extended with `(jv, i)` — i.e. the multipliers
+    `aArg`, `ainvArg` evaluated in the environment extended with `(jv, i)` — i.e. the multipliers
     really are read out of the loop body and instantiated at the loop index. -/
 noncomputable def denoteU (env : List (String × Nat)) (mv jv : String) (bitsE : GExpr) :
     Circ → Option (FormalRV.Framework.BaseUCom (dimOf env mv bitsE))
@@ -132,7 +132,7 @@ noncomputable def denoteU (env : List (String × Nat)) (mv jv : String) (bitsE :
 
 /-! ### The composition theorem — this is what stops being an assumption. -/
 
-/-- **THE COMPOSITION IS THE REPO'S QPE.** The three dictionary entries, composed in the order the
+/-- **The composition is the repo's QPE.** The three dictionary entries, composed in the order the
     frozen program writes them, are *definitionally* `SQIRPort.QPE_var_lsb` at the AST oracle
     family. `rfl`: `QPE_var_lsb → QPE_var → Framework.BaseUCom.QPE → npar_H ; controlled_powers ;
     QFTinv`, `controlled_powers f n = npar n (fun i => control i (f i))`, and
@@ -170,7 +170,7 @@ noncomputable def bornPhaseSum (a r N m bits anc : Nat)
           (by rw [pow_add, pow_add, mul_assoc])
           (uc_eval U (Shor_initial_state m bits anc)))
 
-/-- At `U = QPE_var_lsb …` the Born sum IS the repo's `probability_of_success` (`rfl`: this is the
+/-- At `U = QPE_var_lsb …` the Born sum is the repo's `probability_of_success` (`rfl`: this is the
     delta-unfolding of `Shor_final_state`). -/
 theorem bornPhaseSum_QPE_var_lsb (a r N m bits anc : Nat)
     (f : Nat → BaseUCom (bits + anc)) :
@@ -179,13 +179,13 @@ theorem bornPhaseSum_QPE_var_lsb (a r N m bits anc : Nat)
 
 /-! ## 4. The top-level denotation of a program. -/
 
-/-- **THE TOP-LEVEL DENOTATION.** `denoteProbU cfg p`:
+/-- **The top-level denotation.** `denoteProbU cfg p`:
 
     1. reads `p`'s parameters — precision variable, loop binder, data-width / modulus / multiplier
        argument expressions — with the existing `Denote.matchShorProgram` (they fix the register
        widths, which are type indices, and the classical post-processing arguments `a`, `N`);
     2. splits the trailing `measure_phase` stage off `p`'s own `seq` spine (`splitMeasure`);
-    3. denotes the remaining prefix STAGE BY STAGE into the repo's `BaseUCom` builders
+    3. denotes the remaining prefix stage by stage into the repo's `BaseUCom` builders
        (`denoteU`), and
     4. wraps it in the Born-rule sum (`bornPhaseSum`).
 
@@ -223,7 +223,7 @@ theorem denoteProbU_shorProgram_explicit (cfg : ShorCfg) :
                           (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits (revIndex cfg.m i)))))
                     (FormalRV.Framework.BaseUCom.QFTinv cfg.m)))) := rfl
 
-/-- **THE LINK.** The compositional denotation of the frozen program is the very quantity
+/-- **The link.** The compositional denotation of the frozen program is the very quantity
     `SpecTransplant.astShorProgram_correct` bounds. `rfl`: §2's composition theorem plus §3's
     Born-sum identity. -/
 theorem denoteProbU_shorProgram (cfg : ShorCfg) :
@@ -233,20 +233,20 @@ theorem denoteProbU_shorProgram (cfg : ShorCfg) :
                 (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits)) := rfl
 
 /-- The compositional denotation agrees with `Denote.denoteShorProgram` on the frozen program: this
-    file REFINES the earlier one (same number, finer justification), it does not replace it. -/
+    file refines the earlier one (same number, finer justification), it does not replace it. -/
 theorem denoteProbU_eq_denoteShorProgram (cfg : ShorCfg) :
     denoteProbU cfg shorProgram = denoteShorProgram cfg shorProgram := rfl
 
 /-! ## 5. the capstone — about the frozen program. -/
 
-/-- **CAPSTONE — vanilla Shor's success bound, stated about the FROZEN PROGRAM `shorProgram`,
+/-- **Capstone — vanilla Shor's success bound, stated about the frozen program `shorProgram`,
     under the compositional denotation.**
 
     `shorProgram` denotes a probability — via the stage-by-stage reading of §2–§4, whose composition
-    into the repo's QPE is PROVED (`denoteU_shorPrefix`) — and that probability is
+    into the repo's QPE is proved (`denoteU_shorPrefix`) — and that probability is
     `≥ κ / (log₂ N)⁴`.
 
-    Proof: `denoteProbU_shorProgram` (`rfl`) followed by the EXISTING kernel-clean
+    Proof: `denoteProbU_shorProgram` (`rfl`) followed by the existing kernel-clean
     `SpecTransplant.astShorProgram_correct_wt`. No part of the Shor analysis is re-derived. -/
 theorem shorProgram_succeedsU (cfg : ShorCfg)
     (h_basic : BasicSetting cfg.a cfg.r cfg.N cfg.m cfg.bits)
@@ -276,17 +276,17 @@ theorem shorProgram_succeedsU_of_wt (cfg : ShorCfg)
 
 /-! ## 6. program-sensitivity guards.
 
-`#guard` (kernel-evaluated at build time) covers the two COMPUTABLE stages of `denoteProbU`
+`#guard` (kernel-evaluated at build time) covers the two computable stages of `denoteProbU`
 (`matchShorProgram`, `splitMeasure`).  The unitary stage `denoteU` is `noncomputable` (it produces
 `BaseUCom` terms carrying real-valued rotation angles), so `#guard` cannot evaluate it; its
 sensitivity is stated as `rfl` theorems instead — equally kernel-checked, and strictly more
-informative, since they exhibit the DIFFERENT term a mangled program denotes. -/
+informative, since they exhibit the different term a mangled program denotes. -/
 
 -- The frozen program splits, and splits into exactly the three-stage prefix.
 #guard (splitMeasure shorProgram).isSome
 #guard splitMeasure shorProgram = some (progNoMeasure, "m")
 
--- The measurement stage really is required, and really is the LAST stage.
+-- The measurement stage really is required, and really is the last stage.
 #guard (splitMeasure progNoMeasure).isNone
 #guard (splitMeasure (prim "measure_phase" [var "m"] ⨾ prim "QFTinv" [var "m"])).isNone
 #guard (splitMeasure (prim "npar_H" [var "m"])).isNone
@@ -322,7 +322,7 @@ theorem denoteProbU_progSwapped (cfg : ShorCfg) :
                 (astModMulFamily cfg.ainv cfg.a cfg.N cfg.bits)) := rfl
 
 /-- Data width changed from `bits` to `m` in the program text: the family, the register widths and
-    the ancilla count all follow the TEXT. -/
+    the ancilla count all follow the text. -/
 theorem denoteProbU_progWidthM (cfg : ShorCfg) :
     denoteProbU cfg progWidthM
       = some (probability_of_success cfg.a cfg.r cfg.N cfg.m cfg.m
@@ -336,7 +336,7 @@ denotation can make — `Denote.matchShorProgram` could not see any of them). -/
 theorem denoteU_unknown_prim (cfg : ShorCfg) :
     denoteU cfg.env "m" "j" (var "bits") (prim "QFT" [var "m"]) = none := rfl
 
-/-- A Hadamard layer on the WRONG width parameter denotes nothing. -/
+/-- A Hadamard layer on the wrong width parameter denotes nothing. -/
 theorem denoteU_wrong_width_var (cfg : ShorCfg) :
     denoteU cfg.env "m" "j" (var "bits") (prim "npar_H" [var "bits"]) = none := rfl
 
@@ -351,7 +351,7 @@ theorem denoteU_loop_lo_nonzero (cfg : ShorCfg) :
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
                 , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) = none := rfl
 
-/-- A loop whose body is controlled by a qubit OTHER than the loop index denotes nothing. -/
+/-- A loop whose body is controlled by a qubit other than the loop index denotes nothing. -/
 theorem denoteU_wrong_control (cfg : ShorCfg) :
     denoteU cfg.env "m" "j" (var "bits")
         (forRange "j" (lit 0) (var "m")
@@ -362,7 +362,7 @@ theorem denoteU_wrong_control (cfg : ShorCfg) :
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
                 , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) = none := rfl
 
-/-- A loop whose oracle is embedded at the WRONG offset denotes nothing (the data register must
+/-- A loop whose oracle is embedded at the wrong offset denotes nothing (the data register must
     start immediately above the precision register). -/
 theorem denoteU_wrong_offset (cfg : ShorCfg) :
     denoteU cfg.env "m" "j" (var "bits")
@@ -374,9 +374,9 @@ theorem denoteU_wrong_offset (cfg : ShorCfg) :
                 , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
                 , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))) = none := rfl
 
-/-- **The EXPONENT is read from the text, not hard-coded.** Feed the loop the MSB-first exponent
+/-- **The exponent is read from the text, not hard-coded.** Feed the loop the MSB-first exponent
     `2^j` instead of the frozen `2^(m-1-j)` and the denotation hands stage `i` the oracle
-    `astModMulFamily … i` — NOT `… (revIndex m i)`.  So the `revIndex` in `denoteU_shorPrefix` is a
+    `astModMulFamily … i` — not `… (revIndex m i)`.  So the `revIndex` in `denoteU_shorPrefix` is a
     consequence of what the frozen program writes, not of what this file assumes (that is what it
     means for assumption A2 to be discharged).  (`Denote.matchShorProgram` rejects this program at
     stage 1, so `denoteProbU` still denotes it `none` — see `denoteProbU_progMSBExponent`.) -/
@@ -394,7 +394,7 @@ theorem denoteU_msb_exponent_reads_the_text (cfg : ShorCfg) :
                   (map_qubits (fun q => cfg.m + q)
                     (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits i)))) := rfl
 
-/-- **Stage ORDER is read from the text.** The same three stages written in a different order
+/-- **Stage order is read from the text.** The same three stages written in a different order
     denote a different composition — `QFTinv` first and the Hadamard layer last. (Compare
     `shorProgram_skeleton_eq_QPE_var_lsb`: that composition, and only that one, is `QPE_var_lsb`.) -/
 theorem denoteU_swapped_stages (cfg : ShorCfg) :
@@ -418,7 +418,7 @@ theorem denoteU_swapped_stages (cfg : ShorCfg) :
 
 end FormalRV.Shor.ProgramAdapters.DenoteU
 
--- Axiom-cleanliness gate: the compositional denotation and its capstone add NO axioms.
+-- Axiom-cleanliness gate: the compositional denotation and its capstone add no axioms.
 #verify_clean FormalRV.Shor.ProgramAdapters.DenoteU.splitMeasure_shorProgram
 #verify_clean FormalRV.Shor.ProgramAdapters.DenoteU.shorProgram_skeleton_eq_QPE_var_lsb
 #verify_clean FormalRV.Shor.ProgramAdapters.DenoteU.denoteU_shorPrefix

@@ -42,7 +42,7 @@ open FormalRV.QEC.Semantics.Sched
 
 /-! ## §1. The compatibility relation the scheduler was missing. -/
 
-/-- The Pauli products a statement actually MEASURES.  `frame`/`correct` are Clifford frame updates,
+/-- The Pauli products a statement actually measures.  `frame`/`correct` are Clifford frame updates,
 not surgeries, so they measure nothing; `measureSel` names both branch axes because the branch is
 chosen at run time and either may be the one performed. -/
 def stmtAxes : PPMStmt → List PauliProduct
@@ -51,7 +51,7 @@ def stmtAxes : PPMStmt → List PauliProduct
   | .measureSel2 _ _ _ P00 P01 P10 P11 => [P00, P01, P10, P11]
   | _ => []
 
-/-- **THE RELATION.**  Two statements may share a surgery layer only if every axis one might measure
+/-- **The relation.**  Two statements may share a surgery layer only if every axis one might measure
 commutes with every axis the other might measure.  `commF` is the repo's own GF(2) commutation test
 (`commF` in `FormalRV/PauliRotation/Syntax.lean`). -/
 def ppmCompat (s t : PPMStmt) : Bool :=
@@ -59,7 +59,7 @@ def ppmCompat (s t : PPMStmt) : Bool :=
 
 /-! ## §2. The teleport block's two measurements anticommute. -/
 
-/-- **THE COUNT IS EXACTLY ONE.**  The rotation axis contributes nothing — it never touches the fresh
+/-- **The count is exactly one.**  The rotation axis contributes nothing — it never touches the fresh
 ancilla `a` — and the appended `Z_a` mismatches `X_a`.  One anticommuting site, hence odd, hence the
 products anticommute.
 
@@ -79,7 +79,7 @@ theorem acCount_teleport (a : Nat) (axis : PauliProduct)
   rw [h0]
   simp [overlapMismatch, List.find?]
 
-/-- **SO THE PAIR DOES NOT COMMUTE.** -/
+/-- **So the pair does not commute.** -/
 theorem teleport_not_commuting (a : Nat) (axis : PauliProduct)
     (hax : ∀ f ∈ axis, f.qubit ≠ a) :
     commF (axis ++ [(⟨a, .z⟩ : PFactor)]) [(⟨a, .x⟩ : PFactor)] = false := by
@@ -89,7 +89,7 @@ theorem teleport_not_commuting (a : Nat) (axis : PauliProduct)
 
 /-! ## §3. The scheduler rejects the pair. -/
 
-/-- **THE TWO STATEMENTS THE `π/4` ARM EMITS**, as a function of the ancilla wire, the outcome slot
+/-- **The two statements the `π/4` arm emits**, as a function of the ancilla wire, the outcome slot
 and the rotation axis. -/
 def teleFst (c a : Nat) (axis : PauliProduct) : PPMStmt :=
   .measure c (axis ++ [(⟨a, .z⟩ : PFactor)])
@@ -97,7 +97,7 @@ def teleFst (c a : Nat) (axis : PauliProduct) : PPMStmt :=
 def teleSnd (c a : Nat) : PPMStmt :=
   .measure (c + 1) [(⟨a, .x⟩ : PFactor)]
 
-/-- **THEY ARE INCOMPATIBLE.** -/
+/-- **They are incompatible.** -/
 theorem tele_incompatible (c a : Nat) (axis : PauliProduct)
     (hax : ∀ f ∈ axis, f.qubit ≠ a) :
     ppmCompat (teleFst c a axis) (teleSnd c a) = false := by
@@ -110,7 +110,7 @@ theorem tele_distinct (c a : Nat) (axis : PauliProduct) :
   simp only [teleFst, teleSnd, PPMStmt.measure.injEq] at h
   exact Nat.succ_ne_self c h.1.symm
 
-/-- **THE HEADLINE: NO LAYERING MAY GROUP THEM.**  Put the teleport block's two measurements
+/-- **The headline: no layering may group them.**  Put the teleport block's two measurements
 in one layer and the checker returns `false`.  This is the first time in this repo that the
 compatibility clause rejects anything, and it rejects the construction the compiled program emits
 roughly ten thousand times. -/
@@ -127,7 +127,7 @@ theorem tele_pair_not_layerable (c a : Nat) (axis : PauliProduct)
   unfold layeringOK admissible
   simp [hd, hd', hc]
 
-/-- **AND SERIALISING THEM IS ACCEPTED** — so §3 is a statement about PARALLELISM, not a
+/-- **And serialising them is accepted** — so §3 is a statement about parallelism, not a
 degenerate checker that rejects everything.  Two singleton layers pass. -/
 theorem tele_pair_serialises (c a : Nat) (axis : PauliProduct) :
     layeringOK ppmCompat 2
@@ -138,14 +138,14 @@ theorem tele_pair_serialises (c a : Nat) (axis : PauliProduct) :
 
 /-! ## §4. Non-vacuity and negative controls.
 
-`acCount_teleport`'s hypothesis must be SATISFIABLE, or §2 and §3 say nothing. -/
+`acCount_teleport`'s hypothesis must be satisfiable, or §2 and §3 say nothing. -/
 
 /-- A concrete axis on wires `0,1` with the ancilla at wire `2`: the freshness hypothesis holds. -/
 def sampleAxis : PauliProduct := [⟨0, .z⟩, ⟨1, .z⟩]
 
 theorem sampleAxis_fresh : ∀ f ∈ sampleAxis, f.qubit ≠ 2 := by decide
 
-/-- **THE INSTANCE.**  A real teleport block, and the checker rejects the parallel layering of
+/-- **The instance.**  A real teleport block, and the checker rejects the parallel layering of
 it.  So the obligation is inhabited and the rejection is not vacuous. -/
 theorem sample_tele_rejected :
     layeringOK ppmCompat 2
@@ -153,8 +153,8 @@ theorem sample_tele_rejected :
         [[teleFst 0 2 sampleAxis, teleSnd 0 2]] = false :=
   tele_pair_not_layerable 0 2 sampleAxis sampleAxis_fresh
 
-/-- **THE ATTRIBUTABLE NEGATIVE CONTROL.**  Two measurements on DISJOINT wires ARE compatible
-and DO layer — same checker, same width, opposite verdict.  So the rejection above is attributable to
+/-- **The attributable negative control.**  Two measurements on disjoint wires are compatible
+and do layer — same checker, same width, opposite verdict.  So the rejection above is attributable to
 the shared ancilla, not to the checker being unsatisfiable at width 2. -/
 theorem disjoint_pair_layers :
     layeringOK ppmCompat 2
@@ -167,7 +167,7 @@ theorem disjoint_pair_compatible :
     ppmCompat (PPMStmt.measure 0 [⟨0, .z⟩]) (PPMStmt.measure 1 [⟨1, .z⟩]) = true := by
   decide
 
-/-- **`allCompat` WOULD HAVE ACCEPTED THE ANTICOMMUTING PAIR.**  The discriminating pair: the
+/-- **`allCompat` would have accepted the anticommuting pair.**  The discriminating pair: the
 same layering, the same width, the same statements — accepted by the relation every previous instance
 in this repo used, rejected by the real one.  This is the defect, exhibited. -/
 theorem allCompat_accepts_what_ppmCompat_rejects :
@@ -181,9 +181,9 @@ theorem allCompat_accepts_what_ppmCompat_rejects :
 
 /-! ## §5. The adaptive arm is worse than anticommuting.
 
-The `π/8` arm emits `.measureSel [c] (c+1) [⟨a,.y⟩] [⟨a,.x⟩]` — the basis is selected FROM outcome
+The `π/8` arm emits `.measureSel [c] (c+1) [⟨a,.y⟩] [⟨a,.x⟩]` — the basis is selected from outcome
 slot `c`, which the preceding `.measure c` binds.  No compatibility relation can repair that: it is a
-data dependency, not an algebraic one.  What IS expressible here is that both branch axes anticommute
+data dependency, not an algebraic one.  What is expressible here is that both branch axes anticommute
 with the first measurement, so even ignoring the dependency the pair is unschedulable. -/
 
 /-- Both branches of the adaptive arm measure the ancilla in a basis anticommuting with `Z_a`. -/
@@ -203,7 +203,7 @@ theorem adaptive_branches_also_anticommute (a : Nat) (axis : PauliProduct)
   rw [h0]
   simp [overlapMismatch, List.find?]
 
-/-- **SO THE ADAPTIVE PAIR IS REJECTED TOO**, on purely algebraic grounds, before the data
+/-- **So the adaptive pair is rejected too**, on purely algebraic grounds, before the data
 dependency is even considered. -/
 theorem adaptive_pair_not_layerable (c a : Nat) (axis : PauliProduct)
     (hax : ∀ f ∈ axis, f.qubit ≠ a) :

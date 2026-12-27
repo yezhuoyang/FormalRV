@@ -31,26 +31,26 @@ open FormalRV.QParamSpec.Basis (minusAt minusAt_update_self cnot_minusAt z_minus
 open Matrix
 
 /-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §12. THE PROOF LANE — obligations DISCHARGED
+## §12. The proof lane — obligations discharged
 
-Every theorem here carries the EXACT type of the `DJObligations` field it is named after, so the
+Every theorem here carries the exact type of the `DJObligations` field it is named after, so the
 bundle can be assembled field-for-field with no restatement.  A field absent from this section is
-NOT proved: there is no partial credit, and there is no `sorry` in this file.
+not proved: there is no partial credit, and there is no `sorry` in this file.
 
 Read §11's ledger item 8 first.  Discharging a field here moves it out of that ledger and
-NOWHERE else; the four §8 payoff theorems stay statements about a hypothesis until the WHOLE
+nowhere else; the four §8 payoff theorems stay statements about a hypothesis until the whole
 bundle is closed.
 ════════════════════════════════════════════════════════════════════════════════════════════ -/
 
-/-- **DISCHARGED — `DJObligations.loopsLiveSource`.**
+/-- **Discharged — `DJObligations.loopsLiveSource`.**
 
-    Every loop of the SOURCE program has a positive trip count at a `W`-admitted point.  All three
+    Every loop of the source program has a positive trip count at a `W`-admitted point.  All three
     `forRange`s run `i ∈ [0, n)` and all three bodies are gate leaves, which `loopsRun` accepts
     unconditionally — so the entire content of this obligation is `W1`, and the proof consumes `W1`
     and nothing else.  ∀ `dim`, ∀ `env`.
 
-    This is the field §9's FINDING 1 shows the record's own `loopsLive` CANNOT supply: there the
-    subject is the ELABORATE, whose `forRange`s have already been unrolled into `.seq` chains, so
+    This is the field §9's finding 1 shows the record's own `loopsLive` cannot supply: there the
+    subject is the elaborate, whose `forRange`s have already been unrolled into `.seq` chains, so
     `loopsRun`'s catch-all returns `true` at every environment including the zero-trip ones.
     And it is blind to the oracle's own loop (§11 item 7): `loopsRun` has no `.call` arm. -/
 theorem dj_loopsLiveSource_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) :
@@ -72,13 +72,13 @@ theorem dj_loopsLiveSource_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) 
 /-! ### §12.1 Groundness — the Layer-1 half of `lowers`, at abstract `n` and `a`
 
 `GadgetSpec.lowers` asks for a `BaseCom`.  `Circ.toBaseCom` returns `none` on any surviving
-`.call`, `.ite`, `forRange*` or `.inv`, so the FIRST thing `lowers` needs is that elaboration has
+`.call`, `.ite`, `forRange*` or `.inv`, so the first thing `lowers` needs is that elaboration has
 removed all four — which is exactly `FormalRV.QParam.isGround`.  Nothing below evaluates `n` or `a`:
 the loops are handled by `isGround_unrollAsc` at an abstract trip count and the oracle's
 compile-time `ite` by a case split on its predicate, so this is a ∀-width statement.
 -/
 
-/-- The oracle's definition, DOC-INSENSITIVELY.  `GadgetDef` carries `doc : String`, so a
+/-- The oracle's definition, doc-insensitively.  `GadgetDef` carries `doc : String`, so a
     `genv.find nm = some ⟨…⟩` equation is prose-sensitive and a docstring edit breaks the build.
     The `Defines` shape (`Ex2_Adder.lean:158-180`) is the one to use, and this is it. -/
 theorem djOracle_defines :
@@ -89,21 +89,21 @@ theorem djOracle_defines :
             (Circ.CX (.var "i") (.var "n")) Circ.skip) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **THE ORACLE ELABORATES GROUND, ∀ `a`, ∀ `n`, ∀ fuel ≥ 2.**
+/-- **The oracle elaborates ground, ∀ `a`, ∀ `n`, ∀ fuel ≥ 2.**
 
-    One `forRange` whose body is an `ite` ON THE BINDER — the shape `SPECS.md` §1, §2 and §4 share
-    (DJ's oracle, Grover's X-mask, `unaryQROMSeg`'s leaf).  The `ite` is resolved AT ELABORATION,
+    One `forRange` whose body is an `ite` on the binder — the shape `SPECS.md` §1, §2 and §4 share
+    (DJ's oracle, Grover's X-mask, `unaryQROMSeg`'s leaf).  The `ite` is resolved at elaboration,
     so each cell is either a ground `CX` or `skip`; `isGround_unrollAsc` then lifts that to the
-    whole unrolling at an ABSTRACT trip count. -/
+    whole unrolling at an abstract trip count. -/
 theorem djOracle_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE aE : GExpr) :
     FormalRV.QParam.isGround
       (elabAt djGenv aenv (f + 4) env (Circ.call "djOracle" [nE, aE] MapExpr.idM)) = true := by
   obtain ⟨d, hfind, hparams, hbody⟩ := djOracle_defines
-  -- THE FUEL IS A SHAPE, `f + 4`, AND ALL FOUR LEVELS ARE FORCED: one for the `call`, one for
-  -- the `forRange`, one for the `ite` in its body, and — the one that is easy to miss — ONE FOR
-  -- THE LEAF.  At fuel `0` elaboration is the IDENTITY (`elab_fuel_zero`), so the cell would come
-  -- back as `CX (var "i") …` with the binder UNLITERALISED, which `isGround` rejects.  Dropping
-  -- the fourth level does not make this theorem harder to prove; it makes it FALSE.
+  -- The fuel is a shape, `f + 4`, and all four levels are forced: one for the `call`, one for
+  -- the `forRange`, one for the `ite` in its body, and — the one that is easy to miss — one for
+  -- The leaf.  At fuel `0` elaboration is the identity (`elab_fuel_zero`), so the cell would come
+  -- back as `CX (var "i") …` with the binder unliteralised, which `isGround` rejects.  Dropping
+  -- the fourth level does not make this theorem harder to prove; it makes it false.
   -- `f + 4` and `f + 1 + 1 + 1 + 1` are defeq but not syntactically equal and `rw` matches
   -- syntactically, so `show` is what re-associates them.
   show FormalRV.QParam.isGround
@@ -117,9 +117,9 @@ theorem djOracle_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE aE :
         (Circ.ite (GPred.testBit (.lit (aE.eval env aenv)) (.var "i"))
           (Circ.CX (.var "i") (.lit (nE.eval env aenv))) Circ.skip))) = true
   rw [FormalRV.QParam.elab_forRange]
-  -- ABSTRACT TRIP COUNT — nothing here evaluates `n`
+  -- Abstract trip count — nothing here evaluates `n`
   refine FormalRV.QParam.isGround_unrollAsc (fun k => ?_) _
-  -- ONE CELL: the compile-time branch RESOLVES, and both arms are ground
+  -- One cell: the compile-time branch resolves, and both arms are ground
   rw [FormalRV.QParam.elab_ite]
   cases (GPred.testBit (GExpr.lit (aE.eval env aenv)) (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv
@@ -140,12 +140,12 @@ theorem hBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr
   rw [FormalRV.QParam.elab_H]
   rfl
 
-/-- **THE JOINT READOUT BAND ELABORATES GROUND**, ∀ trip count, ∀ fuel ≥ 5.
+/-- **The joint readout band elaborates ground**, ∀ trip count, ∀ fuel ≥ 5.
 
-    `forRange i 0 n (mzInto (b+i) (base+i))` -- with `base` the unit's OWN record base, which
+    `forRange i 0 n (mzInto (b+i) (base+i))` -- with `base` the unit's own record base, which
     for a program is its declared `q:` width -- is literally the last line of `dj`, the last of
     `grover`, and the whole body of `measurePhase` — the largest object these programs share, at
-    its Layer-1 half.  FIVE fuel levels, and they are all forced: `forRange`, the
+    its Layer-1 half.  Five fuel levels, and they are all forced: `forRange`, the
     `seq`, the `cif`, the `seq` inside it, and the leaf. -/
 theorem recordBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE recE : GExpr) :
     FormalRV.QParam.isGround
@@ -159,7 +159,7 @@ theorem recordBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE re
     FormalRV.QParam.elab_X]
   rfl
 
-/-- **THE WHOLE DEUTSCH–JOZSA PROGRAM ELABORATES GROUND — ∀ `n`, ∀ `a`, ∀ `rec`, ∀ fuel ≥ 10.**
+/-- **The whole Deutsch–Jozsa program elaborates ground — ∀ `n`, ∀ `a`, ∀ `rec`, ∀ fuel ≥ 10.**
 
     This is the Layer-1 half of `DJObligations.lowers`: `Circ.toBaseCom` returns `none` on any
     surviving `.call`, `.ite`, `forRange*` or `.inv`, so without this there is no `BaseCom` for `S`
@@ -167,7 +167,7 @@ theorem recordBand_elab_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE re
     trip count and the oracle's compile-time branch by a case split, so it is a ∀-width statement
     and not a measurement at one size.
 
-    TEN fuel levels, and the bound is TIGHT in shape, not generous: five `.seq` nodes peel one
+    Ten fuel levels, and the bound is tight in shape, not generous: five `.seq` nodes peel one
     level each, and the deepest component (the record band) then needs five of its own. -/
 theorem djProg_elab_isGround (env : VarEnv) (f : Nat) :
     FormalRV.QParam.isGround (elabAt djGenv [] (f + 10) env djProg) = true := by
@@ -182,7 +182,7 @@ theorem djProg_elab_isGround (env : VarEnv) (f : Nat) :
   rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq,
     FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
-  -- `⨾` is `infixr:25` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the `isGround` conjunction nests to the RIGHT.
+  -- `⨾` is `infixr:25` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so the `isGround` conjunction nests to the right.
   refine ⟨hBand_elab_isGround [] env (f + 7) _,
           ?_, ?_, djOracle_elab_isGround [] env (f + 2) _ _,
           hBand_elab_isGround [] env (f + 3) _,
@@ -191,14 +191,14 @@ theorem djProg_elab_isGround (env : VarEnv) (f : Nat) :
   · rw [FormalRV.QParam.elab_H]; rfl
 
 
-/-- **DISCHARGED — `DJObligations.loopsLive`.**  Immediate from `djProg_elab_isGround` and
+/-- **Discharged — `DJObligations.loopsLive`.**  Immediate from `djProg_elab_isGround` and
     `loopsRun_of_isGround`: `djFuel = 64 = 54 + 10`, so the elaborate is ground and a ground
     circuit has no loop to run.
 
-    AND THAT IS EXACTLY WHY THE FIELD IS VACUOUS.  The proof never mentions `n`, never uses
-    `hw`, and would go through verbatim at `n = 0` — §9's FINDING 1, now with the discharge in
+    And that is exactly why the field is vacuous.  The proof never mentions `n`, never uses
+    `hw`, and would go through verbatim at `n = 0` — §9's finding 1, now with the discharge in
     hand rather than only the witness.  The obligation that does the work is
-    `dj_loopsLiveSource_holds`, on the SOURCE, where the `forRange`s still exist. Discharging this
+    `dj_loopsLiveSource_holds`, on the source, where the `forRange`s still exist. Discharging this
     field is bookkeeping; discharging that one is the guard. -/
 theorem dj_loopsLive_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
     loopsRun [] env (elabAt djGenv [] (djFuel env) env djProg) = true :=
@@ -256,14 +256,14 @@ theorem recordBand_elab_lowers {dim : Nat} (env : VarEnv) (g : Nat) (nE recE : G
     FormalRV.QParam.elab_X]
   exact lower_seq [] (lower_measure [] _ _ env off) (lower_cif [] (lower_X [] _ env off))
 
-/-- **DISCHARGED — `DJObligations.lowers`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point:
+/-- **Discharged — `DJObligations.lowers`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point:
     the elaboration of the Deutsch–Jozsa program lowers into the canonical IR, and the result does
     at least one operation.
 
     `0 < comOps` is not decoration and it is where the `X` gate earns its keep: a lowering that
     was `cskip`, or a `useq` chain of `cskip`s, would satisfy `= some C` and prove nothing.  The
     second component is `X (var "n")`, whose lowering is a single `embedU` leaf, so the count is
-    positive INDEPENDENTLY of `n` — this survives even the zero-trip point `W1` excludes. -/
+    positive independently of `n` — this survives even the zero-trip point `W1` excludes. -/
 theorem dj_lowers_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
     ∃ C : BaseCom dim,
       (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C
@@ -278,13 +278,13 @@ theorem dj_lowers_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
   obtain ⟨C5, h5⟩ := Option.isSome_iff_exists.mp
     (hBand_elab_lowers (dim := dim) env 57 (.var "n") 0)
   obtain ⟨C6, h6⟩ := Option.isSome_iff_exists.mp
-    -- the record base EXPRESSION is `rec + n`, not `rec`: `c[i]` is the slot, and the program
-    --   declares `q: rec + n`, so the slot's WIRE is `(rec + n) + i`.
+    -- the record base expression is `rec + n`, not `rec`: `c[i]` is the slot, and the program
+    --   declares `q: rec + n`, so the slot's wire is `(rec + n) + i`.
     (recordBand_elab_lowers (dim := dim) env 54 (.var "n") ((GExpr.var "rec").add (.var "n")) 0)
   have h2 : (elabAt djGenv [] (61 + 1) env (Circ.X (.var "n"))).toBaseCom [] dim env 0
       = some (Com.embedU (BaseUCom.X (0 + (GExpr.var "n").eval env []))) := by
     rw [FormalRV.QParam.elab_X]; rfl
-  -- the witness is NAMED, so `0 < comOps` is a computation on it and not a second existential
+  -- the witness is named, so `0 < comOps` is a computation on it and not a second existential
   have heq : (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0
       = some (Com.useq C1 (Com.useq (Com.embedU (BaseUCom.X (0 + (GExpr.var "n").eval env [])))
           (Com.useq C3 (Com.useq C4 (Com.useq C5 C6))))) := by
@@ -308,11 +308,11 @@ theorem dj_lowers_holds (dim : Nat) (env : VarEnv) (_hw : dj_W dim env) :
 
 /-! ### §12.3 `R` — the resource line.  independent path; no `BaseCom`, no state, no matrix
 
-`Circ.pevalAt` inlines the oracle call and leaves the three loops SYMBOLIC, so the cost expression
+`Circ.pevalAt` inlines the oracle call and leaves the three loops symbolic, so the cost expression
 below is a statement about all widths.  Everything here is `CostExpr` arithmetic; nothing in this
 section mentions the semantics, which is the norm rule 4 made structural. -/
 
-/-- A `CostExpr.sum` of a CONSTANT is that constant repeated — the shape all three of DJ's loops
+/-- A `CostExpr.sum` of a constant is that constant repeated — the shape all three of DJ's loops
     have (the oracle's is a constant under an `iteE`, handled next). -/
 theorem costSum_const (v : String) (lo hi : GExpr) (c : Cost) (env : VarEnv) (aenv : ArrEnv) :
     (CostExpr.sum v lo hi (CostExpr.lit c)).eval env aenv
@@ -335,9 +335,9 @@ theorem foldl_const_cliff (c : Cost) :
       simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Nat.succ_mul]
       omega
 
-/-- **The oracle loop: a constant under a compile-time branch sums to the POPULATION COUNT.**
+/-- **The oracle loop: a constant under a compile-time branch sums to the population count.**
 
-    Stated at an ABSTRACT guard `f : Nat → Bool`, which is the fix the first version needed:
+    Stated at an abstract guard `f : Nat → Bool`, which is the fix the first version needed:
     `Circ.pevalAt` builds the binder as `("i", <substituted lo>.eval env aenv + k) :: env`, so a
     lemma written at a hand-made environment cannot match.  ∀ list, ∀ accumulator. -/
 theorem foldl_guard_cost (f : Nat -> Bool) (c : Cost) :
@@ -360,17 +360,17 @@ theorem foldl_guard_cost (f : Nat -> Bool) (c : Cost) :
         omega
       · simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, hb, List.filter_cons]
 
-/-- `popCountBelow` IS the length of the filtered range — the bridge from §6's definition to the
+/-- `popCountBelow` is the length of the filtered range — the bridge from §6's definition to the
     shape `foldl_guard_cost` produces. -/
 theorem popCountBelow_eq_filter_length (n a : Nat) :
     popCountBelow n a = ((List.range n).filter (fun i => a.testBit i)).length := rfl
 
-/-- **DISCHARGED — `DJObligations.R_holds`.**  The symbolic cost of the partially-evaluated
-    program EXISTS and is the closed form of §6, at every environment and every array environment.
+/-- **Discharged — `DJObligations.R_holds`.**  The symbolic cost of the partially-evaluated
+    program exists and is the closed form of §6, at every environment and every array environment.
 
     The independent path, end to end, and it never touches the semantics: `Circ.pevalAt` inlines
-    the oracle call and keeps all three loops SYMBOLIC, `Circ.costSym` walks that to a `CostExpr`
-    with three `sum` nodes, and the two fold lemmas evaluate them at an ABSTRACT width —
+    the oracle call and keeps all three loops symbolic, `Circ.costSym` walks that to a `CostExpr`
+    with three `sum` nodes, and the two fold lemmas evaluate them at an abstract width —
 
         Σ_{i<n} cliff 1  +  cliff 1  +  cliff 1
           +  Σ_{i<n} (if testBit a i then cliff 1 else 0)
@@ -381,7 +381,7 @@ theorem popCountBelow_eq_filter_length (n a : Nat) :
     the record with the measurement itself, so only the `X q` reset remains.
 
     Composed with `GadgetSpec.R_holds_at_every_env` this yields `Circ.costN? = some (djCost n a)`
-    for ALL sizes — a ∀-parametric resource claim, not a measurement at one point.
+    for all sizes — a ∀-parametric resource claim, not a measurement at one point.
 
     Nothing in this proof mentions `BaseCom`, `c_eval`, or a matrix.  That is `SPEC_NORM` rule 4
     made structural. -/
@@ -390,8 +390,8 @@ theorem dj_R_holds : ∃ ce : CostExpr,
   refine ⟨_, rfl, ?_⟩
   intro env aenv
   show (CostExpr.eval env aenv _) = _
-  -- THREE SEPARATE PASSES, AND THE ORDER IS FORCED.  `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq` distributes `+` into
-  -- components, so it must NOT run until the folds have been rewritten at `Cost` level — that is
+  -- Three separate passes, and the order is forced.  `FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq` distributes `+` into
+  -- components, so it must not run until the folds have been rewritten at `Cost` level — that is
   -- why it is not a `@[simp]` lemma.
   simp only [CostExpr.eval]
   simp only [foldl_const_cliff, foldl_guard_cost]

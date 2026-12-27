@@ -200,7 +200,7 @@ theorem ins_Q (F : Nat) (c : Ctx) {dim bits cm gSep p reg add : Nat}
       (lk_ne _ (by decide) (wordVar c g z)) (lookupVar_withVar_shadows _ _ _))]
   exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp])
 
-/-- **`geInsertRunway` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`geInsertRunway` from its three calls' rows.** -/
 theorem ins_parsedCall (F dim bits cm gSep p reg add : Nat) (c : Ctx)
     (hc : Binds c (insBinds dim bits cm gSep p reg add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

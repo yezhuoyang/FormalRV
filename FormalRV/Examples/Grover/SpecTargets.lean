@@ -35,7 +35,7 @@ open FormalRV.QParamSpecPPM.Obligation
 
 /-! ## §1 The three units (b2) already covers — single-qubit rotation axis
 
-`primer` and `DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
+`primer` and `DJ` carry these blocks byte-identically (12 of their 13 units are the same
 text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
 both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below is the `rfl` that
 holds that claim to the artifacts instead of to this comment. -/
@@ -48,7 +48,7 @@ qppm_source_row_def groverProgram from "FormalRV/Examples/Grover/Grover.qppm"
 
 /-! ## §3 Pins — the parse is what this file says it is
 
-A `qppm_spec_def` that silently produced an EMPTY block would elaborate fine and every theorem
+A `qppm_spec_def` that silently produced an empty block would elaborate fine and every theorem
 below would still typecheck.  These are `rfl`/`decide` facts about the parsed data, so they go red
 if the reader drifts. -/
 
@@ -56,15 +56,15 @@ example : groverIterate.assumes.isSome && groverIterate.ensures.isSome := by dec
 
 example : groverIterate.unit = "groverIterate" := by rfl
 
-/-- **THE `resource` COLUMN IS EMPTY ON THIS RAIL, BY CONSTRUCTION** — `SpecParse` §1 drops the
+/-- **The `resource` column is empty on this rail, by construction** — `SpecParse` §1 drops the
 `.qppm` resource line because its vocabulary (`meas`/`frame`/`magicT`/`synthEps`/`bound`) is not
 `ResKey`'s ten.  Pinned here so nobody quotes `specCostOK` over one of these blocks as a resource
-result: over an empty `resource` it is VACUOUSLY TRUE.  The PPM resource column is
+result: over an empty `resource` it is vacuously true.  The PPM resource column is
 `Spec.specPPMCostOK`'s job. -/
 
 example : groverIterate.resource = [] := by rfl
 
-/-- THE `define` TABLE RODE ACROSS.  `groverIterate`'s `ensures` applies `l1Update`; with an
+/-- The `define` table rode across.  `groverIterate`'s `ensures` applies `l1Update`; with an
 empty `DefEnv` that call denotes `0` and the clause becomes "the gadget outputs the zero vector".
 This pins that the artifact's own table is non-empty and contains the name. -/
 

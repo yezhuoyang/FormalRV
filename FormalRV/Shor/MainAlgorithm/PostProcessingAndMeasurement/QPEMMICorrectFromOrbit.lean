@@ -162,7 +162,7 @@ theorem QPE_MMI_correct_from_Shor_orbit_state
 /-- **`QPE_MMI_correct_assuming_orbit_factorization`**: the QPE peak bound from a single
 existential hypothesis.
 
-Replaces the entire QPE semantic chain with a SINGLE existential
+Replaces the entire QPE semantic chain with a single existential
 hypothesis `h_orbit_exists`: "there exist orthonormal eigenstates β
 and an orbit-form state whose partial-measurement probability matches
 `Shor_final_state`'s." Given this hypothesis, the QPE peak bound

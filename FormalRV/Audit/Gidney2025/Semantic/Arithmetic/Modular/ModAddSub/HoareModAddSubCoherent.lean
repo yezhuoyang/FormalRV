@@ -657,7 +657,7 @@ theorem values_withBase (c : Ctx) (dim off0 bits cb : Nat) (hv : Values c dim of
     by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hcb,
     by simp [Ctx.withVar, Ctx.lookupVar]⟩
 
-/-- THE ROW'S CLAUSE at one amplitude, proved from the lowered body -/
+/-- The row's clause at one amplitude, proved from the lowered body -/
 theorem block_clause (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb)
     (α : ℕ → ℂ) (hr : SProp'.holds gDefs F { c with amps := ("α", α) :: c.amps } row.requires) :
     BlockAt row gDefs F { c with amps := ("α", α) :: c.amps } dim (commandAt dim off bits cb) := by
@@ -685,7 +685,7 @@ theorem placed (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim of
   intro α hr
   exact block_clause F c dim off bits cb hv α hr
 
-/-- THE ROW AT EVERY PLACEMENT -/
+/-- The row at every placement -/
 theorem placed_row (F : Nat) (c : Ctx) (dim off0 bits cb : Nat) (hv : Values c dim off0 bits cb) :
     PlacedRow row gDefs F c dim (fun off ↦ commandAt dim off bits cb) :=
   fun off _ ↦ placed F _ dim off bits cb (values_withBase c dim off0 bits cb hv off)
@@ -735,7 +735,7 @@ theorem family_delta (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c 
     rw [delta_amplitude c dim bits p0 hm p hp, ite_eq_right hne, zero_smul]
   · intro h; exact absurd hm h
 
-/-- THE CELLS TRIPLE FROM THE PLACED ROW ALONE -/
+/-- The cells triple from the placed row alone -/
 theorem cells_of_placed (F : Nat) (c : Ctx) (dim off bits cb : Nat)
     (hv : Values c dim off bits cb) (h : LayoutAt dim off bits cb)
     (a b : Nat) (ha : a < 2 ^ (bits + 1)) (hb : b < 2 ^ (bits + 1))
@@ -791,7 +791,7 @@ theorem cells_of_placed (F : Nat) (c : Ctx) (dim off bits cb : Nat)
   refine satCells_forgetRest _ _ hnamed _ ?_
   exact satCells_outerOf _ hMd _ _ (hM z hzlt) (hM z hzlt)
 
-/-- a basis input pinned on the three rails and the record band IS the row's input label at its
+/-- a basis input pinned on the three rails and the record band is the row's input label at its
 own spectator bits -/
 theorem labIn_of_facts (dim off bits cb a b : Nat) (f : Nat → Bool)
     (h0 : ∀ i, i < bits + 1 → f (off + 3 * i) = a.testBit i)

@@ -13,7 +13,7 @@ import FormalRV.Descent.CtrlGadget
 
 A **control site** is one frame in one execution: its control wire, its scratch wire, the wires its
 controlled body touches (calls inlined), and, at a window, the outer control the copy came from.
-`sitesTop` enumerates them at a parameter point by walking the SOURCE program along the same arms as
+`sitesTop` enumerates them at a parameter point by walking the source program along the same arms as
 `elimCtrlG`/`ctrlOneG`.  The rewrite is the controlled body on every site only if (`Site.ok`):
 
 1. control ≠ scratch;

@@ -32,27 +32,27 @@ open Matrix
 
 /-! ### §12.4 `N_refuted` — the Born read-off at the falsifying configuration
 
-This is the FIRST semantic obligation of the exercise suite to close: everything above §12.3 is
+This is the first semantic obligation of the exercise suite to close: everything above §12.3 is
 structural (groundness, the lowering's domain) or resource (`CostExpr` arithmetic).  Here the
 canonical path is walked end to end — `elabAt` ⟶ `Circ.toBaseCom` ⟶ `c_eval` ⟶ a trace — on one
 concrete configuration.
 
-**Instantiation is legitimate HERE and only here.**  `SPEC_NORM.md` rule 1 says a `#guard` at one
-size is a sanity check and never the claim; `N_false_at` is the one field whose CONTENT is a single
+**Instantiation is legitimate here and only here.**  `SPEC_NORM.md` rule 1 says a `#guard` at one
+size is a sanity check and never the claim; `N_false_at` is the one field whose content is a single
 configuration, so a proof at that configuration is the whole obligation rather than a sample of it.
 
-**The mechanism, in one line:** at `n = 1, a = 2` bit `0` of the secret is CLEAR, so `djOracle`
-emits NO `CX`; the two `H 0` gates then meet with nothing between them and CANCEL, input wire `0`
+**The mechanism, in one line:** at `n = 1, a = 2` bit `0` of the secret is clear, so `djOracle`
+emits no `CX`; the two `H 0` gates then meet with nothing between them and cancel, input wire `0`
 never leaves `|0⟩`, both `Com.meas` nodes take their `0` branch, the record band is never written,
 and `probAllRecordsZero` reads `1` where `dj_S` demands `0`.  That is exactly `W5` failing —
 `djF_overflow_is_constant` (§7) is the same fact on the function side. -/
 
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
 
-/-- **A MEASUREMENT WHOSE WIRE THE STATE ALREADY FIXES TO `0` TAKES THE `0` BRANCH, EXACTLY.**
+/-- **A measurement whose wire the state already fixes to `0` takes the `0` branch, exactly.**
 
-    ∀ `dim`, ∀ wire, ∀ BOTH branch programs, ∀ pure state — the `1` branch is not "small", it is
-    annihilated, so the surviving term is the `0` branch applied to the UNCHANGED state.
+    ∀ `dim`, ∀ wire, ∀ both branch programs, ∀ pure state — the `1` branch is not "small", it is
+    annihilated, so the surviving term is the `0` branch applied to the unchanged state.
 
     Reusable: this is the shape of every `Circ.mzInto` cell in `dj`, `grover` and `measurePhase`,
     and the hypotheses are exactly the two projector facts a per-wire argument supplies. -/
@@ -64,7 +64,7 @@ theorem meas_on_clear_wire {dim n : Nat} (A B : BaseCom dim)
     conj_outer_product (BaseUCom.proj n dim false) ψ, h1, h0, Matrix.conjTranspose_zero,
     Matrix.mul_zero, BaseCom.c_eval_zero, zero_add]
 
-/-- **THE TRACE OF A TWO-BRANCH PURE STATE.**  On DISTINCT basis labels the cross terms vanish
+/-- **The trace of a two-branch pure state.**  On distinct basis labels the cross terms vanish
     and the weight is `|a|² + |b|²`.  ∀ `dim`, ∀ coefficients, ∀ labels.
 
     The label-distinctness hypothesis is load-bearing, not bookkeeping: without it the cross
@@ -93,7 +93,7 @@ theorem trace_two_term {dim : Nat} (a b : ℂ) (f g : Nat → Bool)
   ring
 
 /-- The two branch labels at `djEnvOverflow`: everything `false` except wire `1`, which carries
-    `b`.  Wire `1` is the TARGET (`djN djEnvOverflow = 1`); the input band is `[0,1)`, wire `2`
+    `b`.  Wire `1` is the target (`djN djEnvOverflow = 1`); the input band is `[0,1)`, wire `2`
     is unused padding (`rec + n = 3` qubits are declared) and the record band is `[3,4)`. -/
 def ovF (b : Bool) : Nat → Bool := update (fun _ => false) 1 b
 
@@ -106,18 +106,18 @@ noncomputable def ovPsi : Matrix (Fin (2 ^ 4)) (Fin 1) ℂ :=
   (Real.sqrt 2 / 2 : ℂ) • f_to_vec 4 (ovF false)
     + ((-1 : ℂ) * (Real.sqrt 2 / 2 : ℂ)) • f_to_vec 4 (ovF true)
 
-/-- **THE LOWERING AT `djEnvOverflow`, WRITTEN OUT.**  `Circ.toBaseCom` is `noncomputable`, so
+/-- **The lowering at `djEnvOverflow`, written out.**  `Circ.toBaseCom` is `noncomputable`, so
     this cannot be `#eval`-ed or `decide`-d — it is `rfl`, i.e. the kernel's own reduction of the
     elaborator and the lowering at this environment.  §10's `#guard` on `comReady` only said the
-    lowering EXISTS; this says what it is. -/
+    lowering exists; this says what it is. -/
 noncomputable def djOverflowCom : BaseCom 4 :=
   Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H 0)))
     (Com.useq (Com.embedU (BaseUCom.X 1))
       (Com.useq (Com.embedU (BaseUCom.H 1))
-        -- the ORACLE, and it is EMPTY: `testBit 2 0 = false`, so the one loop cell is `skip`
+        -- the oracle, and it is empty: `testBit 2 0 = false`, so the one loop cell is `skip`
         (Com.useq (Com.useq Com.cskip Com.cskip)
           (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H 0)))
-            -- THE RELEASE, as `Circ.mzInto 0 ((rec+n)+0)` with `rec = 2`, `n = 1`, i.e. the
+            -- The release, as `Circ.mzInto 0 ((rec+n)+0)` with `rec = 2`, `n = 1`, i.e. the
             --   record slot is wire 3 (`djRecBase`).  The measurement writes record wire 3
             --   itself, and the reset is guarded by wire 3.
             (Com.useq Com.cskip
@@ -128,10 +128,10 @@ theorem djEnvOverflow_lowering :
     (elabAt djGenv [] (djFuel djEnvOverflow) djEnvOverflow djProg).toBaseCom [] 4 djEnvOverflow 0
       = some djOverflowCom := rfl
 
-/-- **THE TWO `H 0` GATES CANCEL.**  With no oracle `CX` between them the unitary prefix acts
+/-- **The two `H 0` gates cancel.**  With no oracle `CX` between them the unitary prefix acts
     only on the target wire, and the all-zero basis state goes to `ovPsi`.
 
-    The proof is a COMMUTATION, not a computation: `H 0` is moved past `X 1` and `H 1` by
+    The proof is a commutation, not a computation: `H 0` is moved past `X 1` and `H 1` by
     `pad_u_disjoint_comm` (disjoint wires) and then annihilated by `H_H_eq_one`.  Expanding the two
     `H 0`s instead would produce eight terms that have to recombine. -/
 theorem ov_prefix_vector :
@@ -162,20 +162,20 @@ theorem ov_prefix_vector :
   rw [update_idem, update_idem]
   rfl
 
-/-- Input wire `0` is `|0⟩`: the outcome-`1` projector ANNIHILATES the state. -/
+/-- Input wire `0` is `|0⟩`: the outcome-`1` projector annihilates the state. -/
 theorem proj0_true_ovPsi : BaseUCom.proj 0 4 true * ovPsi = 0 := by
   simp only [ovPsi, Matrix.mul_add, Matrix.mul_smul,
     proj_true_on_f_to_vec 4 0 (by omega), ovF_zero]
   simp
 
-/-- …and the outcome-`0` projector FIXES it. -/
+/-- …and the outcome-`0` projector fixes it. -/
 theorem proj0_false_ovPsi : BaseUCom.proj 0 4 false * ovPsi = ovPsi := by
   simp only [ovPsi, Matrix.mul_add, Matrix.mul_smul,
     proj_false_on_f_to_vec 4 0 (by omega), ovF_zero]
   simp
 
-/-- The record wire `3` reads 0 with certainty, so the TRUE projector annihilates it.  Needed now
-    that the release's second `Com.meas` guards on the RECORD rather than re-measuring the qubit. -/
+/-- The record wire `3` reads 0 with certainty, so the true projector annihilates it.  Needed now
+    that the release's second `Com.meas` guards on the record rather than re-measuring the qubit. -/
 theorem proj3_true_ovPsi : BaseUCom.proj 3 4 true * ovPsi = 0 := by
   simp only [ovPsi, Matrix.mul_add, Matrix.mul_smul,
     proj_true_on_f_to_vec 4 3 (by omega), ovF_three]
@@ -187,7 +187,7 @@ theorem proj3_false_ovPsi : BaseUCom.proj 3 4 false * ovPsi = ovPsi := by
     proj_false_on_f_to_vec 4 3 (by omega), ovF_three]
   simp
 
-/-- **THE CHANNEL.**  The whole lowered program, on `|0000⟩⟨0000|`, is `|ovPsi⟩⟨ovPsi|`:
+/-- **The channel.**  The whole lowered program, on `|0000⟩⟨0000|`, is `|ovPsi⟩⟨ovPsi|`:
     both `Com.meas` nodes see wire `0` already clear, so neither branch body ever fires. -/
 theorem ovCom_channel :
     c_eval djOverflowCom (pureOf 4 (fun _ => false)) = ovPsi * ovPsiᴴ := by
@@ -199,11 +199,11 @@ theorem ovCom_channel :
     conj_outer_product (uc_eval (BaseUCom.H 1 : BaseUCom 4)) _,
     conj_outer_product (uc_eval (BaseUCom.H 0 : BaseUCom 4)) _,
     ov_prefix_vector,
-    -- the FIRST `meas` guards on the QUBIT (clear), so the record write never fires …
+    -- the first `meas` guards on the qubit (clear), so the record write never fires …
     meas_on_clear_wire (Com.embedU (BaseUCom.X 3)) Com.cskip ovPsi
       proj0_true_ovPsi proj0_false_ovPsi,
     BaseCom.c_eval_skip,
-    -- … and the SECOND now guards on the RECORD (also clear, because nothing wrote it), so the
+    -- … and the second now guards on the record (also clear, because nothing wrote it), so the
     -- reset never fires either.  Before the record was real this was a second read of wire 0.
     meas_on_clear_wire (Com.embedU (BaseUCom.X 0)) Com.cskip ovPsi
       proj3_true_ovPsi proj3_false_ovPsi,
@@ -211,7 +211,7 @@ theorem ovCom_channel :
 
 /-- The state carries unit weight: `(√2/2)² + (−√2/2)² = 1`. -/
 theorem ovPsi_trace : Matrix.trace (ovPsi * ovPsiᴴ) = 1 := by
-  -- the two labels are `0` and `4`, and the `show` is what pins them: DEFEQ, not `decide`
+  -- the two labels are `0` and `4`, and the `show` is what pins them: defeq, not `decide`
   have hlab : funbool_to_nat 4 (ovF false) ≠ funbool_to_nat 4 (ovF true) := by
     show (0 : Nat) ≠ 4
     omega
@@ -225,10 +225,10 @@ theorem ovPsi_trace : Matrix.trace (ovPsi * ovPsiᴴ) = 1 := by
   rw [hsq]
   norm_num
 
-/-- **THE RECORD READS `0` WITH PROBABILITY `1` AT `djEnvOverflow`** — where `dj_S` demands
+/-- **The record reads `0` with probability `1` at `djEnvOverflow`** — where `dj_S` demands
     `0`, because `djA djEnvOverflow = 2 ≠ 0`.
 
-    Routed through `probAllRecordsZero_one` (§3), so the number is the SHIPPED `outcomeProb` at
+    Routed through `probAllRecordsZero_one` (§3), so the number is the shipped `outcomeProb` at
     this width and not a second read-off. -/
 theorem ov_probAllRecordsZero :
     probAllRecordsZero 4 (c_eval djOverflowCom (pureOf 4 (fun _ => false))) 3 1 = 1 := by
@@ -238,7 +238,7 @@ theorem ov_probAllRecordsZero :
   rw [conj_outer_product (BaseUCom.proj 3 4 false) ovPsi, proj3_false_ovPsi, ovPsi_trace]
   simp
 
-/-- **DISCHARGED — `DJObligations.N_refuted`.**  `dj_S` is FALSE at `djEnvOverflow`.
+/-- **Discharged — `DJObligations.N_refuted`.**  `dj_S` is false at `djEnvOverflow`.
 
     Together with `djEnvOverflow_violates_exactly_W5` (§7) this is a complete negative control:
     the configuration violates exactly one `W` clause, and the spec genuinely fails there.  A
@@ -274,7 +274,7 @@ without expanding `2ⁿ` terms.  The usable form is the operator identity `cnot_
 
       CNOT b c · P₋(c)  =  Z b · P₋(c)
 
-— on the `|−⟩` eigenspace of wire `c`, a `CNOT` INTO `c` *is* a `Z` on its control.  With it the
+— on the `|−⟩` eigenspace of wire `c`, a `CNOT` into `c` *is* a `Z` on its control.  With it the
 whole Deutsch–Jozsa front collapses per wire to `H · Z^{aᵢ} · H = X^{aᵢ}`, both of whose factors are
 already in the tree, and no `2ⁿ`-term sum appears anywhere in the argument.
 
@@ -295,7 +295,7 @@ theorem funbool_to_nat_update_ne (dim c : Nat) (hc : c < dim) (f : Nat → Bool)
   rw [update_eq, update_eq] at hc'
   exact Bool.noConfusion hc'
 
-/-- **THE `|−⟩` STATE CARRIES UNIT WEIGHT.**  ∀ `dim`, ∀ wire, ∀ surrounding assignment. -/
+/-- **The `|−⟩` state carries unit weight.**  ∀ `dim`, ∀ wire, ∀ surrounding assignment. -/
 theorem trace_minusAt (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
     Matrix.trace (minusAt dim c f * (minusAt dim c f)ᴴ) = 1 := by
   rw [minusAt, trace_two_term _ _ _ _ (funbool_to_nat_update_ne dim c hc f),
@@ -309,7 +309,7 @@ theorem trace_minusAt (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
 
 /-! ### The projector calculus on `minusAt`, off the `|−⟩` wire -/
 
-/-- A computational-basis projector on a wire OTHER than the `|−⟩` wire reads `f` there. -/
+/-- A computational-basis projector on a wire other than the `|−⟩` wire reads `f` there. -/
 theorem proj_minusAt (dim q c : Nat) (hq : q < dim) (hqc : q ≠ c) (b : Bool) (f : Nat → Bool) :
     BaseUCom.proj q dim b * minusAt dim c f
       = if f q = b then minusAt dim c f else 0 := by
@@ -345,7 +345,7 @@ theorem minusProj_f_to_vec (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
   simp only [ite_true, update_idem]
   rw [minusAt]
 
-/-- `minusProj` FIXES the `|−⟩` state — so it can be inserted anywhere in the operator chain. -/
+/-- `minusProj` fixes the `|−⟩` state — so it can be inserted anywhere in the operator chain. -/
 theorem minusProj_minusAt (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
     minusProj c dim * minusAt dim c f = minusAt dim c f := by
   have hcoef : (Real.sqrt 2 / 2 : ℂ) * (1 * (Real.sqrt 2 / 2 : ℂ))
@@ -359,7 +359,7 @@ theorem minusProj_minusAt (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
   simp only [Bool.false_eq_true, ite_false, ite_true, smul_smul]
   rw [← add_smul, hcoef, one_smul]
 
-/-- `minusProj` IS a single-wire pad — which is what makes every commutation below one lemma. -/
+/-- `minusProj` is a single-wire pad — which is what makes every commutation below one lemma. -/
 theorem minusProj_eq_pad (dim c : Nat) :
     minusProj c dim = pad_u dim c (rotation (Real.pi / 2) 0 Real.pi
       * BaseUCom.bool_to_matrix true * rotation (Real.pi / 2) 0 Real.pi) := by
@@ -372,11 +372,11 @@ theorem pad_comm_minusProj (dim q c : Nat) (hqc : q ≠ c) (A : Matrix (Fin 2) (
   rw [minusProj_eq_pad]
   exact pad_u_disjoint_comm' dim q c _ _ hqc
 
-/-- **THE KICKBACK, AS AN OPERATOR IDENTITY.**  On the `|−⟩` eigenspace of wire `c`, a
-    `CNOT` INTO that wire IS a `Z` on its control.
+/-- **The kickback, as an operator identity.**  On the `|−⟩` eigenspace of wire `c`, a
+    `CNOT` into that wire is a `Z` on its control.
 
     This — not the state-level `cnot_minusAt` — is the form Deutsch–Jozsa needs, because when the
-    oracle fires the input band is in `|+…+⟩`, which is NOT a basis state.  With this the whole
+    oracle fires the input band is in `|+…+⟩`, which is not a basis state.  With this the whole
     front collapses to `H · Z^{aᵢ} · H = X^{aᵢ}` per wire, with no `2ⁿ`-term sum anywhere. -/
 theorem cnot_minusProj (dim b c : Nat) (hb : b < dim) (hc : c < dim) (hbc : b ≠ c) :
     uc_eval (BaseUCom.CNOT b c : BaseUCom dim) * minusProj c dim
@@ -417,7 +417,7 @@ theorem cnot_off_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : 
 def recStep (f : Nat → Bool) (i r : Nat) : Nat → Bool :=
   update (update f r (xor (f r) (f i))) i false
 
-/-- **THE JOINT READOUT CELL, ON THE DENSITY RAIL.**  `mzInto i r`, lowered, maps the
+/-- **The joint readout cell, on the density rail.**  `mzInto i r`, lowered, maps the
     `|−⟩`-carrying state `minusAt dim c f` to `minusAt dim c (recStep f i r)` — the record wire
     picks up `f i` and the input wire is reset.
 
@@ -425,13 +425,13 @@ def recStep (f : Nat → Bool) (i r : Nat) : Nat → Bool :=
     the `Layer-2` half of the handoff's "single biggest shared missing object": the same cell is the
     last line of `dj`, the last line of `grover` and the whole body of `measurePhase`.
 
-    **AND IT NOW CARRIES `hr0 : f r = false` — THE RECORD-STARTS-AT-ZERO CONTRACT, AS A
-    HYPOTHESIS.** This is not a hypothesis added to make a proof go through; it is the precondition
+    **And it now carries `hr0 : f r = false` — the record-starts-at-zero contract, as a
+    hypothesis.** This is not a hypothesis added to make a proof go through; it is the precondition
     the cell genuinely has, and the old shape hid it. A record write is `r := r XOR outcome`
     (`GateLangLower.lean`, `.measure` arm), so the second `Com.meas` reads `xor (f r) (f i)`. With
     `f r = false` that is the outcome and the reset fires exactly when it should. With `f r = true`
-    the two cancel: the guard reads `false` on a SET input wire, the reset never runs, and the cell
-    does NOT compute `recStep`. The old cell could not see this because it re-measured the qubit
+    the two cancel: the guard reads `false` on a set input wire, the reset never runs, and the cell
+    does not compute `recStep`. The old cell could not see this because it re-measured the qubit
     rather than the record, so its guard never depended on `f r` at all.
 
     ⇒ This is the same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically
@@ -479,16 +479,16 @@ theorem recCell_minusAt (dim i r c : Nat) (hi : i < dim) (hr : r < dim) (hir : i
 
 /-! ### §D. The joint Born read-off, at an abstract band width -/
 
-/-- Peeling the band projector at its TOP index. -/
+/-- Peeling the band projector at its top index. -/
 theorem recProj_succ (dim rec n : Nat) :
     recProj dim rec (n + 1) = recProj dim rec n * BaseUCom.proj (rec + n) dim false := by
   show ((List.range (n + 1)).map _).prod = ((List.range n).map _).prod * _
   rw [List.range_succ, List.map_append, List.prod_append]
   simp
 
-/-- **THE BAND PROJECTOR ON A `|−⟩`-CARRYING STATE.**  It is the identity when every record wire
-    reads `0`, and ANNIHILATES otherwise — no partial collapse, because each record wire is already
-    in a computational eigenstate.  ∀ `dim`, ∀ band base, ∀ band WIDTH, ∀ assignment. -/
+/-- **The band projector on a `|−⟩`-carrying state.**  It is the identity when every record wire
+    reads `0`, and annihilates otherwise — no partial collapse, because each record wire is already
+    in a computational eigenstate.  ∀ `dim`, ∀ band base, ∀ band width, ∀ assignment. -/
 theorem recProj_minusAt (dim rec c : Nat) : ∀ (n : Nat),
     (∀ i, i < n → rec + i < dim) → (∀ i, i < n → rec + i ≠ c) → ∀ (f : Nat → Bool),
       recProj dim rec n * minusAt dim c f
@@ -509,7 +509,7 @@ theorem recProj_minusAt (dim rec c : Nat) : ∀ (n : Nat),
         rw [ite_eq_left (by simp [h]), ih (fun i hi => hd i (by omega)) (fun i hi => hc i (by omega)) f]
         simp [h]
 
-/-- **THE READ-OFF.**  `probAllRecordsZero` on a `|−⟩`-carrying state is `1` exactly when the
+/-- **The read-off.**  `probAllRecordsZero` on a `|−⟩`-carrying state is `1` exactly when the
     whole record band reads `0`, and `0` otherwise.  ∀ `dim`, ∀ band, ∀ width.
 
     This is the last shared object between DJ's `S`, Grover's `S` and `measurePhase`. -/

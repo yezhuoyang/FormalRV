@@ -85,7 +85,7 @@ hypotheses are the ones the repo's own headline uses. -/
 
 `BasicSettingRelaxed` drops the unused `2^bits ≤ 2N` bound, so `VerifiedCircuitSizing`'s
 `2N ≤ 2^bits` does not collapse the regime.  Proof: one `rw` with the syntactic
-AST-≡-repo-gate equality, then the EXISTING relaxed theorem.  Nothing is re-derived. -/
+AST-≡-repo-gate equality, then the existing relaxed theorem.  Nothing is re-derived. -/
 theorem astShorProgram_correct_relaxed
     (a ainv r N m bits : Nat)
     (h_basic_r : BasicSettingRelaxed a r N m bits)
@@ -98,7 +98,7 @@ theorem astShorProgram_correct_relaxed
   exact Shor_correct_with_sqir_verified_modmult_usable a r N m bits ainv
     h_basic_r h_sizing h_inv
 
-/-- **CAPSTONE — the FROZEN PROGRAM's success bound, at the relaxed setting.**
+/-- **Capstone — the frozen PROGRAM's success bound, at the relaxed setting.**
 
 The statement `DenoteU.shorProgram_succeedsU` should have had: `shorProgram` denotes a
 probability under the compositional denotation, and that probability is `≥ κ/(log₂N)⁴`,
@@ -139,7 +139,7 @@ theorem witness15_sizing : VerifiedCircuitSizing 15 5 :=
 
 theorem witness15_inv : (2 * 8) % 15 = 1 := by norm_num
 
-/-- **THE CANARY — the frozen program's bound, fully discharged, at an ODD modulus.**
+/-- **The canary — the frozen program's bound, fully discharged, at an odd modulus.**
 
 No hypotheses.  `N = 15`, and the bound holds.  The strict capstone
 (`DenoteU.shorProgram_succeedsU`) cannot state this: §1's `strict_hyps_exclude_odd` proves its
@@ -157,7 +157,7 @@ theorem strict_capstone_cannot_reach_15 (a r m bits : Nat)
 
 end FormalRV.Shor.ProgramAdapters
 
--- Axiom-cleanliness gates.  Note these are `#verify_clean` (build-FAILING), not `#print axioms`
+-- Axiom-cleanliness gates.  Note these are `#verify_clean` (build-failing), not `#print axioms`
 -- (which only prints): `FormalRV/Shor/Program/` carries 41 of the latter and 0 of the former, so
 -- a `sorry` there is green.  Adapters written from here on use the real gate.
 #verify_clean FormalRV.Shor.ProgramAdapters.strict_hyps_force_pow2

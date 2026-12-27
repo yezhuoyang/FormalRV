@@ -22,26 +22,26 @@ open Matrix FormalRV.Arithmetic
 
 /-! ## §12 The `Gate` layer, on the corpus rail — reuse, do not re-prove
 
-**`FormalRV/Arithmetic/` ALREADY CONTAINS THE SEMANTIC CORRECTNESS OF VANILLA SHOR'S
-ARITHMETIC** — the previous design's `Gate` IR, with `Cuccaro/`, `RippleCarryAdder/`,
+**`FormalRV/Arithmetic/` already contains the semantic correctness of vanilla Shor's
+arithmetic** — the previous design's `Gate` IR, with `Cuccaro/`, `RippleCarryAdder/`,
 `ModularAdder/`, `ModMult/`, `ModExp/` and their headline theorems (`cuccaro_adder_correct`,
 `cuccaro_adder_correct_full`, `gidney_adder_forward_with_propagation_applyNat`, …).  Those are the
-SAME circuits `Shor.prog` and `MeasAdder.prog` describe: `cuccaro_MAJ a b c` is
+same circuits `Shor.prog` and `MeasAdder.prog` describe: `cuccaro_MAJ a b c` is
 `CX c b ; CX c a ; CCX a b c`, which is the corpus's `MAJ` gadget verbatim, and
 `cuccaro_n_bit_adder_full` is `majChain ⨾ umaChainRev`, which is the corpus's `adder`.
 Re-deriving any of it here would be the largest second rail in the tree
 (`search-for-the-parametric-calculus-before-hand-rolling`).
 
-AND THE JOIN IS ONE INDUCTION, because the two layers already agree on the BASIS ACTION:
-`Gate.applyNat`'s arms are LITERALLY §2's conclusions —
+And the join is one induction, because the two layers already agree on the basis action:
+`Gate.applyNat`'s arms are literally §2's conclusions —
 `Gate.applyNat (CX c t) f = update f t (xor (f t) (f c))` is `c_eval_cx_basis`'s right-hand side.
 So the `Gate` tree's `Com` lowering relabels by `Gate.applyNat`, and every theorem in
 `FormalRV/Arithmetic/` about `Gate.applyNat` becomes a statement about `c_eval`.
 
-WHAT THIS DOES **NOT** DO.  It does not connect a `.prog` gadget to a `Gate` tree — that is the
+What this does **not** do.  It does not connect a `.prog` gadget to a `Gate` tree — that is the
 row's job, and for a loop gadget it is an induction relating `unrollHead`/`unrollDown`'s lowering
 to `cuccaro_maj_chain`/`cuccaro_uma_chain_reverse`'s recursion.  This section removes the
-SEMANTICS from that job and leaves only the SHAPE. -/
+semantics from that job and leaves only the shape. -/
 
 /-- the `Com` chain a `Gate` tree lowers to — the shape `Circ.toBaseCom` produces for a `.seq`
     chain of gate leaves. -/
@@ -52,11 +52,11 @@ noncomputable def gateCom (dim : Nat) : Gate → BaseCom dim
   | .CCX a b c => Com.embedU (BaseUCom.CCX a b c)
   | .seq g h   => Com.useq (gateCom dim g) (gateCom dim h)
 
-/-- **A `Gate` TREE IS A CONJUGATION BY ITS OWN UNITARY.**  `c_eval_gateCom` below says
-what the tree does to a BASIS state; this says what it does to an ARBITRARY one, and that is what a
-row over a SUPERPOSITION needs — `specTriple_of_conjugation` wants a matrix, not a basis action.
+/-- **A `Gate` tree is a conjugation by its own unitary.**  `c_eval_gateCom` below says
+what the tree does to a basis state; this says what it does to an arbitrary one, and that is what a
+row over a superposition needs — `specTriple_of_conjugation` wants a matrix, not a basis action.
 
-`Gate.I` IS WHERE `0 < dim` ENTERS (it is `Gate.WellTyped`'s whole content there): `gateCom` maps
+`Gate.I` is where `0 < dim` enters (it is `Gate.WellTyped`'s whole content there): `gateCom` maps
 it to `Com.cskip` whose `c_eval` is the identity, while `Gate.toUCom` maps it to `BaseUCom.ID 0`
 whose matrix is `pad_u dim 0 σi` — the identity only when the register is non-empty.  That is
 `Ex1_ParallelH`'s recorded defect D5, met again from the other side. -/
@@ -84,7 +84,7 @@ theorem c_eval_gateCom_conj {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g �
       rw [Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-- **A WELL-TYPED `Gate` TREE RELABELS BY `Gate.applyNat`.**  One induction, four leaves,
+/-- **A well-typed `Gate` tree relabels by `Gate.applyNat`.**  One induction, four leaves,
     each of which is one of §2's corollaries applied verbatim.  This is the whole bridge from the
     `FormalRV/Arithmetic/` correctness layer onto `c_eval`. -/
 theorem c_eval_gateCom {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g → ∀ (f : BasisFn),
@@ -110,21 +110,21 @@ theorem c_eval_gateCom {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g → �
 
 /-! ### §12b The head-first loop, as a `Gate` tree — the shape half of the reuse
 
-§12 removed the SEMANTICS from a reused row; this removes the SHAPE for the head-first loop,
+§12 removed the semantics from a reused row; this removes the shape for the head-first loop,
 which is the one `FormalRV/Arithmetic/`'s chains are written in.  The two recursions already line
-up: `unrollHead_succ` peels the FRONT with a SHIFTED body, and `cuccaro_maj_chain (n+1) q` is
+up: `unrollHead_succ` peels the front with a shifted body, and `cuccaro_maj_chain (n+1) q` is
 `MAJ q ⨾ cuccaro_maj_chain n (q+2)` — the same peel, with the shift realised as `q ↦ q+2`.
 
-This is the HEAD-first analogue of §10's `toBaseCom_unrollAsc`, and it is a genuinely different
-induction: `unrollAsc` appends at the END (seed-independent), `unrollHead` prepends and shifts, so
+This is the head-first analogue of §10's `toBaseCom_unrollAsc`, and it is a genuinely different
+induction: `unrollAsc` appends at the end (seed-independent), `unrollHead` prepends and shifts, so
 the trip function must be generalised in the induction. -/
 
-/-- the `Gate` tree a HEAD-FIRST loop builds. -/
+/-- the `Gate` tree a head-first loop builds. -/
 def headGate (gt : Nat → Gate) : Nat → Gate
   | 0     => Gate.I
   | n + 1 => Gate.seq (gt 0) (headGate (fun k => gt (k + 1)) n)
 
-/-- **A HEAD-FIRST `Circ` LOOP LOWERS TO THE MATCHING `Gate` TREE.**  With §12 this is a
+/-- **A head-first `Circ` loop lowers to the matching `Gate` tree.**  With §12 this is a
     reused chain's whole obligation: give the CELL's `Gate`, get the loop's. -/
 theorem toBaseCom_unrollHead_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     ∀ (n : Nat) (g : Nat → Circ) (gt : Nat → Gate),
@@ -144,13 +144,13 @@ theorem toBaseCom_unrollHead_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (of
       rw [hg 0, ih (fun k => g (k+1)) (fun k => gt (k+1)) (fun k => hg (k+1))]
       rfl
 
-/-- the `Gate` tree a DESCENDING loop builds, from an explicit seed — `downFrom`'s shape. -/
+/-- the `Gate` tree a descending loop builds, from an explicit seed — `downFrom`'s shape. -/
 def downGate (gt : Nat → Gate) : Gate → Nat → Gate
   | seed, 0     => seed
   | seed, n + 1 => downGate gt (Gate.seq seed (gt n)) n
 
-/-- a DESCENDING `Circ` loop lowers to the matching `Gate` tree.
-    A THIRD distinct induction: `downFrom_succ` changes the SEED, not the tail, so the seed must
+/-- a descending `Circ` loop lowers to the matching `Gate` tree.
+    A third distinct induction: `downFrom_succ` changes the seed, not the tail, so the seed must
     be generalised — `Elab.lean` says outright that the descending shape has no seed-independent
     peel rule. -/
 theorem toBaseCom_downFrom_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -173,7 +173,7 @@ theorem toBaseCom_downFrom_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off 
       rw [hs, hg m]
       rfl
 
-/-- the descending tree ALSO peels its LOWEST index at the OUTSIDE — which is the end
+/-- the descending tree also peels its lowest index at the outside — which is the end
     `cuccaro_uma_chain_reverse` peels.  Generalise the seed; the two ends are different. -/
 theorem downGate_succ_outer (gt : Nat → Gate) :
     ∀ (n : Nat) (seed : Gate),
@@ -185,7 +185,7 @@ theorem downGate_succ_outer (gt : Nat → Gate) :
 
 /-! ### §12b′ The ascending arm — the shape §12b was missing, and it is the common one
 
-**§12b SHIPPED `headGate` AND `downGate` AND NO ASCENDING ANALOGUE**, although `unrollAsc` (§10)
+**§12b shipped `headGate` and `downGate` and no ascending analogue**, although `unrollAsc` (§10)
 is by far the most frequent loop shape in the corpus.  The consequence was three hand-written
 copies of one induction, each re-proving that a `foldl` of `Com.useq`s is a `gateCom` of a
 left-nested `Gate.seq`:
@@ -197,20 +197,20 @@ left-nested `Gate.seq`:
 They differ only in which `Nat → Gate` they name.  This is the one lemma; each of the three is an
 instance of it plus a `rfl`-shaped identification of the family.
 
-`ascGate` is the SAME recursion the corpus's ascending families already use —
+`ascGate` is the same recursion the corpus's ascending families already use —
 `| 0 => I | n+1 => seq (acc n) (cell n)`.  A family written that way lowers by `rfl` at the step.
-A family written with a SPECIAL CASE at `1` (as `RippleCarryAdderDef.lean`'s three cascades are)
+A family written with a special case at `1` (as `RippleCarryAdderDef.lean`'s three cascades are)
 does **not**: it differs from `ascGate` by exactly one leading `Gate.I`, and since
-`gateCom dim Gate.I = Com.cskip` while `Com.useq Com.cskip x` is not `x` as a TERM, such a family
+`gateCom dim Gate.I = Com.cskip` while `Com.useq Com.cskip x` is not `x` as a term, such a family
 cannot be pinned by a `gateCom` equality at all.  It needs an `applyNat`-level bridge, where the
 `I` vanishes.  That is a property of the definition, not of this rule. -/
 
-/-- the `Gate` tree an ASCENDING loop builds — left-nested, seeded at `I`. -/
+/-- the `Gate` tree an ascending loop builds — left-nested, seeded at `I`. -/
 def ascGate (gt : Nat → Gate) : Nat → Gate
   | 0     => Gate.I
   | n + 1 => Gate.seq (ascGate gt n) (gt n)
 
-/-- **AN ASCENDING `Circ` LOOP LOWERS TO THE MATCHING `Gate` TREE** — the third and last of
+/-- **An ascending `Circ` loop lowers to the matching `Gate` tree** — the third and last of
     §12b's three inductions, and the one its consumers had been open-coding. -/
 theorem toBaseCom_unrollAsc_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (gt : Nat → Gate)
@@ -226,12 +226,12 @@ theorem toBaseCom_unrollAsc_gate {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
       rfl
 
-/-- **A LOOP IS ITS `p`-TH TRIP, WHEN EVERY OTHER TRIP IS THE IDENTITY ON WHAT IT SEES.**
+/-- **A loop is its `p`-th trip, when every other trip is the identity on what it sees.**
 
-THE HYPOTHESES ARE ABOUT ONE STATE, NOT ABOUT LOCALITY.  A frame lemma (“cell `q` writes only
+The hypotheses are about one state, not about locality.  A frame lemma (“cell `q` writes only
 its own block”) would be the obvious route and is much more work; this asks only that cells other
-than `p` fix the TWO states the loop ever presents them — the input, and the input after trip `p`.
-That is exactly what a runway row can supply, because its writer names ONE piece and `basisOf`
+than `p` fix the two states the loop ever presents them — the input, and the input after trip `p`.
+That is exactly what a runway row can supply, because its writer names one piece and `basisOf`
 pads every other piece with `|0⟩`, on which the gadget is the identity. -/
 theorem ascGate_only_trip (gt : Nat → Gate) (p : Nat) (f : BasisFn) :
     ∀ m, (∀ q, q < m → q ≠ p → Gate.applyNat (gt q) f = f) →
@@ -251,7 +251,7 @@ theorem ascGate_only_trip (gt : Nat → Gate) (p : Nat) (f : BasisFn) :
         · subst hpe; rw [ite_eq_right (by omega), ite_eq_left (by omega)]
         · rw [ite_eq_right hpM, ite_eq_right (by omega), hidf M (by omega) (by omega)]
 
-/-- ANTI-VACUITY: the hypotheses are INHABITED and the conclusion is NOT the identity — three
+/-- Anti-vacuity: the hypotheses are inhabited and the conclusion is not the identity — three
     trips, only trip 1 does anything, and it flips wire 0. -/
 theorem ascGate_only_trip_is_satisfiable :
     Gate.applyNat (ascGate (fun q => if q = 1 then Gate.X 0 else Gate.I) 3)
@@ -262,7 +262,7 @@ theorem ascGate_only_trip_is_satisfiable :
   simp only [ite_eq_left rfl]
   rfl
 
-/-- ANTI-VACUITY for §12b′: the ascending tree is INHABITED and the rule computes — two `X`
+/-- Anti-vacuity for §12b′: the ascending tree is inhabited and the rule computes — two `X`
     cells really do fold to `I ⨾ X ⨾ X`. -/
 theorem toBaseCom_unrollAsc_gate_is_satisfiable (dim : Nat) :
     ascGate (fun _ => Gate.X 0) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 0) := rfl
@@ -289,25 +289,25 @@ differently (`cond`/`bif` against `if … = true`, `read_idx k` against `3*k`) p
 difference once, at `hs`, instead of inside an induction. -/
 /-! ### §12b⁗ The two nestings compute the same function — `ascGate` ⇄ `headGate`
 
-**§12b SHIPPED BOTH NESTINGS AND NO BRIDGE BETWEEN THEM, AND THAT IS A REAL OBSTRUCTION, NOT
-AN AESTHETIC ONE.**  `Gate.seq` is a CONSTRUCTOR, so `((I;g₀);g₁);g₂` and `g₀;(g₁;(g₂;I))` are
-DIFFERENT TERMS — the exact defect `corpus-gates-are-not-term-equal-to-arithmetic-legacy` records,
+**§12b shipped both nestings and no bridge between them, and that is a real obstruction, not
+an aesthetic one.**  `Gate.seq` is a constructor, so `((I;g₀);g₁);g₂` and `g₀;(g₁;(g₂;I))` are
+different terms — the exact defect `corpus-gates-are-not-term-equal-to-arithmetic-legacy` records,
 where five factors in the same order but a different nesting broke a whole chain.
 
-WHO NEEDS IT.  A `.prog` loop written `for lo ≤ k < hi` elaborates to `unrollAsc`, i.e. `ascGate`
-(LEFT-nested).  Several legacy chains are RIGHT-nested — `cuccaro_maj_chain (n+1) q = MAJ q ⨾
+Who needs it.  A `.prog` loop written `for lo ≤ k < hi` elaborates to `unrollAsc`, i.e. `ascGate`
+(left-nested).  Several legacy chains are right-nested — `cuccaro_maj_chain (n+1) q = MAJ q ⨾
 cuccaro_maj_chain n (q+2)` is `headGate`'s shape.  `Shor.prog` dodged this by writing its
-`majChain` with `forRangeH`; `CainXu2026.prog`'s `relocMajChain` and `GE2021.prog`'s do NOT —
-they are plain ascending `for` loops over the SAME legacy chain.  Without this bridge every such
+`majChain` with `forRangeH`; `CainXu2026.prog`'s `relocMajChain` and `GE2021.prog`'s do not —
+they are plain ascending `for` loops over the same legacy chain.  Without this bridge every such
 transplant is blocked on a re-association that cannot be `rfl`.
 
-AND THE BRIDGE IS AT THE **`BasisFn`** LEVEL, WHERE IT IS FREE: `Gate.applyNat (seq a b) f` is
-`applyNat b (applyNat a f)`, and function composition IS associative even though `Gate.seq` is not.
-So the two trees are unequal as TERMS and equal as ACTIONS — which is all §4's driver ever asks
-for.  Do NOT look for a `Gate`-level equality; there is none, and chasing one is the trap. -/
+And the bridge is at the **`BasisFn`** level, where it is free: `Gate.applyNat (seq a b) f` is
+`applyNat b (applyNat a f)`, and function composition is associative even though `Gate.seq` is not.
+So the two trees are unequal as terms and equal as actions — which is all §4's driver ever asks
+for.  Do not look for a `Gate`-level equality; there is none, and chasing one is the trap. -/
 
-/-- a HEAD-first chain also peels its LAST cell — semantically.  The induction must
-    generalise BOTH the cell family and the state: the recursive call is at `gt ∘ succ`, not `gt`. -/
+/-- a head-first chain also peels its last cell — semantically.  The induction must
+    generalise both the cell family and the state: the recursive call is at `gt ∘ succ`, not `gt`. -/
 theorem applyNat_headGate_succ (gt : Nat → Gate) :
     ∀ (n : Nat) (f : BasisFn),
       Gate.applyNat (headGate gt (n+1)) f
@@ -331,8 +331,8 @@ theorem applyNat_ascGate_succ (gt : Nat → Gate) (m : Nat) (f : BasisFn) :
       = FormalRV.Arithmetic.Gate.applyNat (gt m)
           (FormalRV.Arithmetic.Gate.applyNat (ascGate gt m) f) := rfl
 
-/-- **THE BRIDGE.**  The ascending and head-first trees over the same cells are the same
-    BASIS ACTION.  This is what lets a plain `for` loop in a `.prog` reuse a right-nested legacy
+/-- **The bridge.**  The ascending and head-first trees over the same cells are the same
+    basis action.  This is what lets a plain `for` loop in a `.prog` reuse a right-nested legacy
     chain's correctness theorem. -/
 theorem applyNat_ascGate_eq_headGate (gt : Nat → Gate) :
     ∀ (n : Nat) (f : BasisFn),
@@ -345,7 +345,7 @@ theorem applyNat_ascGate_eq_headGate (gt : Nat → Gate) :
       show Gate.applyNat (gt m) (Gate.applyNat (ascGate gt m) f) = _
       rw [ih f, ← applyNat_headGate_succ gt m f]
 
-/-- ANTI-VACUITY, and it is the check that matters: the two trees really ARE different TERMS,
+/-- Anti-vacuity, and it is the check that matters: the two trees really are different terms,
     so the theorem above is not a restatement of `rfl`.  At two cells on distinct wires the
     nestings differ syntactically while their actions agree. -/
 theorem ascGate_ne_headGate_as_terms :
@@ -370,7 +370,7 @@ theorem ascGate_of_recursion {gt aux : Nat → Gate}
       --   transparency and closes.
       rfl
 
-/-- ANTI-VACUITY for §12b‴: the meta-rule FIRES on a real recursion of the shape it describes, and
+/-- Anti-vacuity for §12b‴: the meta-rule fires on a real recursion of the shape it describes, and
     the result is the tree §12b′ expects — not a fold of `Gate.I`. -/
 theorem ascGate_of_recursion_is_satisfiable :
     (fun n => Nat.rec Gate.I (fun k acc => Gate.seq acc (Gate.X k)) n) 2
@@ -378,8 +378,8 @@ theorem ascGate_of_recursion_is_satisfiable :
     ∧ ascGate (fun k => Gate.X k) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 1) :=
   ⟨ascGate_of_recursion (gt := fun k => Gate.X k) rfl (fun _ => rfl) 2, rfl⟩
 
-/-- the seed comes OUT of a descending tree: running `downGate gt seed n` is running `seed` and
-then the seedless tree.  Needed because `downGate`'s own recursion ABSORBS a cell into the seed,
+/-- the seed comes out of a descending tree: running `downGate gt seed n` is running `seed` and
+then the seedless tree.  Needed because `downGate`'s own recursion absorbs a cell into the seed,
 so no statement about `downGate gt Gate.I _` can be peeled without this. -/
 theorem applyNat_downGate_seed (gt : Nat → Gate) :
     ∀ (n : Nat) (seed : Gate) (f : BasisFn),
@@ -396,16 +396,16 @@ theorem applyNat_downGate_seed (gt : Nat → Gate) :
       rw [ih (Gate.seq Gate.I (gt m)) (Gate.applyNat seed f)]
       rfl
 
-/-- **COMPUTE THEN UNCOMPUTE.**  An ASCENDING run of a family followed by the DESCENDING
-run of the SAME family is the identity, provided each cell is an involution.
+/-- **Compute then uncompute.**  An ascending run of a family followed by the descending
+run of the same family is the identity, provided each cell is an involution.
 
-THIS IS THE SHAPE OF EVERY ANCILLA RESTORATION IN THE CORPUS — `qclaPRounds` /
+This is the shape of every ancilla restoration in the corpus — `qclaPRounds` /
 `qclaPRoundsInv`, `qclaCompute` / `qclaComputeInv`, `powerProduct` / `powerProductRelease`.  It is
-NOT the statement that the two trees are inverse GATES: it is about `applyNat`, where an
+not the statement that the two trees are inverse gates: it is about `applyNat`, where an
 involution's two applications cancel and `Gate.I` disappears.  A `gateCom`-level equality would be
-false, because the two trees are different TERMS.
+false, because the two trees are different terms.
 
-The cells' involutivity is a HYPOTHESIS, not a consequence: a `ccxLevel` is an involution only
+The cells' involutivity is a hypothesis, not a consequence: a `ccxLevel` is an involution only
 when its controls are off its own target band, which is a layout fact its caller must supply. -/
 theorem downGate_ascGate_cancel (L : Nat → Gate)
     (hinv : ∀ (k : Nat) (f : BasisFn), Gate.applyNat (L k) (Gate.applyNat (L k) f) = f) :
@@ -423,22 +423,22 @@ theorem downGate_ascGate_cancel (L : Nat → Gate)
           (Gate.applyNat (L M) (Gate.applyNat (L M) (Gate.applyNat (ascGate L M) f))) = _
       rw [hinv M, ih f]
 
-/-- ANTI-VACUITY, AND IT CHECKS THE THING THAT COULD BE WRONG: the two trees are DIFFERENT
-    TERMS, so the cancellation is not a restatement of `rfl`. -/
+/-- Anti-vacuity, and it checks the thing that could be wrong: the two trees are different
+    terms, so the cancellation is not a restatement of `rfl`. -/
 theorem downGate_ascGate_cancel_is_not_rfl :
     downGate (fun k => Gate.X k) Gate.I 2 ≠ ascGate (fun k => Gate.X k) 2 := by decide
 
-/-- **A FRAME CARRIES THROUGH A DESCENDING TREE.**  If every cell preserves a relation
+/-- **A frame carries through a descending tree.**  If every cell preserves a relation
 between two states, so does the whole tree.
 
-**THIS IS THE LEMMA A COMPUTE/UNCOMPUTE PAIR NEEDS AND `downGate_ascGate_cancel` DOES NOT
-SUPPLY.**  That one restores the ancilla from the state the FORWARD pass left.  In a real gadget
+**This is the lemma a compute/uncompute pair needs and `downGate_ascGate_cancel` does not
+supply.**  That one restores the ancilla from the state the forward pass left.  In a real gadget
 something else runs in between — `qclaCarry`'s G and C rounds — and the uncompute's input only
-AGREES with that state on the bands it reads, without being equal to it.  Turning agreement-before
+agrees with that state on the bands it reads, without being equal to it.  Turning agreement-before
 into agreement-after is exactly this induction, and nothing weaker will do.
 
 `P` is arbitrary: the caller supplies "these two states agree on the wires this tree reads and
-writes", which is a statement about ITS layout and not about `Gate`. -/
+writes", which is a statement about its layout and not about `Gate`. -/
 theorem downGate_frame {P : BasisFn → BasisFn → Prop} (L : Nat → Gate)
     (hL : ∀ (k : Nat) (f g : BasisFn), P f g →
       P (Gate.applyNat (L k) f) (Gate.applyNat (L k) g)) :
@@ -454,7 +454,7 @@ theorem downGate_frame {P : BasisFn → BasisFn → Prop} (L : Nat → Gate)
       show P (Gate.applyNat (downGate L (Gate.seq seed (L M)) M) f) _
       exact ih (Gate.seq seed (L M)) (fun a b hab => hL M _ _ (hs a b hab)) f g h
 
-/-- ANTI-VACUITY: the frame rule fires on a real tree and a real relation — two states that agree
+/-- Anti-vacuity: the frame rule fires on a real tree and a real relation — two states that agree
     at wire `0` still agree there after two `X`s on wire `1`. -/
 theorem downGate_frame_is_satisfiable (f g : BasisFn) (h : f 0 = g 0) :
     Gate.applyNat (downGate (fun _ => Gate.X 1) Gate.I 2) f 0
@@ -466,7 +466,7 @@ theorem downGate_frame_is_satisfiable (f g : BasisFn) (h : f 0 = g 0) :
       exact hab)
     2 Gate.I (fun _ _ hab => hab) f g h
 
-/-- **A DESCENDING TREE LEAVES ALONE WHAT EVERY CELL LEAVES ALONE.**  The `_off` companion
+/-- **A descending tree leaves alone what every cell leaves alone.**  The `_off` companion
 of `downGate_frame`, and the same seed-generalising induction. -/
 theorem downGate_off (L : Nat → Gate) (w : Nat)
     (hL : ∀ (k : Nat) (f : BasisFn), Gate.applyNat (L k) f w = f w) :
@@ -482,13 +482,13 @@ theorem downGate_off (L : Nat → Gate) (w : Nat)
         show Gate.applyNat (L M) (Gate.applyNat seed a) w = a w
         rw [hL M, hs a]) f
 
-/-- **UNCOMPUTE THEN COMPUTE** — the other direction of `downGate_ascGate_cancel`.
+/-- **Uncompute then compute** — the other direction of `downGate_ascGate_cancel`.
 
-IT IS A SEPARATE INDUCTION, not a corollary.  `downGate`'s recursion absorbs a cell into the
-SEED and `ascGate`'s appends one to the TAIL, so the two orders peel at opposite ends and neither
+It is a separate induction, not a corollary.  `downGate`'s recursion absorbs a cell into the
+seed and `ascGate`'s appends one to the tail, so the two orders peel at opposite ends and neither
 statement follows from the other by symmetry.  `CainXu2026.prog`'s `qclaCarryInv` needs
 exactly this arm: it runs `P ; C⁻¹ ; G⁻¹ ; P⁻¹` after `qclaCarry`'s `P ; G ; C ; P⁻¹`, so the
-middle join is a DESCENDING pass followed by the matching ASCENDING one. -/
+middle join is a descending pass followed by the matching ascending one. -/
 theorem ascGate_downGate_cancel (L : Nat → Gate)
     (hinv : ∀ (k : Nat) (f : BasisFn), Gate.applyNat (L k) (Gate.applyNat (L k) f) = f) :
     ∀ (m : Nat) (f : BasisFn),
@@ -508,12 +508,12 @@ theorem ascGate_downGate_cancel (L : Nat → Gate)
 /-! ### §12b″ `Gate.WellTyped` for the three loop trees — the fact §12c asks for, and the
 one none of the three shapes shipped
 
-§12b gave every loop shape its LOWERING and none of them its `WellTyped`, yet §12c takes
+§12b gave every loop shape its lowering and none of them its `WellTyped`, yet §12c takes
 `Gate.WellTyped dim G` as a hypothesis — so every loop-shaped row had to rebuild the same induction
 by hand, from the same premise (`each CELL is well typed, and `dim` is positive`).  Three shapes,
 three inductions, all mechanical; here once.
 
-The premise is per-CELL and BOUNDED (`∀ k < n`), never `∀ k` — a cell above the trip count is
+The premise is per-cell and bounded (`∀ k < n`), never `∀ k` — a cell above the trip count is
 never built, and demanding it would be an unsatisfiable hypothesis of exactly the kind
 `unsatisfiable-hypothesis-passes-every-gate` warns about. -/
 
@@ -526,14 +526,14 @@ theorem ascGate_wellTyped {dim : Nat} (gt : Nat → Gate) (h0 : 0 < dim) :
 
 /-! ### §12b‴ Peeling the last cell off a `downGate`
 
-WHY THIS IS NEEDED.  `downGate` accumulates into a SEED (`downGate gt (seq seed (gt n)) n`),
-but the legacy descending chains recurse on the SUFFIX INDEX instead —
+Why this is needed.  `downGate` accumulates into a seed (`downGate gt (seq seed (gt n)) n`),
+but the legacy descending chains recurse on the suffix index instead —
 `cuccaro_maj_chain_inv (n+1) q = seq (cuccaro_maj_chain_inv n (q+2)) (MAJ_inv q …)`
 (`cuccaro_maj_chain_inv` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`).  The two are the same tree and the induction cannot see it: the
-legacy's hypothesis is about a SHIFTED CELL MAP, the fold's is about a bigger seed.
+legacy's hypothesis is about a shifted cell map, the fold's is about a bigger seed.
 
 This lemma is the join: it re-expresses one `downGate` step as *the shifted map, then cell 0*,
-which is exactly the legacy's shape.  Proved by induction on `n` generalising the SEED — with the
+which is exactly the legacy's shape.  Proved by induction on `n` generalising the seed — with the
 seed fixed the step does not go through, because the recursive call changes it. -/
 theorem downGate_peel (gt : Nat → Gate) :
     ∀ (n : Nat) (seed : Gate),
@@ -547,7 +547,7 @@ theorem downGate_peel (gt : Nat → Gate) :
       rw [ih (Gate.seq seed (gt (m+1)))]
       rfl
 
-/-- ANTI-VACUITY: the peel COMPUTES on a real three-cell tree, and the two sides are the SAME
+/-- Anti-vacuity: the peel computes on a real three-cell tree, and the two sides are the same
     tree written two ways — not two names for `Gate.I`. -/
 theorem downGate_peel_is_satisfiable :
     downGate (fun k => Gate.X k) Gate.I 3
@@ -575,14 +575,14 @@ theorem headGate_wellTyped {dim : Nat} (h0 : 0 < dim) :
       intro gt h
       exact ⟨h 0 (by omega), ih (fun k => gt (k+1)) (fun k hk => h (k+1) (by omega))⟩
 
-/-- ANTI-VACUITY for §12b″: the premise is INHABITED and the conclusion computes — two real
+/-- Anti-vacuity for §12b″: the premise is inhabited and the conclusion computes — two real
     `X` cells on two wires really are well typed. -/
 theorem ascGate_wellTyped_is_satisfiable :
     Gate.WellTyped 3 (ascGate (fun k => Gate.X k) 2) :=
   ascGate_wellTyped (fun k => Gate.X k) (by omega) 2 (fun k hk => by
     show k < 3; omega)
 
-/-- ANTI-VACUITY for §12: `Gate.WellTyped` is INHABITED at a real tree and the rule computes —
+/-- Anti-vacuity for §12: `Gate.WellTyped` is inhabited at a real tree and the rule computes —
     a `CX 0 1` on two wires relabels exactly as `c_eval_cx_basis` says.
     The load-bearing consumer is `CorpusShor`'s `cuccaro_meets_the_corpus_rail`, where the
     hypothesis is discharged for the whole Cuccaro adder. -/
@@ -593,31 +593,31 @@ theorem c_eval_gateCom_is_satisfiable (dim : Nat) (h : 1 < dim) (f : BasisFn) :
 
 /-! ### §12c The transplant driver — a reused row owes exactly two facts
 
-§4 removed the MATRIX boilerplate, §9d the BINDER+BAND boilerplate for one shape, §12 the
-SEMANTICS of a `Gate`-level reuse.  This packages what is left: give the `Gate`, the two writer
-pins, `Gate.WellTyped`, and the ENCODING the old proof is stated over, and the row reduces to
+§4 removed the matrix boilerplate, §9d the binder+band boilerplate for one shape, §12 the
+semantics of a `Gate`-level reuse.  This packages what is left: give the `Gate`, the two writer
+pins, `Gate.WellTyped`, and the encoding the old proof is stated over, and the row reduces to
 
-    (A)  basisOf de fuel c' pre (fun _ => false) = enc c'          the ENCODING BRIDGE
+    (A)  basisOf de fuel c' pre (fun _ => false) = enc c'          the encoding bridge
     (B)  ∀ p ∈ writerCells de fuel c' post,
-           p.1 < dim ∧ Gate.applyNat G (enc c') p.1 = p.2          the OLD THEOREM, per cell
+           p.1 < dim ∧ Gate.applyNat G (enc c') p.1 = p.2          the old theorem, per cell
 
 under the block's own binders, and nothing else.  (A) is the only genuinely new work; (B) is the
 prior theorem read bitwise.  Validated by refolding `CorpusShor.majChainInv_correct`.
 
-**`enc` IS THE STATE THE GADGET'S CIRCUIT IS APPLIED TO, NOT THE PIPELINE'S INPUT.**  For a
-mid-pipeline gadget like `majChainInv` the `assumes` is the MID state, so
+**`enc` is the state the gadget's circuit is applied to, not the pipeline's input.**  For a
+mid-pipeline gadget like `majChainInv` the `assumes` is the mid state, so
 `enc = Gate.applyNat cuccaro_maj_chain (cuccaro_input_F …)`.  Getting this wrong is the first thing
 that goes wrong, and it type-errors rather than misleading — but the error is large.
 
-Write `enc` as a function of the CONTEXT (the binder values live there), normalise it once with
+Write `enc` as a function of the context (the binder values live there), normalise it once with
 `have henc : … cc = … := by simp only [valN_toN …]`, and `rw [henc]` **inside each branch**:
-`underBinders … []` is only DEFEQ to its body, so a rewrite before the `refine ⟨_,_⟩` finds nothing.
+`underBinders … []` is only defeq to its body, so a rewrite before the `refine ⟨_,_⟩` finds nothing.
 
 The full recipe, including what "not cheating" means, is
 `FormalRV/QParamSpec/QParam/TRANSPLANT.md`. -/
 
-/-- **THE TRANSPLANT DRIVER.**  A row that reuses an already-proved `Gate`-level theorem
-    owes exactly TWO facts, and this says so. -/
+/-- **The transplant driver.**  A row that reuses an already-proved `Gate`-level theorem
+    owes exactly two facts, and this says so. -/
 theorem specTriple_of_gate_transplant
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (G : Gate) (pre post : Writer) (enc : Ctx → BasisFn)
@@ -639,13 +639,13 @@ theorem specTriple_of_gate_transplant
 
 /-! ### §12d The locality of a `Gate` — what lets a composite row exist
 
-The prior design's theorems are stated at ONE encoding (`cuccaro_input_F q_start false a b`),
-which is `false` on every wire outside the block.  A composite gadget's `assumes` is NOT: `condAdd`
+The prior design's theorems are stated at one encoding (`cuccaro_input_F q_start false a b`),
+which is `false` on every wire outside the block.  A composite gadget's `assumes` is not: `condAdd`
 carries a `flag` qubit that the block never touches but the state must remember.  `applyNat_congr_lt`
-(`Adder/Gidney.lean`) needs agreement on ALL of `[0, dim)`, so it cannot bridge that gap — the two
+(`Adder/Gidney.lean`) needs agreement on all of `[0, dim)`, so it cannot bridge that gap — the two
 states differ exactly at `flag`.
 
-What closes it is INTERVAL locality: a gate all of whose indices lie in `[lo, hi)` (a) leaves every
+What closes it is interval locality: a gate all of whose indices lie in `[lo, hi)` (a) leaves every
 wire outside that window alone, and (b) computes the same thing inside it from any two states that
 agree inside it.  Together those give `applyNat_update_out`: **an off-block wire passes straight
 through, and its value cannot change what the block computes.**  Every remaining composite row in
@@ -728,7 +728,7 @@ theorem applyNat_congr_within (lo hi : Nat) : ∀ g : Gate, gWithin lo hi g →
       show Gate.applyNat h (Gate.applyNat g f) q = Gate.applyNat h (Gate.applyNat g f') q
       exact ihh hw.2 _ _ (fun w hw1 hw2 => ihg hw.1 f f' hff w hw1 hw2) q h1 h2
 
-/-- **AN OFF-BLOCK WIRE PASSES STRAIGHT THROUGH.** -/
+/-- **An off-block wire passes straight through.** -/
 theorem applyNat_update_out (lo hi : Nat) (g : Gate) (hg : gWithin lo hi g)
     (f : Nat → Bool) (w : Nat) (b : Bool) (hw : w < lo ∨ hi ≤ w) :
     Gate.applyNat g (update f w b) = update (Gate.applyNat g f) w b := by
@@ -747,20 +747,20 @@ theorem applyNat_update_out (lo hi : Nat) (g : Gate) (hg : gWithin lo hi g)
 /-! ### §12g The value-band stabilisation driver — `ensures {{ |u⟩_band }}` at a
 measuring block
 
-**NEITHER EXISTING WRITER-ARM DRIVER REACHES THIS SHAPE.**
+**Neither existing writer-arm driver reaches this shape.**
   * §4 `specTriple_of_basis_relabel` and §12c `specTriple_of_gate_transplant` route through
     `Gate.applyNat`, so they need a body of `X`/`CX`/`CCX` and cannot see a `measure`;
   * `Meaning.satisfiesWriter_ketConst_of_support` — the route Shor §17's `measurePhase` and this
-    corpus's `mzDescending` take — fixes ONE bit for the whole band, which is exactly right for
-    `ensures {{ |0⟩_band }}` and useless for `|u⟩_band` at a SYMBOLIC `u`.
+    corpus's `mzDescending` take — fixes one bit for the whole band, which is exactly right for
+    `ensures {{ |0⟩_band }}` and useless for `|u⟩_band` at a symbolic `u`.
 
-SIBLING, AND WHY THIS IS NOT A SECOND COPY OF IT: `FormalRV.Examples.MeasAdder.specTriple_of_basis_support`
-takes an ARBITRARY `post` but asks for the whole BAND PRODUCT `Writer.proj … * σ = σ` already
-assembled.  A lane that measures produces its facts ONE WIRE AT A TIME, so it would still owe the
+Sibling, and why this is not a second copy of it: `FormalRV.Examples.MeasAdder.specTriple_of_basis_support`
+takes an arbitrary `post` but asks for the whole band product `Writer.proj … * σ = σ` already
+assembled.  A lane that measures produces its facts one wire at a time, so it would still owe the
 `foldl` that turns the per-cell facts into that product.  This driver takes the per-cell form and
 does the assembly once, in `satisfiesWriter_ketE_of_support`.
 
-NO PURITY HYPOTHESIS IS NEEDED: `outer_conjTranspose` is about any `v * vᴴ`, so `pre` may be any
+No purity hypothesis is needed: `outer_conjTranspose` is about any `v * vᴴ`, so `pre` may be any
 writer whatsoever — only `post` has to be a `ketE`. -/
 theorem specTriple_of_ketE_stabilises
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)

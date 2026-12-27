@@ -67,13 +67,13 @@ theorem read_or_target_of_off_carry (q : Nat) (hq : ∀ m, q ≠ carry_idx m) :
 measured, one is unitary, and both are already identified with the same three post-states — so the
 weld is four rewrites and no induction:
 
-    vAll_eq_unitary_off_carry     `vAll` IS `revPost ∘ cascadePost ∘ fwdPost`
-    gidAdderG_applyNat            `gidAdderG` IS the patched no-measurement adder
+    vAll_eq_unitary_off_carry     `vAll` is `revPost ∘ cascadePost ∘ fwdPost`
+    gidAdderG_applyNat            `gidAdderG` is the patched no-measurement adder
     patched_full_reverse_eq_unpatched_at_read/_at_target   the patch is invisible off the carries
-    the three `…_applyNat` bridges  `Gate.applyNat` IS the post-state
+    the three `…_applyNat` bridges  `Gate.applyNat` is the post-state
 
-This is the link the two lanes never had: `Arithmetic/` proved the UNITARY adder adds, and
-`QParamSpec/MeasAdder` proved the MEASURED one matches the program.  Neither cited the other. -/
+This is the link the two lanes never had: `Arithmetic/` proved the unitary adder adds, and
+`QParamSpec/MeasAdder` proved the measured one matches the program.  Neither cited the other. -/
 
 theorem vAll_eq_gidAdderG_off_carry (J : Nat) (f : BasisFn) (q : Nat)
     (hq : ∀ m, q ≠ carry_idx m) :
@@ -96,10 +96,10 @@ theorem vAll_eq_gidAdderG_off_carry (J : Nat) (f : BasisFn) (q : Nat)
 
 /-! ## §3 `prepareConstRead` is pointwise — the companion of `ConstAdders` §10
 
-§2 is an equation AT ONE WIRE, and the conjugation applies a further gate on top of it.  To push a
-one-wire equation through that gate, the gate must not READ any other wire — which is true of a
+§2 is an equation at one wire, and the conjugation applies a further gate on top of it.  To push a
+one-wire equation through that gate, the gate must not read any other wire — which is true of a
 product of `X`s and is what `Ptw` names.  `ConstAdders` §10 proved the sibling fact (`Frames` — it
-does not WRITE the record band) by the same induction; this is the read-side half. -/
+does not write the record band) by the same induction; this is the read-side half. -/
 
 def Ptw (F : BasisFn → BasisFn) : Prop := ∀ X Y q, X q = Y q → F X q = F Y q
 
@@ -126,7 +126,7 @@ theorem Ptw_prepareConstRead : ∀ (n c : Nat), Ptw (Gate.applyNat (prepareConst
         by_cases hb : c.testBit p
         · rw [ite_eq_left hb]; exact Ptw_applyNat_X (read_idx p)
         · rw [ite_eq_right hb]; exact Ptw_applyNat_I
-      -- BOTH factors must be given: with `_ _` the higher-order unifier takes the
+      -- Both factors must be given: with `_ _` the higher-order unifier takes the
       --   trivial solution `F := fun f => f` and the composite fails to type-check.
       exact Ptw_comp (Gate.applyNat (prepareConstRead p c))
         (Gate.applyNat (if c.testBit p then Gate.X (read_idx p) else Gate.I)) (ih c) hstep
@@ -135,13 +135,13 @@ theorem Ptw_prepareConstRead : ∀ (n c : Nat), Ptw (Gate.applyNat (prepareConst
 
 `MxLC_addConstNoCarry`'s data map, verbatim, on the left.  Every step is a citation:
 
-    maAddConstG_applyNat        `gidney_modadd.prog`'s SAME conjugation over the unmeasured adder
+    maAddConstG_applyNat        `gidney_modadd.prog`'s same conjugation over the unmeasured adder
                                 is `addConstGate` — proved, and stated at `m+2` for the same reason
     Ptw_prepareConstRead        push the one-wire equation through the outer `prepConst`
-    ncAll_eq_vAll_off_carry     `ConstAdders` §8 — the `.prog` map IS `vAll`
-    vAll_eq_gidAdderG_off_carry §2 — and `vAll` IS the unmeasured adder
+    ncAll_eq_vAll_off_carry     `ConstAdders` §8 — the `.prog` map is `vAll`
+    vAll_eq_gidAdderG_off_carry §2 — and `vAll` is the unmeasured adder
 
-The inner `prepConst` needs NO congruence: it is applied to the same `f` on both sides, so it is
+The inner `prepConst` needs no congruence: it is applied to the same `f` on both sides, so it is
 the argument, not a step. -/
 
 theorem addConstAll_eq_addConstGate_off_carry (J D : Nat) (f : BasisFn) (q : Nat)
@@ -189,18 +189,18 @@ theorem addConstAll_target_bit (J D x i : Nat) (hD : D < 2 ^ (J + 2))
 
 /-! ## §6 `Ptw` is too strong for the masked prep — `CngOC` is the right notion
 
-`conditionalAddPNC` is the SAME conjugation as `addConstNoCarry` with `prepMaskedP` in place of
+`conditionalAddPNC` is the same conjugation as `addConstNoCarry` with `prepMaskedP` in place of
 `prepConst`, so §4 ought to transport verbatim.  It does not, and the reason is exact:
 
-    prepareConstRead        `Gate.X (read_idx k)`            reads ONLY the wire it writes
-    prepareMaskedConstRead  `Gate.CX flag (read_idx k)`      ALSO reads the FLAG
+    prepareConstRead        `Gate.X (read_idx k)`            reads only the wire it writes
+    prepareMaskedConstRead  `Gate.CX flag (read_idx k)`      also reads the flag
 
-So the masked prep is NOT `Ptw`, and §3 cannot carry it.  What it IS is a map that preserves
-AGREEMENT OFF THE CARRIES -- which is all §4 ever needed, because `ncAll_eq_vAll_off_carry` and §2
-both hold at EVERY non-carry wire, not just at the one being read.
+So the masked prep is not `Ptw`, and §3 cannot carry it.  What it is is a map that preserves
+agreement off the carries -- which is all §4 ever needed, because `ncAll_eq_vAll_off_carry` and §2
+both hold at every non-carry wire, not just at the one being read.
 
 `CngOC` is therefore the notion §3 should have used, and `CngOC_of_Ptw` keeps §3 as a special
-case rather than a rival.  The only side condition is that the FLAG is not a carry wire -- which
+case rather than a rival.  The only side condition is that the flag is not a carry wire -- which
 for `gLoop2Step`'s `conditionalAddPNC(n, 3*n+1, ...)` is `3*n+1 != 3*m+2`, true for every `m`. -/
 
 def CngOC (F : BasisFn → BasisFn) : Prop :=
@@ -225,7 +225,7 @@ theorem CngOC_applyNat_CX (ctl tgt : Nat) (hctl : ∀ m, ctl ≠ carry_idx m) :
   · rw [update_neq _ _ _ _ hqt, update_neq _ _ _ _ hqt]
     exact hXY q hq
 
-/-- the masked prep preserves off-carry agreement, provided its FLAG is not a carry. -/
+/-- the masked prep preserves off-carry agreement, provided its flag is not a carry. -/
 theorem CngOC_prepareMaskedConstRead (flag : Nat) (hflag : ∀ m, flag ≠ carry_idx m) :
     ∀ (n N : Nat), CngOC (Gate.applyNat (prepareMaskedConstRead n N flag)) := by
   intro n
@@ -244,7 +244,7 @@ theorem CngOC_prepareMaskedConstRead (flag : Nat) (hflag : ∀ m, flag ≠ carry
 /-! ## §7 `conditionalAddPNC`'s data map is `conditionalAddConstGate`
 
 §4's mirror, and the proof is the same four citations with `CngOC` doing what `Ptw` did.  Note
-what is NOT needed: no hypothesis on where the flag sits relative to the adder's band.  The flag
+what is not needed: no hypothesis on where the flag sits relative to the adder's band.  The flag
 placement only becomes a question at the NAT reading -- see §8. -/
 
 theorem condAddAll_eq_condAddGate_off_carry (J P flag : Nat)
@@ -277,16 +277,16 @@ comes from `RippleCarryAdder/UncomputeCascade/WellTypedTight.lean`. -/
 
 /-! ## §9 Off the in-band carries — the form a real flag placement needs
 
-§2 and §7 exclude EVERY carry index.  That is stronger than the truth and, where it matters,
-UNUSABLE: `gidneyModAddBack` puts its flag at `3*(J+2)+2`, which IS `carry_idx (J+2)` — one slot
+§2 and §7 exclude every carry index.  That is stronger than the truth and, where it matters,
+Unusable: `gidneyModAddBack` puts its flag at `3*(J+2)+2`, which is `carry_idx (J+2)` — one slot
 above the width-`J+2` adder — so §7's `hflag` is unsatisfiable there and the row cannot use it.
 
-The two maps also agree ABOVE the band, because both FIX it: `Frm_vAll` on one side and the
+The two maps also agree above the band, because both fix it: `Frm_vAll` on one side and the
 patched adder's `preserves_above` on the other.  So the honest exclusion is `m < J+2`, and §9
 is what a measuring row over this gadget actually consumes.
 
 `CngOCW` is `CngOC` with the same widening.  It has to be a separate definition, not a
-corollary: the quantifier that changed is inside the HYPOTHESIS as well as the conclusion, so
+corollary: the quantifier that changed is inside the hypothesis as well as the conclusion, so
 `CngOC W` neither implies nor follows from it. -/
 
 theorem vAll_eq_gidAdderG_off_band (J : Nat) (f : BasisFn) (q : Nat)
@@ -352,33 +352,33 @@ theorem condAddAll_eq_condAddGate_off_band (J P flag : Nat)
   rw [ncAll_eq_vAll_off_band J _ q' hq']
   exact vAll_eq_gidAdderG_off_band J _ q' hq'
 
-/-- `gidneyModAddBack`'s flag IS `carry_idx (J+2)` — excluded by §7, admitted by §9. -/
+/-- `gidneyModAddBack`'s flag is `carry_idx (J+2)` — excluded by §7, admitted by §9. -/
 theorem modAddBack_flag_off_band (J : Nat) :
     ∀ m, m < J + 2 → 3 * (J + 2) + 2 ≠ carry_idx m := by
   intro m hm; unfold carry_idx; omega
 
 /-! ## §V Anti-vacuity — the two hypotheses, each refuted when dropped
 
-**CONTROL 1 — "OFF THE CARRIES" IS LOAD-BEARING ON HALF OF ALL STATES.**  `vAll` is the MEASURED
-adder and `gidAdderG` the PATCHED unitary one; at width 2 they disagree at carry wire `2` on 32 of
+**Control 1 — "off the carries" is load-bearing on half of all states.**  `vAll` is the measured
+adder and `gidAdderG` the patched unitary one; at width 2 they disagree at carry wire `2` on 32 of
 the 64 basis states — exactly those with wire `2` set.  So §2 without `hq` is not merely unproved,
-it is FALSE, and §4 and §5 inherit the restriction honestly.  (Found by `#eval` over all 64 states;
+it is false, and §4 and §5 inherit the restriction honestly.  (Found by `#eval` over all 64 states;
 one witness is pinned below so the file itself carries the refutation.)
 
-**CONTROL 2 — §3 IS NOT A COROLLARY OF `ConstAdders` §10.**  `Frames` says a map does not WRITE
-the band; `Ptw` says it does not READ another wire.  `frameNotPtw` below is `Frames 2` and not
+**Control 2 — §3 is not a corollary of `ConstAdders` §10.**  `Frames` says a map does not write
+the band; `Ptw` says it does not read another wire.  `frameNotPtw` below is `Frames 2` and not
 `Ptw`, so the two are independent and §3 had to be proved.
 
-**CONTROL 3 — §1's HYPOTHESIS IS EXACTLY WHAT MAKES IT TRUE.**  A carry wire is neither a read
+**Control 3 — §1's hypothesis is exactly what makes it true.**  A carry wire is neither a read
 nor a target, so the conclusion fails at `q = 2` without `hq`. -/
 
 section AntiVacuity
 
-/-- CONTROL 1.  Wire `2` is `carry_idx 0`, and the two maps differ there. -/
+/-- Control 1.  Wire `2` is `carry_idx 0`, and the two maps differ there. -/
 example : vAll 0 (fun p => decide (p = 2)) 2
     ≠ Gate.applyNat (gidAdderG 2) (fun p => decide (p = 2)) 2 := by decide
 
-/-- CONTROL 2.  Reads wire `1` into wire `0` — frames the band `[2, ∞)`, but is not pointwise. -/
+/-- Control 2.  Reads wire `1` into wire `0` — frames the band `[2, ∞)`, but is not pointwise. -/
 def frameNotPtw : BasisFn → BasisFn := fun f q => if q = 0 then (f 0 && f 1) else f q
 
 example : Frames 2 frameNotPtw := by
@@ -401,7 +401,7 @@ example : ¬ Ptw frameNotPtw := by
   revert this
   decide
 
-/-- CONTROL 3.  Drop `hq` and §1 is false at the first carry wire. -/
+/-- Control 3.  Drop `hq` and §1 is false at the first carry wire. -/
 example : ¬ (∃ i, 2 = read_idx i ∨ 2 = target_idx i) := by
   rintro ⟨i, h | h⟩ <;> simp only [read_idx, target_idx] at h <;> omega
 

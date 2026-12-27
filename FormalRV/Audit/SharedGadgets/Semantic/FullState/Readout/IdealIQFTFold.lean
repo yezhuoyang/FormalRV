@@ -158,7 +158,7 @@ theorem ladder_step (dim b0 w N z : Nat) :
           * ph ((Y + 2 ^ (N * w) * y) * revN w (getRegN z (b0 + N * w) w)) (N * w + w)) by ring,
     ladder_phase, ← pow_add]
 
-/-- **A LADDER OF READ ROWS IS THE FOURIER TRANSFORM OF ITS REGISTER.** -/
+/-- **A ladder of read rows is the Fourier transform of its register.** -/
 theorem ladder_fold {dim b0 w : Nat} (C : Nat → BaseCom dim) :
     ∀ N, (∀ i, i < N → PairAction (C i) id (ladOut dim b0 w i)) → b0 + N * w ≤ dim →
       PairAction ((List.range N).foldl (fun acc i ↦ Com.useq acc (C i)) Com.cskip) id
@@ -242,7 +242,7 @@ theorem iqft_combine (dim E w K K' z : Nat) :
   congr 1
   ring
 
-/-- **A FOLD OF IQFT READ ROWS IS THE TWO-REGISTER FOURIER TRANSFORM.** Reads `0 … K-1`
+/-- **A fold of IQFT read rows is the two-register Fourier transform.** Reads `0 … K-1`
 build the low register, reads `K … M-1` the high one. -/
 theorem iqft_fold {dim E w K M : Nat} (C : Nat → BaseCom dim) (hw : 0 < w) (hKM : K ≤ M)
     (hB : (M - K) * w ≤ K * w) (hfit : E + M * w ≤ dim)

@@ -1,4 +1,4 @@
--- DEFAULT BUILD TARGET (core): the language stack, the compiler proofs, Shor, Arithmetic and QEC.
+-- Default build target (core): the language stack, the compiler proofs, Shor, Arithmetic and QEC.
 -- Examples and the paper audits are separate targets under FormalRV/Targets/ (target split of 2026-10-03):
 --   lake build FormalRV.Targets.All         everything (what `lake build` built before the split)
 --   lake build FormalRV.Targets.Examples    regression examples and compiler fixtures
@@ -8,13 +8,13 @@
 /-
   FormalRV -- formally-verified resource estimation for fault-tolerant Shor.
 
-  The library is ONE parametric language, carried across four layers, each with its
+  The library is one parametric language, carried across four layers, each with its
   own specification language:
 
       QParam  ->  QParamPPM  ->  QParamQEC  ->  QParamSys
       .prog       .qppm          .qec           .sysprog
 
-  A program is TEXT on disk.  Lean parses it; nothing here defines a program or a
+  A program is text on disk.  Lean parses it; nothing here defines a program or a
   specification directly in Lean.  `FormalRV/Examples/` holds one folder per example,
   each owning its artifacts and its own proofs -- see `FormalRV/Examples/README.md`.
 -/

@@ -35,20 +35,20 @@ def gTopPost : Writer :=
       (((SExpr.var "accBase").add ((SExpr.lit 3).mul ((SExpr.var "f").add (.lit 1)))).add (.lit 1))
       (.lit 3)))
 
-/-- `gidney2025`'s `assumes` writer: the WHOLE register at `|0⟩`. -/
+/-- `gidney2025`'s `assumes` writer: the whole register at `|0⟩`. -/
 def gTopPre : Writer := .ketConst false (.range .q (.lit 0) (.var "dim"))
 
 theorem gTop_binders : gTopReq.binders = [] := rfl
 theorem gTop_assumes : gTopReq.assumes = some { ket := .w gTopPre } := rfl
 theorem gTop_ensures : gTopReq.ensures = some { ket := .w gTopPost } := rfl
 
-/-- **THE EMPTY CIRCUIT SATISFIES `Gidney2025.prog`'s TOP-LEVEL ROW.**
+/-- **The empty circuit satisfies `Gidney2025.prog`'s top-level row.**
 
-`hwires` is the ONLY hypothesis, and it is implied by the block's own `requires` (every wire
-the `ensures` names is a wire of the register).  Under it, `Com.cskip` — which computes NOTHING —
+`hwires` is the only hypothesis, and it is implied by the block's own `requires` (every wire
+the `ensures` names is a wire of the register).  Under it, `Com.cskip` — which computes nothing —
 discharges the semantic column of the paper's headline program.
 
-THIS IS NOT A DEFECT IN `specTriple`.  The obligation is exactly what the artifact wrote: the
+This is not a defect in `specTriple`.  The obligation is exactly what the artifact wrote: the
 `ensures` names all-`|0⟩` bands and the `assumes` already put them at `|0⟩`.  **The artifact asks
 for cleanliness, so cleanliness is all a green row can mean.**  The algorithmic content lives in
 `outcomes` (`Pr[ehGoodPair(…)] ≥ 1/8`), which `specTriple` does not read — and in

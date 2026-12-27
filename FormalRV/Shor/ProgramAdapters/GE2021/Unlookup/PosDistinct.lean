@@ -31,7 +31,7 @@ def segPos (posBase segStride posStride segLen i : Nat) : Nat :=
 
 /-! ## §2. Injectivity -/
 
-/-- **THE SEGMENTED LAYOUT IS INJECTIVE.**
+/-- **The segmented layout is injective.**
 
 Given `0 < segLen`, `0 < posStride` and non-overlapping segments (`posStride * segLen ≤ segStride`),
 distinct bit indices land on distinct wires — at every index, with no upper bound.
@@ -79,11 +79,11 @@ theorem segPos_inj (posBase segStride posStride segLen : Nat)
     _ = segLen * (j / segLen) + j % segLen := by rw [hseg, hoff]
     _ = j := Nat.div_add_mod j segLen
 
-/-- **THE FLAT LAYOUT IS INJECTIVE**, on indices below `segLen`.
+/-- **The flat layout is injective**, on indices below `segLen`.
 
 This is the arm the shipped flat reader `unaryQROMCoh` needs: it calls the segmented reader with
 `segLen := W`, `segStride := 0`, so every index has segment `0` and §2a's `posStride * segLen ≤
-segStride` is FALSE.  The two arms are therefore not redundant. -/
+segStride` is false.  The two arms are therefore not redundant. -/
 theorem segPos_inj_flat (posBase segStride posStride segLen : Nat) (hpos : 0 < posStride)
     {i j : Nat} (hi : i < segLen) (hj : j < segLen)
     (h : segPos posBase segStride posStride segLen i
@@ -93,7 +93,7 @@ theorem segPos_inj_flat (posBase segStride posStride segLen : Nat) (hpos : 0 < p
   have : posStride * i = posStride * j := by omega
   exact Nat.eq_of_mul_eq_mul_left hpos this
 
-/-- **The hypotheses are SATISFIABLE and the conclusion is not vacuous.**
+/-- **The hypotheses are satisfiable and the conclusion is not vacuous.**
 
 At the shipped GE2021 window layout (`posBase = 2`, `segStride = 9`, `posStride = 2`, `segLen = 3`)
 the five word bits land on `2, 4, 6, 11, 13` — five distinct wires, and `posStride * segLen = 6 ≤ 9`
@@ -108,10 +108,10 @@ Without §3, §2 would be injectivity of a function that merely resembles the ga
 pins it by `rfl` against `MeasuredRelease.unlkPos`, which is itself `rfl`-anchored to the frozen
 `ge2021Unlookup` body by `MeasuredRelease.ge2021Unlookup_shape`. -/
 
-/-- **`unlkPos` EVALUATES TO `segPos`.**
+/-- **`unlkPos` evaluates to `segPos`.**
 
 Stated with the four parameter expressions' values supplied as hypotheses, because `unlkPos` evaluates
-its parameters in the SAME extended environment as the loop index — so a parameter expression that
+its parameters in the same extended environment as the loop index — so a parameter expression that
 itself mentioned `"i"` would not be constant across bits.  For the shipped gadget they are plain
 variables and each hypothesis is `rfl`. -/
 theorem unlkPos_eval_eq_segPos (aenv : ArrEnv) (env : VarEnv)
@@ -130,7 +130,7 @@ theorem unlkPos_eval_eq_segPos (aenv : ArrEnv) (env : VarEnv)
   rw [hpb, hps, hsl, hss]
   rfl
 
-/-- **HENCE THE SHIPPED UNLOOKUP MEASURES A DISTINCT WIRE PER OUTPUT BIT.**
+/-- **Hence the shipped unlookup measures a distinct wire per output bit.**
 
 This is the layout obligation `Deferral` §7 named: with it, the per-bit deferral rule can be lifted
 across the whole `W`-bit sweep, because different bits' blocks act on different wires. -/
@@ -149,7 +149,7 @@ theorem unlkPos_inj (aenv : ArrEnv) (env : VarEnv)
     unlkPos_eval_eq_segPos aenv env _ _ _ _ pb ps sl ss k' (hpb k') (hps k') (hsl k') (hss k')] at h
   exact segPos_inj pb ss ps sl hlen hpos hstride h
 
-/-- **NEGATIVE CONTROL — the non-overlap hypothesis is doing real work.**
+/-- **Negative control — the non-overlap hypothesis is doing real work.**
 
 Drop `posStride * segLen ≤ segStride` and the layout genuinely collapses.  At `segStride = 2`,
 `posStride = 2`, `segLen = 2`, bit `1` (segment 0, offset 1) and bit `2` (segment 1, offset 0) both
@@ -157,7 +157,7 @@ land on wire `2` — and the third conjunct records that this configuration viol
 hypothesis §2a assumes, `posStride * segLen = 4 > 2 = segStride`.
 
 ⇒ The non-overlap hypothesis is not decoration, and a sweep-level deferral proved without it would be
-FALSE, not merely unproved. -/
+false, not merely unproved. -/
 theorem segPos_not_inj_without_nonoverlap :
     segPos 0 2 2 2 1 = segPos 0 2 2 2 2 ∧ (1 : Nat) ≠ 2 ∧ ¬ ((2 : Nat) * 2 ≤ 2) :=
   ⟨by decide, by decide, by decide⟩

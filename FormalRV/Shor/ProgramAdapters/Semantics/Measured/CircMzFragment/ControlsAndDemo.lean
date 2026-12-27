@@ -176,8 +176,8 @@ theorem dPhase_dSem_id : ∀ c : Circ, dPhase c = true →
   | embed _ _ | forRangeH _ _ _ _ | forRangeDown _ _ _ =>
       intro h; exact absurd h (by simp [dPhase])
 
-/-- **A PHASE SUB-CIRCUIT'S CHANNEL, VIA THE FRAGMENT.**  The §4c statement recovered as a
-corollary of §8, confirming the two routes agree.  DIAGONAL ONLY. -/
+/-- **A phase sub-circuit's channel, via the fragment.**  The §4c statement recovered as a
+corollary of §8, confirming the two routes agree.  Diagonal only. -/
 theorem dPhase_channel_id (dim : Nat) (hd : 0 < dim) (c : Circ) (hp : dPhase c = true)
     (aenv : ArrEnv) (env : VarEnv) (off : Nat) (hs : pSafe dim off c env aenv) :
     ∃ C : BaseCom dim, c.toBaseCom aenv dim env off = some C
@@ -188,7 +188,7 @@ theorem dPhase_channel_id (dim : Nat) (hd : 0 < dim) (c : Circ) (hp : dPhase c =
 
 /-! ## §10. Controls — the guard is satisfiable, and each refusal is attributable -/
 
-/-- POSITIVE: the shipped Z-basis release cell is in the fragment, at ∀ wire expression. -/
+/-- Positive: the shipped Z-basis release cell is in the fragment, at ∀ wire expression. -/
 theorem dFrag_mz (q : GExpr) : dFrag (Circ.mz q) = true := by
   show ((isMz (Circ.mz q)).isSome || (isMx (Circ.mz q)).isSome
     || (match isMxRz (Circ.mz q) with | some (_, P) => dPhase P | none => false)
@@ -198,7 +198,7 @@ theorem dFrag_mz (q : GExpr) : dFrag (Circ.mz q) = true := by
 
 /-- The Z-basis cell's wire condition, packaged — the form a caller supplies.
 
-CLAIM RESTATED: `off = 0` is now part of the obligation, because the release aliases its record
+Claim restated: `off = 0` is now part of the obligation, because the release aliases its record
 slot to its qubit and the lowering no longer shifts record slots (see `dSafe`'s docstring). -/
 theorem dSafe_mz (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hoff : off = 0)
     (h : off + q.eval env aenv < dim) : dSafe dim off (Circ.mz q) env aenv := by
@@ -208,7 +208,7 @@ theorem dSafe_mz (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hof
   rw [isMz_mz]
   exact ⟨hoff, h⟩
 
-/-- POSITIVE: the X-basis release cell is in the fragment too, at ∀ wire expression. -/
+/-- Positive: the X-basis release cell is in the fragment too, at ∀ wire expression. -/
 theorem dFrag_mx (q : GExpr) : dFrag (Circ.seq (Circ.H q) (Circ.mz q)) = true := by
   show ((isMz (Circ.seq (Circ.H q) (Circ.mz q))).isSome
     || (isMx (Circ.seq (Circ.H q) (Circ.mz q))).isSome
@@ -218,8 +218,8 @@ theorem dFrag_mx (q : GExpr) : dFrag (Circ.seq (Circ.H q) (Circ.mz q)) = true :=
   rw [isMx_mx]
   rfl
 
-/-- The X-basis cell's wire condition, packaged.  CLAIM RESTATED with `off = 0`; here the
-restriction is not merely a relabelling — at `off ≠ 0` the cell's output is a genuine MIXTURE (§6c
+/-- The X-basis cell's wire condition, packaged.  Claim restated with `off = 0`; here the
+restriction is not merely a relabelling — at `off ≠ 0` the cell's output is a genuine mixture (§6c
 note 2). -/
 theorem dSafe_mx (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hoff : off = 0)
     (h : off + q.eval env aenv < dim) :
@@ -233,7 +233,7 @@ theorem dSafe_mx (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hof
   rw [show isMz (Circ.seq (Circ.H q) (Circ.mz q)) = none from rfl, isMx_mx]
   exact ⟨hoff, h⟩
 
-/-- POSITIVE: the paper's `mx_rz` cell is in the fragment, at ∀ wire expression and ∀ phase
+/-- Positive: the paper's `mx_rz` cell is in the fragment, at ∀ wire expression and ∀ phase
 fixup.  This is the cell `mzPeep?` — hence `toEGate` — cannot see. -/
 theorem dFrag_mxRz (q : GExpr) (P : Circ) (hP : dPhase P = true) :
     dFrag (mxRzCell q P) = true := by
@@ -244,7 +244,7 @@ theorem dFrag_mxRz (q : GExpr) (P : Circ) (hP : dPhase P = true) :
   rw [isMz_none_of_mxRzCell, isMx_none_of_mxRzCell, isMxRz_mxRzCell]
   simp [hP]
 
-/-- …and its wire condition, packaged.  CLAIM RESTATED with `off = 0` (§6c note 2). -/
+/-- …and its wire condition, packaged.  Claim restated with `off = 0` (§6c note 2). -/
 theorem dSafe_mxRz (dim off : Nat) (q : GExpr) (P : Circ) (env : VarEnv) (aenv : ArrEnv)
     (hoff : off = 0) (h : off + q.eval env aenv < dim) (hPs : pSafe dim off P env aenv) :
     dSafe dim off (mxRzCell q P) env aenv := by
@@ -260,10 +260,10 @@ theorem dSafe_mxRz (dim off : Nat) (q : GExpr) (P : Circ) (env : VarEnv) (aenv :
   rw [isMz_none_of_mxRzCell, isMx_none_of_mxRzCell, isMxRz_mxRzCell]
   exact ⟨hoff, h, hPs⟩
 
-/-- NEGATIVE #1, ATTRIBUTABLE TO `isMz`'s NARROWNESS — and the sharpest control in this
-module.  A peephole whose classical slot DIFFERS from the measured wire passes `mzFragment`, because
-`mzPeep?` accepts it and the DENOTE rail is right to.  `dFrag` refuses it, because on the density
-rail `Circ.cif` branches on the QUANTUM wire, so this circuit measures wire 0 and then conditions on
+/-- Negative #1, attributable to `isMz`'s narrowness — and the sharpest control in this
+module.  A peephole whose classical slot differs from the measured wire passes `mzFragment`, because
+`mzPeep?` accepts it and the denote rail is right to.  `dFrag` refuses it, because on the density
+rail `Circ.cif` branches on the quantum wire, so this circuit measures wire 0 and then conditions on
 wire 1 — not a reset of anything. -/
 theorem dFrag_refuses_crossed_peephole :
     mzFragment (Circ.seq (Circ.measure (GExpr.lit 0) (GExpr.lit 1))
@@ -272,8 +272,8 @@ theorem dFrag_refuses_crossed_peephole :
       (Circ.cif (GExpr.lit 1) (Circ.X (GExpr.lit 0)))) = false :=
   ⟨rfl, rfl⟩
 
-/-- NEGATIVE #2, ATTRIBUTABLE TO `isMxRz`'s four index checks: the same crossing, one level
-up, inside an `mx_rz` cell.  Measured on wire 0, conditioned on wire 1 ⇒ REFUSED, and it fails at
+/-- Negative #2, attributable to `isMxRz`'s four index checks: the same crossing, one level
+up, inside an `mx_rz` cell.  Measured on wire 0, conditioned on wire 1 ⇒ refused, and it fails at
 the recogniser rather than anywhere downstream. -/
 theorem isMxRz_refuses_crossed_cell :
     isMxRz (mxRzCell (GExpr.lit 0) (Circ.CZ (GExpr.lit 2) (GExpr.lit 3)))
@@ -284,13 +284,13 @@ theorem isMxRz_refuses_crossed_cell :
           (Circ.seq (Circ.CZ (GExpr.lit 2) (GExpr.lit 3)) (Circ.X (GExpr.lit 0)))))) = none :=
   ⟨isMxRz_mxRzCell _ _, rfl⟩
 
-/-- POSITIVE #4 — **THE CONDITIONAL ARM, AT BOTH BODY KINDS.**  A `cif` whose body is a
-PHASE network is in the fragment (that is `ventPhaseup`'s case, where both rails are the identity on
-the diagonal), and so is a `cif` whose body MOVES AMPLITUDE (that is `gLoop4Step`'s and
+/-- Positive #4 — **the conditional arm, at both body kinds.**  A `cif` whose body is a
+phase network is in the fragment (that is `ventPhaseup`'s case, where both rails are the identity on
+the diagonal), and so is a `cif` whose body moves amplitude (that is `gLoop4Step`'s and
 `gUnloop3Step`'s case, where `dSem` genuinely branches).
 
-The second conjunct is what CHANGED when `dEGate` was replaced by `dSem` (§7c).  Under the old
-`EGate`-valued carrier it was `false`, and it HAD to be: `EGate` has no conditional constructor, so
+The second conjunct is what changed when `dEGate` was replaced by `dSem` (§7c).  Under the old
+`EGate`-valued carrier it was `false`, and it had to be: `EGate` has no conditional constructor, so
 admitting a compute body would have claimed the channel runs nothing while it runs the body. -/
 theorem dFrag_accepts_cif :
     dFrag (Circ.cif (GExpr.lit 5) (Circ.CZ (GExpr.lit 0) (GExpr.lit 1))) = true
@@ -298,8 +298,8 @@ theorem dFrag_accepts_cif :
     ∧ dFrag (Circ.cif (GExpr.lit 5) (Circ.CX (GExpr.lit 0) (GExpr.lit 1))) = true :=
   ⟨rfl, rfl, rfl⟩
 
-/-- NEGATIVE #3, ATTRIBUTABLE TO THE BODY — the conditional arm is not a blanket amnesty.
-A `cif` whose BODY leaves the fragment is still refused, so `dFrag` cannot launder an `H`, a bare
+/-- Negative #3, attributable to the body — the conditional arm is not a blanket amnesty.
+A `cif` whose body leaves the fragment is still refused, so `dFrag` cannot launder an `H`, a bare
 `measure`, or an un-inlined `call` by wrapping it in a conditional. -/
 theorem dFrag_refuses_cif_with_bad_body :
     dFrag (Circ.cif (GExpr.lit 5) (Circ.H (GExpr.lit 0))) = false
@@ -307,7 +307,7 @@ theorem dFrag_refuses_cif_with_bad_body :
     ∧ dFrag (Circ.cif (GExpr.lit 5) (Circ.measure (GExpr.lit 0) (GExpr.lit 0))) = false :=
   ⟨rfl, rfl, rfl⟩
 
-/-- …and the conditional's GUARD WIRE carries a real obligation: `dSafe` bounds it, so a
+/-- …and the conditional's guard wire carries a real obligation: `dSafe` bounds it, so a
 `cif` reading a wire off the end of the device is refused. -/
 theorem dSafe_cif_bounds_the_guard_wire :
     ¬ dSafe 4 0 (Circ.cif (GExpr.lit 5) (Circ.X (GExpr.lit 0))) [] [] := by
@@ -315,24 +315,24 @@ theorem dSafe_cif_bounds_the_guard_wire :
   have h5 : (5 : Nat) < 4 := h
   omega
 
-/-- `Circ.Rz` IS IN THE FRAGMENT.  CORRECTION to an earlier reading of this column: no
-`rzFree` guard is required.  The two rails really do disagree on `Rz` as TERMS, but the disagreement
+/-- `Circ.Rz` is in the fragment.  Correction to an earlier reading of this column: no
+`rzFree` guard is required.  The two rails really do disagree on `Rz` as terms, but the disagreement
 is a unit-modulus phase, and the `pureOf` column cannot see it (§4b). -/
 theorem dFrag_accepts_rz : dFrag (Circ.Rz (GExpr.lit 0) (GExpr.lit 1)) = true := rfl
 
-/-- NEGATIVE #4 — a BARE `.H` is refused, so the fragment cannot silently absorb a Hadamard
+/-- Negative #4 — a bare `.H` is refused, so the fragment cannot silently absorb a Hadamard
 outside a recognised X-basis cell. -/
 theorem dFrag_refuses_h : dFrag (Circ.H (GExpr.lit 0)) = false := rfl
 
-/-- NEGATIVE #5 — `forRangeH` is still refused, and that is a MEASURED choice, not an oversight:
+/-- Negative #5 — `forRangeH` is still refused, and that is a measured choice, not an oversight:
 no gadget in the frozen `envD` reachable from `gLoop3Step` / `gLoop4Step` / `gUnloop3Step` contains
-one.  `forRangeDown` IS admitted because `powerProductRelease` uses it.  Admitting `forRangeH` needs
+one.  `forRangeDown` is admitted because `powerProductRelease` uses it.  Admitting `forRangeH` needs
 `foldr` twins of `toBaseCom_foldl_mem` and `foldl_useq_pureOf_mem`, which nothing currently pays
 for. -/
 theorem dFrag_refuses_forRangeH :
     dFrag (Circ.forRangeH "k" (GExpr.lit 0) (GExpr.lit 3) (Circ.X (GExpr.lit 0))) = false := rfl
 
-/-- NOT VACUOUS — a real two-gate phase network is in `dPhase`, and `.ite` (the arm the vent's
+/-- Not vacuous — a real two-gate phase network is in `dPhase`, and `.ite` (the arm the vent's
 `maskedPhaseFlips` needs) is exercised. -/
 theorem dPhase_inhabited :
     dPhase (Circ.seq (Circ.Rz (GExpr.lit 0) (GExpr.lit 2))
@@ -342,7 +342,7 @@ theorem dPhase_inhabited :
           (Circ.CZ (GExpr.lit 0) (GExpr.lit 1)) Circ.skip)) = true :=
   ⟨rfl, rfl⟩
 
-/-- …and it REFUSES anything that moves amplitude between basis states, which is what makes
+/-- …and it refuses anything that moves amplitude between basis states, which is what makes
 `pSafe_channel_id` a real constraint rather than a restatement. -/
 theorem dPhase_refuses_x : dPhase (Circ.X (GExpr.lit 0)) = false := rfl
 
@@ -368,16 +368,16 @@ theorem demoGadget_dFrag : dFrag demoGadget = true := by
   rw [dFrag_mz]
   rfl
 
-/-- **THE BAND IS AT 0, AND IT CANNOT BE ANYWHERE ELSE — THAT IS THE FINDING.**
+/-- **The band is at 0, and it cannot be anywhere else — that is the finding.**
 
-    This used to read `[("base", 8)]`, and it was true while `Circ.toBaseCom` DISCARDED the record
+    This used to read `[("base", 8)]`, and it was true while `Circ.toBaseCom` discarded the record
     index: `Circ.mz q = measure q q ⨾ cif q (X q)` measured and re-measured the same shifted wire,
-    so the cell survived any placement.  The lowering now honours the record index and does NOT
-    shift it by `off` (matching `Circ.runAt`), so inside `embed 8` the cell measures QUBIT `8 + q`
-    and writes RECORD SLOT `q` — two different wires — and the release no longer closes.
+    so the cell survived any placement.  The lowering now honours the record index and does not
+    shift it by `off` (matching `Circ.runAt`), so inside `embed 8` the cell measures qubit `8 + q`
+    and writes record slot `q` — two different wires — and the release no longer closes.
     `dSafe_mz`'s `hoff : off = 0` is exactly that restriction, and it is why the band moved.
 
-    THE PLACED RELEASE IS `Circ.mzInto q rec`, whose channel holds at ∀ offset
+    The placed release is `Circ.mzInto q rec`, whose channel holds at ∀ offset
     (`CircMeasuredRailBridge.mzInto_channel_pureOf`): naming the record separately is what lets it
     be placed.  `demoGadget_dSafe_refuses_a_placed_band` below pins the refusal, attributably. -/
 theorem demoGadget_dSafe : dSafe 32 0 demoGadget [("base", 0)] [] := by
@@ -393,8 +393,8 @@ theorem demoGadget_dSafe : dSafe 32 0 demoGadget [("base", 0)] [] := by
     show 0 + 0 + 2 * (0 + k) < 32
     omega
 
-/-- **THE ATTRIBUTABLE REFUSAL.**  Same gadget, same device, band moved off zero — and the
-    obligation is now unsatisfiable, for the ONE reason above.  Without this the `base = 0` in
+/-- **The attributable refusal.**  Same gadget, same device, band moved off zero — and the
+    obligation is now unsatisfiable, for the one reason above.  Without this the `base = 0` in
     `demoGadget_dSafe` reads as an arbitrary choice rather than the only admissible one. -/
 theorem demoGadget_dSafe_refuses_a_placed_band :
     ¬ dSafe 32 0 demoGadget [("base", 8)] [] := by
@@ -404,7 +404,7 @@ theorem demoGadget_dSafe_refuses_a_placed_band :
   have h0 := (hk 0 (by simp [nexpr_eval])).1
   simp [nexpr_eval] at h0
 
-/-- **THE ENGINE, EXERCISED.**  A measured composite gadget's density channel, obtained from
+/-- **The engine, exercised.**  A measured composite gadget's density channel, obtained from
 the general rule with no gadget-specific argument. -/
 theorem demoGadget_channel (f : Nat → Bool) :
     ∃ C : BaseCom 32, demoGadget.toBaseCom [] 32 [("base", 0)] 0 = some C
@@ -414,7 +414,7 @@ theorem demoGadget_channel (f : Nat → Bool) :
       demoGadget_dSafe
   exact ⟨C, hC, hv f⟩
 
-/-- `powerProductRelease`'s SHAPE: a `forRangeDown` of `mx_rz` cells with a `CZ` fixup — the
+/-- `powerProductRelease`'s shape: a `forRangeDown` of `mx_rz` cells with a `CZ` fixup — the
 two constructs this session added, in the arrangement the frozen gadget actually uses. -/
 def demoMxRzGadget : Circ :=
   Circ.forRangeDown "i" (GExpr.lit 3)
@@ -424,9 +424,9 @@ def demoMxRzGadget : Circ :=
 theorem demoMxRzGadget_dFrag : dFrag demoMxRzGadget = true :=
   dFrag_mxRz _ _ rfl
 
-/-- The wire conditions at a real layout.  ATTRIBUTABLE: the fixup's control and target must
-DIFFER, so the `CZ` is `CZ 0 (1+i)` and not `CZ 0 i` — the loop index reaches `0`, and at `CZ 0 i`
-this obligation is FALSE at `i = 0`.  That is the branch a bad layout is caught in;
+/-- The wire conditions at a real layout.  Attributable: the fixup's control and target must
+differ, so the `CZ` is `CZ 0 (1+i)` and not `CZ 0 i` — the loop index reaches `0`, and at `CZ 0 i`
+this obligation is false at `i = 0`.  That is the branch a bad layout is caught in;
 `demoMxRzGadget_dSafe_refuses_aliased_fixup` pins it. -/
 theorem demoMxRzGadget_dSafe : dSafe 32 0 demoMxRzGadget [] [] := by
   refine ⟨by omega, fun k hk => ?_⟩
@@ -436,7 +436,7 @@ theorem demoMxRzGadget_dSafe : dSafe 32 0 demoMxRzGadget [] [] := by
   · show 0 + 0 < 32 ∧ 0 + (1 + k) < 32 ∧ (0 : Nat) ≠ 1 + k
     exact ⟨by omega, by omega, by omega⟩
 
-/-- THE NEGATIVE CONTROL FOR THE ABOVE, failing for the RIGHT reason: with the fixup aliased
+/-- The negative control for the above, failing for the right reason: with the fixup aliased
 to the loop index (`CZ 0 i`), `pSafe`'s distinctness clause is unsatisfiable at `i = 0`.  So
 `dSafe`'s phase-fixup obligation is a real constraint on the layout, not a formality. -/
 theorem demoMxRzGadget_dSafe_refuses_aliased_fixup :
@@ -444,7 +444,7 @@ theorem demoMxRzGadget_dSafe_refuses_aliased_fixup :
   rintro ⟨-, -, h⟩
   exact absurd rfl h
 
-/-- **THE `mx_rz` COLUMN, EXERCISED.** -/
+/-- **The `mx_rz` column, exercised.** -/
 theorem demoMxRzGadget_channel (f : Nat → Bool) :
     ∃ C : BaseCom 32, demoMxRzGadget.toBaseCom [] 32 [] 0 = some C
       ∧ c_eval C (pureOf 32 f) = pureOf 32 (dSem [] 0 demoMxRzGadget [] f) := by

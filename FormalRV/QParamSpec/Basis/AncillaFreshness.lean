@@ -89,9 +89,9 @@ theorem lower_seq_inv {dim : Nat} (aenv : ArrEnv) {a b : Circ} {envL : VarEnv} {
       | none => intro h'; exact absurd h' (by simp)
       | some Cb => intro h'; exact ⟨Ca, Cb, rfl, rfl, (Option.some.inj h').symm⟩
 
-/-- **THE GUARD WIRE IS NOT SHIFTED BY `off`.**  `Circ.toBaseCom`'s `.cif` arm reads
-    `c.eval envL aenv` RAW (`GateLangLower.lean`), matching `Circ.runAt`, which reads the classical
-    store at the unshifted index.  The guard is a RECORD slot, and records live in one flat index
+/-- **The guard wire is not shifted by `off`.**  `Circ.toBaseCom`'s `.cif` arm reads
+    `c.eval envL aenv` raw (`GateLangLower.lean`), matching `Circ.runAt`, which reads the classical
+    store at the unshifted index.  The guard is a record slot, and records live in one flat index
     space starting at 0, so no `off +` applies. -/
 theorem lower_cif_inv {dim : Nat} (aenv : ArrEnv) {e : GExpr} {b : Circ} {envL : VarEnv}
     {off : Nat} {C : BaseCom dim} (h : (Circ.cif e b).toBaseCom aenv dim envL off = some C) :
@@ -121,8 +121,8 @@ theorem kz_seq {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {a b : 
   obtain ⟨Ca, Cb, hA, hB, rfl⟩ := lower_seq_inv aenv hC
   exact pz_useq (ha Ca hA) (hb Cb hB)
 
-/-- **`KZ` IS AN INSTANCE OF THE ONE TRAVERSAL** (`FormalRV/QParamSpec/Core/Ledger.lean`).  The carrier is
-    `Unit`: this column transports a PROPERTY (ancilla cleanliness at wire `q`), not a value, so
+/-- **`KZ` is an instance of the one traversal** (`FormalRV/QParamSpec/Core/Ledger.lean`).  The carrier is
+    `Unit`: this column transports a property (ancilla cleanliness at wire `q`), not a value, so
     the monoid is the trivial one.  The walk itself — `skip`, `⨾`, `unrollAsc` — is the same walk
     the amplitude column (`KSk`) and MeasAdder's five columns use, and it is derived once. -/
 def kzLedger (dim q : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) :
@@ -137,25 +137,25 @@ theorem kz_unrollAsc {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {
 
 /-! ## §2c The bit-indexed transport — `ZeroAt` is its `b = false` instance
 
-**WHY THIS EXISTS AND WHY IT IS NOT A SECOND RAIL.**  The whole `ZeroAt`/`OneAt`/`PZ`/`KZ`
-vocabulary is about ZERO-ness, and `OneAt` (`MeasAdderAncilla`) is already a hand-written parallel
-copy of half of it.  A row whose `ensures` is `|u⟩_band` for a SYMBOLIC `u` needs the per-wire fact
+**Why this exists and why it is not a second rail.**  The whole `ZeroAt`/`OneAt`/`PZ`/`KZ`
+vocabulary is about zero-ness, and `OneAt` (`MeasAdderAncilla`) is already a hand-written parallel
+copy of half of it.  A row whose `ensures` is `|u⟩_band` for a symbolic `u` needs the per-wire fact
 at bit `Nat.testBit u i` — sometimes `0`, sometimes `1`, and never known which — so neither family
 can state it.  `GE2021.prog`'s `readout` is exactly that row.
 
-**AND THE BIT WAS NEVER LOAD-BEARING IN THE PROOFS.**  Every `zeroAt_*` fact routes through
-`zeroAt_conj` and the `pad_u` commutation lemmas, and those are stated at an ARBITRARY matrix — the
+**And the bit was never load-bearing in the proofs.**  Every `zeroAt_*` fact routes through
+`zeroAt_conj` and the `pad_u` commutation lemmas, and those are stated at an arbitrary matrix — the
 `false` is carried along and never used.  So this section is `zeroAt_*` with one more argument, and
 `bitAt_false_eq_zeroAt` pins that it really is the same construction rather than a fork.
 
-`OneAt` cannot be pinned HERE: it lives in `MeasAdderAncilla`, which is DOWNSTREAM of this file.
+`OneAt` cannot be pinned here: it lives in `MeasAdderAncilla`, which is downstream of this file.
 That direction is recorded rather than fixed — merging it is a separate refactor with its own
 consumers. -/
 
 /-- wire `q` carries the definite bit `b`. -/
 def BitAt (dim q : Nat) (b : Bool) (rho : DensityMat dim) : Prop := proj q dim b * rho = rho
 
-/-- **ONE CONSTRUCTION, NOT TWO** — `ZeroAt` IS `BitAt … false`, definitionally. -/
+/-- **One construction, not two** — `ZeroAt` is `BitAt … false`, definitionally. -/
 theorem bitAt_false_eq_zeroAt (dim q : Nat) (rho : DensityMat dim) :
     BitAt dim q false rho = ZeroAt dim q rho := rfl
 
@@ -179,7 +179,7 @@ theorem bitAt_add (d q : Nat) (b : Bool) (rho sig : DensityMat d)
   show proj q d b * (rho + sig) = rho + sig
   rw [Matrix.mul_add, h1, h2]
 
-/-- the measurement leaf at a wire OFF the tracked one — `pz_meas`'s shape at a general bit. -/
+/-- the measurement leaf at a wire off the tracked one — `pz_meas`'s shape at a general bit. -/
 theorem bitAt_meas_off (d q m : Nat) (b : Bool) (c1 c2 : BaseCom d) (hqm : q ≠ m)
     (h1 : ∀ rho : DensityMat d, BitAt d q b rho → BitAt d q b (c_eval c1 rho))
     (h2 : ∀ rho : DensityMat d, BitAt d q b rho → BitAt d q b (c_eval c2 rho))
@@ -193,11 +193,11 @@ theorem bitAt_meas_off (d q m : Nat) (b : Bool) (c1 c2 : BaseCom d) (hqm : q ≠
     h2 _ (bitAt_conj d q b (proj m d false) rho (pad_u_disjoint_comm' d q m _ _ hqm) h)]
   rfl
 
-/-- **MEASURING THE TRACKED WIRE ITSELF PRESERVES ITS BIT** — the leaf `pz_meas` cannot
+/-- **Measuring the tracked wire itself preserves its bit** — the leaf `pz_meas` cannot
 state, because it demands `q ≠ m`.
 
-THE ARGUMENT, and it is why the row needs no probability theory: a Z-measurement of a wire
-already in a Z-eigenstate has a DETERMINATE outcome.  The off-bit branch is annihilated
+The argument, and it is why the row needs no probability theory: a Z-measurement of a wire
+already in a Z-eigenstate has a determinate outcome.  The off-bit branch is annihilated
 (`proj q d b' * proj q d b = 0` for `b' ≠ b`, so that branch's input is literally the zero matrix
 and `c_eval _ 0 = 0`), and the surviving branch's input `P_b rho P_b` still carries the bit.
 ⇒ only the branch programs have to be fresh at `q`. -/
@@ -230,7 +230,7 @@ theorem bitAt_meas_self (d q : Nat) (b : Bool) (c1 c2 : BaseCom d)
       rw [hkill false (by decide)]
       exact bitAt_add d q true _ _ (h1 _ hkeep) (hz c2)
 
-/-- the base case: a BASIS state carries each wire's own bit. -/
+/-- the base case: a basis state carries each wire's own bit. -/
 theorem bitAt_pureOf (d q : Nat) (f : Nat → Bool) (hq : q < d) :
     BitAt d q (f q) (pureOf d f) := by
   show proj q d (f q) * (f_to_vec d f * (f_to_vec d f)ᴴ)
@@ -248,7 +248,7 @@ def PB (dim q : Nat) (b : Bool) (C : BaseCom dim) : Prop :=
 def KB (dim q : Nat) (b : Bool) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (c : Circ) : Prop :=
   ∀ C : BaseCom dim, c.toBaseCom aenv dim envL off = some C → PB dim q b C
 
-/-- and `PZ` IS `PB … false`, definitionally — the pin that keeps this one calculus. -/
+/-- and `PZ` is `PB … false`, definitionally — the pin that keeps this one calculus. -/
 theorem pb_false_eq_pz (dim q : Nat) (C : BaseCom dim) : PB dim q false C = PZ dim q C := rfl
 
 theorem kb_skip {dim q : Nat} {b : Bool} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) :
@@ -265,7 +265,7 @@ theorem kb_seq {dim q : Nat} {b : Bool} {aenv : ArrEnv} {envL : VarEnv} {off : N
   obtain ⟨Ca, Cb, hA, hB, rfl⟩ := lower_seq_inv aenv hC
   exact fun rho hrho => hb Cb hB _ (ha Ca hA rho hrho)
 
-/-- A DIRECT INDUCTION rather than a `Ledger` instance: `unrollAsc` is a two-case recursion and
+/-- A direct induction rather than a `Ledger` instance: `unrollAsc` is a two-case recursion and
 the proof is four lines, so the extra notion buys nothing.  Same walk, no second traversal. -/
 theorem kb_unrollAsc {dim q : Nat} {b : Bool} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
     {g : Nat → Circ} :
@@ -279,10 +279,10 @@ theorem kb_unrollAsc {dim q : Nat} {b : Bool} {aenv : ArrEnv} {envL : VarEnv} {o
       rw [FormalRV.QParam.unrollAsc_succ]
       exact kb_seq (ih (fun i hi => hcell i (by omega))) (hcell n (by omega))
 
-/-- **THE `measure` LEAF, BOTH WAYS.**  `Circ.measure e c'` lowers to
+/-- **The `measure` leaf, both ways.**  `Circ.measure e c'` lowers to
 `Com.meas (off + e) (X c') cskip`, and the tracked wire may be the measured one or not — so this
 takes the two cases and dispatches, which is precisely what a readout row needs: its loop measures
-EVERY wire of the band it is claiming about. -/
+every wire of the band it is claiming about. -/
 theorem kb_measure {dim q : Nat} {b : Bool} (aenv : ArrEnv) (envL : VarEnv) (off : Nat)
     (e c' : GExpr) (hc : q ≠ c'.eval envL aenv) :
     KB dim q b aenv envL off (Circ.measure e c') := by
@@ -292,7 +292,7 @@ theorem kb_measure {dim q : Nat} {b : Bool} (aenv : ArrEnv) (envL : VarEnv) (off
     Option.some.inj hC
   cases h'
   intro rho hrho
-  -- `is_fresh q (X w)` IS `q ≠ w` definitionally, but the unitary must be NAMED or the
+  -- `is_fresh q (X w)` is `q ≠ w` definitionally, but the unitary must be named or the
   --   implicit stays a metavariable and the ascription cannot fix it (same trap as `kz_X`).
   have hbr : ∀ sig : DensityMat dim, BitAt dim q b sig →
       BitAt dim q b (c_eval (Com.embedU (BaseUCom.X (c'.eval envL aenv))) sig) :=
@@ -302,41 +302,41 @@ theorem kb_measure {dim q : Nat} {b : Bool} (aenv : ArrEnv) (envL : VarEnv) (off
       BitAt dim q b (c_eval (Com.cskip : BaseCom dim) sig) :=
     fun sig hsig => bitAt_cskip dim q b sig hsig
   by_cases hq : q = off + e.eval envL aenv
-  · -- after `rw [hq]` the tracked wire and the measured wire are the SAME TERM; a `subst`
-    --   would ELIMINATE `q` and every later mention of it would fail to resolve.
+  · -- after `rw [hq]` the tracked wire and the measured wire are the same term; a `subst`
+    --   would eliminate `q` and every later mention of it would fail to resolve.
     rw [hq] at hbr hsk hrho ⊢
     exact bitAt_meas_self dim _ b _ _ hbr hsk rho hrho
   · exact bitAt_meas_off dim q _ b _ _ hq hbr hsk rho hrho
 
 /-! ### §2.2b The loop release rule — one cell establishes, the others preserve
 
-**`kz_unrollAsc` CANNOT DO THIS, AND THE REASON IS STRUCTURAL, NOT A GAP.**  `kzLedger` is a
+**`kz_unrollAsc` cannot do this, AND the reason is structural, not a gap.**  `kzLedger` is a
 `Ledger Unit`, so its loop rule transports a **uniform** property: every cell must satisfy the same
-`KZ`.  A release loop is not uniform — cell `i` is the one that DRIVES wire `q i` to `|0⟩`, and the
+`KZ`.  A release loop is not uniform — cell `i` is the one that drives wire `q i` to `|0⟩`, and the
 other cells merely have to not disturb it.  That asymmetry is the whole content, so it needs its own
 induction rather than another `Ledger` instance.
 
-**WHY IT IS STILL ONE RULE AND NOT A LANE THEOREM.**  Nothing below mentions Grover, MeasAdder,
+**Why it is still one rule and not a lane theorem.**  Nothing below mentions Grover, MeasAdder,
 `mzInto`, or a record band.  It is stated over an arbitrary cell family `g`, an arbitrary released
 wire `q` and an arbitrary slot `sl`; a lane supplies three freshness facts and the cell, never a
 rule.  Grover's readout loop and MeasAdder's release loop are both instances. -/
 
-/-- `EZ dim q sl … c` — the lowered `c` **DRIVES** wire `q` to `|0⟩`, from every input state that is
+/-- `EZ dim q sl … c` — the lowered `c` **drives** wire `q` to `|0⟩`, from every input state that is
     clean at the slot `sl`.  The `ZeroAt dim sl ρ` premise is what makes this the honest form: a
-    release conditioned on a record reading is FALSE from a dirty slot
+    release conditioned on a record reading is false from a dirty slot
     (`FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell`). -/
 def EZ (dim q sl : Nat) (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (c : Circ) : Prop :=
   ∀ C : BaseCom dim, c.toBaseCom aenv dim envL off = some C →
     ∀ ρ : DensityMat dim, ZeroAt dim sl ρ → ZeroAt dim q (c_eval C ρ)
 
-/-- **A RELEASE SURVIVES A PREFIX THAT LEAVES THE SLOT ALONE.**
+/-- **A release survives a prefix that leaves the slot alone.**
 
 `EZ` is *drives wire `q` to `|0⟩` from any input clean at slot `sl`*.  If a circuit `a` merely
-PRESERVES cleanliness at `sl` (`KZ`), then `a ⨾ b` releases exactly when `b` does — `a` cannot
+preserves cleanliness at `sl` (`KZ`), then `a ⨾ b` releases exactly when `b` does — `a` cannot
 spoil the only thing `b` depends on.
 
-WHY IT IS NEEDED: `Gidney2025.prog`'s `mxDescending` is `mzDescending` with an `H` in front of
-every measurement (an X-basis release).  The `H` acts on the wire being released, NOT on its record
+Why it is needed: `Gidney2025.prog`'s `mxDescending` is `mzDescending` with an `H` in front of
+every measurement (an X-basis release).  The `H` acts on the wire being released, not on its record
 slot, so it is exactly a `KZ`-at-`sl` prefix and the release argument is untouched. -/
 theorem ez_seq_left {dim q sl : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {a b : Circ}
     (ha : KZ dim sl aenv envL off a) (hb : EZ dim q sl aenv envL off b) :
@@ -347,20 +347,20 @@ theorem ez_seq_left {dim q sl : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
   --   (`Core/DensitySem.lean`), so `exact` closes the goal up to defeq.
   exact hb Cb hB _ (ha Ca hA ρ hρ)
 
-/-- **THE RULE.**  In a loop of `m` cells, if
+/-- **The rule.**  In a loop of `m` cells, if
 
   * cell `i` releases wire `q` given a clean slot `sl`  (`hEst`),
-  * every LATER cell `j > i` leaves `q` alone           (`hPresQ`),
-  * every EARLIER cell `j < i` leaves the slot alone    (`hPresSl`),
+  * every later cell `j > i` leaves `q` alone           (`hPresQ`),
+  * every earlier cell `j < i` leaves the slot alone    (`hPresSl`),
 
 then the whole loop leaves `q` at `|0⟩`, from every input clean at `sl`.
 
-THE INDUCTION IS ON THE LOOP BOUND AND IT SPLITS AT `i`, which is exactly what `unrollAsc_succ`
-(TAIL peel — `unrollAsc g (m+1) = unrollAsc g m ⨾ g m`) makes available: above `i` the peeled cell
-is a PRESERVER and the IH carries the claim; at `i` the prefix `unrollAsc g i` is a uniform
-preserver of the SLOT — that part IS `kz_unrollAsc` — and cell `i` then fires.
+The induction is on the loop bound and it splits at `i`, which is exactly what `unrollAsc_succ`
+(tail peel — `unrollAsc g (m+1) = unrollAsc g m ⨾ g m`) makes available: above `i` the peeled cell
+is a preserver and the IH carries the claim; at `i` the prefix `unrollAsc g i` is a uniform
+preserver of the slot — that part is `kz_unrollAsc` — and cell `i` then fires.
 
-`hPresSl` is quantified only over `j < i`, NOT over all `j ≠ i`: cells above `i` may write the
+`hPresSl` is quantified only over `j < i`, not over all `j ≠ i`: cells above `i` may write the
 slot freely, because by the time they run the release has already happened.  Demanding more would
 make the rule unusable for a loop whose slots are a moving band. -/
 theorem ez_unrollAsc_release {dim : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
@@ -381,7 +381,7 @@ theorem ez_unrollAsc_release {dim : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : 
       · -- `i < m`: the IH releases `q` in the prefix, and the peeled cell `g m` preserves it.
         exact hPQ m (by omega) (by omega) Cb hB _
           (ih i hlt hEst (fun j hj hjm => hPQ j hj (by omega)) hPS Ca hA ρ hρ)
-      · -- `i = m`: the prefix is a UNIFORM slot-preserver, so `kz_unrollAsc` applies, then `g i`.
+      · -- `i = m`: the prefix is a uniform slot-preserver, so `kz_unrollAsc` applies, then `g i`.
         subst heq
         exact hEst Cb hB _ (kz_unrollAsc i hPS Ca hA ρ hρ)
 
@@ -410,9 +410,9 @@ theorem kz_CX {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (a b : G
   cases h'
   exact pz_embedU _ ⟨ha, hb⟩
 
-/-- **A MEASUREMENT NOW HAS A SECOND WIRE.**  `Circ.toBaseCom`'s `.measure` arm is
+/-- **A measurement now has a second wire.**  `Circ.toBaseCom`'s `.measure` arm is
     `Com.meas (off + q) (Com.embedU (X (c.eval envL aenv))) Com.cskip` — on outcome 1 it XORs the
-    RECORD wire.  So freshness at `q` needs BOTH indices: the measured qubit (shifted by `off`) and
+    record wire.  So freshness at `q` needs both indices: the measured qubit (shifted by `off`) and
     the record slot (NOT shifted).  The old statement carried only the first, because the record
     index was pattern-matched away by the lowering. -/
 theorem kz_measure {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e c' : GExpr)
@@ -434,17 +434,17 @@ theorem kz_cif {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {e : GE
 
 /-! ### §2.3 Leaf freshness — the strengthening `.ctrl` needs, and why `PZ` could not do it
 
-**THIS IS NOT A SECOND RAIL AND NOT A NEW SEMANTICS.**  `FreshC` is a SYNTACTIC predicate on the
-SAME `BaseCom` that the SAME `c_eval` runs; it sits one notch above `PZ` in the SAME calculus and
+**This is not a second rail and not a new semantics.**  `FreshC` is a syntactic predicate on the
+same `BaseCom` that the same `c_eval` runs; it sits one notch above `PZ` in the same calculus and
 `pz_of_freshC` is the arrow back down.  Nothing here defines an evaluation, a lowering, or an
 elaboration route.
 
-**WHY IT IS NEEDED.**  `KZ` had no `.ctrl` rule, and it could not have one: `Circ.toBaseCom`'s
+**Why it is needed.**  `KZ` had no `.ctrl` rule, and it could not have one: `Circ.toBaseCom`'s
 general `.ctrl` arm lowers the body and then hands it to `Com.control?`, which **rebuilds every
-`embedU` leaf** (`app1 R ↦ controlled_R`, `app2 CNOT ↦ CCX`).  Knowing that a term PRESERVES
+`embedU` leaf** (`app1 R ↦ controlled_R`, `app2 CNOT ↦ CCX`).  Knowing that a term preserves
 `ZeroAt` says nothing about its leaves, so `PZ` cannot survive that rebuild.  Leaf freshness can.
 
-**AND THE HARD STEP IS REUSE, NOT NEW WORK.**  `Core/ControlCompile.support_control_subset` is
+**And the hard step is reuse, not new work.**  `Core/ControlCompile.support_control_subset` is
 already exactly *"the compiler adds only the control wire"*, and `not_mem_support_iff_is_fresh` is
 already its bridge to `is_fresh`.  `freshC_control?` is those two, composed. -/
 
@@ -457,7 +457,7 @@ def FreshC (dim q : Nat) : BaseCom dim → Prop
   | Com.useq a b   => FreshC dim q a ∧ FreshC dim q b
   | Com.meas m a b => q ≠ m ∧ FreshC dim q a ∧ FreshC dim q b
 
-/-- **THE ARROW BACK INTO THE EXISTING CALCULUS.**  Leaf freshness ⇒ zero-preservation, by the
+/-- **The arrow back into the existing calculus.**  Leaf freshness ⇒ zero-preservation, by the
     four `pz_*` rules above and nothing else. -/
 theorem pz_of_freshC {dim q : Nat} : ∀ C : BaseCom dim, FreshC dim q C → PZ dim q C
   | Com.cskip,      _ => pz_cskip dim q
@@ -465,8 +465,8 @@ theorem pz_of_freshC {dim q : Nat} : ∀ C : BaseCom dim, FreshC dim q C → PZ 
   | Com.useq a b,   h => pz_useq (pz_of_freshC a h.1) (pz_of_freshC b h.2)
   | Com.meas _ a b, h => pz_meas h.1 (pz_of_freshC a h.2.1) (pz_of_freshC b h.2.2)
 
-/-- **LEAF FRESHNESS SURVIVES THE CONTROL COMPILER.**  ∀ body, ∀ control wire `c ≠ q`.
-    The `.meas` case is VACUOUS and that is the semantics, not a gap: `Com.control?` REFUSES a
+/-- **Leaf freshness survives the control compiler.**  ∀ body, ∀ control wire `c ≠ q`.
+    The `.meas` case is vacuous and that is the semantics, not a gap: `Com.control?` refuses a
     measured body outright (`Com.control?_meas`), because a controlled measurement is not a
     controlled unitary. -/
 theorem freshC_control? {dim q c : Nat} (hqc : q ≠ c) :
@@ -538,12 +538,12 @@ theorem kf_seq {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {a b : 
   exact ⟨ha Ca hA, hb Cb hB⟩
 
 /-- `.embed` is a pure `off` shift on this rail — the lowering recurses at `off + o`, so the
-    rule is a DEFINITIONAL identity and carries no side condition. -/
+    rule is a definitional identity and carries no side condition. -/
 theorem kf_embed {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {o : GExpr} {b : Circ}
     (hb : KF dim q aenv envL (off + o.eval envL aenv) b) :
     KF dim q aenv envL off (Circ.embed o b) := hb
 
-/-- **THE GENERAL `.ctrl` ARM, AT LEAF STRENGTH.**  This is what `KZ` could not state. -/
+/-- **The general `.ctrl` arm, at leaf strength.**  This is what `KZ` could not state. -/
 theorem kf_ctrl_general {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat} {e : GExpr}
     {b : Circ} (hq : q ≠ off + e.eval envL aenv) (hb : KF dim q aenv envL off b)
     (Cb : BaseCom dim) (hCb : b.toBaseCom aenv dim envL off = some Cb)
@@ -551,8 +551,8 @@ theorem kf_ctrl_general {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat
     FreshC dim q C :=
   freshC_control? hq Cb C hC (hb Cb hCb)
 
-/-- **…AND THE `Rz` ARM THE LOWERING SPECIAL-CASES.**  `Circ.toBaseCom` matches
-    `.ctrl q (.Rz t k)` BEFORE the general arm and emits the five-gate ABC expansion directly, so
+/-- **…and the `Rz` arm the lowering special-cases.**  `Circ.toBaseCom` matches
+    `.ctrl q (.Rz t k)` before the general arm and emits the five-gate ABC expansion directly, so
     this arm never reaches `Com.control?`; it is discharged by freshness of the five leaves.
     Both arms must exist or the calculus silently covers only one of them — the shape
     `FormalRV/QParamSpec/Norm.lean`'s survey calls a permissive constant. -/
@@ -564,7 +564,7 @@ theorem kf_ctrl_Rz {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e 
   exact ⟨hq, ⟨hq, ht⟩, ht, ⟨hq, ht⟩, ht⟩
 
 /-- …and the new rules really do reach `KZ`, which is the point of `pz_of_freshC`.  This is
-    the CONSUMER that keeps §2.3 from being green-and-dead: without it nothing downstream would
+    the consumer that keeps §2.3 from being green-and-dead: without it nothing downstream would
     reveal whether `FreshC` is inhabited at a real constructor. -/
 theorem kz_ctrl_Rz {dim q : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (e t k : GExpr)
     (hq : q ≠ off + e.eval envL aenv) (ht : q ≠ off + t.eval envL aenv) :

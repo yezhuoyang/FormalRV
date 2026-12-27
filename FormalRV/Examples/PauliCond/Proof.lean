@@ -64,7 +64,7 @@ abbrev condAct (CST : Nat) : Nat → BasisFn → BasisFn :=
   fun k g => if Nat.testBit CST k then update g k (!g k) else g
 
 
-/-- **A WIRE AT OR ABOVE `N` IS UNTOUCHED** — trip `k` names only wire `k`, in either arm. -/
+/-- **A wire at or above `N` is untouched** — trip `k` names only wire `k`, in either arm. -/
 theorem condflip_ge (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w →
     ((List.range N).foldl (fun g k => condAct CST k g) f) w = f w := by
   intro N
@@ -81,7 +81,7 @@ theorem condflip_ge (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w
       · rw [ite_eq_right hb]
         exact ih f w (by omega)
 
-/-- **AND A WIRE BELOW `N` IS XOR'd WITH ITS OWN CONSTANT BIT.**  The `w = M` case needs
+/-- **And a wire below `N` is XOR'd with its own constant bit.**  The `w = M` case needs
 `condflip_ge` at `w ≤ w`: the last trip acts on what the first `w` trips left there, and they left
 it alone precisely because they only name wires below `w`. -/
 
@@ -114,19 +114,19 @@ theorem condflip_lt (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), w < N �
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
-/-- **THE CONSTANT-LOAD ROW, PROVED ONCE — A CALLER CITES IT, IT DOES NOT RE-DERIVE IT.**
+/-- **The constant-load row, proved once — A caller cites it, it does not re-derive it.**
 
-THIS IS WHAT A GADGET SPEC IS FOR.  `PauliCond`'s program, `PauliCall`'s `loadConst`
-gadget and `94`'s program are THREE BLOCKS ABOUT ONE SEMANTIC FACT: a band-load that flips exactly
+This is what a gadget spec is for.  `PauliCond`'s program, `PauliCall`'s `loadConst`
+gadget and `94`'s program are three blocks about one semantic fact: a band-load that flips exactly
 the wires whose bit is set in a constant.  Proving each separately re-derives the adder every time
 somebody calls one — precisely what a contract exists to avoid.
 
-THE BLOCK IS A PARAMETER, and so are its three names: binder `xv`, width `wv`, constant `kv`.
-A caller supplies its OWN names and its OWN two value facts and gets its own row.  That is a gadget
+The block is a parameter, and so are its three names: binder `xv`, width `wv`, constant `kv`.
+A caller supplies its own names and its own two value facts and gets its own row.  That is a gadget
 contract instantiated at a call site, in the only vocabulary this layer has — the block's
 denotations.
 
-THE CIRCUIT IS SHARED TOO, deliberately: `93`'s program IS `94`'s gadget body, so the fold is
+The circuit is shared too, deliberately: `93`'s program is `94`'s gadget body, so the fold is
 literally the same `Com`.  Were it not, this would be the wrong abstraction and the rows would have
 to differ. -/
 
@@ -159,20 +159,20 @@ theorem constLoad_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim W K
     refine hloop.trans (congrArg (pureOf dim) ?_)
     funext w
     by_cases hw : w < W
-    -- the `ensures` value arrives as a BETA-REDEX `((fun j => j.xor K) j)`, so `rw` cannot match
+    -- the `ensures` value arrives as a beta-redex `((fun j => j.xor K) j)`, so `rw` cannot match
     --   `Nat.testBit_xor` against it; `simp` beta-reduces first.
     · rw [condflip_lt K W _ w hw, writeBits_range, writeBits_range, ite_eq_left hw, ite_eq_left hw]
       exact (Nat.testBit_xor j K w).symm
     · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, ite_eq_right hw, ite_eq_right hw]
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
-/-- **`PauliCond`'s PROGRAM SATISFIES ITS FILE'S SPEC**, at a symbolic trip count AND a
+/-- **`PauliCond`'s program satisfies its file's spec**, at a symbolic trip count and a
 symbolic constant — so neither the loop bound nor the conditional is instantiated away.
 
 Stated over the `Com`-level fold, the form `Circ.toBaseCom`'s `forRange` arm produces; that is
 rung 3's convention and `Rail.toBaseCom_unrollAsc` is what connects it to the `Circ` side.
-The `DefEnv` is an EXPLICIT parameter here.  `loop_correct` one rung down takes `loopDefs`, which
-is nowhere defined in this file — it is an AUTO-BOUND IMPLICIT, so that row is silently stated over
+The `DefEnv` is an explicit parameter here.  `loop_correct` one rung down takes `loopDefs`, which
+is nowhere defined in this file — it is an auto-bound implicit, so that row is silently stated over
 an arbitrary environment.  Sound, because rung 3's `ensures` calls no `define`; but it is an
 accident rather than a decision, and this row does not repeat it. -/
 
@@ -183,14 +183,14 @@ theorem cond_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N CST : Nat)
       ((List.range N).foldl
         (fun acc k => Com.useq acc
           (if Nat.testBit CST k then Com.embedU (BaseUCom.X k) else Com.cskip)) Com.cskip) :=
-  -- CITES THE CONTRACT.  Nothing about what a constant-load MEANS is re-derived here;
+  -- Cites the contract.  Nothing about what a constant-load means is re-derived here;
   --   only this block's own two value facts are supplied.
   constLoad_row _ de F c dim N CST "v" "n" "cst"
     cond_binders cond_assumes cond_ensures
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc))
     (fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hCc)) hdim
-/-- **ANTI-VACUITY — a witness where BOTH arms of the conditional fire.**  `cst = 2` at `n = 2`
-has bit 0 CLEAR and bit 1 SET, so the `else` arm is exercised at trip 0 and the `then` arm at trip
+/-- **Anti-vacuity — a witness where both arms of the conditional fire.**  `cst = 2` at `n = 2`
+has bit 0 clear and bit 1 set, so the `else` arm is exercised at trip 0 and the `then` arm at trip
 1.  A witness at `cst = 3` would take the `then` arm twice and prove nothing about the `else`. -/
 
 theorem cond_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
@@ -201,7 +201,7 @@ theorem cond_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   intro jv hjv
   show SProp'.holds de fuel _ condReq.requires
   rw [cond_requires]
-  -- THE THIRD CONJUNCT `cst < 2^n` NEEDS A `norm_num` CHASER.  `simp` reduces it to
+  -- The third conjunct `cst < 2^n` needs a `norm_num` chaser.  `simp` reduces it to
   --   `2 < ⌊(2^2).re⌋` — a ℂ-valued power projected back to ℤ — which it will not evaluate.
   --   `pauli`/`seq` never met this because their `requires` carries no `pow`.
   simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI, toN]
@@ -211,20 +211,20 @@ theorem cond_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
 /-! ## §9 Rung 5 — `PauliCall`, a gadget call.  both rows.
 
 This rung is rung 4's body moved behind a gadget boundary, so anything that changes is
-attributable to the CALL and not to the content.  Both the GADGET (`loadConst`) and the PROGRAM
+attributable to the call and not to the content.  Both the gadget (`loadConst`) and the program
 that calls it are proved, and they are the same circuit — which is the honest statement of what a
 call costs at this layer: nothing.
 
-**`94` IS NOW RESPELLED FUEL-FREE TOO, AND THAT CHANGED THESE TWO ROWS.**  An earlier draft
-kept `xorN` — a RECURSIVE `define` — and carried the bound in the STATEMENT (`F + (W+1)`), which is
-the repo's documented pattern and is sound.  But `ppmSpecSat` takes a FIXED `fuel`, so a row that
+**`94` is now respelled fuel-free too, and that changed these two rows.**  An earlier draft
+kept `xorN` — a recursive `define` — and carried the bound in the statement (`F + (W+1)`), which is
+the repo's documented pattern and is sound.  But `ppmSpecSat` takes a fixed `fuel`, so a row that
 needs `fuel > w` cannot close the `.qppm` obligation at every `w`; it proves the `.prog` row and
 stops there.
-`v ⊕ k` is PRIMITIVE — no `.app`, hence no fuel at all — so the rows below are stated at a bare
+`v ⊕ k` is primitive — no `.app`, hence no fuel at all — so the rows below are stated at a bare
 `F` and the obligation closes at every parameter point.  The `xorN` route was not wrong; it was
 the one that could not be finished.
 
-THE CELL MACHINERY IS §8's, UNCHANGED.  `condAct`/`condflip_lt`/`condflip_ge` are reused
+The cell machinery is §8's, unchanged.  `condAct`/`condflip_lt`/`condflip_ge` are reused
 verbatim — the body is rung 4's, so a second copy would be the duplication this repo forbids. -/
 
 #print axioms cond_correct

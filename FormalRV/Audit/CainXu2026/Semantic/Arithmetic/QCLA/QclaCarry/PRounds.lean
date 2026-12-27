@@ -36,12 +36,12 @@ qparmspec_def cxCarryReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "q
 
 /-! ## §2 The value chain — `cFromPG` and `cWordPG`
 
-`SExpr.evalF`'s `.app` arm resolves a `define` through `cxDefs.find?`, and **A `define` THAT
-DOES NOT RESOLVE EVALUATES TO `0`, SILENTLY**.  Both pins below are `rfl` against the current
-parse, so a rename or a re-spelling of either body is a RED BUILD rather than a row that quietly
+`SExpr.evalF`'s `.app` arm resolves a `define` through `cxDefs.find?`, and **A `define` that
+does not resolve evaluates to `0`, silently**.  Both pins below are `rfl` against the current
+parse, so a rename or a re-spelling of either body is a red build rather than a row that quietly
 becomes about the constant zero.
 
-SHAPE FOLLOWED, NOT COPIED: `Rail` §8a′'s `xorN_value_at` is the same recursive-`define`
+Shape followed, not copied: `Rail` §8a′'s `xorN_value_at` is the same recursive-`define`
 chain — `iteCmp` on `k = 0`, recursion on `k − 1` — and this is that argument at `cFromPG`'s body.
 If a second `.prog` ever declares `cFromPG`, generalise over the `DefEnv` exactly as §8a′ did
 rather than copying this. -/
@@ -92,11 +92,11 @@ theorem boolN_xor_mul (a b c : Bool) :
     Nat.xor (boolN a) (boolN b * boolN c) = boolN (xor a (b && c)) := by
   cases a <;> cases b <;> cases c <;> rfl
 
-/-- **`cFromPG(j, p, g)` IS `CarryTreeBasis.cPG`.**
+/-- **`cFromPG(j, p, g)` is `CarryTreeBasis.cPG`.**
 
-**THE FUEL IS `F + j`, AND IT HAS TO GROW WITH `j`.**  `cFromPG` recurses on `k − 1`, so
+**The fuel is `F + j`, and it has to grow with `j`.**  `cFromPG` recurses on `k − 1`, so
 evaluating it at `j` costs `j` nested `.app` steps; at less fuel the arm returns `0` and the chain
-would silently read a SHORTER carry — the same over-strength-vs-unmeetable trap `valN_sum`'s
+would silently read a shorter carry — the same over-strength-vs-unmeetable trap `valN_sum`'s
 bounded `hbo` records. -/
 theorem cx_cFromPG_value (pv gv : Nat) :
     ∀ (j F : Nat) (c : Ctx) (Ke Pe Ge : SExpr),
@@ -161,17 +161,17 @@ theorem cx_cFromPG_value (pv gv : Nat) :
 
 /-! ### §2b The word -/
 
-/-- the `List.range` fold `valN_sum` hands back IS `Rail.bitWord`. -/
+/-- the `List.range` fold `valN_sum` hands back is `Rail.bitWord`. -/
 theorem bitWord_eq_foldl (b : Nat → Bool) : ∀ w,
     bitWord b w = (List.range w).foldl (fun acc j => acc + boolN (b j) * 2 ^ j) 0 := by
   intro w
   simpa only [boolN, ite_mul, one_mul, zero_mul] using!
     FormalRV.QParamSpec.BasisReadoutEvent.bitWord_eq_foldl b w
 
-/-- **`cWordPG(n, p, g)` IS THE WORD WHOSE BIT `j` IS THE CARRY INTO POSITION `j`.**
+/-- **`cWordPG(n, p, g)` is the word whose bit `j` is the carry into position `j`.**
 
-THE FUEL IS `F + (n + 2)`: the `Σ` itself costs one `.app`, and its body must afford
-`cFromPG` at the LARGEST index the binder reaches, which is `n`. -/
+The fuel is `F + (n + 2)`: the `Σ` itself costs one `.app`, and its body must afford
+`cFromPG` at the largest index the binder reaches, which is `n`. -/
 theorem cx_cWordPG_value (pv gv n F : Nat) (c : Ctx) (Ne Pe Ge : SExpr)
     (hN : SExpr.evalF cxDefs (F + (n + 1)) c Ne = (n : ℂ))
     (hP : SExpr.evalF cxDefs (F + (n + 1)) c Pe = (pv : ℂ))
@@ -196,7 +196,7 @@ theorem cx_cWordPG_value (pv gv n F : Nat) (c : Ctx) (Ne Pe Ge : SExpr)
   refine Eq.trans (valN_sum cxDefs (F + (n + 1)) c' "j" _ _ (n + 1)
     (fun j => boolN (cPG pv gv j) * 2 ^ j) hbd (fun j hj => ?_)) ?_
   · -- the body at trip `j`: `cFromPG` gets fuel `(F + n - j) + (j + 1) = F + (n + 1)`, which is
-    --   why the budget had to be stated as a SUM and not as a bound.
+    --   why the budget had to be stated as a sum and not as a bound.
     have hsplit : F + (n + 1) = (F + n - j) + (j + 1) := by omega
     have hsplit' : F + (n + 1) = (F + n - j) + j + 1 := by omega
     refine evalF_mul_nat _ _ _ _ _ _ _ ?_
@@ -214,11 +214,11 @@ theorem cx_cWordPG_value (pv gv n F : Nat) (c : Ctx) (Ne Pe Ge : SExpr)
 /-! ## §3 The ancilla layout
 
 `qclaPLevel` at level `s` targets `qx + (n − n/2^(s−1)) + r` for `1 ≤ r < n/2^s`, and at `s ≥ 2`
-its CONTROLS are level `s−1`'s targets — a DIFFERENT block of the SAME band.  So `ccxLevel_at`'s
+its controls are level `s−1`'s targets — a different block of the same band.  So `ccxLevel_at`'s
 two disjointness hypotheses are exactly the claim that the blocks do not overlap, and that is an
 arithmetic fact about `⌊n/2^s⌋` rather than a band separation the `requires` could supply.
 
-Indexed by the CHILD level `t = s − 1` so that no `Nat` subtraction appears in an exponent. -/
+Indexed by the child level `t = s − 1` so that no `Nat` subtraction appears in an exponent. -/
 
 /-- the base of the block level `t+1` writes, as the artifact computes it. -/
 def pBase (n t : Nat) : Nat := n - n / 2 ^ t
@@ -226,11 +226,11 @@ def pBase (n t : Nat) : Nat := n - n / 2 ^ t
 theorem pBase_zero (n : Nat) : pBase n 0 = 0 := by
   rw [pBase, Nat.pow_zero, Nat.div_one, Nat.sub_self]
 
-/-- **THE BLOCKS ARE ORDERED AND DO NOT OVERLAP.**  Level `t+1` occupies
+/-- **The blocks are ordered and do not overlap.**  Level `t+1` occupies
 `[pBase n t + 1, pBase n t + n/2^(t+1))` and level `t+2` starts at `pBase n (t+1) + 1`, which is at
 or above where level `t+1` stopped.
 
-The whole content is `2·⌊n/2^(t+1)⌋ ≤ ⌊n/2^t⌋`, i.e. `2·⌊m/2⌋ ≤ m` — the ONE place the halving
+The whole content is `2·⌊n/2^(t+1)⌋ ≤ ⌊n/2^t⌋`, i.e. `2·⌊m/2⌋ ≤ m` — the one place the halving
 is not exact, and the reason the tree fits in `n` ancilla rather than `n log n`. -/
 theorem pBase_step (n t : Nat) : pBase n t + n / 2 ^ (t + 1) ≤ pBase n (t + 1) + 1 := by
   have hhalf : n / 2 ^ (t + 1) = n / 2 ^ t / 2 := by
@@ -243,21 +243,21 @@ theorem pBase_step (n t : Nat) : pBase n t + n / 2 ^ (t + 1) ≤ pBase n (t + 1)
 
 /-! ## §4 One P level, lowered
 
-**TWO LEMMAS, BECAUSE THE CIRCUIT HAS TWO BRANCHES.**  `qclaPLevel`'s body is
-`ite (isZero (s − 1)) … …`, resolved at ELABORATION time, so at a SYMBOLIC `s` it does not reduce
+**Two lemmas, because the circuit has two branches.**  `qclaPLevel`'s body is
+`ite (isZero (s − 1)) … …`, resolved at elaboration time, so at a symbolic `s` it does not reduce
 at all.  Level `1` reads the `qb` band; every level above reads the ancilla block the level below
 wrote.  Splitting here is not a convenience — it is the artifact's own branch.
 
 Both are `F + 4`, and each fuel is a constructor: `call`, `forRange`, `ite`, `CCX`.
 
-THE LOOP STARTS AT `r = 1`, so cell `k` is trip `r = k + 1` and every base below carries one
+The loop starts at `r = 1`, so cell `k` is trip `r = k + 1` and every base below carries one
 extra step.  `qclaGLevel` starts at `r = 0` and `qclaCLevel` at `r = 1`; getting this wrong shifts
 a whole level by one block and still type-checks. -/
 
-/-- **LITERAL ARGS, AND THAT IS WHAT MAKES THESE ENV-GENERIC.**  `elabAt`'s call arm
-LITERALISES its arguments before substituting, so a call written with `GExpr.var` and the same call
-written with `GExpr.lit` of the looked-up value are the SAME elaboration.  Stating the two lemmas
-below at literals frees them from the caller's `VarEnv` SHAPE — which matters because
+/-- **Literal args, and that is what makes these env-generic.**  `elabAt`'s call arm
+literalises its arguments before substituting, so a call written with `GExpr.var` and the same call
+written with `GExpr.lit` of the looked-up value are the same elaboration.  Stating the two lemmas
+below at literals frees them from the caller's `VarEnv` shape — which matters because
 `qclaPRounds` reaches this call under one more binder (`s`) than `qclaCarry` does. -/
 abbrev qcCallPLevel (n qb st qx s : Nat) : Circ := Circ.call "qclaPLevel"
   [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qx, GExpr.lit s]
@@ -286,7 +286,7 @@ theorem qclaPLevel_lower_one (dim n qb st qx F : Nat) (env venv : VarEnv) :
   rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
   rfl
 
-/-- level `t + 2`: BOTH controls are the level below's own block, read at even/odd index. -/
+/-- level `t + 2`: both controls are the level below's own block, read at even/odd index. -/
 theorem qclaPLevel_lower_up (dim n qb st qx t F : Nat) (env venv : VarEnv) :
     (elabAt cxGadgets [] (F + 4) env (qcCallPLevel n qb st qx (t + 2))).toBaseCom [] dim venv 0
       = some (gateCom dim
@@ -317,16 +317,16 @@ theorem qclaPLevel_lower_up (dim n qb st qx t F : Nat) (env venv : VarEnv) :
 
 /-! ## §5 What one P level computes
 
-`pSpan_P_step` does the arithmetic; everything here is about WHICH WIRE holds what. -/
+`pSpan_P_step` does the arithmetic; everything here is about which wire holds what. -/
 
 /-- a two-bit block is just the two bits. -/
 theorem pSpan_two (p a : Nat) : pSpan p a 2 = (Nat.testBit p a && Nat.testBit p (a + 1)) := by
   rw [show (2 : Nat) = 1 + 1 from rfl, pSpan_split p a 1 1, pSpan_one, pSpan_one]
 
-/-- **LEVEL 1 READS THE `qb` BAND AND WRITES WIDTH-2 BLOCKS.**
+/-- **Level 1 reads the `qb` band and writes width-2 blocks.**
 
 `hfresh` is the ancilla's `|0⟩`: without it the `CCX` would XOR onto whatever was there and the
-level would not COMPUTE the block, it would toggle it. -/
+level would not compute the block, it would toggle it. -/
 theorem pLevel_one_value (n qb st qx p : Nat) (hst : 0 < st) (f : BasisFn)
     (hbits : ∀ i, i < n → f (qb + st * i) = Nat.testBit p i)
     (hfresh : ∀ k, k < n / 2 - 1 → f (qx + 1 + k) = false)
@@ -356,7 +356,7 @@ theorem pLevel_one_value (n qb st qx p : Nat) (hst : 0 < st) (f : BasisFn)
     show (2 : Nat) ^ 1 * (1 + k) = 2 * (1 + k) from by ring,
     show (2 : Nat) ^ 1 = 2 from by norm_num, pSpan_two]
 
-/-- **LEVEL `t+2` MERGES THE LEVEL BELOW.**  This is `pSpan_P_step`, wired: the two
+/-- **Level `t+2` merges the level below.**  This is `pSpan_P_step`, wired: the two
 controls hold the two children and the target is fresh. -/
 theorem pLevel_up_value (n qx p t : Nat) (f : BasisFn)
     (hchild : ∀ r, 1 ≤ r → r < n / 2 ^ (t + 1) →
@@ -392,7 +392,7 @@ theorem pLevel_up_value (n qx p t : Nat) (f : BasisFn)
 /-! ## §6 The P rounds, lowered
 
 `qclaPRounds` is `for 1 ≤ s < lg: qclaPLevel(…, s)`, so its cell at loop index `k` is level
-`s = k + 1` — and THAT is why `pLevelGate`'s two arms are indexed `0` and `t + 1` rather than `1`
+`s = k + 1` — and that is why `pLevelGate`'s two arms are indexed `0` and `t + 1` rather than `1`
 and `t + 2`.  Both arms are written with `pBase`, so level `m`'s targets are uniformly
 `qx + pBase n m + 1 + k`; §7 needs that uniformity and `pBase_zero` is what buys it. -/
 
@@ -434,9 +434,9 @@ theorem qclaPRounds_lower (dim n lg qb st qx F : Nat) (env venv : VarEnv) :
 
 /-! ## §7 What the P rounds compute
 
-**THE INDUCTION IS OVER LEVELS, AND EVERY LEVEL READS THE ONE BELOW IT.**  So the invariant
-cannot be "level `m`'s block is right" — it has to be "EVERY level below `m` is right", and the
-step needs three things at once: the CHILD block (from the IH), its own targets still FRESH (from
+**The induction is over levels, and every level reads the one below it.**  So the invariant
+cannot be "level `m`'s block is right" — it has to be "every level below `m` is right", and the
+step needs three things at once: the child block (from the IH), its own targets still fresh (from
 `pRounds_off`, because the blocks are disjoint), and that disjointness (§3's `pBase_step`). -/
 
 theorem pBase_mono (n : Nat) {t u : Nat} (h : t ≤ u) : pBase n t ≤ pBase n u := by
@@ -446,7 +446,7 @@ theorem pBase_mono (n : Nat) {t u : Nat} (h : t ≤ u) : pBase n t ≤ pBase n u
   rw [pBase, pBase]
   omega
 
-/-- level `t`'s block sits strictly BELOW level `u`'s, for `t < u` — the blocks are ORDERED, not
+/-- level `t`'s block sits strictly below level `u`'s, for `t < u` — the blocks are ordered, not
 merely distinct, which is what lets a single `<` discharge every disjointness side goal. -/
 theorem pBlock_lt (n t u r : Nat) (htu : t < u) (hr : r < n / 2 ^ (t + 1)) :
     pBase n t + r < pBase n u + 1 := by
@@ -455,7 +455,7 @@ theorem pBlock_lt (n t u r : Nat) (htu : t < u) (hr : r < n / 2 ^ (t + 1)) :
   omega
 
 /-- …and every block stays inside the `n`-wire ancilla band.  `r < n/2^(m+1)` is what forces
-`n/2^m ≥ 2`; at an EMPTY block the bound would be false and there is nothing to prove. -/
+`n/2^m ≥ 2`; at an empty block the bound would be false and there is nothing to prove. -/
 theorem pBlock_lt_n (n m r : Nat) (hr : r < n / 2 ^ (m + 1)) : pBase n m + r < n := by
   have hhalf : n / 2 ^ (m + 1) = n / 2 ^ m / 2 := by rw [pow_succ, Nat.div_div_eq_div_mul]
   have hle : n / 2 ^ m ≤ n := Nat.div_le_self n (2 ^ m)

@@ -13,7 +13,7 @@ blocks of the code `anc`:
   register: family `i` starts at physical bit `Σ_{j<i} n_j·c_j`;
 * the logical register is the tensor of the same, family `i` on `[LO_i, HI_i)` with
   `LO_i = Σ_{j<i} k_j·c_j` and `HI_i = LO_i + k_i·c_i`: the layout `segLayout data` tiles
-  `[0, dc)` and a family's range is a whole number of blocks BY CONSTRUCTION (the instance's
+  `[0, dc)` and a family's range is a whole number of blocks by construction (the instance's
   `k_F ∣ HI_F − LO_F`), and the ancilla blocks follow from `dc`;
 * the model is `codeModelM` with the code of a family found by name (`multiCode`), and the block
   `(F, b)` on the wires of block `b` of the segment `F` (`multiPlace`).

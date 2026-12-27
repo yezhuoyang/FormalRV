@@ -43,7 +43,7 @@ variable {dim : Nat} (aw : Nat → Nat) (anc msb D : Nat) (leaf : Nat → Nat �
 /-- the control of a depth-`d` lookup in the tree: the ancilla above it, or the top address bit -/
 def ctlQ (d : Nat) : Nat := if d < D then anc + d else msb
 
-/-- level `k`'s AND -/
+/-- level `k`'s and -/
 noncomputable def ladCell (k : Nat) : BaseCom dim :=
   Com.embedU (BaseUCom.CCX (ctlQ anc msb D (k + 1)) (aw k) (anc + k))
 

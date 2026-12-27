@@ -51,11 +51,11 @@ open FormalRV.Framework.BaseCom (c_eval)
 
 /-! ## §3 The two unitary/release callee actions are window-local
 
-`meets_ofRW` (§5) needs, per callee, a READ window `W` (what the action may look at) and a WRITE
+`meets_ofRW` (§5) needs, per callee, a read window `W` (what the action may look at) and a write
 window `V ⊆ W` (what it may change).  For `ge2021UnlookPhaseup` both halves are free (`phAct_at`
 makes the congruence unconditional).  For `powerProduct` and `powerProductRelease` the frame half is
 already on the shelf — `FixesOn_ppAct` below `ppBase`, `Frames_ppAct` at and above `ppBase + 2^k` —
-and only the CONGRUENCE half is new; it is one induction through the same four combinators the
+and only the congruence half is new; it is one induction through the same four combinators the
 `FixesOn_*` family uses. -/
 
 open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct FixesOn_ppAct FixesOn_relAct Frames_ppAct)
@@ -64,9 +64,9 @@ open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndo
 
 /-! ### §3a the two windows of a `powerProduct` / `powerProductRelease` call -/
 
-/-- the WRITE window: the power-product band alone.  THIS IS THE WHOLE POINT OF THE TWO-WINDOW
-RULE — the address band is READ (every `CX`/`CCX` control) and never written, so the caller's
-`ensures |a⟩_q[addrBase, addrBase+w)` RIDES the call instead of having to be a member of the
+/-- the write window: the power-product band alone.  This is the whole point of the two-window
+rule — the address band is read (every `CX`/`CCX` control) and never written, so the caller's
+`ensures |a⟩_q[addrBase, addrBase+w)` rides the call instead of having to be a member of the
 callee's own `ensures`, which is silent about it. -/
 def ppOut (ppBase k : Nat) : Nat → Prop := fun q => ∃ S, S < 2 ^ k ∧ q = ppBase + S
 
@@ -85,7 +85,7 @@ theorem Frames_relAct (k addrBase ppBase : Nat) (haddr : addrBase + k ≤ ppBase
     omega
   omega
 
-/-- `powerProduct` leaves every wire OFF its power-product band alone.  Below `ppBase` this is
+/-- `powerProduct` leaves every wire off its power-product band alone.  Below `ppBase` this is
 `FixesOn_ppAct`; at and above `ppBase + 2^k` it is `Frames_ppAct`. -/
 theorem ppAct_off (k addrBase ppBase : Nat) (hk : 0 < k) (hsep : addrBase + k ≤ ppBase)
     (f : BasisFn) (q : Nat) (h : ¬ ppOut ppBase k q) :
@@ -107,12 +107,12 @@ theorem relAct_off (k addrBase ppBase : Nat) (hsep : addrBase + k ≤ ppBase)
 
 /-! ## §4 The cell half of an `MxStep`, from a callee row and two windows
 
-`MxStep`'s cell half (`SpecTripleMeasFrame.lean` §4) is a statement about BASIS FUNCTIONS —
-`∀ f meeting L, ∀ p ∈ M, F f p.1 = p.2` — while `CellStep.ofCallRW` delivers a DENSITY statement.
-The rail has no arrow from a callee row to the FUNCTION-level half, so here it is.
+`MxStep`'s cell half (`SpecTripleMeasFrame.lean` §4) is a statement about basis functions —
+`∀ f meeting L, ∀ p ∈ M, F f p.1 = p.2` — while `CellStep.ofCallRW` delivers a density statement.
+The rail has no arrow from a callee row to the function-level half, so here it is.
 
-**IT IS NOT A SECOND PATH.**  It is exactly `CellStep.ofCallRW`'s `hmeet`, and §4a re-proves the
-shipped `CellStep.ofCallRW` FROM it with a statement copied character for character, then pins the
+**It is not a second path.**  It is exactly `CellStep.ofCallRW`'s `hmeet`, and §4a re-proves the
+shipped `CellStep.ofCallRW` from it with a statement copied character for character, then pins the
 two with `rfl` (`ofCallRW_is_a_meets_ofRW_instance`). -/
 
 theorem meets_ofRW (π : BasisFn → BasisFn) (W V : Nat → Prop)
@@ -136,7 +136,7 @@ theorem meets_ofRW (π : BasisFn → BasisFn) (W V : Nat → Prop)
 
 /-! ### §4a The anti-duplication pin — the shipped rule is this one plus the density argument -/
 
-/-- **THE SHIPPED TWO-WINDOW CALL RULE IS THIS FILE'S `meets_ofRW` PLUS `CellStep.ofMeet`** —
+/-- **The shipped two-window call rule is this file's `meets_ofRW` plus `CellStep.ofMeet`** —
 the same proposition, so no second path was introduced. -/
 theorem ofCallRW_is_a_meets_ofRW_instance :
     @FormalRV.QParamSpec.CallFrame.CellStep.ofCallRW

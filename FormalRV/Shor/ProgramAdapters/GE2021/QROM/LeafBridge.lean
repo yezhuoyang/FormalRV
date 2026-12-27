@@ -66,7 +66,7 @@ theorem gflat_I : gflat Gate.I = [] := rfl
 
 /-! ## §2. Classical action determines the unitary -/
 
-/-- **TWO WELL-TYPED GATES WITH THE SAME `applyNat` HAVE THE SAME `uc_eval`.**
+/-- **Two well-typed gates with the same `applyNat` have the same `uc_eval`.**
 
 The bridge every `eflat`-style weld needs in order to reach the density rail, and the repo had all
 three ingredients without ever stating it:
@@ -75,8 +75,8 @@ three ingredients without ever stating it:
 * `basis_vector_eq_f_to_vec_nat` — the two spellings of a basis vector coincide;
 * `matrix_eq_of_basis_action` — a matrix is determined by its action on the basis.
 
-⇒ So a LIST equality (`eflat`/`gflat`), which is decidable and association-blind, upgrades to a
-MATRIX equality. That is what lets a measured gadget's structural weld carry semantic weight. -/
+⇒ So a list equality (`eflat`/`gflat`), which is decidable and association-blind, upgrades to a
+matrix equality. That is what lets a measured gadget's structural weld carry semantic weight. -/
 theorem uc_eval_eq_of_applyNat_eq (dim : Nat) (g h : Gate)
     (hg : Gate.WellTyped dim g) (hh : Gate.WellTyped dim h)
     (hact : ∀ f : Nat → Bool, Gate.applyNat g f = Gate.applyNat h f) :
@@ -102,20 +102,20 @@ theorem uc_eval_eq_of_gflat_eq (dim : Nat) (g h : Gate)
 
 /-! ## §4. The third lowering, reconciled
 
-The repo has THREE gate lowerings — `Circ.toGate` (total, `GateLang:284`), `Circ.toGate?`
+The repo has three gate lowerings — `Circ.toGate` (total, `GateLang:284`), `Circ.toGate?`
 (`Option`, `:989`) and `Circ.toEGate` — and reconciliations between them are systematically absent.
-That cost a detour at the QROM leaf (routed around via `gflat`) and it BLOCKS the adder leg outright:
+That cost a detour at the QROM leaf (routed around via `gflat`) and it blocks the adder leg outright:
 `CircBaseComGateFragment.straightLine_collapses` yields `∃ g, toGate? = some g`, while every
-`Gate`-level identification in the repo (`Equiv.adder_toGate`, …) is about the TOTAL `Circ.toGate`.
+`Gate`-level identification in the repo (`Equiv.adder_toGate`, …) is about the total `Circ.toGate`.
 
 §4 fixes it once, generically, instead of a third time per gadget.
 
 The simplification that makes it cheap: state it at `aenv = []`.  `GExpr.eval` takes the `ArrEnv`
-with default `[]`, so `e.eval env []` and `e.eval env` are the SAME term — all the `arrSyms`
+with default `[]`, so `e.eval env []` and `e.eval env` are the same term — all the `arrSyms`
 bookkeeping disappears, and the array-free side condition becomes the choice of `aenv` rather than a
 hypothesis.  That is sound for every gadget whose indices read no table. -/
 
-/-- **ON THE STRAIGHT-LINE FRAGMENT, `toGate?` IS `some ∘ toGate`.**
+/-- **On the straight-line fragment, `toGate?` is `some ∘ toGate`.**
 
 The two definitions mirror each other arm for arm; the loops are the three `foldl`/`foldr`
 characterisations that already exist.
@@ -175,7 +175,7 @@ theorem toGate?_eq_some_toGate :
       exact FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.toGate_forRangeDown_foldl env []
         v hi b (fun k => b.toGate ((v, k) :: env)) (fun k => ih h _)
 
-/-- **…HENCE ANY `toGate`-LEVEL IDENTIFICATION REACHES `BaseCom`.**
+/-- **…hence any `toGate`-level identification reaches `BaseCom`.**
 
 The packaged consumer form: a straight-line circuit whose total `toGate` is a known gate `g` has a
 density image equal to `embedU (toUCom dim (gateShift off g))`.
@@ -196,18 +196,18 @@ theorem toBaseCom_c_equiv_of_toGate (dim : Nat) (hd : 0 < dim) (c : Circ)
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge.toBaseCom_c_equiv_of_toGate
 /-! ## §4b. The `ArrEnv`-general reconciliation — what composition actually needs
 
-§4 is stated at `aenv = []`, which made it cheap.  That is NOT enough to compose with the QROM
+§4 is stated at `aenv = []`, which made it cheap.  That is not enough to compose with the QROM
 reader: the reader's channel carries a general `aenv` (it reads the table `T`), and `toBaseCom` has no
 `ArrEnv`-irrelevance lemma — I checked `ArrEnvIrrelevance`, which covers `denote` and not `toBaseCom`.
 
-So the array-free side condition has to be a HYPOTHESIS after all.  §4b is §4 with `c.arrSyms = []`
+So the array-free side condition has to be a hypothesis after all.  §4b is §4 with `c.arrSyms = []`
 in place of the pinned `aenv`, discharged by `ArrEnvIrrelevance.gexpr_eval_congr` /
 `gpred_eval_congr`.  Recorded as a separate section because the cheap version is still the right one
 for any consumer working at `aenv = []`.
 
-Found by asking what the two legs would need BEFORE composing them, not after. -/
+Found by asking what the two legs would need before composing them, not after. -/
 
-/-- **`toGate?` IS `some ∘ toGate` AT ANY `ArrEnv`**, given the circuit reads no array.
+/-- **`toGate?` is `some ∘ toGate` at any `ArrEnv`**, given the circuit reads no array.
 
 The `aenv`-general form.  Every index expression and every `ite` predicate is array-free, so
 `gexpr_eval_congr` / `gpred_eval_congr` move them between environments. -/
@@ -315,7 +315,7 @@ Every remaining weld in the lookup-add is `a ⨾ b` where each factor already ha
 library object.  §5 is that step, once: `toBaseCom`'s `.seq` arm maps `.seq` to `Com.useq` verbatim
 (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so the composition is `c_useq_congr` and nothing else. -/
 
-/-- **TWO LEGS COMPOSE.**
+/-- **Two legs compose.**
 
 If `a` and `b` lower and each is `c_equiv` to a target, then `a ⨾ b` lowers to the `useq` of their
 images and is `c_equiv` to the `useq` of the targets.
@@ -365,19 +365,19 @@ reset are both `forRange`s that do not lower through `toGate?` at all (they cont
 
 /-! ## §7. Measurement deferral — a gate that misses the measured wire commutes with it
 
-This is the infrastructure the shipped unlookup's DEFERRED form needs (measure-all, correct,
+This is the infrastructure the shipped unlookup's deferred form needs (measure-all, correct,
 reset-all, versus the interleaved `measBitUncompute`).  The repo had the special case for one gate —
 `QFT/SemiClassical.measure_then_controlled_Rz` and `crz_measure_comm` — and no general statement.
 
-It needs NO new matrix theory.  A reversible gate permutes basis states, and a projector is
-diagonal on them, so the whole thing reduces to a FRAME condition — "the gate does not change the
+It needs no new matrix theory.  A reversible gate permutes basis states, and a projector is
+diagonal on them, so the whole thing reduces to a frame condition — "the gate does not change the
 measured wire" — through the basis-action machinery of §2: `uc_eval_toUCom_acts_on_basis`,
 `basis_vector_eq_f_to_vec_nat`, `matrix_eq_of_basis_action`, plus the two projector-on-basis lemmas.
 
 The frame hypothesis is the real content and is exactly what the repo's `writeWires`/frame column
 already proves for every gadget: `∀ f, Gate.applyNat g f p = f p`. -/
 
-/-- **A GATE FRAMING THE MEASURED WIRE COMMUTES WITH ITS PROJECTOR.**
+/-- **A gate framing the measured wire commutes with its projector.**
 
 `uc_eval U * proj p b = proj p b * uc_eval U` whenever `U` is a well-typed reversible gate that leaves
 wire `p` alone.  Proved by acting on basis states: both sides send `|f⟩` to `|applyNat g f⟩` gated on
@@ -408,11 +408,11 @@ theorem uc_eval_proj_comm (dim p : Nat) (hp : p < dim) (b : Bool) (g : Gate)
         exact uc_eval_toUCom_acts_on_basis dim g hwt (nat_to_funbool dim k.val)
       · rw [ite_eq_right hf, ite_eq_right hf]; simp
 
-/-- **HENCE MEASUREMENT DEFERS PAST SUCH A GATE.**
+/-- **Hence measurement defers past such a gate.**
 
 `measure p ⨾ U ≡ U ⨾ measure p` as density channels, whenever `U` frames `p`.
 
-⇒ This is the rule that turns the shipped unlookup's DEFERRED form (all measurements, then all
+⇒ This is the rule that turns the shipped unlookup's deferred form (all measurements, then all
 corrections, then all resets) into the interleaved `measBitUncompute` form the coherence theorems are
 stated about.  Generic: it is about any framing gate, not about `maskedPhaseFlips`. -/
 theorem c_equiv_measure_comm (dim p : Nat) (hp : p < dim) (g : Gate)

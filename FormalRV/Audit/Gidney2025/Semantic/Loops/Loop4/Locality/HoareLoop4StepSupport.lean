@@ -491,7 +491,7 @@ theorem cmp_geometry (v : String → Nat) (h : Layout v) :
   unfold lk at this ⊢
   constructor <;> omega
 
-/-- the comparator ROW (`gidneyCompare`'s parsed block at its placement,
+/-- the comparator row (`gidneyCompare`'s parsed block at its placement,
 `HoareCompareCoherent.placed` at the accumulator) read at one basis label: the two operand
 rails, the carry rail and the flag are kept, its record band is consumed -/
 theorem cmp_cells (v : String → Nat) (h : Layout v) (c : Ctx) (a b : Nat)
@@ -595,7 +595,7 @@ theorem mx_geometry (v : String → Nat) (h : Layout v) (cb' : Nat)
     change i < v "f" + 1 at hi
     omega
 
-/-- the readout ROW (`mxDescending`, `HoareReadoutContracts.mx_support`) at the accumulator's
+/-- the readout row (`mxDescending`, `HoareReadoutContracts.mx_support`) at the accumulator's
 rail 0: fresh records clear the rail -/
 theorem mx_cells (v : String → Nat) (h : Layout v) (c : Ctx) (cb' : Nat)
     (hcb : v "addrBase" ≤ cb') (hfit : cb' + (v "f" + 1) ≤ v "dim") :

@@ -98,7 +98,7 @@ noncomputable def windowedModMulFamily
       (windowedInplaceModMulGate_wellTyped (a ^ (2 ^ i)) N (ainv0 ^ (2 ^ i) % N) bits anc
         hbits h_even hN_pos hN hN2 h_anc)
 
-/-- **HEADLINE — windowed multiplier ⟹ Shor success bound (UNCONDITIONAL).**
+/-- **Headline — windowed multiplier ⟹ Shor success bound (unconditional).**
     The windowed (Pipeline C) modular multiplier achieves the canonical Shor
     success-probability bound `≥ κ / (log₂ N)^4`, with no remaining circuit
     obligations.  Every ingredient — the `h_tw` target↔windows SWAP, the

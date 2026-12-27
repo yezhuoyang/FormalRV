@@ -41,11 +41,11 @@ theorem forgetRest_head_blind (dim w : Nat) (t : List Nat) (ρ : DensityMat dim)
 
 /-! ## §1 Blindness at an arbitrary member of the band
 
-`forgetRest_head_blind` only sees a flip on the FIRST rest wire.  A depth-`d` `unaryQROMSegCoh`
-measures into `2^d - 1` wires and `restWires` returns them in ASCENDING order, so the wire the
-top-level `measure` writes is the LAST one — the head-only lemma is never applicable to it.
+`forgetRest_head_blind` only sees a flip on the first rest wire.  A depth-`d` `unaryQROMSegCoh`
+measures into `2^d - 1` wires and `restWires` returns them in ascending order, so the wire the
+top-level `measure` writes is the last one — the head-only lemma is never applicable to it.
 
-THE MISSING STEP IS COMMUTATION, AND IT IS NOT FREE: `resetAt dim v` is built from `pad_u dim v`,
+The missing step is commutation, and it is not free: `resetAt dim v` is built from `pad_u dim v`,
 so moving it past a flip at `w ≠ v` is exactly `pad_u_disjoint_comm'`.  That is proved once here and
 then never appears again. -/
 
@@ -79,7 +79,7 @@ theorem xConj_pureV (n w : Nat) (y : Matrix (Fin (2 ^ n)) (Fin 1) ℂ) :
   rw [uc_eval_X_eq, Matrix.conjTranspose_mul, pad_u_conjTranspose, σx_conjTranspose]
   simp only [Matrix.mul_assoc]
 
-/-- **A RESET ON ONE WIRE COMMUTES WITH A FLIP ON ANOTHER.**  The two Kraus pads of the reset
+/-- **A reset on one wire commutes with a flip on another.**  The two Kraus pads of the reset
     sit at `v`; the flip sits at `w ≠ v`; `pad_u_disjoint_comm'` moves them past each other. -/
 theorem resetAt_comm_xConj (dim v w : Nat) (hvw : w ≠ v) (ρ : DensityMat dim) :
     c_eval (resetAt dim v) (xConj dim w ρ) = xConj dim w (c_eval (resetAt dim v) ρ) := by
@@ -96,7 +96,7 @@ theorem resetAt_comm_xConj (dim v w : Nat) (hvw : w ≠ v) (ρ : DensityMat dim)
   · simp only [← Matrix.mul_assoc, hmove]
     simp only [Matrix.mul_assoc, hmove']
 
-/-- **THE BAND IS BLIND TO AN `X` ON *ANY* OF ITS WIRES** — not merely the head.  This is
+/-- **The band is blind to an `X` on *any* of its wires** — not merely the head.  This is
     the lemma that makes a `2^d - 1`-wire record band usable. -/
 theorem forgetRest_mem_blind (dim w : Nat) :
     ∀ (rs : List Nat), w ∈ rs → ∀ (ρ : DensityMat dim),
@@ -141,7 +141,7 @@ theorem flipBy_smul (dim : Nat) :
   | [],     _, _ => rfl
   | w :: t, k, ρ => by rw [flipBy_cons, flipBy_cons, flipBy_smul dim t, xConj_smul]
 
-/-- **THE MASK-LEVEL BLINDNESS.**  A flip anywhere inside the band is invisible. -/
+/-- **The mask-level blindness.**  A flip anywhere inside the band is invisible. -/
 theorem forgetRest_flip_blind (dim : Nat) (rs : List Nat) :
     ∀ (ms : List Nat), (∀ w ∈ ms, w ∈ rs) → ∀ (ρ : DensityMat dim),
       forgetRest dim rs (flipBy dim ms ρ) = forgetRest dim rs ρ
@@ -152,7 +152,7 @@ theorem forgetRest_flip_blind (dim : Nat) (rs : List Nat) :
 
 /-! ## §2 The list-level driver
 
-A depth-`d` measuring block's output is a SUM over measurement branches, one summand per assignment
+A depth-`d` measuring block's output is a sum over measurement branches, one summand per assignment
 to the record band, all differing from a common core by `X`s on record wires.  `bs` is the branch
 list; the driver says the marginal cannot tell them apart. -/
 
@@ -183,7 +183,7 @@ theorem forgetRest_nsmul (dim : Nat) (rs : List Nat) :
   | n + 1, ρ => by
       rw [succ_nsmul, forgetRest_add, forgetRest_nsmul dim rs n, succ_nsmul]
 
-/-- **THE BAND SEES ONLY THE BRANCH COUNT.**  Every branch collapses onto the same core, so
+/-- **The band sees only the branch count.**  Every branch collapses onto the same core, so
     the marginal of the whole run is `|bs| • (marginal of the core)`. -/
 theorem forgetRest_branchSum (dim : Nat) (rs : List Nat) (A : DensityMat dim) :
     ∀ (bs : List (List Nat)), (∀ m ∈ bs, ∀ w ∈ m, w ∈ rs) →
@@ -194,13 +194,13 @@ theorem forgetRest_branchSum (dim : Nat) (rs : List Nat) (A : DensityMat dim) :
         forgetRest_branchSum dim rs A t (fun n hn => h n (by simp [hn])),
         List.length_cons, succ_nsmul, add_comm]
 
-/-- **THE DRIVER.**  The `2^d - 1`-fold analogue of
+/-- **The driver.**  The `2^d - 1`-fold analogue of
 `satisfiesKetStab_of_two_branches`: an arbitrary branch list over an arbitrary record band.
 
-What a measuring lane owes is now exactly THREE things, none of them about the record band's own
-state: (1) the branches only ever flip wires the `ensures` does NOT name; (2) the run is the branch
+What a measuring lane owes is now exactly three things, none of them about the record band's own
+state: (1) the branches only ever flip wires the `ensures` does not name; (2) the run is the branch
 sum of a common core `A`; (3) `|bs| • A` is the target.  (3) is where the block's real content
-lives — it is the DATA claim, and the driver does not weaken it. -/
+lives — it is the data claim, and the driver does not weaken it. -/
 theorem satisfiesKetStab_of_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (kt : Ket) (bs : List (List Nat)) (A ρ : DensityMat dim)
     (hsub : ∀ m ∈ bs, ∀ w ∈ m, w ∈ restWires dim (Ket.wires de fuel c kt))
@@ -242,7 +242,7 @@ theorem allMasks_sub : ∀ (ws : List Nat), ∀ m ∈ allMasks ws, ∀ w ∈ m, 
         · exact List.mem_cons_self
         · exact List.mem_cons_of_mem v (allMasks_sub t m' hm' w hw')
 
-/-- **ONE MEASUREMENT DOUBLES THE BRANCH LIST.**  This is the induction STEP of a
+/-- **One measurement doubles the branch list.**  This is the induction step of a
     self-recursive measuring gadget, as an equation on the run: the state after the new `measure`
     is `S + X_w S X_w`, and that is again a `branchSum` — over one more wire. -/
 theorem branchSum_allMasks_cons (dim w : Nat) (t : List Nat) (A : DensityMat dim) :
@@ -264,7 +264,7 @@ theorem branchSum_allMasks_nil (dim : Nat) (A : DensityMat dim) :
   show branchSum dim [[]] A = A
   rw [branchSum_cons, branchSum_nil, flipBy_nil, add_zero]
 
-/-- **THE `2^d - 1`-FOLD DRIVER, SPECIALISED TO A FULL RECORD BAND.**  `rs` is the whole
+/-- **The `2^d - 1`-fold driver, specialised to a full record band.**  `rs` is the whole
     rest-set, `2^|rs|` branches, one per assignment to it. -/
 theorem satisfiesKetStab_of_full_band (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (kt : Ket) (A ρ : DensityMat dim)

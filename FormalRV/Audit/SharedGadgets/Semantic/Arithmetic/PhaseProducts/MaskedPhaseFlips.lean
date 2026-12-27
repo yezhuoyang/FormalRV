@@ -34,7 +34,7 @@ open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 
 /-! ## §2 The lowering
 
-The `.prog`'s two `for`s ARE the two `BasisAsc.ascCom` levels of `BasisCZ.czGridCom`; the mask
+The `.prog`'s two `for`s are the two `BasisAsc.ascCom` levels of `BasisCZ.czGridCom`; the mask
 is the elaboration-time `GPred`, so the absent cells are `Com.cskip` and nothing is controlled. -/
 
 noncomputable def mpfCom (dim : Nat) (msk : Nat → Nat → Bool) (ppLow ppHigh nL nH : Nat) :
@@ -43,12 +43,12 @@ noncomputable def mpfCom (dim : Nat) (msk : Nat → Nat → Bool) (ppLow ppHigh 
 
 /-! ## §3 The encoded input
 
-Two contiguous bands, and the ONLY thing the row needs of them is what each wire holds.  `hsep`
+Two contiguous bands, and the only thing the row needs of them is what each wire holds.  `hsep`
 is the block's own `ppLow + 2^kL ≤ ppHigh`; without it the high band's write would sit on top of
 the low band's and `mpfEnc_low` would be false. -/
 
-/-- ONE CELL OF THE EXPONENT.  The circuit contributes a minus sign exactly when all three bits
-    are set; the `.prog` writes that as a PRODUCT of three `bit`s.  Same number, and this is the
+/-- One cell of the exponent.  The circuit contributes a minus sign exactly when all three bits
+    are set; the `.prog` writes that as a product of three `bit`s.  Same number, and this is the
     line that says so. -/
 theorem mpf_cell_count (T u v i j : Nat) :
     (if Nat.testBit T j && Nat.testBit u i && Nat.testBit v j then 1 else 0)
@@ -58,11 +58,11 @@ theorem mpf_cell_count (T u v i j : Nat) :
 
 /-! ## §6 The anti-vacuity witnesses -/
 
-/-- the probe table: row `0` is `3 = 11₂`, every other row empty.  Chosen so that SOME `(u, v)`
-    gives an ODD exponent — see `mpf_witness_sign_is_negative`. -/
+/-- the probe table: row `0` is `3 = 11₂`, every other row empty.  Chosen so that some `(u, v)`
+    gives an odd exponent — see `mpf_witness_sign_is_negative`. -/
 def mpfTbl : Nat → Nat := fun j => if j = 0 then 3 else 0
 
-/-- the witness context.  BOTH `requires` BOUNDS ARE TIGHT: `ppLow + 2^kL = 2 = ppHigh` and
+/-- the witness context.  Both `requires` bounds are tight: `ppLow + 2^kL = 2 = ppHigh` and
     `ppHigh + 2^kH = 4 = dim`, so neither is met with room to spare. -/
 noncomputable def mpfCtx : Ctx :=
   { vars := [("kL", ((1 : Nat) : ℂ)), ("kH", ((1 : Nat) : ℂ)), ("ppLow", ((0 : Nat) : ℂ)),

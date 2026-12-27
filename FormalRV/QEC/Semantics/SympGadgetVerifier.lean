@@ -50,7 +50,7 @@ def xs (m : Nat) (v : SPauli) : BoolVec := v.take m
 /-- The Z-sector. -/
 def zs (m : Nat) (v : SPauli) : BoolVec := v.drop m
 
-/-- **THE SYMPLECTIC FORM** `⟨(x₁|z₁),(x₂|z₂)⟩ = x₁·z₂ + z₁·x₂`, over GF(2).
+/-- **The symplectic form** `⟨(x₁|z₁),(x₂|z₂)⟩ = x₁·z₂ + z₁·x₂`, over GF(2).
 `false` = the two Paulis commute. -/
 def sympBit (m : Nat) (p q : SPauli) : Bool :=
   dotBit (xs m p) (zs m q) != dotBit (zs m p) (xs m q)
@@ -59,19 +59,19 @@ def sympBit (m : Nat) (p q : SPauli) : Bool :=
 theorem sympBit_self (m : Nat) (p : SPauli) : sympBit m p p = false := by
   simp [sympBit, dotBit_comm (xs m p) (zs m p)]
 
-/-- **A GENERATOR SET IS ISOTROPIC** — pairwise commuting.  This is the ONE predicate that
+/-- **A generator set is isotropic** — pairwise commuting.  This is the one predicate that
 replaces the CSS pair `orthogonal hx hz`, and it is strictly stronger: it also constrains
 row/row pairs inside a sector, which `orthogonal` structurally cannot see. -/
 def isotropic (m : Nat) (S : BoolMat) : Bool :=
   S.all (fun p => S.all (fun q => ! sympBit m p q))
 
-/-- **THE LIFT.**  A `2n`-bit data Pauli, zero-padded over `a` ancilla qubits — SECTOR BY SECTOR.
+/-- **The lift.**  A `2n`-bit data Pauli, zero-padded over `a` ancilla qubits — sector by sector.
 This is where a naive port of `liftTarget` (`v ++ zero_vec a`) is silently wrong: appending
 would shift the whole Z-sector into the ancilla's X columns. -/
 def liftS (n a : Nat) (v : SPauli) : SPauli :=
   (xs n v ++ zero_vec a) ++ (zs n v ++ zero_vec a)
 
-/-- **THE ANCILLA COLUMNS** of a `2m`-bit merged row: the ancilla X-slice and Z-slice, again
+/-- **The ancilla columns** of a `2m`-bit merged row: the ancilla X-slice and Z-slice, again
 sector by sector. -/
 def ancPart (n m : Nat) (r : SPauli) : SPauli := (xs m r).drop n ++ (zs m r).drop n
 
@@ -89,7 +89,7 @@ def xzType (x z : BoolVec) : SPauli := x ++ z
 
 /-! ### qLDPC weight on the symplectic representation.
 
-A row's weight is the number of qubits it acts on NON-TRIVIALLY — `x_i ∨ z_i`, not `x_i` and `z_i`
+A row's weight is the number of qubits it acts on non-trivially — `x_i ∨ z_i`, not `x_i` and `z_i`
 counted in two separate matrices.  For a `Ȳ`-heavy check the CSS-split count under-reports by up to
 a factor 2, so this is a genuine tightening and not a re-encoding. -/
 
@@ -115,13 +115,13 @@ structure SympGadget where
   ancillaN : Nat
   /-- Merged stabilizer generators, as `2·(dataN+ancillaN)`-bit rows. -/
   mergedS : BoolMat
-  /-- The logical Paulis the gadget CLAIMS to measure — ANY type. -/
+  /-- The logical Paulis the gadget claims to measure — any type. -/
   targets : List SPauli
   /-- Declared qLDPC degree bound for the merged code. -/
   qldpcBound : Nat
-  /-- **Per-ancilla DETACHMENT BASIS.**  `true` at slot `i` means ancilla qubit `i` is measured in
+  /-- **Per-ancilla detachment basis.**  `true` at slot `i` means ancilla qubit `i` is measured in
   the `Z` basis at step 3, `false` means `X`.  Cain–Xu's `:420` detaches in `Z`, which is right for
-  an X-type merge; a Z-type merge is the dual.  A gadget must DECLARE this — a verifier free to pick
+  an X-type merge; a Z-type merge is the dual.  A gadget must declare this — a verifier free to pick
   whichever basis made the gadget pass would accept both a gadget and its broken twin. -/
   detachZ : BoolVec
 
@@ -141,12 +141,12 @@ def shapeOK (g : SympGadget) : Bool :=
 /-- C2. The data generators pairwise commute — a stabilizer group, not a matrix pair. -/
 def dataIsotropicOK (g : SympGadget) : Bool := isotropic g.dataN g.dataS
 
-/-- C3. **THE MERGED CODE IS A STABILIZER CODE.**  Replaces `cssOK`.  On CSS input it is
-equivalent; its content is that it stays MEANINGFUL on merged groups with mixed-type generators —
+/-- C3. **The merged code is a stabilizer code.**  Replaces `cssOK`.  On CSS input it is
+equivalent; its content is that it stays meaningful on merged groups with mixed-type generators —
 which every `Ȳ`-measuring seam has, and which a `(mergedHx, mergedHz)` pair cannot hold at all. -/
 def mergedIsotropicOK (g : SympGadget) : Bool := isotropic g.mergedN g.mergedS
 
-/-- **THE ANCILLA COMPONENT DETACHMENT CANNOT FIX.**  At ancilla slot `i`, measuring in `Z` leaves
+/-- **The ancilla component detachment cannot fix.**  At ancilla slot `i`, measuring in `Z` leaves
 the `X` component undetermined and vice versa — so this is the part that must vanish for a merged
 element to be released onto the data. -/
 def ancX (g : SympGadget) (r : SPauli) : BoolVec :=
@@ -161,30 +161,30 @@ def dataPart (g : SympGadget) (r : SPauli) : SPauli :=
 def relMat (g : SympGadget) : BoolMat := g.mergedS.map (fun r => g.ancX r ++ g.dataPart r)
 def ancXMat (g : SympGadget) : BoolMat := g.mergedS.map (g.ancX)
 
-/-- C4′. **THE SPLIT STEP — WHAT SURVIVES DETACHMENT.**
+/-- C4′. **The split step — what survives detachment.**
 
-This replaces a WRONG clause.  The previous `preservesOK` asked that each data stabilizer appear
-in the merged group UNDEFORMED (zero-padded over the ancilla).  Cain–Xu's merged code is
-`H̃_Z = [[H_Z, f_Z], [0, H'_Z]]` (`main.tex:430-433`) — the data Z-checks are DEFORMED onto the
+This replaces a wrong clause.  The previous `preservesOK` asked that each data stabilizer appear
+in the merged group undeformed (zero-padded over the ancilla).  Cain–Xu's merged code is
+`H̃_Z = [[H_Z, f_Z], [0, H'_Z]]` (`main.tex:430-433`) — the data Z-checks are deformed onto the
 ancilla — and CSS orthogonality forces `f'_X H_Zᵀ = H'_X f_Zᵀ`, so for the one-to-one coupling class
-the paper focuses on (`:435`) `f_Z = 0` is UNSATISFIABLE whenever every qubit meets a Z-check.  The
-old clause therefore REJECTED the literature's own gadget class; `cohenSymp` in §4 is the witness.
+the paper focuses on (`:435`) `f_Z = 0` is unsatisfiable whenever every qubit meets a Z-check.  The
+old clause therefore rejected the literature's own gadget class; `cohenSymp` in §4 is the witness.
 
 The correct statement is Cain–Xu step 3 (`:420`): "detach `Q'` by measuring `Q'` in the `Z` basis,
 followed by adaptive Pauli corrections".  That measurement can fix the sign of exactly those merged
 elements whose ancilla **X**-part vanishes, so the operators recovered on the data are
 `{π(g) : g ∈ ⟨S̃⟩, ancX g = 0}`, and correctness is that this set is exactly `⟨S, L⟩` — containment
-plus a dimension count, the count being rank–nullity for `g ↦ (ancX g, π g)`, written ADDITIVELY so
+plus a dimension count, the count being rank–nullity for `g ↦ (ancX g, π g)`, written additively so
 no `Nat` subtraction can truncate. -/
 def releaseOK (g : SympGadget) : Bool :=
   (g.dataS ++ g.targets).all (fun v => inRowspace g.relMat (zero_vec g.ancillaN ++ v))
     && decide (rank g.relMat = rank g.ancXMat + rank (g.dataS ++ g.targets))
 
-/-- C5. **EVERY DECLARED TARGET IS MEASURED** — of ANY Pauli type. -/
+/-- C5. **Every declared target is measured** — of any Pauli type. -/
 def measuresOK (g : SympGadget) : Bool :=
   g.targets.all (fun v => inRowspace g.mergedS (g.lift v))
 
-/-- C7. **THE TARGETS ARE `t` INDEPENDENT LOGICALS — MODULO THE STABILIZERS.**
+/-- C7. **The targets are `t` independent logicals — modulo the stabilizers.**
 
 This is `LogicalValidity.independentModStabX`'s condition (`LogicalValidity.lean:62`) at the batch,
 and it strictly subsumes `freshOK && independentOK`:
@@ -192,12 +192,12 @@ and it strictly subsumes `freshOK && independentOK`:
 * a zero target lowers the rank ⇒ rejected (the `freshOK` identity case);
 * a target in `⟨S⟩` lowers the rank ⇒ rejected (the `freshOK` stabilizer case);
 * a duplicated or dependent batch lowers the rank ⇒ rejected (`independentOK`);
-* **and a pair whose PRODUCT is a data stabilizer lowers the rank ⇒ rejected** — which
+* **and a pair whose product is a data stabilizer lowers the rank ⇒ rejected** — which
   `freshOK && independentOK` both accept.  §4 exhibits that gadget on `[[4,2,2]]`. -/
 def independentModStabOK (g : SympGadget) : Bool :=
   decide (rank (g.dataS ++ g.targets) = rank g.dataS + g.targets.length)
 
-/-- C8′. **NO GAUGE SLACK AFTER DETACHMENT.**  The ancilla-Z directions `relMat` drops are exactly
+/-- C8′. **No gauge slack after detachment.**  The ancilla-Z directions `relMat` drops are exactly
 the remaining `a − rank(ancX)` ancilla degrees of freedom.  Companion to C4′: together they give the
 ledger, and they close the hole `freeAncilla` exploits — a merged code carrying junk logical qubits
 in unused ancilla slack, faking the right `k`.
@@ -230,7 +230,7 @@ and would retire C2 and C11 together; the clause is cheap to check, so it is kep
 def targetsAreLogicalOK (g : SympGadget) : Bool :=
   g.targets.all (fun v => g.dataS.all (fun r => ! sympBit g.dataN v r))
 
-/-- **THE VERIFIER.** -/
+/-- **The verifier.** -/
 def verify (g : SympGadget) : Bool :=
   g.shapeOK && g.dataIsotropicOK && g.mergedIsotropicOK
     && g.measuresOK && g.releaseOK && g.ancZSaturatedOK
@@ -239,19 +239,19 @@ def verify (g : SympGadget) : Bool :=
 
 /-! ## §3. The ledger — `k_merged + t = k_data` is a theorem, not a clause. -/
 
-/-- **THE LOGICAL-COUNT CRITERION, DERIVED.**
+/-- **The logical-count criterion, derived.**
 
 Given the defining equations of the two logical counts (`rank(S) + k = n`, which is
 `k = n − rank S` written without `Nat` truncation), the three rank clauses force
 
     k_merged + t = k_data.
 
-Chain, now through the SPLIT clauses: `releaseOK` gives `rank(rel) = rank(ancX) + rank⟨S,L⟩`;
+Chain, now through the split clauses: `releaseOK` gives `rank(rel) = rank(ancX) + rank⟨S,L⟩`;
 `independentModStabOK` rewrites `rank⟨S,L⟩ = rank S + t`; `ancZSaturatedOK` gives
 `rank S̃ + rank(ancX) = rank(rel) + a`.  Hence `rank S̃ = rank S + t + a` and
 `k_m = (n+a) − rank S̃ = k_d − t`.
 
-So a verifier that ALSO checked `k_merged = k_data − t` would be checking its own theorem — the
+So a verifier that also checked `k_merged = k_data − t` would be checking its own theorem — the
 count belongs on the conclusion side. -/
 theorem k_ledger (g : SympGadget) (kd km : Nat)
     (hkd : rank g.dataS + kd = g.dataN)
@@ -277,7 +277,7 @@ theorem verify_gives_ledger (g : SympGadget) (h : g.verify = true) :
   simp only [Bool.and_eq_true] at h
   refine ⟨?_, ?_, ?_⟩ <;> simp_all
 
-/-- **AND THE SAME LEDGER RUN THROUGH THE REPOSITORY'S `derivedK`.**  For a CSS-shaped gadget
+/-- **And the same ledger run through the repository's `derivedK`.**  For a CSS-shaped gadget
 the two logical counts are `CodeDimension.derivedK`, so the ledger is stated on the object every
 audit already quotes rather than on a private count. -/
 theorem k_ledger_verified (g : SympGadget) (kd km : Nat)
@@ -300,7 +300,7 @@ def d422 : BoolMat :=
   [ [true, true, true, true, false, false, false, false]
   , [false, false, false, false, true, true, true, true] ]
 
-/-- **THE X-TYPE GADGET** — an X-type merge on `[[4,2,2]]`.
+/-- **The X-type gadget** — an X-type merge on `[[4,2,2]]`.
 Merged rows: `XXXX·I`, `ZZZZ·I`, the seam `X₀X₁·X_anc`, and `X_anc`. -/
 def goodX : SympGadget :=
   { dataN := 4
@@ -318,11 +318,11 @@ def goodX : SympGadget :=
 
 theorem goodX_verifies : goodX.verify = true := by decide
 
-/-- **THE Z-TYPE GADGET — THE OBJECT `BatchGadget` CANNOT EVEN HOLD.**  It measures
+/-- **The Z-type gadget — the object `BatchGadget` cannot even hold.**  It measures
 `Z̄₁ = Z₀Z₂`.  The seam is `X_anc·Z₀Z₂`; multiplying by the `X_anc` row leaves `Z₀Z₂` on the data.
 In the X-type verifier this target would have to be written into `targets : List BoolVec` and tested
 against `mergedHx`, where it means `X₀X₂` — a different operator, so the check would be not merely
-weaker but WRONG. -/
+weaker but wrong. -/
 def goodZ : SympGadget :=
   { dataN := 4
     dataS := d422
@@ -339,9 +339,9 @@ def goodZ : SympGadget :=
 
 theorem goodZ_verifies : goodZ.verify = true := by decide
 
-/-- **THE `Ȳ`-TYPE GADGET.**  It measures `Ȳ₁ = Y₀X₁Z₂`, whose symplectic vector is
+/-- **The `Ȳ`-type gadget.**  It measures `Ȳ₁ = Y₀X₁Z₂`, whose symplectic vector is
 `(1100|1010)` — both sectors nonzero on qubit 0.  `MixedMergeCSS`'s per-block dual twist explicitly
-cannot reach this (`MixedMergeCSS.lean:184`, "a product mixed WITHIN one block"), and no
+cannot reach this (`MixedMergeCSS.lean:184`, "a product mixed within one block"), and no
 `BoolVec`-of-X-supports verifier can name it. -/
 def goodY : SympGadget :=
   { dataN := 4
@@ -359,13 +359,13 @@ def goodY : SympGadget :=
 
 theorem goodY_verifies : goodY.verify = true := by decide
 
-/-- **THE HOLE THE X-TYPE VERIFIER LEAVES OPEN.**  Targets `X₀X₁` and `X₂X₃`: each is fresh,
-the two are GF(2)-independent — and their PRODUCT is the data stabilizer `XXXX`, so the batch
-measures ONE new logical while claiming two.
+/-- **The hole the X-type verifier leaves open.**  Targets `X₀X₁` and `X₂X₃`: each is fresh,
+the two are GF(2)-independent — and their product is the data stabilizer `XXXX`, so the batch
+measures one new logical while claiming two.
 
-A verifier whose independence clause is a bare `rank L = |L|` ACCEPTS this gadget and then licenses
+A verifier whose independence clause is a bare `rank L = |L|` accepts this gadget and then licenses
 a resource column to quote `2` measured operators.  `independentModStabOK` rejects it, because the
-rank is taken MODULO the stabilizers: `rank(S ++ L) = 2`, not `rank S + 2 = 4`. -/
+rank is taken modulo the stabilizers: `rank(S ++ L) = 2`, not `rank S + 2 = 4`. -/
 def productIsAStabilizer : SympGadget :=
   { goodX with
       targets := [ [true, true, false, false, false, false, false, false]
@@ -373,7 +373,7 @@ def productIsAStabilizer : SympGadget :=
 
 theorem productIsAStabilizer_rejected : productIsAStabilizer.verify = false := by decide
 
-/-- …and the rejection is attributable: freshness and plain independence BOTH pass, so this is not
+/-- …and the rejection is attributable: freshness and plain independence both pass, so this is not
 a clause firing by accident. -/
 theorem productIsAStabilizer_attribution :
     productIsAStabilizer.independentModStabOK = false
@@ -382,13 +382,13 @@ theorem productIsAStabilizer_attribution :
     ∧ rank productIsAStabilizer.targets = productIsAStabilizer.targets.length := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **THE GADGET THAT SEPARATES `k_merged = k_data − t` FROM `noExtraOK`.**
+/-- **The gadget that separates `k_merged = k_data − t` from `noExtraOK`.**
 `measuresExtra` (it also collapses `X₀X₂`) plus one ancilla qubit no merged check touches.  The
 extra ancilla logical qubit exactly cancels the destroyed data logical qubit, so the naive count
-`k_merged = k_data − t` reads `1 = 2 − 1` and PASSES — while the gadget both over-measures and
+`k_merged = k_data − t` reads `1 = 2 − 1` and passes — while the gadget both over-measures and
 leaves an unprotected free qubit.
 
-So `k_merged = k_data − t` does NOT subsume `noExtraOK`. `noExtraOK` fails here, and so does
+So `k_merged = k_data − t` does not subsume `noExtraOK`. `noExtraOK` fails here, and so does
 `ancillaSaturatedOK` (`rank(anc) = 1 ≠ 2`), which is why the ledger needs that clause as a
 hypothesis rather than deriving it. -/
 def freeAncilla : SympGadget :=
@@ -415,14 +415,14 @@ theorem freeAncilla_attribution :
     ∧ freeAncilla.independentModStabOK = true := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **AND THE NAIVE `k` CHECK PASSES ON IT.**  `derivedK` of the data code is 2; the merged code
+/-- **And the naive `k` check passes on it.**  `derivedK` of the data code is 2; the merged code
 has `rank(mergedS) = 5` on 6 qubits, so `k_merged = 1 = 2 − 1 = k_data − t`.  This is the numeric
-statement that the count criterion alone is NOT the soundness criterion. -/
+statement that the count criterion alone is not the soundness criterion. -/
 theorem freeAncilla_fakes_the_count :
     freeAncilla.mergedN - rank freeAncilla.mergedS + freeAncilla.targets.length
       = freeAncilla.dataN - rank freeAncilla.dataS := by decide
 
-/-- **AN ANTICOMMUTATION NO `(mx,mz)` PAIR CAN EVEN STATE.**  Replace the ancilla row `X_anc` by
+/-- **An anticommutation no `(mx,mz)` pair can even state.**  Replace the ancilla row `X_anc` by
 `Y_anc`: it now anticommutes with the mixed-type seam row `Y₀X₁Z₂·X_anc`.  Neither row is X-pure or
 Z-pure, so neither can be a row of `mergedHx` or of `mergedHz`; `cssOK` has no reading of this
 merged group at all, and `mergedIsotropicOK` rejects it. -/
@@ -442,7 +442,7 @@ theorem anticommutingMerge_attribution :
               [false, false, false, false, true, false, false, false, false, true] = true := by
   refine ⟨by decide, by decide⟩
 
-/-- **AN OVER-MEASURING GADGET IS STILL REJECTED** — the `⊆` half survives the port. -/
+/-- **An over-measuring gadget is still rejected** — the `⊆` half survives the port. -/
 def overMeasures : SympGadget :=
   { goodX with
       mergedS := goodX.mergedS ++
@@ -457,7 +457,7 @@ theorem overMeasures_attribution :
     ∧ overMeasures.independentModStabOK = true := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **A GADGET THAT DROPS A DATA CHECK IS REJECTED** — and now ONE clause covers both sectors,
+/-- **A gadget that drops a data check is rejected** — and now one clause covers both sectors,
 so the Z-side escape-by-omission — dropping the Z-checks entirely — has no separate hiding place. -/
 def dropsZChecks : SympGadget := { goodX with mergedS := goodX.mergedS.eraseIdx 1 }
 
@@ -479,7 +479,7 @@ theorem goodY_ledger : (1 : Nat) + goodY.targets.length = 2 :=
 /-- Steane as a `CSSCode`, built from `GF2Rank.steaneH` (both sectors are the Hamming matrix). -/
 def steane : CSSCode := ⟨7, steaneH, steaneH⟩
 
-/-- **THE SYMPLECTIC RANK REPRODUCES `derivedK` ON THE CSS EMBEDDING.**  For a CSS code the
+/-- **The symplectic rank reproduces `derivedK` on the CSS embedding.**  For a CSS code the
 symplectic generator rank is `rank hx + rank hz`, so `k = n − rank(S)` is `CodeDimension.derivedK`.
 Checked on Steane and `[[4,2,2]]` — the numeric validation that the representation change costs no
 accounting. -/
@@ -501,7 +501,7 @@ theorem symp_rank_is_css_rank :
 * **Distance is not computed** — Cain–Xu criteria (i) `d̃ = Θ(d)` and (iii) `τ_s = Θ(d)` are
   out of scope here, by the project's own scoping.
 
-* **Subsystem merges.**  Cain–Xu note the merged code may be a SUBSYSTEM code with gauge qubits
+* **Subsystem merges.**  Cain–Xu note the merged code may be a subsystem code with gauge qubits
   from the ancilla (`main.tex:435`).  `ancillaSaturatedOK` forbids that: a gauge qubit is precisely
   an unsaturated ancilla direction.  For a gauge-carrying gadget the clause must become
   `rank(ancillaBlock) + gaugeCount = ancillaN` with `gaugeCount` declared and the ledger becoming
@@ -511,14 +511,14 @@ theorem symp_rank_is_css_rank :
 /-! ## §7. The paper-faithful positive control — the gadget the old clauses rejected.
 
 Every other positive control here (`goodX`, `goodZ`, `goodY`) happens to have `f_Z = 0`, i.e. an
-UNDEFORMED data code.  That is why nothing caught the defect: the whole example suite lived in the
+undeformed data code.  That is why nothing caught the defect: the whole example suite lived in the
 special case the wrong clause happened to accept.  This one does not. -/
 
-/-- **A COHEN-STYLE MERGE IN CAIN–XU'S OWN BLOCK FORM.**  `[[4,2,2]]` data code, target `X₀X₁`,
-one ancilla qubit, ancilla X-checks coupled ONE-TO-ONE to `q₀` and `q₁` — the class `main.tex:435`
+/-- **A Cohen-style merge in Cain–Xu's own block form.**  `[[4,2,2]]` data code, target `X₀X₁`,
+one ancilla qubit, ancilla X-checks coupled one-to-one to `q₀` and `q₁` — the class `main.tex:435`
 says the paper focuses on.
 
-CSS orthogonality then FORCES `f_Z = 1`: the data Z-check `ZZZZ` is DEFORMED to `ZZZZ·Z_a`.  With
+CSS orthogonality then forces `f_Z = 1`: the data Z-check `ZZZZ` is deformed to `ZZZZ·Z_a`.  With
 `f_Z = 0` the merged code is not CSS at all, so this is not a modelling choice — it is the only
 consistent completion. -/
 def cohenSymp : SympGadget :=
@@ -535,10 +535,10 @@ def cohenSymp : SympGadget :=
 
     qldpcBound := 6 }
 
-/-- **IT VERIFIES.**  The clause set now accepts the literature's gadget class. -/
+/-- **It verifies.**  The clause set now accepts the literature's gadget class. -/
 theorem cohenSymp_verifies : cohenSymp.verify = true := by decide
 
-/-- **AND ITS DATA CODE IS GENUINELY DEFORMED** — the undeformed `ZZZZ·I` is NOT a merged
+/-- **And its data code is genuinely deformed** — the undeformed `ZZZZ·I` is not a merged
 element, so any clause demanding zero-padded survival must reject this gadget.  That is exactly what
 the retired `preservesOK`/`noExtraOK`/`ancillaSaturatedOK` did. -/
 theorem cohenSymp_is_deformed :
@@ -548,12 +548,12 @@ theorem cohenSymp_is_deformed :
         [false, false, false, false, false, true, true, true, true, true] = true := by
   refine ⟨by decide, by decide⟩
 
-/-- **AND IT SATISFIES THE LEDGER**: `k_merged = 1 = k_data − t = 2 − 1`.  So the gadget the old
-clauses rejected was correct by the count criterion all along — a FALSE NEGATIVE, not a catch. -/
+/-- **And it satisfies the ledger**: `k_merged = 1 = k_data − t = 2 − 1`.  So the gadget the old
+clauses rejected was correct by the count criterion all along — a false negative, not a catch. -/
 theorem cohenSymp_ledger : (1 : Nat) + cohenSymp.targets.length = 2 :=
   cohenSymp.k_ledger_verified 2 1 (by decide) (by decide) cohenSymp_verifies
 
-/-- **THE OLD POSITIVE CONTROLS WERE ALL IN THE EASY CASE** — each has an UNDEFORMED data code,
+/-- **The old positive controls were all in the easy case** — each has an undeformed data code,
 which is why a suite of three could not see the defect.  Pinned so the suite cannot regress to it. -/
 theorem old_controls_were_all_undeformed :
     inRowspace goodX.mergedS (goodX.lift (d422.getD 1 []))= true
@@ -594,10 +594,10 @@ theorem old_controls_were_all_undeformed :
 
 `[[4,2,2]]` is a toy.  This section runs the verifier on the actual small LP code the whole vanilla-
 Shor stack is built on, with the gadget shape Cain–Xu specify: an ancilla graph whose vertices are
-new X-checks connected ONE-TO-ONE to data qubits (`main.tex:435`).
+new X-checks connected one-to-one to data qubits (`main.tex:435`).
 
-`lp15` is `[[15, 3]]` with weight-3 checks, and its three logical X operators have PAIRWISE
-DISJOINT supports `{2,3}`, `{0,4}`, `{1,5}` — so same-block batching is geometrically possible on
+`lp15` is `[[15, 3]]` with weight-3 checks, and its three logical X operators have pairwise
+disjoint supports `{2,3}`, `{0,4}`, `{1,5}` — so same-block batching is geometrically possible on
 this code, which was not obvious and is not true of every code. -/
 
 open FormalRV.QEC.Codes.LP.Basis (lp15)
@@ -609,11 +609,11 @@ def ind (n : Nat) (js : List Nat) : BoolVec := (List.range n).map (fun i => js.c
 def lp15S : BoolMat :=
   lp15.hx.map (fun r => r ++ zero_vec 15) ++ lp15.hz.map (fun r => zero_vec 15 ++ r)
 
-/-- **THE PAPER-FAITHFUL GRAPH GADGET ON `lp15`**, measuring `X̄₀ = X₂X₃`.
+/-- **The paper-faithful graph gadget on `lp15`**, measuring `X̄₀ = X₂X₃`.
 
 The ancilla graph has two vertices — new X-checks `X₂Xₐ` and `X₃Xₐ` — joined by one edge, the
 ancilla qubit.  The data Z-check on `{2,3,14}` anticommutes with each new X-check, so CSS
-orthogonality FORCES it to be deformed to `{2,3,14,a}`.  `f_Z ≠ 0` is not a modelling choice here;
+orthogonality forces it to be deformed to `{2,3,14,a}`.  `f_Z ≠ 0` is not a modelling choice here;
 it is the only consistent completion. -/
 def lp15GraphGadget : SympGadget :=
   { dataN := 15
@@ -634,21 +634,21 @@ def lp15GraphGadget : SympGadget :=
 
     qldpcBound := 4 }
 
-/-- **IT VERIFIES.**  The clause set accepts Cain–Xu's own gadget shape on the real LP code.
+/-- **It verifies.**  The clause set accepts Cain–Xu's own gadget shape on the real LP code.
 
-The retired zero-padding clauses REJECTED this gadget.  That was a false negative, and this
+The retired zero-padding clauses rejected this gadget.  That was a false negative, and this
 theorem is the reason they were replaced by `releaseOK`/`ancZSaturatedOK`. -/
 theorem lp15GraphGadget_verifies : lp15GraphGadget.verify = true := by decide
 
-/-- **AND IT SATISFIES THE LEDGER**: `k̃ = 2 = k − t = 3 − 1`, on the real code. -/
+/-- **And it satisfies the ledger**: `k̃ = 2 = k − t = 3 − 1`, on the real code. -/
 theorem lp15GraphGadget_ledger : (2 : Nat) + lp15GraphGadget.targets.length = 3 :=
   lp15GraphGadget.k_ledger_verified 3 2 (by decide) (by decide) lp15GraphGadget_verifies
 
-/-- **THE OBSTRUCTION, ON THE REAL CODE.**  The data Z-check `{2,3,14}` is genuinely
-DEFORMED: the undeformed `Z₂Z₃Z₁₄·I` is NOT in the merged group, while the deformed
+/-- **The obstruction, on the real code.**  The data Z-check `{2,3,14}` is genuinely
+Deformed: the undeformed `Z₂Z₃Z₁₄·I` is not in the merged group, while the deformed
 `Z₂Z₃Z₁₄·Zₐ` is.
 
-So any clause demanding that data stabilizers survive ZERO-PADDED must reject this gadget.  On
+So any clause demanding that data stabilizers survive zero-padded must reject this gadget.  On
 `lp15` that is not a corner case: every qubit lies in a Z-check, so no single-qubit ancilla
 connection — the paper's own one-to-one class — can ever satisfy it.  Shipped as a theorem so the
 retired clauses cannot be reinstated by anyone reading only the docstrings. -/
@@ -657,7 +657,7 @@ theorem lp15_data_check_is_deformed :
     ∧ inRowspace lp15GraphGadget.mergedS (zero_vec 16 ++ (ind 15 [2,3,14] ++ [true])) = true := by
   refine ⟨by decide, by decide⟩
 
-/-- **AND THE MERGED CODE STAYS qLDPC AT `lp15`'S OWN WEIGHT.**  This is the property surgery
+/-- **And the merged code stays qLDPC at `lp15`'S own weight.**  This is the property surgery
 exists to preserve, and the graph shape preserves it — unlike the canonical "one merged check equal
 to the whole logical" shape, whose weight grows with `|P̄|`. -/
 theorem lp15GraphGadget_stays_qldpc : lp15GraphGadget.qldpcOK = true := by decide
@@ -667,7 +667,7 @@ theorem lp15GraphGadget_stays_qldpc : lp15GraphGadget.qldpcOK = true := by decid
 A suite whose every positive control had `f_Z = 0` would be blind to the deformed case.  This
 theorem pins that the suite spans both cases, so that blind spot cannot silently appear. -/
 
-/-- **THE SUITE SPANS BOTH REGIMES.**  `goodX` is undeformed; `cohenSymp` and
+/-- **The suite spans both regimes.**  `goodX` is undeformed; `cohenSymp` and
 `lp15GraphGadget` are deformed — and all three verify. -/
 theorem suite_spans_deformed_and_undeformed :
     goodX.verify = true

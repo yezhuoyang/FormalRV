@@ -281,7 +281,7 @@ theorem parBodyOK_spec {D : Nat} {ae : ArrEnv} {env : VarEnv} {off : Nat} {v : S
 
 variable {gs : GadgetEnv} {cfg : Placement} {ae : ArrEnv} {env : VarEnv} {off D M : Nat}
 
-/-- **THE RECORD-PARITY BRANCH, AS A GROUND PACKET.**  The body's packet, laid one record past
+/-- **The record-parity branch, as a ground packet.**  The body's packet, laid one record past
 the parity record `lo`, becomes the packet of the parity branch with the body's error — when the
 body is its own inverse and fresh on the selected records (data wires) and on the parity record. -/
 theorem GP.parity {s0 s2 : ACursor} {hi : Nat} {v : String} {n k : GExpr} {q : GPred} {b : Circ}

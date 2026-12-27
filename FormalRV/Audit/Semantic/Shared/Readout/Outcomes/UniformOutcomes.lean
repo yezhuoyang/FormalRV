@@ -49,8 +49,8 @@ theorem bandProj_singleton (dim w : Nat) (b : Bool) :
   show (1 : Square dim) * BaseUCom.proj w dim b = _
   rw [Matrix.one_mul]
 
-/-- **THE APPEND LAW.**  `bandProj` folds left over the band's `zipIdx`, so appending one wire
-multiplies on the RIGHT by its projector — at index `ws.length`, which is exactly the bit position
+/-- **The append law.**  `bandProj` folds left over the band's `zipIdx`, so appending one wire
+multiplies on the right by its projector — at index `ws.length`, which is exactly the bit position
 the new wire carries. -/
 theorem bandProj_append_one (dim : Nat) (ws : List Nat) (w : Nat) (bitAt : Nat → Bool) :
     bandProj dim (ws ++ [w]) bitAt
@@ -62,7 +62,7 @@ theorem bandProj_append_one (dim : Nat) (ws : List Nat) (w : Nat) (bitAt : Nat �
 /-! ## §2  A projector above the band either fixes the mixture or kills it.
 
 Both directions are needed, and only one existed in the tree.  `bandMix dim cb m` varies the
-slots `[cb, cb+m)` and NOTHING else, so a wire at or above `cb + m` still reads `g w` in every
+slots `[cb, cb+m)` and nothing else, so a wire at or above `cb + m` still reads `g w` in every
 branch — hence the two-way `if`. -/
 theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
     ∀ (m : Nat) (g : BasisFn), cb + m ≤ w →
@@ -99,9 +99,9 @@ theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
 
 /-! ## §3  The uniform law. -/
 
-/-- **A MEASURED BAND READS EVERY VALUE WITH PROBABILITY `2^-m`.**
+/-- **A measured band reads every value with probability `2^-m`.**
 
-No hypothesis on `v`: that is what makes this the UNIFORM law.  The two hypotheses are the band
+No hypothesis on `v`: that is what makes this the uniform law.  The two hypotheses are the band
 fitting the register and the band being clean on the input — both `requires` conjuncts wherever a
 `.prog` block measures.
 
@@ -170,8 +170,8 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
 
 /-! ## §V  Anti-vacuity — the law is about a mixture, not a basis state. -/
 
-/-- **A PURE STATE DOES NOT READ UNIFORMLY.**  At `m = 1` the mixture reads `1/2`; the pure
-state `bandMix … 0` (which IS `pureOf`) reads its own value with probability `1`.  So the law is
+/-- **A pure state does not read uniformly.**  At `m = 1` the mixture reads `1/2`; the pure
+state `bandMix … 0` (which is `pureOf`) reads its own value with probability `1`.  So the law is
 not a restatement of `bandReadsProb_of_support`. -/
 theorem uniform_is_not_the_deterministic_law : ((1 : ℂ) / 2) ^ 1 ≠ ((1 : ℂ) / 2) ^ 0 := by
   norm_num

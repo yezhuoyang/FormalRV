@@ -37,7 +37,7 @@ set_option relaxedAutoImplicit false
 set_option maxRecDepth 20000
 
 -- A `theorem SENTINEL : (1:Nat) = 2 := rfl` sat here for every verification run of this file
--- and ERRORED every time; it is removed only so the shipped file is EXIT=0.
+-- and errored every time; it is removed only so the shipped file is exit=0.
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
@@ -79,7 +79,7 @@ theorem vMLast_eq_applyNat (i : Nat) (f : Nat → Bool) :
 
 /-! ## §W2. The whole measured reverse sweep -/
 
-/-- Peeling the TOP index off the descending interior segment. -/
+/-- Peeling the top index off the descending interior segment. -/
 theorem vRevSeg_succ_peel (j : Nat) :
     ∀ m, vRevSeg (j+1) (m+1) = fun f => vRevSeg j m (vMInt (j+1) f) := by
   intro m
@@ -105,7 +105,7 @@ theorem vRevSeg_eq_applyNat : ∀ (j : Nat) (f : Nat → Bool),
         (EGate.applyNat (gidneyMeasInteriorReverse (m+1)) f)
       rw [← vMInt_eq_applyNat, ih]
 
-/-- **THE WELD.**  The `Circ` program's measured reverse sweep IS the shipped `EGate`
+/-- **The weld.**  The `Circ` program's measured reverse sweep is the shipped `EGate`
 measured full reverse cascade, on the nose, at every width and every state. -/
 theorem measured_reverse_eq_applyNat (j : Nat) (f : Nat → Bool) :
     vMFirst (vRevSeg j j (vMLast (j+1) f)) = EGate.applyNat (gidneyMeasFullReverse (j+2)) f := by
@@ -115,8 +115,8 @@ theorem measured_reverse_eq_applyNat (j : Nat) (f : Nat → Bool) :
 
 /-! ## §W3. `vAll` agrees with the unitary chain on every non-carry wire -/
 
-/-- **THE MEASURED PROGRAM AND THE PROVED UNITARY ADDER AGREE, UNCONDITIONALLY, OFF THE
-CARRY WIRES.**  No carry-clearance hypothesis: the difference is confined to the carry wire the
+/-- **The measured program and the proved unitary adder agree, unconditionally, off the
+carry wires.**  No carry-clearance hypothesis: the difference is confined to the carry wire the
 step releases, and nothing downstream reads it. -/
 theorem vAll_eq_unitary_off_carry (j : Nat) (f : Nat → Bool) (q : Nat)
     (hq : ∀ m, q ≠ carry_idx m) :
@@ -130,7 +130,7 @@ theorem vAll_eq_unitary_off_carry (j : Nat) (f : Nat → Bool) (q : Nat)
 /-! ## §L. Locality — the band `[0, 3(j+2))` is the whole footprint
 
 Two properties, both needed and neither implying the other:
-* `Frm B F` — `F` fixes every index `≥ B`.  This IS `measAdder_S`'s frame clause.
+* `Frm B F` — `F` fixes every index `≥ B`.  This is `measAdder_S`'s frame clause.
 * `Cng B F` — `F` maps inputs agreeing below `B` to outputs agreeing below `B`.  This is what
   transports the shipped chain (proved only at `adder_input_F`) to the arbitrary `f` the spec
   quantifies over. -/
@@ -304,7 +304,7 @@ theorem Cng_vRevSeg {B : Nat} (j : Nat) (hj : 3*j+4 < B) (m : Nat) : Cng B (vRev
       intro f g hfg
       exact Cng_vMInt (j - p) (by omega) _ _ (ih f g hfg)
 
-/-- **THE FOOTPRINT IS THE BAND.**  `vAll j` fixes every wire `≥ 3(j+2)` — this IS
+/-- **The footprint is the band.**  `vAll j` fixes every wire `≥ 3(j+2)` — this is
 `measAdder_S`'s frame clause, and nothing weaker would let the gadget be called from inside a
 larger register. -/
 theorem Frm_vAll (j : Nat) : Frm (3*(j+2)) (vAll j) := by
@@ -317,7 +317,7 @@ theorem Frm_vAll (j : Nat) : Frm (3*(j+2)) (vAll j) := by
     Frm_vLast (B := 3*(j+2)) (j+1) (by omega) _ k hk,
     Frm_vFwd (B := 3*(j+2)) j (by omega) f k hk]
 
-/-- **AND IT READS NOTHING OUTSIDE THE BAND EITHER.**  Two inputs agreeing below `3(j+2)`
+/-- **And it reads nothing outside the band either.**  Two inputs agreeing below `3(j+2)`
 have outputs agreeing below `3(j+2)`.  This is what carries the shipped `adder_input_F` chain to
 the arbitrary `f` the spec quantifies over. -/
 theorem Cng_vAll (j : Nat) : Cng (3*(j+2)) (vAll j) := by
@@ -367,7 +367,7 @@ theorem encoding_agrees_on_band (j a b : Nat) (f : Nat → Bool)
     rw [hkk, hcar _ hd]
     exact (adder_input_F_at_carry_idx (j+2) a b (k/3)).symm
 
-/-- **THE LAST OBLIGATION OF MeasAdder, DISCHARGED.** -/
+/-- **The last obligation of MeasAdder, discharged.** -/
 theorem measAdder_classical_S_holds (j : Nat) : measAdder_classical_S j := by
   intro a b f ha hb hread htgt hcar
   set F : Nat → Bool := adder_input_F (j+2) a b with hF
@@ -396,16 +396,16 @@ theorem measAdder_classical_S_holds (j : Nat) : measAdder_classical_S j := by
 
 /-! ## §R. The record slots that fall out
 
-`hS` is now a theorem, not a hypothesis; `hNmoves` was already derived FROM `hS`
+`hS` is now a theorem, not a hypothesis; `hNmoves` was already derived from `hS`
 (`MeasAdderSpace` §N0), so it lands with it; and `A1` — the per-branch half of `measAdder_A` —
 rides the same equation, because the shipped `gidneyMeasFullReverse_carry_clear` says every carry
 comes back to `0` on the value column. -/
 
-/-- **`hS`, DISCHARGED — ON THE MIXTURE, NOT ON A PURE STATE.**  ∀ `dim`, ∀ `env` admitted
-by `measAdder_W` (`2 ≤ n`, `3n ≤ dim`, `cb + n ≤ dim` — **THREE** clauses; see below), ∀ lowering
+/-- **`hS`, discharged — on the mixture, not on a pure state.**  ∀ `dim`, ∀ `env` admitted
+by `measAdder_W` (`2 ≤ n`, `3n ≤ dim`, `cb + n ≤ dim` — **three** clauses; see below), ∀ lowering
 `C`, ∀ operands `a b` and ∀ encoding state `f`: the canonical path's
 channel carries `|f⟩⟨f|` to `bandMix dim cb n g` — the uniform mixture over the record band with
-ONE qubit content `g` — whose target register holds `(a+b) mod 2ⁿ`, whose read register still
+one qubit content `g` — whose target register holds `(a+b) mod 2ⁿ`, whose read register still
 holds `a`, and which agrees with `f` on every wire outside the band.
 
 The output is a mixture, not a pure basis state.  `MeasAdderState` §X3/§X4 compute the release
@@ -423,21 +423,21 @@ theorem measAdder_hS_holds :
       ∀ C : BaseCom dim, lowerProg dim env = some C → measAdder_S dim env C :=
   measAdder_hS_of_classical measAdder_classical_S_holds
 
-/-- **`hNmoves`, DISCHARGED** — as `MeasAdderSpace` §N0 already showed, it is an INSTANCE of `hS`
+/-- **`hNmoves`, discharged** — as `MeasAdderSpace` §N0 already showed, it is an instance of `hS`
 (`1 + 1` at every `W`-admitted width), so it costs nothing beyond the line above. -/
 theorem measAdder_N_moves_holds : measAdder_N_moves :=
   measAdder_N_moves_of_S measAdder_hS_holds
 
 /-- Every carry ancilla comes back to `0` on the value column — the shipped cascade clears them,
-and `vAll` IS that cascade (§W2). -/
+and `vAll` is that cascade (§W2). -/
 theorem vAll_clears_carries (j : Nat) (f : Nat → Bool) (i : Nat) (hi : i < j+2) :
     vAll j f (carry_idx i) = false := by
   rw [vAll_is_measured_reverse_of_the_invariant_state j f, measured_reverse_eq_applyNat]
   exact gidneyMeasFullReverse_carry_clear j _ i hi
 
-/-- **`A1`, DISCHARGED** — the PER-BRANCH half of `measAdder_A`, verbatim as it appears in
+/-- **`A1`, discharged** — the per-branch half of `measAdder_A`, verbatim as it appears in
 the record's own definition.  The output density is `bandMix dim cb n g`: the `2^n` measurement
-branches differ ONLY in the record slots and share the single qubit content `g`, whose every carry
+branches differ only in the record slots and share the single qubit content `g`, whose every carry
 is at `|0⟩`.
 
 It is stated on the mixture form.  A pure-state form `c_eval C (pureOf dim f) = pureOf dim g`
@@ -446,9 +446,9 @@ classical-quantum.  The mixture form does not assume one branch carries all the 
 the carry is clean in every branch, and its proof is `measAdder_lowering_channel_mixture`, the
 `vAll` witness through a mixture-valued ledger.
 
-This is `A1` ONLY.  `measAdder_A` is a CONJUNCTION, and its second conjunct `A2` — the
-outcome-averaged channel clause, `∀ ρ`, with no precondition on `ρ` at all — is NOT proved here
-and does NOT follow from `A1`: `A1` speaks only about basis inputs, and the record's own docstring
+This is `A1` only.  `measAdder_A` is a conjunction, and its second conjunct `A2` — the
+outcome-averaged channel clause, `∀ ρ`, with no precondition on `ρ` at all — is not proved here
+and does not follow from `A1`: `A1` speaks only about basis inputs, and the record's own docstring
 is explicit that the two readings are independent.  Stated separately rather than folded in, so
 that no reader can mistake the half for the whole. -/
 theorem measAdder_A1_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
@@ -472,8 +472,8 @@ theorem measAdder_A1_holds (dim : Nat) (env : VarEnv) (hw : measAdder_W dim env)
     fun i hi => ?_⟩
   exact vAll_clears_carries j f i (by omega)
 
-/-- **`A1` IS NOT VACUOUS — ITS THREE PRECONDITIONS HOLD AT ONE NAMED POINT, AND THE RECORD
-BASE IS PINNED AS A LITERAL.**
+/-- **`A1` is not vacuous — its three preconditions hold at one named point, and the record
+base is pinned as a literal.**
 
 `measAdder_A1_holds` is
 `measAdder_W dim env → lowerProg dim env = some C → Encodes env a b f → …`.  If `W` had no
@@ -504,7 +504,7 @@ theorem measAdder_A1_at_the_inhabited_point (a b : Nat) (ha : a < 4) (hb : b < 4
       (by simpa using! hb))
   exact ⟨C, g, hC, hmix, hclean⟩
 
-/-- **MeasAdder, NINE SLOTS FILLED.**  `hA` is the only hypothesis left — and only its `A2`
+/-- **MeasAdder, nine slots filled.**  `hA` is the only hypothesis left — and only its `A2`
 half is actually open (`measAdder_A1_holds` above).  Everything else in `GadgetSpec` is supplied by
 a compiled theorem. -/
 noncomputable def measAdderSpec_nineSlotsFilled
@@ -512,7 +512,7 @@ noncomputable def measAdderSpec_nineSlotsFilled
     GadgetSpec :=
   measAdderSpec_sixSlotsFilled measAdder_hS_holds hA
 
-/-- …and it is about THIS circuit, at THIS environment and THIS fuel. -/
+/-- …and it is about this circuit, at this environment and this fuel. -/
 theorem measAdderSpec_nineSlotsFilled_prog
     (hA : ∀ (dim : Nat) (env : VarEnv), measAdder_W dim env → measAdder_A dim env) :
     (measAdderSpec_nineSlotsFilled hA).prog = measAdder

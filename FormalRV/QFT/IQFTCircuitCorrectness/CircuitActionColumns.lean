@@ -226,7 +226,7 @@ theorem real_QFTinv2_candidate_on_basis_three :
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module
 
-/-- **HEADLINE: 2-qubit IQFT matrix equality.** Lifts the four column
+/-- **Headline: 2-qubit IQFT matrix equality.** Lifts the four column
 lemmas to matrix equality via `matrix_eq_of_basis_action`. -/
 theorem uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix :
     FormalRV.Framework.uc_eval real_QFTinv2_candidate = IQFT_matrix 2 := by

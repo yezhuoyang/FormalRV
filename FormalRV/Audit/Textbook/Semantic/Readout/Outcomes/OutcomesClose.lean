@@ -55,15 +55,15 @@ so that the window contains the slots a band at nonzero `lo` names.  `Shor.prog`
 /-! ## §2  The filtered sum is the weighted sum
 
 `eventProb` is a `List.sum` over `List.range`, not a `Finset.sum`.  `Finset.range n`'s underlying
-multiset IS `List.range n`, so the bridge is definitional — but it must be crossed explicitly, and
+multiset is `List.range n`, so the bridge is definitional — but it must be crossed explicitly, and
 the `.re` has to be pushed through the list before the reindex. -/
 
 open scoped Classical in
-/-- **`eventProb` OF THE ARTIFACT'S PREDICATE IS SQIR's WEIGHTED SUM.**
+/-- **`eventProb` of the artifact's predicate is SQIR's weighted sum.**
 
 Hypotheses, in order: the width reading (`m`), the per-outcome Born read (from
 `shorBandRead_eq_avg_qpe_prob`), and the predicate decode (from `rFound_is_r_found`).  Both of the
-latter are proved elsewhere and are passed in so this file states only the JOINT. -/
+latter are proved elsewhere and are passed in so this file states only the joint. -/
 theorem eventProb_shPred_eq_weighted
     (de : DefEnv) (F : Nat) (c : Ctx) (dim m r aa N : Nat) (ρ : DensityMat dim)
     -- the window is `Meaning.eventWidth`, the maximum band extent.  For `shPred` it equals the
@@ -100,14 +100,14 @@ theorem eventProb_shPred_eq_weighted
         (((r_found (revN m v) m r aa N * qpeAvg m r (revN m v) : ℝ)) : ℂ))).sum).re
       = ((List.range (2 ^ m)).map (fun v =>
           (r_found (revN m v) m r aa N * qpeAvg m r (revN m v) : ℝ))).sum := by
-    -- NOT a bare `simp`: it rewrites `↑(x * y)` to `↑x * ↑y` (`Complex.ofReal_mul`), after
+    -- Not a bare `simp`: it rewrites `↑(x * y)` to `↑x * ↑y` (`Complex.ofReal_mul`), after
     --   which the goal no longer matches `ih`, whose cast is unsplit.  Restrict the set.
     induction (List.range (2 ^ m)) with
     | nil => simp
     | cons a t ih =>
         simp only [List.map_cons, List.sum_cons, Complex.add_re, Complex.ofReal_re, ih]
   rw [hre]
-  -- (4)  the list sum IS the `Finset.range` sum (definitional), then reindex by `revN`
+  -- (4)  the list sum is the `Finset.range` sum (definitional), then reindex by `revN`
   have hlist : ((List.range (2 ^ m)).map (fun v =>
         (r_found (revN m v) m r aa N * qpeAvg m r (revN m v) : ℝ))).sum
       = ∑ v ∈ Finset.range (2 ^ m),
@@ -120,20 +120,20 @@ theorem eventProb_shPred_eq_weighted
 
 /-! ## §3  The column, closed
 
-Everything analytic is now discharged.  What `hstate` reduces to is ONE fact about the CIRCUIT:
+Everything analytic is now discharged.  What `hstate` reduces to is one fact about the circuit:
 that the lowered program's action on its own `assumes` state is the post-IQFT superposition with
 the record loop applied.  That fact is supplied per-`j` as `hterm`, and every other input —
 the Born read, the predicate decode, the peak, the totient bound — is a theorem. -/
 
 open scoped Classical in
-/-- **`Shor.prog`'s `outcomes` COLUMN.**
+/-- **`Shor.prog`'s `outcomes` column.**
 
-`specOutcomesOf shShorReq` — the PARSED column, not a restatement — from:
+`specOutcomesOf shShorReq` — the parsed column, not a restatement — from:
 
 * `hterm`, the per-outcome circuit fact (`eventProb`'s summand at record value `v` is
   `r_found (revN m v) · qpeAvg m r (revN m v)`), which is `shorBandRead_eq_avg_qpe_prob`
   composed with `rFound_is_r_found` at the program's own lowering;
-* `shAnt_decode`, which turns the block's OWN guard into `BasicSettingRelaxed`;
+* `shAnt_decode`, which turns the block's own guard into `BasicSettingRelaxed`;
 * `eventProb_shPred_eq_weighted`, the filtered-to-weighted joint (§2);
 * `qpeAvg_nonneg` / `qpeAvg_peak`, the Dirichlet peak;
 * `shor_bound_of_peak_invFact`, the object-generic totient assembly with `φ(r)/r ≥ 1/invFact N`.
@@ -153,7 +153,7 @@ theorem vanillaShor_outcomes_closed
     -- `Meaning.eventWidth`, the maximum band extent.  `c[0,m)` starts at `0`, so this equals
     --   the maximum band width.
     (hw : ∀ j : Nat, eventWidth de F (c.withVar "r" ((j : Nat) : ℂ)) shPred = m)
-    -- THE ONE CIRCUIT FACT.  Everything else below is a theorem.
+    -- The one circuit fact.  Everything else below is a theorem.
     (hterm : ∀ j : Nat, j < N → ∀ v, v < 2 ^ m →
       (if SProp'.holds de F
             { (c.withVar "r" ((j : Nat) : ℂ)) with regs := fun k => Nat.testBit v k } shPred

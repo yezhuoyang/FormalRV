@@ -23,10 +23,10 @@ open Matrix FormalRV.Arithmetic
 
 /-! ## §1 The cell -/
 
-/-- the level's `r`-th gate: one `CCX` whose three wires are AFFINE in `r`.
+/-- the level's `r`-th gate: one `CCX` whose three wires are affine in `r`.
 
 Every `CCX` loop in `CainXu2026.prog`'s carry tree has this shape, including the ones whose
-controls are themselves ancilla written by an earlier level — the affine map is on the WIRE INDEX,
+controls are themselves ancilla written by an earlier level — the affine map is on the wire index,
 and says nothing about what the wire holds. -/
 def ccxCell (ca cs da ds ta ts : Nat) (k : Nat) : Gate :=
   Gate.CCX (ca + cs * k) (da + ds * k) (ta + ts * k)
@@ -44,8 +44,8 @@ theorem ccxLevel_succ (ca cs da ds ta ts m : Nat) :
 
 /-! ## §2 What a level leaves alone -/
 
-/-- **OFF THE TARGET BAND, NOTHING MOVES.**  No disjointness is needed here at all: the
-only wires a `CCX` writes are its targets, so a wire that is not one of THEM survives whatever the
+/-- **Off the target band, nothing moves.**  No disjointness is needed here at all: the
+only wires a `CCX` writes are its targets, so a wire that is not one of them survives whatever the
 controls are doing. -/
 theorem ccxLevel_off (ca cs da ds ta ts : Nat) (f : BasisFn) (w : Nat) :
     ∀ m, (∀ k, k < m → w ≠ ta + ts * k) →
@@ -61,12 +61,12 @@ theorem ccxLevel_off (ca cs da ds ta ts : Nat) (f : BasisFn) (w : Nat) :
 
 /-! ## §3 What a level writes -/
 
-/-- **AT ITS OWN TARGET, A LEVEL WRITES `t ⊕ (c₁ && c₂)` — READ FROM THE INPUT STATE.**
+/-- **At its own target, A level writes `t ⊕ (c₁ && c₂)` — read from the input state.**
 
-THE TWO CONTROL HYPOTHESES ARE THE WHOLE CONTENT.  Without them a control could be one of this
+The two control hypotheses are the whole content.  Without them a control could be one of this
 level's own targets, the loop would read a value it had just written, and the level would compute
 something that is not a function of `f` at all.  `qclaPLevel` at `s ≥ 2` reads the ancilla block
-level `s−1` wrote — a DIFFERENT block of the same band — so these are real, checkable obligations
+level `s−1` wrote — a different block of the same band — so these are real, checkable obligations
 about the layout and not bookkeeping. -/
 theorem ccxLevel_at (ca cs da ds ta ts : Nat) (hts : 0 < ts) (f : BasisFn) :
     ∀ m, (∀ i, i < m → ∀ j, j < m → ca + cs * i ≠ ta + ts * j) →
@@ -82,7 +82,7 @@ theorem ccxLevel_at (ca cs da ds ta ts : Nat) (hts : 0 < ts) (f : BasisFn) :
       rw [ccxLevel_succ]
       show update (Gate.applyNat (ccxLevel ca cs da ds ta ts M) f) (ta + ts * M) _ _ = _
       by_cases hiM : i = M
-      · -- the cell just written: both controls are read THROUGH the earlier cells, and §2 says
+      · -- the cell just written: both controls are read through the earlier cells, and §2 says
         --   they came through unchanged.
         subst hiM
         rw [update_eq,
@@ -103,12 +103,12 @@ theorem ccxLevel_at (ca cs da ds ta ts : Nat) (hts : 0 < ts) (f : BasisFn) :
 
 /-! ## §3b A level is an involution -/
 
-/-- **RUNNING A LEVEL TWICE IS RUNNING IT NOT AT ALL.**  Each `CCX` is self-inverse, and
-the two control hypotheses are what make the SECOND run read the SAME controls as the first — a
+/-- **Running a level twice is running it not at all.**  Each `CCX` is self-inverse, and
+the two control hypotheses are what make the second run read the same controls as the first — a
 level whose controls sat on its own targets would not be an involution at all.
 
 This is the `applyNat`-level statement, not a `Gate` equality: the tree composed with itself is
-a different TERM from `Gate.I`, and only its ACTION is the identity. -/
+a different term from `Gate.I`, and only its action is the identity. -/
 theorem ccxLevel_involutive (ca cs da ds ta ts : Nat) (hts : 0 < ts) (m : Nat)
     (hct : ∀ i, i < m → ∀ j, j < m → ca + cs * i ≠ ta + ts * j)
     (hdt : ∀ i, i < m → ∀ j, j < m → da + ds * i ≠ ta + ts * j)
@@ -128,7 +128,7 @@ theorem ccxLevel_involutive (ca cs da ds ta ts : Nat) (hts : 0 < ts) (m : Nat)
     rw [ccxLevel_off ca cs da ds ta ts _ w m (fun k hk => hw k hk),
       ccxLevel_off ca cs da ds ta ts f w m (fun k hk => hw k hk)]
 
-/-- ANTI-VACUITY: the level really is not the identity to begin with, so §3b is saying something.
+/-- Anti-vacuity: the level really is not the identity to begin with, so §3b is saying something.
     (`§6`'s witness shows the same level flipping a target; here it comes back.) -/
 theorem ccxLevel_involutive_is_satisfiable :
     Gate.applyNat (ccxLevel 0 1 3 1 6 1 3)
@@ -136,11 +136,11 @@ theorem ccxLevel_involutive_is_satisfiable :
   rw [ccxLevel_involutive 0 1 3 1 6 1 (by omega) 3
     (fun i _ j _ => by omega) (fun i _ j _ => by omega) (fun _ => true)]
 
-/-- **A LEVEL READS ONLY ITS OWN WIRES.**  Two states that agree on this level's controls,
+/-- **A level reads only its own wires.**  Two states that agree on this level's controls,
 and at the wire being asked about, agree there afterwards.
 
-This is the FRAME a compute/uncompute pair needs across an intervening stage: the uncompute's
-input is not the forward pass's output, only something that AGREES with it on the bands this level
+This is the frame a compute/uncompute pair needs across an intervening stage: the uncompute's
+input is not the forward pass's output, only something that agrees with it on the bands this level
 touches.  `ccxLevel_involutive` alone cannot bridge that. -/
 theorem ccxLevel_frame (ca cs da ds ta ts : Nat) (hts : 0 < ts) (m : Nat)
     (hct : ∀ i, i < m → ∀ j, j < m → ca + cs * i ≠ ta + ts * j)
@@ -161,8 +161,8 @@ theorem ccxLevel_frame (ca cs da ds ta ts : Nat) (hts : 0 < ts) (m : Nat)
 
 /-! ## §4 Well-typedness -/
 
-/-- `Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has
-to supply all six.  The `ca ≠ da` clause is the one a layout argument forgets: two CONTROLS may
+/-- `Gate.WellTyped` for a `CCX` wants three bounds and three distinctness facts, and the row has
+to supply all six.  The `ca ≠ da` clause is the one a layout argument forgets: two controls may
 not alias either, or the gate is not a `CCX`. -/
 theorem ccxLevel_wellTyped (dim ca cs da ds ta ts : Nat) (h0 : 0 < dim) :
     ∀ m, (∀ k, k < m → ca + cs * k < dim ∧ da + ds * k < dim ∧ ta + ts * k < dim
@@ -173,7 +173,7 @@ theorem ccxLevel_wellTyped (dim ca cs da ds ta ts : Nat) (h0 : 0 < dim) :
 
 /-! ## §5 The lowering -/
 
-/-- **A `.prog` `for` LOOP OF `CCX`s LOWERS TO `ccxLevel`** — the cell's own lowering is the
+/-- **A `.prog` `for` loop of `CCX`s lowers to `ccxLevel`** — the cell's own lowering is the
 only thing that names the three affine wire maps. -/
 theorem toBaseCom_ccxLevel {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (ca cs da ds ta ts : Nat)
@@ -185,9 +185,9 @@ theorem toBaseCom_ccxLevel {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat
 
 /-! ## §6 Anti-vacuity -/
 
-/-- §3 COMPUTES, AND IT IS NOT THE IDENTITY.  Three cells at stride one over the all-ones
-state flip every target.  All nine wires sit in ONE contiguous band `[0, 9)` — controls `0..2`
-and `3..5`, targets `6..8` — so what separates them is the BOUNDED index range and nothing else.
+/-- §3 computes, and it is not the identity.  Three cells at stride one over the all-ones
+state flip every target.  All nine wires sit in one contiguous band `[0, 9)` — controls `0..2`
+and `3..5`, targets `6..8` — so what separates them is the bounded index range and nothing else.
 That is exactly `qclaPLevel`'s situation, and the reason §3's hypotheses are bounded rather than
 global. -/
 theorem ccxLevel_at_is_satisfiable :
@@ -196,7 +196,7 @@ theorem ccxLevel_at_is_satisfiable :
     (fun i _ j _ => by omega) (fun i _ j _ => by omega) 1 (by omega)]
   decide
 
-/-- …and §2 really is a NON-trivial restriction: the same level leaves wire `0` alone. -/
+/-- …and §2 really is a non-trivial restriction: the same level leaves wire `0` alone. -/
 theorem ccxLevel_off_is_satisfiable :
     Gate.applyNat (ccxLevel 0 1 3 1 6 1 3) (fun _ => true) 0 = true :=
   ccxLevel_off 0 1 3 1 6 1 (fun _ => true) 0 3 (fun k hk => by omega)
@@ -206,7 +206,7 @@ theorem ccxLevel_off_is_satisfiable :
       for lo ≤ r < hi:  CX(ca + cs*r, ta + ts*r)
 
 `CainXu2026.prog`'s `qclaInitP` and `qclaNotB`, `Shor.prog`'s cascades, and every
-`B[i] ⊕= A[i]` loop in the corpus have this shape.  It is NOT `ccxLevel` with a control tied to
+`B[i] ⊕= A[i]` loop in the corpus have this shape.  It is not `ccxLevel` with a control tied to
 `true`: a `Gate.CX` is a different constructor with a different `WellTyped` (three conditions, not
 six), and `Gate.applyNat` matches on it separately. -/
 
@@ -285,7 +285,7 @@ theorem cxLevel_frame (ca cs ta ts : Nat) (hts : 0 < ts) (m : Nat)
     rw [cxLevel_off ca cs ta ts f w m (fun k hk => hcase k hk),
       cxLevel_off ca cs ta ts g w m (fun k hk => hcase k hk), hw]
 
-/-- THREE conditions, not six: a `CX` has one control. -/
+/-- Three conditions, not six: a `CX` has one control. -/
 theorem cxLevel_wellTyped (dim ca cs ta ts : Nat) (h0 : 0 < dim) :
     ∀ m, (∀ k, k < m → ca + cs * k < dim ∧ ta + ts * k < dim ∧ ca + cs * k ≠ ta + ts * k) →
       Gate.WellTyped dim (cxLevel ca cs ta ts m) :=
@@ -298,7 +298,7 @@ theorem toBaseCom_cxLevel {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
         = some (gateCom dim (cxLevel ca cs ta ts n)) :=
   toBaseCom_unrollAsc_gate aenv env off g (cxCell ca cs ta ts) hg
 
-/-- ANTI-VACUITY: the CX level really is not the identity, and `§7`'s `_at` computes it. -/
+/-- Anti-vacuity: the CX level really is not the identity, and `§7`'s `_at` computes it. -/
 theorem cxLevel_at_is_satisfiable :
     Gate.applyNat (cxLevel 0 1 3 1 3) (fun w => decide (w < 3)) (3 + 1 * 0) = true := by
   rw [cxLevel_at 0 1 3 1 (by omega) _ 3 (fun i _ j _ => by omega) 0 (by omega)]
@@ -310,9 +310,9 @@ theorem cxLevel_at_is_satisfiable :
       for lo ≤ r < hi:  X(ta + ts*r)
 
 `CainXu2026.prog`'s `qclaNotB`, and every unconditional complement loop in the corpus.
-IT IS NOT `cxLevel` WITH A CONTROL TIED TO `true` — `Gate.X` is its own constructor with its own
-`WellTyped` (one condition) and its own `applyNat` arm.  AND IT IS THE ONLY LEVEL WITH NO
-CROSS-INDEX HYPOTHESIS: with no control there is nothing for a target to collide WITH, so
+It is not `cxLevel` with a control tied to `true` — `Gate.X` is its own constructor with its own
+`WellTyped` (one condition) and its own `applyNat` arm.  And it is the only level with no
+cross-index hypothesis: with no control there is nothing for a target to collide with, so
 `xLevel_at` needs only that the stride is positive. -/
 
 def xCell (ta ts : Nat) (k : Nat) : Gate := Gate.X (ta + ts * k)
@@ -380,7 +380,7 @@ theorem xLevel_wellTyped (dim ta ts : Nat) (h0 : 0 < dim) (m : Nat)
     Gate.WellTyped dim (xLevel ta ts m) :=
   ascGate_wellTyped (xCell ta ts) h0 m (fun k hk => hfit k hk)
 
-/-- ANTI-VACUITY: the level really FLIPS, and only inside its own range. -/
+/-- Anti-vacuity: the level really flips, and only inside its own range. -/
 theorem xLevel_is_not_the_identity :
     Gate.applyNat (xLevel 0 2 3) (fun _ => false) 4 = true
       ∧ Gate.applyNat (xLevel 0 2 3) (fun _ => false) 6 = false := by

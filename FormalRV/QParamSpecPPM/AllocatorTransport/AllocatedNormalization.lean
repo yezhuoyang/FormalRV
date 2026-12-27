@@ -140,7 +140,7 @@ def runFragment : QParamPPMAST → Bool
   | .app a b => runFragment a && runFragment b
   | .cond _ p => runFragment p
   | .embed .. | .ite .. | .forRange .. | .forRangeH .. | .forRangeDown .. => false
-  -- REFUSAL: a negated guard has no allocation-inversion lemma (`cond_inv`) yet
+  -- Refusal: a negated guard has no allocation-inversion lemma (`cond_inv`) yet
   | .condNot .. => false
   | _ => true
 

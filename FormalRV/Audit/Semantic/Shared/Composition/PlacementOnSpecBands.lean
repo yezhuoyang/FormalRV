@@ -51,7 +51,7 @@ def Band.shiftQ (off : SExpr) : Band → Band
   | .one Space.q e           => .one Space.q (off.add e)
   | b                        => b
 
-/-- …and a writer is shifted band by band.  the VALUE (`e` in `ketE e b`) is untouched: a
+/-- …and a writer is shifted band by band.  the value (`e` in `ketE e b`) is untouched: a
 placement moves where a number is written, never which number it is. -/
 def Writer.shiftQ (off : SExpr) : Writer → Writer
   | .ketE e b     => .ketE e (Band.shiftQ off b)
@@ -62,14 +62,14 @@ def Writer.shiftQ (off : SExpr) : Writer → Writer
 
 /-! ## §2  What it does to wires. -/
 
-/-- **A SHIFTED QUBIT BAND IS THE OLD ONE, TRANSLATED.** -/
+/-- **A shifted qubit band is the old one, translated.** -/
 theorem wires_shiftQ_range (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr) (d a b : Nat)
     (hoff : SExpr.evalF de F c off = ((d : Nat) : ℂ))
     (hlo : SExpr.evalF de F c lo = ((a : Nat) : ℂ))
     (hhi : SExpr.evalF de F c hi = ((b : Nat) : ℂ)) :
     (Band.shiftQ off (.range Space.q lo hi)).wires de F c
       = ((Band.range Space.q lo hi).wires de F c).map (fun w => d + w) := by
-  -- `SExpr.evalF` is compiled by well-founded recursion and does NOT reduce under `show`;
+  -- `SExpr.evalF` is compiled by well-founded recursion and does not reduce under `show`;
   --   `evalF_add_nat` is the corpus's existing arm-lemma and is what works.
   have hl : SExpr.evalF de F c (off.add lo) = ((d + a : Nat) : ℂ) :=
     evalF_add_nat de F c off lo d a hoff hlo
@@ -90,7 +90,7 @@ theorem wires_shiftQ_range (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr)
   show 0 + (d + a) + j = d + (0 + a + j)
   omega
 
-/-- **A RECORD BAND IS UNTOUCHED — the whole point.** -/
+/-- **A record band is untouched — the whole point.** -/
 theorem shiftQ_fixes_c_range (off lo hi : SExpr) :
     Band.shiftQ off (.range Space.c lo hi) = .range Space.c lo hi := rfl
 
@@ -100,7 +100,7 @@ theorem shiftQ_fixes_c_strided (off lo hi s : SExpr) :
 theorem shiftQ_fixes_c_one (off e : SExpr) :
     Band.shiftQ off (.one Space.c e) = .one Space.c e := rfl
 
-/-- …hence a record band's WIRES are literally unchanged, at every context. -/
+/-- …hence a record band's wires are literally unchanged, at every context. -/
 theorem wires_shiftQ_c (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr) :
     (Band.shiftQ off (.range Space.c lo hi)).wires de F c
       = (Band.range Space.c lo hi).wires de F c := by
@@ -112,7 +112,7 @@ theorem wires_shiftQ_c (de : DefEnv) (F : Nat) (c : Ctx) (off lo hi : SExpr) :
 placement.  `shiftQ_fixes_every_classical_band` says the SPEC's does.  If the two ever disagree
 again, a row proved at the shifted bands would be about a different circuit than the one placed. -/
 
-/-- **NO CLASSICAL BAND MOVES, IN ANY SHAPE.** -/
+/-- **No classical band moves, in any shape.** -/
 theorem shiftQ_fixes_every_classical_band (off : SExpr) :
     ∀ b : Band, (∃ lo hi, b = .range Space.c lo hi)
               ∨ (∃ lo hi s, b = .strided Space.c lo hi s)
@@ -127,7 +127,7 @@ theorem writer_shiftQ_fixes_a_classical_ketE (off e lo hi : SExpr) :
 
 /-! ## §V  Anti-vacuity — the shift is not the identity on qubit bands. -/
 
-/-- **A QUBIT BAND REALLY MOVES.**  Without this the rule above would be satisfied by the
+/-- **A qubit band really moves.**  Without this the rule above would be satisfied by the
 identity function and would enforce nothing. -/
 theorem shiftQ_moves_a_qubit_band :
     Band.shiftQ (SExpr.lit 5) (.range Space.q (SExpr.lit 1) (SExpr.lit 3))
@@ -139,7 +139,7 @@ theorem shiftQ_moves_a_qubit_band :
   injection h1 with _ hlo _
   exact SExpr.noConfusion hlo
 
-/-- …and the two shapes are genuinely different at the SAME offset: qubit moves, record does
+/-- …and the two shapes are genuinely different at the same offset: qubit moves, record does
 not.  This is the pair the circuit side must keep matching. -/
 theorem the_two_spaces_are_treated_differently :
     Band.shiftQ (SExpr.lit 5) (.range Space.q (SExpr.lit 1) (SExpr.lit 3))

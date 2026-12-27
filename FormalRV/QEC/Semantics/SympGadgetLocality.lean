@@ -41,13 +41,13 @@ open FormalRV.QEC.Semantics.BD (recipeOK recipe_reconstructs_each_target lpX0Rec
 
 /-! ## §1. The locality clause. -/
 
-/-- How many DATA qubits a merged generator touches. -/
+/-- How many data qubits a merged generator touches. -/
 def dataWeight (g : SympGadget) (r : SPauli) : Nat := sympRowWeight g.dataN (g.dataPart r)
 
-/-- **LOCALITY.**  Every merged generator either restates a declared data stabilizer, or
+/-- **Locality.**  Every merged generator either restates a declared data stabilizer, or
 touches at most one data qubit.
 
-The first disjunct admits a DEFORMED data check — Cain–Xu's `f_Z ≠ 0` is forced, and such a row
+The first disjunct admits a deformed data check — Cain–Xu's `f_Z ≠ 0` is forced, and such a row
 carries the original check's full data weight.  The second is the paper's one-to-one condition on
 the added checks (`main.tex:435`). -/
 def localityOK (g : SympGadget) : Bool :=
@@ -56,7 +56,7 @@ def localityOK (g : SympGadget) : Bool :=
 /-- The strengthened checker. -/
 def verifyLocal (g : SympGadget) : Bool := g.verify && localityOK g
 
-/-- **THE CLAUSE, EXTRACTED.**  ∀ gadget, ∀ merged row — this is what a consumer may rely on. -/
+/-- **The clause, extracted.**  ∀ gadget, ∀ merged row — this is what a consumer may rely on. -/
 theorem localityOK_row {g : SympGadget} (h : localityOK g = true)
     {r : SPauli} (hr : r ∈ g.mergedS) :
     g.dataPart r ∈ g.dataS ∨ dataWeight g r ≤ 1 := by
@@ -74,7 +74,7 @@ theorem verifyLocal_locality {g : SympGadget} (h : verifyLocal g = true) : local
 /-! ## §2. The fake gadget — written on the real code.
 
 `directWrite` measures `X̄₀ = X₂X₃` of `lp15` by declaring it an extra merged generator, and adds
-one ancilla qubit carrying a weight-one X-check that NO other generator touches.  There is no
+one ancilla qubit carrying a weight-one X-check that no other generator touches.  There is no
 coupling and no deformation (`f_Z = 0` is consistent precisely because `X̄₀` is a logical, hence
 already commutes with every Z-check). -/
 
@@ -91,10 +91,10 @@ def directWrite : SympGadget :=
     qldpcBound := 4
     detachZ := [true] }
 
-/-- **THE TEN-CLAUSE CHECKER ACCEPTS IT.**  On the genuine `lp15`, not a toy. -/
+/-- **The ten-clause checker accepts it.**  On the genuine `lp15`, not a toy. -/
 theorem directWrite_passes_verify : directWrite.verify = true := by decide
 
-/-- **AND IT PASSES EVERY CLAUSE SEPARATELY** — so the acceptance is not an artefact of one
+/-- **And it passes every clause separately** — so the acceptance is not an artefact of one
 weak conjunct.  This is the attribution the negative control needs. -/
 theorem directWrite_passes_each :
     directWrite.shapeOK = true ∧ directWrite.dataIsotropicOK = true
@@ -105,7 +105,7 @@ theorem directWrite_passes_each :
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide,
           by decide, by decide⟩
 
-/-- **AND LOCALITY REJECTS IT.**  The written-in generator has data weight `2` and is not a
+/-- **And locality rejects it.**  The written-in generator has data weight `2` and is not a
 declared stabilizer of `lp15`. -/
 theorem directWrite_fails_locality : localityOK directWrite = false := by decide
 
@@ -114,7 +114,7 @@ theorem directWrite_refused : verifyLocal directWrite = false := by
   rw [directWrite_fails_locality]
   exact Bool.and_false _
 
-/-- **THE SEPARATION, IN ONE STATEMENT.**  `directWrite` is accepted by every algebraic clause
+/-- **The separation, in one statement.**  `directWrite` is accepted by every algebraic clause
 and refused by exactly one non-algebraic one. -/
 theorem locality_is_the_only_rejector :
     directWrite.verify = true ∧ localityOK directWrite = false :=
@@ -124,7 +124,7 @@ theorem locality_is_the_only_rejector :
 
 A clause that refused legitimate gadgets would be worse than none.  Every gadget the development
 ships passes it — including `lpZ0` (dual type), `lpMixed` (a `Z̄ᵢP̄` instruction shape) and
-`lpCross2` (two blocks), and including the DEFORMED classes whose data checks carry full weight. -/
+`lpCross2` (two blocks), and including the deformed classes whose data checks carry full weight. -/
 
 theorem lp15GraphGadget_local : localityOK lp15GraphGadget = true := by decide
 theorem lpX0_local : localityOK lpX0 = true := by decide
@@ -136,7 +136,7 @@ set_option maxRecDepth 200000 in
 set_option maxHeartbeats 2000000 in
 theorem lpCross2_local : localityOK lpCross2 = true := by decide
 
-/-- **THE WHOLE SUITE SURVIVES THE STRENGTHENED CHECKER.** -/
+/-- **The whole suite survives the strengthened checker.** -/
 theorem suite_verifiesLocal :
     verifyLocal lpX0 = true ∧ verifyLocal lpBatch2 = true ∧ verifyLocal lpZ0 = true
     ∧ verifyLocal lpMixed = true := by
@@ -149,14 +149,14 @@ theorem suite_verifiesLocal :
 /-! ## §4. The `lpS` / `lp15` seam.
 
 `LPGadgetSuite` hand-transcribes the code's checks as symplectic literals.  Nothing tied those
-literals to the CONSTRUCTED lifted-product code, so every `verify` verdict in the suite rode on an
+literals to the constructed lifted-product code, so every `verify` verdict in the suite rode on an
 unstated assumption.  `lp15S` is built from `lp15.hx`/`lp15.hz` directly, so the seam is exactly
 this equation. -/
 
-/-- **THE HAND-TRANSCRIBED MATRIX IS THE CONSTRUCTED CODE'S.**  Closed instance. -/
+/-- **The hand-transcribed matrix is the constructed code's.**  Closed instance. -/
 theorem lpS_eq_lp15S : lpS 15 = lp15S := by decide
 
-/-- **HENCE THE SUITE'S GADGETS ARE GADGETS ON THE LIFTED-PRODUCT CODE**, not on a lookalike:
+/-- **Hence the suite's gadgets are gadgets on the lifted-product code**, not on a lookalike:
 their declared data stabilizers are `lp15`'s own, via the constructor. -/
 theorem lpBatch2_dataS_is_lp15 : lpBatch2.dataS = lp15S := by
   show lpS 15 = lp15S
@@ -171,17 +171,17 @@ theorem lpX0_dataS_is_lp15 : lpX0.dataS = lp15S := by
 `measuresOK` says `inRowspace g.mergedS (lift target) = true` — a Boolean produced by a Gaussian
 elimination with no soundness theorem.  The decode recipe says something strictly better and
 already checked: `row_combination rec g.mergedS = lift target`.  That is a `memWitness`, so it
-yields the MATHEMATICAL statement. -/
+yields the mathematical statement. -/
 
-/-- **A CHECKED RECIPE IS A MEMBERSHIP PROOF.**  ∀ gadget, ∀ recipe, ∀ target index. -/
+/-- **A checked recipe is a membership proof.**  ∀ gadget, ∀ recipe, ∀ target index. -/
 theorem recipe_gives_membership (g : SympGadget) (rec : List BoolVec)
     (h : recipeOK g rec = true) (i : Nat) (hi : i < g.targets.length) :
     InRowspace g.mergedS (g.lift (g.targets.getD i [])) :=
   ⟨rec.getD i [], recipe_reconstructs_each_target g rec h i hi⟩
 
-/-- **THE SHIPPED `t = 2` PARALLEL GADGET MEASURES BOTH LOGICALS — MATHEMATICALLY.**
+/-- **The shipped `t = 2` parallel gadget measures both logicals — mathematically.**
 
-`InRowspace` is the ∃-statement, not a decision procedure: this says there EXISTS a combination of
+`InRowspace` is the ∃-statement, not a decision procedure: this says there exists a combination of
 `lpBatch2`'s merged generators equal to each lifted target.  Nothing in the proof calls `rank`,
 `rowReduce` or `inRowspace`. -/
 theorem lpBatch2_measures_genuinely (i : Nat) (hi : i < lpBatch2.targets.length) :
@@ -192,8 +192,8 @@ theorem lpX0_measures_genuinely (i : Nat) (hi : i < lpX0.targets.length) :
     InRowspace lpX0.mergedS (lpX0.lift (lpX0.targets.getD i [])) :=
   recipe_gives_membership lpX0 lpX0Recipe lpX0Recipe_ok i hi
 
-/-- **THE HEADLINE, ASSEMBLED.**  On the constructed lifted-product code `lp15`: the shipped
-`t = 2` gadget passes the STRENGTHENED checker, its data stabilizers are `lp15`'s own, and both of
+/-- **The headline, assembled.**  On the constructed lifted-product code `lp15`: the shipped
+`t = 2` gadget passes the strengthened checker, its data stabilizers are `lp15`'s own, and both of
 its targets are provably in the merged group — the last with no uninterpreted primitive in the
 proof. -/
 theorem lpBatch2_certified :
@@ -206,13 +206,13 @@ theorem lpBatch2_certified :
 
 /-! ## §6. What is still not closed.
 
-Stated as a theorem so it cannot be forgotten: locality is a condition on the CHOSEN BASIS of the
+Stated as a theorem so it cannot be forgotten: locality is a condition on the chosen basis of the
 added-check space, and no homological invariant can express it (see the module docstring).  It is therefore
 not derivable from any of the other clauses — which is exactly why it had to be added, and also why
-adding it does not make the checker complete.  What remains absent is the STATE layer: nothing here
+adding it does not make the checker complete.  What remains absent is the state layer: nothing here
 says a merged generator is ever measured, or with what probability. -/
 
-/-- **THE CHECKER IS STILL BLIND TO STATES.**  Both a genuine and a fake gadget name the same
+/-- **The checker is still blind to states.**  Both a genuine and a fake gadget name the same
 target; the checker separates them, but neither statement is about a quantum state.  Exhibited so
 the reader cannot mistake `verifyLocal = true` for a measurement claim. -/
 theorem checker_is_not_a_measurement_claim :
@@ -227,13 +227,13 @@ theorem checker_is_not_a_measurement_claim :
 
 A checker should be as small as it can be while still being sound.  `measuresOK` is not:
 it computes, via `inRowspace` — an algorithm with **no soundness theorem** (`GF2Rank.lean` has
-zero) — exactly the fact the decode recipe already WITNESSES.  Running both is a redundant check,
+zero) — exactly the fact the decode recipe already witnesses.  Running both is a redundant check,
 and the redundant one is the weaker: the recipe yields a mathematical statement, `measuresOK`
 yields a `Bool`.
 
-So the minimal set DROPS `measuresOK` and keeps the recipe. -/
+So the minimal set drops `measuresOK` and keeps the recipe. -/
 
-/-- **THE MINIMAL SOUND CLAUSE SET**: nine structural clauses, plus locality, plus a witnessed
+/-- **The minimal sound clause set**: nine structural clauses, plus locality, plus a witnessed
 recipe.  `measuresOK` is deliberately absent. -/
 def verifyMin (g : SympGadget) (rec : List BoolVec) : Bool :=
   g.shapeOK && g.dataIsotropicOK && g.mergedIsotropicOK
@@ -247,15 +247,15 @@ theorem verifyMin_recipe {g : SympGadget} {rec : List BoolVec} (h : verifyMin g 
 theorem verifyMin_locality {g : SympGadget} {rec : List BoolVec} (h : verifyMin g rec = true) :
     localityOK g = true := ((Bool.and_eq_true _ _).mp ((Bool.and_eq_true _ _).mp h).1).2
 
-/-- **NOTHING IS LOST BY DROPPING `measuresOK`.**  Its entire content — every declared target
-lies in the merged group — follows from the recipe, and follows as a PROOF rather than as the
+/-- **Nothing is lost by dropping `measuresOK`.**  Its entire content — every declared target
+lies in the merged group — follows from the recipe, and follows as a proof rather than as the
 output of an unverified decision procedure. -/
 theorem verifyMin_gives_membership {g : SympGadget} {rec : List BoolVec}
     (h : verifyMin g rec = true) (i : Nat) (hi : i < g.targets.length) :
     InRowspace g.mergedS (g.lift (g.targets.getD i [])) :=
   recipe_gives_membership g rec (verifyMin_recipe h) i hi
 
-/-- **THE SHIPPED `t = 2` PARALLEL GADGET PASSES THE MINIMAL CHECKER**, and the fake still
+/-- **The shipped `t = 2` parallel gadget passes the minimal checker**, and the fake still
 does not — so the simplification removed a redundant clause without weakening the separation. -/
 theorem lpBatch2_verifyMin : verifyMin lpBatch2 lpBatch2Recipe = true := by decide
 
@@ -264,7 +264,7 @@ theorem directWrite_fails_verifyMin (rec : List BoolVec) : verifyMin directWrite
   rw [directWrite_fails_locality]
   simp
 
-/-- **AND THE MINIMAL CHECKER STILL DELIVERS THE FULL GUARANTEE** on the real code: locality,
+/-- **And the minimal checker still delivers the full guarantee** on the real code: locality,
 membership of both targets, and the data stabilizers being `lp15`'s own. -/
 theorem lpBatch2_certified_minimal :
     localityOK lpBatch2 = true

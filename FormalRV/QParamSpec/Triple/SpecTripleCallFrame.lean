@@ -62,7 +62,7 @@ theorem satCells_add {dim : Nat} {L : List (Nat × Bool)} {ρ σ : DensityMat di
   unfold satCells at hρ hσ ⊢
   rw [Matrix.mul_add, Matrix.add_mul, hρ, hσ]
 
-/-- a basis writer's `satisfiesWriter` IS `satCells` of its cells. -/
+/-- a basis writer's `satisfiesWriter` is `satCells` of its cells. -/
 theorem satisfiesWriter_iff_satCells (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (hw : isBasisWriter w = true) (ρ : DensityMat dim) :
     satisfiesWriter de fuel c dim w ρ ↔ satCells dim (writerCells de fuel c w) ρ := by
@@ -73,7 +73,7 @@ theorem satisfiesWriter_iff_satCells (de : DefEnv) (fuel : Nat) (c : Ctx) (dim :
 def CellStep (dim : Nat) (C : BaseCom dim) (L M : List (Nat × Bool)) : Prop :=
   Hoare.Triple (satCells dim L) C (satCells dim M)
 
-/-- sequencing is function application — `c_eval (useq C1 C2) ρ` IS `c_eval C2 (c_eval C1 ρ)`. -/
+/-- sequencing is function application — `c_eval (useq C1 C2) ρ` is `c_eval C2 (c_eval C1 ρ)`. -/
 theorem CellStep.seq {dim : Nat} {C1 C2 : BaseCom dim} {L M N : List (Nat × Bool)}
     (h1 : CellStep dim C1 L M) (h2 : CellStep dim C2 M N) :
     CellStep dim (Com.useq C1 C2) L N :=
@@ -132,11 +132,11 @@ theorem satCells_pure_of_meets (dim : Nat) (L : List (Nat × Bool))
   rw [conj_outerOf_of_scalarAction dim _ _ (cellsProj_mul_f_to_vec dim L hL),
     (cellsInd_eq_one_iff _ _).mpr hg, star_one, one_mul, one_smul]
 
-/-- cells are CONSISTENT when no wire is written with two different bits. -/
+/-- cells are consistent when no wire is written with two different bits. -/
 def Consistent (L : List (Nat × Bool)) : Prop :=
   ∀ p ∈ L, ∀ q ∈ L, p.1 = q.1 → p.2 = q.2
 
-/-- the canonical state of a CONSISTENT basis writer meets its own cells (`foldl_setAt_eq`). -/
+/-- the canonical state of a consistent basis writer meets its own cells (`foldl_setAt_eq`). -/
 theorem basisOf_meets (de : DefEnv) (fuel : Nat) (c : Ctx) (w : Writer)
     (hw : isBasisWriter w = true) (hcons : Consistent (writerCells de fuel c w)) (f0 : BasisFn) :
     ∀ p ∈ writerCells de fuel c w, basisOf de fuel c w f0 p.1 = p.2 := by
@@ -209,7 +209,7 @@ theorem IsPairChannel.pure {dim : Nat} {C : BaseCom dim} {π : BasisFn → Basis
 
 /-! ## §4  The call rule, semantic -/
 
-/-- **ONE CALLEE STATE, PLUS LOCALITY, GIVES THE STEP ON EVERY CALLER STATE.**
+/-- **One callee state, plus locality, gives the step on every caller state.**
 
 `g₀` is the callee's canonical input (its `assumes`, `|0⟩` elsewhere); `hpostW` is what the
 callee's row says about `π g₀`.  A caller state in `L` is a combination of labels `f` meeting `L`;
@@ -265,7 +265,7 @@ theorem CellStep.ofCall {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
 
 /-! ## §5  The two bridges to `specTriple` -/
 
-/-- **A CALLEE'S ROW, READ AS CELLS.**  Under the callee's own binders: its `ensures` cells are
+/-- **A callee's row, read as cells.**  Under the callee's own binders: its `ensures` cells are
     met by `π` of its canonical `assumes` state.  (`hdim` is discharged per instance from the
     callee's `requires`.) -/
 theorem specTriple_meets {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {dim : Nat}
@@ -290,7 +290,7 @@ theorem specTriple_meets {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {d
   rw [hpair.pure] at h
   exact meets_of_satCells_pure dim _ hdim _ h
 
-/-- **A CALLER'S ROW FROM A CELL STEP.**  The input is the parsed `assumes` (consistent, in
+/-- **A caller's row from a cell step.**  The input is the parsed `assumes` (consistent, in
     range), the output the parsed `ensures`; the step is whatever the chain below produced. -/
 theorem specTriple_of_cellStep {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {dim : Nat}
     {C : BaseCom dim} {pre post : Assertion} {wpre wpost : Writer}
@@ -390,11 +390,11 @@ theorem cellsEq_ketConst_one (de : DefEnv) (fuel : Nat) (c : Ctx) (bit : Bool) (
 
 /-! ## §7  Delete-the-hypothesis controls
 
-Each drops ONE hypothesis of `CellStep.ofCall` and exhibits a refutation on `dim = 2`. -/
+Each drops one hypothesis of `CellStep.ofCall` and exhibits a refutation on `dim = 2`. -/
 
 /-- drop `hframe` (keep everything else): `X 1` with footprint `W = {0}`, `Lpre = [(0,0)]`,
     `L = [(0,0),(1,0)]`, `M = [(1,0)]` — `M`'s only cell is outside `W` and in `L`, `hpostW` is
-    vacuous, `hcongr` holds (wire `0` is untouched), yet the step is FALSE: the circuit flips the
+    vacuous, `hcongr` holds (wire `0` is untouched), yet the step is false: the circuit flips the
     wire the "footprint" disowned. -/
 theorem control_drop_hframe :
     ∃ (C : BaseCom 2) (π : BasisFn → BasisFn) (W : Nat → Prop) (L M Lpre : List (Nat × Bool))
@@ -435,7 +435,7 @@ theorem control_drop_hframe :
 /-- drop `hW` (the callee names its whole footprint): `CX 0 1` with footprint `W = {0, 1}`, the
     callee's `assumes` naming only wire `1` — `Lpre = L = M = [(1,0)]`, `g₀ = 0`.  `π g₀` keeps
     wire `1` low (control off), every other hypothesis holds, yet the caller's state may have
-    wire `0` HIGH — the unnamed footprint wire the callee's `|0⟩`-pinning silently assumed — and
+    wire `0` high — the unnamed footprint wire the callee's `|0⟩`-pinning silently assumed — and
     then the step flips wire `1`. -/
 theorem control_drop_hW :
     ∃ (C : BaseCom 2) (π : BasisFn → BasisFn) (W : Nat → Prop) (L M Lpre : List (Nat × Bool))
@@ -475,10 +475,10 @@ theorem control_drop_hW :
 /-! ## §8  `WindowLocal` — the footprint as one object
 
 `CellStep.ofCall` takes the footprint's two halves (`hcongr`, `hframe`) separately.  Every
-gadget above `adder` is a SEQUENCE of window-local actions on the SAME window (or on a smaller
+gadget above `adder` is a sequence of window-local actions on the same window (or on a smaller
 one), so bundle the two halves, close them under `id`, composition and window-widening, and give
 the two leaves — a `Gate` within `[lo, hi)` and one `CNOT`.  Then a call link is
-`CellStep.ofCallCells` with ONE locality argument and the callee's post read as a cell LIST. -/
+`CellStep.ofCallCells` with one locality argument and the callee's post read as a cell list. -/
 
 /-- `π` reads only wires in `W` and writes only wires in `W`. -/
 def WindowLocal (W : Nat → Prop) (π : BasisFn → BasisFn) : Prop :=
@@ -540,8 +540,8 @@ theorem CellStep.ofCallLocal {dim : Nat} (C : BaseCom dim) (π : BasisFn → Bas
     CellStep dim C L M :=
   CellStep.ofCall C π hpair W hloc.1 hloc.2 L M Lpre g0 hLdim hMdim hW hpre hg0 hpostW hpostF
 
-/-- THE CALL RULE ON CELL LISTS — the callee's post is a list `Mc` that `π g₀` meets (that is
-    what `specTriple_meets` hands back), and the caller's post inside the window is DRAWN FROM
+/-- The call rule on cell lists — the callee's post is a list `Mc` that `π g₀` meets (that is
+    what `specTriple_meets` hands back), and the caller's post inside the window is drawn from
     `Mc`.  Membership only: no list is ever equated with another. -/
 theorem CellStep.ofCallCells {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
     (hpair : IsPairChannel dim C π) (W : Nat → Prop) (hloc : WindowLocal W π)

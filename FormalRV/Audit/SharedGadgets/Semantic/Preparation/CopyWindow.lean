@@ -30,7 +30,7 @@ open FormalRV.QParamSpec.BasisRail
 `xorBitAt` is "x with bit p replaced by `x_p ⊕ v`" written out in arithmetic, and the three summands
 occupy disjoint bit ranges (below `p`, exactly `p`, above `p`); `Nat.testBit_two_pow_mul_add` reads them. -/
 
-/-- the `.prog`'s `xorBitAt`, as a `Nat` function.  Transcribed operator-for-operator, NOT
+/-- the `.prog`'s `xorBitAt`, as a `Nat` function.  Transcribed operator-for-operator, not
 simplified to `x ^^^ (v * 2^p)` — the row must be about what the artifact says. -/
 def xorBitAtN (x p v : Nat) : Nat :=
   x % 2^p + 2^p * (Nat.xor (bitN x p) v) + 2^(p+1) * (x >>> (p+1))
@@ -43,7 +43,7 @@ theorem xorBitAtN_group (x p v : Nat) :
   have h : (2:Nat)^(p+1) = 2^p * 2 := by rw [pow_succ]
   rw [h]; ring
 
-/-- **`xorBitAt` TOUCHES BIT `p` AND NOTHING ELSE** — the off-bit half. -/
+/-- **`xorBitAt` touches bit `p` and nothing else** — the off-bit half. -/
 theorem testBit_xorBitAtN_off (x p v q : Nat) (hv : v < 2) (hq : q ≠ p) :
     Nat.testBit (xorBitAtN x p v) q = Nat.testBit x q := by
   have hb : Nat.xor (bitN x p) v < 2 := by
@@ -63,7 +63,7 @@ theorem testBit_xorBitAtN_off (x p v q : Nat) (hv : v < 2) (hq : q ≠ p) :
     congr 1
     omega
 
-/-- …and the AT-bit half: bit `p` becomes `x_p ⊕ v`. -/
+/-- …and the at-bit half: bit `p` becomes `x_p ⊕ v`. -/
 theorem testBit_xorBitAtN_at (x p v : Nat) (hv : v < 2) :
     Nat.testBit (xorBitAtN x p v) p = xor (Nat.testBit x p) (decide (v = 1)) := by
   have hb : Nat.xor (bitN x p) v < 2 := by
@@ -107,18 +107,18 @@ and checked without any of the `.prog` machinery, and a fuel-bookkeeping mistake
 `xorBitAtN`, the `Nat` model of `xorBitAt` ("x with bit p replaced by `x_p ⊕ v`"), and its bit lemmas
 are in `SharedGadgets/Semantic/Preparation/CopyWindow`, which this module imports. -/
 
-/-- the `.prog`'s `copyWindow`, as a `Nat` function.  The recursion variable is the FIRST
+/-- the `.prog`'s `copyWindow`, as a `Nat` function.  The recursion variable is the first
 argument and counts trips, exactly as the `define`'s `0` / `n+1` split does. -/
 def copyWindowN (f w yBase j addrBase : Nat) : Nat → Nat
   | 0     => f
   | n + 1 => xorBitAtN (copyWindowN f w yBase j addrBase n) (addrBase + n)
                (bitN f (yBase + j * w + n))
 
-/-- **WHAT `copyWindow` DOES TO EACH WIRE** — and it is the whole mathematical content of
+/-- **What `copyWindow` does to each wire** — and it is the whole mathematical content of
 the row.  Trip `i` XORs source bit `i` into target wire `addrBase + i`; every other wire is
 untouched.
 
-THE DISJOINTNESS `requires` IS LOAD-BEARING HERE AND NOWHERE ELSE: without it a later trip could
+The disjointness `requires` is load-bearing here and nowhere else: without it a later trip could
 read a wire an earlier trip had already written, and `f`'s bit would not be the source. -/
 theorem testBit_copyWindowN_off (f w yBase j addrBase : Nat) :
     ∀ (n q : Nat), (∀ i, i < n → q ≠ addrBase + i) →

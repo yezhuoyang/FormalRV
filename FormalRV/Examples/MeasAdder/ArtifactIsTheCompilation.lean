@@ -35,15 +35,15 @@ theorem measAdd_artifact_is_the_compilation :
 
 /-! ## §2 The record base in the shipped artifact is the physical one
 
-`cb` is the LAST formal of `gidneyAddMeasured`, so the last argument is the base.  It read
+`cb` is the last formal of `gidneyAddMeasured`, so the last argument is the base.  It read
 `.lit 0` — the surface spelling — until the emitter was repaired to run `resolveRecArgs`.
 
-THE EQUATION ABOVE WOULD ALSO HOLD IF A FUTURE EDIT MADE BOTH SIDES CARRY THE SURFACE `0`
-AGAIN — an equation between two things that moved together is not evidence that either is right.
+The equation above would also hold if a future edit made both sides carry the surface `0`
+again — an equation between two things that moved together is not evidence that either is right.
 So the resolved base is pinned here directly, as a value that is wrong the moment the emitter
 regresses to `parseFile`.
 
-Stated over `measAddQppm`, the PARSE OF THE FILE ON DISK, so it is a fact about the shipped
+Stated over `measAddQppm`, the parse of the file on disk, so it is a fact about the shipped
 bytes rather than about the compiler that produced them. -/
 
 theorem measAdd_call_carries_the_physical_record_base :

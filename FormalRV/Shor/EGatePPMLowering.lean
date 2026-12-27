@@ -68,7 +68,7 @@ theorem lowerMz_magicT (c q : Nat) : countMagicT (lowerMz c q) = 0 := rfl
 
 theorem lowerMz_cwidth (c q : Nat) : PPMProg.cwidth (lowerMz c q) = 1 := rfl
 
-/-- **THE COST-FAITHFUL KEYSTONE**: the lowered PPM program consumes exactly
+/-- **The cost-faithful keystone**: the lowered PPM program consumes exactly
 `EGate.tcount g` magic-T states — the measured T-count survives the lowering
 on the nose, and the measurement nodes are magic-free. -/
 theorem lowerEGate_magicT (g : EGate) :
@@ -125,7 +125,7 @@ def clearBitFin (m q : Nat) (hq : q < m) (x : Fin (2 ^ m)) : Fin (2 ^ m) :=
     · exact Nat.xor_lt_two_pow x.isLt (Nat.pow_lt_pow_right (by norm_num) hq)
     · exact x.isLt⟩
 
-/-- The cleared index's bits ARE `EGate.applyNat (mz q)` of the original. -/
+/-- The cleared index's bits are `EGate.applyNat (mz q)` of the original. -/
 theorem clearBitFin_testBit (m q : Nat) (hq : q < m) (x : Fin (2 ^ m)) (b : Nat) :
     ((clearBitFin m q hq x : Fin (2 ^ m)) : Nat).testBit b
       = EGate.applyNat (.mz q) (fun k => (x : Nat).testBit k) b := by
@@ -231,7 +231,7 @@ private theorem fold_proj {N : Nat} (c1 c2 : ℂ) (v : Fin N → ℂ) :
       show v + (c1 * c2) • v = (1 + c1 * c2) • v from by rw [add_smul, one_smul],
       smul_smul]
 
-/-- **THE MEASUREMENT NODE IS A FAITHFUL PAULI MEASUREMENT.**  On a
+/-- **The measurement node is a faithful Pauli measurement.**  On a
 computational basis state `|x⟩`, the lowered `mz q` block (`c = Measure Z[q];
 if c then X[q]`) keeps ONLY the consistent branch `outcome = x_q` and there
 returns `|x⟩` with qubit `q` cleared — exactly `EGate.applyNat (mz q)` on the
@@ -276,12 +276,12 @@ theorem eSlots_mzList (L : List Nat) : eSlots (mzList L) = L.length := by
       show eSlots (mzList qs) + eSlots (.mz q) = (q :: qs).length
       rw [ih]; rfl
 
-/-- **THE MEASURE-CLEAR REGISTER LOWERS TO A FAITHFUL PAULI-MEASUREMENT
-SEQUENCE.**  `mzList L` (measure-and-reset every qubit of `L` — Gidney/Berry
+/-- **The measure-clear register lowers to a faithful Pauli-measurement
+sequence.**  `mzList L` (measure-and-reset every qubit of `L` — Gidney/Berry
 measurement-based uncomputation of a temp register) lowers to a sequence of
 Pauli-`Z` measurements with `X` resets; on a computational basis state `|x⟩`
 its denotation, on each branch, is a scalar times the basis state whose bits
-are EXACTLY `EGate.applyNat (mzList L)` of the input (every cleared qubit set
+are exactly `EGate.applyNat (mzList L)` of the input (every cleared qubit set
 to 0).  No T magic states are consumed (`mzList` is reversible-free). -/
 theorem lowerMzList_denote_basis (m : Nat) :
     ∀ (L : List Nat), (∀ q ∈ L, q < m) →

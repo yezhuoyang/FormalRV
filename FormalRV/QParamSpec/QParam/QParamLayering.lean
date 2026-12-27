@@ -46,9 +46,9 @@ open FormalRV.Shor.Program.GateLang
 
 /-! ## §1 Which keys have a meaning at all -/
 
-/-- **THE SEVEN KEYS A PARSED `resource` LINE CAN ACTUALLY CLAIM SOMETHING WITH.**
+/-- **The seven keys a parsed `resource` line can actually claim something with.**
 
-This is DATA, not prose, precisely so a lane can PIN it.  The header of
+This is data, not prose, precisely so a lane can pin it.  The header of
 `FormalRV/QParamSpec/QParam/QParamAst.lean` describes all ten keys as if all ten were meanings; three of them
 are not, and a sentence saying so goes stale the moment someone writes one. -/
 def resKeyHasMeaning : ResKey → Bool
@@ -56,24 +56,24 @@ def resKeyHasMeaning : ResKey → Bool
   | .toffoli | .t | .clifford | .rot | .meas => true
   -- `specLayeringOK` below, against the two shipped schedulers
   | .depth | .toffdepth                      => true
-  -- NO SHIPPED FUNCTION.  See the module docstring for the per-key reason.
+  -- No shipped function.  See the module docstring for the per-key reason.
   | .width | .ops | .qubits                  => false
 
-/-- **THE ANTI-VACUITY GATE FOR THE `resource` COLUMN.**  A block satisfies this when every key
-it WRITES is a key something can CHECK.  Without it, adding `qubits: 0` to any `.prog` file is a
+/-- **The anti-vacuity gate for the `resource` column.**  A block satisfies this when every key
+it writes is a key something can check.  Without it, adding `qubits: 0` to any `.prog` file is a
 free green obligation — the `checker-clause-never-instantiated` shape, in the resource rail. -/
 def resourceIsFullyMeant (b : SpecBlock) : Prop :=
   ∀ k v, (k, v) ∈ b.resource → resKeyHasMeaning k = true
 
 /-! ## §2 The `R_depth` meaning
 
-**THIS ADDS A MEANING FUNCTION, IT DOES NOT REDEFINE ONE.**  `specCostOK` is untouched and still
+**This adds a meaning function, it does not redefine one.**  `specCostOK` is untouched and still
 owns its five keys; this owns two more.  The two are disjoint by construction — `resKeyHasMeaning`
 above is the map — so there is no second reading of any key, which is the property `L3` protects. -/
 
-/-- **THE `depth` AND `toffdepth` KEYS, AGAINST THE SHIPPED SCHEDULERS.**
+/-- **The `depth` and `toffdepth` keys, against the shipped schedulers.**
 
-Stated over the ELABORATED circuit, because that is what both schedulers walk — the same object
+Stated over the elaborated circuit, because that is what both schedulers walk — the same object
 `Circ.cost?` prices, so the two halves of the `resource` column are about one program. -/
 noncomputable def specLayeringOK (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (env : VarEnv) (aenv : ArrEnv) (circ : Circ) : Prop :=
@@ -90,7 +90,7 @@ noncomputable def specLayeringOK (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
 
 /-! ## §V Anti-vacuity — the three unbacked keys are really unbacked -/
 
-/-- **THE CONTROL THAT DISCRIMINATES.**  It is not enough to say `width`/`ops`/`qubits` are
+/-- **The control that discriminates.**  It is not enough to say `width`/`ops`/`qubits` are
     unchecked; a reader is entitled to see that `resourceIsFullyMeant` can FAIL.  This exhibits a
     block it rejects — and one it accepts, so the rejection is attributable to the key and not to
     the predicate being false of everything. -/

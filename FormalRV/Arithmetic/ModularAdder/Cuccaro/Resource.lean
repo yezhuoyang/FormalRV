@@ -28,7 +28,7 @@ theorem cuccaroModAddConst_wellTyped
       (sqir_style_modAddConst_clean_gate bits N c) :=
   (sqir_style_modAddConst_clean_gate_clean bits N c x hbits hN_pos hN hN2 hc hx).1
 
-/-- **Cuccaro controlled modular adder — qubit budget (THE resource headline).**
+/-- **Cuccaro controlled modular adder — qubit budget (the resource headline).**
 `WellTyped` on `sqir_modmult_rev_anc bits` qubits, for out-of-band
 `controlIdx ≠ 1` with `controlIdx < sqir_modmult_rev_anc bits`. -/
 theorem cuccaroControlledModAddConst_wellTyped

@@ -375,7 +375,7 @@ theorem prepared (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
   rw [← forgetRest_absorb_subset dim B rsOut hsub hfit, ht,
     forgetRest_absorb_subset dim B rsOut hsub hfit]
 
-/-- THE `gLoop2` ROW: its parsed binder, `requires`, `assumes` and `ensures`, on the
+/-- The `gLoop2` row: its parsed binder, `requires`, `assumes` and `ensures`, on the
 lowered chain of trips, from the step row -/
 theorem block (F : Nat) (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
     (hv : Values c dim D cl modulus dlogBase cb) :

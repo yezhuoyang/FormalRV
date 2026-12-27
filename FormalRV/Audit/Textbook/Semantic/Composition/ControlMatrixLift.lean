@@ -36,7 +36,7 @@ open Matrix
 
 /-! # §6  It subsumes `Relabels` — §4 of `ControlLift.lean`, re-derived from the matrix
 
-Nothing downstream is lost by moving to the matrix statement: on a body that IS a basis
+Nothing downstream is lost by moving to the matrix statement: on a body that is a basis
 permutation, `channelDecomp_control?` re-proves `OuterRelabel dim C' (Shor.ProgramAdapters.CircPairRail.cifSem q g)`, which is
 exactly the `hrel` slot of `WorkBandLinearity.shorWorkClean_wire_of_R2`. -/
 
@@ -54,9 +54,9 @@ theorem relabels_comMat {dim : Nat} :
       rw [comMat_useq, Matrix.mul_assoc, iha g1 h1 f, ihb g2 h2 (g1 f), hcomp f]
   | meas n a b _ _ => intro g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
-/-- **THE MATRIX ACTS BY `Shor.ProgramAdapters.CircPairRail.cifSem`.**  the `q`-off branch is killed by
+/-- **The matrix acts by `Shor.ProgramAdapters.CircPairRail.cifSem`.**  the `q`-off branch is killed by
     `ControlLift.relabels_fixesWire`: `g f q = f q = false`, so `proj1` annihilates the body's
-    output.  (That fact is itself a CONCLUSION of the compile, not a hypothesis.) -/
+    output.  (That fact is itself a conclusion of the compile, not a hypothesis.) -/
 theorem matrix_acts_ctrlRelabel {dim q : Nat} (hq : q < dim)
     (C C' : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool))
     (h : Com.control? q C = some C') (hrel : Relabels C g) :
@@ -72,8 +72,8 @@ theorem matrix_acts_ctrlRelabel {dim q : Nat} (hq : q < dim)
   | false => simp
   | true => simp
 
-/-- **SUBSUMPTION.**  `ControlLift.outerRelabel_control?`'s conclusion, re-derived from
-    the MATRIX theorem rather than from the `Relabels` induction.  Same hypotheses, same
+/-- **Subsumption.**  `ControlLift.outerRelabel_control?`'s conclusion, re-derived from
+    the matrix theorem rather than from the `Relabels` induction.  Same hypotheses, same
     conclusion — so the matrix statement is at least as strong on the `Relabels` fragment. -/
 theorem outerRelabel_control?_via_matrix {dim q : Nat} (hq : q < dim)
     (C C' : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool))
@@ -86,9 +86,9 @@ theorem outerRelabel_control?_via_matrix {dim q : Nat} (hq : q < dim)
       matrix_acts_ctrlRelabel hq C C' g h hrel f,
       matrix_acts_ctrlRelabel hq C C' g h hrel f']
 
-/-- …and the `hfix` conjunct too, so this is LITERALLY `ControlLift.outerRelabel_control?`'s
+/-- …and the `hfix` conjunct too, so this is literally `ControlLift.outerRelabel_control?`'s
     statement, reproved through the matrix.  (Nothing is lost by replacing the `Relabels`
-    induction with §5; §7 shows something is GAINED.) -/
+    induction with §5; §7 shows something is gained.) -/
 theorem outerRelabel_control?_full_via_matrix {dim q : Nat} (hq : q < dim)
     (C C' : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool))
     (h : Com.control? q C = some C') (hwt : Com.LeafWT C) (hrel : Relabels C g) :
@@ -128,7 +128,7 @@ theorem σx_σz_σx_σz : σx * (σz * (σx * σz)) = -σi := by
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two]
 
-/-- **`negI` IS `-1` AS A MATRIX** (not merely `-|f⟩` on every basis state). -/
+/-- **`negI` is `-1` as a matrix** (not merely `-|f⟩` on every basis state). -/
 theorem uc_eval_negI_eq_neg_one : uc_eval negI = -(1 : Square 2) := by
   show uc_eval (BaseUCom.X 0 : BaseUCom 2)
       * (uc_eval (BaseUCom.Z 0 : BaseUCom 2)
@@ -136,7 +136,7 @@ theorem uc_eval_negI_eq_neg_one : uc_eval negI = -(1 : Square 2) := by
   rw [uc_eval_Z0, uc_eval_X0, pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       σx_σz_σx_σz, pad_u_neg, pad_u_id (by norm_num : (0:Nat) < 2)]
 
-/-- The compiled `ctrl₁ negI` matrix IS `σz` on the CONTROL wire. -/
+/-- The compiled `ctrl₁ negI` matrix is `σz` on the control wire. -/
 theorem cnegI_matrix :
     pad_u 2 1 proj0 + pad_u 2 1 proj1 * comMat (Com.embedU negI) = pad_u 2 1 σz := by
   rw [comMat_embedU, uc_eval_negI_eq_neg_one, Matrix.mul_neg, Matrix.mul_one, ← pad_u_neg,
@@ -148,8 +148,8 @@ theorem cnegI_matrix :
 
 theorem negI_leafWT : Com.LeafWT (Com.embedU negI) := negI_wt
 
-/-- **WITNESS 1 — A CHANNEL WHERE `Relabels` SAYS NOTHING.**
-    `Com.control? 1` ACCEPTS `negI` (`ControlLift.negI_in_domain`) and NO relabel describes it
+/-- **Witness 1 — A channel where `Relabels` says nothing.**
+    `Com.control? 1` accepts `negI` (`ControlLift.negI_in_domain`) and no relabel describes it
     (`ControlLift.negI_not_relabels_any`), yet the matrix lift identifies the compiled term's
     channel exactly: **controlling a global `-I` produces a `Z` on the control wire.** -/
 theorem witness_negI_channel :
@@ -182,8 +182,8 @@ private def wOff : Nat → Bool := fun _ => false
 private theorem wOn1 : wOn 1 = true := by simp [wOn]
 private theorem wOff1 : wOff 1 = false := by simp [wOff]
 
-/-- **ANTI-VACUITY.**  The identified channel is genuinely non-trivial: on the coherence
-    `|wOn⟩⟨wOff|` (control set on the left, clear on the right) it produces the NEGATION, and
+/-- **Anti-vacuity.**  The identified channel is genuinely non-trivial: on the coherence
+    `|wOn⟩⟨wOff|` (control set on the left, clear on the right) it produces the negation, and
     that is a different matrix.  So `witness_negI_channel` is not the identity map in disguise —
     and this relative sign is precisely what `OuterRelabel` could not survive
     (`ControlLift.outerRelabel_is_NOT_enough`). -/
@@ -229,7 +229,7 @@ theorem cH_matrix :
   rw [comMat_embedU, SQIRPort.uc_eval_H_zero_two_eq_pad_u]
   rfl
 
-/-- **WITNESS 2 — A NON-PERMUTATION BODY.**  A Hadamard leaf is in `Com.control?`'s
+/-- **Witness 2 — A non-permutation body.**  A Hadamard leaf is in `Com.control?`'s
     domain (`ControlLift.h_in_domain`) and is not a basis permutation at all, so `Relabels`
     cannot speak about it (`h_not_relabels_any` below).  The matrix lift identifies the compiled
     channel as conjugation by the textbook controlled-Hadamard. -/
@@ -247,8 +247,8 @@ theorem witness_H_channel :
 
 private def hF : Nat → Bool := fun _ => false
 
-/-- **A BASIS VECTOR IS NOT A NON-TRIVIAL TWO-TERM SUPERPOSITION.**  If
-    `c•|a⟩ + d•|b⟩ = |e⟩` with `a`, `b` DIFFERENT basis labels, one of the coefficients is `0`.
+/-- **A basis vector is not a non-trivial two-term superposition.**  If
+    `c•|a⟩ + d•|b⟩ = |e⟩` with `a`, `b` different basis labels, one of the coefficients is `0`.
     (Entry at `a`'s index gives `c = 0 ∨ c = 1`; if `c = 1` then `e = a`, so `e ≠ b` and the
     entry at `b`'s index gives `d = 0`.)  Reusable; the Hadamard is one instance. -/
 theorem two_term_not_basis {dim : Nat} (c d : ℂ) (fa fb fe : Nat → Bool)
@@ -269,7 +269,7 @@ theorem two_term_not_basis {dim : Nat} (c d : ℂ) (fa fb fe : Nat → Bool)
       f_to_vec_apply_eq dim fb ib 0 hib,
       f_to_vec_apply, mul_zero, mul_one, zero_add] at eb
   by_cases hA : (ia : Fin (2 ^ dim)).val = funbool_to_nat dim fe
-  · -- `c = 1`, so `fe` carries `fa`'s label, hence NOT `fb`'s, hence `d = 0`
+  · -- `c = 1`, so `fe` carries `fa`'s label, hence not `fb`'s, hence `d = 0`
     refine Or.inr ?_
     have hAfa : funbool_to_nat dim fa = funbool_to_nat dim fe := by rw [← hia]; exact hA
     have hB : (ib : Fin (2 ^ dim)).val ≠ funbool_to_nat dim fe := by
@@ -280,8 +280,8 @@ theorem two_term_not_basis {dim : Nat} (c d : ℂ) (fa fb fe : Nat → Bool)
     rw [ite_eq_right hA] at ea
     exact ea
 
-/-- the analogue of `ControlLift.negI_not_relabels_any` for a HADAMARD leaf: no relabel
-    whatsoever describes it, because `H|00⟩` is a genuine superposition — `√2/2` at BOTH the
+/-- the analogue of `ControlLift.negI_not_relabels_any` for a Hadamard leaf: no relabel
+    whatsoever describes it, because `H|00⟩` is a genuine superposition — `√2/2` at both the
     label `00` and the label `10`, while a `f_to_vec` is `1` at one label and `0` elsewhere. -/
 theorem h_not_relabels_any :
     ∀ g : (Nat → Bool) → (Nat → Bool), ¬ Relabels (Com.embedU (BaseUCom.H 0 : BaseUCom 2)) g := by
@@ -301,8 +301,8 @@ theorem h_not_relabels_any :
   · exact hs2 hc
   · simp at hd
 
-/-- **ANTI-VACUITY for witness 2**, in ONE statement: the Hadamard body is in the compiler's
-    domain, `Relabels` says nothing about it at ANY relabel, and the compiled channel is
+/-- **Anti-vacuity for witness 2**, in one statement: the Hadamard body is in the compiler's
+    domain, `Relabels` says nothing about it at any relabel, and the compiled channel is
     nevertheless pinned in closed form. -/
 theorem witness_H_nonvacuous :
     Com.control? 1 (Com.embedU (BaseUCom.H 0 : BaseUCom 2))
@@ -312,7 +312,7 @@ theorem witness_H_nonvacuous :
             = pad_ctrl 2 1 0 hMatrix * ρ * (pad_ctrl 2 1 0 hMatrix)ᴴ) :=
   ⟨h_in_domain, h_not_relabels_any, witness_H_channel⟩
 
-/-- **ANTI-VACUITY for witness 1**, in the same shape. -/
+/-- **Anti-vacuity for witness 1**, in the same shape. -/
 theorem witness_negI_nonvacuous_bundle :
     Com.control? 1 (Com.embedU negI) = some (Com.embedU (control 1 negI))
       ∧ (∀ g, ¬ Relabels (Com.embedU negI) g)
@@ -325,10 +325,10 @@ theorem witness_negI_nonvacuous_bundle :
 /-! # §8  Satisfiability of the general theorem on a `useq` — the arm (G2-1) is about
 
 Both §7 witnesses are single `embedU` leaves, so on their own they exercise only
-`control_compile_adequate`.  The `useq` arm — the actual missing step — needs a COMPOSITE body,
+`control_compile_adequate`.  The `useq` arm — the actual missing step — needs a composite body,
 and it must be one `Relabels` cannot reach or the exercise is circular.  `negI ⨾ H 0` is both. -/
 
-/-- The composite body: a global phase THEN a Hadamard, both at wire 0, control at wire 1. -/
+/-- The composite body: a global phase then a Hadamard, both at wire 0, control at wire 1. -/
 noncomputable def mixBody : BaseCom 2 :=
   Com.useq (Com.embedU negI) (Com.embedU (BaseUCom.H 0))
 
@@ -343,7 +343,7 @@ theorem comMat_mixBody : comMat mixBody = pad_u 2 0 hMatrix * -(1 : Square 2) :=
   rw [show mixBody = Com.useq (Com.embedU negI) (Com.embedU (BaseUCom.H 0)) from rfl,
       comMat_useq, comMat_embedU, comMat_embedU, uc_eval_negI_eq_neg_one, SQIRPort.uc_eval_H_zero_two_eq_pad_u]
 
-/-- **THE `useq` ARM FIRES.**  A two-leaf body, neither leaf reachable by `Relabels`,
+/-- **The `useq` arm fires.**  A two-leaf body, neither leaf reachable by `Relabels`,
     compiled through the `useq` arm, gets its channel from the matrix lift. -/
 theorem witness_mixBody_channel :
     ∀ ρ : DensityMat 2,
@@ -355,8 +355,8 @@ theorem witness_mixBody_channel :
     mixBody_control? mixBody_leafWT ρ
   rw [h, comMat_mixBody]
 
-/-- **ANTI-VACUITY for §8** — the composite body is in the compiler's domain and is
-    UNREACHABLE by `Relabels` (its FIRST leaf already is: `Relabels` on a `useq` demands a
+/-- **Anti-vacuity for §8** — the composite body is in the compiler's domain and is
+    unreachable by `Relabels` (its first leaf already is: `Relabels` on a `useq` demands a
     relabel for each half, and `negI` has none). -/
 theorem mixBody_not_relabels_any : ∀ g, ¬ Relabels mixBody g := by
   intro g hg
@@ -368,14 +368,14 @@ theorem mixBody_not_relabels_any : ∀ g, ¬ Relabels mixBody g := by
 
 §7/§8's bodies are hand-written `BaseCom`s.  This one is not: `gateCom 3 (Gate.CX 0 1)` is the
 corpus's own `Gate → BaseCom` lowering, and `ControlLift.cx_control?` shows the compiler turns it
-into the SHIPPED 15-gate `CCX 2 0 1` tree.  The matrix lift then identifies that tree's channel. -/
+into the shipped 15-gate `CCX 2 0 1` tree.  The matrix lift then identifies that tree's channel. -/
 
 theorem comMat_gateCom_CX :
     comMat (FormalRV.QParamSpec.BasisRail.gateCom 3 (Gate.CX 0 1))
       = uc_eval (BaseUCom.CNOT 0 1 : BaseUCom 3) := rfl
 
-/-- **THE 15-GATE `CCX` TREE'S CHANNEL, FROM THE LOWERING.**  `Com.control? 2` applied to
-    the LOWERED `Gate.CX 0 1` yields `CCX 2 0 1`, and its channel is conjugation by the projector
+/-- **The 15-gate `CCX` tree's channel, from the lowering.**  `Com.control? 2` applied to
+    the lowered `Gate.CX 0 1` yields `CCX 2 0 1`, and its channel is conjugation by the projector
     decomposition of `CNOT 0 1` at wire 2. -/
 theorem witness_gateCom_cCNOT_channel :
     ∀ ρ : DensityMat 3,
@@ -411,7 +411,7 @@ open FormalRV.SQIRPort.ControlChannel
 -- §8 the useq arm fires on a body Relabels cannot reach
 #print axioms witness_mixBody_channel
 #print axioms mixBody_not_relabels_any
--- §9 the witness on a LOWERING output
+-- §9 the witness on a lowering output
 #print axioms comMat_gateCom_CX
 #print axioms witness_gateCom_cCNOT_channel
 -- remaining public lemmas of this file

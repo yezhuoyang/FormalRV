@@ -147,7 +147,7 @@ theorem c_eval_qftInvCom (dim base n : Nat) (ρ : DensityMat dim) :
 
 /-! ## §Q.4 The bit calculus of a band value `y + 2^i * W` -/
 
-/-- writing one wire of a band IS writing one bit of its value. -/
+/-- writing one wire of a band is writing one bit of its value. -/
 theorem update_bandAssign (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
     (h : ∀ t, t < n → Nat.testBit v t = if t = i then b else Nat.testBit u t) :
     update (FormalRV.QParam.Ex1.bandAssign base n u) (base + i) b
@@ -169,7 +169,7 @@ theorem update_bandAssign (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
 noncomputable def bket (dim base n v : Nat) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   f_to_vec dim (FormalRV.QParam.Ex1.bandAssign base n v)
 
-/-- the rung angle IS `ph (2^s) (i+1)`. -/
+/-- the rung angle is `ph (2^s) (i+1)`. -/
 theorem exp_rung (i s : Nat) (h : s ≤ i) :
     Complex.exp (((-(Real.pi / (2 : ℝ) ^ (i - s)) : ℝ) : ℂ) * Complex.I) = ph (2 ^ s) (i + 1) := by
   rw [ph]
@@ -189,26 +189,26 @@ theorem exp_rung (i s : Nat) (h : s ≤ i) :
 
 /-! ### The band ket over a general background
 
-**A GADGET ROW IS ABOUT A ZERO BACKGROUND, AND THAT IS A SPEC-DESIGN CHOICE, NOT A LAW.**
+**A gadget row is about a zero background, and that is a spec-design choice, not a law.**
 `Assertion.toVec` denotes from `(fun _ => false)`, so `bket dim base n v` — the state every `_acts`
-theorem below is stated over — pins every wire OUTSIDE the band to `|0⟩`.  That is exactly right for
+theorem below is stated over — pins every wire outside the band to `|0⟩`.  That is exactly right for
 `qftInv` standing alone and exactly wrong inside `Shor.prog`, where the layer meets a register
-whose DATA band already holds `a^x mod N`.
+whose data band already holds `a^x mod N`.
 
-THE FIX IS TO STATE THE ROW PARAMETRICALLY IN WHAT IT CARRIES, the same discipline the corpus
+The fix is to state the row parametrically in what it carries, the same discipline the corpus
 already uses for a gadget's own operands (`adder`'s `∀`).  `bket` is then the `bg = fun _ => false`
 instance (`bketOver_false`) — one proof, two readings, no duplication.
 
-The overlay is `Ex1W.bandOverW`, the ONE canonical wire-family overlay; this file deliberately
+The overlay is `Ex1W.bandOverW`, the one canonical wire-family overlay; this file deliberately
 does not introduce a contiguous spelling of its own (`WorkBand.bandOver` is that spelling, and it
-lives ABOVE this file in the import order). -/
+lives above this file in the import order). -/
 
 /-- the band ket over a general background. -/
 noncomputable def bketOver (bg : Nat → Bool) (dim base n v : Nat) :
     Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   f_to_vec dim (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n v)
 
-/-- `bket` IS the zero-background instance. -/
+/-- `bket` is the zero-background instance. -/
 theorem bketOver_false (dim base n v : Nat) :
     bketOver (fun _ => false) dim base n v = bket dim base n v := by
   rw [bketOver, bket, FormalRV.QParam.Ex1W.bandOverW_false,
@@ -220,8 +220,8 @@ theorem bandOverW_band_at (bg : Nat → Bool) (base n v j : Nat) (hj : j < n) :
   FormalRV.QParam.Ex1W.bandOverW_at bg (fun i => base + i) v n j hj
     (fun a b _ _ h => Nat.add_left_cancel h)
 
-/-- **THE RUNG CHAIN, OVER ANY BACKGROUND.**  The leaf
-    (`controlled_Rz_acts_on_basis_correct`) was ALREADY stated for an arbitrary basis function; only
+/-- **The rung chain, over any background.**  The leaf
+    (`controlled_Rz_acts_on_basis_correct`) was already stated for an arbitrary basis function; only
     the two band reads were specialised, and they are background-independent. -/
 theorem rung_acts_over (dim base n i : Nat) (bg : Nat → Bool)
     (hbn : base + n ≤ dim) (hin : i < n) (V : Nat) :
@@ -254,7 +254,7 @@ theorem rung_acts_over (dim base n i : Nat) (bg : Nat → Bool)
       cases hbi : Nat.testBit V i <;> cases hbk : Nat.testBit V k <;>
         simp [bnat, ph_zero, ph_add]
 
-/-- the zero-background reading, an INSTANCE of `rung_acts_over` — kept so the two cannot
+/-- the zero-background reading, an instance of `rung_acts_over` — kept so the two cannot
     drift, and so nothing downstream of it changes. -/
 theorem rung_acts (dim base n i : Nat) (hbn : base + n ≤ dim) (hin : i < n) (V : Nat) :
     ∀ m, m ≤ i →
@@ -275,7 +275,7 @@ theorem sign_ph (b : Bool) (i : Nat) : (if b then (-1 : ℂ) else 1) = ph (bnat 
   · simp [bnat, ph_zero]
   · simp [bnat, ph_half]
 
-/-- the band-write, over any background — off the band both sides ARE the background. -/
+/-- the band-write, over any background — off the band both sides are the background. -/
 theorem update_bandOverW (bg : Nat → Bool) (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
     (h : ∀ t, t < n → Nat.testBit v t = if t = i then b else Nat.testBit u t) :
     update (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n u) (base + i) b
@@ -316,7 +316,7 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
     rw [tb_band y W i i hy, ite_eq_right (by omega), Nat.sub_self]
   have hmod : (y + 2 ^ i * W) % 2 ^ i = y := by
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hy]
-  -- the FALSE branch of the Hadamard
+  -- the false branch of the Hadamard
   have hfalse : update (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n (y + 2 ^ i * W)) (base + i) false
       = FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n (y + 2 ^ (i + 1) * (W / 2)) := by
     refine update_bandOverW bg base n i hin false _ _ (fun t _ => ?_)
@@ -329,7 +329,7 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
         exact Nat.testBit_lt_two_pow hy
       · rw [ite_eq_right (show ¬ (t < i + 1) from by omega), ite_eq_right h2, ite_eq_right h1, tb_div_two,
             show t - (i + 1) + 1 = t - i from by omega]
-  -- the TRUE branch
+  -- the true branch
   have htrue : update (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n (y + 2 ^ i * W)) (base + i) true
       = FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n ((2 ^ i + y) + 2 ^ (i + 1) * (W / 2)) := by
     refine update_bandOverW bg base n i hin true _ _ (fun t _ => ?_)
@@ -362,7 +362,7 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
       show ph (bnat (Nat.testBit W 0) * y) (i + 1) * (Real.sqrt 2 / 2 : ℂ)
         = (Real.sqrt 2 / 2 : ℂ) * ph (bnat (Nat.testBit W 0) * y) (i + 1) from by ring]
 
-/-- the zero-background reading, an INSTANCE of `stage_step_over`. -/
+/-- the zero-background reading, an instance of `stage_step_over`. -/
 theorem stage_step (dim base n i : Nat) (hbn : base + n ≤ dim) (hin : i < n)
     (y W : Nat) (hy : y < 2 ^ i) :
     stageMat dim base i * bket dim base n (y + 2 ^ i * W)
@@ -452,7 +452,7 @@ theorem ladder_acts_over (dim base n : Nat) (bg : Nat → Bool)
             ph_shift, ph_add, ph_add, ph_double]
         ring
 
-/-- the zero-background reading, an INSTANCE of `ladder_acts_over`. -/
+/-- the zero-background reading, an instance of `ladder_acts_over`. -/
 theorem ladder_acts (dim base n : Nat) (hbn : base + n ≤ dim) (v0 : Nat) :
     ∀ i, i ≤ n → ascMat (stageMat dim base) i * bket dim base n v0 = psi dim base n i v0 := by
   intro i hi
@@ -588,7 +588,7 @@ theorem qftInvMat_acts_over (dim base n : Nat) (bg : Nat → Bool)
   rw [Matrix.mul_smul, Nat.mul_zero, Nat.add_zero,
       swapLayer_acts_over dim base n bg hbn y]
 
-/-- the zero-background reading, an INSTANCE of `qftInvMat_acts_over`. -/
+/-- the zero-background reading, an instance of `qftInvMat_acts_over`. -/
 theorem qftInvMat_acts (dim base n : Nat) (hbn : base + n ≤ dim) (x : Nat) (hx : x < 2 ^ n) :
     qftInvMat dim base n * bket dim base n (revN n x)
       = ∑ y ∈ Finset.range (2 ^ n),

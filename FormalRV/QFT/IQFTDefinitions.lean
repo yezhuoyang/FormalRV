@@ -300,7 +300,7 @@ noncomputable def iqftLowBitLSB (n : Nat) (y : Fin (2^(n+1))) : Fin 2 :=
 
 The companion to `real_QPE` that uses the arbitrary-n correct
 `real_QFTinv_layer` instead of the stubbed `real_QFTinv_on`. The
-single-eigenstate semantic theorem is now UNCONDITIONAL (no
+single-eigenstate semantic theorem is now unconditional (no
 `h_IQFT` hypothesis). -/
 
 /-- **Real QPE circuit using `real_QFTinv_layer`.** The non-stub

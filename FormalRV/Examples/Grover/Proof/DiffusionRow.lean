@@ -244,7 +244,7 @@ theorem gdMat_on_input_band (dim m0 anc j : Nat)
 
 /-! ## §D7 `grvNegDiffuse`, as a value -/
 
-/-- `QParamEval` ships `evalF_mul_any`/`evalF_sub_any`/`evalF_neg_any` but NO `div` arm. -/
+/-- `QParamEval` ships `evalF_mul_any`/`evalF_sub_any`/`evalF_neg_any` but no `div` arm. -/
 theorem gr_evalF_div (F : Nat) (c : Ctx) (a b : SExpr) :
     SExpr.evalF grDefs F c (SExpr.div a b)
       = SExpr.evalF grDefs F c a / SExpr.evalF grDefs F c b := by
@@ -297,7 +297,7 @@ theorem gr_grvNegDiffuse_unfold (F : Nat) (c : Ctx) (N A X : SExpr) :
   rw [gr_grvNegDiffuse_lookup]
   rfl
 
-/-- the `Σ` arm of the corpus's `grvDiffuse` body, over the AMPLITUDE family. -/
+/-- the `Σ` arm of the corpus's `grvDiffuse` body, over the amplitude family. -/
 theorem gr_ampSum_value (F : Nat) (c : Ctx) (bd : SExpr) (N : Nat)
     (hbd : toN (SExpr.evalF grDefs F c bd) = N) :
     SExpr.evalF grDefs F c (SExpr.sum "y" bd (SExpr.amp "α" (SExpr.var "y")))
@@ -418,8 +418,8 @@ theorem foldl_add_eq_sum (f : Nat → ℂ) : ∀ N : Nat,
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih,
           Finset.sum_range_succ]
 
-/-- **THE DIFFUSION IS NOT DIAGONAL, SO THE ROW CANNOT CLOSE BRANCHWISE.**  Every branch's
-    image carries the WHOLE band sum; this is the one identity that puts them back together. -/
+/-- **The diffusion is not diagonal, so the row cannot close branchwise.**  Every branch's
+    image carries the whole band sum; this is the one identity that puts them back together. -/
 theorem gd_sum_identity {dim : Nat} (N : Nat) (a : Nat → ℂ)
     (v : Nat → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (K : ℂ) :
     ∑ j ∈ Finset.range N, a j • (v j - K • ∑ y ∈ Finset.range N, v y)
@@ -431,9 +431,9 @@ theorem gd_sum_identity {dim : Nat} (N : Nat) (a : Nat → ℂ)
 /-! ## §D11 The row -/
 
 set_option maxHeartbeats 4000000 in
-/-- **THE `groverDiffusion` DRIVER.**  Every step that is about the PARSE — the `∀α`
+/-- **The `groverDiffusion` driver.**  Every step that is about the parse — the `∀α`
     binder, the `Σ x < 2ⁿ`, the parsed writer, the `grvNegDiffuse` value chain — is discharged
-    here, at an ARBITRARY `n ≥ 2` and an ARBITRARY matrix.  A caller owes exactly two facts: the
+    here, at an arbitrary `n ≥ 2` and an arbitrary matrix.  A caller owes exactly two facts: the
     circuit conjugates by `M`, and `M` reflects about the band's uniform vector.  Both arms of the
     inner `mcz`'s compile-time `if` are then two-line corollaries. -/
 theorem groverDiffusion_row_of_matrix (F : Nat) (c : Ctx) (dim n anc : Nat) (C : BaseCom dim)
@@ -543,7 +543,7 @@ theorem groverDiffusion_row_holds_at_a_real_loop_cell :
     groverDiffusion_meets_its_spec 0 gdiffWitCtx 8 1 4 rfl rfl (by omega) (by omega) 0 [] [] _
       (groverDiffusion_lower_G 8 1 4 0 [] [])⟩
 
-/-- …and the block's OWN precondition column — `∀α` binder included — holds at that point. -/
+/-- …and the block's own precondition column — `∀α` binder included — holds at that point. -/
 theorem groverDiffusion_pre_holds_at_a_real_loop_cell : grDiffReq.pre grDefs (0+2) gdiffWitCtx := by
   show ∀ g : ℕ → ℂ, SProp'.holds grDefs (0+2)
       { vars := [("n", ((4:Nat):ℂ)), ("anc", ((4:Nat):ℂ)), ("dim", ((8:Nat):ℂ))],
@@ -559,9 +559,9 @@ theorem groverDiffusion_pre_holds_at_a_real_loop_cell : grDiffReq.pre grDefs (0+
 
 `groverDiffusion`'s `requires` is `2 ≤ n`, and at `n = 2` the `mcz` it wraps compiles to
 `CZ(0, 1)` with no ancilla at all.  Stating the row only at `n = m0+3` would leave a third of the
-`requires` unproved, so the second arm is discharged here from the SAME driver.  Note it needs
-NO off-band-zero hypothesis: the bare `CZ` is diagonal on every label, so this arm inhabits the
-FULL middle spec and `MidSpecOffBandZero` is obtained by forgetting the hypothesis. -/
+`requires` unproved, so the second arm is discharged here from the same driver.  Note it needs
+no off-band-zero hypothesis: the bare `CZ` is diagonal on every label, so this arm inhabits the
+full middle spec and `MidSpecOffBandZero` is obtained by forgetting the hypothesis. -/
 
 noncomputable def czMat (dim a b : Nat) : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ :=
   uc_eval (FormalRV.SQIRPort.controlled_Rz a b (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))
@@ -696,12 +696,12 @@ theorem groverDiffusion_n2_pre_holds_at_the_witness : grDiffReq.pre grDefs (0+2)
 
 /-! ## §D15 The two anti-vacuity controls
 
-The row is an EQUALITY between two states, and an equality is cheap if either side is secretly
+The row is an equality between two states, and an equality is cheap if either side is secretly
 the identity.  Both sides are checked here: the middle really carries `-1` at the all-zero band
 word (so `gdMid` is a reflection, not `I`), and the parsed `ensures` amplitude really differs from
 the parsed `assumes` amplitude at a legal `α` (so `grvNegDiffuse` is not the identity either). -/
 
-/-- CIRCUIT SIDE: the X-masked `mcz` really is `-1` on the all-zero word. -/
+/-- Circuit side: the X-masked `mcz` really is `-1` on the all-zero word. -/
 theorem gdMid_flips_the_zero_word (dim m0 anc : Nat)
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
     gdMid dim (m0+3) m0 anc * f_to_vec dim (fun _ => false)
@@ -714,7 +714,7 @@ abbrev flatCtx (n j : Nat) : Ctx :=
   { vars := [("n", ((n : Nat) : ℂ)), ("x", ((j : Nat) : ℂ))],
     amps := [("α", fun _ => (1 : ℂ))] }
 
-/-- SPEC SIDE: at the flat family `α ≡ 1` the parsed `ensures` amplitude is `-1`, not `1` —
+/-- Spec side: at the flat family `α ≡ 1` the parsed `ensures` amplitude is `-1`, not `1` —
     so the `ensures` is not a restatement of the `assumes`. -/
 theorem grvNegDiffuse_is_not_the_identity (F n j : Nat) :
     SExpr.evalF grDefs (F+2) (flatCtx n j)
@@ -734,7 +734,7 @@ theorem grvNegDiffuse_is_not_the_identity (F n j : Nat) :
 
 /-! ## §D16 the row at the witness, in the `_row_is_satisfiable` shape -/
 
-/-- ANTI-VACUITY at a real setting, `hC` supplied from the corpus's own lowering. -/
+/-- Anti-vacuity at a real setting, `hC` supplied from the corpus's own lowering. -/
 theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((4 : Nat) : ℂ)) :
     specTriple grDiffReq grDefs (F+2) c 8 (gdCom 8 (1+3) (mczFullCom 8 1 4)) :=

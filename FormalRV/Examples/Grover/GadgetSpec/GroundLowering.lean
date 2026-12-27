@@ -36,20 +36,20 @@ returns `none` on any surviving `.call`, `.ite`, `forRange*` or `.inv`, so witho
 
 Three things make Grover harder than §1 DJ, and each is handled explicitly:
 
-  * **A COMPILE-TIME BRANCH ON A PARAMETER, not on a loop binder.**  `mcz`'s
-    `ite (nonzero (n−2))` cannot resolve at abstract `n`, so `mcz_elab_isGround` CASE-SPLITS on it
-    and proves BOTH arms ground — the `n = 2` arm (bare `CZ 0 1`, no chain, no ancilla, no `.inv`)
+  * **A compile-time branch on a parameter, not on a loop binder.**  `mcz`'s
+    `ite (nonzero (n−2))` cannot resolve at abstract `n`, so `mcz_elab_isGround` case-splits on it
+    and proves both arms ground — the `n = 2` arm (bare `CZ 0 1`, no chain, no ancilla, no `.inv`)
     and the `n > 2` arm.
-  * **AN `.inv`.**  `elab_inv` is elaborate-THEN-reverse, so the elaborate carries a
+  * **An `.inv`.**  `elab_inv` is elaborate-then-reverse, so the elaborate carries a
     `Circ.reverse`, not an `.inv`; `isGround_reverse` is what keeps it ground.
-  * **NESTED LOOPS.**  The `k`-loop's body contains the oracle call and the whole diffusion, each
-    of which contains further loops.  `isGround_unrollAsc` applies at BOTH levels, at abstract trip
+  * **Nested loops.**  The `k`-loop's body contains the oracle call and the whole diffusion, each
+    of which contains further loops.  `isGround_unrollAsc` applies at both levels, at abstract trip
     counts.
 
-**FUEL.**  `groverFuel = 32` and the requirement is `f + 17`; §7's `grover_fuel_threshold` pins
-`13` as the least fuel for `comReady`, which is a WEAKER test (it accepts surviving `ite`/`forRange`
+**Fuel.**  `groverFuel = 32` and the requirement is `f + 17`; §7's `grover_fuel_threshold` pins
+`13` as the least fuel for `comReady`, which is a weaker test (it accepts surviving `ite`/`forRange`
 and only forbids `call`/`inv`/`prim`).  Groundness needs the loops unrolled too, hence the larger
-figure.  Both are constants: a loop unrolls every trip at the SAME fuel.
+figure.  Both are constants: a loop unrolls every trip at the same fuel.
 -/
 
 /-! ### The gadget definitions, doc-insensitively -/
@@ -134,7 +134,7 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
               [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
         (Circ.CZ (.lit 0) (.lit 1)))) = true
   rw [FormalRV.QParam.elab_ite]
-  -- THE COMPILE-TIME BRANCH.  At `n = 2` the chain, the ancillas and the `.inv` all vanish.
+  -- The compile-time branch.  At `n = 2` the chain, the ancillas and the `.inv` all vanish.
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
   · rw [ite_eq_left hb]
     show FormalRV.QParam.isGround
@@ -149,7 +149,7 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
         (elabAt groverGenv aenv (f + 5) env (Circ.Rz _ (.lit 0)))) = true
       rw [FormalRV.QParam.elab_Rz]
       rfl
-    · -- the uncompute: elaborate THEN reverse, and `reverse` keeps a ground term ground
+    · -- the uncompute: elaborate then reverse, and `reverse` keeps a ground term ground
       rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl]
       exact FormalRV.QParam.isGround_reverse _ (andChain_elab_isGround aenv env (f + 1) _ _)
   · rw [ite_eq_right hb]
@@ -189,7 +189,7 @@ theorem xBand_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE : GExpr) :
   leafBand_elab_isGround aenv env g nE Circ.X (fun e env' g' => by
     rw [FormalRV.QParam.elab_X]; rfl)
 
-/-- The X-MASK: `ite (testBit s i) skip (X i)` — the compile-time branch on the loop BINDER,
+/-- The X-mask: `ite (testBit s i) skip (X i)` — the compile-time branch on the loop binder,
     the same shape as DJ's oracle and `unaryQROMSeg`'s leaf. -/
 theorem xMask_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE sE : GExpr) :
     FormalRV.QParam.isGround
@@ -253,7 +253,7 @@ theorem groverDiffusion_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) :
 /-! ### §5. The whole program elaborates ground — ∀ `n`, ∀ `k`, ∀ `s`, ∀ `anc`, ∀ `rec` -/
 
 /-- The readout band, ∀ trip count, ∀ fuel ≥ 5.
-    **THE CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`** — and its slot is `(rec+n)+i`:
+    **The cell is `Circ.mzInto`, not `Circ.mzRecord`** — and its slot is `(rec+n)+i`:
     `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`.
     The elaboration chain is one step shorter than it was: `mzInto` has no `CX` copy inside the
     `cif` body, so the old `elab_seq ; elab_CX` pair is gone. -/
@@ -280,7 +280,7 @@ theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
   rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   simp only [FormalRV.QParam.isGround, Bool.and_eq_true]
   refine ⟨hBand_isGround [] env (f + 13) _, ?_, recordBand_isGround [] env (f + 10) _ _⟩
-  -- the `k`-LOOP, at an ABSTRACT iteration count
+  -- the `k`-loop, at an abstract iteration count
   rw [FormalRV.QParam.elab_forRange]
   refine FormalRV.QParam.isGround_unrollAsc (fun t => ?_) _
   rw [FormalRV.QParam.elab_seq]
@@ -290,9 +290,9 @@ theorem groverProg_elab_isGround (env : VarEnv) (f : Nat) :
 
 /-! ### §6. A finding Grover produces about the norm's own guard -/
 
-/-- **`ctrlFree` ADMITS THE CONTROLLED PHASE.**
+/-- **`ctrlFree` admits the controlled phase.**
 
-    `Circ.toBaseCom` has a DEDICATED arm for `.ctrl q (.Rz t k)` (`FormalRV/Shor/Program/GateLangLower.lean`, the
+    `Circ.toBaseCom` has a dedicated arm for `.ctrl q (.Rz t k)` (`FormalRV/Shor/Program/GateLangLower.lean`, the
     ABC-decomposed `CRz`) which emits a single `Com.embedU` and never consults `Com.control?`, so
     it can never refuse — ∀ `q`, ∀ `t`, ∀ `k`, ∀ `dim`, ∀ `env`, ∀ `off`.
 
@@ -306,15 +306,15 @@ theorem ctrlFree_admits_the_shape_the_lowering_always_accepts
       ∧ ((Circ.ctrl q (Circ.Rz t k)).toBaseCom aenv dim env off).isSome = true :=
   ⟨rfl, rfl⟩
 
-/-- **THE ANTI-VACUITY CONTROL FOR THAT WIDENING.**  `ctrlFree` still REFUSES general quantum
+/-- **The anti-vacuity control for that widening.**  `ctrlFree` still refuses general quantum
     control, and it must: the lowering genuinely returns `none` on `ctrl q (X q)`
     (`Norm.lean`'s `comReady_does_not_imply_lowering`), so a `ctrlFree` that accepted every
-    `.ctrl` would make `toBaseCom_isSome_of_comReady_ctrlFree` FALSE rather than merely
-    inapplicable.  Widening the PHASE arm did not widen the guard into vacuity. -/
+    `.ctrl` would make `toBaseCom_isSome_of_comReady_ctrlFree` false rather than merely
+    inapplicable.  Widening the phase arm did not widen the guard into vacuity. -/
 theorem ctrlFree_still_refuses_general_control (q t : GExpr) :
     FormalRV.QParamSpec.ctrlFree (Circ.ctrl q (Circ.X t)) = false := rfl
 
-/-- …and the shape is REACHED by Grover: `mcz`'s phase kick is a controlled `Rz`. -/
+/-- …and the shape is reached by Grover: `mcz`'s phase kick is a controlled `Rz`. -/
 theorem grover_mcz_uses_a_controlled_phase (ancE nE : GExpr) :
     Circ.ctrl ancE (Circ.Z nE) = Circ.ctrl ancE (Circ.Rz nE (.lit 0)) := rfl
 
@@ -342,29 +342,29 @@ theorem grover_mcz_uses_a_controlled_phase (ancE nE : GExpr) :
 
 Two rules `Norm.lean` does not have had to be added, and both are consequences of §10's finding:
 
-  * `lower_ctrl_Rz` — a controlled PHASE always lowers, by `rfl`.  This is exactly what `ctrlFree`
+  * `lower_ctrl_Rz` — a controlled phase always lowers, by `rfl`.  This is exactly what `ctrlFree`
     withholds, so it is the repair stated as a usable rule rather than as a complaint.
   * `revOK` / `revOK_reverse` / `lower_revOK` — the uncompute.  `elab_inv` leaves a `Circ.reverse`,
-    and lowering has to survive it.  A GENERAL "reverse preserves lowerability" is NOT available:
+    and lowering has to survive it.  A general "reverse preserves lowerability" is not available:
     `reverse` descends into `.ctrl` and nothing says `Com.control?` still succeeds on the reversed
-    body.  What IS available is the fragment `reverse` acts on by leaf-identity and `seq`-swap —
+    body.  What is available is the fragment `reverse` acts on by leaf-identity and `seq`-swap —
     and the AND chain's elaborate is in it, which is all Grover needs.
 
 `0 < comOps` is where `W`'s `2 ≤ n` earns its keep on this line.  Unlike §1 DJ — whose `X (var n)`
-is a single unconditional leaf — EVERY band of Grover is indexed by `n` or `k`, so there is no
+is a single unconditional leaf — every band of Grover is indexed by `n` or `k`, so there is no
 gate that survives at `n = 0`.  The first `H` band has `n ≥ 2` cells, each one `embedU`.
 
-The second conjunct (`loopsLive`) is VACUOUS as `GadgetSpec` states it — §7's
+The second conjunct (`loopsLive`) is vacuous as `GadgetSpec` states it — §7's
 `grover_loopsLive_is_vacuous` compiles that, and `grover_zero_trip_guard_is_alive_at_source` shows
-the guard bites one step earlier, on the SOURCE.  Discharging it here is bookkeeping, not a guard.
+the guard bites one step earlier, on the source.  Discharging it here is bookkeeping, not a guard.
 -/
 
 /-! ### §1. The two rules `Norm.lean` does not have -/
 
-/-- The fragment `Circ.reverse` acts on by LEAF-IDENTITY and `seq`-swap.  Everything in it lowers
+/-- The fragment `Circ.reverse` acts on by leaf-identity and `seq`-swap.  Everything in it lowers
     unconditionally, which is what makes the uncompute's lowering free.
 
-    A GENERAL "reverse preserves lowerability" is NOT available: `reverse` descends into `.ctrl`
+    A general "reverse preserves lowerability" is not available: `reverse` descends into `.ctrl`
     and nothing says `Com.control?` still succeeds on the reversed body. -/
 def revOK : Circ → Bool
   | .skip | .X _ | .CX _ _ | .CCX _ _ _ | .H _ | .Rz _ _ | .measure _ _ => true
@@ -398,7 +398,7 @@ theorem lower_revOK {dim : Nat} (aenv : ArrEnv) : ∀ (c : Circ) (env : VarEnv) 
   | forRange _ _ _ _ _ | forRangeH _ _ _ _ _ | forRangeDown _ _ _ _ | cifPar _ _ _ _ _ _ =>
       intro _ _ h; simp [revOK] at h
 
-/-- The `revOK` structural column as an instance of the ONE traversal (carrier `Unit`: a
+/-- The `revOK` structural column as an instance of the one traversal (carrier `Unit`: a
     property, no value) — see `FormalRV/QParamSpec/Core/Ledger.lean`. -/
 def revOKLedger : FormalRV.QParamSpec.Core.Ledger Unit :=
   FormalRV.QParamSpec.Core.Ledger.ofProp (fun c => revOK c = true) rfl
@@ -597,7 +597,7 @@ theorem recordBand_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off
 
 /-! ### §5. `grover_W` — the program lowers, does something, and no loop is empty -/
 
-/-- The `H` band's lowering, NAMED — needed because `0 < comOps` is a fact about the term, not
+/-- The `H` band's lowering, named — needed because `0 < comOps` is a fact about the term, not
     about its existence. -/
 theorem hBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (g off : Nat) (nE : GExpr) :
     (elabAt groverGenv aenv (g + 2) env
@@ -608,16 +608,16 @@ theorem hBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (g off : Nat)
   rw [FormalRV.QParam.elab_forRange]
   exact lower_unrollAsc_eq (fun k => by rw [FormalRV.QParam.elab_H]; rfl) _
 
-/-- **DISCHARGED — `grover_W`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point: the
-    elaboration of `FormalRV.QParamSpec.Programs.grover` LOWERS into the canonical IR, the lowering does at
+/-- **Discharged — `grover_W`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted point: the
+    elaboration of `FormalRV.QParamSpec.Programs.grover` lowers into the canonical IR, the lowering does at
     least one operation, and `loopsRun` accepts it.
 
-    `0 < comOps` is where `W`'s `2 ≤ n` earns its keep on this line: EVERY band of Grover is
+    `0 < comOps` is where `W`'s `2 ≤ n` earns its keep on this line: every band of Grover is
     indexed by `n` or `k`, so unlike §1 DJ there is no unconditional leaf to appeal to.  The first
     `H` band has `n ≥ 2` cells, each a single `embedU`.
 
-    The second conjunct is VACUOUS as `GadgetSpec` states it (§7's
-    `grover_loopsLive_is_vacuous`); the guard that bites is on the SOURCE
+    The second conjunct is vacuous as `GadgetSpec` states it (§7's
+    `grover_loopsLive_is_vacuous`); the guard that bites is on the source
     (`grover_zero_trip_guard_is_alive_at_source`).  Discharging it here is bookkeeping. -/
 theorem grover_W_holds : grover_W := by
   intro dim env hw
@@ -625,7 +625,7 @@ theorem grover_W_holds : grover_W := by
   subst henv
   have hn : 0 < n := by have := hW.hn; omega
   refine ⟨?_, ?_⟩
-  · -- ── LOWERS ──
+  · -- ── lowers ──
     show ∃ C : BaseCom dim,
       (elabAt groverGenv [] 32 (groverEnv n k s anc rec) groverProg).toBaseCom [] dim
         (groverEnv n k s anc rec) 0 = some C ∧ 0 < comOps C
@@ -659,14 +659,14 @@ theorem grover_W_holds : grover_W := by
       (FormalRV.QParamSpec.lower_seq_eq [] h2 h3), ?_⟩
     simp only [comOps]
     -- `exact` (defeq), not `omega`: the fold appears with `Com.useq acc _` in one place and the
-    -- dot-notation `acc.useq _` in the other, and `omega` treats those as DIFFERENT atoms.
+    -- dot-notation `acc.useq _` in the other, and `omega` treats those as different atoms.
     exact Nat.lt_of_lt_of_le
       (comOps_foldl_pos
         (fun k_1 => (Com.embedU (BaseUCom.H
           (0 + ((GExpr.lit 0).eval (groverEnv n k s anc rec) [] + k_1))) : BaseCom dim))
         (fun _ => by simp [comOps]) n hn)
       (Nat.le_add_right _ _)
-  · -- ── loopsLive: a GROUND circuit has no loop to run ──
+  · -- ── loopsLive: a ground circuit has no loop to run ──
     exact FormalRV.QParamSpec.loopsRun_of_isGround _ (groverProg_elab_isGround _ 15) []
       (groverEnv n k s anc rec)
 

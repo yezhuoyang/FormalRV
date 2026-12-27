@@ -50,7 +50,7 @@ def ppLoopE (kE abE pbE : GExpr) : Circ :=
             (Circ.CCX (pbE.add (GExpr.var "S")) (abE.add (GExpr.var "i"))
               ((pbE.add (GExpr.var "S")).add ((GExpr.lit 2).pow (GExpr.var "i"))))))))
 
-/-- **THE TRANSCRIPTION IS `Gidney2025.prog`'s OWN `powerProduct`** — and it is
+/-- **The transcription is `Gidney2025.prog`'s own `powerProduct`** — and it is
 byte-identical to `GE2021.prog`'s, which is why the semantics is pure reuse. -/
 theorem g25_pp_is_the_parse :
     (GadgetEnv.find gGadgets "powerProduct").map (·.body)
@@ -60,7 +60,7 @@ theorem g25_pp_params :
     (GadgetEnv.find gGadgets "powerProduct").map (·.params)
       = some ["k", "addrBase", "ppBase"] := rfl
 
-/-- **THE INNER LOOP LOWERS.**  two environments: `elabAt` reads the loop-extended `eenv`,
+/-- **The inner loop lowers.**  two environments: `elabAt` reads the loop-extended `eenv`,
 `toBaseCom` reads the gadget's `venv`.  `for 1 ≤ S` re-indexes: trip `s` carries `S = 1 + s`. -/
 theorem g25_pp_inner_lower (dim addrBase ppBase i gf : Nat) (abE pbE : GExpr) (aenv : ArrEnv)
     (eenv venv : VarEnv)
@@ -100,7 +100,7 @@ theorem g25_pp_inner_lower (dim addrBase ppBase i gf : Nat) (abE pbE : GExpr) (a
   rw [h1, h2, h3]
   exact toBaseCom_CCX aenv dim venv _ _ _
 
-/-- **THE OUTER LOOP LOWERS.** -/
+/-- **The outer loop lowers.** -/
 theorem g25_pp_outer_lower (dim addrBase ppBase k gf : Nat) (kE abE pbE : GExpr) (aenv : ArrEnv)
     (env : VarEnv)
     (hk : kE.eval env aenv = k)
@@ -141,8 +141,8 @@ theorem g25_pp_outer_lower (dim addrBase ppBase k gf : Nat) (kE abE pbE : GExpr)
   · exact g25_pp_inner_lower dim addrBase ppBase (1 + t) gf abE pbE aenv (("i", 1 + t) :: env) env
       hiv (fun x => hab (1 + t) x) (fun x => hpb (1 + t) x) (fun x => by simp [nexpr_eval])
 
-/-- **`powerProduct`'s WHOLE BODY LOWERS** — prefix, then the outer fold.
-THE BODY IS RIGHT-NESTED: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)`. -/
+/-- **`powerProduct`'s whole body lowers** — prefix, then the outer fold.
+The body is right-nested: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)`. -/
 theorem g25_pp_lower (dim addrBase ppBase k gf : Nat) (kE abE pbE : GExpr) (aenv : ArrEnv)
     (env : VarEnv)
     (hk : kE.eval env aenv = k)
@@ -185,7 +185,7 @@ def lookupPPBody : Circ :=
         [GExpr.var "a", GExpr.var "addrBase", GExpr.var "ppBase", GExpr.var "cb"]
         (MapExpr.gen (GExpr.var "#i"))))
 
-/-- **THE TRANSCRIPTION IS THE FILE.** -/
+/-- **The transcription is the file.** -/
 theorem lookupPP_is_the_parse :
     (GadgetEnv.find gGadgets "lookupPP").map (·.body) = some lookupPPBody := rfl
 
@@ -193,7 +193,7 @@ theorem lookupPP_params :
     (GadgetEnv.find gGadgets "lookupPP").map (·.params)
       = some ["a", "W", "addrBase", "ppBase", "posBase", "posStride", "tOff", "cb"] := rfl
 
-/-- inlining `powerProduct` replaces its three parameters by LITERALS. -/
+/-- inlining `powerProduct` replaces its three parameters by literals. -/
 theorem pp_substE (A AB PB : Nat) :
     (ppLoopE (.var "k") (.var "addrBase") (.var "ppBase")).substE
         (["k", "addrBase", "ppBase"].zip [GExpr.lit A, GExpr.lit AB, GExpr.lit PB])
@@ -274,7 +274,7 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
   rw [FormalRV.QParam.elab_seq]
   show _ = some (Com.useq _ _)
   refine toBaseCom_seq_some aenv dim env 0 _ _ _ _ ?_ ?_
-  · -- STAGE 1: `powerProduct(a, addrBase, ppBase) @ id()`
+  · -- Stage 1: `powerProduct(a, addrBase, ppBase) @ id()`
     rw [FormalRV.QParam.elab_call_idM gGadgets aenv (gf + 10) env hdpp
         [GExpr.lit a, GExpr.lit addrBase, GExpr.lit ppBase] MapExpr.idm_isId,
       hppBody, hppParams]
@@ -290,12 +290,12 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
   · rw [FormalRV.QParam.elab_seq]
     show _ = some (Com.useq _ _)
     refine toBaseCom_seq_some aenv dim env 0 _ _ _ _ ?_ ?_
-    · -- STAGE 2: the ANF table loop
+    · -- Stage 2: the ANF table loop
       exact FormalRV.Audit.Gidney2025.TableLoop.tbl_loop_lower dim a tOff ppBase posBase posStride
         W (gf + 6) (.lit a) (.lit W) (.lit ppBase) (.lit posBase) (.lit posStride)
         (.lit tOff) aenv env env rfl (fun _ ↦ rfl) (fun _ _ ↦ rfl)
         (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
-    · -- STAGE 3: `powerProductRelease(a, addrBase, ppBase, cb) @ id()`
+    · -- Stage 3: `powerProductRelease(a, addrBase, ppBase, cb) @ id()`
       rw [FormalRV.QParam.elab_call_idM gGadgets aenv (gf + 9) env hdrl
           [GExpr.lit a, GExpr.lit addrBase, GExpr.lit ppBase, GExpr.lit cb]
           MapExpr.idm_isId, hrlBody, hrlParams]

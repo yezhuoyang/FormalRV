@@ -30,21 +30,21 @@ open FormalRV.QParam (elabAt)
 
 /-! ## §26 The vent spec ledger — seven value lemmas, every one `Ctx`-general
 
-§25 built the CIRCUIT half of `gLoop4Step`.  This section builds the other half's vocabulary: the
+§25 built the circuit half of `gLoop4Step`.  This section builds the other half's vocabulary: the
 `define`s its `resource` block names, each as a value lemma **at an arbitrary argument `SExpr` and
 an arbitrary `Ctx`**.
 
-**THE GENERALITY IS THE POINT, AND THIS CAMPAIGN HAS PAID FOR LEARNING IT FOUR TIMES.**
+**The generality is the point, and this campaign has paid for learning it four times.**
 §19b re-derived §12's and §13's `Ctx`-pinned lemmas; §20a re-derived §15's and §11's.  A lemma
-stated at ONE context cannot be spent under a binder, and
+stated at one context cannot be spent under a binder, and
 
     cliffL4(wW, WF, fW, tr, tOff) = Σ j < WF . cliffL4Step(wW, fW, tr, tOff + j*2*2^wW)
 
-binds `cliffL4Step` under a `Σ` immediately — as does `cliffU3`'s DOUBLE `Σ`.  §20b's lemmas were
+binds `cliffL4Step` under a `Σ` immediately — as does `cliffU3`'s double `Σ`.  §20b's lemmas were
 general the first time and GE2021's three-level `Σ m . Σ p . Σ k` then needed **zero** new value
 lemmas.  Everything below takes `(F : Nat) (c : Ctx)` and arbitrary argument expressions.
 
-NOTHING HERE IS A NEW RULE.  Seven lemmas, all closed by rules that predate this section:
+Nothing here is a new rule.  Seven lemmas, all closed by rules that predate this section:
 `evalF_app_any` · `evalF_app_sum_nat` · `evalF_sum_nat` · `sum_map_range_eq_finset_sum` ·
 `evalF_{add,mul,sub,pow,fdiv}_nat` · `gPopCountBelow_app_value` · `toffLk_app_value` ·
 `cliffLk_app_value` · `cliffAdd_app_value` · `cliffBack_app_value`. -/
@@ -101,7 +101,7 @@ theorem gMeasL4Step_lookup :
           (SExpr.app "toffVent" [.var "wW"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- TEN LEFT-ASSOCIATED SUMMANDS.  The `resource` line reads left to right and the parser
+/-- Ten left-associated summands.  The `resource` line reads left to right and the parser
     associates left, so the term below is `((((((((a+b)+c)+d)+e)+f)+g)+h)+i)+j` — nine `.add`s,
     which is exactly the nine nested `evalF_add_nat`s the value lemma spends. -/
 theorem gCliffL4Step_lookup :
@@ -133,8 +133,8 @@ theorem gCliffL4Step_lookup :
 
 /-! ### §26b The two binder facts, extracted once
 
-`czVent`'s body is a `Σ b . Σ mL . …`, so its cell is read under TWO prepended bindings and every
-name the cell mentions (`n`, `tOff`, and `b` itself, from inside `mL`) has to be looked up PAST
+`czVent`'s body is a `Σ b . Σ mL . …`, so its cell is read under two prepended bindings and every
+name the cell mentions (`n`, `tOff`, and `b` itself, from inside `mL`) has to be looked up past
 them.  §12b's `gPopCountBelow_app_value` inlines this as a local `hshadow`; a double `Σ` needs it
 four times, so it is a lemma here. -/
 
@@ -147,7 +147,7 @@ theorem lookupVar_withVar_of_ne (c : Ctx) (v s : String) (z w : ℂ)
 /-! ### §26c The four leaves — `cliffCmp`, `cliffPPTotal`, `toffVent`, `czVent` -/
 
 /-- `cliffCmp(n) = 11·n − 3`, at an arbitrary argument and an arbitrary `Ctx`.
-    THE ℕ-MONUS IS A HYPOTHESIS, NOT A HOPE: `evalF` subtracts in ℂ and ℕ truncates at zero, so
+    The ℕ-monus is a hypothesis, not a hope: `evalF` subtracts in ℂ and ℕ truncates at zero, so
     `3 ≤ 11·n` is load-bearing exactly as `cliffAdd_app_value`'s `15 ≤ 14·n` is.  Both call sites
     (`cliffL4Step`, `cliffU3Step`) spell the argument `fW+1` / `ellW+1` with `1 ≤ f` in the block's
     own `requires`, so it discharges by `omega`. -/
@@ -163,9 +163,9 @@ theorem cliffCmp_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (evalF_mul_nat gDefs F c1 _ _ 11 _ (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hn1]))
     (evalF_lit_any _ _ _ _)
 
-/-- `cliffPPTotal(k)`, **STANDALONE**.  §20g proves this expression only INSIDE `cliffLk`'s
-    callee context, where the argument is fixed to `.var "a"`; `cliffVent` needs it at TWO different
-    arguments (`n // 2` and `n − n // 2`) in the SAME context, so the inlined version cannot be
+/-- `cliffPPTotal(k)`, **standalone**.  §20g proves this expression only inside `cliffLk`'s
+    callee context, where the argument is fixed to `.var "a"`; `cliffVent` needs it at two different
+    arguments (`n // 2` and `n − n // 2`) in the same context, so the inlined version cannot be
     spent and this lemma is a real addition, not a copy. -/
 theorem cliffPPTotal_app_value (F : Nat) (c : Ctx) (kE : SExpr) (kv : Nat)
     (hk : SExpr.evalF gDefs F c kE = ((kv : ℕ) : ℂ)) :
@@ -193,12 +193,12 @@ theorem cliffPPTotal_app_value (F : Nat) (c : Ctx) (kE : SExpr) (kv : Nat)
 
 /-- `toffVent(n) = toffLk(n // 2) + toffLk(n − n // 2)`, at an arbitrary argument and `Ctx`.
 
-**`//` PARSES TO `SExpr.fdiv`, AND `evalF_fdiv_nat` FLOORS.**  That is why this lemma is SOUND
-AT ODD WIDTHS in a way a `/`-written line would not be: at `n = 5` the two half-brackets are
+**`//` parses to `SExpr.fdiv`, and `evalF_fdiv_nat` floors.**  That is why this lemma is sound
+at odd widths in a way a `/`-written line would not be: at `n = 5` the two half-brackets are
 `toffLk(2)` and `toffLk(3)`, not two copies of `toffLk(2.5)` rounded some other way, and the ℕ
 answer `n − n/2` is the honest complement of `n/2` for every `n`.  The `n / 2 ≤ n` side condition
 of the `sub` is `Nat.div_le_self`, which holds unconditionally — so this lemma carries **no width
-hypothesis at all**.  `2 ≤ w4` is needed by the CIRCUIT half; the spec half does not want it. -/
+hypothesis at all**.  `2 ≤ w4` is needed by the circuit half; the spec half does not want it. -/
 theorem toffVent_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (hn : SExpr.evalF gDefs (F + 1) c nE = ((nv : ℕ) : ℂ)) :
     SExpr.evalF gDefs (F + 2) c (SExpr.app "toffVent" [nE]) = ((toffVentN nv : ℕ) : ℂ) := by
@@ -298,9 +298,9 @@ theorem toffL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
       (evalF_lit_any _ _ _ _))
     (toffVent_app_value F c1 _ wv (by rw [evalF_var_any, hw1]))
 
-/-- `measL4Step(wW, fW) = 2·toffLk(wW) + 5·fW + 4 + toffVent(wW)`.  SAME `toffVent` TERM as
+/-- `measL4Step(wW, fW) = 2·toffLk(wW) + 5·fW + 4 + toffVent(wW)`.  Same `toffVent` term as
     the Toffoli line: a lookup's measurement count equals its Toffoli count, and the vent's two
-    half-brackets are measured exactly as often as they are opened.  The lines differ ONLY in
+    half-brackets are measured exactly as often as they are opened.  The lines differ only in
     `3·fW + 1` vs `5·fW + 4` — the `+3 fW` and `+3` of the extra `H`/`measure`/`when` spine. -/
 theorem measL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
     (hw : SExpr.evalF gDefs (F + 2) c wE = ((wv : ℕ) : ℂ))
@@ -325,25 +325,25 @@ theorem measL4Step_app_value (F : Nat) (c : Ctx) (wE fE : SExpr) (wv fv : Nat)
       (evalF_lit_any _ _ _ _))
     (toffVent_app_value F c1 _ wv (by rw [evalF_var_any, hw1]))
 
--- `set_option … in` GOES BEFORE THE DOCSTRING, NOT BETWEEN IT AND THE `theorem` — Lean reports
+-- `set_option … in` goes before the docstring, not between it and the `theorem` — Lean reports
 -- the latter as `unexpected token 'set_option'; expected 'lemma'`, which names neither.
 set_option maxHeartbeats 1000000 in
-/-- **`cliffL4Step(wW, fW, tr, tOff)` — TEN SUMMANDS, NINE NESTED `evalF_add_nat`s, AT AN
-    ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s, WITH BOTH TABLES ON THE `Ctx.arrs` CHANNEL.**
+/-- **`cliffL4Step(wW, fW, tr, tOff)` — ten summands, nine nested `evalF_add_nat`s, at an
+    arbitrary `Ctx` and arbitrary argument `SExpr`s, with both tables on the `Ctx.arrs` channel.**
 
-THE ANSWER IS `l4StepCost`'s OWN `cliff` FIELD — the very vector §25's `gLoop4Step_elab_cost`
+The answer is `l4StepCost`'s own `cliff` field — the very vector §25's `gLoop4Step_elab_cost`
 proves of the elaborated circuit.  The two halves of the column therefore meet on a term, not on a
 transcription.
 
-WRITTEN AT `fW = e + 1`, exactly as §22's `cliffL3Step_app_value` is.  That is not a loss of
+Written at `fW = e + 1`, exactly as §22's `cliffL3Step_app_value` is.  That is not a loss of
 generality: `1 ≤ f` is the block's own `requires`, and it is what makes `cliffAdd(fW+1)`'s
 `14·(e+2) − 15` and `cliffCmp(fW+1)`'s `11·(e+2) − 3` honest ℕ subtractions rather than clamped
 ones.  Both are restated as `14·e + 13` / `13·e + 23` right where they are produced, so the chain
 lands on `l4StepCost` literally and no arithmetic is deferred to the end.
 
-THE SAME SUB-EXPRESSION AT TWO FUELS.  `.add`/`.mul` do not spend fuel but `.app` does, so
+The same sub-expression at two fuels.  `.add`/`.mul` do not spend fuel but `.app` does, so
 `fW + 1` is read at `F+3` inside `cliffLk`/`cliffAdd`/`cliffCmp`/`cliffVent`/`czVent` and at `F+4`
-inside the two bare `2·(fW+1)`s.  One `have` cannot serve both — a fuel mismatch here is a TYPE
+inside the two bare `2·(fW+1)`s.  One `have` cannot serve both — a fuel mismatch here is a type
 error, not a wrong number. -/
 theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
     (wv e trv tv : Nat) (tanf tbar : Nat → Nat)
@@ -386,8 +386,8 @@ theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
       (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) c1 _ _ 2 wv (evalF_lit_any _ _ _ _)
         (by rw [evalF_var_any, hw1]))
   -- the two ℕ-monus lines, restated where they are produced
-  -- `Eq.trans` + `Nat.cast_inj`, NOT `rw … ; congr 1 ; omega`: `14·(e+2) − 15` and `14·e + 13`
-  -- turn out to be DEFEQ (`Nat.mul` recurses on its second argument and `Nat.sub` peels 15
+  -- `Eq.trans` + `Nat.cast_inj`, not `rw … ; congr 1 ; omega`: `14·(e+2) − 15` and `14·e + 13`
+  -- turn out to be defeq (`Nat.mul` recurses on its second argument and `Nat.sub` peels 15
   -- successors), so `rw`'s own closing `rfl` fires and any tactic after it reports **"No goals to
   -- be solved"** — which reads as an arithmetic failure and is not one.  This form is correct
   -- whether or not the two are defeq.
@@ -432,18 +432,18 @@ theorem cliffL4Step_app_value (F : Nat) (c : Ctx) (wE fE trE tE : SExpr)
 
 /-! ### §26e `gCtxL4S` — the first context in this file carrying *two* array channels
 
-**NO EXISTING CONTEXT HERE WOULD DO, AND THAT IS A REAL GAP AND NOT A COPY JOB.**  `gCtxPP`
-(§20h) and `gCtxL3S` (§22d) each set `arrs := [("Tanf", …)]` — ONE channel — because every line they
+**No existing context here would do, and that is a real gap and not a copy job.**  `gCtxPP`
+(§20h) and `gCtxL3S` (§22d) each set `arrs := [("Tanf", …)]` — one channel — because every line they
 serve reads `cxTable`, which reads `Tanf`.  `cliffL4Step` reads **both**: `cliffLk` → `cxTable` →
 `Tanf[·]`, and `cliffVent`/`czVent` → `Tbar[·]`.
 
-AND THE FAILURE MODE IF ONLY ONE WERE CARRIED IS SILENT, NOT LOUD.  `Ctx.lookupArr` is
+And the failure mode if only one were carried is silent, not loud.  `Ctx.lookupArr` is
 `(arrs.find? …).getD (fun _ => 0)`: a missing channel reads **zero at every index**, so a column
-proved at a one-table context would be TRUE and would test NOTHING about the other table — exactly
+proved at a one-table context would be true and would test nothing about the other table — exactly
 the defect §19 measured for `ctxOf` (`ctxOf_has_no_array_channel`).  §26f exercises the `Tbar`
 channel on purpose for that reason.
 
-The four VARIABLES are the four the `resource` block names — `w4`, `f`, `trunc`, `tOff` — read
+The four variables are the four the `resource` block names — `w4`, `f`, `trunc`, `tOff` — read
 off `Gidney2025.prog:846-850`, not guessed. -/
 noncomputable def gCtxL4S (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim [("w4", w4), ("f", f), ("trunc", trunc), ("tOff", tOff)] with
@@ -455,7 +455,7 @@ theorem gCtxL4S_vars (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
       [ ("dim", ((dim : ℕ) : ℂ)), ("w4", ((w4 : ℕ) : ℂ)), ("f", ((f : ℕ) : ℂ))
       , ("trunc", ((trunc : ℕ) : ℂ)), ("tOff", ((tOff : ℕ) : ℂ)) ] := rfl
 
-/-- **BOTH TABLES ARE REACHABLE, AND THEY ARE DIFFERENT FUNCTIONS.**  The second conjunct is
+/-- **Both tables are reachable, and they are different functions.**  The second conjunct is
     the one that would have been false had `arrs` been written with a single entry, or with the
     same name twice. -/
 theorem gCtxL4S_arrs (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) (j : Nat) :
@@ -481,8 +481,8 @@ theorem look_l4t (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
 
 /-! ### §26f The controls — satisfiability, and the table-not-blind check
 
-AN UNSATISFIABLE HYPOTHESIS PASSES EVERY GATE, and a lemma that is only ever about `0` tests
-nothing.  Each lemma above is exercised below at a CONCRETE point with a NONZERO answer. -/
+An unsatisfiable hypothesis passes every gate, and a lemma that is only ever about `0` tests
+nothing.  Each lemma above is exercised below at a concrete point with a nonzero answer. -/
 
 /-- the five leaf lines, at `w4 = 4`, `f = 2`, `Tbar = id`, `W = 3`, `tOff = 0`.  Every number is
     nonzero and no two of them coincide. -/
@@ -496,7 +496,7 @@ theorem vent_spec_leaves_are_satisfiable :
   ∧ (2 * (2 ^ 4 - 4 - 1) + 5 * 2 + 4 + toffVentN 4 : Nat) = 38 :=
   ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **`cliffL4Step`'s ANSWER IS A SPECIFIC, LARGE, NONZERO NUMBER.**  At `w4 = 4`, `e = 1`
+/-- **`cliffL4Step`'s answer is a specific, large, nonzero number.**  At `w4 = 4`, `e = 1`
     (i.e. `f = 2`), `tOff = 0`, `trunc = 3`, `Tanf = Tbar = id`: `431` Cliffords, of which the two
     `cliffLk` cubes contribute `89` each and the two parity-grid vents `70 + 48`.  A step that
     priced to zero — or whose vent terms priced to zero — would satisfy the column and test nothing. -/
@@ -506,7 +506,7 @@ theorem cliffL4Step_value_is_nonzero_and_measured :
   ∧ (l4StepCost 4 1 0 3 (fun i => i) (fun i => i)).meas = 38 :=
   ⟨by decide, by decide, by decide⟩
 
-/-- THE PARITY GRID'S COUNT, THROUGH `czParity_app_value` ITSELF, at a two-table context: `16` cells
+/-- The parity grid's count, through `czParity_app_value` itself, at a two-table context: `16` cells
     at `n = 4`, at any `Tbar` — the grid guards every cell by a record parity, so the table chooses
     which records a cell reads, not whether the cell is there. -/
 theorem czParity_app_value_is_sixteen (dim w4 f trunc tOff : Nat) (tanf tbar : Nat → Nat) :
@@ -528,7 +528,7 @@ theorem l4StepCost_reads_Tanf_and_not_Tbar :
 /-! ### §26g `gLoop4Step` — the eighteenth column, welded
 
 §25 proved the circuit half (`gLoop4Step_elab_cost`, fuel `f + 32`); §26a-f built the spec half's
-vocabulary.  They meet here, and they meet on `l4StepCost` — the SAME term on both sides, so the
+vocabulary.  They meet here, and they meet on `l4StepCost` — the same term on both sides, so the
 weld is a composition and not a transcription. -/
 
 qparmspec_def gL4StepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoop4Step"
@@ -542,10 +542,10 @@ theorem gLoop4Step_resource_is_the_parse :
       , (ResKey.clifford,
           .app "cliffL4Step" [.var "w4", .var "f", .var "trunc", .var "tOff"]) ] := rfl
 
-/-- FIVE keys, all five `specCostOK`-constrained, and — as in §22 — **no hypothesis at all on the
-    SPEC side**.  Writing `f = e + 1` is what buys that: it is the block's own `1 ≤ f`, and it makes
+/-- Five keys, all five `specCostOK`-constrained, and — as in §22 — **no hypothesis at all on the
+    spec side**.  Writing `f = e + 1` is what buys that: it is the block's own `1 ≤ f`, and it makes
     `cliffAdd(f+1)`'s `14·(e+2) − 15` and `cliffCmp(f+1)`'s `11·(e+2) − 3` honest ℕ subtractions.
-    `2 ≤ w4` is spent on the CIRCUIT half only (`lookupPP`'s `1 ≤ a`); `toffVent` needs no width
+    `2 ≤ w4` is spent on the circuit half only (`lookupPP`'s `1 ≤ a`); `toffVent` needs no width
     hypothesis at all, because `n/2 ≤ n` holds for every `n`. -/
 theorem gLoop4Step_R_count_parsed (dim w4 e trv tv : Nat) (tanf tbar : Nat → Nat) :
     specCostOK gL4StepReq gDefs 64 (gCtxL4S dim w4 (e + 1) trv tv tanf tbar)
@@ -580,14 +580,14 @@ theorem gLoop4Step_R_count_parsed (dim w4 e trv tv : Nat) (tanf tbar : Nat → N
         (by rw [evalF_var_any, look_l4w]) (by rw [evalF_var_any, look_l4f])
         (by rw [evalF_var_any, look_l4tr]) (by rw [evalF_var_any, look_l4t]))
 
-/-- **`gLoop4Step`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
-    ELABORATED call, against a REAL `Tanf` AND a REAL `Tbar`.
+/-- **`gLoop4Step`'s column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    elaborated call, against a real `Tanf` and a real `Tbar`.
 
-THE `ArrEnv` IS LEFT GENERAL AND CONSTRAINED BY TWO `find?` HYPOTHESES, one per table.  §20i's
+The `ArrEnv` is left general and constrained by two `find?` hypotheses, one per table.  §20i's
 weld could hardcode `[("Tanf", tb)]` because `lookupPP` reads one table; a step that reads two must
 say so, and the two `find?`s are what forbid an environment that carries only one.
 
-FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+Faithfulness: `clifford`, `t` and `meas` are internal consistency only.  Gidney 2025 publishes
 Toffolis and qubits (`tbl:logical-costs`) and Additions|Lookups|Phaseups|Toffolis
 (`tbl:subroutine-tallies`) — **no Clifford, T or measurement column exists in the paper**, so those
 three keys say "the circuit agrees with our own `resource` line", never "the circuit agrees with
@@ -613,9 +613,9 @@ theorem gLoop4Step_R_count_parsed_holds (dim w4v e trv tv : Nat) (tanf tbar : Na
       w4v e tv trv tanf tbar hanf hbar hwE hfE htrE htE hw hoff)
     (gLoop4Step_R_count_parsed dim w4v e trv tv tanf tbar)
 
-/-- ANTI-VACUITY, **INSIDE `gLoop4Step`'s OWN `requires`**, at the pre-flight's own admissible
+/-- Anti-vacuity, **inside `gLoop4Step`'s own `requires`**, at the pre-flight's own admissible
     point `W4 = 2, ell = 2, j = 0, f = 2, trunc = 2000000, P = 1` widened to `w4 = 4`, with
-    `i = 0`, `offL4 = 0` (a free program `param`, so this is a CHOICE and not a claim about a fixed
+    `i = 0`, `offL4 = 0` (a free program `param`, so this is a choice and not a claim about a fixed
     constant), `resBase = accBase = 0`, `addrBase = 12`, `ppBase = 16`, `cb = 0`, `dim = 256`,
     `recTop = 64`, `acc < 2^(f+1) = 8`:
 
@@ -649,9 +649,9 @@ theorem gLoop4Step_column_is_satisfiable :
     (.lit 4) (.lit 2) (.lit 2000000) (.lit 0) (.lit 0) (.lit 12) (.lit 16) (.lit 0) (.lit 0)
     (.lit 0) MapExpr.idM rfl rfl rfl rfl rfl rfl rfl (by norm_num) (by norm_num)
 
-/-- …and the witness prices to a NONZERO vector on FOUR of the five keys.  The `427` decomposes
+/-- …and the witness prices to a nonzero vector on four of the five keys.  The `427` decomposes
     as `8 + 89 + 27 + 6 + 30 + 89 + 30 + 6 + 82 + 60`: two `cxCascade(4)`, two `lookupPP(4, 3)`
-    cubes reading a REAL `Tanf` (`65 + 24` each), one `cliffAdd(3)`, two `mxDescending(3)`, the
+    cubes reading a real `Tanf` (`65 + 24` each), one `cliffAdd(3)`, two `mxDescending(3)`, the
     inlined `gidneyModAddBack` (`0 + 28 + 2` — `trunc = 2000000` is divisible by `2^7`, so its
     popcount below bit 3 is **zero**), one `gidneyCompare(3)`, and the two parity-grid vents `70`
     and `48`. -/
@@ -661,7 +661,7 @@ theorem gLoop4Step_witness_cost_is_nonzero :
   simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**  `Tanf ≡ 0` drops `clifford` by
+/-- **`Tanf` is load-bearing; `Tbar` is not.**  `Tanf ≡ 0` drops `clifford` by
     `48` — the two `cxTable` terms, `Σ_{s<16} popCount(s,3) = 24` each.  `Tbar ≡ 0` changes nothing:
     the vent is a record-parity grid charged three Cliffords a cell whatever the table. -/
 theorem gLoop4Step_column_reads_Tanf_not_Tbar :
@@ -672,8 +672,8 @@ theorem gLoop4Step_column_reads_Tanf_not_Tbar :
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     · simp only [l4StepCost, lookupPPCost, cxTableN, cliffPPTotalN, toffVentN]; decide
 
-/-- **THE VENT IS NOT FREE, AND IT IS NOT INVISIBLE.**  `toffVent` moves the Toffoli AND the
-    measurement lines and NOT the Clifford line; `czParity` moves the Clifford line and NOT the
+/-- **The vent is not free, and it is not invisible.**  `toffVent` moves the Toffoli AND the
+    measurement lines and not the Clifford line; `czParity` moves the Clifford line and not the
     Toffoli line.  Both are checked here because a ledger that folded them together would agree on
     the total and be wrong on both keys. -/
 theorem gLoop4Step_vent_moves_the_right_keys :

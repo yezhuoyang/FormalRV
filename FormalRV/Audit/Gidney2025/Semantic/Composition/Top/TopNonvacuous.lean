@@ -95,7 +95,7 @@ theorem witness_fuel : 400 ≤ topFuel 0 uW := by
   norm_num [AnfFold.anfFuel]
   omega
 
-/-- **THE TOP ROW'S PREMISES ARE JOINTLY SATISFIABLE.** Every section hypothesis of `TopRow4`
+/-- **The top row's premises are jointly satisfiable.** Every section hypothesis of `TopRow4`
 and the parsed top `requires` at the row's fuel hold at one concrete context. -/
 theorem top_premises_satisfiable :
     ∃ (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat),

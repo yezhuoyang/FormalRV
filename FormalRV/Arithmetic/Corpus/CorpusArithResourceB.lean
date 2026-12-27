@@ -57,8 +57,8 @@ qparmspec_def rAdder    from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" 
 /-! ## §2 Two `SExpr` value arms — the only arithmetic the five parametric columns need
 
 Every `resource` entry in this lane is `a * n` or `a * n - b`.  Naming the two shapes once means
-each column below is five one-liners and the `Nat`-to-`ℂ` step is stated in ONE place instead of
-nine.  `SExpr.sub` is TRUE subtraction over ℂ; the hypothesis `a * N = r + b` is what says the
+each column below is five one-liners and the `Nat`-to-`ℂ` step is stated in one place instead of
+nine.  `SExpr.sub` is true subtraction over ℂ; the hypothesis `a * N = r + b` is what says the
 declared expression does not go negative at this `N`, and it is discharged by `omega` at each site
 from the row's own `requires`. -/
 
@@ -85,12 +85,12 @@ theorem evalF_n (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
 
 /-! ## §3 `gidLast` and `gidLastRev` — the two rows `CorpusArithResource` deferred
 
-**THE DEFERRAL WAS BEATABLE, AND THE REASON IS THE ARGUMENT SHAPE, NOT A TACTIC.**  Both bodies
+**The deferral was beatable, and the reason is the argument shape, not a tactic.**  Both bodies
 are guarded by `if i ≠ 0`, and `f8626f62` recorded them as needing `elab_ite_true` applied by hand.
 They do not: at the argument `GExpr.lit (m+1)` the elaborator's own `GPred.eval` sees
-`Nat.beq (Nat.succ m) 0`, which reduces to `false` STRUCTURALLY, so the branch is taken during
-elaboration and the whole cost is `rfl` — at a SYMBOLIC fuel `F+6` as well as a literal one.
-What is NOT provable is the same statement at a symbolic `i`: the guard genuinely drops a `CX`
+`Nat.beq (Nat.succ m) 0`, which reduces to `false` structurally, so the branch is taken during
+elaboration and the whole cost is `rfl` — at a symbolic fuel `F+6` as well as a literal one.
+What is not provable is the same statement at a symbolic `i`: the guard genuinely drops a `CX`
 at `i = 0`, so the row is claimed exactly where its `requires 1 ≤ i` puts it. -/
 
 theorem glast_resource_is_the_parse :
@@ -108,9 +108,9 @@ theorem glast_cost (m F : Nat) (env : List (String × Nat)) :
         (Circ.call "gidLast" [GExpr.lit (m+1)] MapExpr.idM))
       = some { t := 7, toff := 1, cliff := 1, rot := 0, meas := 0 } := rfl
 
-/-- **THE GUARD IS LOAD-BEARING, MEASURED.**  At `i = 0` the SAME gadget prices at `clifford 0`,
-    which is NOT the declared `1`.  So `glast_cost` is not merely stated at `m+1` for convenience:
-    a symbolic-`i` version would be FALSE, and the row's `requires 1 ≤ i` is what makes it true. -/
+/-- **The guard is load-bearing, measured.**  At `i = 0` the same gadget prices at `clifford 0`,
+    which is not the declared `1`.  So `glast_cost` is not merely stated at `m+1` for convenience:
+    a symbolic-`i` version would be false, and the row's `requires 1 ≤ i` is what makes it true. -/
 theorem glast_cost_at_zero_is_one_less (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gbG [] 6 env
         (Circ.call "gidLast" [GExpr.lit 0] MapExpr.idM))
@@ -127,10 +127,10 @@ theorem glast_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`, at an ARBITRARY `Cost`. -/
+/-- Negative control — the column can refuse a wrong `clifford`, at an arbitrary `Cost`. -/
 theorem glast_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 1) :
     ¬ specCostOK rLast gbGD F c k := by
   intro h
@@ -140,7 +140,7 @@ theorem glast_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cl
   rw [← toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- AND THE CONTROL IS INHABITED — the `i = 0` price really is refused by the `i ≥ 1` row. -/
+/-- And the control is inhabited — the `i = 0` price really is refused by the `i ≥ 1` row. -/
 theorem glast_refutes_the_zero_trip_price (F : Nat) (c : Ctx) :
     ¬ specCostOK rLast gbGD F c { t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } :=
   glast_refutes_a_wrong_clifford F c _ (by decide)
@@ -171,10 +171,10 @@ theorem glastrev_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- Negative control — the column can refuse a wrong `clifford`. -/
 theorem glastrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 1) :
     ¬ specCostOK rLastRev gbGD F c k := by
   intro h
@@ -188,7 +188,7 @@ theorem glastrev_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k
 /-! ## §4 The cells of the two cascade loops, priced
 
 Each is the `.prog`'s own `if i ≠ 0` body (`CorpusArithGidney.fpBody`, `fprBody`, `fcBody`), and
-each is `rfl` because `elabAt` decides the guard at ELABORATION time — cell `0` is the `First`
+each is `rfl` because `elabAt` decides the guard at elaboration time — cell `0` is the `First`
 variant, cell `k+1` the `Interior` one. -/
 
 theorem gbPropCell_head (F : Nat) (env : List (String × Nat)) :
@@ -210,7 +210,7 @@ theorem gbRevPCell_succ (F k : Nat) (env : List (String × Nat)) :
 
 /-! ## §5 `gidForwardProp` — the ascending cascade whose head cell differs
 
-ONE rule: `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
+One rule: `FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest`, which is `Core.Ledger.unrollAsc_head_rest` at the
 `Cost` carrier.  Nothing is inducted here. -/
 
 theorem gfp_resource_is_the_parse :
@@ -225,7 +225,7 @@ theorem gfp_resource_is_the_parse :
 theorem gfp_resource_is_not_empty : rFwdProp.resource ≠ [] := by
   rw [gfp_resource_is_the_parse]; simp
 
-/-- **THE PRICED PARSE**, at `n = m+1` — the row's own `requires 0 < n`. -/
+/-- **The priced parse**, at `n = m+1` — the row's own `requires 0 < n`. -/
 theorem gfp_cost (m F : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gbG [] (F+8) env
         (Circ.call "gidForwardProp" [GExpr.lit (m+1)] MapExpr.idM))
@@ -254,10 +254,10 @@ theorem gfp_specCostOK (F : Nat) (c : Ctx) (m : Nat)
       (evalF_lin_sub gbGD F c 3 1 (m+1) (3*m+2) hn (by omega))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- **NEGATIVE CONTROL** — at an ARBITRARY `Cost` whose `clifford` is not `3*m+2`. -/
+/-- **Negative control** — at an arbitrary `Cost` whose `clifford` is not `3*m+2`. -/
 theorem gfp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m+1) : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 3*m+2) :
     ¬ specCostOK rFwdProp gbGD F c k := by
@@ -272,7 +272,7 @@ theorem gfp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
         (evalF_lin_sub gbGD F c 3 1 (m+1) (3*m+2) hn (by omega))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- AND INHABITED: at `n = 3` the cost `{cliff := 7}` really is refused (the truth is `8`). -/
+/-- And inhabited: at `n = 3` the cost `{cliff := 7}` really is refused (the truth is `8`). -/
 theorem gfp_refutes_seven_at_three (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((3 : ℕ) : ℂ)) :
     ¬ specCostOK rFwdProp gbGD F c { cliff := 7 } :=
@@ -281,7 +281,7 @@ theorem gfp_refutes_seven_at_three (F : Nat) (c : Ctx)
 
 /-! ## §6 `gidForwardFull` — `cost_seq` over §5 and §3
 
-Two statements, so ONE `cost_seq`.  `n = m+2` is the row's `requires 2 ≤ n`, and it is
+Two statements, so one `cost_seq`.  `n = m+2` is the row's `requires 2 ≤ n`, and it is
 load-bearing twice over: the inner `gidForwardProp(n-1)` needs `n-1 ≥ 1` for its head cell, and
 `gidLast(n-1)` needs `n-1 ≥ 1` for its guard. -/
 
@@ -326,10 +326,10 @@ theorem gff_specCostOK (F : Nat) (c : Ctx) (m : Nat)
       (evalF_lin_sub gbGD F c 3 3 (m+2) (3*m+3) hn (by omega))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- Negative control, at an arbitrary `Cost`. -/
 theorem gff_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m+2) : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 3*m+3) :
     ¬ specCostOK rFwdFull gbGD F c k := by
@@ -344,7 +344,7 @@ theorem gff_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
         (evalF_lin_sub gbGD F c 3 3 (m+2) (3*m+3) hn (by omega))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: at `n = 2` the truth is `3`, and `{cliff := 4}` is refused. -/
+/-- Inhabited: at `n = 2` the truth is `3`, and `{cliff := 4}` is refused. -/
 theorem gff_refutes_four_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK rFwdFull gbGD F c { cliff := 4 } :=
@@ -353,19 +353,19 @@ theorem gff_refutes_four_at_two (F : Nat) (c : Ctx)
 
 /-! ## §7 `gidPropRevPatched` — the descending cascade
 
-**A DESCENDING LOOP HAS NO SEED-INDEPENDENT PEEL**, so its special cell (`j = 0`, the
+**A descending loop has no seed-independent peel**, so its special cell (`j = 0`, the
 `FirstRevPatched` variant) cannot be reached from the `downFrom` side at all: `downFrom` peels the
-TOP index into the seed and `j = 0` is the LAST cell it lays down.
+top index into the seed and `j = 0` is the last cell it lays down.
 
-THE REFLECTION IS THE WHOLE TRICK.  `ExE.unrollDown_eq_unrollAsc_rev` turns the descending
-unrolling into an ASCENDING one over `fun k => g (n-1-k)`, after which `unrollAsc_succ` peels
-exactly the `j = 0` cell off the tail, and the remaining prefix has index `(m-1-k)+1` — NEVER
+The reflection is the whole trick.  `ExE.unrollDown_eq_unrollAsc_rev` turns the descending
+unrolling into an ascending one over `fun k => g (n-1-k)`, after which `unrollAsc_succ` peels
+exactly the `j = 0` cell off the tail, and the remaining prefix has index `(m-1-k)+1` — never
 zero — so `Grover.cost_unrollAsc_const`'s `∀ k` hypothesis is genuinely satisfiable and the
-CONSTANT rule applies unchanged.  `unrollAsc_congr` is what re-indexes the prefix; it is a
+constant rule applies unchanged.  `unrollAsc_congr` is what re-indexes the prefix; it is a
 congruence, not an induction over cost.
 
-Without the re-indexing the constant rule is UNUSABLE here, not merely inconvenient: at `k = m`
-the reflected cell is `g 0`, which costs `clifford 3` and not `4`, so `∀ k, … = some c` is FALSE. -/
+Without the re-indexing the constant rule is unusable here, not merely inconvenient: at `k = m`
+the reflected cell is `g 0`, which costs `clifford 3` and not `4`, so `∀ k, … = some c` is false. -/
 
 theorem gprp_resource_is_the_parse :
     rPropRevP.resource
@@ -386,13 +386,13 @@ theorem gprp_cost (m F : Nat) (env : List (String × Nat)) :
   show (FormalRV.QParam.unrollDown
           (fun k => FormalRV.QParam.elabAt gbG [] (F+8) (("j", k) :: env) CorpusArithGidney.fprBody)
           (m+1)).costN? 0 env [] = _
-  -- REFLECT, then PEEL THE TAIL: after the reflection the `j = 0` cell is the LAST one, which
+  -- Reflect, then peel the tail: after the reflection the `j = 0` cell is the last one, which
   --   `unrollAsc_succ` reaches.  `simp only [Nat.add_sub_cancel, Nat.sub_self]` only normalises
-  --   the reflected INDEX (`m+1-1-k ⇝ m-k`, `m-m ⇝ 0`); it touches no cost.
+  --   the reflected index (`m+1-1-k ⇝ m-k`, `m-m ⇝ 0`); it touches no cost.
   rw [FormalRV.QParam.ExE.unrollDown_eq_unrollAsc_rev, FormalRV.QParam.unrollAsc_succ]
   simp only [Nat.add_sub_cancel, Nat.sub_self]
-  -- and RE-INDEX the prefix: below the trip count `m - k` IS `(m-1-k)+1`, never zero, so the
-  --   CONSTANT rule's `∀ k` hypothesis becomes satisfiable.  A congruence, not an induction.
+  -- and re-index the prefix: below the trip count `m - k` is `(m-1-k)+1`, never zero, so the
+  --   Constant rule's `∀ k` hypothesis becomes satisfiable.  A congruence, not an induction.
   have hcongr : FormalRV.QParam.unrollAsc
         (fun k => FormalRV.QParam.elabAt gbG [] (F+8) (("j", m - k) :: env) CorpusArithGidney.fprBody) m
       = FormalRV.QParam.unrollAsc
@@ -424,10 +424,10 @@ theorem gprp_specCostOK (F : Nat) (c : Ctx) (m : Nat)
       (evalF_lin_sub gbGD F c 4 1 (m+1) (4*m+3) hn (by omega))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- Negative control, at an arbitrary `Cost`. -/
 theorem gprp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m+1) : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 4*m+3) :
     ¬ specCostOK rPropRevP gbGD F c k := by
@@ -442,7 +442,7 @@ theorem gprp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
         (evalF_lin_sub gbGD F c 4 1 (m+1) (4*m+3) hn (by omega))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: at `n = 2` the truth is `7`, and `{cliff := 8}` is refused. -/
+/-- Inhabited: at `n = 2` the truth is `7`, and `{cliff := 8}` is refused. -/
 theorem gprp_refutes_eight_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK rPropRevP gbGD F c { cliff := 8 } :=
@@ -452,7 +452,7 @@ theorem gprp_refutes_eight_at_two (F : Nat) (c : Ctx)
 /-! ## §8 `gidForwardFullRevPatched` — `cost_seq` over `gidLastRevPatched` and §7 -/
 
 /-- the `LastRevPatched` leaf, at a symbolic fuel — `CorpusArithGidney` §5c has the same fact at
-    the literal fuel `12` and over ITS `prog_env`; this is the same parse re-read, and the symbolic
+    the literal fuel `12` and over its `prog_env`; this is the same parse re-read, and the symbolic
     fuel is what lets §8 quote it at the position the outer call puts it in. -/
 theorem glastrevp_cost (m F : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gbG [] (F+8) env
@@ -500,10 +500,10 @@ theorem gffrp_specCostOK (F : Nat) (c : Ctx) (m : Nat)
       (evalF_lin_sub gbGD F c 4 3 (m+2) (4*m+5) hn (by omega))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- Negative control, at an arbitrary `Cost`. -/
 theorem gffrp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m+2) : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 4*m+5) :
     ¬ specCostOK rFullRevP gbGD F c k := by
@@ -518,7 +518,7 @@ theorem gffrp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
         (evalF_lin_sub gbGD F c 4 3 (m+2) (4*m+5) hn (by omega))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: at `n = 2` the truth is `5`, and `{cliff := 6}` is refused. -/
+/-- Inhabited: at `n = 2` the truth is `5`, and `{cliff := 6}` is refused. -/
 theorem gffrp_refutes_six_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK rFullRevP gbGD F c { cliff := 6 } :=
@@ -527,12 +527,12 @@ theorem gffrp_refutes_six_at_two (F : Nat) (c : Ctx)
 
 /-! ## §9 `gidAdder` — the whole adder's cost column
 
-Three statements, so TWO `cost_seq`s over §6, §8 and the final CX cascade.  The `.prog`'s own
+Three statements, so two `cost_seq`s over §6, §8 and the final CX cascade.  The `.prog`'s own
 comment claims `full + cascade + fullRevPatched` sums to `toffoli 2n`, `clifford 8n-6`, checked by
-hand at `2 ≤ n ≤ 8`.  This section is that claim, machine-checked at ALL `n ≥ 2`. -/
+hand at `2 ≤ n ≤ 8`.  This section is that claim, machine-checked at all `n ≥ 2`. -/
 
 /-- the CX cascade's cost, at a symbolic fuel — `CorpusArithGidney` §5b.3 proves the same fact over
-    ITS `prog_env`; re-read here because `gidAdder`'s middle statement needs it at fuel `F+14`. -/
+    its `prog_env`; re-read here because `gidAdder`'s middle statement needs it at fuel `F+14`. -/
 theorem gfc_cost (N F : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gbG [] (F+8) env
         (Circ.call "gidFinalCxCascade" [GExpr.lit N] MapExpr.idM))
@@ -591,10 +591,10 @@ theorem gadder_specCostOK (F : Nat) (c : Ctx) (m : Nat)
       (evalF_lin_sub gbGD F c 8 6 (m+2) (8*m+10) hn (by omega))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- Negative control, at an arbitrary `Cost`. -/
 theorem gadder_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m+2) : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 8*m+10) :
     ¬ specCostOK rAdder gbGD F c k := by
@@ -609,7 +609,7 @@ theorem gadder_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
         (evalF_lin_sub gbGD F c 8 6 (m+2) (8*m+10) hn (by omega))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: at `n = 2` the truth is `10`, and `{cliff := 12}` is refused. -/
+/-- Inhabited: at `n = 2` the truth is `10`, and `{cliff := 12}` is refused. -/
 theorem gadder_refutes_twelve_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK rAdder gbGD F c { cliff := 12 } :=
@@ -618,7 +618,7 @@ theorem gadder_refutes_twelve_at_two (F : Nat) (c : Ctx)
 
 /-! ## §10 The measurements, at held-out widths
 
-Every closed form above was FITTED from the parametric proof, not from a table — but a fit that
+Every closed form above was fitted from the parametric proof, not from a table — but a fit that
 is never checked against the machine is a guess.  These are the priced parse at four concrete `n`,
 each by `rfl` on the elaborate, and they agree with the closed forms at `m = 0, 1, 2, 4`. -/
 

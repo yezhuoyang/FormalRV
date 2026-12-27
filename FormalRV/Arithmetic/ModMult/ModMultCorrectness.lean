@@ -16,7 +16,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- **SQIR modular multiplier — semantic correctness (THE headline).**
+/-- **SQIR modular multiplier — semantic correctness (the headline).**
 
 For valid Shor parameters (`a·ainv ≡ 1 mod N`, `2N ≤ 2^bits`), the MCP-layout
 gate `modmult_MCP_gate bits N a ainv` satisfies

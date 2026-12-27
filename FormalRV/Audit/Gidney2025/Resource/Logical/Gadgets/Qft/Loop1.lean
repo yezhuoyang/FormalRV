@@ -32,38 +32,38 @@ open FormalRV.QParam (elabAt)
 
 No new rule is needed.  §15a's bounded `cost_call_forRange_sum_bdd` takes the loop, §14d's
 `cost_embed` takes the `@ shift`, and the four callee cost lemmas (§6b `cxCascade`/`mxDescending`,
-§12c `gidneyAddNoCarry`, §20g `lookupPP`) are used AS SHIPPED.
+§12c `gidneyAddNoCarry`, §20g `lookupPP`) are used as shipped.
 
-**THE `min`'s SECOND ARGUMENT IS A MONUS TRAP, AND THE BLOCK'S OWN `requires` IS WHAT SHUTS
-IT.**  `cliffL1`'s cell reads `min(w1, m − j·w1)`.  `SExpr.evalF` subtracts in ℂ, where `m − j·w1`
-can be NEGATIVE; ℕ clamps it to `0`; the two `min`s then differ.  `requires W1·w1 < m + w1` gives
-`(W1−1)·w1 < m`, so on every LIVE trip `j < W1` we have `j·w1 < m` and the two agree.  `l1_trip_lt`
-is that step and it is the ONLY place the hypothesis is spent.  The CIRCUIT half needs no window
+**The `min`'s second argument is a monus trap, and the block's own `requires` is what shuts
+it.**  `cliffL1`'s cell reads `min(w1, m − j·w1)`.  `SExpr.evalF` subtracts in ℂ, where `m − j·w1`
+can be negative; ℕ clamps it to `0`; the two `min`s then differ.  `requires W1·w1 < m + w1` gives
+`(W1−1)·w1 < m`, so on every live trip `j < W1` we have `j·w1 < m` and the two agree.  `l1_trip_lt`
+is that step and it is the only place the hypothesis is spent.  The circuit half needs no window
 hypothesis at all — ℕ-monus is exactly what the circuit computes — which is why
 `gLoop1_elab_cost` carries `1 ≤ w1` and `2 ≤ D` and nothing else.
 
-**THE FIVE FUELS INSIDE THE CELL ARE FIVE DIFFERENT NUMBERS**, because the `seq` spine spends one
+**The five fuels inside the cell are five different numbers**, because the `seq` spine spends one
 per level: at cell fuel `f + 21`, `cxCascade` is at `f + 20`, `lookupPP` at `f + 19`, the `@ shift`
 at `f + 18` with `gidneyAddNoCarry` at `f + 17`, `mxDescending` at `f + 17` and the closing
 `cxCascade` at `f + 17`.  The column is stated at `off + 23`.
 
 At
 `W1 = 2, w1 = 2, m = 4, D = 3, tOff = 0, Tanf j = j` the elaborate prices to
-`t 42, toff 6, cliff 108, meas 12`, and `108 = 52 + 56` — the two trips DIFFER because trip `1`
+`t 42, toff 6, cliff 108, meas 12`, and `108 = 52 + 56` — the two trips differ because trip `1`
 reads table rows `4..7` where trip `0` reads `0..3`.  `gLoop1_column_is_not_table_blind` is that
-gap as a theorem: with the empty table the two trips COLLAPSE to the same number and the total
+gap as a theorem: with the empty table the two trips collapse to the same number and the total
 falls to `96`.
 
-`specCostOK` constrains FIVE keys and all five are proved here.  FAITHFULNESS: Gidney 2025
+`specCostOK` constrains five keys and all five are proved here.  Faithfulness: Gidney 2025
 publishes Toffolis and qubits only, so `toffoli` (`toffL1 = W1·(2^w1 − w1 − 1 + D − 1)`) is the
-paper-facing line; `t` / `clifford` / `meas` are INTERNAL-CONSISTENCY theorems against our own
+paper-facing line; `t` / `clifford` / `meas` are internal-consistency theorems against our own
 `resource` line and must not be described as paper agreement. -/
 
 
 /-! ### §21a The two `lookupPP` spec functions at arbitrary argument expressions
 
 §20 stated `toffLk` / `cliffLk` at `gCtxPP` only, which is enough for `lookupPP`'s own column and
-NOT enough for a caller: `gLoop1`'s `clifford` line reads `cliffLk(w1, D, tOff + j·2^w1)` UNDER a
+not enough for a caller: `gLoop1`'s `clifford` line reads `cliffLk(w1, D, tOff + j·2^w1)` under a
 `Σ` binder, at a context that is `gLoop1`'s, not `lookupPP`'s. -/
 
 theorem toffLk_app_value (F : Nat) (c : Ctx) (AE : SExpr) (av : Nat)
@@ -171,8 +171,8 @@ def l1Vent (w1 D pb tO rec : GExpr) : Circ :=
           (Circ.Rz (GExpr.add pb (.var "S")) (.lit 0)) Circ.skip)))
 
 /-- the parsed cell of `gLoop1`: copy ; power product ; table ; measured
-    adder ; X-readout ; vent ; release ; uncopy.  `W1` does NOT appear in the cell — it is the
-    trip COUNT and nothing else.  The record sub-bands follow the time order the checker demands:
+    adder ; X-readout ; vent ; release ; uncopy.  `W1` does not appear in the cell — it is the
+    trip count and nothing else.  The record sub-bands follow the time order the checker demands:
     adder `D−1`, readout `D`, release `2^w1−w1−1`. -/
 def l1Cell (w1 m D eb db ab pb tO cb : GExpr) : Circ :=
   Circ.seq (l1Copy w1 m eb ab)
@@ -196,7 +196,7 @@ theorem gLoop1_defines :
             (.var "addrBase") (.var "ppBase") (.var "tOff") (.var "cb")) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- trip `j`: one `lookupPP`, one `gidneyAddNoCarry(D)`, one `mxDescending(D)` and TWO
+/-- trip `j`: one `lookupPP`, one `gidneyAddNoCarry(D)`, one `mxDescending(D)` and two
     `cxCascade(min(w1, m − j·w1))`.  `D − 1` and `14D − 15` are ℕ-monus; `2 ≤ D` (the block's own
     `requires`) is what makes both the additive numbers the circuit produces. -/
 def l1Trip (w1 m D tv : Nat) (tb : Nat → Nat) (j : Nat) : Cost :=
@@ -416,11 +416,11 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §21c The spec half — three lines, one of them a `Σ` over `cliffLk`
 
-**THE `min`'s SECOND ARGUMENT IS THE MONUS TRAP, AND THE BLOCK'S OWN `requires` IS WHAT SHUTS
-IT.**  `SExpr.evalF` subtracts in ℂ, so `m − j·w1` may be NEGATIVE there while ℕ clamps it to `0`;
+**The `min`'s second argument is the monus trap, and the block's own `requires` is what shuts
+it.**  `SExpr.evalF` subtracts in ℂ, so `m − j·w1` may be negative there while ℕ clamps it to `0`;
 `min` then reads two different numbers.  `requires W1·w1 < m + w1` gives `(W1−1)·w1 < m`, so on
-every LIVE trip `j < W1` we have `j·w1 < m` and the two agree.  Measured, not waved: `l1_trip_lt`
-below is that step, and it is the ONLY place `hm2` is spent. -/
+every live trip `j < W1` we have `j·w1 < m` and the two agree.  Measured, not waved: `l1_trip_lt`
+below is that step, and it is the only place `hm2` is spent. -/
 
 noncomputable def gCtxL1 (dim W1 w1 m D tOff : Nat) (tb : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim
@@ -436,7 +436,7 @@ theorem gCtxL1_arr (dim W1 w1 m D tOff : Nat) (tb : Nat → Nat) (j : Nat) :
     (gCtxL1 dim W1 w1 m D tOff tb).lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := by
   simp [Ctx.lookupArr, gCtxL1]
 
-/-- **EVERY LIVE TRIP IS INSIDE THE WINDOW.**  `j < W1` and `W1·w1 < m + w1` give `j·w1 < m`,
+/-- **Every live trip is inside the window.**  `j < W1` and `W1·w1 < m + w1` give `j·w1 < m`,
     which is what makes the ℂ subtraction inside the `min` non-negative. -/
 theorem l1_trip_lt (W1 w1 m j : Nat) (hm2 : W1 * w1 < m + w1) (hj : j < W1) : j * w1 ≤ m := by
   have h : (j + 1) * w1 ≤ W1 * w1 := Nat.mul_le_mul_right w1 hj
@@ -631,7 +631,7 @@ theorem gLoop1_resource_is_the_parse :
       , (ResKey.clifford,
           .app "cliffL1" [.var "W1", .var "w1", .var "m", .var "D", .var "tOff"]) ] := rfl
 
-/-- the `t:` line is `7 × toffoli`, and the CIRCUIT's `t` is `7 ×` its own Toffolis TRIP BY TRIP,
+/-- the `t:` line is `7 × toffoli`, and the CIRCUIT's `t` is `7 ×` its own Toffolis trip by trip,
     so the two meet only after `Finset.mul_sum`. -/
 theorem l1_t_is_seven_toff (W1 w1 m D tv : Nat) (tb : Nat → Nat) :
     ∑ j ∈ Finset.range W1, (l1Trip w1 m D tv tb j).t
@@ -664,9 +664,9 @@ theorem gLoop1_R_count_parsed (dim W1 w1 m D tv : Nat) (tb : Nat → Nat) (hD : 
   · exact toI_of_natCast_eq (m := (l1Total W1 w1 m D tv tb).cliff)
       (cliffL1_evalF dim W1 w1 m D tv tb hD hm2)
 
-/-- **`gLoop1`'s COLUMN HOLDS** — five keys, all five constrained, at a REAL table on both
-    channels.  `W1*w1 < m + w1` is spent on the SPEC half only (`l1_trip_lt`); the circuit half
-    needs no window hypothesis at all, because ℕ-monus IS what the circuit computes. -/
+/-- **`gLoop1`'s column holds** — five keys, all five constrained, at a real table on both
+    channels.  `W1*w1 < m + w1` is spent on the spec half only (`l1_trip_lt`); the circuit half
+    needs no window hypothesis at all, because ℕ-monus is what the circuit computes. -/
 theorem gLoop1_R_count_parsed_holds (dim W1v w1v mv Dv tv : Nat) (tb : Nat → Nat)
     (env : VarEnv) (off : Nat)
     (W1E w1E mE DE ebE dbE abE pbE tE cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
@@ -699,9 +699,9 @@ theorem gLoop1_column_is_satisfiable :
     (.lit 2) (.lit 2) (.lit 4) (.lit 3) (.lit 0) (.lit 4) (.lit 13) (.lit 15) (.lit 0) (.lit 0)
     MapExpr.idM rfl rfl rfl rfl rfl rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-/-- …and the witness prices to the number MEASURED on the elaborate: `t 42, toff 6, cliff 120,
+/-- …and the witness prices to the number measured on the elaborate: `t 42, toff 6, cliff 120,
     meas 12` (the vent adds one `Z` per table `CX`, `4 + 8 = 12`, to `cliff 108`).  The
-    `120` is `56 + 64` — the two trips DIFFER, because trip `1` reads table rows `4..7` where
+    `120` is `56 + 64` — the two trips differ, because trip `1` reads table rows `4..7` where
     trip `0` reads `0..3`.  A table-blind column would have made them equal. -/
 theorem gLoop1_witness_cost_is_nonzero :
     l1Total 2 2 4 3 0 (fun i => i) = { t := 42, toff := 6, cliff := 120, meas := 12 }
@@ -712,7 +712,7 @@ theorem gLoop1_witness_cost_is_nonzero :
   simp only [l1Total, l1Trip, lookupPPCost, cxTableN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- THE TABLE IS LOAD-BEARING ONE LEVEL UP TOO — with the empty table the two trips COLLAPSE to
+/-- The table is load-bearing one level up too — with the empty table the two trips collapse to
     the same number and the total drops by `2 · Σ_{s<8} popCount(s, 3) = 24`. -/
 theorem gLoop1_column_is_not_table_blind :
     (l1Total 2 2 4 3 0 (fun i => i)).cliff = 120

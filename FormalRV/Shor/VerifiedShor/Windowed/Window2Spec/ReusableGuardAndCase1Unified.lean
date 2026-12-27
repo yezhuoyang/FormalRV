@@ -5,7 +5,7 @@ import FormalRV.Shor.VerifiedShor.Windowed.Window2NoOps
 # Reusable no-op helpers and the unified case-1 state equality
 
 This module proves the reusable no-op facts behind the case state equalities: a `CCX` whose control
-AND reads false is the identity (`ccx_guard_false_noop`), a gate that is the identity on the
+and reads false is the identity (`ccx_guard_false_noop`), a gate that is the identity on the
 X-flipped input stays so under X-conjugation (`x_conjugate_noop`), the modular adder is the identity
 above the layout (`mod_add_above_layout_noop_on_F`) and on the whole `Case3Input` state when its
 control is false (`mod_add_state_eq_when_control_false_on_Case3Input`). With them,
@@ -22,7 +22,7 @@ open FormalRV.Framework (Gate update)
 /-! ## Reusable abstraction: CCX guard-false no-op
 
 The "non-firing case-1 gate is identity" insight reduces to: when the
-CCX's AND guard is false, the CCX update at flagIdx is a no-op. This
+CCX's and guard is false, the CCX update at flagIdx is a no-op. This
 helper captures that fact in one line and lets the case-2/case-3
 non-firing proofs reuse it. -/
 
@@ -42,7 +42,7 @@ theorem ccx_guard_false_noop
 state at position `q`, then the X-conjugated composition
 `X q ∘ gate ∘ X q` is the identity on the original state. This
 captures the case-N gate's X-normalization pattern when the inner
-CCX-MOD-CCX subgate is a no-op. -/
+CCX-mod-CCX subgate is a no-op. -/
 theorem x_conjugate_noop
     (q : Nat) (gate : Gate) (state : Nat → Bool)
     (h_inner_noop : Gate.applyNat gate (update state q (!state q))
@@ -92,7 +92,7 @@ theorem mod_add_above_layout_noop_on_F
 /-- **Mod-add full state no-op on Case3Input** (control = false branch).
 
 When applied to a `toyWindow2Case3Input acc b0Idx b1Idx b0 b1` state,
-the controlled modular-add gate is the FULL-STATE identity (because
+the controlled modular-add gate is the full-state identity (because
 the input's flagIdx bit is `false` — the implicit control). This is
 the most significant reusable helper for case-N noop proofs: it
 captures the entire mod-add subtrace in the non-firing branch and

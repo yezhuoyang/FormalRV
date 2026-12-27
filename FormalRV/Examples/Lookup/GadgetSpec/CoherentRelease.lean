@@ -45,10 +45,10 @@ from `MeasuredANDUncompute.measANDUncompute` in a way no `c_equiv` can absorb: w
 when the outcome is 1.  `Circ`'s record slots and its qubit wires are one index space, so the
 receipt is a wire of the same register, and the output of the release is a rank-two cq state: two
 half-weight branches carrying the same data label and differing exactly on `s`.  `RecordedRelease`
-says this in its own words (§5, on `mxAtCell`): *"`c_eval` of a `Com.meas` returns the SUM of the
+says this in its own words (§5, on `mxAtCell`): *"`c_eval` of a `Com.meas` returns the sum of the
 two branches, so the output of §4 is a rank-2 cq state.  A postcondition of the form
-`BranchOnRecord …` is therefore FALSE for every `A`, `B` … The record-branch content is recovered
-by CONDITIONING on the record wire"*.  `lookupS` (§4) asks for `c_eval C ρ_in = pureVec (outVec …)`,
+`BranchOnRecord …` is therefore false for every `A`, `B` … The record-branch content is recovered
+by conditioning on the record wire"*.  `lookupS` (§4) asks for `c_eval C ρ_in = pureVec (outVec …)`,
 a rank-one density in which the record wire reads `f`'s value, so no recording release satisfies
 it, at any layout.  The record-sliced reading that can be satisfied is `lookupS_recorded` (§4-bis).
 
@@ -91,9 +91,9 @@ open FormalRV.Framework.BaseCom (c_equiv)
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (czBody)
 
-/-- **THE SHIPPED LOWERING AT THE DEMO POINT.**  Compare `demoComOLD`: the last three nodes are
+/-- **The shipped lowering at the demo point.**  Compare `demoComOLD`: the last three nodes are
 `H 1 ; meas 1 (X 4) cskip ; meas 4 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip` where the old one had two
-`resetCell`s on wire `1`.  Everything before the release is IDENTICAL — literally `demoPreComOLD`.
+`resetCell`s on wire `1`.  Everything before the release is identical — literally `demoPreComOLD`.
 
 The record base is the program's own qubit width `ctrl + 1 = 4`, so
 
@@ -120,10 +120,10 @@ noncomputable def demoCom : BaseCom 5 :=
                       (Com.embedU (BaseUCom.X 1)))
                     Com.cskip))))))))
 
-/-- **PROVED — `demoCom` IS THE CANONICAL PATH'S OWN OUTPUT.**  `rfl` on `elab → lower`. -/
+/-- **Proved — `demoCom` is the canonical path's own output.**  `rfl` on `elab → lower`. -/
 theorem demoCom_is_the_lowering : lookupLower demoTbl 5 1 1 0 1 2 1 3 = some demoCom := rfl
 
-/-- **PROVED — THE ANTI-LOOKALIKE ANCHOR.**  The elaborate's release is EXACTLY the term the
+/-- **Proved — the anti-lookalike anchor.**  The elaborate's release is exactly the term the
 frozen adapter column reasons about, parentheses included.  `MeasuredRelease.lean` §4 records that
 this is the check a previous lane got wrong. -/
 theorem demo_release_is_measStep :
@@ -152,19 +152,19 @@ theorem demoRelease_is_the_lowering :
     (measStep (GExpr.lit 1) (GExpr.lit 4) (czBody (GExpr.lit 3) (GExpr.lit 0))).toBaseCom
       (lookupAenv demoTbl) 5 demoEnv 0 = some demoRelease := rfl
 
-/-- **PROVED — AT THE SHIPPED DEMO CONFIGURATION THE RELEASE RECORDS INTO A PRIVATE SLOT,
-ABOVE EVERY QUBIT BAND.**
+/-- **Proved — at the shipped demo configuration the release records into a private slot,
+above every qubit band.**
 
 The record base is `ctrl + 1 = 4`, so the record slot does not alias the address band:
 
 * the elaborate's release names record slot `4` (`demo_release_is_measStep`, whose `measStep`'s
   second argument is `GExpr.lit 4`);
-* `4` is ABOVE the whole qubit footprint `[0, ctrl] = [0, 3]` — that is the arithmetic conjunct;
+* `4` is above the whole qubit footprint `[0, ctrl] = [0, 3]` — that is the arithmetic conjunct;
 * consequently the lowered recording node is `Com.meas 1 (embedU (X 4)) cskip` and the guard node
   is `Com.meas 4 … cskip`.  The correction body names wire `0`, because that `0` is `addrBase`.
 
 `unaryQROMSegCoh` records into `cb + 2^d − 2`, which is correct relative to a record base that
-misses the qubit bands; the record-base CONVENTION (`c[j]` is wire `qubits + j`) is what puts the
+misses the qubit bands; the record-base convention (`c[j]` is wire `qubits + j`) is what puts the
 demo point's slot above them. -/
 theorem demoRelease_records_into_a_private_slot :
     lookupElab demoTbl 1 1 0 1 2 1 3
@@ -189,14 +189,14 @@ theorem demoRelease_records_into_a_private_slot :
                   Com.cskip)) :=
   ⟨demo_release_is_measStep, by omega, by omega, rfl⟩
 
-/-- **PROVED — `LookupW` CONSTRAINS THE RECORD BAND.**
+/-- **Proved — `LookupW` constrains the record band.**
 
-The demo point is admissible, its record band is exactly the singleton `[4]` (MEASURED: the
+The demo point is admissible, its record band is exactly the singleton `[4]` (measured: the
 record base is `ctrl + 1`), that slot is above the qubit footprint, and `hdim` is what forces the
 register to be wide enough to hold it: `hdim` demands `ctrl + 2^d = 3 + 2 ≤ dim`, so the demo
 width is `5` and `LookupW demoTbl 4 …` is false.  The disjointness of the record band from the
-qubit bands is STRUCTURAL, not a hypothesis: the record base IS the qubit width, so no layout can
-produce an overlap.  What `LookupW` has to SAY is only that `dim` reaches the top of the band — and
+qubit bands is structural, not a hypothesis: the record base is the qubit width, so no layout can
+produce an overlap.  What `LookupW` has to say is only that `dim` reaches the top of the band — and
 that is `hdim`. -/
 theorem LookupW_constrains_the_record_band :
     LookupW demoTbl 5 1 1 0 1 2 1 3
@@ -206,7 +206,7 @@ theorem LookupW_constrains_the_record_band :
           LookupW tbl dim d W ab nb pb ps ctrl → ctrl + 2 ^ d ≤ dim) :=
   ⟨lookupW_is_inhabited.1, rfl, by omega, fun _ _ _ _ _ _ _ _ _ h => h.hdim⟩
 
-/-- **PROVED — THE SPLIT IS DEFINITIONAL**, and the prefix is the OLD one verbatim. -/
+/-- **Proved — the split is definitional**, and the prefix is the old one verbatim. -/
 theorem demoCom_splits (ρ : DensityMat 5) :
     c_eval demoCom ρ = c_eval demoRelease (c_eval demoPreComOLD ρ) := rfl
 
@@ -235,7 +235,7 @@ noncomputable def demoVec (h : Nat → (Nat → Bool)) (α : Nat → ℂ) :
     Matrix (Fin (2 ^ 5)) (Fin 1) ℂ :=
   ∑ k ∈ Finset.range 2, α k • f_to_vec 5 (h k)
 
-/-- A PERMUTATION moves every branch and touches no amplitude. -/
+/-- A permutation moves every branch and touches no amplitude. -/
 private theorem demoPush (U : BaseUCom 5) (h h' : Nat → (Nat → Bool)) (α : Nat → ℂ)
     (hU : ∀ k, uc_eval U * f_to_vec 5 (h k) = f_to_vec 5 (h' k)) :
     uc_eval U * demoVec h α = demoVec h' α := by
@@ -243,15 +243,15 @@ private theorem demoPush (U : BaseUCom 5) (h h' : Nat → (Nat → Bool)) (α : 
   rw [Matrix.mul_sum]
   exact Finset.sum_congr rfl (fun k _ => by rw [Matrix.mul_smul, hU k])
 
-/-- …and conjugation by it keeps the state PURE. -/
+/-- …and conjugation by it keeps the state pure. -/
 private theorem demoStepU (U : BaseUCom 5) (ψ ψ' : Matrix (Fin (2 ^ 5)) (Fin 1) ℂ)
     (h : uc_eval U * ψ = ψ') :
     c_eval (Com.embedU U) (ψ * ψᴴ) = ψ' * ψ'ᴴ := by
   show uc_eval U * (ψ * ψᴴ) * (uc_eval U)ᴴ = _
   rw [conj_outer_product, h]
 
-/-- **PROVED — THE REVERSIBLE PREFIX TRANSPORTS THE SUPERPOSITION, WITH ITS AMPLITUDES AND
-WITHOUT A PHASE.**  Not `dRev_superposition`: that gives an EXISTENTIAL per-branch unit phase
+/-- **Proved — the reversible prefix transports the superposition, with its amplitudes and
+without a phase.**  Not `dRev_superposition`: that gives an existential per-branch unit phase
 `ω (F x)`, and a phase differing between the two address branches would falsify the capstone.  Every
 factor here is `embedU` of a permutation, so the coefficient is `1` by construction. -/
 theorem demoPrefix_transports_the_superposition (α : Nat → ℂ) (f : Nat → Bool) :
@@ -295,9 +295,9 @@ theorem demoPrefix_transports_the_superposition (α : Nat → ℂ) (f : Nat → 
         (demoVec (demoLab3 f) α * (demoVec (demoLab3 f) α)ᴴ)) = _
   rw [demoStepU _ _ _ h4, demoStepU _ _ _ h5]
 
-/-- **PROVED — THE RELEASE IS LEGAL: the ancilla holds `ctrl ∧ addr` on EVERY branch.**  This is
+/-- **Proved — the release is legal: the ancilla holds `ctrl ∧ addr` on every branch.**  This is
 `measANDUncompute_perfect`'s hypothesis, and it is the reason a Z-basis reset is tempting and
-wrong: the wire is a genuine AND of two wires the state is superposed over.
+wrong: the wire is a genuine and of two wires the state is superposed over.
 `measANDUncompute_perfect` does not apply to the recorded release (§10a-ter), but this statement is
 about the prefix, and it is the hypothesis any channel theorem for the recorded cell needs in
 exactly this form. -/
@@ -305,7 +305,7 @@ theorem demoLab5_is_the_AND (f : Nat → Bool) (hf1 : f 1 = false) (hf3 : f 3 = 
     demoLab5 f k 1 = (demoLab5 f k 3 && demoLab5 f k 0) := by
   simp [demoLab5, demoLab4, demoLab3, demoLab2, demoLab1, demoLab0, writeAddr, update, hf1, hf3]
 
-/-- **PROVED — AND THE RELEASED LABEL IS §3's CIRCUIT-FREE IDEAL**, on both address branches:
+/-- **Proved — and the released label is §3's circuit-free ideal**, on both address branches:
 address band still `k`, target band XORed with `T[k]`, ancilla back to `|0⟩`, held control `|1⟩`. -/
 theorem demoLab5_released_is_the_load (f : Nat → Bool) (hf1 : f 1 = false) (hf3 : f 3 = false)
     (k : Nat) (hk : k < 2) :

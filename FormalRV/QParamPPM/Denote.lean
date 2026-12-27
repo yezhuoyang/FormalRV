@@ -32,7 +32,7 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 
 /-! ## §1. The state. -/
 
-/-- **THE PPM VALUE STATE.**  Four registers, because four are named by the syntax. -/
+/-- **The PPM value state.**  Four registers, because four are named by the syntax. -/
 structure PSt where
   q   : Nat → Bool
   anc : Nat → Bool
@@ -62,7 +62,7 @@ def PSt.wrC (s : PSt) (r : CReg) (i : Nat) (b : Bool) : PSt :=
   | .m => { s with m := fun j => if j = i then b else s.m j }
 
 /-- Rebuild a PPM state from a `Circ.denote` result, leaving `anc` and `m` untouched.  That the
-other two registers pass through UNCHANGED is half of what §4's theorem says. -/
+other two registers pass through unchanged is half of what §4's theorem says. -/
 def PSt.ofCirc (s : PSt) (r : (Nat → Bool) × (Nat → Bool)) : PSt :=
   { s with q := r.1, c := r.2 }
 
@@ -93,15 +93,15 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 def factorVal (env : VarEnv) (aenv : ArrEnv) (s : PSt) (f : PFactorS) : Bool :=
   s.rdQ f.reg (f.qubit.eval env aenv)
 
-/-- **A `Z`-PRODUCT MEASUREMENT READS THE PARITY.**  On a computational-basis state, measuring
+/-- **A `Z`-product measurement reads the parity.**  On a computational-basis state, measuring
 `Z⊗Z⊗…` is deterministic and returns the XOR of the measured bits — which is why this leaf, unlike
-a rotation, is genuinely basis-definable.  An `X`/`Y` factor is NOT (it takes the state out of
+a rotation, is genuinely basis-definable.  An `X`/`Y` factor is not (it takes the state out of
 the basis); `basisDefinedN` refuses those, and this returns the `Z`-parity regardless so the
 function stays total. -/
 def parityOf (env : VarEnv) (aenv : ArrEnv) (s : PSt) (P : List PFactorS) : Bool :=
   P.foldl (fun acc f => xor acc (factorVal env aenv s f)) false
 
-/-- **THE VALUE SEMANTICS OF A PARAMETRIC PPM PROGRAM.**  Mirrors `Circ.denote` arm for arm. -/
+/-- **The value semantics of a parametric PPM program.**  Mirrors `Circ.denote` arm for arm. -/
 def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt → PSt
   | .nop, s => s
   -- the reversible leaves, identical to `Circ.denote`'s `X`/`CX`/`CCX`
@@ -113,30 +113,30 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
   | .gate (.CCX a b c), s =>
       let ia := a.eval env aenv; let ib := b.eval env aenv; let ic := c.eval env aenv
       { s with q := fun j => if j = ic then xor (s.q ic) (s.q ia && s.q ib) else s.q j }
-  -- ERASED, exactly as `Circ.denote` erases `H` and `Rz`: a rotation is a PHASE, and a basis
-  --   VALUE cannot carry one.  `basisDefinedN` refuses these.
+  -- Erased, exactly as `Circ.denote` erases `H` and `Rz`: a rotation is a phase, and a basis
+  --   Value cannot carry one.  `basisDefinedN` refuses these.
   | .rot _, s => s
   | .ppmRot _ _ _ _ _ _ _ _, s => s
-  -- ERASED: a distilled `|T⟩` is not a basis state.  `basisDefinedN` refuses it.
+  -- Erased: a distilled `|T⟩` is not a basis state.  `basisDefinedN` refuses it.
   | .prepMagic _ _, s => s
-  -- THE SINGLE-WIRE MEASUREMENT — `Circ.denote`'s `.measure` verbatim: copy the wire's value
-  --   into the SOURCE program's record register.
+  -- The single-wire measurement — `Circ.denote`'s `.measure` verbatim: copy the wire's value
+  --   into the source program's record register.
   | .meas q c, s => s.wrC .c (c.eval env aenv) (s.q (q.eval env aenv))
-  -- THE PRODUCT MEASUREMENT — the parity, into whichever register the destination names.
+  -- The product measurement — the parity, into whichever register the destination names.
   | .measP P dst, s => s.wrC dst.reg (dst.idx.eval env aenv) (parityOf env aenv s P)
-  -- THE PAULI FRAME.  `X` flips the value; `Z` is a phase and the value column cannot see it;
-  --   `Y` flips AND phases, so its value action is the flip.
+  -- The Pauli frame.  `X` flips the value; `Z` is a phase and the value column cannot see it;
+  --   `Y` flips and phases, so its value action is the flip.
   | .frameP P, s =>
       P.foldl (fun acc f =>
         match f.kind with
         | .z => acc
         | _  => acc.flipQ f.reg (f.qubit.eval env aenv)) s
-  -- A CLIFFORD FRAME UPDATE CARRIES AN ANGLE, AND ONLY `π/2` IS A PAULI.
+  -- A Clifford frame update carries an angle, and only `π/2` is a Pauli.
   --   `exp = 1` is `π/2`, i.e. the Pauli itself: `X`/`Y` flip the value, `Z` is a phase.
-  -- `exp ≥ 2` is an S-type Clifford — `√X`-like — which takes a basis state OUT of the
-  --   computational basis and has NO value action.  Erased here and REFUSED by `basisDefinedN`.
+  -- `exp ≥ 2` is an S-type Clifford — `√X`-like — which takes a basis state out of the
+  --   computational basis and has no value action.  Erased here and refused by `basisDefinedN`.
   --   This is where the corpus's post-`compileGates` artifacts leave the basis fragment: a `CX`
-  --   compiles to three `π/4` rotations, so the COMPILED leaves are not basis-definable even
+  --   compiles to three `π/4` rotations, so the compiled leaves are not basis-definable even
   --   though the `CX` they came from is.  See §4.
   | .frameC r, s =>
       if r.exp.eval env aenv == 1 then
@@ -145,25 +145,25 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
           | .z => acc
           | _  => acc.flipQ f.reg (f.qubit.eval env aenv)) s
       else s
-  -- A RECORD PARITY — a classical step: the XOR of the source records `src(v)` over the `v < n`
+  -- A record parity — a classical step: the XOR of the source records `src(v)` over the `v < n`
   --   with `cond(v)`, written to `dst`.  No wire moves.
   | .parityC v n src q dst, s =>
       s.wrC dst.reg (dst.idx.eval env aenv)
         ((List.range (n.eval env aenv)).foldl (fun acc k =>
           if q.eval ((v, k) :: env) aenv
           then xor acc (s.rdC src.reg (src.idx.eval ((v, k) :: env) aenv)) else acc) false)
-  -- THE OUTCOME-CONDITIONED FORM — `Circ.denote`'s `.cif`, reading the register the site names.
+  -- The outcome-conditioned form — `Circ.denote`'s `.cif`, reading the register the site names.
   | .cond cs b, s => if s.rdC cs.reg (cs.idx.eval env aenv) then b.denote env aenv s else s
-  -- THE NEGATED GUARD — the body runs when the record reads `0`.
+  -- The negated guard — the body runs when the record reads `0`.
   | .condNot cs b, s => if s.rdC cs.reg (cs.idx.eval env aenv) then s else b.denote env aenv s
-  -- ERASED, as `prepMagic`: an `|AutoCCZ⟩` is not a basis state.  `basisDefinedN` refuses it.
+  -- Erased, as `prepMagic`: an `|AutoCCZ⟩` is not a basis state.  `basisDefinedN` refuses it.
   | .prepAutoCcz _, s => s
-  -- A CALL HAS NO MEANING UNTIL INLINED — `Circ.denote` makes the same choice for `.call`.
+  -- A call has no meaning until inlined — `Circ.denote` makes the same choice for `.call`.
   | .call _ _ _, s => s
   | .app a b, s => b.denote env aenv (a.denote env aenv s)
   | .embed o b, s =>
       let d := o.eval env aenv
-      -- `@ shift` MOVES `q` AND NOT `anc`: an injection ancilla in `q` would slide into another
+      -- `@ shift` moves `q` and not `anc`: an injection ancilla in `q` would slide into another
       --   gadget's data.  That is `PReg.offset`'s rule, and it must hold here too.
       let inner := b.denote env aenv { s with q := fun j => s.q (j + d) }
       { inner with q := fun i => if d ≤ i then inner.q (i - d) else s.q i }
@@ -180,9 +180,9 @@ def QParamPPMAST.denote (env : VarEnv) (aenv : ArrEnv) : QParamPPMAST → PSt �
 
 /-! ## §3. Where the column means something. -/
 
-/-- **THE FRAGMENT ON WHICH THE VALUE COLUMN IS FAITHFUL.**
+/-- **The fragment on which the value column is faithful.**
 
-THIS REFUSES THE ERASED CONSTRUCTORS, AND THAT IS THE WHOLE POINT.  `Circ.basisDefined` ACCEPTS
+This refuses the erased constructors, and that is the whole point.  `Circ.basisDefined` accepts
 `Rz` while `Circ.denote` erases it — a guard that admits the erased constructor, which the lane
 reap that deleted `Circ.denote?` called *"not a guard; a false receipt"*.  This one does not repeat
 it: every constructor `denote` sends to the identity is refused here. -/
@@ -195,7 +195,7 @@ def QParamPPMAST.basisDefinedN : QParamPPMAST → Bool
   | .measP P _ => P.all (fun f => f.kind == .z)
   -- a frame is, when every factor's value action is a flip or nothing — `Y` carries an `i`
   | .frameP P => P.all (fun f => f.kind == .z || f.kind == .x)
-  -- a CLIFFORD frame is basis-definable only at `π/2`, where it IS the Pauli.  The literal
+  -- a Clifford frame is basis-definable only at `π/2`, where it is the Pauli.  The literal
   --   test is deliberate: `basisDefinedN` has no environment, so a symbolic exponent cannot be
   --   shown to be 1 and must be refused rather than guessed.
   | .frameC r => r.exp == .lit 1 && r.axis.all (fun f => f.kind == .z || f.kind == .x)
@@ -210,17 +210,17 @@ structural induction with no error term.  Its one side condition is `Circ.basisS
 applies `rotToPPM` at the leaf, so a `CX` already leaves it as three `π/4` rotations, which no
 bit-value semantics can follow (see `Circ.basisSafe`).
 
-AND IT INCLUDES THE MEASURED FRAGMENT.  `.measure → .meas` and `.cif → .cond` go straight
-through, because `c` here IS `Circ.denote`'s classical register and `.cond` reads the register the
+And it includes the measured fragment.  `.measure → .meas` and `.cif → .cond` go straight
+through, because `c` here is `Circ.denote`'s classical register and `.cond` reads the register the
 site names.  The prior divergence result (`TwoSemanticsBridge.dSem_denote_diverge_at_cif`) was
-about a rail that reads the record as a QUBIT wire rather than as the classical slot — an
+about a rail that reads the record as a qubit wire rather than as the classical slot — an
 artefact of that rail, which this one does not share.
 
-**AGREEMENT IS NOT FAITHFULNESS.**  Both sides erase `H`, `Rz` and `ctrl (Rz)` — `Circ.denote`
+**Agreement is not faithfulness.**  Both sides erase `H`, `Rz` and `ctrl (Rz)` — `Circ.denote`
 by its own arms, this by sending them to `rot`, which it erases — and `basisSafe` excludes them.
 Anything that needs the value column to mean something must carry `basisDefinedN` too. -/
 
-/-- THE LOOP CASE, ISOLATED.  All three loop forms fold a body over a list of indices, so the
+/-- The loop case, isolated.  All three loop forms fold a body over a list of indices, so the
 agreement propagates through `List.foldl` once — stated over an arbitrary index function so the
 ascending, headfirst and descending arms all use it. -/
 theorem foldl_agree {aenv : ArrEnv} (b : Circ) (pb : QParamPPMAST) (v : String) (f : Nat → Nat)
@@ -231,7 +231,7 @@ theorem foldl_agree {aenv : ArrEnv} (b : Circ) (pb : QParamPPMAST) (v : String) 
       = s.ofCirc (l.foldl (fun acc k => b.denote ((v, f k) :: env) aenv acc) (s.q, s.c)) := by
   induction l generalizing s with
   | nil => simp
-  -- `IH` BEFORE `ih`, AND `rw` NOT `simp only`.  Rewriting with `ih` first fires INSIDE the
+  -- `IH` before `ih`, and `rw` not `simp only`.  Rewriting with `ih` first fires inside the
   --   fold's lambda, turning the accumulator function into an `ofCirc` of a `Circ.denote` — after
   --   which `IH`, which is stated about `QParamPPMAST.denote`, does not match anything.
   | cons k ks IH => rw [List.foldl_cons, List.foldl_cons, IH, ih]; simp
@@ -241,19 +241,19 @@ about `RotMerge`, and the one `toQParamPPMAST_denote` needs.
 
 The emitter does not compile a leaf in isolation.  `Circ.toPPMPending` gathers a maximal
 straight-line run and hands it to `RotMerge.mergeCliffords` before `rotToPPM` sees it, so `X q ;
-X q` does not emit two frame updates — the pair merges to a global phase and emits NOTHING.  The
-value column can SEE that difference, so §4's agreement theorem is not a leaf-by-leaf `rfl`:
+X q` does not emit two frame updates — the pair merges to a global phase and emits nothing.  The
+value column can see that difference, so §4's agreement theorem is not a leaf-by-leaf `rfl`:
 it needs the merge to be meaning-preserving, and this section proves it.
 
-ON THIS FRAGMENT THE REORDERING SIDE CONDITION IS NOT NEEDED AT ALL, AND THAT IS WHY THE PROOF
-IS SHORT.  Every Pauli-depth rotation acts on a basis VALUE as a set of wire FLIPS, and flips commute
-unconditionally — even two flips of the SAME wire.  So `commutesDExact`'s answer never enters the
+On this fragment the reordering side condition is not needed at all, and that is why the proof
+is short.  Every Pauli-depth rotation acts on a basis value as a set of wire flips, and flips commute
+unconditionally — even two flips of the same wire.  So `commutesDExact`'s answer never enters the
 argument: whatever `findPartner` stepped over, it was free to step over as far as this column can
-tell.  THAT IS A STATEMENT ABOUT THE VALUE COLUMN ONLY.  The phase column is exactly where the
+tell.  That is a statement about the value column only.  The phase column is exactly where the
 commutation side condition earns its keep, and nothing here says otherwise — which is also why
 `PauliAlgebra` §4's soundness fix is not made redundant by this theorem.
 
-AND THE FRAGMENT IS THE ONE `basisSafe` REACHES, NOT ALL OF `mergeCliffords`.  A π/4 rotation has
+And the fragment is the one `basisSafe` reaches, not all of `mergeCliffords`.  A π/4 rotation has
 no value action at all (§6 exhibits that), so a merge at depth 2 is invisible here in both
 directions; it is depth 1 — two Paulis becoming a global phase — that this column can watch. -/
 
@@ -261,7 +261,7 @@ open FormalRV.QParamPPM.RotMerge FormalRV.QParamPPM.PauliAlgebra
 
 /-! ### §3b-i. One flip: it commutes with every other, and it is its own inverse. -/
 
-/-- The value action of ONE Pauli factor.  `Z` is a phase and this column cannot see it. -/
+/-- The value action of one Pauli factor.  `Z` is a phase and this column cannot see it. -/
 def oneFlip (env : VarEnv) (aenv : ArrEnv) (f : PFactorS) (s : PSt) : PSt :=
   match f.kind with
   | .z => s
@@ -299,7 +299,7 @@ theorem oneFlip_invol (env : VarEnv) (aenv : ArrEnv) (f : PFactorS) (s : PSt) :
   simp only [oneFlip]
   cases hf : f.kind <;> simp [PSt.flipQ_invol]
 
-/-- A SINGLE FLIP MAY BE PUSHED THROUGH A WHOLE FRAME. -/
+/-- A single flip may be pushed through a whole frame. -/
 theorem flipAct_oneFlip (env : VarEnv) (aenv : ArrEnv) (f : PFactorS) :
     ∀ (P : List PFactorS) (s : PSt),
       flipAct env aenv P (oneFlip env aenv f s) = oneFlip env aenv f (flipAct env aenv P s) := by
@@ -310,7 +310,7 @@ theorem flipAct_oneFlip (env : VarEnv) (aenv : ArrEnv) (f : PFactorS) :
       intro s
       rw [flipAct_cons, flipAct_cons, oneFlip_comm env aenv g f, IH]
 
-/-- SO ANY TWO FRAME ACTIONS COMMUTE. -/
+/-- So any two frame actions commute. -/
 theorem flipAct_comm (env : VarEnv) (aenv : ArrEnv) :
     ∀ (P Q : List PFactorS) (s : PSt),
       flipAct env aenv P (flipAct env aenv Q s) = flipAct env aenv Q (flipAct env aenv P s) := by
@@ -321,7 +321,7 @@ theorem flipAct_comm (env : VarEnv) (aenv : ArrEnv) :
       intro Q s
       rw [flipAct_cons, ← flipAct_oneFlip env aenv f Q, IH Q, flipAct_cons]
 
-/-- AND A FRAME ACTION IS ITS OWN INVERSE — which is exactly why a merged PAIR vanishes. -/
+/-- And a frame action is its own inverse — which is exactly why a merged pair vanishes. -/
 theorem flipAct_invol (env : VarEnv) (aenv : ArrEnv) :
     ∀ (P : List PFactorS) (s : PSt), flipAct env aenv P (flipAct env aenv P s) = s := by
   intro P
@@ -333,15 +333,15 @@ theorem flipAct_invol (env : VarEnv) (aenv : ArrEnv) :
 
 /-! ### §3b-ii. The fragment, and the action of one rotation in it. -/
 
-/-- **A ROTATION AT PAULI DEPTH OR BELOW** — the only kind a `basisSafe` circuit emits, and the only
-kind `mergeRotsAtDepth 1` produces from one.  Written as a LITERAL test on `exp`, not on its
+/-- **A rotation at Pauli depth or below** — the only kind a `basisSafe` circuit emits, and the only
+kind `mergeRotsAtDepth 1` produces from one.  Written as a literal test on `exp`, not on its
 value: `mergeRotsAtDepth` builds its output exponent as `.lit (d-1)`, so this is exactly the closed
 set the pass moves within. -/
 def RotSym.isPauliRot (r : RotSym) : Bool := r.exp == .lit 0 || r.exp == .lit 1
 
--- SITE-PARAMETRIC, not fixed at `.lit 0`.  `rotToPPM` gained a resource-site argument when the
+-- Site-parametric, not fixed at `.lit 0`.  `rotToPPM` gained a resource-site argument when the
 -- emitter started allocating a fresh site per rotation; a depth-0 or depth-1 rotation consumes no
--- site, so these hold at EVERY site — and stating them that way is what lets a caller inside a loop
+-- site, so these hold at every site — and stating them that way is what lets a caller inside a loop
 -- body (whose site is `base + i * k`, never a literal) use them.
 theorem rotToPPM_lit0 (site : GExpr) (r : RotSym) (h : r.exp = .lit 0) :
     rotToPPM site r = .nop := by
@@ -351,7 +351,7 @@ theorem rotToPPM_lit1 (site : GExpr) (r : RotSym) (h : r.exp = .lit 1) :
     rotToPPM site r = .frameP r.axis := by
   simp [rotToPPM, h, closedE, nexpr_eval]
 
-/-- The value action of ONE rotation, as the compiled program denotes it. -/
+/-- The value action of one rotation, as the compiled program denotes it. -/
 def rotAct (env : VarEnv) (aenv : ArrEnv) (r : RotSym) (s : PSt) : PSt :=
   (rotToPPM (.lit 0) r).denote env aenv s
 
@@ -362,8 +362,8 @@ theorem rotAct_lit1 (env : VarEnv) (aenv : ArrEnv) (r : RotSym) (h : r.exp = .li
     rotAct env aenv r s = flipAct env aenv r.axis s := by
   simp [rotAct, rotToPPM_lit1 _ r h, frameP_denote]
 
-/-- EVERY STEP IN THE FRAGMENT IS A FRAME ACTION OR NOTHING, SO ANY TWO OF THEM COMMUTE.
-NO WIRE-DISTINCTNESS AND NO COMMUTATION SIDE CONDITION IS USED — bit flips always commute. -/
+/-- Every step in the fragment is a frame action or nothing, so any two of them commute.
+No wire-distinctness and no commutation side condition is used — bit flips always commute. -/
 theorem rotAct_comm (env : VarEnv) (aenv : ArrEnv) (r r' : RotSym)
     (hr : r.isPauliRot = true) (hr' : r'.isPauliRot = true) (s : PSt) :
     rotAct env aenv r (rotAct env aenv r' s) = rotAct env aenv r' (rotAct env aenv r s) := by
@@ -371,7 +371,7 @@ theorem rotAct_comm (env : VarEnv) (aenv : ArrEnv) (r r' : RotSym)
   rcases hr with hr | hr <;> rcases hr' with hr' | hr' <;>
     simp [rotAct_lit0, rotAct_lit1, hr, hr', flipAct_comm]
 
-/-- **THE ACTION OF A WHOLE ROTATION STREAM.** -/
+/-- **The action of a whole rotation stream.** -/
 def rotsAct (env : VarEnv) (aenv : ArrEnv) (rs : List RotSym) (s : PSt) : PSt :=
   (QParamPPMAST.seqAll (rs.map (rotToPPM (.lit 0)))).denote env aenv s
 
@@ -383,8 +383,8 @@ theorem rotsAct_cons (env : VarEnv) (aenv : ArrEnv) (r : RotSym) (rs : List RotS
   | nil => rfl
   | cons _ _ => rfl
 
-/-- **A TERM MAY BE PULLED TO THE FRONT OF THE STREAM.**  This is where `findPartner`'s walk is
-discharged for this column — UNCONDITIONALLY, because flips commute. -/
+/-- **A term may be pulled to the front of the stream.**  This is where `findPartner`'s walk is
+discharged for this column — unconditionally, because flips commute. -/
 theorem rotsAct_pull (env : VarEnv) (aenv : ArrEnv) (x : RotSym) (hx : x.isPauliRot = true) :
     ∀ (pre post : List RotSym), (∀ r ∈ pre, r.isPauliRot = true) → ∀ (s : PSt),
       rotsAct env aenv (pre ++ x :: post) s = rotsAct env aenv (x :: pre ++ post) s := by
@@ -440,8 +440,8 @@ theorem findPartner_frag (distinct : DistinctWires) (r : RotSym)
   rw [hl]
   rcases hx with hx | hx <;> simp [hx]
 
-/-- A ROTATION THIS PASS WILL MERGE IS AT DEPTH 1, AND THE DEPTH IT MERGES AT IS 1.
-So `.lit (d-1)` is `.lit 0` — a GLOBAL PHASE, which is why the merged term contributes nothing. -/
+/-- A rotation this pass will merge is at depth 1, and the depth it merges at is 1.
+So `.lit (d-1)` is `.lit 0` — a global phase, which is why the merged term contributes nothing. -/
 theorem mergeableAt_pauli (d : Nat) (r : RotSym) (hp : r.isPauliRot = true)
     (hm : mergeableAt d r = true) : r.exp = .lit 1 ∧ d = 1 := by
   simp only [RotSym.isPauliRot, Bool.or_eq_true, beq_iff_eq] at hp
@@ -453,7 +453,7 @@ theorem mergeableAt_pauli (d : Nat) (r : RotSym) (hp : r.isPauliRot = true)
 
 /-! ### §3b-iv. The merge is meaning-preserving on the value column.
 
-THE INDUCTION IS ON THE PASS'S OWN FUEL, and the `0` case — "out of fuel, return the stream
+The induction is on the pass's own fuel, and the `0` case — "out of fuel, return the stream
 untouched" — is meaning-preserving for free.  That is the second dividend of the fuel formulation:
 no adequacy argument is needed anywhere in the proof. -/
 
@@ -489,7 +489,7 @@ theorem mergeRotsAux_denote (env : VarEnv) (aenv : ArrEnv)
                   fun x hx => ht x (by rw [hl]; simp [hx])
                 have hpart : (⟨n, r.exp, r.axis⟩ : RotSym).isPauliRot = true := by
                   simp [RotSym.isPauliRot, hre]
-                -- THE PARTNER CANCELS `r` OUTRIGHT: same axis, same depth, and a frame action is
+                -- The partner cancels `r` outright: same axis, same depth, and a frame action is
                 --   its own inverse.  The sign never enters — `rotToPPM` ignores it at depth 1.
                 have key : rotsAct env aenv (r :: t) s = rotsAct env aenv t' s := by
                   rw [rotsAct_cons, hl, rotsAct_pull env aenv _ hpart pre post hpre,
@@ -504,7 +504,7 @@ theorem mergeRotsAux_denote (env : VarEnv) (aenv : ArrEnv)
           · rw [ite_eq_right hm, rotsAct_cons, rotsAct_cons]
             exact IH t ht _
 
-/-- THE DEPTH-2 PASS IS THE IDENTITY ON THIS FRAGMENT — a Pauli is not `mergeableAt 2`. -/
+/-- The depth-2 pass is the identity on this fragment — a Pauli is not `mergeableAt 2`. -/
 theorem mergeRotsAux_two_id (distinct : DistinctWires) :
     ∀ (fuel : Nat) (rs : List RotSym), (∀ r ∈ rs, r.isPauliRot = true) →
       mergeRotsAux distinct 2 fuel rs = rs := by
@@ -522,9 +522,9 @@ theorem mergeRotsAux_two_id (distinct : DistinctWires) :
             intro hc; obtain ⟨_, hd⟩ := mergeableAt_pauli 2 r hr hc; omega
           rw [mergeRotsAux, ite_eq_right hm, IH t ht]
 
-/-- **THE MERGE STAYS AT PAULI DEPTH.**  Needed because the emitter now assigns each rotation a
+/-- **The merge stays at Pauli depth.**  Needed because the emitter now assigns each rotation a
 resource site: the site-indexed fold collapses to a plain `map` only on a Pauli-depth run, and the
-run the flush actually compiles is the MERGED one. -/
+run the flush actually compiles is the merged one. -/
 theorem mergeRotsAux_pauli (distinct : DistinctWires) :
     ∀ (fuel : Nat) (rs : List RotSym), (∀ r ∈ rs, r.isPauliRot = true) →
       ∀ x ∈ mergeRotsAux distinct 1 fuel rs, x.isPauliRot = true := by
@@ -572,7 +572,7 @@ theorem mergeCliffords_pauli (distinct : DistinctWires) (rs : List RotSym)
   rw [mergeRotsAux_two_id distinct rs.length rs h]
   exact mergeRotsAux_pauli distinct rs.length rs h
 
-/-- **`mergeCliffords` PRESERVES THE VALUE COLUMN ON THE PAULI FRAGMENT.**  Whatever the
+/-- **`mergeCliffords` preserves the value column on the Pauli fragment.**  Whatever the
 distinctness witness, whatever `findPartner` stepped over: the compiled stream means what the raw
 one meant. -/
 theorem mergeCliffords_denote (env : VarEnv) (aenv : ArrEnv) (distinct : DistinctWires)
@@ -582,15 +582,15 @@ theorem mergeCliffords_denote (env : VarEnv) (aenv : ArrEnv) (distinct : Distinc
   rw [mergeRotsAux_two_id distinct rs.length rs hall]
   exact mergeRotsAux_denote env aenv distinct 1 rs.length rs hall s
 
-/-- **THE FRAGMENT THE BIT-VALUE COLUMN STILL REACHES.**
+/-- **The fragment the bit-value column still reaches.**
 
-`toQParamPPMAST` applies `rotToPPM` at the LEAF now, so a `CX` leaves the emitter as three `π/4`
-rotation gadgets rather than as an uncompiled `gate`.  §6's limit therefore bites INSIDE the
+`toQParamPPMAST` applies `rotToPPM` at the leaf now, so a `CX` leaves the emitter as three `π/4`
+rotation gadgets rather than as an uncompiled `gate`.  §6's limit therefore bites inside the
 emitter instead of one pass later: an individual `π/4` rotation does not map computational-basis
 states to computational-basis states, so no bit-value semantics can follow one.
 
-WHAT SURVIVES IS NOT NOTHING, and that is why this is a predicate rather than a deletion.  A
-PAULI gate compiles to a `frameP`, which the column follows exactly; so do measurement,
+What survives is not nothing, and that is why this is a predicate rather than a deletion.  A
+Pauli gate compiles to a `frameP`, which the column follows exactly; so do measurement,
 conditioning, sequencing, embedding, the three loop forms and a gadget call.  That is the
 classical-control skeleton plus `X` — and §5's `demoFF` witness lives inside it, so the theorem
 below still has content and still fires. -/
@@ -606,13 +606,13 @@ def Circ.basisSafe : Circ → Bool
 
 /-! ### §4a. The emitter carries an open run now, so the induction must carry one too.
 
-`Circ.toPPMPending` returns the part it has closed AND the straight-line run still open at the end.
+`Circ.toPPMPending` returns the part it has closed and the straight-line run still open at the end.
 The invariant that makes the induction go through is therefore not "the compiled circuit means the
 circuit" but the slightly stronger
 
     (closed ⨾ flush open-at-end)  means  (the circuit, run after the open run it was handed).
 
-THE WEAKER STATEMENT WOULD NOT COMPOSE.  In a `seq`, the run open at the end of `a` is the run
+The weaker statement would not compose.  In a `seq`, the run open at the end of `a` is the run
 handed to `b`; a statement that said nothing about the incoming run could not connect them, which is
 exactly the join the old arm-for-arm proof got for free and this one has to say out loud. -/
 
@@ -621,13 +621,13 @@ what the theorem says. -/
 def Circ.denoteP (env : VarEnv) (aenv : ArrEnv) (c : Circ) (s : PSt) : PSt :=
   s.ofCirc (c.denote env aenv (s.q, s.c))
 
-/-- THE SMART `.app` DENOTES LIKE `.app`.  It only ever drops a `.nop`, which denotes as the
+/-- The smart `.app` denotes like `.app`.  It only ever drops a `.nop`, which denotes as the
 identity, so nothing is lost by not emitting it. -/
 theorem appS_denote (env : VarEnv) (aenv : ArrEnv) (a b : QParamPPMAST) (s : PSt) :
     (a.appS b).denote env aenv s = b.denote env aenv (a.denote env aenv s) := by
   cases a <;> cases b <;> rfl
 
-/-- AND `Circ.denoteP` COMPOSES THROUGH `seq`, which is the other half of the join. -/
+/-- And `Circ.denoteP` composes through `seq`, which is the other half of the join. -/
 theorem denoteP_seq (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (u : PSt) :
     Circ.denoteP env aenv (.seq a b) u
       = Circ.denoteP env aenv b (Circ.denoteP env aenv a u) := by
@@ -650,7 +650,7 @@ theorem PendingRun.emptyAt_isPauli (e : GExpr) : (PendingRun.emptyAt e).isPauli 
 theorem PendingRun.empty_isPauli : PendingRun.empty.isPauli :=
   PendingRun.emptyAt_isPauli _
 
-/-- **A PAULI-DEPTH ROTATION IGNORES ITS RESOURCE SITE.**  Depth 0 emits nothing and depth 1
+/-- **A Pauli-depth rotation ignores its resource site.**  Depth 0 emits nothing and depth 1
 emits a frame update; neither teleports, so neither touches a site.  This is what lets the merge
 theorems — which are entirely about Pauli depth — survive the emitter gaining per-rotation sites. -/
 theorem rotToPPM_pauli_site_irrel (s₁ s₂ : GExpr) (r : RotSym) (h : r.isPauliRot = true) :
@@ -684,15 +684,15 @@ theorem rotsToPPMFrom_pauli (base : GExpr) (rs : List RotSym)
 theorem PendingRun.emptyAt_flush (e : GExpr) : (PendingRun.emptyAt e).flush = .nop := rfl
 theorem PendingRun.empty_flush : PendingRun.empty.flush = .nop := rfl
 
-/-- **THE FLUSH MEANS THE RUN.**  This is where §3b is spent: the emitted program is the
-MERGED stream, and it has to mean what the raw one meant. -/
+/-- **The flush means the run.**  This is where §3b is spent: the emitted program is the
+merged stream, and it has to mean what the raw one meant. -/
 theorem PendingRun.flush_denote (env : VarEnv) (aenv : ArrEnv) (p : PendingRun) (h : p.isPauli)
     (s : PSt) : p.flush.denote env aenv s = rotsAct env aenv p.rots s := by
   show (rotsToPPMFrom p.ancNext (RotMerge.mergeCliffords p.distinct p.rots)).1.denote env aenv s = _
   rw [rotsToPPMFrom_pauli _ _ (mergeCliffords_pauli p.distinct p.rots h)]
   exact mergeCliffords_denote env aenv p.distinct p.rots h s
 
-/-- `X` IS A PAULI, AND ITS COMPILED FORM IS THE SAME FLIP THE CIRCUIT PERFORMS. -/
+/-- `X` is a Pauli, and its compiled form is the same flip the circuit performs. -/
 theorem denoteP_X (env : VarEnv) (aenv : ArrEnv) (q : GExpr) (s : PSt) :
     Circ.denoteP env aenv (.X q) s = flipAct env aenv [(⟨q, .x, .q⟩ : PFactorS)] s := by
   cases s
@@ -794,7 +794,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
         ∀ (env : VarEnv) (s : PSt),
           (t.appS p'.flush).denote env aenv s
             = Circ.denoteP env aenv c (pend.flush.denote env aenv s) := by
-  -- EVERY BARRIER ARM HAS THE SAME SHAPE, so it is discharged once here rather than six times.
+  -- Every barrier arm has the same shape, so it is discharged once here rather than six times.
   have barrier : ∀ (env : VarEnv) (pend : PendingRun) (X : QParamPPMAST) (c : Circ) (s : PSt),
       (∀ u, X.denote env aenv u = Circ.denoteP env aenv c u) →
       (((pend.flush.appS X).appS PendingRun.empty.flush).denote env aenv s
@@ -864,7 +864,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
       simp only [QParamPPMAST.denote, Circ.denoteP, Circ.denote]
       have h2 := hIH { u with q := fun j => u.q (j + o.eval env aenv) }
       rw [show (QParamPPMAST.nop.denote env aenv _) = _ from rfl] at h2
-      -- `flush` IS `flushAt.1` BY DEFINITION but not syntactically; the emitter's `embed` arm
+      -- `flush` is `flushAt.1` by definition but not syntactically; the emitter's `embed` arm
       -- names the latter, so unfold before rewriting.
       simp only [Circ.denoteP, PendingRun.flush] at h2
       rw [h2]; rfl
@@ -958,7 +958,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
           rw [show (QParamPPMAST.nop.denote e aenv w) = w from rfl] at this
           simpa [Circ.denoteP] using! this) _ u
 
-/-- **THE TRANSPORT, AT THE TOP LEVEL.**  The compiled program is not a leaf-for-leaf image of
+/-- **The transport, at the top level.**  The compiled program is not a leaf-for-leaf image of
 the circuit (the emitter gathers runs), so the proof goes through `toPPMPending_denote`. -/
 theorem toQParamPPMAST_denote {aenv : ArrEnv} :
     ∀ (c : Circ), Circ.basisSafe c = true → ∀ (p : QParamPPMAST), Circ.toQParamPPMAST c = some p →
@@ -981,25 +981,25 @@ An agreement theorem is worthless in two ways at once, and both are checked here
     hold of nothing;
   * if `denote` were constant, the conclusion would hold of everything.
 
-AND THE WITNESS IS DELIBERATELY THE **MEASURED, FED-FORWARD** SHAPE — `measure` then `cif` —
-because that is exactly the construct the nearest prior attempt at this arrow proved DIVERGENT
+And the witness is deliberately the **measured, fed-forward** shape — `measure` then `cif` —
+because that is exactly the construct the nearest prior attempt at this arrow proved divergent
 (`TwoSemanticsBridge.dSem_denote_diverge_at_cif`).  Showing it agree here, and showing the
-feed-forward actually FIRE, is the content that makes this rail different from that one. -/
+feed-forward actually fire, is the content that makes this rail different from that one. -/
 
 /-- The all-false state. -/
 def PSt.zero : PSt := ⟨fun _ => false, fun _ => false, fun _ => false, fun _ => false⟩
 
-/-- Flip wire 0, RECORD it into classical slot 0, then flip wire 1 **conditionally on that
+/-- Flip wire 0, record it into classical slot 0, then flip wire 1 **conditionally on that
 record**. -/
 def demoFF : Circ :=
   .seq (.X (.lit 0)) (.seq (.measure (.lit 0) (.lit 0)) (.cif (.lit 0) (.X (.lit 1))))
 
-/-- THE CONTROL: the SAME circuit with the measurement removed.  The record is never written, so
-the `cif` must NOT fire. -/
+/-- The control: the same circuit with the measurement removed.  The record is never written, so
+the `cif` must not fire. -/
 def demoNoRecord : Circ := .seq (.X (.lit 0)) (.cif (.lit 0) (.X (.lit 1)))
 
-/-- **THE HYPOTHESIS IS SATISFIABLE AND THE CONCLUSION IS INFORMATIVE.**  The compiled program
-records the outcome in `c` and the feed-forward FIRES on it — while `anc` and `m` stay clear. -/
+/-- **The hypothesis is satisfiable and the conclusion is informative.**  The compiled program
+records the outcome in `c` and the feed-forward fires on it — while `anc` and `m` stay clear. -/
 theorem toQParamPPMAST_denote_is_satisfiable :
     ∃ p, Circ.toQParamPPMAST demoFF = some p ∧
       (QParamPPMAST.denote [] [] p PSt.zero).c 0 = true ∧
@@ -1007,14 +1007,14 @@ theorem toQParamPPMAST_denote_is_satisfiable :
       (QParamPPMAST.denote [] [] p PSt.zero).m 0 = false := by
   exact ⟨_, rfl, rfl, rfl, rfl⟩
 
-/-- **AND THE CONTROL FIRES.**  With no `measure` the record stays clear and wire 1 is NOT
+/-- **And the control fires.**  With no `measure` the record stays clear and wire 1 is not
 flipped — so the `cond` arm is load-bearing, not decoration, and `denote` is not constant. -/
 theorem demoNoRecord_does_not_fire :
     ∃ p, Circ.toQParamPPMAST demoNoRecord = some p ∧
       (QParamPPMAST.denote [] [] p PSt.zero).q 1 = false := by
   exact ⟨_, rfl, rfl⟩
 
-/-- AND THE ARROW GENUINELY REFUSES: a named primitive has no PPM meaning, so the theorem's
+/-- And the arrow genuinely refuses: a named primitive has no PPM meaning, so the theorem's
 hypothesis is not satisfied by every circuit. -/
 theorem toQParamPPMAST_refuses_prim : Circ.toQParamPPMAST (.prim "oracle" []) = none := rfl
 
@@ -1024,22 +1024,22 @@ theorem toQParamPPMAST_refuses_ctrl_nonRz :
 
 /-! ## §6. How far this reaches — and why it stops short of the `.qppm` on disk
 
-§4 is about `toQParamPPMAST`, the FIRST of the emitter's three passes.  The artifacts in
-`FormalRV/PPM/Examples/` are written by an emitter that applies `rotToPPM` AT THE LEAF, and **the basis-value
+§4 is about `toQParamPPMAST`, the first of the emitter's three passes.  The artifacts in
+`FormalRV/PPM/Examples/` are written by an emitter that applies `rotToPPM` at the leaf, and **the basis-value
 column does not survive `compileGates`.**
 
-THAT IS A LIMIT OF THE COLUMN, NOT A BUG IN THE PASS.  `compileGates` is right: a `CNOT` really
+That is a limit of the column, not a bug in the pass.  `compileGates` is right: a `CNOT` really
 is three `π/4` Pauli rotations (`cxRotsSym`, the symbolic mirror of the verified `GateDictionary`).
-But an individual `π/4` rotation does NOT map computational-basis states to computational-basis
+But an individual `π/4` rotation does not map computational-basis states to computational-basis
 states, so no bit-value semantics can see it — the same reason `Circ.denote` erases `H`.  The
 composite is basis-preserving; the three pieces it is built from are not.
 
-⇒ **A CHOICE FOR WHOEVER CLOSES THE SPEC COLUMN**, and it should be made explicitly:
+⇒ **A choice for whoever closes the spec column**, and it should be made explicitly:
 
-  (a) attach the semantic column BEFORE `compileGates` — i.e. let the `.qppm` keep `gate` lines and
+  (a) attach the semantic column before `compileGates` — i.e. let the `.qppm` keep `gate` lines and
       treat the rotation expansion as a later, resource-only pass; or
-  (b) give `QParamPPMAST` a stabilizer/Pauli-frame semantics, in which a `π/4` rotation IS meaningful,
-      and prove `compileGates` sound against THAT.
+  (b) give `QParamPPMAST` a stabilizer/Pauli-frame semantics, in which a `π/4` rotation is meaningful,
+      and prove `compileGates` sound against that.
 
 Option (a) is a change to what the artifact contains; (b) is a second semantics.  Neither is free,
 and the theorem below is why the question cannot be dodged. -/
@@ -1047,10 +1047,10 @@ and the theorem below is why the question cannot be dodged. -/
 /-- A state with wire 0 set. -/
 def PSt.wire0 : PSt := ⟨fun j => j == 0, fun _ => false, fun _ => false, fun _ => false⟩
 
-/-- **EXHIBITED: THE COMPILED `CX` FLIPS A TARGET THE GATE LEAVES ALONE.**
+/-- **Exhibited: the compiled `CX` flips a target the gate leaves alone.**
 
 Not an argument — the two values, at the same state and wire.  At the all-zero state the control is
-CLEAR, so `CX` must not touch its target; the compiled form sets it anyway, because the value column
+clear, so `CX` must not touch its target; the compiled form sets it anyway, because the value column
 cannot see that the gadget's Pauli corrections are conditional on measurement outcomes it does not
 model.  Any claim that a `.qppm` artifact's `assumes`/`ensures` are carried by the bit-value column
 has to answer this first. -/
@@ -1059,16 +1059,16 @@ theorem gateToPPM_erases_the_value_column :
   ∧ (QParamPPMAST.denote [] [] (gateToPPM (.CX (.lit 0) (.lit 1))) PSt.zero).q 1 = true :=
   ⟨rfl, rfl⟩
 
-/-- **AND THE CONTROL — AT `wire0` THE TWO AGREE, WHICH IS WHY ONE SAMPLED STATE IS NOT
-EVIDENCE.**  `wire0` is one of the two basis states of `{q0, q1}` where the compiled form's
-unconditional flip HAPPENS to land on the gate's answer, so a witness there cannot show the
+/-- **And the control — at `wire0` the two agree, which is why one sampled state is not
+evidence.**  `wire0` is one of the two basis states of `{q0, q1}` where the compiled form's
+unconditional flip happens to land on the gate's answer, so a witness there cannot show the
 erasure.  It agrees at `(⊤,⊥)` and `(⊥,⊤)`, and differs at `(⊥,⊥)` and `(⊤,⊤)`. -/
 theorem gateToPPM_agrees_at_wire0 :
     (QParamPPMAST.denote [] [] (.gate (.CX (.lit 0) (.lit 1))) PSt.wire0).q 1 = true
   ∧ (QParamPPMAST.denote [] [] (gateToPPM (.CX (.lit 0) (.lit 1))) PSt.wire0).q 1 = true :=
   ⟨rfl, rfl⟩
 
-/-- And the corresponding scope statement on the guard: a compiled gate is REFUSED by
+/-- And the corresponding scope statement on the guard: a compiled gate is refused by
 `basisDefinedN`, so nothing can quietly claim the column applies to it. -/
 theorem gateToPPM_leaves_the_basis_fragment :
     (QParamPPMAST.gate (.CX (.lit 0) (.lit 1))).basisDefinedN = true

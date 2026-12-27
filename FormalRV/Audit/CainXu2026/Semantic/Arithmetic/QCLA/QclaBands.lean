@@ -41,12 +41,12 @@ qparmspec_def cxSumInReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "q
         assumes   {{ |v⟩_q[qb, qb + st*n : st) }}
         ensures   {{ |xorN(n, v, 2^n - 1)⟩_q[qb, qb + st*n : st) }}
 
-THIS IS THE ROW THAT UNLOCKS THE OTHERS.  `qclaInitP` / `qclaSumOut` / `qclaSumIn` /
-`qclaInitG` are the SAME three parts with a different cell: a `for` at
-a SYMBOLIC trip count (Rail §10), a STRIDED band (Rail §9e), and an `xorN` `ensures` (Rail §8a′).
+This is the row that unlocks the others.  `qclaInitP` / `qclaSumOut` / `qclaSumIn` /
+`qclaInitG` are the same three parts with a different cell: a `for` at
+a symbolic trip count (Rail §10), a strided band (Rail §9e), and an `xorN` `ensures` (Rail §8a′).
 
-THE STRIDED BAND IS WHY §9d's `specTriple_of_range_row` DOES NOT APPLY — that driver is scoped
-to `q[0, E)`, a CONTIGUOUS band at base ZERO.  Every QCLA band is `q[qb, qb + st*n : st)`.  So
+The strided band is why §9d's `specTriple_of_range_row` does not apply — that driver is scoped
+to `q[0, E)`, a contiguous band at base zero.  Every QCLA band is `q[qb, qb + st*n : st)`.  So
 these rows go through §4's `specTriple_of_basis_relabel` directly, with §9e reading the band. -/
 
 /-! ### §4a Two facts about the strided band -/
@@ -56,18 +56,18 @@ these rows go through §4's `specTriple_of_basis_relabel` directly, with §9e re
 
 /-! ### §4c The loop's basis fold — `m` trips flip the low `m` bits
 
-Stated at a GENERAL `m ≤ n`, exactly as `FormalRV.Examples.MeasAdder.vCas_fold_eq` is: the induction cannot
+Stated at a general `m ≤ n`, exactly as `FormalRV.Examples.MeasAdder.vCas_fold_eq` is: the induction cannot
 run at `m = n` alone, and `m ≤ n` is load-bearing — trip `k` writes wire `qb + st*k`, which is a
-cell of the band only while `k < n`.  Past that the cell would write OUTSIDE the band and the two
+cell of the band only while `k < n`.  Past that the cell would write outside the band and the two
 sides would differ on a wire the band pins to `false`. -/
 -- `nat_xor_eq` / `nat_land_eq`, the `Nat`-vs-notation spelling bridges used by every band row,
 --   are in `BasisRail` §9e.
 
 /-! ### §4d Reading `xorN` — Rail §8a′, instantiated, not copied
 
-`xorN_value_gen` is stated over an ARBITRARY `DefEnv` precisely so a second `.prog` over the
+`xorN_value_gen` is stated over an arbitrary `DefEnv` precisely so a second `.prog` over the
 same `define` is nearly free.  These two `rfl` pins are the whole cost of using it here, and they
-also PROVE the claim that would otherwise be a comment: **Cain–Xu's `xorN`/`bit` lines are the
+also prove the claim that would otherwise be a comment: **Cain–Xu's `xorN`/`bit` lines are the
 same terms `Shor.prog` and `Grover.prog` declare.**  If either ever drifts, this breaks. -/
 
 theorem cx_bit_lookup : cxDefs.find? (fun p => p.1 == "bit")
@@ -76,19 +76,19 @@ theorem cx_bit_lookup : cxDefs.find? (fun p => p.1 == "bit")
 
 /-! ## §5 The two-band loop — one lemma for `qclaInitP`, `qclaSumOut` and `qclaSumIn`
 
-WRITTEN ONCE, ON PURPOSE.  All three blocks are `for 0 ≤ k < n: CX(<src cell k>, <tgt cell k>)`
+Written once, on purpose.  All three blocks are `for 0 ≤ k < n: CX(<src cell k>, <tgt cell k>)`
 over two strided bands; they differ only in which band carries which stride:
 
     qclaInitP   CX(qa + st*k, qb + st*k)     src stride st, tgt stride st
     qclaSumOut  CX(qb + st*k, qz + k)        src stride st, tgt stride 1
     qclaSumIn   CX(qz + k,    qb + st*k)     src stride 1,  tgt stride st
 
-THE DISJOINTNESS `requires` IS LOAD-BEARING, NOT HYGIENE.  It is what keeps the SOURCE band
+The disjointness `requires` is load-bearing, not hygiene.  It is what keeps the source band
 readable after the target band has been written over it — without it the `k`-th trip could read a
 wire the `(k-1)`-th trip had already flipped, and the `ensures` would be false, not merely
 unprovable.  Each of the three blocks ships it as `∀ i < n . ∀ j < n . <src i> ≠ <tgt j>`.
 
-THE ACCUMULATED VALUE IS `tv ^^^ (su % 2^m)` — the target xored with the source's LOW `m` BITS.
+The accumulated value is `tv ^^^ (su % 2^m)` — the target xored with the source's low `m` bits.
 `% 2^m` is what makes the induction step local: one more trip adds exactly bit `m`. -/
 
 end FormalRV.Audit.CainXu2026.SemanticProof

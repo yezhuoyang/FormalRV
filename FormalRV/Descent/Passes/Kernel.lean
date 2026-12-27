@@ -6,7 +6,7 @@ import FormalRV.Descent.Passes.AllocFunction
 `alloc` recurses into a loop body found inside the head of its list argument; Lean compiles that
 by well-founded recursion, which the kernel does not reduce — so no `decide`/`qppm_kernel_rfl`
 could ever check an artifact against it.  `allocL`/`allocI` compute the same function by mutual
-STRUCTURAL recursion over `List (Item Block)` and `Item Block`; `allocL_eq` proves them equal to
+structural recursion over `List (Item Block)` and `Item Block`; `allocL_eq` proves them equal to
 `alloc`, so every theorem about `alloc` transfers, and `compileK = compile`.
 -/
 

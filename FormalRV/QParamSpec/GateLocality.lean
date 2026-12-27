@@ -37,10 +37,10 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 
 /-! ## §1  `gIn` — every wire of a gate satisfies a predicate
 
-`gWithin lo hi g` (Rail) is the INTERVAL form; a caller whose window is a union of intervals — an
+`gWithin lo hi g` (Rail) is the interval form; a caller whose window is a union of intervals — an
 adapter reading a data register and a top register, a carry tree reading three strided bands —
 cannot state its window as one interval.  `gIn` is the per-wire form, and `ofGIn` says it implies
-`WindowLocal` outright: the congruence half AND the frame half, in one induction. -/
+`WindowLocal` outright: the congruence half and the frame half, in one induction. -/
 
 /-- every wire a gate touches satisfies `P`. -/
 def gIn (P : Nat → Prop) : Gate → Prop
@@ -50,7 +50,7 @@ def gIn (P : Nat → Prop) : Gate → Prop
   | .CCX a b c => P a ∧ P b ∧ P c
   | .seq g h   => gIn P g ∧ gIn P h
 
-/-- **A GATE WHOSE WIRES ALL SATISFY `P` IS `WindowLocal P`.**  The one lemma every link's
+/-- **A gate whose wires all satisfy `P` is `WindowLocal P`.**  The one lemma every link's
     `hloc` goes through. -/
 theorem WindowLocal.ofGIn (P : Nat → Prop) :
     ∀ g : Gate, gIn P g → WindowLocal P (Gate.applyNat g) := by
@@ -86,8 +86,8 @@ theorem WindowLocal.ofGIn (P : Nat → Prop) :
         exact update_neq _ _ _ _ (fun e => hr (by rw [e]; exact h.2.2))
   | seq g h ihg ihh =>
       intro hs
-      -- `exact WindowLocal.comp …` MIS-UNIFIES: the expected type fixes `π₁ := id`.  Elaborate
-      --   the composite FIRST, with no expected type, then close by `exact`.
+      -- `exact WindowLocal.comp …` mis-unifies: the expected type fixes `π₁ := id`.  Elaborate
+      --   the composite first, with no expected type, then close by `exact`.
       have hc := WindowLocal.comp (ihg hs.1) (ihh hs.2)
       exact hc
 
@@ -103,7 +103,7 @@ theorem gIn_mono {P Q : Nat → Prop} (hPQ : ∀ q, P q → Q q) :
   | CCX a b c => intro h; exact ⟨hPQ _ h.1, hPQ _ h.2.1, hPQ _ h.2.2⟩
   | seq g h ihg ihh => intro hs; exact ⟨ihg hs.1, ihh hs.2⟩
 
-/-- an INTERVAL window is a `gIn` window — so the two locality forms never fork. -/
+/-- an interval window is a `gIn` window — so the two locality forms never fork. -/
 theorem gIn_of_gWithin (lo hi : Nat) :
     ∀ g : Gate, gWithin lo hi g → gIn (fun q => lo ≤ q ∧ q < hi) g := by
   intro g
@@ -117,9 +117,9 @@ theorem gIn_of_gWithin (lo hi : Nat) :
 /-! ## §2  `gIn` through the loop families
 
 A `.prog` `for` loop lowers to `ascGate` (ascending) or `downGate` (descending) over a cell family
-(`Rail` §12b), and every arithmetic cell in the corpus is one of the three LEVELS
+(`Rail` §12b), and every arithmetic cell in the corpus is one of the three levels
 (`ccxLevel` / `cxLevel` / `xLevel`, `Basis.CcxLevelBasis`).  So a loop's locality is: the family
-combinator, then the level, then the wire arithmetic of the indices — and NOT an induction at the
+combinator, then the level, then the wire arithmetic of the indices — and not an induction at the
 use site. -/
 
 theorem gIn_ascGate (P : Nat → Prop) (gt : Nat → Gate) :
@@ -156,8 +156,8 @@ theorem gIn_xLevel (P : Nat → Prop) (ta ts : Nat) :
 
 /-! ## §3  The two shapes of a lowered loop, identified
 
-`toBaseCom_unrollAsc` lowers an ascending `Circ` loop to a `Com` FOLD; `toBaseCom_unrollAsc_gate`
-lowers the SAME loop to `gateCom dim (ascGate gt n)`.  A leaf row stated against the fold
+`toBaseCom_unrollAsc` lowers an ascending `Circ` loop to a `Com` fold; `toBaseCom_unrollAsc_gate`
+lowers the same loop to `gateCom dim (ascGate gt n)`.  A leaf row stated against the fold
 (`qclaInitP_correct`, `qclaInitG_correct`) and a caller whose circuit is the gate tree
 (`qclaComputeInv_lower`) therefore could not be composed at all — not for want of a proof, but
 because no lemma said the two terms were equal.  This is that lemma. -/
@@ -209,11 +209,11 @@ theorem gateCom_xLevel_eq_foldl (dim ta ts m : Nat) :
 /-! ## §4  `CellStep.ofRow` — the call rule with the window fixed to the callee's own cells
 
 `CellStep.ofCallCells` takes a window `W` and then demands `hW : ∀ q, W q → ∃ p ∈ Lpre, p.1 = q`.
-Every link chooses `W` to be exactly the wires of `Lpre` — of course it does: `Lpre` IS the
+Every link chooses `W` to be exactly the wires of `Lpre` — of course it does: `Lpre` is the
 callee's parsed `assumes`, read as cells, and a callee cannot touch a wire its `assumes` does not
-name.  Fixing `W` to that makes `hW` the identity and leaves ONE locality obligation.
+name.  Fixing `W` to that makes `hW` the identity and leaves one locality obligation.
 
-`hloc` is stated at `fun q => ∃ p ∈ Lpre, p.1 = q`.  Prove locality at the natural BAND
+`hloc` is stated at `fun q => ∃ p ∈ Lpre, p.1 = q`.  Prove locality at the natural band
 predicate and widen with `WindowLocal.mono` — the widening obligation "every band wire is a cell of
 `Lpre`" is the same fact as `CellStep.ofCallCells`'s `hW`. -/
 
@@ -233,11 +233,11 @@ theorem CellStep.ofRow {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
 
 /-! ## §5  `CellStep.ofFrame` — a call that misses the cells entirely is the identity
 
-**THIS IS THE RULE A LOOP OVER DISJOINT PIECES NEEDS, AND `ofCall` CANNOT SUPPLY IT.**  In
-`qclaRunwayAddC` the caller's `assumes` names ONE piece `p`, while the circuit is a loop over ALL
+**This is the rule a loop over disjoint pieces needs, and `ofCall` cannot supply it.**  In
+`qclaRunwayAddC` the caller's `assumes` names one piece `p`, while the circuit is a loop over all
 pieces; the trips `k ≠ p` must be shown to fix the piece-`p` cells.  `CellStep.ofCall`'s `hW` asks
-that the callee's window be INSIDE the wires of `Lpre` — the exact opposite of what holds here,
-where the window is DISJOINT from them.
+that the callee's window be inside the wires of `Lpre` — the exact opposite of what holds here,
+where the window is disjoint from them.
 
 Only the frame half of `WindowLocal` is used: `π` fixes every wire outside `W`, and no cell of
 `L` is in `W`, so every label meeting `L` is sent to a label meeting `L`.  (The `hcongr` half is
@@ -291,14 +291,14 @@ theorem CellStep.ofFrameGate {dim : Nat} (g : Gate) (hwt : Gate.WellTyped dim g)
 `gIn` is not vacuously true (a gate outside the window fails it), the fold bridge is not `rfl` at
 a non-trivial trip count, and `ofRow`'s window really does exclude a wire no `Lpre` cell names. -/
 
-/-- `gIn` SEES A WIRE OUTSIDE THE WINDOW. -/
+/-- `gIn` sees a wire outside the window. -/
 theorem gIn_is_refutable : ¬ gIn (fun q => q < 3) (Gate.CX 0 5) := by
   intro h; exact absurd h.2 (by omega)
 
 /-- …and is satisfiable at the same shape. -/
 theorem gIn_is_satisfiable : gIn (fun q => q < 3) (Gate.CX 0 2) := ⟨by omega, by omega⟩
 
-/-- the fold bridge at trip count 2 is a REAL two-gate chain, not `Com.cskip`. -/
+/-- the fold bridge at trip count 2 is a real two-gate chain, not `Com.cskip`. -/
 theorem gateCom_cxLevel_eq_foldl_is_satisfiable (dim : Nat) :
     gateCom dim (cxLevel 0 1 3 1 2)
       = Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 0 3)))

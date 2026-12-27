@@ -21,7 +21,7 @@ state, `Instrument.eval` of the desugared program equals that of the source.  Th
 density algebras satisfy that law (`canonical_measLaw`, `preparation_measLaw`).
 
 The OCaml AST has one constructor this one lacks, the record-parity step; the OCaml pass
-leaves it unchanged, so the rulebook is unaffected.  A literal `if` is deliberately NOT folded
+leaves it unchanged, so the rulebook is unaffected.  A literal `if` is deliberately not folded
 here (see the OCaml twin).
 -/
 
@@ -208,7 +208,7 @@ theorem check_sound {p q : QParamPPMAST} (h : check p q = true) : Desugars p q :
 
 /-! ## §3. Soundness -/
 
-/-- The one law D-Meas needs of a leaf algebra: `meas q c` IS the singleton `Z` measurement
+/-- The one law D-Meas needs of a leaf algebra: `meas q c` is the singleton `Z` measurement
 into record `c[c]`. -/
 def MeasLaw {α : Type*} (leaf : LeafAlgebra α) : Prop :=
   ∀ ctx q c, leaf ctx (.meas q c) = leaf ctx (measCore q c)

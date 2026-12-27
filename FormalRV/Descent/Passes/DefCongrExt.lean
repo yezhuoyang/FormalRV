@@ -6,7 +6,7 @@ import FormalRV.Descent.Passes.Noise.NoisyCongr
 # The located row's clauses under a larger definition table
 
 A printed gadget row reads its count functions `NL_g`, `NT_g` from the noise block, so it is read in
-a definition table holding the artifact's `define`s AND the count functions.  The source row was
+a definition table holding the artifact's `define`s and the count functions.  The source row was
 proved in the `define` table alone.  `DefEnvCongr`/`GenvCongr`/`DefEnvHoldsCongr` move expressions,
 propositions, kets and `Block` between two tables that agree on the names a row can reach; this
 module adds what `SemanticAt` and `OutcomesOnData` also read: record equations (`cregHolds`), state

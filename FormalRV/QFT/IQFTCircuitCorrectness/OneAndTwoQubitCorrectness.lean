@@ -53,7 +53,7 @@ lemma inv_sqrt_two_pow_sq (m : Nat) :
   push_cast
   rfl
 
-/-- **HEADLINE MATH THEOREM.** The ideal inverse-QFT matrix maps the
+/-- **Headline math theorem.** The ideal inverse-QFT matrix maps the
 Fourier-weighted superposition `(1/√2^m) · ∑_x exp(+2πi · x · θ) · |x⟩`
 to `qpe_phase_state m θ`. This is a pure linear-algebra fact,
 independent of any specific circuit realization. -/

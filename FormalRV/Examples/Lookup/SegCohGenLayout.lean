@@ -64,7 +64,7 @@ noncomputable def gCK (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
     (tf : ℕ → ℂ) (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) : Ctx :=
   (gCtxAt d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g).withVar "k" ((j:Nat):ℂ)
 
-/-- **CONTROL — THE GENERAL CONTEXT *IS* THE PACKED ONE AT THE PACKED PARAMETERS**, by `rfl`.
+/-- **Control — the general context *is* the packed one at the packed parameters**, by `rfl`.
     So nothing below is about a lookalike of `segCtxG`. -/
 theorem gCtx_is_segCtxG (d W sl ss : Nat) (tf : ℕ → ℂ) :
     gCtx d W 0 d (2*d) sl ss (2*d + W) 0 0 (2*d + W + 1) (2*d + W + 2^d) tf
@@ -153,15 +153,15 @@ end Lookups
 
 /-! ## §2 The wires the `ensures` names, and target a's hypothesis
 
-At `posStride = 1` the four bands are contiguous but NOT adjacent at a general layout, so
-`restWires = recBand cb d` is FALSE (the gaps between the bands are unnamed too).  What the
-driver needs is only the INCLUSION `recBand cb d ⊆ restWires …`, which §2b proves. -/
+At `posStride = 1` the four bands are contiguous but not adjacent at a general layout, so
+`restWires = recBand cb d` is false (the gaps between the bands are unnamed too).  What the
+driver needs is only the inclusion `recBand cb d ⊆ restWires …`, which §2b proves. -/
 
 section Wires
 variable (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ)
   (jy ju : Nat) (g : ℕ → ℂ)
 
-/-- `wrapW` is `((addr ⊗ pos) ⊗ anc) ⊗ ctl`, so the wires append in THAT order. -/
+/-- `wrapW` is `((addr ⊗ pos) ⊗ anc) ⊗ ctl`, so the wires append in that order. -/
 theorem g_wrapW_wires (e : SExpr) (j : Nat) :
     Writer.wires lkDefs 64 (gCK d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g j)
         (SegCohD2Run.wrapW e)
@@ -184,7 +184,7 @@ theorem g_segKet_wires_unfold :
   rw [SegCohD2Run.postKet_pin, ketWires_sumSmulW, hd]
   rfl
 
-/-- every wire the `ensures` names is `≤ ctlW`.  ONLY this direction is true at a general
+/-- every wire the `ensures` names is `≤ ctlW`.  Only this direction is true at a general
     layout — the converse fails on the gaps between the bands. -/
 theorem g_segKet_mem_imp (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct)
     (w : Nat)
@@ -201,7 +201,7 @@ end Wires
 
 /-! ### §2a Target a's lemma, in its inclusion form, as a self-contained `Prop` -/
 
-/-- **THE ASSUMED PIECE.**  `FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s `hsub` is a MEMBERSHIP
+/-- **The assumed piece.**  `FormalRV.QParamSpec.Basis.satisfiesKetStab_of_branches`'s `hsub` is a membership
     condition, not the equality `restWires … = recBand cb d`, so this — not the equality — is what
     the row needs.  §2b proves it outright from the separation hypotheses; it is kept as a named
     `def` so that a Target A lemma can be substituted for §2b by name. -/
@@ -212,7 +212,7 @@ def RecBandSubRest (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : �
 
 /-! ### §2b …and it holds -/
 
-/-- **THE RECORD BAND IS DISJOINT FROM EVERY NAMED BAND, AT EVERY SEPARATED LAYOUT.**
+/-- **The record band is disjoint from every named band, at every separated layout.**
     The record band starts at `cb > ctlW`, and §2 shows every named wire is `≤ ctlW`. -/
 theorem recBandSubRest_of_separated (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
     (tf : ℕ → ℂ) (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct)
@@ -232,8 +232,8 @@ theorem recBandSubRest_of_separated (d W addrB ancB posB sl ss ct base tOff cb d
 
 /-! ## §3 The basis assignment a `wrapW e` writes, at the general layout
 
-the four writes are applied in the order `addr`, `pos`, `anc`, `ctl` — LATER WINS — so the
-definition below is written in PRIORITY order and needs no separation hypothesis to be the
+the four writes are applied in the order `addr`, `pos`, `anc`, `ctl` — later wins — so the
+definition below is written in priority order and needs no separation hypothesis to be the
 assignment the writer really produces. -/
 
 /-- address `av` on `[addrB, addrB+d)`, word `pv` on `[posB, posB+W)`, ancillas `|0⟩` on
@@ -329,7 +329,7 @@ theorem gBasisAt_eq_false (d W addrB ancB posB ct av pv cv i : Nat)
 
 /-! ## §4 The spec states, at the general layout and an arbitrary Nat-valued table
 
-The table index is `T[tOff + base + k]`, NOT `T[k]`: at the packed point `tOff = base = 0`
+The table index is `T[tOff + base + k]`, not `T[k]`: at the packed point `tOff = base = 0`
 collapses it, and every statement below keeps the offset. -/
 
 section Assembly
@@ -356,8 +356,8 @@ theorem g_yE_val (j : Nat) :
   simp only [SExpr.evalF, g_y]
   exact toN_natCast jy
 
-/-- **`xorLow(W, y, u·T[tOff+base+k])` AT THE GENERAL LAYOUT.**  `W + 2 ≤ 64` is the
-    evaluator's FUEL BOUND, exactly as in the packed proof. -/
+/-- **`xorLow(W, y, u·T[tOff+base+k])` at the general layout.**  `W + 2 ≤ 64` is the
+    evaluator's fuel bound, exactly as in the packed proof. -/
 theorem g_xorE_val (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64) (j : Nat) :
     toN (SExpr.evalF lkDefs 64
         (gCK d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g j) SegCohD2Run.xorE)
@@ -415,7 +415,7 @@ theorem g_inVec_nf :
     g_alphaCoef, g_preBasis_eq, mul_one]
 
 /-- the `ensures` state, normalised — the pos band carries `xorLow(W, y, u·T[tOff+base+k])`, which
-    DEPENDS ON `k`. -/
+    depends on `k`. -/
 theorem g_outVec_nf (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64) :
     Ket.toVec lkDefs 64
         (gCtxAt d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g) dim lkSegKet
@@ -434,9 +434,9 @@ theorem g_outVec_nf (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
     g_alphaCoef, g_postBasis_eq d W addrB ancB posB sl ss ct base tOff cb dim tf tv jy ju g htf hW,
     mul_one]
 
-/-- **TERM `k` OF THE `ensures` IS TERM `k` OF THE `assumes`, MOVED BY THE FOLD OF `CX`s
-    THE BITS OF `T[tOff+base+k]` NAME** — at the general separated layout.
-    `u < 2` is LOAD-BEARING: the ctl band is ONE wire. -/
+/-- **Term `k` of the `ensures` is term `k` of the `assumes`, moved by the fold of `CX`s
+    the bits of `T[tOff+base+k]` name** — at the general separated layout.
+    `u < 2` is load-bearing: the ctl band is one wire. -/
 theorem g_segTerm_is_cxFold (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct) (hcd : ct < dim)
     (hju : ju < 2) (j : Nat) :
     cxFold dim ct posB (tv (tOff + base + j)) W
@@ -458,7 +458,7 @@ theorem g_segTerm_is_cxFold (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct) (h
   · rw [ite_eq_right (by rintro ⟨h1, _⟩; exact hin h1)]
     exact gBasisAt_off_pos d W addrB ancB posB ct j jy _ ju i hin
 
-/-- **CONJUNCT 2, AT THE GENERAL LAYOUT.** -/
+/-- **Conjunct 2, at the general layout.** -/
 theorem g_outVec_is_dataFold (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
     (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct) (hcd : ct < dim) (hju : ju < 2) :
     Ket.toVec lkDefs 64
@@ -470,7 +470,7 @@ theorem g_outVec_is_dataFold (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
   rw [g_segTerm_is_cxFold d W addrB ancB posB ct base tOff dim tv jy ju hap hpc hcd hju j]
 
-/-- **THE `assumes` STATE IS CLEAN OFF THE NAMED BANDS** — at the general layout. -/
+/-- **The `assumes` state is clean off the named bands** — at the general layout. -/
 theorem g_inVec_supp (w : Nat) (hw : w < dim) (h1 : w ≠ ct)
     (h2 : ¬(posB ≤ w ∧ w < posB + W)) (h3 : ¬(addrB ≤ w ∧ w < addrB + d)) :
     BaseUCom.proj w dim false
@@ -491,14 +491,14 @@ end Assembly
 
 /-! ## §5 The circuit side at the general layout
 
-NOTHING in `SegCohNonConst.segChan_run_gen`, `RealiserGeneric` or `SegCohAssemble` §3–§5 is
+Nothing in `SegCohNonConst.segChan_run_gen`, `RealiserGeneric` or `SegCohAssemble` §3–§5 is
 pinned to the packed layout — `segChanG_run_packed` is the only place the packed numerals enter,
 and §5b re-runs its 15-hypothesis discharge under the separation hypotheses. -/
 
 section Circuit
 variable (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tv : ℕ → ℕ)
 
-/-- **THE DEPTH-`d` REALISER MOVES TERM `k` BY *ITS OWN* TABLE ROW `T[tOff+base+k]`** —
+/-- **The depth-`d` realiser moves term `k` by *its own* table row `T[tOff+base+k]`** —
     at the general separated layout. -/
 theorem g_QopG_term (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct)
     (hcd : ct < dim) (htgt : ∀ m, m < W → leafTgt posB 1 sl ss m = posB + m)
@@ -527,8 +527,8 @@ theorem g_QopG_term (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : 
     CtlOp_ctlMat dim ct _ hcd (LocalMap_xorBand dim posB W (tv (tOff + base + j)))
       (gBasisAt d W addrB ancB posB ct j jy ju), hdisp]
 
-/-- **…SO THE REALISER CARRIES THE WHOLE `assumes` TO THE WHOLE `ensures`**, at the
-    general separated layout, a symbolic depth, a symbolic word width and an ARBITRARY table. -/
+/-- **…so the realiser carries the whole `assumes` to the whole `ensures`**, at the
+    general separated layout, a symbolic depth, a symbolic word width and an arbitrary table. -/
 theorem g_QopG_inVec_is_outVec (tf : ℕ → ℂ)
     (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
     (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct) (hcd : ct < dim)
@@ -548,12 +548,12 @@ theorem g_QopG_inVec_is_outVec (tf : ℕ → ℂ)
 
 /-! ### §5b The depth-`d` run, at the general separated layout
 
-WHICH OF `segChan_run_gen`'s 15 HYPOTHESES ACTUALLY DEPEND ON THE LAYOUT:
-* `hword`, `hleafPure`             — NEITHER.  Both are parametric in `posB` already.
+Which of `segChan_run_gen`'s 15 hypotheses actually depend on the layout:
+* `hword`, `hleafPure`             — neither.  Both are parametric in `posB` already.
 * `hleafXCov`, `hQop`              — only through `posB + W ≤ dim` and `∀ j < d . addrB + j < dim`.
-* the six order facts and the four `S`-facts — ALL of them; they ARE the separation, and they are
+* the six order facts and the four `S`-facts — all of them; they are the separation, and they are
   exactly what `haa/hap/hpc/hcc/hcd` supply.
-* `hanc`, `hrec`                   — about the INPUT STATE, discharged from `g_inVec_supp`. -/
+* `hanc`, `hrec`                   — about the input state, discharged from `g_inVec_supp`. -/
 theorem g_segChanG_run
     (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct)
     (hcc : ct < cb) (hcd : cb + 2 ^ d ≤ dim + 1)
@@ -610,7 +610,7 @@ theorem g_ubound (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : ℕ
       (SExpr.lit 2)) = 2 := by
   simp [SExpr.evalF, toN, toI]
 
-/-- **THE RESIDUAL AT THE GENERAL LAYOUT** — the exact shape of
+/-- **The residual at the general layout** — the exact shape of
     `SegCohAssemble.lkSegResidualG`, with every packed numeral replaced by its parameter. -/
 noncomputable def gResidual (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
     (tf : ℕ → ℂ) (C : BaseCom dim) : Prop :=
@@ -627,10 +627,10 @@ noncomputable def gResidual (d W addrB ancB posB sl ss ct base tOff cb dim : Nat
                   (gCtxAt d W addrB ancB posB sl ss ct base tOff cb dim tf jy ju g)
                   dim lkSegKet)ᴴ))
 
-/-- **THE RESIDUAL CLOSES THE ROW** — and THIS is where Target A's lemma is consumed, in
-    its INCLUSION form: `satisfiesKetStab_of_branches`'s `hsub` is a membership condition, so
-    `recBand cb d ⊆ restWires …` suffices and the EQUALITY (false at a gapped layout) is never
-    needed.  the two binder bounds `jy < 2^W` and `ju < 2` are KEPT. -/
+/-- **The residual closes the row** — and this is where Target A's lemma is consumed, in
+    its inclusion form: `satisfiesKetStab_of_branches`'s `hsub` is a membership condition, so
+    `recBand cb d ⊆ restWires …` suffices and the equality (false at a gapped layout) is never
+    needed.  the two binder bounds `jy < 2^W` and `ju < 2` are kept. -/
 theorem g_row_of_residual (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ)
     (C : BaseCom dim)
     (hsub : RecBandSubRest d W addrB ancB posB sl ss ct base tOff cb dim tf)
@@ -649,7 +649,7 @@ theorem g_row_of_residual (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) 
     have hc : ((2 ^ (2 ^ d - 1) : ℕ) : ℂ) = (2:ℂ) ^ (2 ^ d - 1) := by push_cast; ring
     rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul, hc, mul_inv_cancel₀ hne, one_smul]
 
-/-- **AND THE RESIDUAL IS DISCHARGED AT THE GENERAL SEPARATED LAYOUT.** -/
+/-- **And the residual is discharged at the general separated layout.** -/
 theorem gResidual_holds (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
     (tf : ℕ → ℂ) (tv : ℕ → ℕ) (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64)
     (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct)
@@ -689,12 +689,12 @@ theorem gResidual_holds (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
 
 /-! ## §7 Target B — `lkSeg_row_at_a_general_separated_layout`, proved. -/
 
-/-- **THE SEGMENT ROW AT A SEPARATED BUT OTHERWISE ARBITRARY LAYOUT**, generic in the
-    depth `d`, the word width `W` (up to the evaluator's fuel), the FOUR band bases, the control
-    wire, the table offsets, the record base, the dimension, and an ARBITRARY Nat-valued table —
-    with the channel the REAL lowering of `Lookup.prog`'s own body.
+/-- **The segment row at a separated but otherwise arbitrary layout**, generic in the
+    depth `d`, the word width `W` (up to the evaluator's fuel), the four band bases, the control
+    wire, the table offsets, the record base, the dimension, and an arbitrary Nat-valued table —
+    with the channel the real lowering of `Lookup.prog`'s own body.
 
-    It is stated at `posStride = 1`: at `posStride > 1` the `ensures` leaves unnamed GAPS *inside*
+    It is stated at `posStride = 1`: at `posStride > 1` the `ensures` leaves unnamed gaps *inside*
     the position band, and `Band.wires` does not name `[posB, posB+W)`, so the statement itself
     changes.  That is `SegCohAssemble` §10's own caveat and this file does not lift it. -/
 theorem lkSeg_row_at_a_general_separated_layout_holds :
@@ -736,10 +736,10 @@ theorem packed_row_via_general_layout (extra : VarEnv) (d W : Nat) (tf : ℕ →
 
 `d = 1`, `W = 2`, `addrBase = 0`, `ancBase = 2`, `posBase = 5`, `posStride = 1`, `segLen = 2`,
 `segStride = 0`, `ctlW = 9`, `base = tOff = 3`, `cb = 11`, `dim = 12`, `T = tvNC` (non-constant).
-EVERY band is separated by a GAP, `base` and `tOff` are non-zero, and the `∃ C` is satisfied by the
-`C` the REAL elaborator produces — so none of the four vacuity flavours applies. -/
+Every band is separated by a gap, `base` and `tOff` are non-zero, and the `∃ C` is satisfied by the
+`C` the real elaborator produces — so none of the four vacuity flavours applies. -/
 
-/-- the gapped layout is NOT the packed one: `ancBase = 2 ≠ d = 1`, `posBase = 5 ≠ 2d = 2`,
+/-- the gapped layout is not the packed one: `ancBase = 2 ≠ d = 1`, `posBase = 5 ≠ 2d = 2`,
     `ctlW = 9 ≠ 2d+W = 4`, `cb = 11 ≠ 2d+W+1 = 5`, `dim = 12 ≠ 2d+W+2^d = 6`, `tOff = 3 ≠ 0`. -/
 theorem the_gapped_layout_is_not_the_packed_one :
     ¬ ((2:Nat) = 1 ∧ (5:Nat) = 2*1 ∧ (9:Nat) = 2*1 + 2 ∧ (11:Nat) = 2*1 + 2 + 1
@@ -748,13 +748,13 @@ theorem the_gapped_layout_is_not_the_packed_one :
   exact absurd h (by norm_num)
 
 /-- …and the two table rows the block actually reads there are `T[3+3+0] = 7` and `T[3+3+1] = 8`
-    — DIFFERENT, so the run is not a constant-table run in disguise. -/
+    — different, so the run is not a constant-table run in disguise. -/
 theorem the_gapped_layout_reads_a_nonconstant_slice :
     tvNC (3 + 3 + 0) ≠ tvNC (3 + 3 + 1) := by decide
 
-/-- **THE ROW, AT THE GAPPED LAYOUT AND THE NON-CONSTANT TABLE, AGAINST THE REAL
-    LOWERING** — the `∃ C` is discharged by `segChanG_is_the_lowering_at_generic`, which carries
-    NO hypothesis, so vacuity flavour 4 is closed here and not merely asserted. -/
+/-- **The row, at the gapped layout and the non-constant table, against the real
+    lowering** — the `∃ C` is discharged by `segChanG_is_the_lowering_at_generic`, which carries
+    no hypothesis, so vacuity flavour 4 is closed here and not merely asserted. -/
 theorem row_at_a_gapped_layout_and_a_nonconstant_table :
     ∃ C : BaseCom 12,
       (elabAt lkGadgets (aenvOf tvNC) (6 * 1 + 7)
@@ -781,13 +781,13 @@ theorem row_at_a_gapped_layout_and_a_nonconstant_table :
 already generic in `c : Ctx` and `dim`, so the general segment row carries the other two rows with
 it — without a second development. -/
 
-/-- **THE THREE ROWS, GENERIC IN THE FOUR BAND BASES, THE CONTROL WIRE, THE RECORD BASE,
-    THE DIMENSION, THE DEPTH, THE WORD WIDTH AND THE TABLE.**
+/-- **The three rows, generic in the four band bases, the control wire, the record base,
+    the dimension, the depth, the word width and the table.**
 
-THE `lookup` ROW — AND ONLY IT — ADDITIONALLY NEEDS `tOff = base = 0`:
+The `lookup` row — and only it — additionally needs `tOff = base = 0`:
 `SegToCoh.lookup_row_of_lkSeg_row_generic` reads those two scalars off the caller's `Ctx` and
 demands they be zero, so this statement pins them.  The `unaryQROMSegCoh` and `unaryQROMCoh` rows
-carry NO such restriction — `lkSeg_row_at_a_general_separated_layout_holds` is stated at arbitrary
+carry no such restriction — `lkSeg_row_at_a_general_separated_layout_holds` is stated at arbitrary
 `base`/`tOff`, and `row_at_a_gapped_layout_and_a_nonconstant_table` exhibits it at `tOff=base=3`. -/
 theorem all_three_rows_at_a_general_separated_layout
     (extra : VarEnv) (d W addrB ancB posB sl ss ct cb dim : Nat) (tv : ℕ → ℕ) (tf : ℕ → ℂ)

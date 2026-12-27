@@ -43,7 +43,7 @@ qparmspec_def pauliReq from "FormalRV/Examples/Pauli/Pauli.prog" for "program"
 theorem pauli_binders : pauliReq.binders = [("v", some (.lit 2))] := rfl
 
 
-/-- The `requires` column, pinned — needed to REACH the conjunction inside `SProp'.holds`. -/
+/-- The `requires` column, pinned — needed to reach the conjunction inside `SProp'.holds`. -/
 theorem pauli_requires :
     pauliReq.requires
       = SProp'.and (.cmp .lt (.lit 0) (.var "n")) (.cmp .le (.var "n") (.var "dim")) := rfl
@@ -62,9 +62,9 @@ theorem pauli_ensures :
 /-! ## §3 The triple -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
-/-- **`Pauli`'s PROGRAM SATISFIES THE SPEC ITS OWN FILE WRITES.**
+/-- **`Pauli`'s program satisfies the spec its own file writes.**
 
-The `ensures` is a bare writer, so the branch is `satisfiesWriter`: the output must be STABILISED by
+The `ensures` is a bare writer, so the branch is `satisfiesWriter`: the output must be stabilised by
 the band projector of `|1 ⊕ v⟩_q[0]`.  `satisfiesWriter_of_support` reduces that two-sided statement
 to one-sided support (the state is a pure outer product, hence Hermitian), and
 `gate_x_acts_on_basis` supplies the action.
@@ -104,14 +104,14 @@ theorem pauli_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h0 : 0 <
   have hgv : g 0 = Nat.testBit (toN (SExpr.evalF de fuel cc (SExpr.var "v"))) 0 := by
     simp [hg, basisOf, writeBits, Band.wires, toN, toI, SExpr.evalF, List.zipIdx, setAt]
   have rt : ∀ n : Nat, toN ((n : ℂ)) = n := by intro n; simp [toN, toI]
-  -- THE BIT FACT, FACTORED OUT.  `Nat.testBit_xor` is stated with `^^^` while the goal carries
+  -- The bit fact, factored out.  `Nat.testBit_xor` is stated with `^^^` while the goal carries
   --   `Nat.xor`; they are the same function but `rw` is syntactic, so the `show … from rfl` is what
   --   lets the mathlib lemma fire at all.
   have hx : ∀ x : Nat, (Nat.xor 1 x).testBit 0 = !x.testBit 0 := by
     intro x
     rw [show Nat.xor 1 x = 1 ^^^ x from rfl, Nat.testBit_xor]
     simp
-  -- …and the OUTPUT wire value is the file's `1 ⊕ v`
+  -- …and the output wire value is the file's `1 ⊕ v`
   have e0 : G 0
       = Nat.testBit (toN (SExpr.evalF de fuel cc ((SExpr.lit 1).xor (SExpr.var "v")))) 0 := by
     have hG0 : G 0 = !(g 0) := by simp [hG, update]
@@ -119,8 +119,8 @@ theorem pauli_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h0 : 0 <
     simp only [SExpr.evalF, rt]
     exact (hx _).symm
   rw [← e0]
-  -- the band projector for wire 0 FIXES the evolved basis state.  `f_to_vec_proj_eq` is a
-  --   VECTOR statement, so the outer product is peeled with `mul_assoc` first; and `BaseUCom.proj`
+  -- the band projector for wire 0 fixes the evolved basis state.  `f_to_vec_proj_eq` is a
+  --   Vector statement, so the outer product is peeled with `mul_assoc` first; and `BaseUCom.proj`
   --   is `pad_u … (bool_to_matrix …)` only up to unfolding, which `rw` will not do on its own.
   rw [← Matrix.mul_assoc,
       show pad_u dim 0 (BaseUCom.bool_to_matrix (G 0)) = BaseUCom.proj 0 dim (G 0) from rfl,
@@ -128,11 +128,11 @@ theorem pauli_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h0 : 0 <
 
 /-! ## §4 The precondition gives `0 < dim`, and `pauli_correct` needs it
 
-`specTriple` is stated at every `dim`, but the `X` action needs wire `0` to EXIST.  The file's own
+`specTriple` is stated at every `dim`, but the `X` action needs wire `0` to exist.  The file's own
 `requires` supplies it — `0 < n ∧ n ≤ dim` — so this is not an extra assumption, it is the block's
 precondition being read.
 
-THE BINDER PREFIX HAS TO BE INSTANTIATED FIRST.  `SpecBlock.pre` wraps `requires` in
+The binder prefix has to be instantiated first.  `SpecBlock.pre` wraps `requires` in
 `underBinders`, so the hypothesis is `∀ v < 2, …` and the conjunction is only reachable after
 picking a `v`.  `v = 0` is admissible because the bound is the literal `2`. -/
 
@@ -148,11 +148,11 @@ theorem pauli_pre_gives_dim_pos (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List
 
 /-! ## §5 Rung 2 — `PauliSeq`, the spec of a sequence
 
-The obligation is now a TENSOR of two band writers, and the channel is a `Com.useq`.  `c_eval` is
+The obligation is now a tensor of two band writers, and the channel is a `Com.useq`.  `c_eval` is
 functorial over `useq`, so the two gate actions compose by rewriting twice — the spec-level image of
 `ExactLowering.cEq_useq`.
 
-TWO DIFFERENT WIRES, so `1 < dim` as well as `0 < dim`; the file's `requires 1 < n ∧ n ≤ dim`
+Two different wires, so `1 < dim` as well as `0 < dim`; the file's `requires 1 < n ∧ n ≤ dim`
 supplies both. -/
 
 

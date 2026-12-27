@@ -11,7 +11,7 @@ step, the source normalisation of the adder's non-affine placements (`Map_inline
 proved sound in `Inlined`), then the verified pass chain.  Checked by the kernel
 (`qppm_kernel_rfl`, no `native_decide`): the artifact's 28 gadget bodies and its program body are
 the chain's output on the inlined source with the plain-CCZ Toffoli form and its open windows
-(`compileKW false .plainOpen`, S-CCX and S-CCX-OPEN, CainXu2026's form): each Toffoli consumes one
+(`compileKW false .plainOpen`, S-CCX and S-CCX-open, CainXu2026's form): each Toffoli consumes one
 regular `|CCZ>` state, as Jacinto et al. choose (`appendix_magic_state_v2.tex:38-39`: no
 Auto-CCZ, since the serial layout gains nothing from it), also one whose closing quarter a CX on
 its target cancels (`docs/design/CCZ_SELECTION_PASS.md` §8.16).  No Toffoli is decomposed into

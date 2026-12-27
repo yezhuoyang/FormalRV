@@ -113,7 +113,7 @@ theorem mzFold_wire_above (base stride cb N : Nat) (hst : 0 < stride)
           update_neq _ _ _ _ (fun he => hsep i M hiN (by omega) he)]
       exact ih (by omega) f i (by omega) hiN
 
-/-- **THE SLOT ENDS HOLDING THE WIRE'S ORIGINAL BIT.** -/
+/-- **The slot ends holding the wire's original bit.** -/
 theorem mzFold_slot (base stride cb N : Nat) (hst : 0 < stride)
     (hsep : ∀ a b : Nat, a < N → b < N → base + stride * a ≠ cb + b) :
     ∀ (W : Nat), W ≤ N → ∀ (f : BasisFn) (i : Nat), i < W →
@@ -136,7 +136,7 @@ theorem mzFold_slot (base stride cb N : Nat) (hst : 0 < stride)
 /-! ## §3 The channel — a fold of deterministic trips
 
 One trip is `writeCell j r ⨾ writeCell r j`, whose channel is `writeCell_pair_pureOf`.  Its
-precondition is that the RECORD SLOT is clean, which §2's `mzFold_slot_above` supplies at every
+precondition is that the record slot is clean, which §2's `mzFold_slot_above` supplies at every
 step — that is the invariant `c_eval_loop_basis` cannot carry. -/
 
 noncomputable def mzCell (dim base stride cb k : Nat) : BaseCom dim :=
@@ -171,7 +171,7 @@ theorem mzDescChan (dim base stride cb N : Nat) (hst : 0 < stride)
 
 /-! ## §4 The Born column
 
-The record band's projector STABILISES the final state one-sidedly (§2's value lemma, wire by
+The record band's projector stabilises the final state one-sidedly (§2's value lemma, wire by
 wire), so the read collapses to the trace, which is `1`. -/
 
 theorem mz_outcomes_pin :
@@ -179,8 +179,8 @@ theorem mz_outcomes_pin :
       = Outcomes.prCmp (Band.range Space.c (SExpr.var "cb")
           ((SExpr.var "cb").add (SExpr.var "W"))) (SExpr.var "x") CmpOp.eq (SExpr.lit 1) := rfl
 
-/-- the parsed RECORD band, as wires.  `Band.wires` adds `Ctx.recBase` for a `c`-space band,
-while the gadget's own `cb` is already an ABSOLUTE slot index (`toBaseCom`'s `.measure` arm does
+/-- the parsed record band, as wires.  `Band.wires` adds `Ctx.recBase` for a `c`-space band,
+while the gadget's own `cb` is already an absolute slot index (`toBaseCom`'s `.measure` arm does
 not shift the record), so the two line up exactly when `recBase = 0`. -/
 theorem mz_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (W cb : Nat)
     (hW : SExpr.evalF de F c (SExpr.var "W") = ((W : Nat) : ℂ))
@@ -194,7 +194,7 @@ theorem mz_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (W cb : Nat)
     beq_self_eq_true, ite_eq_left, valN_toN hcb, valN_toN hhi, Nat.add_sub_cancel_left,
     Nat.zero_add]
 
-/-- **`mzDescending`'s BORN COLUMN.**  The record band reads `x` with probability `1`,
+/-- **`mzDescending`'s born column.**  The record band reads `x` with probability `1`,
 at every width, stride, base and slot the block's `requires` admits. -/
 theorem mzDescending_outcomes (de : DefEnv) (F : Nat) (c : Ctx)
     (dim W base stride cb x : Nat)
@@ -237,8 +237,8 @@ theorem mzDescending_outcomes (de : DefEnv) (F : Nat) (c : Ctx)
       (toN (SExpr.evalF de F cx (SExpr.var "x")))
       (c_eval (mzChain dim base stride cb W) (pureOf dim (mzEnc base stride W x)))).re
     (SExpr.evalF de F cx (SExpr.lit 1)).re
-  -- `pureOf` is declared TWICE (`Corpus/Rail` and `CircTwoRailBridge`); `trace_pureOf` is
-  --   stated over the second, the goal carries the first.  They are DEFEQ, so a `have` takes it
+  -- `pureOf` is declared twice (`Corpus/Rail` and `CircTwoRailBridge`); `trace_pureOf` is
+  --   stated over the second, the goal carries the first.  They are defeq, so a `have` takes it
   --   and `rw` then matches syntactically -- the same trick §3 of `ModAddBackRow` needed.
   have htr : Matrix.trace (pureOf dim (mzFold base stride cb W (mzEnc base stride W x))) = 1 :=
     FormalRV.Shor.ProgramAdapters.CircBornRail.trace_pureOf dim _
@@ -248,20 +248,20 @@ theorem mzDescending_outcomes (de : DefEnv) (F : Nat) (c : Ctx)
 
 /-! ## §V Anti-vacuity — the separation and the stride are both spent
 
-`hsep` is spent in ALL THREE lemmas (it is what keeps a trip's qubit write off the record band),
+`hsep` is spent in all three lemmas (it is what keeps a trip's qubit write off the record band),
 and `0 < stride` in exactly one — `mzFold_wire_above`, where two trips' wires must be distinct.
-At `stride = 0` every trip writes the SAME wire and §2's third lemma is false. -/
+At `stride = 0` every trip writes the same wire and §2's third lemma is false. -/
 
 section AntiVacuity
 
-/-- CONTROL.  At `stride = 0` the two trips collide, so `mzFold_wire_above` cannot hold: trip `0`
+/-- Control.  At `stride = 0` the two trips collide, so `mzFold_wire_above` cannot hold: trip `0`
 writes wire `base`, and trip `1` would read it back already zeroed. -/
 example (base cb : Nat) (f : BasisFn) :
     mzAct base 0 cb 0 f (base + 0 * 0) = false := by
   show update (update f (cb + 0) _) (base + 0 * 0) false (base + 0 * 0) = false
   rw [update_eq]
 
-/-- CONTROL.  …whereas at a positive stride trip `0` leaves trip `1`'s wire alone. -/
+/-- Control.  …whereas at a positive stride trip `0` leaves trip `1`'s wire alone. -/
 example (base cb : Nat) (f : BasisFn)
     (hsep : ∀ a b : Nat, a < 2 → b < 2 → base + 3 * a ≠ cb + b) :
     mzFold base 3 cb 1 f (base + 3 * 1) = f (base + 3 * 1) :=
@@ -271,9 +271,9 @@ end AntiVacuity
 
 /-! ## §6 The ledger binding
 
-The survey scans for a `<stem>_outcomes` theorem only in files that are IN the corpus set, and
+The survey scans for a `<stem>_outcomes` theorem only in files that are in the corpus set, and
 that set is one directory plus every file carrying a `qparmspec_def`.  Without this the Born
-column above is proved and INVISIBLE — the same rule that `ModAddBackRow` §8 records for the state
+column above is proved and invisible — the same rule that `ModAddBackRow` §8 records for the state
 column. -/
 
 qparmspec_def gMzDescOutRow from "FormalRV/Audit/Gidney2025/Gidney2025.prog"

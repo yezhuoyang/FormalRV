@@ -332,7 +332,7 @@ theorem forgetRest_hCellJ (dim : Nat) (A R : Nat → Nat → Nat) (i : Nat) (rs 
 /-! ## §5 The generic fold -/
 
 /-- **(G)** A fold of junks, each absorbed by `forgetRest` on inputs clean on its own wires and
-each keeping every OTHER step's wires clean, is absorbed as a whole. -/
+each keeping every other step's wires clean, is absorbed as a whole. -/
 theorem forgetRest_junkFoldL (dim : Nat) (rs : List Nat)
     (Jf : Nat → DensityMat dim → DensityMat dim) (Wf : Nat → List Nat) :
     ∀ (l : List Nat) (J0 : DensityMat dim → DensityMat dim) (σ : DensityMat dim),
@@ -357,7 +357,7 @@ theorem forgetRest_junkFoldL (dim : Nat) (rs : List Nat)
 
 /-! ## §6 The loop -/
 
-/-- Trip `k`'s junk keeps a DIFFERENT trip `j`'s private wires clean. -/
+/-- Trip `k`'s junk keeps a different trip `j`'s private wires clean. -/
 theorem hCellJ_keeps_priv_clean {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat → Nat → Nat}
     (H : LoopWires dim n Q M A R) {k j : Nat} (hk : k < n) (hj : j < n) (hjk : j ≠ k)
     (τ : DensityMat dim) (hτ : CleanOn dim (hCellPriv A R j) τ) :
@@ -380,7 +380,7 @@ theorem hCellJ_keeps_priv_clean {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R :
     exact ⟨hwd, hwp _ (by simp [hCellPriv]), hwp _ (by simp [hCellPriv]),
       hwp _ (by simp [hCellPriv]), hwp _ (by simp [hCellPriv])⟩
 
-/-- **(L)** **THE LOOP'S JUNK IS INVISIBLE TO `forgetRest`** over any list containing every
+/-- **(L)** **The loop's junk is invisible to `forgetRest`** over any list containing every
 trip's private wires, on a state clean on those wires. -/
 theorem forgetRest_hLoopJunk (dim n : Nat) (Q : Nat → Nat) (M : Nat) (A R : Nat → Nat → Nat)
     (H : LoopWires dim n Q M A R) (rs : List Nat)

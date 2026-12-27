@@ -124,7 +124,7 @@ theorem sqir_style_modAddConst_skeleton_carry_in_bit
 
 /-! ## Decoded target correctness. -/
 
-/-- **HEADLINE — decoded target correctness.**  After the skeleton, the
+/-- **Headline — decoded target correctness.**  After the skeleton, the
 target register decodes to `(x + c) % 2^bits`. -/
 theorem sqir_style_modAddConst_skeleton_target_decode
     (bits q_start N c x flagPos : Nat)

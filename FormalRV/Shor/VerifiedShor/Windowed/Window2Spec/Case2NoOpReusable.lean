@@ -25,7 +25,7 @@ X-conjugates on b0Idx (rather than b1Idx like case 1). For TT
 input, after the b0 X-normalization makes b0 internally false,
 the CCX guard is `false ∧ true = false`, so the inner C1-M-C2
 sequence is identity, and the outer X-flip restores. This proof
-uses ALL FOUR reusable helpers (`ccx_guard_false_noop`,
+uses all four reusable helpers (`ccx_guard_false_noop`,
 `mod_add_state_eq_when_control_false_on_Case3Input`) without
 needing per-position dispatch. -/
 

@@ -101,7 +101,7 @@ theorem cxAsc_at (c t : Nat → Nat) :
   show update f (t i) _ (t i) = _
   rw [update_eq]
 
-/-- ANTI-VACUITY: the hypotheses are met by a real loop, and the rule computes — trip `1` of
+/-- Anti-vacuity: the hypotheses are met by a real loop, and the rule computes — trip `1` of
 `CX(j, j + 2)` is the only one to write wire `3`, and trip `0` writes neither `3` nor `1`. -/
 theorem cxAsc_at_is_satisfiable (f : BasisFn) :
     Gate.applyNat (ascGate (fun j => Gate.CX j (j + 2)) 2) f 3 = xor (f 3) (f 1) :=

@@ -26,15 +26,15 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §31e `gOnePrime` — the twenty-third column, welded
 
-THE SIX CALLEE LEDGERS ALREADY CARRY EVERY ALGEBRAIC FACT THIS SECTION NEEDS.  `t = 7·toff` and
+The six callee ledgers already carry every algebraic fact this section needs.  `t = 7·toff` and
 `rot = 0` come from `l1Total_t_eq`/`l1Total_rot_eq` (§21), `l2_t_is_seven_toff`/`l2_rot_zero` and
 `u2_t_is_seven_toff`/`u2_rot_zero` (§16), `l3Total_t`/`l3Total_rot` (§23), `l4Total_t_eq`/
 `l4Total_rot_eq` (§28) and `u3Total_t_eq`/`u3Total_rot_eq` (§30) — six sections, twelve lemmas,
 none of them re-derived here. -/
 
-/-! FOUR ONE-LINE BRIDGES.  §16's four are stated about the RAW `Finset.sum`; `l2Total`/`u2Total`
+/-! Four one-line bridges.  §16's four are stated about the raw `Finset.sum`; `l2Total`/`u2Total`
 are structure literals whose projections reduce to exactly those sums, so each bridge is the
-original term at a definitionally equal type — `rw` needs the SYNTACTIC form, `:=` does not. -/
+original term at a definitionally equal type — `rw` needs the syntactic form, `:=` does not. -/
 
 theorem l2Total_t_eq (D cl md : Nat) :
     (l2Total D cl md).t = 7 * (l2Total D cl md).toff := l2_t_is_seven_toff D cl md
@@ -46,7 +46,7 @@ theorem l2Total_rot_eq (D cl md : Nat) : (l2Total D cl md).rot = 0 := l2_rot_zer
 
 theorem u2Total_rot_eq (D cl md : Nat) : (u2Total D cl md).rot = 0 := u2_rot_zero D cl md
 
-/-- `t` IS SEVEN TOFFOLIS ON EVERY ONE OF THE SIX, SO IT IS SEVEN ON THE SUM. -/
+/-- `t` is seven Toffolis on every one of the six, so it is seven on the sum. -/
 theorem onePrimeCost_t_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     pm1v pmodv t1v t3cv t3bv t4v : Nat) (tanf tbar : Nat → Nat) :
     (onePrimeCost W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -57,7 +57,7 @@ theorem onePrimeCost_t_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
   rw [l1Total_t_eq, l2Total_t_eq, l3Total_t, l4Total_t_eq, u3Total_t_eq, u2Total_t_eq]
   ring
 
-/-- AND `rot` IS ZERO ON EVERY ONE OF THE SIX.  THE VENTS ARE PHASE-ONLY CZs, NOT ROTATIONS —
+/-- And `rot` is zero on every one of the six.  The vents are phase-only CZs, not rotations —
     a `rot` key that was not identically `0` here would mean the vent ledger had leaked into the
     rotation column. -/
 theorem onePrimeCost_rot_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -72,7 +72,7 @@ theorem onePrimeCost_rot_eq (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
 
 qparmspec_def gOnePrimeReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gOnePrime"
 
-/-- PINNED OFF THE PARSE, `rfl`, so a drifting `.prog` moves this line rather than quietly
+/-- Pinned off the parse, `rfl`, so a drifting `.prog` moves this line rather than quietly
     certifying a stale one. -/
 theorem gOnePrime_resource_is_the_parse :
     gOnePrimeReq.resource =
@@ -82,8 +82,8 @@ theorem gOnePrime_resource_is_the_parse :
       , (ResKey.meas, .app "measOnePrime" [.var "i"])
       , (ResKey.clifford, .app "cliffOnePrime" [.var "i"]) ] := rfl
 
-/-- TWENTY VARIABLES AND TWO ARRAY CHANNELS — every name the three `OnePrime` lines reach for,
-    and nothing else.  `i` IS AMONG THEM AND IS LIVE: `cliffOnePrime` reads it SEVEN times (four
+/-- Twenty variables and two array channels — every name the three `OnePrime` lines reach for,
+    and nothing else.  `i` is among them and is live: `cliffOnePrime` reads it seven times (four
     `pAt(i)` and three `i*primeStride + off…` cube offsets), which is what makes this the first
     column in the file whose `clifford` key varies with the loop index. -/
 noncomputable def gCtxOP (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -128,7 +128,7 @@ theorem gCtxOP_pmod (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
 
 /-! #### §31e-ii The three lines, evaluated at `gCtxOP` and at `specCostOK`'s own fuel `64`
 
-THE FUEL IS NOT A CHOICE HERE.  `specCostOK … 64 …` fixes it, so each wrapper instantiates its
+The fuel is not a choice here.  `specCostOK … 64 …` fixes it, so each wrapper instantiates its
 `Ctx`-general `*_app_value` at exactly the `F` that makes `F + k = 64`: `59 + 5` for `toff` and
 `meas`, `57 + 7` for `clifford` (which is two peels deeper — `cliffOnePrime` reaches through
 `pAt`). -/
@@ -174,8 +174,8 @@ theorem measOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v e
     (by simp [Ctx.lookupVar, gCtxOP_vars]) hD1 hcl2 hclD hWa
 
 set_option maxHeartbeats 1000000 in
-/-- **THE ONLY LINE THAT READS THE PRIME, AND IT READS IT AS `pAt(i)` — NEVER AS `Pmod[i]`.**
-    The two array reads live on the CIRCUIT side; `hpm1`/`hpmod` below are supplied as `rfl`
+/-- **The only line that reads the prime, and it reads it as `pAt(i)` — never as `Pmod[i]`.**
+    The two array reads live on the circuit side; `hpm1`/`hpmod` below are supplied as `rfl`
     against `pAtN iv`, which is `gOnePrime`'s own `requires` conjuncts 4 and 5 discharged at the
     Lean mirror of the `pAt` `define` rather than assumed. -/
 theorem cliffOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -212,14 +212,14 @@ theorem cliffOnePrime_evalF (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v 
 
 /-! #### §31e-iii The block holds of the ledger -/
 
-/-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
+/-- Five keys, all five `specCostOK`-constrained.
 
-**THE SEVEN HYPOTHESES ARE THE BLOCK'S OWN `requires`, WRITTEN OUT** — and one of them,
-`hmdlt`, IS conjunct 2 (`pAt(i) - 1 < 2^cl`) with `pAtN` in place of the `define`.  Saying "no
+**The seven hypotheses are the block's own `requires`, written out** — and one of them,
+`hmdlt`, is conjunct 2 (`pAt(i) - 1 < 2^cl`) with `pAtN` in place of the `define`.  Saying "no
 hypothesis" would be false; `gOnePrime_column_is_satisfiable` evaluates all seven, and the other
 seventeen conjuncts of the block, numerically at the witness.
 
-`hm2` (`W1*w1 < m + w1`) is NOT in `spec gOnePrime`'s own `requires` — it is in `spec gLoop1`'s
+`hm2` (`W1*w1 < m + w1`) is not in `spec gOnePrime`'s own `requires` — it is in `spec gLoop1`'s
 and in `spec gApproxModexp`'s, and `cliffL1` needs it to keep `min(w1, m − j·w1)` from clamping.
 It is carried here as a hypothesis rather than smuggled in, and it holds at the witness
 (`1·2 = 2 < 2 + 2`). -/
@@ -256,16 +256,16 @@ theorem gOnePrime_R_count_parsed (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v
 /-! #### §31e-iv `gOnePrime` — the column, welded -/
 
 set_option maxHeartbeats 1000000 in
-/-- **`gOnePrime`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
-    ELABORATED call, at ABSTRACT widths, against a REAL `Tanf` AND a REAL `Tbar`, over SIX welded
+/-- **`gOnePrime`'s column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    elaborated call, at abstract widths, against a real `Tanf` and a real `Tbar`, over six welded
     callees.
 
-**THE TWO ARRAY READS ARE THE JOINT.**  The circuit reads `Pm1[i]` and `Pmod[i]` out of `aenv`;
+**The two array reads are the joint.**  The circuit reads `Pm1[i]` and `Pmod[i]` out of `aenv`;
 the `resource` line reads `pAt(i)`.  `hpm1`/`hpmod` below are exactly `spec gOnePrime`'s `requires`
-conjuncts 5 and 4, and they are the ONLY thing that makes the two sides the same number.  Drop
+conjuncts 5 and 4, and they are the only thing that makes the two sides the same number.  Drop
 them and this theorem is unprovable — not harder, unprovable.
 
-FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+Faithfulness: `clifford`, `t` and `meas` are internal consistency only.  Gidney 2025 publishes
 Toffolis and qubits, and no Clifford, T or measurement column exists in the paper. -/
 theorem gOnePrime_R_count_parsed_holds
     (dim iv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -330,7 +330,7 @@ theorem gOnePrime_R_count_parsed_holds
 
 /-! #### §31e-v The controls, and the one that could not come from the pre-flight -/
 
-/-- THE WITNESS ENVIRONMENT, NAMED ONCE.  `primeStride` and the four `off…` are given DISTINCT
+/-- The witness environment, named once.  `primeStride` and the four `off…` are given distinct
     values on purpose: three of them index `Tanf`/`Tbar` cubes in `cliffOnePrime`, and equal
     offsets would make three different table windows coincide. -/
 def gOPEnv : VarEnv :=
@@ -339,21 +339,21 @@ def gOPEnv : VarEnv :=
   , ("trunc", 4), ("primeStride", 8192)
   , ("offL1", 0), ("offL3a", 1024), ("offL3b", 2048), ("offL3c", 3072), ("offL4", 4096) ]
 
-/-- FOUR ARRAY CHANNELS, NOT TWO.  `Tanf`/`Tbar` are the tables; `Pmod`/`Pm1` are the RNS prime
-    and its predecessor, and they carry `pAt(0) = 35597` — a FIVE-DIGIT value that
+/-- Four array channels, not two.  `Tanf`/`Tbar` are the tables; `Pmod`/`Pm1` are the RNS prime
+    and its predecessor, and they carry `pAt(0) = 35597` — a five-digit value that
     `ProbeSpecPreflight.arrFn` (`fun j => (7j + 3 + 5k) % 8`, range `[0,8)`) cannot produce.  That
     is the whole reason the pre-flight discards this block at every one of its 12000 points. -/
 def gOPArr : ArrEnv :=
   [ ("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)
   , ("Pmod", fun _ => 35597), ("Pm1", fun _ => 35596) ]
 
-/-- **ANTI-VACUITY, AT A POINT WHERE `spec gOnePrime`'s `requires` IS TRUE — AND THE POINT
-    COULD NOT BE FOUND BY THE PRE-FLIGHT.**
+/-- **Anti-vacuity, at a point where `spec gOnePrime`'s `requires` is true — and the point
+    could not be found by the pre-flight.**
 
 `ProbeSpecPreflight --only gOnePrime` reports `12000 tried / 12000 DISCARDED`, refused most often
 by `pAt(i)−1 < 2^cl` (7810×), `pAt(i) ≤ 2^ell` (2910×) and **`Pmod[i] = pAt(i)` (1280×)**.  The
 third is not a search-budget problem: `arrFn` produces values in `[0,8)` and `pAt(i)` is one of six
-five-digit primes.  So this witness was built by hand and CHECKED by
+five-digit primes.  So this witness was built by hand and checked by
 `scripts/checks/ProbeG25OnePrimeAdmissible.py`, which evaluates every conjunct at
 
     i = 0   D = 17   cl = 16   ell = 16   w3 = 2   W3a = 8   W3b = 8
@@ -361,20 +361,20 @@ five-digit primes.  So this witness was built by hand and CHECKED by
     expBase 0  dlogBase 2  accBase 59  resBase 71  helpBase 125  addrBase 179
     ppBase 187  top 203  cb 0  recBase 13622  recTop 13672  dim 13672
 
-and reports **24 of 24 conjuncts TRUE — VERDICT ADMISSIBLE**, with BOTH `∀`-conjuncts run over
+and reports **24 of 24 conjuncts true — verdict admissible**, with both `∀`-conjuncts run over
 their full `(pAt(0)−1)·2^(D−cl) = 71192` points, not a window.
 
-**`spec gOnePrime` HAS NO BINDER PREFIX** — no `∀ y < 2^W .`, no `∀ u < 2 .`; the block opens
+**`spec gOnePrime` has no binder prefix** — no `∀ y < 2^W .`, no `∀ u < 2 .`; the block opens
 straight into `requires`.  That is checked here and not assumed, because a peer lost a column to a
-witness that met every conjunct under the WRONG prefix.
+witness that met every conjunct under the wrong prefix.
 
-**`D = 17 > cl = 16` AND `W3a = 8 > 2` ARE THE POINT, NOT ROUNDING.**  At `D = cl` the `gLoop2`
-and `gUnloop2` columns run `for u < D − cl = 0` — ZERO trips — and two of the six callees would be
+**`D = 17 > cl = 16` and `W3a = 8 > 2` are the point, not rounding.**  At `D = cl` the `gLoop2`
+and `gUnloop2` columns run `for u < D − cl = 0` — zero trips — and two of the six callees would be
 exercised by nothing.  At `W3a = 2` the `gLoop3` and `gUnloop3` round loops are both empty and two
 more would be.  Every conjunct would still hold and the witness would test a third of the gadget.
 
-**AND THE CHECKER WAS VERIFIED BEFORE ITS GREEN WAS BELIEVED.**  `--controls` runs four
-perturbed transcriptions; all four go RED.  One of them (`pyLoop2 := identity`) is SILENT at a
+**And the checker was verified before its green was believed.**  `--controls` runs four
+perturbed transcriptions; all four go red.  One of them (`pyLoop2 := identity`) is silent at a
 4000-point window and fires only at `x0 = 65536 = 2^(W3a·w3)` — a control window shorter than the
 property's own modulus proves nothing. -/
 theorem gOnePrime_column_is_satisfiable :
@@ -393,9 +393,9 @@ theorem gOnePrime_column_is_satisfiable :
     (by norm_num) (by norm_num) (by norm_num [pAtN]) (by norm_num) (by norm_num)
     (by norm_num)
 
-/-- **THE ELABORATED CALL IS THE ONLY THING THAT PRICES.**  `Circ.cost?` is `none` on a
+/-- **The elaborated call is the only thing that prices.**  `Circ.cost?` is `none` on a
     surviving `.call`, so the `∃` in `SpecCost` is load-bearing: a `∀`-shaped wrapper would be
-    satisfied by a program that REFUSES TO PRICE.  Checked on this column's own subject term. -/
+    satisfied by a program that refuses to price.  Checked on this column's own subject term. -/
 theorem gOnePrime_unelaborated_call_refuses_to_price (env : VarEnv) (aenv : ArrEnv) :
     Circ.cost? env aenv (Circ.call "gOnePrime" [.lit 0, .lit 0] MapExpr.idM) = none :=
   rfl

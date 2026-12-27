@@ -62,17 +62,17 @@ theorem embedU_outer {dim : Nat} (u : BaseUCom dim) (x y : Matrix (Fin (2 ^ dim)
     c_eval (Com.embedU u) (x * yᴴ) = (uc_eval u * x) * (uc_eval u * y)ᴴ := by
   rw [FormalRV.Framework.BaseCom.c_eval_embedU]; exact FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ _ _ _
 
-/-- THE CELL, ON AN ARBITRARY OUTER PRODUCT — the bipartite generalisation of
+/-- The cell, on an arbitrary outer product — the bipartite generalisation of
     `FormalRV.Examples.Grover.Spec.gN_recCell_pure` (which is the `u = v` slice).
 
     **The statement has hypotheses because the cell guards on the record.**  The cell is
-    `meas q (X r) cskip ⨾ meas r (X q) cskip`, whose second measurement guards on the RECORD, so
+    `meas q (X r) cskip ⨾ meas r (X q) cskip`, whose second measurement guards on the record, so
     three side conditions are real:
 
-      * `hu` / `hv` : `proj r dim true * · = 0` — **THE RECORD-STARTS-AT-`|0⟩` CONTRACT.**  A write
+      * `hu` / `hv` : `proj r dim true * · = 0` — **the record-starts-at-`|0⟩` contract.**  A write
         is `r := r XOR outcome` (`GateLangLower.lean`, `.measure` arm), so on a state where `r` is
         already set the two cancel, the guard reads `false`, the reset never fires and the cell does
-        NOT release `q`.  This is a genuine precondition, not a convenience.
+        not release `q`.  This is a genuine precondition, not a convenience.
         (Same contract `FormalRV/QParamSpec/Parser.lean`'s `checkFile` enforces syntactically as write-once.)
       * `hr : r < dim` and `hqr : q ≠ r` — the record exists and is a different wire.
 
@@ -124,7 +124,7 @@ theorem recCell_outer {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
     add_zero, zero_add]
   rw [embedU_outer]
 
-/-- ONE CELL ON A BASIS OUTER PRODUCT.  It DEPHASES: the `f q ≠ g q` off-diagonal dies. -/
+/-- One cell on a basis outer product.  It dephases: the `f q ≠ g q` off-diagonal dies. -/
 theorem cell_on_outerOf (dim q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q ≠ r)
     (f g : Nat → Bool) (hfr : f r = false) (hgr : g r = false) :
     c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim q r) (outerOf dim f g)
@@ -187,7 +187,7 @@ def mvAll (rec : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
   | 0, h => h
   | (m + 1), h => mvR m (rec + m) (mvAll rec m h)
 
-/-- THE CLOSED FORM of the loop's label action: the input band `[0,m)` is CLEARED and its bits
+/-- The closed form of the loop's label action: the input band `[0,m)` is cleared and its bits
     are deposited on `[rec, rec+m)`. -/
 theorem mvAll_apply (rec : Nat) : ∀ (m : Nat), m ≤ rec → ∀ (h : Nat → Bool) (j : Nat),
     mvAll rec m h j
@@ -218,7 +218,7 @@ theorem mvAll_apply (rec : Nat) : ∀ (m : Nat), m ≤ rec → ∀ (h : Nat → 
             · rw [ite_eq_left h2, ite_eq_left (show rec ≤ j ∧ j < rec + (k + 1) by omega)]
             · rw [ite_eq_right h2, ite_eq_right (show ¬ (rec ≤ j ∧ j < rec + (k + 1)) by omega)]
 
-/-- THE RECORD LOOP ON A BASIS OUTER PRODUCT.  ∀-parametric in `dim`, `rec`, `m`, `f`, `g`. -/
+/-- The record loop on a basis outer product.  ∀-parametric in `dim`, `rec`, `m`, `f`, `g`. -/
 theorem recLoop_outerOf (dim rec : Nat) : ∀ (m : Nat), m ≤ rec → rec + m ≤ dim →
     ∀ (f g : Nat → Bool), (∀ i, i < m → f (rec + i) = false) →
       (∀ i, i < m → g (rec + i) = false) →
@@ -338,7 +338,7 @@ theorem bandAssign_low (n x i : Nat) (hi : i < n) : bandAssign 0 n x i = Nat.tes
   simp only [bandAssign]
   rw [ite_eq_left (by omega), Nat.sub_zero]
 
-/-- THE LOOP MOVES THE BAND: `bandAssign 0 n x  ↦  bandAssign rec n x`. -/
+/-- The loop moves the band: `bandAssign 0 n x  ↦  bandAssign rec n x`. -/
 theorem mvAll_bandAssign (rec n x : Nat) (hnr : n ≤ rec) :
     mvAll rec n (bandAssign 0 n x) = bandAssign rec n x := by
   funext j
@@ -355,7 +355,7 @@ theorem mvAll_bandAssign (rec n x : Nat) (hnr : n ≤ rec) :
 
 /-! ## §5. The lane's headline -/
 
-/-- THE PER-PAIR READ-OFF. -/
+/-- The per-pair read-off. -/
 theorem pair_read (dim n rec s x y : Nat) (hnr : n ≤ rec) (hfit : rec + n ≤ dim)
     (hx : x < 2 ^ n) (hy : y < 2 ^ n) (hs : s < 2 ^ n) :
     readsProb dim rec n s
@@ -382,12 +382,12 @@ theorem pair_read (dim n rec s x y : Nat) (hnr : n ≤ rec) (hfit : rec + n ≤ 
       exact hxy (testBit_ext n x y hx hy (fun i hi => by
         rw [← bandAssign_low n x i hi, ← bandAssign_low n y i hi]; exact hc i hi))
 
-/-- **THE LAST LINK.**  From the pre-measurement superposition on the INPUT band, the
-    record band reads `s` with probability EXACTLY `|α s|²`.
+/-- **The last link.**  From the pre-measurement superposition on the input band, the
+    record band reads `s` with probability exactly `|α s|²`.
 
-    WHAT IS ASSUMED ABOUT THE PRE-MEASUREMENT STATE: it is
+    What is assumed about the pre-measurement state: it is
     `superOf dim (Finset.range (2^n)) α (bandAssign 0 n)` — an arbitrary superposition over the
-    `2^n` computational-basis states of the input band `[0,n)`, with EVERY other wire (ancillas
+    `2^n` computational-basis states of the input band `[0,n)`, with every other wire (ancillas
     and the whole record band) at `|0⟩`.  That is exactly the shape L1's
     `grover_iterate_on_superOf_unconditional` produces.  Nothing is assumed about `α`: no
     normalisation, no positivity.
@@ -431,7 +431,7 @@ theorem readsProb_recLoop_superOf (dim n rec s : Nat) (hnr : n ≤ rec) (hfit : 
   rw [Finset.sum_congr rfl hstep,
     Finset.sum_eq_single_of_mem s (Finset.mem_range.mpr hs) (fun b _ hb => ite_eq_right hb), ite_eq_left rfl]
 
-/-- The same number as a REAL squared modulus, which is the shape `groverProb` is stated in. -/
+/-- The same number as a real squared modulus, which is the shape `groverProb` is stated in. -/
 theorem readsProb_recLoop_superOf_normSq (dim n rec s : Nat) (hnr : n ≤ rec)
     (hfit : rec + n ≤ dim) (hs : s < 2 ^ n) (α : Nat → ℂ) :
     readsProb dim rec n s
@@ -458,11 +458,11 @@ theorem recLoop_eq_foldl (dim rec : Nat) : ∀ m : Nat,
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-- THE ELABORATED RECORD BAND LOWERS TO A FOLD OF `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC`s — the EQUATIONAL companion of
+/-- The elaborated record band lowers to a fold of `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC`s — the equational companion of
     `FormalRV.Examples.Grover.Spec.recordBand_lowers`, which only says `isSome`.
 
     **The record index is not shifted by `off`.**  `Circ.toBaseCom`'s `.measure` / `.cif` arms
-    shift the QUBIT index by `off` and leave the RECORD index alone, matching `Circ.runAt`
+    shift the qubit index by `off` and leave the record index alone, matching `Circ.runAt`
     (`rd s.c (c.eval env aenv)` against `rd s.q (off + …)`), so the emitted record index is
     `recE.eval … + (0 + k)` with no `off +`.  The Grover program uses only `off = 0`.
 
@@ -483,7 +483,7 @@ theorem recordBand_lowers_eq {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g 
       FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
     rfl) _
 
-/-- AT GROVER'S OWN ENVIRONMENT the record band IS `recLoop dim (rec + n) n`.
+/-- At Grover's own environment the record band is `recLoop dim (rec + n) n`.
 
     The band base is `rec + n`, not `rec`.  Under the 0-based private-record convention a
     program's surface slot `c[j]` denotes record wire `qubits + j`, and `grover` declares
@@ -505,7 +505,7 @@ theorem grover_recordBand_is_recLoop (dim n k s anc rec : Nat) (g : Nat) :
     = (List.range n).foldl (fun acc j => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim j (rec + n + j))) Com.cskip
   simp only [Nat.sub_zero, Nat.zero_add]
 
-/-- **THE READ-OFF, ON THE PROGRAM'S OWN LOWERING.**  `Crec` is quantified and pinned by the
+/-- **The read-off, on the program's own lowering.**  `Crec` is quantified and pinned by the
     lowering equation, so nothing here is about a circuit invented in this file.
 
     **There is no separation hypothesis.**  "The record band starts above the data band" is, with
@@ -528,12 +528,12 @@ theorem grover_readsProb_of_premeasurement
   rw [hEq]
   exact readsProb_recLoop_superOf dim n (rec + n) s (Nat.le_add_left n rec) hfit hs α
 
-/-- NON-VACUITY ANCHOR: `recLoop 6 4 2` is LITERALLY the record-band subterm of
+/-- Non-vacuity anchor: `recLoop 6 4 2` is literally the record-band subterm of
     `FormalRV.Examples.Grover.Spec.gN_lower` (`FormalRV/Examples/Grover/GadgetSpec.lean`), by `rfl`.
 
-    **THE TERM CHANGED WITH THE CELL, AND IT WAS RE-READ OFF `gN_lower`, NOT GUESSED.**  Each
+    **The term changed with the cell, and it was re-read off `gN_lower`, not guessed.**  Each
     cell was `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`; it is now
-    `meas q (X r) cskip ⨾ meas r (X q) cskip`.  Two `Com.meas` per released qubit as before, but ONE
+    `meas q (X r) cskip ⨾ meas r (X q) cskip`.  Two `Com.meas` per released qubit as before, but one
     `Com.embedU` where there were two — the Clifford `groverCost` lost. -/
 theorem recLoop_matches_gN_lower :
     recLoop 6 4 2 =

@@ -878,7 +878,7 @@ theorem stepCtx_values (c : Ctx) (dim D cl modulus dlogBase cb k : Nat)
     by simpa [stepCtx, Ctx.withVar, Ctx.lookupVar] using! hv.hdb,
     by simp [stepCtx, Ctx.withVar, Ctx.lookupVar]⟩
 
-/-- the loop's trip `k` IS the step's lowered body at trip `k`'s values -/
+/-- the loop's trip `k` is the step's lowered body at trip `k`'s values -/
 theorem cell_eq (dim D cl modulus dlogBase cb k : Nat) :
     l2Cell dim D cl modulus dlogBase cb k =
       HoareLoop2StepCoherent.command dim (D - 3 - k + 2) cl modulus dlogBase (cbAt D cb k) := rfl

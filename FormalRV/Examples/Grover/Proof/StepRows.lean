@@ -28,16 +28,16 @@ open FormalRV.Arithmetic
 
 /-! ## §16 The three remaining Grover blocks, bound — and their arms, pinned
 
-**THESE THREE ROWS WERE NOT "UNPROVED". THEY WERE UNSTATABLE.**  `specTriple <Req> …` needs a
+**These three rows were not "unproved". They were unstatable.**  `specTriple <Req> …` needs a
 `Req`, and until this section `Grover.prog`'s `groverStep`, `groverIterate` and `groverProgram`
-had NO `qparmspec_def` anywhere in the tree — so no theorem about them could be written down at
+had no `qparmspec_def` anywhere in the tree — so no theorem about them could be written down at
 all.  An unstatable row and an unproved row are two different grades.
 
-Binding them is also the only compiled proof that the blocks PARSE.  All three elaborate.
+Binding them is also the only compiled proof that the blocks parse.  All three elaborate.
 
-**THE PINS BELOW ARE THE POINT, NOT DECORATION.**  Each is `rfl` against the `qparmspec_def`
-constant, so it states what the FILE says — and it is what turns a `.prog` edit, or a change to
-`Parser.lean` underneath, from a silent re-meaning into a RED build.  (`Grover.prog` was edited
+**The pins below are the point, not decoration.**  Each is `rfl` against the `qparmspec_def`
+constant, so it states what the file says — and it is what turns a `.prog` edit, or a change to
+`Parser.lean` underneath, from a silent re-meaning into a red build.  (`Grover.prog` was edited
 at `e4bb41dc` and `prog-edit-does-not-invalidate-the-olean` means a green build can be reading the
 old text; these pins are the counter-measure.) -/
 
@@ -45,30 +45,30 @@ qparmspec_def grStepReq    from "FormalRV/Examples/Grover/Grover.prog" for "grov
 qparmspec_def grIterReq    from "FormalRV/Examples/Grover/Grover.prog" for "groverIterate"
 qparmspec_def grProgramReq from "FormalRV/Examples/Grover/Grover.prog" for "groverProgram"
 
-/-- the two gadget blocks open with the AMPLITUDE binder `∀α`; the PROGRAM opens with none. -/
+/-- the two gadget blocks open with the amplitude binder `∀α`; the program opens with none. -/
 theorem grStep_binders    : grStepReq.binders    = [("α", none)] := rfl
 theorem grIter_binders    : grIterReq.binders    = [("α", none)] := rfl
 theorem grProgram_binders : grProgramReq.binders = []            := rfl
 
 /-! ### §16a Which `specTriple` arm each row takes — one `rfl` decides the bucket
 
-`specTriple` dispatches on `Assertion.asWriter ensures`: `some w` is BAND STABILISATION (a
-measurement on wires the `ensures` does not name is harmless), `none` is a FULL `dim`-wire
-rank-one DENSITY EQUALITY.  For a block that MEASURES, the `none` arm is false by construction —
+`specTriple` dispatches on `Assertion.asWriter ensures`: `some w` is band stabilisation (a
+measurement on wires the `ensures` does not name is harmless), `none` is a full `dim`-wire
+rank-one density equality.  For a block that measures, the `none` arm is false by construction —
 the record band carries a mixture the `ensures` grammar cannot name.  So this pair of facts, and
 not a reading of the gadget body, is what sorts a row into "reachable" or "blocked". -/
 
-/-- `none` arm — but `groverStep` does NOT measure, so the equality is sound for it.  An
-    EQUALITY composes by transitivity, which is exactly the route: `groverOracle ⨾ groverDiffusion`. -/
+/-- `none` arm — but `groverStep` does not measure, so the equality is sound for it.  An
+    equality composes by transitivity, which is exactly the route: `groverOracle ⨾ groverDiffusion`. -/
 theorem grStep_ensures_is_not_a_writer :
     grStepReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some false := rfl
 
 theorem grIter_ensures_is_not_a_writer :
     grIterReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some false := rfl
 
-/-- **AND THE PROGRAM IS THE OTHER WAY ROUND.**  `groverProgram` measures every data wire and
+/-- **And the program is the other way round.**  `groverProgram` measures every data wire and
     conditionally resets it, yet its `ensures` is the bare writer `|0⟩_q[0, rec+n)` — so it takes
-    the STABILISATION arm, which ignores the record band.  That is why a measuring PROGRAM is
+    the stabilisation arm, which ignores the record band.  That is why a measuring program is
     reachable while the measuring gadget `gadgetPaper` is not: the difference is the shape of the
     `ensures`, not the presence of a measurement. -/
 theorem grProgram_ensures_is_a_writer :
@@ -79,19 +79,19 @@ obligation
 
 The two blocks are written identically in `Grover.prog` (bodies and spec columns alike), and a
 handoff recorded them as "field-for-field equal".  **They are not**: `grStepReq = grIterReq` is
-NOT a definitional equality — at minimum the `name` field differs, and `SpecBlock` carries more
+not a definitional equality — at minimum the `name` field differs, and `SpecBlock` carries more
 than the three fields the obligation reads.
 
-What IS true is better, because it is exactly what a row needs: `specTriple` reads `binders`,
-`assumes` and `ensures` and nothing else, and those three ARE `rfl`-equal.  So ONE proof discharges
-BOTH rows — via `specTriple_grStep_eq_grIter` below, not via block equality. -/
+What is true is better, because it is exactly what a row needs: `specTriple` reads `binders`,
+`assumes` and `ensures` and nothing else, and those three are `rfl`-equal.  So one proof discharges
+both rows — via `specTriple_grStep_eq_grIter` below, not via block equality. -/
 
 theorem grStep_assumes_eq_grIter  : grStepReq.assumes  = grIterReq.assumes  := rfl
 theorem grStep_ensures_eq_grIter  : grStepReq.ensures  = grIterReq.ensures  := rfl
 theorem grStep_requires_eq_grIter : grStepReq.requires = grIterReq.requires := rfl
 theorem grStep_binders_eq_grIter  : grStepReq.binders  = grIterReq.binders  := rfl
 
-/-- **ONE PROOF CLOSES BOTH ROWS.**  The two obligations are the SAME `Prop`, definitionally
+/-- **One proof closes both rows.**  The two obligations are the same `Prop`, definitionally
     — so whichever of `groverStep` / `groverIterate` is proved first, this transports it to the
     other with no second argument.  Stated as an equality of `Prop`s rather than an `Iff` so it
     can be used by `rw` in either direction. -/
@@ -99,9 +99,9 @@ theorem specTriple_grStep_eq_grIter (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : 
     (C : FormalRV.Framework.BaseCom dim) :
     specTriple grStepReq de fuel c dim C = specTriple grIterReq de fuel c dim C := rfl
 
-/-- **ANTI-VACUITY FOR §16.**  Every theorem above is an `rfl`, and an `rfl` about a constant
+/-- **Anti-vacuity for §16.**  Every theorem above is an `rfl`, and an `rfl` about a constant
     that failed to parse would still typecheck if the constant were a default/empty block.  This
-    witnesses that the three `Req`s carry REAL content: each has both an `assumes` and an
+    witnesses that the three `Req`s carry real content: each has both an `assumes` and an
     `ensures`, and the two gadget blocks really do carry the `∀α` prefix (an empty binder list
     would make `grStep_binders` above vacuously agree with `grProgram_binders`). -/
 theorem grNewRows_are_present :
@@ -109,7 +109,7 @@ theorem grNewRows_are_present :
   && grIterReq.assumes.isSome    && grIterReq.ensures.isSome
   && grProgramReq.assumes.isSome && grProgramReq.ensures.isSome) = true := rfl
 
-/-- and the two binder pins are not the SAME pin: the gadget prefix and the program's really do
+/-- and the two binder pins are not the same pin: the gadget prefix and the program's really do
     differ, so `grStep_binders` is not vacuously agreeing with `grProgram_binders`.
     `SpecBlock`/`SExpr` have no `DecidableEq` (a `decide` here fails to synthesise one), so this
     goes through the two `rfl` pins rather than through a decision procedure. -/
@@ -125,24 +125,24 @@ theorem grStep_binders_ne_grProgram : grStepReq.binders ≠ grProgramReq.binders
 
 /-! ## §L `l1Update` as a value — the piece `groverStep`/`groverIterate` were missing
 
-`l1Update` APPEARED NOWHERE IN THIS FILE: no lookup pin, no unfold, no value lemma — while
+`l1Update` appeared nowhere in this file: no lookup pin, no unfold, no value lemma — while
 every other Grover define has all three.  That, and not the physics, is what left the two step
 rows open.
 
-AND THE REASON IT WAS MISSING IS ONE GENERALISATION.  `l1Update`'s body sums `grvMark(s,α)(y)`
+And the reason it was missing is one generalisation.  `l1Update`'s body sums `grvMark(s,α)(y)`
 over the `Σ`-binder `y`, but the shipped `gr_grvMark_value` is pinned to the variable `x`, so it
 does not apply to the cell.  `gr_grvMark_unfold` already takes the argument as an arbitrary
-`SExpr`, so `gr_grvMark_value_gen` below is the SAME proof with `X` free.
+`SExpr`, so `gr_grvMark_value_gen` below is the same proof with `X` free.
 
-WHAT IT SAYS: `l1Update` is `grvMark` minus twice the marked mean — i.e. `grvNegDiffuse` applied
-to the MARKED family, since `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is exactly why one
+What it says: `l1Update` is `grvMark` minus twice the marked mean — i.e. `grvNegDiffuse` applied
+to the marked family, since `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is exactly why one
 Grover iteration is `groverOracle ⨾ groverDiffusion`, and it was checked numerically (0.000e+00
-over 109200 points) BEFORE any of this was written.
-It is NOT the nested call `grvNegDiffuse(n, grvMark(s,α))(x)` — that parses with the inner
+over 109200 points) before any of this was written.
+It is not the nested call `grvNegDiffuse(n, grvMark(s,α))(x)` — that parses with the inner
 `grvMark` as a scalar `.app` and silently drops the oracle, which is the defect `e4bb41dc` deleted.
-The VALUES coincide; the SPELLINGS must not. -/
+The values coincide; the spellings must not. -/
 
-/-- `gr_grvMark_value` AT AN ARBITRARY ARGUMENT EXPRESSION.
+/-- `gr_grvMark_value` at an arbitrary argument expression.
 
 The shipped `gr_grvMark_value` is pinned to the variable `x`.  `l1Update`'s `Σ` binds `y`, so
 its cell is `grvMark(s,α)(y)` and that lemma does not apply.  `gr_grvMark_unfold` already takes
@@ -202,7 +202,7 @@ theorem gr_l1Update_unfold (F : Nat) (c : Ctx) (N S A X : SExpr) :
   rw [gr_l1Update_lookup]
   rfl
 
-/-- the MARKED family summed over the band — `ampSum`'s counterpart for `grvMark(s,α)`. -/
+/-- the marked family summed over the band — `ampSum`'s counterpart for `grvMark(s,α)`. -/
 def markSum (c : Ctx) (sv N : Nat) : ℂ :=
   (List.range N).foldl
     (fun acc k => acc + (c.lookupAmp "α" k
@@ -231,10 +231,10 @@ theorem gr_markSum_value (F : Nat) (c : Ctx) (bd : SExpr) (sv N : Nat)
   simp only [hcell, markSum]
 
 set_option maxHeartbeats 1000000 in
-/-- **`l1Update` AS A VALUE** — the piece `groverStep`'s row was missing.
+/-- **`l1Update` as a value** — the piece `groverStep`'s row was missing.
 
 It is `grvMark` minus twice the marked mean, which is exactly `grvNegDiffuse` applied to the
-MARKED family: `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is what makes one Grover
+marked family: `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is what makes one Grover
 iteration `oracle ⨾ negDiffusion` — verified numerically at 0.000e+00 over 109200 points before
 this was written. -/
 theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
@@ -282,21 +282,21 @@ theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
 
 /-! ## §16c The step row — `groverOracle ⨾ groverDiffusion`, and both rows with it
 
-§16a already said the route: the `none` arm is an EQUALITY and an equality composes by
+§16a already said the route: the `none` arm is an equality and an equality composes by
 transitivity.  Both neighbours go through `specTriple_of_conjugation`, so the composition happens
-at the MATRIX level — `M_step = gdMat ∘ (maskMat·mczMat·maskMat)`, with `conjBy_useq` supplying the
+at the matrix level — `M_step = gdMat ∘ (maskMat·mczMat·maskMat)`, with `conjBy_useq` supplying the
 `ConjBy` for the sequence.  Nothing is added to the rail.
 
-THE ONE THING THAT WAS MISSING WAS §L's `l1Update` VALUE CHAIN, and with it the branch algebra is
-the diffusion driver's, instantiated at the MARKED amplitudes instead of at `α`: `oracle_branch`
+The one thing that was missing was §L's `l1Update` value chain, and with it the branch algebra is
+the diffusion driver's, instantiated at the marked amplitudes instead of at `α`: `oracle_branch`
 turns `α j` into `grvMark`'s value, `hact` applies the reflection, and `gd_sum_identity` collects
 the sum.  `gr_l1Update_value` is what makes the right-hand side meet it.
 
-THE MATHS WAS SETTLED NUMERICALLY BEFORE ANY OF IT WAS WRITTEN — `l1Update ≡ negDiffuse ∘ mark`
+The maths was settled numerically before any of it was written — `l1Update ≡ negDiffuse ∘ mark`
 to 0.000e+00 over 109200 points, one iteration reproducing `l1Update` to 1.6e-15, and a `+diffusion`
 control breaking by 3.0.  That is why the driver landed on the first compile.
 
-FUEL: the row sits at `F+3` because `l1Update` needs three levels; `oracle_branch` is
+Fuel: the row sits at `F+3` because `l1Update` needs three levels; `oracle_branch` is
 instantiated at `F+1` so its own `F'+2` lands on the same `F+3`.  One off and the `l1Update` call
 bottoms out at `0` and the row would be a well-typed false claim. -/
 
@@ -308,7 +308,7 @@ theorem grStep_ensures : grStepReq.ensures
         [SExpr.var "n", SExpr.var "s", SExpr.var "α"] (SExpr.var "x")) } := rfl
 
 set_option maxHeartbeats 4000000 in
-/-- **ONE GROVER ITERATION MEETS ITS SPEC** — `groverOracle ⨾ groverDiffusion`. -/
+/-- **One Grover iteration meets its spec** — `groverOracle ⨾ groverDiffusion`. -/
 theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
     (CO CD : FormalRV.Framework.BaseCom dim)
     (MK MD : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
@@ -388,7 +388,7 @@ theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
   rw [Finset.sum_congr rfl hL, Finset.sum_congr rfl hR]
   exact gd_sum_identity (2 ^ n) mk _ _
 
-/-- **`groverStep` MEETS ITS SPEC** at `n ≥ 3`. -/
+/-- **`groverStep` meets its spec** at `n ≥ 3`. -/
 theorem groverStep_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
     (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))
@@ -407,7 +407,7 @@ theorem groverStep_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
     (fun j hj => gdMat_on_input_band dim m0 anc j hanc hdim hj)
     (by omega) hanc hdim hslt hnc hsc hac
 
-/-- **AND `groverIterate` — the SAME obligation, so one proof closes both.** -/
+/-- **And `groverIterate` — the same obligation, so one proof closes both.** -/
 theorem groverIterate_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
     (hnc : c.lookupVar "n" = ((m0+3 : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
     (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ))

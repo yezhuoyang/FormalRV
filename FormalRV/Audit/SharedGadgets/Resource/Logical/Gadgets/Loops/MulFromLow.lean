@@ -26,11 +26,11 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §16c The cost witnesses
 
-SPELLED TO MATCH THE `define` CHAIN'S EVALUATION ORDER, as §14c's note demands: `toff` is
-`low * (2 * bits) + bits * (2 * bits)` and NOT `(low + bits) * 2 * bits`. -/
+Spelled to match the `define` chain's evaluation order, as §14c's note demands: `toff` is
+`low * (2 * bits) + bits * (2 * bits)` and not `(low + bits) * 2 * bits`. -/
 
-/-- the `low`-wide twin of `mulAccCliffN`.  Note the `bits` in `popcN _ bits` does NOT narrow —
-only the RANGE does; that is exactly what `cliffMulAccConstLow`'s `Σ i < low` says. -/
+/-- the `low`-wide twin of `mulAccCliffN`.  Note the `bits` in `popcN _ bits` does not narrow —
+only the range does; that is exactly what `cliffMulAccConstLow`'s `Σ i < low` says. -/
 def mulAccLowCliffN (bits cst low : Nat) : Nat :=
   ∑ i ∈ Finset.range low,
     (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ i) % 2 ^ bits) bits + 4 * bits)
@@ -45,7 +45,7 @@ def mulFromLowCliffN (bits cst cstInv low : Nat) : Nat :=
 circuit the artifact contains.  In the `resource` line `toffCosetPrep` takes `(bits, cm)` and
 `cliffCosetPrep` delegates to `cliffMulFromLow`; both lookups below are `rfl` against the parse. -/
 
-/-- SPELLED IN THE `define` CHAIN'S ORDER: `toffCosetPrep(bits, cm) = toffMulFromLow(bits, cm)
+/-- Spelled in the `define` chain's order: `toffCosetPrep(bits, cm) = toffMulFromLow(bits, cm)
     + toffRelocAdder(bits)`, i.e. `(cm·(2·bits) + bits·(2·bits)) + 2·bits`. -/
 def cosetPrepLowCost (bits cm nn ninv kk : Nat) : Cost :=
   { t := 7 * (cm * (2 * bits) + bits * (2 * bits) + 2 * bits),

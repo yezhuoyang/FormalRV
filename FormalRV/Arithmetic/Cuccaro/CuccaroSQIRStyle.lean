@@ -83,7 +83,7 @@ theorem cuccaro_maj_chain_inv_wellTyped
 /-! ## SQIR-faithful ancilla count. -/
 
 /-- **SQIR-faithful ancilla count** (Coq `ModMult.v` line 72).
-SQIR uses `3 * n + 11` ancilla qubits for `modmult_rev`, NOT the
+SQIR uses `3 * n + 11` ancilla qubits for `modmult_rev`, not the
 `2 * n + 1` Lean placeholder.  We expose this separately to avoid
 silently patching the Lean placeholder while still making the real
 SQIR value available for parallel SQIR-faithful Lean development. -/
@@ -233,7 +233,7 @@ After this:
 - All workspace positions q_start..q_start + 2*bits are restored to input.
 - `flagPos` qubit's value is XOR'd with `decide (N ≤ x)`.
 
-The flag qubit `flagPos` must be OUTSIDE the workspace range
+The flag qubit `flagPos` must be outside the workspace range
 `[q_start, q_start + 2*bits]`. -/
 
 /-- **SQIR-style compare-constant candidate gate** with explicit flag
@@ -248,7 +248,7 @@ def sqir_style_compareConst_candidate
                      (cuccaro_prepareConstRead bits q_start (2^bits - N)))))
 
 /-- **WellTyped for the SQIR-style comparator candidate.**  Requires
-both the workspace range `q_start + 2*bits + 1 ≤ dim` AND
+both the workspace range `q_start + 2*bits + 1 ≤ dim` and
 `flagPos < dim`, plus `flagPos ≠ q_start + 2 * bits` (the CNOT's
 controls and targets must differ). -/
 theorem sqir_style_compareConst_candidate_wellTyped
@@ -333,7 +333,7 @@ The SQIR-style candidate's output at `flagPos` equals
 `decide (N ≤ x)`, when the input is `cuccaro_input_F q_start false 0 x`
 and `flagPos > q_start + 2*bits`. -/
 
-/-- **HEADLINE — flag-copy theorem.**  After running the SQIR-style
+/-- **Headline — flag-copy theorem.**  After running the SQIR-style
 comparator candidate on the input encoding `cuccaro_input_F q_start
 false 0 x`, the external flag qubit at `flagPos` holds
 `decide (N ≤ x)`. -/
@@ -396,7 +396,7 @@ theorem sqir_style_compareConst_candidate_underflow_flag
 
 /-! ## Packaged comparator primitive (flag + WellTyped). -/
 
-/-- **HEADLINE — packaged SQIR-style comparator primitive (flag-only).**
+/-- **Headline — packaged SQIR-style comparator primitive (flag-only).**
 Combines WellTyped at the SQIR-faithful dimension with the flag-copy
 theorem.  Workspace restoration is established structurally by
 construction (forward-CX-uncompute pattern) but the full per-position
@@ -558,7 +558,7 @@ theorem cuccaro_maj_chain_inv_commute_update_outside_workspace
 
 /-! ## Workspace restoration. -/
 
-/-- **HEADLINE — workspace restoration (at-position).**  At any
+/-- **Headline — workspace restoration (at-position).**  At any
 workspace position `q ∈ [q_start, q_start + 2*bits]`, the
 SQIR-style comparator candidate restores the input value. -/
 theorem sqir_style_compareConst_candidate_workspace_restored_at
@@ -596,7 +596,7 @@ theorem sqir_style_compareConst_candidate_workspace_restored_at
       cases f (q_start + 2 * i + 2) <;> cases (2^bits - N).testBit i <;> rfl
     · rw [cuccaro_maj_chain_inv_after_chain_eq_id bits q_start
           (Gate.applyNat (cuccaro_prepareConstRead bits q_start (2^bits - N)) f)]
-  · -- q is NOT a read position. Outer P at_other.
+  · -- q is not a read position. Outer P at_other.
     push_neg at hq_read
     have h_not_read : ∀ i, i < bits → q ≠ q_start + 2 * i + 2 := by
       intros i hi h_eq
@@ -681,7 +681,7 @@ theorem sqir_style_compareConst_candidate_top_carry_restored
 
 /-! ## Fully clean comparator bundle. -/
 
-/-- **HEADLINE — FULLY CLEAN SQIR-style comparator primitive.**
+/-- **Headline — fully clean SQIR-style comparator primitive.**
 At the SQIR-faithful dimension `3*bits + 11`:
 - WellTyped;
 - `flagPos` gets `decide (N ≤ x)`;

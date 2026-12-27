@@ -68,7 +68,7 @@ theorem ofPost'_at_zero_nontrivial (a N m : Nat) (ha : a % N ≠ 1) :
       simp only [FormalRV.SQIRPort.OF_post', ih, ofPostStep_at_zero]
       simp [FormalRV.SQIRPort.modexp, ha]
 
-/-- **THE WHOLE POINT.**  From the measurement outcome `0` the classical order-finding
+/-- **The whole point.**  From the measurement outcome `0` the classical order-finding
 post-processor returns `1` — not `0` — as soon as `a ≡ 1 (mod N)`. -/
 theorem ofPost_at_zero (a N m : Nat) :
     FormalRV.SQIRPort.OF_post a N 0 m = if a % N = 1 then 1 else 0 := by
@@ -203,16 +203,16 @@ theorem log_pos_of_W (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
   obtain ⟨r, ⟨ha0, haN⟩, -⟩ := shor_W_basic hw
   exact Nat.log_pos (by norm_num) (by omega)
 
-/-! §E  THE EXACT EXTENT OF THE HOLE. -/
+/-! §E  The exact extent of the hole. -/
 
-/-- **`Com.cskip` SATISFIES `S` EXACTLY AT THE DEGENERATE BASE.**  Not "unproved": an iff, at every
-`W`-admitted environment.  This is the theorem that made `W6` the RIGHT repair rather than a guess:
+/-- **`Com.cskip` satisfies `S` exactly at the degenerate base.**  Not "unproved": an iff, at every
+`W`-admitted environment.  This is the theorem that made `W6` the right repair rather than a guess:
 it proves the do-nothing program already failed `shor_S` everywhere else, so excluding
 `a ≡ 1 (mod N)` removes the hole and takes nothing else with it.
 
 With `W6` in force the right-hand side is now unsatisfiable under `hw`
 (`shor_W_excludes_the_degenerate_base`), which is precisely why `shor_NF4_refuted` follows.  The
-statement is kept in iff form because the `←` direction is what LOCALISES the hole — read it as
+statement is kept in iff form because the `←` direction is what localises the hole — read it as
 *"and there is no other point where `cskip` gets in"*. -/
 theorem shor_S_cskip_iff (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
     shor_S dim env Com.cskip ↔ look env "a" % look env "N" = 1 := by
@@ -256,12 +256,12 @@ theorem shor_S_cskip_iff (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
 def witnessEnv : VarEnv :=
   [("m", 3), ("bits", 2), ("N", 2), ("a", 1), ("ainv", 1), ("rec", 14)]
 
-/-- …and it IS degenerate: `a ≡ 1 (mod N)`. -/
+/-- …and it is degenerate: `a ≡ 1 (mod N)`. -/
 theorem witnessEnv_is_degenerate : look witnessEnv "a" % look witnessEnv "N" = 1 := rfl
 
-/-- **IT CLEARS EVERY OTHER CLAUSE.**  The statement is `shor_W`'s body with `W6` deleted, spelt
+/-- **It clears every other clause.**  The statement is `shor_W`'s body with `W6` deleted, spelt
     out rather than cited, so that the exclusion cannot be confused with a `W` that was already
-    failing for some second reason.  ⇒ `W6` is SEPARATING: `W1`–`W5` do not imply it. -/
+    failing for some second reason.  ⇒ `W6` is separating: `W1`–`W5` do not imply it. -/
 theorem witnessEnv_satisfies_W1_through_W5 :
     0 < look witnessEnv "m" ∧ 0 < look witnessEnv "bits"
     -- The bound `r < 2^m` is the one the parsed `W` carries (`SProp` has only bounded
@@ -299,7 +299,7 @@ theorem witnessEnv_is_excluded : ¬ shor_W 20 witnessEnv := fun hw =>
   shor_W_excludes_the_degenerate_base 20 witnessEnv hw witnessEnv_is_degenerate
 
 /-- The layout half survives the exclusion (it is `W1`/`W4`, untouched), so the Born read-off below
-    is still available AT the excluded point. -/
+    is still available at the excluded point. -/
 theorem witnessEnv_layout : LayoutOK 20 witnessEnv := by
   have hm : look witnessEnv "m" = 3 := rfl
   have hb : look witnessEnv "bits" = 2 := rfl
@@ -307,7 +307,7 @@ theorem witnessEnv_layout : LayoutOK 20 witnessEnv := by
   have haw : arithWidth (look witnessEnv "bits") = 11 := rfl
   exact ⟨by omega, by omega, by omega⟩
 
-/-- **THE HOLE WAS REAL.**  `shor_S`'s `∀ r … Order …` HAS an instance at the excluded point, so
+/-- **The hole was real.**  `shor_S`'s `∀ r … Order …` has an instance at the excluded point, so
     the number below is a real claim about a real success event, not an empty quantifier. -/
 theorem witness_order : FormalRV.SQIRPort.Order (look witnessEnv "a") 1 (look witnessEnv "N") := by
   have ha : look witnessEnv "a" = 1 := rfl
@@ -316,16 +316,16 @@ theorem witness_order : FormalRV.SQIRPort.Order (look witnessEnv "a") 1 (look wi
   · rw [ha, hN]; norm_num
   · intro s hs hs1; omega
 
-/-- …and the DO-NOTHING program scored `1` there, against a bound `κ/(log₂ 2)⁴ = κ < 1`.
+/-- …and the do-nothing program scored `1` there, against a bound `κ/(log₂ 2)⁴ = κ < 1`.
     This is what `W6` closes: not a technicality, a spec that the identity channel passed. -/
 theorem witness_prob_is_one : shorSuccessProb 20 witnessEnv Com.cskip 1 = 1 := by
   rw [successProb_cskip 20 witnessEnv witnessEnv_layout 1]
   unfold FormalRV.SQIRPort.r_found
   rw [ofPost_at_zero, ite_eq_left witnessEnv_is_degenerate, ite_eq_left rfl]
 
-/-! §G  **THE DISCHARGE.** -/
+/-! §G  **The discharge.** -/
 
-/-- **`NF4` IS REFUTED.**  ∀-parametrically, straight off `W6`: no `W`-admitted environment has
+/-- **`NF4` is refuted.**  ∀-parametrically, straight off `W6`: no `W`-admitted environment has
 `a ≡ 1 (mod N)` (`shor_W_excludes_the_degenerate_base`), and by `shor_S_cskip_iff` that is exactly
 the condition under which `Com.cskip` clears `shor_S`. -/
 theorem shor_NF4_refuted :
@@ -333,7 +333,7 @@ theorem shor_NF4_refuted :
   rintro ⟨dim, env, hw, hS⟩
   exact shor_W_excludes_the_degenerate_base dim env hw ((shor_S_cskip_iff dim env hw).mp hS)
 
-/-- **THE REPAIR, AS A THEOREM — routed through the repo's OWN reduction.**
+/-- **The repair, as a theorem — routed through the repo's own reduction.**
     `shor_N_refuted_of_W_excluding_the_degenerate_base` is consumed verbatim, so the discharge
     goes through `shor_N_refuted_of_NF4` (`FormalRV/Examples/Shor/GadgetSpec.lean`) and through
     `W6` and nowhere else. -/
@@ -344,7 +344,7 @@ theorem shor_N_refuted_of_W_excluding_the_degenerate_base
     rintro ⟨dim, env, hw, hS⟩
     exact hfix dim env hw ((shor_S_cskip_iff dim env hw).mp hS))
 
-/-- **`shorSpec`'s EIGHTH SLOT IS FILLED.**  All five limbs of `shor_N_false_at` are refuted:
+/-- **`shorSpec`'s eighth slot is filled.**  All five limbs of `shor_N_false_at` are refuted:
 `NF1`–`NF3` and `NF5` by `FormalRV/Examples/Shor/GadgetSpec.lean` §7a, `NF4` here. -/
 theorem shor_N_refuted_holds : shor_N_refuted :=
   shor_N_refuted_of_W_excluding_the_degenerate_base shor_W_excludes_the_degenerate_base
@@ -353,8 +353,8 @@ theorem shor_N_refuted_holds : shor_N_refuted :=
     base, `shor_N_false_at` is refuted, so `¬ ¬ shor_N_false_at` is false. -/
 theorem shor_N_false_at_is_refuted : ¬ shor_N_false_at := shor_N_refuted_holds
 
-/-- **THE SLOT PIN.**  `shorSpec`'s argument list minus the eighth: the `N` column is supplied
-    by `shor_N_refuted_holds`.  It is a FUNCTION, not a `GadgetSpec`: seven obligations remain, and
+/-- **The slot pin.**  `shorSpec`'s argument list minus the eighth: the `N` column is supplied
+    by `shor_N_refuted_holds`.  It is a function, not a `GadgetSpec`: seven obligations remain, and
     one of them (`hR`) is open — see §H. -/
 noncomputable def shorSpec_nRefutedFilled
     (hLow   : shor_lowers)      (hLoops : shor_loopsLive)

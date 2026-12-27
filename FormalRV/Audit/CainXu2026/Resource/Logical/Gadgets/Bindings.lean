@@ -22,7 +22,7 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 
 -- `Binding` is the one that carries `ctxOf`; without it `cxCtx` below elaborates to an
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
---   `autoImplicit` is OFF above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
+--   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets, for the same reason.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -34,10 +34,10 @@ open FormalRV.Audit.CainXu2026.ProgramProof
 Built from the PROGRAM's block (`cxTopReq`), as every lane does, because `ctxOf` reads the
 `q:` width off the block it is given.  It is sound to use it for the gadgets below for a reason
 worth stating rather than assuming: `ctxOf` sets `rbase` to that width, and
-`gadget-slot-base-is-added-twice-by-the-spec-reader` records that this is WRONG for a gadget that
+`gadget-slot-base-is-added-twice-by-the-spec-reader` records that this is wrong for a gadget that
 owns records — but every gadget proved in this file has `meas: 0` and no `c[…]` in its spec, so no
 `Space.c` band is ever read and the `rbase` value cannot matter.  **Do not copy this context to a
-MEASURING gadget without re-reading that memory.** -/
+measuring gadget without re-reading that memory.** -/
 noncomputable def cxCtx (dim n : Nat) : Ctx :=
   ctxOf cxTopReq dim [("n", n)]
 
@@ -49,7 +49,7 @@ theorem look_n (dim n : Nat) : (cxCtx dim n).lookupVar "n" = ((n : ℕ) : ℂ) :
 
 /-! ## §2 The parse pins
 
-`rfl` against the PARSE, so a drifting `.prog` moves these lines rather than silently changing
+`rfl` against the parse, so a drifting `.prog` moves these lines rather than silently changing
 what the column below is about.  Every list here was `#eval`'d off the artifact before it was
 written down — an obligation's shape is the parse, and a
 hand-written list that merely looks right will not close by `rfl`. -/

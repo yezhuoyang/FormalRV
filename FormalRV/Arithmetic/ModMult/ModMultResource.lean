@@ -16,7 +16,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- **SQIR modular multiplier — resource (THE headline, EXACT).**
+/-- **SQIR modular multiplier — resource (the headline, exact).**
 T-count `= 112 · bits²` for the verified MCP oracle, for any valid Shor base
 `a` and inverse `ainv` (coprime to an odd modulus `N > 1`). This is an exact
 equality, computed structurally from the construction. -/
@@ -29,7 +29,7 @@ theorem modmult_tcount (bits N a ainv : Nat)
   · have hc : Nat.Coprime ((N - ainv) % N) N := coprime_modsub ainv N hcopinv hpos hlt
     exact fun j _ => modmult_step_const_ne_zero ((N - ainv) % N) N hc hodd h1 j
 
-/-- **SQIR modular multiplier — verified-with-resource (resource AFTER
+/-- **SQIR modular multiplier — verified-with-resource (resource after
 correctness).** The single gate `modmult_MCP_gate bits N a ainv` is
 simultaneously (i) `MultiplyCircuitProperty a N`-correct and (ii) exactly
 `112 · bits²` T-gates. The resource is stated about exactly the verified gate. -/

@@ -66,7 +66,7 @@ open FormalRV.Audit.Gidney2025.PaperPointRequires (paper_point_satisfies_parsed_
 
 /-! ## §1  Array congruence
 
-`QParamCtxCongr` transports along contexts with EQUAL `arrs`.  Here two contexts may differ at the
+`QParamCtxCongr` transports along contexts with equal `arrs`.  Here two contexts may differ at the
 arrays named in `A`, provided the expression reads none of them (`arK`, the names under `.idx`). -/
 
 mutual
@@ -456,7 +456,7 @@ theorem paper_point_success_mass (hA2 : Assumption2 uP) :
 
 /-! ## §4  `EndToEnd` at the paper point -/
 
-/-- **`artifact_meets_spec_e2e` AT THE RSA-2048 PAPER POINT.**  At the context `pctx`
+/-- **`artifact_meets_spec_e2e` at the RSA-2048 paper point.**  At the context `pctx`
 (`rsa2048.inputs`, `N = RSA2048.N`, `P = 20980` certified primes, the tables `TR`), at every fuel,
 under the paper's Assumption 2 and on any machine layout whose data region covers the record
 register: the artifact's footprint is computed, and whenever it fits, the artifact meets the top
@@ -557,7 +557,7 @@ theorem paper_point_instantiates (D Bmax Rmax ab mb ma : Nat)
   obtain ⟨Gp, -, -, -, -, -, -, -, hi, -⟩ := groundFit_some h
   exact ⟨f, Gp, hi⟩
 
-/-- **`artifact_meets_printed_spec` AT THE RSA-2048 PAPER POINT.**  At the paper-point
+/-- **`artifact_meets_printed_spec` at the RSA-2048 paper point.**  At the paper-point
 context with the certified synthesis tables (`pctxS`), under the paper's Assumption 2 and on any
 machine layout whose data region covers the record register, at every fuel above the nesting fuel
 at which the artifact instantiates: the footprint is computed, and whenever it fits, the ideal

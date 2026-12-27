@@ -39,7 +39,7 @@ The whole block, as parsed:
       ensures   {{ |1⟩_q[ctrl] }}
 
 It is the smallest genuine triple in the three papers: no binder, one wire, one gate.  It is
-here FIRST because everything above it in the difficulty order reuses this exact skeleton —
+here first because everything above it in the difficulty order reuses this exact skeleton —
 `_lower` by `rfl` at a stated fuel, then §4's driver fed one basis action. -/
 
 /-! ### §2a The circuit: the parsed call, lowered
@@ -61,7 +61,7 @@ lowering and the existing band matrix. The former zero-background row has been r
 -/
 
 set_option maxHeartbeats 1000000 in
-/-- the Hadamard layer, reached through a CALL.  `Ex1.hBandCom` is the CONTIGUOUS band, and
+/-- the Hadamard layer, reached through a call.  `Ex1.hBandCom` is the contiguous band, and
 `hBandCom_eq_hBandComW` is what lets §14d′'s family-indexed bridge lower it. -/
 theorem hadamards_lower {aenv : ArrEnv} (dim regBase cm F : Nat) (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 3) env

@@ -32,14 +32,14 @@ cost is its trip count because `Circ.costN?` charges a `cif` **by its body** (`F
 `if n == 0 then b.costN? 0 …`).  §17a states that once, generically in the four index expressions,
 and both fans of every trip go through it.
 
-**THE `Σ` RUNS THE INDICES BACKWARDS, AND THAT IS THE WHOLE OF THE ARITHMETIC.**  The circuit's
+**The `Σ` runs the indices backwards, and that is the whole of the arithmetic.**  The circuit's
 trip `u` fans over `min(g, u+1)`; the `cliffQft` line sums `cliffGrad(g, w, k)` over `k < w−1`,
-whose `min` is `min(g, w−k)`.  Those are the SAME multiset — `k = w−2−u` — and
+whose `min` is `min(g, w−k)`.  Those are the same multiset — `k = w−2−u` — and
 `Finset.sum_range_reflect` is the step, exactly as §8's `rzCost` sum needed it.  Stated rather
 than absorbed: if the artifact ever re-indexes one side, `qft_cliff_sum` is the line that fails.
 
-THE `w` IN `cliffQft(w, g) = w + Σ …` IS THE `w` HADAMARDS, ONE PER `gQftStage`, AND ITS PLACE IS
-NOT COSMETIC: our per-trip Clifford count is `2·(min − 1) + (14g − 15) + 1`, and the trailing `+1`
+The `w` in `cliffQft(w, g) = w + Σ …` is the `w` Hadamards, one per `gQftStage`, and its place is
+not cosmetic: our per-trip Clifford count is `2·(min − 1) + (14g − 15) + 1`, and the trailing `+1`
 is the trip's own stage.  `1 + (w−1)` of those is the leading `w`.  A column that put the stage
 Cliffords inside `cliffGrad` would agree on the total and disagree on every partial sum. -/
 
@@ -75,7 +75,7 @@ theorem cost_call_head_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f 
       FormalRV.QParam.elab_forRange, hn]
   exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hhd (cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell)
 
-/-- **A `for 1 ≤ d < B` OF `when c[…]: CX(…)` COSTS `B − 1` CLIFFORDS** — generic in all four
+/-- **A `for 1 ≤ d < B` of `when c[…]: CX(…)` costs `B − 1` Cliffords** — generic in all four
     index expressions, because the `cif` guard never reaches the tally. -/
 theorem cif_fan_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bnd sE aE bE : GExpr) (nv : Nat) (hb : bnd.eval eenv aenv = nv + 1) :
@@ -91,7 +91,7 @@ theorem cif_fan_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, Cost.mk.injEq]
   and_intros <;> omega
 
-/-- ANTI-VACUITY for §17a — the fan really does count, and the `when` really is transparent:
+/-- Anti-vacuity for §17a — the fan really does count, and the `when` really is transparent:
     a two-trip fan costs `1`, a five-trip fan costs `4`. -/
 theorem cif_fan_cost_is_satisfiable :
     Circ.cost? [] [] (elabAt gGadgets [] 3 []
@@ -106,7 +106,7 @@ theorem gCtxQ_vars (dim w g : Nat) :
     (gCtxQ dim w g).vars =
       [ ("dim", ((dim : ℕ) : ℂ)), ("w", ((w : ℕ) : ℂ)), ("g", ((g : ℕ) : ℂ)) ] := rfl
 
-/-- trip `k` (the loop runs `u = 1 + k`): TWO fans of `min(g, u+1) − 1` CX, one
+/-- trip `k` (the loop runs `u = 1 + k`): two fans of `min(g, u+1) − 1` CX, one
     `gidneyAddNoCarry(g)` and one `gQftStage`.  Written at `g = jg + 2` for the same reason §16's
     trips are written at `j`: `gidneyAddNoCarry_elab_cost` is stated there. -/
 def qftTrip (jg k : Nat) : Cost :=
@@ -183,7 +183,7 @@ theorem cliffAdd_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (evalF_lit_any _ _ _ _)
 
 /-- `cliffGrad(g, w, j) = 2·(min(g, w−j) − 1) + (14g − 15)`, at arbitrary arguments.
-    THE `max(0, ·)` IS DISCHARGED, NOT DROPPED: it is `min(g, w−j) − 1`, and `2 ≤ g` together
+    The `max(0, ·)` is discharged, not dropped: it is `min(g, w−j) − 1`, and `2 ≤ g` together
     with `1 ≤ w − j` is exactly what makes it non-negative — the block's own `requires` supplies
     the first and the `Σ`'s own bound the second. -/
 theorem cliffGrad_app_value (F : Nat) (c : Ctx) (gE wE jE : SExpr) (gv wv jv : Nat)
@@ -300,14 +300,14 @@ theorem qft_rot_sum (w jg : Nat) :
   simp [qftTrip]
 
 /-- the `meas:` line's two shapes meet: `w` stage outcomes plus `(w−1)(g−1)` adder slots is
-    `1` (the hoisted stage) plus `(w−1)` trips of `(g−1) + 1`.  NOT `omega`'s job — the products
+    `1` (the hoisted stage) plus `(w−1)` trips of `(g−1) + 1`.  Not `omega`'s job — the products
     are non-linear in `w−1`, which is why `(w−1)·(jg+2)` has to be split by `ring` first. -/
 theorem qft_meas_total (w jg : Nat) (hw : 1 ≤ w) :
     1 + (w - 1) * (jg + 2) = w + (w - 1) * (jg + 1) := by
   have hsplit : (w - 1) * (jg + 2) = (w - 1) * (jg + 1) + (w - 1) := by ring
   omega
 
-/-- **THE REFLECTION.**  The circuit fans over `min(g, u+1)` at trip `u`; the `cliffQft`
+/-- **The reflection.**  The circuit fans over `min(g, u+1)` at trip `u`; the `cliffQft`
     line sums `min(g, w−k)` over `k < w−1`.  `k = w−2−u` matches them term for term, and
     `Finset.sum_range_reflect` is the whole of the step. -/
 theorem qft_cliff_sum (w jg : Nat) (hw : 1 ≤ w) :
@@ -478,7 +478,7 @@ theorem gQftMeasure_R_count_parsed (dim w jg : Nat) (hw : 1 ≤ w) :
       = 1 + ∑ k ∈ Finset.range (w - 1), (qftTrip jg k).cliff
     exact (qft_cliff_sum w jg hw).symm
 
-/-- **`gQftMeasure`'s COLUMN HOLDS** — five keys, all five constrained. -/
+/-- **`gQftMeasure`'s column holds** — five keys, all five constrained. -/
 theorem gQftMeasure_R_count_parsed_holds (dim wv jg : Nat) (env : VarEnv) (off : Nat)
     (bE wE gbE gE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (hwE : wE.eval env [] = wv) (hgE : gE.eval env [] = jg + 2) (hw : 1 ≤ wv) :
@@ -489,7 +489,7 @@ theorem gQftMeasure_R_count_parsed_holds (dim wv jg : Nat) (env : VarEnv) (off :
     (gQftMeasure_elab_cost env env off bE wE gbE gE cbE m hm wv jg hwE hgE)
     (gQftMeasure_R_count_parsed dim wv jg hw)
 
-/-- ANTI-VACUITY, **INSIDE THE BLOCK'S OWN `requires`.**  `gQftMeasure` requires
+/-- Anti-vacuity, **inside the block's own `requires`.**  `gQftMeasure` requires
     `0 < w ∧ 2 ≤ g ∧ (gradBase + 3·g ≤ base ∨ (base + w ≤ gradBase ∧ gradBase + 3·g ≤ top))
     ∧ base + w ≤ top ∧ top ≤ dim ∧ cb + w + (w−1)(g−1) ≤ dim ∧ top ≤ cb`.  At `w = 4, g = 3,
     gradBase = 0, base = 16, cb = 64, top = 20, dim = 128`: `0 < 4` ✓, `2 ≤ 3` ✓, `0 + 9 ≤ 16` ✓
@@ -509,8 +509,8 @@ theorem gQftMeasure_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "gQftMeasure" [.lit 16, .var "w", .lit 0, .lit 3, .lit 64] MapExpr.idM))
       = none := rfl
 
-/-- THE NEGATIVE CONTROL — **THE `min(g, u+1)` GUARD IS REAL.**  At `w = 4` the fan saturates
-    at `g`, so widening `g` from `3` to `4` must move the Clifford count by MORE than the adder's
+/-- The negative control — **the `min(g, u+1)` guard is real.**  At `w = 4` the fan saturates
+    at `g`, so widening `g` from `3` to `4` must move the Clifford count by more than the adder's
     own `14` per trip if the `min` is being read, and by exactly `3 × 14` if it is being ignored.
     Measured: `3 × 14 = 42` from the adders plus `2` from the one trip whose fan grows — `44`. -/
 theorem gQftMeasure_min_guard_is_live :

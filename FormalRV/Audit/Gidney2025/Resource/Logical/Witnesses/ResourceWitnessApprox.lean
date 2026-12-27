@@ -31,10 +31,10 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
-/-- THE TWO PRIMES' LEDGERS AT LITERAL ARGUMENTS.  NOT `rfl`: kernel defeq on a `Cost` whnf's the WHOLE ledger on both sides and blows `-M 8000`.
-    `simp only [onePrimeAt]` then `norm_num [pAtN]` touches only the ARGUMENTS, which is the whole point — the
-    reductions `pAtN 0 = 35597` and `1 * 8192 + 3072 = 11264` happen ONCE here instead of once per
-    table index inside a `decide`.  `onePrimeAt … 0` is also EXACTLY §31's subject term, which is
+/-- The two primes' ledgers at literal arguments.  Not `rfl`: kernel defeq on a `Cost` whnf's the whole ledger on both sides and blows `-M 8000`.
+    `simp only [onePrimeAt]` then `norm_num [pAtN]` touches only the arguments, which is the whole point — the
+    reductions `pAtN 0 = 35597` and `1 * 8192 + 3072 = 11264` happen once here instead of once per
+    table index inside a `decide`.  `onePrimeAt … 0` is also exactly §31's subject term, which is
     what lets `ResourceWitness.lean`'s numbers be spent on this witness. -/
 theorem onePrimeAt_witness_0 :
     onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 0
@@ -42,7 +42,7 @@ theorem onePrimeAt_witness_0 :
   simp only [onePrimeAt]
   norm_num [pAtN]
 
-/-- AND THE SECOND PRIME IS A DIFFERENT TERM, NOT A COPY: `44070 44071 8192 11264 10240 12288`
+/-- And the second prime is a different term, not a copy: `44070 44071 8192 11264 10240 12288`
     against `35596 35597 0 3072 2048 4096`.  Six of the eighteen arguments differ. -/
 theorem onePrimeAt_witness_1 :
     onePrimeAt 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8) 1
@@ -50,9 +50,9 @@ theorem onePrimeAt_witness_1 :
   simp only [onePrimeAt]
   norm_num [pAtN]
 
-/-- `rot = 0` ON EVERY PRIME AND ON THE TAIL.  THE VENTS ARE PHASE-ONLY CZs; a non-zero `rot`
-    here would mean the vent ledger had leaked into the rotation column.  NO `decide`:
-    `approxCost_rot` is symbolic, over ALL widths and BOTH tables — which is strictly more than the
+/-- `rot = 0` on every prime and on the tail.  The vents are phase-only CZs; a non-zero `rot`
+    here would mean the vent ledger had leaked into the rotation column.  No `decide`:
+    `approxCost_rot` is symbolic, over all widths and both tables — which is strictly more than the
     four totals this file could not check. -/
 theorem gApproxModexp_witness_rot :
     (approxCost 1 2 1 2 2 17 16 2 8 8 15 2 1 1 4 8192 0 2048 3072 4096 (fun j => (7 * j + 3) % 8) (fun j => (7 * j + 8) % 8)).rot = 0 :=

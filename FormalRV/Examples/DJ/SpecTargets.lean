@@ -30,13 +30,13 @@ namespace FormalRV.Examples.DJ.SpecTargets
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpecPPM.SpecParse
 open FormalRV.QParamSpecPPM.Obligation
--- `nparH` and `probe` are DECLARED IN THE PRIMER's targets (the two artifacts carry those
+-- `nparH` and `probe` are declared in the PRIMER's targets (the two artifacts carry those
 --   blocks byte-identically); the import alone does not bring the names into scope.
 open FormalRV.Examples.Primer.SpecTargets
 
 /-! ## §1 The three units (b2) already covers — single-qubit rotation axis
 
-`primer` and `DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
+`primer` and `DJ` carry these blocks byte-identically (12 of their 13 units are the same
 text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
 both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below is the `rfl` that
 holds that claim to the artifacts instead of to this comment. -/
@@ -57,7 +57,7 @@ example : djNparH = nparH := by rfl
 
 example : djProbe = probe := by rfl
 
--- …and the two artifacts PRINT the same rows for them, bound included.
+-- …and the two artifacts print the same rows for them, bound included.
 example : djNparH_artifact = nparH_artifact := by rfl
 
 example : djProbe_artifact = probe_artifact := by rfl
@@ -66,13 +66,13 @@ example : djProbe_artifact = probe_artifact := by rfl
 
 Without these, `ppmSpecSat` for the unit is a theorem about the empty set. -/
 
-/-! `native_decide` IS NOT AVAILABLE HERE AND THAT IS NOT AN INCONVENIENCE.  `SProp'.holds`
+/-! `native_decide` is not available here and that is not an inconvenience.  `SProp'.holds`
 evaluates through `SExpr.evalF`, which is ℂ-valued and `noncomputable`; there is no kernel
 evaluation to appeal to.  The witness has to be exhibited and the arithmetic actually done, which is
 the right shape — a satisfiability claim discharged by `decide` would be checking a `Bool` that the
 obligation does not mention. -/
 
--- THE `nparH` SATISFIABILITY WITNESS LIVES IN `Examples/Primer/SpecTargets.lean`, with the
+-- The `nparH` satisfiability witness lives in `Examples/Primer/SpecTargets.lean`, with the
 --   block it is about.
 
 /-! ## §T The printed rows are the transport of these exact rows

@@ -31,21 +31,21 @@ open FormalRV.QParam (elabAt)
 
 The spec pre-flight (`scripts/lean_checks/ProbeSpecPreflight.lean`) at
 `--pin ell=16,W3b=8,w3=2` (the block's `pAt(i) ≤ 2^ell` forces `ell ≥ 16`,
-`ell ≤ W3b·w3` then forces `W3b ≥ 8`) **AGREES on all five keys at `W3a = 2, 3, 4`** —
+`ell ≤ W3b·w3` then forces `W3b ≥ 8`) **agrees on all five keys at `W3a = 2, 3, 4`** —
 toffoli `11 / 355 / 699`, clifford `114 / 4951 / 9788`, meas `28 / 533 / 1038`.  `W3a = 2` is the
-DEGENERATE point (both loops run zero trips); `W3a = 3` and `4` are the live ones, and they are what
+degenerate point (both loops run zero trips); `W3a = 3` and `4` are the live ones, and they are what
 makes this measurement worth anything.
 
-THE SHAPE IS `head ⨾ head ⨾ head ⨾ (for j) ⨾ tail`, which is why neither §15a's
-`cost_call_forRange_sum_bdd` nor §17a's `cost_call_head_forRange_sum_bdd` fits: there is a TAIL as
+The shape is `head ⨾ head ⨾ head ⨾ (for j) ⨾ tail`, which is why neither §15a's
+`cost_call_forRange_sum_bdd` nor §17a's `cost_call_head_forRange_sum_bdd` fits: there is a tail as
 well as a head.  **That is not a missing rule** — `Grover.cost_seq` composes the two `for`s with the
 four straight-line statements directly, and §15a's bounded rule is applied twice, once per loop
-level.  The bounded form is REQUIRED at BOTH levels: `gLoop3Step`'s own `requires` is `2 ≤ j`, so
+level.  The bounded form is required at both levels: `gLoop3Step`'s own `requires` is `2 ≤ j`, so
 a `∀ k` cell hypothesis is unsatisfiable at `j < 2` for exactly the reason §15b measures.
 
-THE OUTER LOOP RUNS `j = 2 … W3a−1`, so trip `u` is `j = 2 + u` on the CIRCUIT side while
+The outer loop runs `j = 2 … W3a−1`, so trip `u` is `j = 2 + u` on the circuit side while
 `cliffL3`'s Σ index is `j` with the cube written `(j+2)·WB + k`.  `2 + u` and `u + 2` are the same
-number and DIFFERENT TERMS; `l3InnerT` below fixes ONE spelling so the table argument is one atom on
+number and different terms; `l3InnerT` below fixes one spelling so the table argument is one atom on
 both channels.  A `Σ` whose body's table offset differs by an association is a `cxTableN` atom
 mismatch, not an arithmetic one, and `omega` cannot see through it.
 -/
@@ -98,13 +98,13 @@ theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §23b The parse pin
 
-THE FOUR LONG SLOT EXPRESSIONS ARE `∃`-ABSTRACTED, AND THAT IS A CORRECTNESS DEVICE, NOT
-LAZINESS.  `Circ.costN?` prices by CONSTRUCTOR and never by slot, so the record-band arguments of
+The four long slot expressions are `∃`-abstracted, and that is a correctness device, not
+laziness.  `Circ.costN?` prices by constructor and never by slot, so the record-band arguments of
 `gLoop3Step`, `mxDescending` and `mzDescending` cannot move any number below.  Writing them out
-would put ~80 lines of hand-transcribed `GExpr` between the reader and the four arguments that DO
+would put ~80 lines of hand-transcribed `GExpr` between the reader and the four arguments that do
 matter — `2·w3`, `ell+1`, `modulus` and the table offset — and every one of those 80 lines is a
 place a `rfl` pin can be wrong in a way that still builds.  The `∃` says exactly what is claimed:
-the body has this shape for SOME slot expressions, and the price does not depend on which. -/
+the body has this shape for some slot expressions, and the price does not depend on which. -/
 
 theorem gLoop3_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop3" = some d
@@ -152,7 +152,7 @@ theorem gLoop3_defines :
 
 /-! ### §23c The three-level ledger -/
 
-/-- the TABLE OFFSET of inner step `(u, v)`, spelled ONCE.  Outer trip `u` is `j = u + 2`. -/
+/-- the table offset of inner step `(u, v)`, spelled once.  Outer trip `u` is `j = u + 2`. -/
 def l3InnerT (w3 W3b tv u v : Nat) : Nat :=
   tv + 2 ^ (2 * w3) + ((u + 2) * W3b + v) * 2 ^ (2 * w3)
 
@@ -182,15 +182,15 @@ def l3Total (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) : Cost :=
 
 /-! ### §23d The circuit half
 
-FIVE DISTINCT FUELS, COMPUTED FROM THE PARSE.  The body is `A ⨾ (B ⨾ (C ⨾ (LOOP ⨾ D)))`, so
+Five distinct fuels, computed from the parse.  The body is `A ⨾ (B ⨾ (C ⨾ (LOOP ⨾ D)))`, so
 `A` sits at `F₀−1`, `B` at `F₀−2`, `C` at `F₀−3`, and `LOOP` and `D` share `F₀−4`.  The outer
 `for` spends one more, its cell one, the inner `for` one, and `gLoop3Step` uses the proved fuel `45`
 (§22) ⇒ `F₀ − 4 ≥ 48`, i.e. `F₀ = f + 52` and the call `f + 53`. -/
 
-/-- RAIL MATERIAL — `elab_forRange` + §15a, for a `for` that is NOT the whole body of a call.
-    IT EXISTS BECAUSE `rw` IS SYNTACTIC AND `Circ.substE` IS NOT.  `elab_call_idM` leaves the body
+/-- Rail material — `elab_forRange` + §15a, for a `for` that is not the whole body of a call.
+    It exists because `rw` is syntactic and `Circ.substE` is not.  `elab_call_idM` leaves the body
     as `Circ.substE σ (Circ.forRange …)`, which `rw [elab_forRange]` cannot see through even though
-    the two are DEFEQ; `refine` against this lemma can, because it unifies up to reduction.  No new
+    the two are defeq; `refine` against this lemma can, because it unifies up to reduction.  No new
     induction — `cost_unrollAsc_sum_bdd` does all the work. -/
 theorem cost_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (v : String) (lo hi : GExpr) (cell : Circ) (x : Nat → Cost) (nv : Nat)
@@ -207,12 +207,12 @@ theorem cost_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   rw [FormalRV.QParam.elab_forRange gGadgets aenv f eenv v lo hi cell, hn]
   exact cost_unrollAsc_sum_bdd lenv aenv 0 x nv hcell
 
-/-! **THE ARGUMENTS ARE LITERALS HERE, AND THAT IS A DELIBERATE NARROWING.**  §21's `gLoop1`
-column is stated at arbitrary argument `GExpr`s because `gLoop1` is CALLED under a binder (from
+/-! **The arguments are literals here, and that is a deliberate narrowing.**  §21's `gLoop1`
+column is stated at arbitrary argument `GExpr`s because `gLoop1` is called under a binder (from
 `tailAfterPrimes` and from `gOnePrime`).  `gLoop3`'s own column is not: what a caller needs from it
 is the ledger, and what this file needs from it is a welded column at a point its `requires`
 admits.  Stating it at `.lit` arguments removes ~40 `x.eval eenv aenv = v` side conditions whose
-only content is `rfl`.  The lemma that DOES get spent under a binder — `gLoop3Step_elab_cost`,
+only content is `rfl`.  The lemma that does get spent under a binder — `gLoop3Step_elab_cost`,
 §22 — is fully general, and that is the one the two loop levels below apply. -/
 set_option maxHeartbeats 1000000 in
 theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -241,7 +241,7 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           (cost_forRange_sum_bdd eenv lenv (f + 47) _ _ _ _
             (l3Trip w3v e W3bv tv mdv tb) (W3av - 2) rfl ?_)
           (mzDescending_elab_cost eenv lenv (f + 42) _ _ _ _ MapExpr.idM rfl (e + 2) rfl))))) ?_
-  · -- OUTER TRIP `u`: `j = 2 + u`.  Inner loop, then `accYSwapG`, then `mxDescending`.
+  · -- Outer trip `u`: `j = 2 + u`.  Inner loop, then `accYSwapG`, then `mxDescending`.
     intro u _
     refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cost_forRange_sum_bdd (("j", (2 : Nat) + u) :: eenv) lenv (f + 45) _ _ _ _
@@ -251,7 +251,7 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           MapExpr.idM rfl (e + 2) rfl)
         (mxDescending_elab_cost (("j", (2 : Nat) + u) :: eenv) lenv (f + 38) _ _ _ _
           MapExpr.idM rfl (e + 2) rfl))) ?_
-    · -- INNER TRIP `v`: the table offset is the ONLY argument that moves.
+    · -- Inner trip `v`: the table offset is the only argument that moves.
       intro v _
       refine gLoop3Step_elab_cost (("k", (0 : Nat) + v) :: ("j", (2 : Nat) + u) :: eenv) lenv f
         _ _ _ _ _ _ _ _ _ _ _ _ _ MapExpr.idM rfl
@@ -262,7 +262,7 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                 (GExpr.pow (.lit 2) (GExpr.mul (.lit 2) (.lit w3v))))).eval
             (("k", (0 : Nat) + v) :: ("j", (2 : Nat) + u) :: eenv) aenv
           = l3InnerT w3v W3bv tv u v
-      -- `"k" == "j"` DOES NOT REDUCE UNDER `simp only` WITHOUT BEING NAMED.  The `.var "j"`
+      -- `"k" == "j"` does not reduce under `simp only` without being named.  The `.var "j"`
       -- lookup walks past the `"k"` binding, and the `List.find?` match stays stuck otherwise.
       have hkj : (("k" : String) == "j") = false := by decide
       simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some, Option.getD_some,
@@ -271,16 +271,16 @@ theorem gLoop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l3Trip, mxDescCost,
         Cost.mk.injEq]
       and_intros <;> first | omega | trivial
-  -- `lookupPPCost` IS IN THE SIMP SET FOR THE `rot` KEY AND NOTHING ELSE.  `omega` does not
-  -- reduce a structure projection, so `(lookupPPCost …).rot` stays an OPAQUE ATOM and the `rot`
-  -- conjunct — `0 + (atom + (0 + (Σ + 0))) = Σ` — becomes unprovable.  MEASURED.
+  -- `lookupPPCost` is in the simp set for the `rot` key and nothing else.  `omega` does not
+  -- reduce a structure projection, so `(lookupPPCost …).rot` stays an opaque atom and the `rot`
+  -- conjunct — `0 + (atom + (0 + (Σ + 0))) = Σ` — becomes unprovable.  Measured.
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, l3Total, cxCascadeCost,
       mzDescCost, lookupPPCost, Cost.mk.injEq]
     and_intros <;> first | omega | trivial
 
 /-! ### §23e The ledger reductions
 
-THREE OF THE FIVE KEYS DO NOT SEE THE TABLE AT ALL, so their Σs collapse to products.  The
+Three of the five keys do not see the table at all, so their Σs collapse to products.  The
 `clifford` key does, and its double Σ is kept as a double Σ — that is the whole content of the
 column. -/
 
@@ -342,7 +342,7 @@ theorem l3Total_meas (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
   simp only [lookupPPCost, Finset.sum_const, Finset.card_range, smul_eq_mul]
   ring
 
-/-- THE ONLY KEY WHOSE Σ SURVIVES.  `Finset.sum_add_distrib` splits the per-trip
+/-- The only key whose Σ survives.  `Finset.sum_add_distrib` splits the per-trip
     `accYSwapG + mxDescending` constant off the table-dependent double sum. -/
 theorem l3Total_cliff (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
     (l3Total w3 W3a W3b e tv md tb).cliff
@@ -363,7 +363,7 @@ theorem l3Total_cliff (w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) :
 
 /-! ### §23f The spec half -/
 
-/-- RAIL-SHAPED: `evalF_sum_nat` with the `List.sum` already converted to a `Finset.sum`. -/
+/-- Rail-shaped: `evalF_sum_nat` with the `List.sum` already converted to a `Finset.sum`. -/
 theorem evalF_sum_fin (f : Nat) (c : Ctx) (v : String) (bd bo : SExpr)
     (n : Nat) (g : Nat → Nat) (hn : toN (SExpr.evalF gDefs f c bd) = n)
     (hpt : ∀ j, j < n → SExpr.evalF gDefs f (c.withVar v ((j : ℕ) : ℂ)) bo = ((g j : ℕ) : ℂ)) :
@@ -564,7 +564,7 @@ theorem cliffL3_evalF (dim w3 W3a W3b e md tv : Nat) (tb : Nat → Nat) (hWa : 2
     rw [hc1]; simp [Ctx.lookupVar, evalF_var_any, hc0, gCtxL3_vars]
   have harr1 : ∀ j, c1.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ) := by
     rw [hc1, hc0]; exact gCtxL3_arr dim w3 W3a W3b (e + 1) md tv tb
-  -- THE DOUBLE Σ, ONE LEVEL AT A TIME.
+  -- The double Σ, one level at a time.
   have hsum : SExpr.evalF gDefs 63 c1
       (SExpr.sum "j" (SExpr.sub (.var "WA") (.lit 2))
         (SExpr.sum "k" (.var "WB")
@@ -691,8 +691,8 @@ theorem gLoop3_resource_is_the_parse :
           .app "cliffL3"
             [.var "w3", .var "W3a", .var "W3b", .var "ell", .var "modulus", .var "tOff"]) ] := rfl
 
-/-- FIVE keys, all five `specCostOK`-constrained.  `2 ≤ W3a` is the block's own `requires` and
-    is spent EXACTLY where the ℕ-monus `WA − 2` appears — three times, once per line that mentions
+/-- Five keys, all five `specCostOK`-constrained.  `2 ≤ W3a` is the block's own `requires` and
+    is spent exactly where the ℕ-monus `WA − 2` appears — three times, once per line that mentions
     it.  Nothing else is assumed on this side. -/
 theorem gLoop3_R_count_parsed (dim w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) (hWa : 2 ≤ W3a) :
     specCostOK gL3Req gDefs 64 (gCtxL3 dim w3 W3a W3b (e + 1) md tv tb)
@@ -715,9 +715,9 @@ theorem gLoop3_R_count_parsed (dim w3 W3a W3b e tv md : Nat) (tb : Nat → Nat) 
   · exact toI_of_natCast_eq (m := (l3Total w3 W3a W3b e tv md tb).cliff)
       (cliffL3_evalF dim w3 W3a W3b e md tv tb hWa)
 
-/-- **`gLoop3`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, at a REAL
-    table on both channels, over a NESTED loop.  `1 ≤ w3` is spent on the CIRCUIT half only
-    (`lookupPP`'s `1 ≤ a`) and `2 ≤ W3a` on the SPEC half only (three `WA − 2` monuses). -/
+/-- **`gLoop3`'s column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, at a real
+    table on both channels, over a nested loop.  `1 ≤ w3` is spent on the circuit half only
+    (`lookupPP`'s `1 ≤ a`) and `2 ≤ W3a` on the spec half only (three `WA − 2` monuses). -/
 theorem gLoop3_R_count_parsed_holds (dim w3v W3av W3bv e mdv dbv rbv abv pbv hbv tv rcv cbv : Nat)
     (tb : Nat → Nat) (env : VarEnv) (off : Nat) (mm : MapExpr) (hm : mm.isId = true)
     (haenv : ([("Tanf", tb)] : ArrEnv).find? (fun p => p.1 == "Tanf") = some ("Tanf", tb))
@@ -733,10 +733,10 @@ theorem gLoop3_R_count_parsed_holds (dim w3v W3av W3bv e mdv dbv rbv abv pbv hbv
       haenv hw)
     (gLoop3_R_count_parsed dim w3v W3av W3bv e tv mdv tb hWa)
 
-/-- ANTI-VACUITY, **INSIDE `gLoop3`'s OWN `requires`**, every conjunct checked numerically at
+/-- Anti-vacuity, **inside `gLoop3`'s own `requires`**, every conjunct checked numerically at
     `w3 = 2, W3a = 3, W3b = 8, ell = 16, modulus = 35597 = pAt(0), dlogBase = 0, resBase = 12,
     helpBase = 66, addrBase = 120, ppBase = 124, tOff = 0, recBase = 1024, cb = 0`, with
-    `i = 0`, `D = 2`, `offL3c = 0`, `primeStride` ANY, `recTop = 2048`, `dim = 4096`:
+    `i = 0`, `D = 2`, `offL3c = 0`, `primeStride` any, `recTop = 2048`, `dim = 4096`:
       `2 ≤ W3a`                        → `2 ≤ 3`                    ✓
       `2 ≤ ell`                        → `2 ≤ 16`                   ✓
       `0 < w3`                         → `0 < 2`                    ✓
@@ -744,7 +744,7 @@ theorem gLoop3_R_count_parsed_holds (dim w3v W3av W3bv e mdv dbv rbv abv pbv hbv
       `0 < W3b`                        → `0 < 8`                    ✓
       `modulus = pAt(i)`               → `35597 = pAt(0)`           ✓
       `pAt(i) ≤ 2^ell`                 → `35597 ≤ 65536`            ✓
-      `tOff = i·primeStride + offL3c`  → `0 = 0·s + 0`              ✓ (at `i = 0`, ANY stride)
+      `tOff = i·primeStride + offL3c`  → `0 = 0·s + 0`              ✓ (at `i = 0`, any stride)
       `dlogBase + 3(D+2) ≤ resBase`    → `0 + 12 = 12 ≤ 12`         ✓
       `resBase + 3(ell+2) ≤ helpBase`  → `12 + 54 = 66 ≤ 66`        ✓
       `helpBase + 3(ell+2) ≤ addrBase` → `66 + 54 = 120 ≤ 120`      ✓
@@ -754,8 +754,8 @@ theorem gLoop3_R_count_parsed_holds (dim w3v W3av W3bv e mdv dbv rbv abv pbv hbv
                                        → `11 + 1·(8·60 + 17) + 17 = 525 ≤ 2048` ✓
       `recBase + (W3a−2)·W3b ≤ recTop` → `1024 + 8 = 1032 ≤ 2048`   ✓
       `recTop ≤ dim`                   → `2048 ≤ 4096`              ✓
-    `ell ≥ 16` IS FORCED, not chosen: `pAt(0) = 35597` and `pAt(i) ≤ 2^ell`.  A witness at a
-    convenient `ell = 2` would be OUTSIDE the block's own `requires` — the exact trap §14 records
+    `ell ≥ 16` is forced, not chosen: `pAt(0) = 35597` and `pAt(i) ≤ 2^ell`.  A witness at a
+    convenient `ell = 2` would be outside the block's own `requires` — the exact trap §14 records
     `gLoop2Step` falling into. -/
 theorem gLoop3_column_is_satisfiable :
     SpecCost [] [("Tanf", fun i => i)]
@@ -767,9 +767,9 @@ theorem gLoop3_column_is_satisfiable :
   gLoop3_R_count_parsed_holds 4096 2 3 8 15 35597 0 12 120 124 66 0 1024 0 (fun i => i) [] 0
     MapExpr.idM rfl rfl (by norm_num) (by norm_num)
 
-/-- …AND THE LEDGER REPRODUCES THE PRE-FLIGHT'S NUMBERS EXACTLY.  At `w3 = 2, W3a = 3, W3b = 8,
-    ell = 16` the harness measured `toffoli 355`, `t 2485`, `meas 533` on the ELABORATED call, by a
-    completely independent ℚ-shadow implementation.  These three keys are TABLE-BLIND (only
+/-- …and the ledger reproduces the pre-flight's numbers exactly.  At `w3 = 2, W3a = 3, W3b = 8,
+    ell = 16` the harness measured `toffoli 355`, `t 2485`, `meas 533` on the elaborated call, by a
+    completely independent ℚ-shadow implementation.  These three keys are table-blind (only
     `clifford` reads `Tanf`), so they can be asserted here without a table and they are a genuine
     two-implementation agreement, not a restatement. -/
 theorem gLoop3_witness_cost_is_nonzero :

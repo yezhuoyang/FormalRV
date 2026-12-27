@@ -51,12 +51,12 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
                 ∧ funbool_to_nat dim (bas t) = funbool_to_nat dim (bas t')
             then coeff t * (starRingEnd ℂ) (coeff t') else 0) := by
   -- `Matrix.conjTranspose_smul` emits `star c`, the `outcomes` lane (and `Complex.mul_conj`)
-  --   speak `starRingEnd ℂ`.  `starRingEnd_apply` is `rfl`, but converting ONCE here beats
+  --   speak `starRingEnd ℂ`.  `starRingEnd_apply` is `rfl`, but converting once here beats
   --   relying on `rw`'s closing `rfl` to see through the `DFunLike.coe`.
-  --   NO `classical`: it would make `ite_eq_left` below synthesise `Classical.propDecidable` and
+  --   No `classical`: it would make `ite_eq_left` below synthesise `Classical.propDecidable` and
   --   then `kabstract` could not match the goal's `List.decidableBAll`.
   simp only [starRingEnd_apply]
-  -- (A) `|ψ⟩⟨ψ|` IS a double sum of outer products.
+  -- (A) `|ψ⟩⟨ψ|` is a double sum of outer products.
   -- `Matrix.sum_mul` / `Matrix.mul_sum` are `protected`; the qualified names are mandatory.
   have hexp : (∑ t ∈ T, coeff t • f_to_vec dim (bas t))
         * (∑ t ∈ T, coeff t • f_to_vec dim (bas t))ᴴ
@@ -68,7 +68,7 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
     rw [Matrix.mul_sum]
     refine Finset.sum_congr rfl fun t' _ => ?_
     rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
-  -- (B) ONE term: the band projector reads the LEFT label, the trace reads BOTH indices.
+  -- (B) One term: the band projector reads the left label, the trace reads both indices.
   have hterm : ∀ t t' : ι,
       Matrix.trace (bandProj dim ws (fun j => Nat.testBit v j)
           * ((coeff t * star (coeff t')) • outerOf dim (bas t) (bas t')))
@@ -76,8 +76,8 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
               ∧ funbool_to_nat dim (bas t) = funbool_to_nat dim (bas t')
           then coeff t * star (coeff t') else 0 := by
     intro t t'
-    -- ASCRIBED, not `rw`-ed raw: instantiating `bitAt := fun j => Nat.testBit v j` leaves a
-    --   β-redex `(fun j => Nat.testBit v j) p.2` inside the `if`'s condition AND inside its
+    -- Ascribed, not `rw`-ed raw: instantiating `bitAt := fun j => Nat.testBit v j` leaves a
+    --   β-redex `(fun j => Nat.testBit v j) p.2` inside the `if`'s condition and inside its
     --   `Decidable` instance.  The ascription forces the check against the β-reduced form and
     --   pins the instance to the one this file's own statement infers.
     have hproj : bandProj dim ws (fun j => Nat.testBit v j) * outerOf dim (bas t) (bas t')
@@ -129,8 +129,8 @@ theorem gram_eq_fibre_normSq {ι : Type} (S : Finset ι) (cf : ι → ℂ) (val 
       · rw [ite_eq_right hB, star_zero]
     rw [hcj]
     ring
-  -- (2)  the `w`-sum of the two indicators is the "same value" indicator — EXISTENCE gives the
-  --      surviving term, INJECTIVITY kills the rest, and together they give exactly `1`.
+  -- (2)  the `w`-sum of the two indicators is the "same value" indicator — existence gives the
+  --      surviving term, injectivity kills the rest, and together they give exactly `1`.
   have count : ∀ a ∈ S, ∀ b ∈ S,
       (∑ w : Fin r, (if val a = g w.val then (1 : ℂ) else 0)
           * (if val b = g w.val then (1 : ℂ) else 0))

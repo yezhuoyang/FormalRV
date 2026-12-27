@@ -48,7 +48,7 @@ so that `ControlledModAddImpl` can be stated without them.
 
 **Scope (Level 1 only)**: this struct only carries facts needed to
 state and prove **controlled-modular-add correctness**.  It does
-NOT abstract:
+not abstract:
 * The multiplier register layout (`mult_control_idx`,
   `modmult_input_F`, install machinery) — that is Level 2
   `MultiplierStepLayout`, reserved for R5c.

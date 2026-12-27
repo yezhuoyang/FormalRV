@@ -74,7 +74,7 @@ open Matrix
 Cheap `rfl` pins so a drifting `.prog` moves these lines rather than silently changing what the
 theorem below is about. -/
 
-/-- **THE ARTIFACT'S TOP-LEVEL CLAIM IS A LOWER-BOUNDED EVENT PROBABILITY.**  Its `outcomes` line
+/-- **The artifact's top-level claim is a lower-bounded event probability.**  Its `outcomes` line
 is a single `Pr[ … ] ≥ …` — the Ekerå–Håstad good-pair bound.  (The predicate carries the `∧
 c[cb, cb+mx) ≠ 0` conjunct INSIDE the `Pr[…]`, which is why this is one `prPred` and not an
 `Outcomes.and`.) -/
@@ -91,11 +91,11 @@ theorem top_assumes_is_present : gTopReq.assumes ≠ none := by
 In the Ekerå–Håstad RSA setting the short discrete logarithm is `d = p + q - 2` for `N = p·q`
 (main.tex §2.3).  Recovering `d` therefore determines the factorisation: `q = d - p + 2`. -/
 
-/-- **A RECOVERED SHORT DISCRETE LOG DETERMINES A NONTRIVIAL FACTOR.**  From the RSA
+/-- **A recovered short discrete log determines a nontrivial factor.**  From the RSA
 structure `N = p·q`, `d = p + q - 2` with both factors at least `2`: `p` divides `N`, is a proper
 nontrivial divisor, and satisfies the paper's own recovery identity `p·(d - p + 2) = N`.
 
-PROVED, not assumed — this is the arithmetic that turns the `outcomes` line's good pair into a
+Proved, not assumed — this is the arithmetic that turns the `outcomes` line's good pair into a
 factorisation, and it is the same conjunct
 `CleanEndToEndFinal.ourEH_end_to_end_clean_final` carries. -/
 theorem factor_from_short_dlog (N d p q : Nat)
@@ -120,7 +120,7 @@ artifact's `gApproxModexp` computes is within modular deviation `ε` of `g^e mod
 def Assumption1_ModularDeviation (dev : Nat → Nat) (eps : Nat) : Prop :=
   ∀ e, dev e ≤ eps
 
-/-- **Assumption 2 (behaviour of masked period finding)** — main.tex l.788, BOXED, and validated by
+/-- **Assumption 2 (behaviour of masked period finding)** — main.tex l.788, boxed, and validated by
 Monte Carlo rather than proved.  A mask covering a proportion `S` of the output space behaves as an
 `S` chance of the shot failing; combined with the proved infidelity `ε/S` (eq:max-infidelity) the
 paper's shot-failure budget is `P_deviant ≤ S + ε/S`, minimised at `S = √ε`.
@@ -143,15 +143,15 @@ def EHRecoversShortDlog {α : Type} (good : α → Prop) (recover : α → Nat) 
 
 /-! ## §6 The full semantic correctness theorem
 
-**THE VACUOUS FORM OF THIS THEOREM IS AVOIDED.**  A conclusion
+**The vacuous form of this theorem is avoided.**  A conclusion
 `specOutcomesOf gTopReq … ∧ (∀ a, good a → … factor …)` has a first conjunct that is the hypothesis
 restated (`A → A`) and a second conjunct whose proof never mentions the `.prog` at all — so it holds
-for ANY artifact, including one that computes nothing.  §8's `conjunct2_needs_no_prog_control`
+for any artifact, including one that computes nothing.  §8's `conjunct2_needs_no_prog_control`
 exhibits that defect as a compiled theorem rather than a note.
 
-**THE ARTIFACT'S ROW IS *CONSUMED*, NOT RESTATED.**  §6 unfolds
-`specOutcomesOf gTopReq …` — at the top-level block, whose `binders` are EMPTY — into an explicit
-inequality on the BORN PROBABILITY of the parsed `outcomes` predicate over the LOWERED program's
+**The artifact's row is *consumed*, not restated.**  §6 unfolds
+`specOutcomesOf gTopReq …` — at the top-level block, whose `binders` are empty — into an explicit
+inequality on the born probability of the parsed `outcomes` predicate over the lowered program's
 output state `c_eval C ρ₀`.  Delete `hMeasuredOutcomesRow` and that inequality is unavailable: nothing else in
 this file bounds a Born probability. -/
 
@@ -160,14 +160,14 @@ has an `assumes`, and its `outcomes` is a `Pr[…] ≥ …` (pinned once, for ev
 `AllShorVersionsBornBound.gidney2025_parse_shape`). The block is the one the artifact names
 `gidney2025` (`ResourceProof.gTopReq_names_its_unit`). -/
 
-/-- **THE ARTIFACT'S ROW *IS* A BORN BOUND ON THE LOWERED PROGRAM.**
+/-- **The artifact's row *is* A born bound on the lowered program.**
 
 `specOutcomesOf gTopReq de fuel c dim C` unfolds — using only the parse facts above — to
 
     (bound) ≤ (eventProb … (c_eval C ρ₀) pr).re
 
-where `pr` is the `.prog`'s OWN `outcomes` predicate (the Ekerå–Håstad good pair with nonzero first
-word) and `ρ₀` is the state its OWN `assumes` line denotes.  This is the step that makes the row
+where `pr` is the `.prog`'s own `outcomes` predicate (the Ekerå–Håstad good pair with nonzero first
+word) and `ρ₀` is the state its own `assumes` line denotes.  This is the step that makes the row
 load-bearing rather than decorative. -/
 theorem outcomes_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
@@ -179,24 +179,24 @@ theorem outcomes_row_is_a_born_bound
       ≤ (eventProb de fuel c dim
           (c_eval C (Assertion.toVec de fuel c dim pre
             * (Assertion.toVec de fuel c dim pre)ᴴ)) pr).re := by
-  -- ONE ROUTE: the generic unfolding in `QParamSpec/OutcomesBornBound.lean`, so every
-  -- paper's final theorem consumes its parsed row through the SAME lemma.
+  -- One route: the generic unfolding in `QParamSpec/OutcomesBornBound.lean`, so every
+  -- paper's final theorem consumes its parsed row through the same lemma.
   exact specOutcomesOf_born_bound_nil gTopReq de fuel c dim C pre pr bound
     hbind hass hout trivial hMeasuredOutcomesRow
 
-/-- **GIDNEY 2025 FACTORS `N` — AND THE `.prog` ROW IS WHAT PAYS FOR IT.**
+/-- **Gidney 2025 factors `N` — and the `.prog` row is what pays for it.**
 
 * **(A)** `hMeasuredOutcomesRow` — the artifact's own obligation, read off `Gidney2025.prog` by
-  `qparmspec_def` (`gTopReq`) and USED, not restated.
-* **(B)** `hEH` — Ekerå–Håstad lattice recovery, stated AGAINST THE ARTIFACT'S OWN PREDICATE `pr`:
+  `qparmspec_def` (`gTopReq`) and used, not restated.
+* **(B)** `hEH` — Ekerå–Håstad lattice recovery, stated against the artifact's own predicate `pr`:
   every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short discrete
   logarithm `d`.  Classical number theory, assumed as the paper assumes it.
 * **(C)** the RSA setting `N = p·q`, `d = p + q - 2`.
 
-Conclusion, both halves about the SAME event — the one the artifact's `outcomes` line names:
+Conclusion, both halves about the same event — the one the artifact's `outcomes` line names:
 
 1. the measured record satisfies that predicate with Born probability at least the `.prog`'s own
-   bound, over the LOWERED program `C`; and
+   bound, over the lowered program `C`; and
 2. every record satisfying it determines a proper nontrivial divisor of `N`.
 
 `hMeasuredOutcomesRow` is consumed by (1) and nothing else supplies a Born bound, so deleting it breaks the
@@ -231,32 +231,32 @@ structure PaperAssumptionLedger (dev : Nat → Nat) (eps m : Nat)
     (pDeviant maskProp epsOverS qftErr : ℝ) : Prop where
   /-- Assumption 1 — the truncated CFS reconstruction's modular deviation (main.tex §2.1). -/
   deviation : Assumption1_ModularDeviation dev eps
-  /-- Assumption 2 — masked period finding (main.tex l.788, BOXED, Monte-Carlo validated). -/
+  /-- Assumption 2 — masked period finding (main.tex l.788, boxed, Monte-Carlo validated). -/
   masking : Assumption2_MaskedPeriodFinding pDeviant maskProp epsOverS
   /-- The Coppersmith mod-`MP` step (main.tex l.~543, "I'll continue … pretending"). -/
   coppersmith : CoppersmithModMPApproximation m qftErr
 
 /-! ## §8 Anti-vacuity controls -/
 
-/-- **CONTROL (1) — THE RSA SETTING IS INHABITED.**  `N = 15 = 3·5`, `d = 3 + 5 - 2 = 6`. -/
+/-- **Control (1) — the RSA setting is inhabited.**  `N = 15 = 3·5`, `d = 3 + 5 - 2 = 6`. -/
 theorem rsa_setting_inhabited :
     (15 : Nat) = 3 * 5 ∧ (6 : Nat) = 3 + 5 - 2 ∧ 2 ≤ 3 ∧ 2 ≤ 5 := by norm_num
 
-/-- **CONTROL (2) — THE FACTOR IS GENUINELY NONTRIVIAL.**  At `N = 15` §4 returns `3`, a proper
+/-- **Control (2) — the factor is genuinely nontrivial.**  At `N = 15` §4 returns `3`, a proper
 divisor — not `1` and not `N`. -/
 theorem factor_witness_is_nontrivial :
     (3 : Nat) ∣ 15 ∧ 1 < 3 ∧ 3 < 15 ∧ 3 * (6 - 3 + 2) = 15 :=
   factor_from_short_dlog 15 6 3 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- **CONTROL (3) — THE PAPER'S LEDGER IS SATISFIABLE.** -/
+/-- **Control (3) — the paper's ledger is satisfiable.** -/
 theorem paper_ledger_satisfiable :
     PaperAssumptionLedger (fun _ => 0) 0 0 0 0 0 1 :=
   { deviation := fun _ => Nat.le_refl 0
   , masking := le_of_eq (by norm_num)
   , coppersmith := by unfold CoppersmithModMPApproximation; norm_num }
 
-/-- **CONTROL (4) — THE VACUOUS FORM, AS A THEOREM.**  The non-trivial conjunct of the vacuous
-form described in §6 proves with NO artifact hypothesis at all: only `hEH` and arithmetic.
+/-- **Control (4) — the vacuous form, as a theorem.**  The non-trivial conjunct of the vacuous
+form described in §6 proves with no artifact hypothesis at all: only `hEH` and arithmetic.
 Contrast §6, whose conjunct (1) is a Born bound that `hMeasuredOutcomesRow` alone supplies.
 Compiled so the defect cannot be introduced silently. -/
 theorem conjunct2_needs_no_prog_control {α : Type}

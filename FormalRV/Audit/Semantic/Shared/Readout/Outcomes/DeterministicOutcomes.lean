@@ -51,7 +51,7 @@ theorem proj_pureOf (dim q : Nat) (hq : q < dim) (b : Bool) (f : BasisFn) (hf : 
 /-! ## §2  The endgame, once.
 
 The record band's projector stabilises the final state one-sidedly, so the read collapses to the
-trace, which is `1`.  Every hypothesis is about the FINAL BASIS FUNCTION — nothing here knows how
+trace, which is `1`.  Every hypothesis is about the final basis function — nothing here knows how
 the circuit produced it, which is what makes §3 possible. -/
 theorem specOutcomes_deterministic (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim CB N v : Nat) (BAND : Band) (VAL : SExpr) (rho : DensityMat dim) (g : BasisFn)
@@ -77,17 +77,17 @@ theorem specOutcomes_deterministic (b : SpecBlock) (de : DefEnv) (F : Nat) (c : 
 
 /-! ## §3  The caller's rule — cite the callee, do not inline it. -/
 
-/-- **A CALLER'S `outcomes` FROM ITS CALLEE'S.**
+/-- **A caller's `outcomes` from its callee's.**
 
-`C = A ⨾ B` where `A` is the CALL whose record band the caller's `outcomes` line reads.
+`C = A ⨾ B` where `A` is the call whose record band the caller's `outcomes` line reads.
 
-  * `hA`      — the callee's channel, from ITS proved row: `A` maps the basis input to `g`;
+  * `hA`      — the callee's channel, from its proved row: `A` maps the basis input to `g`;
   * `hAread`  — the callee's own band value, i.e. exactly what the callee's `outcomes`/`ensures`
                 says.  **This is the citation.**  The caller supplies no circuit reasoning for it.
   * `hB`      — the rest of the caller's body, as a basis map;
   * `hBfix`   — and the rest does not disturb the callee's record slots.
 
-`hBfix` is the real obligation a composite owes, and it is a FRAME fact about the caller's own
+`hBfix` is the real obligation a composite owes, and it is a frame fact about the caller's own
 layout — never a re-derivation of the callee.  In the `.prog` it is always a `requires` conjunct
 (the record bands of sibling calls are disjoint). -/
 theorem specOutcomes_deterministic_seq (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
@@ -106,7 +106,7 @@ theorem specOutcomes_deterministic_seq (b : SpecBlock) (de : DefEnv) (F : Nat) (
   show c_eval B (c_eval A (pureOf dim f)) = pureOf dim h
   rw [hA, hB]
 
-/-- the mirror: the call comes SECOND.  Then the prefix must leave the callee's INPUT alone —
+/-- the mirror: the call comes second.  Then the prefix must leave the callee's input alone —
 which is the same frame fact, read the other way. -/
 theorem specOutcomes_deterministic_seq' (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim CB N v : Nat) (BAND : Band) (VAL : SExpr) (A B : BaseCom dim) (f g h : BasisFn)
@@ -132,11 +132,11 @@ read is that factor, evaluated as a probability — `born_reads_exactly_what_the
 two projectors are the same term.
 
 So a block whose `ensures` names its record band owes nothing extra for its `outcomes`: the column
-follows from the post-condition it already proved.  And a CALLER that composes `ensures` chains
+follows from the post-condition it already proved.  And a caller that composes `ensures` chains
 carries the record forward, so its own `outcomes` follows from its callees' — which is the
 "line by line, then Born at the end" derivation, with the record inside the chain. -/
 
-/-- **`outcomes` FROM THE `ensures`' OWN CLASSICAL FACTOR.**
+/-- **`outcomes` from the `ensures`' own classical factor.**
 
 `hsupp` is the record half of the post-condition — exactly what the block's `ensures` claims, once
 that column names the band.  `htr` is unit trace.  Nothing about the circuit appears. -/
@@ -150,7 +150,7 @@ theorem outcomes_of_ensures_record_factor (b : SpecBlock) (de : DefEnv) (F : Nat
   rw [hout]
   show CmpOp.relR CmpOp.eq (bandReadsProb dim (RECBAND.wires de F c)
       (toN (SExpr.evalF de F c VAL)) rho).re (SExpr.evalF de F c (SExpr.lit 1)).re
-  -- the Born projector IS the ket's projector — `born_reads_exactly_what_the_ket_denotes`.
+  -- the Born projector is the ket's projector — `born_reads_exactly_what_the_ket_denotes`.
   have hproj : Writer.proj de F c dim
       (Writer.ketE (SExpr.lit (toN (SExpr.evalF de F c VAL))) RECBAND)
       = Writer.proj de F c dim (Writer.ketE VAL RECBAND) := by
@@ -164,7 +164,7 @@ theorem outcomes_of_ensures_record_factor (b : SpecBlock) (de : DefEnv) (F : Nat
         (toN (SExpr.evalF de F c VAL)) RECBAND rho, hproj, hsupp, htr]
   simp [CmpOp.relR, SExpr.evalF]
 
-/-- ANTI-VACUITY — the `ensures`' record factor is what carries the claim.  Drop `hsupp` and the
+/-- Anti-vacuity — the `ensures`' record factor is what carries the claim.  Drop `hsupp` and the
 conclusion is false of a state whose band reads something else. -/
 theorem the_ensures_record_factor_is_load_bearing :
     ¬ (∀ v : Nat, 0 < v → Nat.testBit v 0 = Nat.testBit 0 0) := by
@@ -178,10 +178,10 @@ theorem the_ensures_record_factor_is_load_bearing :
 /-! ## §V  Anti-vacuity — the citation is load-bearing.
 
 A composition rule that held with `hAread` dropped would be proving nothing about the callee.  It
-cannot: the same `A ⨾ B` at a band the callee did NOT set fails the column, and §V exhibits it. -/
+cannot: the same `A ⨾ B` at a band the callee did not set fails the column, and §V exhibits it. -/
 
-/-- **THE CALLEE'S CONTRIBUTION CANNOT BE DROPPED.**  With `v = 1` and a band the circuit
-leaves at `|0⟩`, `hAread` is FALSE — so the rule's conclusion is not available, and a composite that
+/-- **The callee's contribution cannot be dropped.**  With `v = 1` and a band the circuit
+leaves at `|0⟩`, `hAread` is false — so the rule's conclusion is not available, and a composite that
 cites nothing proves nothing.  (`Nat.testBit 1 0 = true`, and the band reads `false`.) -/
 theorem the_callee_citation_is_load_bearing :
     ¬ (∀ i : Nat, i < 1 → (fun _ => false) (0 + i) = Nat.testBit 1 i) := by

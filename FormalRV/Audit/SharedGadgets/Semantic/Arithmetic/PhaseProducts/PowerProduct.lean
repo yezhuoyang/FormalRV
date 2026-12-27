@@ -37,8 +37,8 @@ and each line can be read against the define of `GE2021.shared.prog` by eye —
 
 `Gidney2025.prog` declares `ppSpec` identically. -/
 
-/-- one factor, transcribed operator-for-operator.  NOT simplified to an `if`: the model must be
-about what the artifact SAYS.  That it IS an `if` is `ppFactor_eq`, a theorem. -/
+/-- one factor, transcribed operator-for-operator.  Not simplified to an `if`: the model must be
+about what the artifact says.  That it is an `if` is `ppFactor_eq`, a theorem. -/
 def ppFactor (a S j : Nat) : Nat := 1 - bitN S j + bitN S j * bitN a j
 
 /-- the product, folded exactly as `valN_prod` folds a `Π`. -/
@@ -46,7 +46,7 @@ def ppProd (a S : Nat) : Nat → Nat
   | 0     => 1
   | m + 1 => ppProd a S m * ppFactor a S m
 
-/-- the same predicate as a `Bool`: **every index `S` SELECTS must be SET in `a`.**  This is what
+/-- the same predicate as a `Bool`: **every index `S` selects must be set in `a`.**  This is what
 a wire of the product tree holds, and it is the invariant the circuit maintains. -/
 def ppUpto (a S : Nat) : Nat → Bool
   | 0     => true
@@ -77,7 +77,7 @@ theorem ppProd_eq (a S : Nat) : ∀ m : Nat, ppProd a S m = if ppUpto a S m then
       show _ = if (ppUpto a S n && (!Nat.testBit S n || Nat.testBit a n)) then 1 else 0
       cases ppUpto a S n <;> cases (!Nat.testBit S n || Nat.testBit a n) <;> simp
 
-/-- the fold `valN_prod` produces IS `ppProd` — the bridge from the `Π` arm to the model. -/
+/-- the fold `valN_prod` produces is `ppProd` — the bridge from the `Π` arm to the model. -/
 theorem foldl_ppFactor (a S : Nat) : ∀ m : Nat,
     (List.range m).foldl (fun acc j => acc * ppFactor a S j) 1 = ppProd a S m := by
   intro m
@@ -93,13 +93,13 @@ these say that is exactly right, for every `S < 2^i`. -/
 
 /-- a selector below `2^m` does not select index `m`, so extending the range changes nothing. -/
 theorem ppUpto_lt (a S m : Nat) (hS : S < 2 ^ m) : ppUpto a S (m + 1) = ppUpto a S m := by
-  -- THE PARENS ARE LOAD-BEARING.  `show A && B = C` parses as `(A && (B = C)) = true` under
+  -- The parens are load-bearing.  `show A && B = C` parses as `(A && (B = C)) = true` under
   --   Bool coercion, which is not the goal.
   show (ppUpto a S m && (!Nat.testBit S m || Nat.testBit a m)) = ppUpto a S m
   rw [Nat.testBit_lt_two_pow hS]
   simp
 
-/-- **THE STEP.**  Setting index `m` on a selector below `2^m` conjoins address bit `m`.
+/-- **The step.**  Setting index `m` on a selector below `2^m` conjoins address bit `m`.
 `Nat.testBit (S + 2^m) j` for `j < m` is `Nat.testBit S j` and at `j = m` is `true` — that is the
 disjoint-bit-ranges fact, and it is why `hS : S < 2^m` cannot be dropped. -/
 theorem ppUpto_add_two_pow (a S m : Nat) (hS : S < 2 ^ m) :
@@ -131,8 +131,8 @@ This is what makes §6 a statement about `GE2021.prog` rather than free-floating
 the `rfl` pin below is the artifact's own `define`, and the theorem after it says the parser's
 `Π` arm computes the model.
 
-FUEL `F + 2`: the `Π` body contains `bit(…)` applications, and `.app` is the one fuel-consuming
-arm.  `valN_prod` reads the body at the SAME fuel it is handed, so the `bit`s must still have one
+Fuel `F + 2`: the `Π` body contains `bit(…)` applications, and `.app` is the one fuel-consuming
+arm.  `valN_prod` reads the body at the same fuel it is handed, so the `bit`s must still have one
 level left — `bit_value_gen` concludes at `F+1` from arguments at `F`. -/
 
 /-- the parsed body of `ppSpec`, named so the structure instance fits on one line. -/
@@ -147,10 +147,10 @@ The two loops of `powerProduct`, as `BasisFn` maps.  Each mirrors its gate exact
 `Gate.CX c t` is `update f t (xor (f t) (f c))` and `Gate.CCX a b c` is
 `update f c (xor (f c) (f a && f b))`.
 
-THE ONE STRUCTURAL FACT THAT MAKES THIS TRACTABLE: within an outer trip `i`, every WRITE lands
-in `[ppBase + 2^i, ppBase + 2^(i+1))` and every READ comes from `[ppBase, ppBase + 2^i)` or from
+The one structural fact that makes this tractable: within an outer trip `i`, every write lands
+in `[ppBase + 2^i, ppBase + 2^(i+1))` and every read comes from `[ppBase, ppBase + 2^i)` or from
 `addrBase + i`.  So the inner loop never reads what it has written, and each cell may be computed
-from the state the trip STARTED in. -/
+from the state the trip started in. -/
 
 /-- inner trip `s` of outer trip `i` — the `CCX`.  The loop is written `for 1 ≤ S < 2^i`, and
 `elab_forRange` re-indexes it from `0`, so trip `s` is selector `S = 1 + s`. -/
@@ -165,8 +165,8 @@ noncomputable def ppOuterAct (addrBase ppBase : Nat) (t : Nat) (g : BasisFn) : B
     (update g (ppBase + 2 ^ (1 + t))
       (xor (g (ppBase + 2 ^ (1 + t))) (g (addrBase + (1 + t)))))
 
-/-- **THE INNER FOLD, BOTH HALVES AT ONCE.**  A wire the loop never names is untouched; a
-wire it does name is computed from the state the loop STARTED in — which is sound precisely
+/-- **The inner fold, both halves at once.**  A wire the loop never names is untouched; a
+wire it does name is computed from the state the loop started in — which is sound precisely
 because the reads and the writes are disjoint. -/
 theorem ppInner_fold (addrBase ppBase i k : Nat) (hik : i < k) (hsep : addrBase + k ≤ ppBase)
     (g : BasisFn) :
@@ -209,7 +209,7 @@ theorem ppInner_fold (addrBase ppBase i k : Nat) (hik : i < k) (hsep : addrBase 
         · show update _ _ _ (ppBase + (1 + s) + 2 ^ i) = _
           rw [update, ite_eq_right (by omega), ihat s (by omega)]
 
-/-- a selector that selects NOTHING is satisfied by every address. -/
+/-- a selector that selects nothing is satisfied by every address. -/
 theorem ppUpto_zero (a : Nat) : ∀ m : Nat, ppUpto a 0 m = true := by
   intro m
   induction m with
@@ -218,11 +218,11 @@ theorem ppUpto_zero (a : Nat) : ∀ m : Nat, ppUpto a 0 m = true := by
       show (ppUpto a 0 n && (!Nat.testBit 0 n || Nat.testBit a n)) = true
       rw [ih]; simp
 
-/-- **ONE OUTER TRIP EXTENDS THE TREE BY ONE LEVEL.**
+/-- **One outer trip extends the tree by one level.**
 
 Trip `t` (address index `i = 1 + t`) takes a state in which the wires below `2^i` already hold
 `ppUpto a · i` and everything above is still clean, and leaves the wires below `2^(i+1)` holding
-`ppUpto a · (i+1)`.  The three conclusions must be proved TOGETHER: the next trip needs the
+`ppUpto a · (i+1)`.  The three conclusions must be proved together: the next trip needs the
 clean-above part and the address band as much as it needs the values. -/
 theorem ppOuter_step (addrBase ppBase k a t : Nat) (hik : 1 + t < k)
     (hsep : addrBase + k ≤ ppBase) (g : BasisFn)
@@ -252,7 +252,7 @@ theorem ppOuter_step (addrBase ppBase k a t : Nat) (hik : 1 + t < k)
   refine ⟨?_, ?_, ?_⟩
   · intro S hS
     by_cases hlt : S < 2 ^ i
-    · -- BELOW the new level: untouched, and `ppUpto` does not change
+    · -- Below the new level: untouched, and `ppUpto` does not change
       rw [show ppOuterAct addrBase ppBase t g (ppBase + S)
             = (List.range (2 ^ i - 1)).foldl
                 (fun h s => ppInnerAct addrBase ppBase i s h) g1 (ppBase + S) from rfl,
@@ -269,15 +269,15 @@ theorem ppOuter_step (addrBase ppBase k a t : Nat) (hik : 1 + t < k)
         simp only [Nat.zero_add] at this
         rw [this, ppUpto_zero a i]
         simp
-      · -- ABOVE it: written by inner trip `S - 2^i - 1`
+      · -- Above it: written by inner trip `S - 2^i - 1`
         have hsm : S - 2 ^ i - 1 < 2 ^ i - 1 := by omega
-        -- THE WIRE INDEX AND THE VALUE MUST BE REWRITTEN SEPARATELY.  `ppInner_fold` names the
+        -- The wire index and the value must be rewritten separately.  `ppInner_fold` names the
         --   wire `ppBase + (1+s) + 2^i` (left-nested); rewriting `S` everywhere produces
         --   `ppBase + (1+s+2^i)` and the `rw` then finds nothing.
         have hidx : ppBase + S = ppBase + (1 + (S - 2 ^ i - 1)) + 2 ^ i := by omega
         have hval : S = 1 + (S - 2 ^ i - 1) + 2 ^ i := by omega
-        -- EACH READ NAMED EXPLICITLY.  Three `rw [hg1off _ (by omega)]` in a chain let `rw`
-        --   pick the FIRST match for `w` and then hand the wrong side goal to `omega`.
+        -- Each read named explicitly.  Three `rw [hg1off _ (by omega)]` in a chain let `rw`
+        --   pick the first match for `w` and then hand the wrong side goal to `omega`.
         have hA1 : ppBase + (1 + (S - 2 ^ i - 1)) + 2 ^ i
             = ppBase + (1 + (S - 2 ^ i - 1) + 2 ^ i) := by omega
         have e1 : g1 (ppBase + (1 + (S - 2 ^ i - 1)) + 2 ^ i) = false := by
@@ -320,7 +320,7 @@ theorem ppFold_succ (addrBase ppBase m : Nat) (g : BasisFn) :
   rw [List.range_succ, List.foldl_append]
   rfl
 
-/-- **THE TREE, AFTER `m` OUTER TRIPS.**  `ppOuter_step`, iterated. -/
+/-- **The tree, after `m` outer trips.**  `ppOuter_step`, iterated. -/
 theorem ppFold_bands (addrBase ppBase k a : Nat) (hsep : addrBase + k ≤ ppBase) (g : BasisFn)
     (hlow : ∀ S : Nat, S < 2 ^ 1 → g (ppBase + S) = ppUpto a S 1)
     (hhigh : ∀ S : Nat, 2 ^ 1 ≤ S → S < 2 ^ k → g (ppBase + S) = false)
@@ -340,7 +340,7 @@ theorem ppFold_bands (addrBase ppBase k a : Nat) (hsep : addrBase + k ≤ ppBase
       obtain ⟨il, ih2, ia⟩ := ih (by omega)
       rw [ppFold_succ]
       -- `ppOuter_step` indexes by `1 + t`; the fold's invariant is at `n + 1`.  They are the
-      --   same number and NOT the same term.
+      --   same number and not the same term.
       have hcomm : 1 + n = n + 1 := by omega
       have hstep := ppOuter_step addrBase ppBase k a n (by omega) hsep
         (ppFold addrBase ppBase n g)
@@ -456,7 +456,7 @@ theorem ppOuterCom_basis (dim addrBase ppBase k t : Nat) (hik : 1 + t < k)
   have hii : (2 : Nat) ^ (1 + t + 1) ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
   have hp : (2 : Nat) ^ (1 + t) + 2 ^ (1 + t) = 2 ^ (1 + t + 1) := by rw [pow_succ]; omega
   have h1 : (1 : Nat) ≤ 2 ^ (1 + t) := Nat.one_le_two_pow
-  -- THE TWO ACTS EXPLICITLY.  `c_eval_useq_basis`'s conclusion is `pureOf (a2 (a1 f))`; left
+  -- The two acts explicitly.  `c_eval_useq_basis`'s conclusion is `pureOf (a2 (a1 f))`; left
   --   as metavariables it must guess them from `ppOuterAct`, and the whnf budget goes.
   refine c_eval_useq_basis _ _
     (fun g => update g (ppBase + 2 ^ (1 + t))
@@ -480,7 +480,7 @@ theorem ppOuterLoop_basis (dim addrBase ppBase k : Nat) (hk : 0 < k)
     (fun t ht g => ppOuterCom_basis dim addrBase ppBase k t
       (by have := List.mem_range.mp ht; omega) hsep hdim g) f
 
-/-- **THE WHOLE CIRCUIT IS ONE BASIS MAP** — prefix then fold, and this is the last thing
+/-- **The whole circuit is one basis map** — prefix then fold, and this is the last thing
 the row needs before §4's driver. -/
 theorem ppWhole_basis (dim addrBase ppBase k : Nat) (hk : 0 < k)
     (hsep : addrBase + k ≤ ppBase) (hdim : ppBase + 2 ^ k ≤ dim) (f : BasisFn) :

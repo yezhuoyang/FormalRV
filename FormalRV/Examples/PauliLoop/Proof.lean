@@ -49,7 +49,7 @@ theorem loop_ensures :
                         (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none, []⟩ := rfl
 
 
-/-- **THE FOLD LEAVES A WIRE AT OR ABOVE `N` ALONE** — trip `k` touches only wire `k`. -/
+/-- **The fold leaves a wire at or above `N` alone** — trip `k` touches only wire `k`. -/
 theorem flip_fold_apply_ge : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w →
     ((List.range N).foldl (fun g k => update g k (!g k)) f) w = f w := by
   intro N
@@ -61,8 +61,8 @@ theorem flip_fold_apply_ge : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w →
       simp only [update, ite_eq_right (by omega : ¬ (w = M))]
       exact ih f w (by omega)
 
-/-- **AND IT FLIPS EVERY WIRE BELOW `N`, EXACTLY ONCE.**  The `w = M` case is where
-`flip_fold_apply_ge` is needed: the last trip flips the value the FIRST `M` trips left there, and
+/-- **And it flips every wire below `N`, exactly once.**  The `w = M` case is where
+`flip_fold_apply_ge` is needed: the last trip flips the value the first `M` trips left there, and
 they left it untouched precisely because `M ≤ M`. -/
 
 theorem flip_fold_apply_lt : ∀ (N : Nat) (f : BasisFn) (w : Nat), w < N →
@@ -82,7 +82,7 @@ theorem flip_fold_apply_lt : ∀ (N : Nat) (f : BasisFn) (w : Nat), w < N →
         exact ih f w (by omega)
 
 
-/-- **BIT `w` OF `j ⊕ (2^N - 1)` IS THE FLIP OF BIT `w` OF `j`, BELOW `N`.**  The whole
+/-- **Bit `w` of `j ⊕ (2^N - 1)` is the flip of bit `w` of `j`, below `N`.**  The whole
 arithmetic content of the row. -/
 theorem testBit_xor_mask (N j w : Nat) (hw : w < N) :
     Nat.testBit (j ^^^ (2 ^ N - 1)) w = !(Nat.testBit j w) := by
@@ -90,33 +90,33 @@ theorem testBit_xor_mask (N j w : Nat) (hw : w < N) :
   cases Nat.testBit j w <;> rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
-/-- **`PauliLoop`'s PROGRAM SATISFIES ITS FILE'S SPEC, AT A SYMBOLIC TRIP COUNT.**
+/-- **`PauliLoop`'s program satisfies its file's spec, at a symbolic trip count.**
 
-Stated over the `Com`-LEVEL FOLD, exactly as `FormalRV.Examples.MeasAdder.finalCxCascade_correct` is: that is
+Stated over the `Com`-level fold, exactly as `FormalRV.Examples.MeasAdder.finalCxCascade_correct` is: that is
 the form `Circ.toBaseCom`'s `forRange` arm produces, and `Rail.toBaseCom_unrollAsc` is what connects
 the two when a caller needs the `Circ` side. -/
 
--- `de` IS EXPLICIT.  It was written `loopDefs` and `autoImplicit` silently bound it as a
---   VARIABLE — the theorem was true (and stronger: the `ensures` cites no `define`, so no `DefEnv`
+-- `de` is explicit.  It was written `loopDefs` and `autoImplicit` silently bound it as a
+--   Variable — the theorem was true (and stronger: the `ensures` cites no `define`, so no `DefEnv`
 --   can change it) but the name read as a real table that did not exist.
 theorem loop_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N : Nat)
     (hNc : c.lookupVar "n" = (N : ℂ)) (hdim : N ≤ dim) :
     specTriple loopReq de F c dim
       ((List.range N).foldl
         (fun acc k => Com.useq acc (Com.embedU (BaseUCom.X k))) Com.cskip) := by
-  -- `n` is a PROGRAM parameter, not a spec binder: it survives `withVar "v"` untouched.
+  -- `n` is a program parameter, not a spec binder: it survives `withVar "v"` untouched.
   have hvn : ∀ (j : Nat), SExpr.evalF de F (c.withVar "v" (j : ℂ)) (SExpr.var "n")
       = ((N : Nat) : ℂ) :=
     fun j => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hNc)
   refine specTriple_of_range_row _ _ _ _ _ _ "v" _ _ _ N (fun j => j ^^^ (2 ^ N - 1))
     loop_binders loop_assumes loop_ensures (fun j => hvn j) (fun j => ?_) hdim (fun j => ?_)
-  · -- the `ensures` VALUE: `v ⊕ (2^n - 1)` at `v := j`
+  · -- the `ensures` value: `v ⊕ (2^n - 1)` at `v := j`
     refine valN_xor _ _ _ _ _ j (2 ^ N - 1)
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])) ?_
     exact valN_sub _ _ _ _ _ (2 ^ N) 1
       (valN_pow _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) (hvn j)) (evalF_lit_any _ _ _ _)
       (Nat.one_le_two_pow)
-  · -- the CHANNEL: each trip flips its own wire; the fold flips every wire below `N`
+  · -- the channel: each trip flips its own wire; the fold flips every wire below `N`
     have hloop := c_eval_loop_basis (dim := dim)
       (fun k => Com.embedU (BaseUCom.X k))
       (fun k g => update g k (!g k))

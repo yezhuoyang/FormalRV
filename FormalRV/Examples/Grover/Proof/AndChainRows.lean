@@ -1,5 +1,5 @@
 import FormalRV.Arithmetic.Corpus.CorpusArithCuccaroRail
--- groverOracle/groverDiffusion need the band-span column.  ACYCLIC, checked:
+-- groverOracle/groverDiffusion need the band-span column.  Acyclic, checked:
 -- no FormalRV/QParamSpec/Grover*.lean imports anything under Corpus/.
 import FormalRV.Examples.Grover.BandSpan
 import FormalRV.Examples.Grover.Ancilla
@@ -247,8 +247,8 @@ theorem gr_acOut_unfold (F : Nat) (c : Ctx) (M X Y : SExpr) :
   rw [gr_acOut_lookup]
   rfl
 
-/-- `andChainOut` AS A VALUE.  The Σ body calls `andChainBit` at every `j < m`, and the
-    DEEPEST of those needs `F + ((m-1)+1) = F + m`; `valN_sum` evaluates the body at the SAME fuel
+/-- `andChainOut` as a value.  The Σ body calls `andChainBit` at every `j < m`, and the
+    deepest of those needs `F + ((m-1)+1) = F + m`; `valN_sum` evaluates the body at the same fuel
     as the sum, so the whole thing sits at `F + m + 1` — one for the `andChainOut` unfold. -/
 theorem gr_acOut_value (F : Nat) (c : Ctx) (M X Y : SExpr) (m x y : Nat)
     (hM : SExpr.evalF grDefs (F+m+1) c M = (m : ℂ))
@@ -342,7 +342,7 @@ theorem acFold_off (anc : Nat) (g : BasisFn) (w : Nat) :
       rw [acFold_succ, ccxA_off _ _ _ _ w (hw p (by omega))]
       exact ih (fun k hk => hw k (by omega))
 
-/-- the AND chain, POINTWISE: after the leading `CCX` and `m` cells, ancilla `anc+j`
+/-- the AND chain, pointwise: after the leading `CCX` and `m` cells, ancilla `anc+j`
     holds `andChainBit j`. -/
 theorem acFold_at (n anc x y : Nat) (hn : 3 ≤ n) (hanc : n ≤ anc) (s : BasisFn)
     (hx : ∀ i, i < n → s i = Nat.testBit x i)
@@ -547,7 +547,7 @@ theorem andChain_meets_its_spec (F : Nat) (c : Ctx) (dim n anc : Nat)
   cases hC
   exact andChain_correct F c dim n anc hnc hac hn hanc hdim
 
-/-- ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering. -/
+/-- Anti-vacuity at a real setting, `hC` from the corpus's own lowering. -/
 theorem andChain_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((3 : Nat) : ℂ)) :
     specTriple grAndChainReq grDefs (F + (3-2) + 2) c 4
@@ -566,28 +566,28 @@ gadget andChainRev[q: anc + n - 2](n, anc):
   CCX(0, 1, anc)
 ```
 
-The same cells as `andChain`, in REVERSE, and its `assumes`/`ensures` are `andChain`'s writers
-SWAPPED — so `acAssumesW` and `acEnsuresW` are both reused verbatim and only the value chain is
+The same cells as `andChain`, in reverse, and its `assumes`/`ensures` are `andChain`'s writers
+swapped — so `acAssumesW` and `acEnsuresW` are both reused verbatim and only the value chain is
 shared work.  Nothing about "reverse" needed a new concept: each `CCX` is its own inverse, and the
 loop simply visits the ancillas top-down.
 
-**THE INVARIANT CARRIES BOTH HALVES AT ONCE.**  After `m` reverse cells the TOP `m` ancillas hold
+**The invariant carries both halves at once.**  After `m` reverse cells the top `m` ancillas hold
 `y`'s bits and the rest still hold the chain's, so the statement is an `if m0 - m < j`, not two
-separate lemmas — the step needs the PENDING half at `anc+(m0-1-m)` and the DONE half nowhere else.
+separate lemmas — the step needs the pending half at `anc+(m0-1-m)` and the done half nowhere else.
 
-**THE WHOLE ROW IS STATED AT `n = m0 + 3`, DELIBERATELY.**  The cell indices are
+**The whole row is stated at `n = m0 + 3`, deliberately.**  The cell indices are
 `n-1-j`, `anc+n-3-j`, `anc+n-2-j` with `j = 1+k`, and at a symbolic `n` with truncated subtraction
 every `omega` side condition becomes a case analysis on whether `n ≥ 3`.  Substituting the
 `requires` bound up front makes all of them linear.
 
-`acRFold_x` NEEDS `m ≤ m0`.  Without it `anc + m0 - k` can truncate to `0` at a large `k` and
-collide with an input wire — the "untouched" claim is then FALSE, not merely unprovable.  omega
+`acRFold_x` needs `m ≤ m0`.  Without it `anc + m0 - k` can truncate to `0` at a large `k` and
+collide with an input wire — the "untouched" claim is then false, not merely unprovable.  omega
 found it.
 
-`anc + 0` IS definitionally `anc` (`Nat.add` recurses on its SECOND argument), so the `j = 0`
-branch needs no conversion — but `rw [show anc = anc + 0 …]` rewrites EVERY `anc`, including the
+`anc + 0` is definitionally `anc` (`Nat.add` recurses on its second argument), so the `j = 0`
+branch needs no conversion — but `rw [show anc = anc + 0 …]` rewrites every `anc`, including the
 ones inside `acRFold anc` and `strideWires anc`, and the goal stops matching.  Normalise the
-HYPOTHESIS with `Nat.add_zero` instead. -/
+hypothesis with `Nat.add_zero` instead. -/
 
 qparmspec_def grAndChainRevReq from "FormalRV/Examples/Grover/Grover.prog" for "andChainRev"
 
@@ -622,8 +622,8 @@ theorem acRFold_x (m0 anc x : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
   rw [acRFold_off anc m0 s i m (fun k hk => by omega)]
   exact hx i hi
 
-/-- the AND chain, UNCOMPUTED.  After `m` reverse cells the TOP `m` ancillas hold `y`'s
-    bits and the rest still hold the chain's; the invariant has to carry BOTH halves. -/
+/-- the AND chain, uncomputed.  After `m` reverse cells the top `m` ancillas hold `y`'s
+    bits and the rest still hold the chain's; the invariant has to carry both halves. -/
 theorem acRFold_inv (m0 anc x y : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
     (hx : ∀ i, i < m0+3 → s i = Nat.testBit x i)
     (hb : ∀ j, j ≤ m0 → s (anc+j) = acBitB j x y) :

@@ -44,7 +44,7 @@ set_option maxHeartbeats 4000000
 /-! ## §1 The parses — the anti-drift pins
 
 These are what stop the repair from being silently reverted: if anyone puts `1` back, these
-`rfl`s go RED. -/
+`rfl`s go red. -/
 
 qparmspec_def czMczR  from "FormalRV/Examples/Grover/Grover.prog" for "mcz"
 qparmspec_def czDifR  from "FormalRV/Examples/Grover/Grover.prog" for "groverDiffusion"
@@ -73,7 +73,7 @@ theorem diffusion_resource_is_the_parse :
          (ResKey.ops, SExpr.sub (SExpr.mul (SExpr.lit 6) (SExpr.var "n")) (SExpr.lit 3)),
          (ResKey.qubits, SExpr.sub (SExpr.mul (SExpr.lit 2) (SExpr.var "n")) (SExpr.lit 2))] := rfl
 
-/-- `specCostOK` is `∀ (k,v) ∈ resource, …`; an EMPTY list holds of EVERY cost. -/
+/-- `specCostOK` is `∀ (k,v) ∈ resource, …`; an empty list holds of every cost. -/
 theorem mcz_resource_is_not_empty : czMczR.resource ≠ [] := by
   rw [mcz_resource_is_the_parse]; simp
 
@@ -82,14 +82,14 @@ theorem diffusion_resource_is_not_empty : czDifR.resource ≠ [] := by
 
 /-! ## §2 The measurement, in the build
 
-Every one of these is `Circ.cost?` on the PARSED corpus env, closed by `rfl` — the kernel does the
-pricing.  They are stated at FOUR points per row and at BOTH `mcz` arms (`n = 2` takes the bare
+Every one of these is `Circ.cost?` on the parsed corpus env, closed by `rfl` — the kernel does the
+pricing.  They are stated at four points per row and at both `mcz` arms (`n = 2` takes the bare
 `CZ(0,1)` branch, `n ≥ 3` the AND-chain branch), so a coincidence at one width cannot carry them.
 
-`toffoli` and `t` are in every tuple.  They AGREE with the declared closed forms at every point,
+`toffoli` and `t` are in every tuple.  They agree with the declared closed forms at every point,
 which is why only `clifford` was repaired. -/
 
-/-- `mcz` — CONSTANT `clifford = 3`, and the `n = 2` point is the OTHER ARM of the `ite`. -/
+/-- `mcz` — constant `clifford = 3`, and the `n = 2` point is the other arm of the `ite`. -/
 theorem mcz_is_priced :
     Circ.cost? [] [] (elabAt grGadgets [] 40 []
         (Circ.call "mcz" [GExpr.lit 2, GExpr.lit 8] MapExpr.idM))
@@ -122,7 +122,7 @@ theorem diffusion_is_priced :
   ⟨rfl, rfl, rfl, rfl⟩
 
 /-- `groverOracle` — `2·zeroBits(n,s) + 3`.  `s` is varied, not just `n`: at `(4, 15)` every bit
-    is set so `zeroBits = 0` and the row reads the CONSTANT `3`, and at `(4, 0)` it reads `11`.
+    is set so `zeroBits = 0` and the row reads the constant `3`, and at `(4, 0)` it reads `11`.
     A fit that only moved `n` would have missed which term the `+2` sits on. -/
 theorem oracle_is_priced :
     Circ.cost? [] [] (elabAt grGadgets [] 40 []
@@ -139,7 +139,7 @@ theorem oracle_is_priced :
       = some { t := 42, toff := 6, cliff := 7, rot := 0, meas := 0 } :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- `groverStep` and `groverIterate` — SAME BODY, `4n + 2·zeroBits(n,s) + 6`.  Both are stated:
+/-- `groverStep` and `groverIterate` — same body, `4n + 2·zeroBits(n,s) + 6`.  Both are stated:
     they are separate blocks and a repair to one is not a repair to the other. -/
 theorem step_and_iterate_are_priced :
     Circ.cost? [] [] (elabAt grGadgets [] 60 []
@@ -159,8 +159,8 @@ theorem step_and_iterate_are_priced :
       = some { t := 84, toff := 12, cliff := 30, rot := 0, meas := 0 } :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- `andChain` / `andChainRev` are PURE `CCX` and cost `0` cliffords — they carried no `CZ` and
-    were RIGHT.  Stating the rows that were CORRECT is what makes "six rows moved" a claim rather
+/-- `andChain` / `andChainRev` are pure `CCX` and cost `0` cliffords — they carried no `CZ` and
+    were right.  Stating the rows that were correct is what makes "six rows moved" a claim rather
     than a sweep: the defect is `CZ`-shaped, not Grover-shaped. -/
 theorem andchains_were_already_right :
     Circ.cost? [] [] (elabAt grGadgets [] 40 []
@@ -186,20 +186,20 @@ theorem diffusion_refutes_the_old_form :
 
 /-- `groverOracle` declared `2·zeroBits + 1`; at `(4, 0)` `zeroBits = 4`, so `9` — and it is `11`.
     At `(4, 15)` `zeroBits = 0` and the old form gave `1` against a measured `3`, so the defect
-    is in the CONSTANT term and not in the `zeroBits` coefficient. -/
+    is in the constant term and not in the `zeroBits` coefficient. -/
 theorem oracle_refutes_the_old_form :
     2 * 4 + 1 ≠ 11 ∧ 2 * 4 + 3 = 11 ∧ 2 * 0 + 1 ≠ 3 ∧ 2 * 0 + 3 = 3 := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
 /-- `groverStep`/`groverIterate` declared `4n + 2·zeroBits + 2`; at `(4, 0)` that is `26` against a
-    measured `30`.  THE GAP IS `4`, NOT `2` — two `mcz`s, so a `+2 → +4` repair would have been
+    measured `30`.  The gap is `4`, not `2` — two `mcz`s, so a `+2 → +4` repair would have been
     wrong at exactly the same points a `+2 → +6` repair is right. -/
 theorem step_refutes_the_old_form :
     4 * 4 + 2 * 4 + 2 ≠ 30 ∧ 4 * 4 + 2 * 4 + 4 ≠ 30 ∧ 4 * 4 + 2 * 4 + 6 = 30 := by
   refine ⟨by decide, by decide, by decide⟩
 
 /-- `groverProgram` declared `2n + k·(4n + 2·zeroBits + 2)`; measured `26 / 46 / 38 / 98 / 70` at
-    `(n,s,k) = (3,5,1), (3,5,2), (4,0,1), (4,0,3), (5,21,2)`.  `k` IS VARIED — the defect is
+    `(n,s,k) = (3,5,1), (3,5,2), (4,0,1), (4,0,3), (5,21,2)`.  `k` is varied — the defect is
     per-iteration, so a single-`k` fit could not tell `2n + k·(…+6)` from `2n + 4k + k·(…+2)`. -/
 theorem program_refutes_the_old_form :
     2*3 + 1*(4*3 + 2*1 + 2) ≠ 26 ∧ 2*3 + 1*(4*3 + 2*1 + 6) = 26
@@ -211,8 +211,8 @@ theorem program_refutes_the_old_form :
 
 /-! ## §4 The columns
 
-These are the SPEC side: the block is satisfied by the stated `Cost`.  The link to the circuit
-is §2, at four widths.  `SExpr.sub` is TRUE subtraction over ℂ; writing the rows at `n = m + 2`
+These are the spec side: the block is satisfied by the stated `Cost`.  The link to the circuit
+is §2, at four widths.  `SExpr.sub` is true subtraction over ℂ; writing the rows at `n = m + 2`
 — which is the blocks' own `requires 2 ≤ n` — dissolves the cast with no `Nat.cast_sub` side
 condition. -/
 
@@ -301,7 +301,7 @@ theorem diffusion_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
   rw [← hcol] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at `n = 5`: the old `4n + 1` gave `21`, and `21` is refused. -/
+/-- Inhabited at `n = 5`: the old `4n + 1` gave `21`, and `21` is refused. -/
 theorem diffusion_refutes_the_old_twentyone (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK czDifR grDefs F c { cliff := 21 } :=

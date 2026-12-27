@@ -37,7 +37,7 @@ prog_env geGadgets from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 qparmspec_defs geDefs from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 
 
-/-- `bit` — the ONE `define` more than one row here reads, so its pin lives with
+/-- `bit` — the one `define` more than one row here reads, so its pin lives with
 the binding rather than in whichever row happened to need it first. -/
 theorem ge_bit_lookup : geDefs.find? (fun p => p.1 == "bit")
     = some ("bit", { params := ["e","k"],

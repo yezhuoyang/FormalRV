@@ -397,7 +397,7 @@ The `encodeDataZeroAnc bits anc y` target shape, by contrast, demands:
 * Ancilla positions `bits..bits+anc-1`: all false.
 
 These two layouts overlap: position `bits-1` is simultaneously
-the LSB of the encodeDataZeroAnc shape AND the LSB of the
+the LSB of the encodeDataZeroAnc shape and the LSB of the
 Cuccaro accumulator (when `bits - 1 = q_start + 1 = 3`, i.e.
 `bits = 4`). More generally, the SWAP loader's "data even
 position" `bits - 1 - 2*k` is below `q_start = 2` for the highest
@@ -421,7 +421,7 @@ operations as `windowedSwapLoadAdapter`, but applied in reverse order:
 for `n + 1`, first apply the window-`n` swaps, then recurse on `n`.
 Since `qubit_swap` is involutive, applying both loader and unloader
 sequentially to disjoint swap positions gives identity. However, the
-unloader applied to the post-K state does NOT clean back to
+unloader applied to the post-K state does not clean back to
 `encodeDataZeroAnc y` — see the diagnostic theorem below. -/
 noncomputable def windowedSwapUnloadAdapterDiag
     (bits : Nat) (b0Idx b1Idx : Nat → Nat) : Nat → Gate
@@ -433,17 +433,17 @@ noncomputable def windowedSwapUnloadAdapterDiag
           (FormalRV.Arithmetic.qubit_swap (bits - 1 - (2 * n + 1)) (b1Idx n)))
         (windowedSwapUnloadAdapterDiag bits b0Idx b1Idx n)
 
-/-- **DIAGNOSTIC — reverse-SWAP unloader pulls `x` bit back into data
+/-- **Diagnostic — reverse-SWAP unloader pulls `x` bit back into data
 position.** For `numWin = 1`, applying the candidate reverse-SWAP
 unloader to the post-K windowed input state (with arbitrary accumulator
 `y`) gives at the data position `bits - 1` the original `x` bit
-`windowed2_b0_of_x x 0 = x.testBit 0`, NOT a bit of the accumulator
+`windowed2_b0_of_x x 0 = x.testBit 0`, not a bit of the accumulator
 `y`. The accumulator's bit 0 (which was at position `bits - 1` in the
 specific case `bits = 4` since `q_start + 1 = 3`) is lost — it gets
 moved to position `b0Idx 0` (the ancilla position that
 `encodeDataZeroAnc` requires to be false).
 
-This shows the inverse-SWAP approach is INVALID for projecting back to
+This shows the inverse-SWAP approach is invalid for projecting back to
 the `encodeDataZeroAnc y` shape required by `gateMCP_apply_encode`. -/
 theorem unloadDiag_data_msb_reads_old_x_at_numWin_1
     (bits y x : Nat) (b0Idx b1Idx : Nat → Nat)
@@ -507,11 +507,11 @@ theorem unloadDiag_data_msb_reads_old_x_at_numWin_1
   rw [windowed2Input_succ_read_b0 y b0Idx b1Idx
         (windowed2_b0_of_x x) (windowed2_b1_of_x x) 0 h_b0_ne_b1]
 
-/-- **DIAGNOSTIC corollary — accumulator bit lost.** The inverse-SWAP
+/-- **Diagnostic corollary — accumulator bit lost.** The inverse-SWAP
 unloader on the post-K state places the accumulator's LSB at position
 `b0Idx 0` (an ancilla position required to be false in
 `encodeDataZeroAnc` form). This is the symmetric witness: the data
-position is wrong AND the ancilla position is dirty. Stated for
+position is wrong and the ancilla position is dirty. Stated for
 `numWin = 1` and the specific case `bits = 4` where the accumulator
 bit 0 lives at position `bits - 1 = 3`. -/
 theorem unloadDiag_ancilla_receives_acc_at_numWin_1_bits_4
@@ -587,10 +587,10 @@ alternative is the K-stage plus a separate "Cuccaro→Data SWAP" cascade
 swapping accumulator bits at Cuccaro b-bit positions `2*n + 3` into
 official data positions `bits - 1 - n`.
 
-This section proves that an independent SWAP cascade is ALSO
+This section proves that an independent SWAP cascade is also
 invalid in its naive form — the source-position set
 `{2*n + 3 : n < bits}` and destination-position set
-`{bits - 1 - n : n < bits}` are NOT disjoint, so a sequential
+`{bits - 1 - n : n < bits}` are not disjoint, so a sequential
 independent SWAP cascade would either (a) include `qubit_swap p p`
 calls (violating the well-typed precondition `a ≠ b`) or (b) overwrite
 earlier swaps' outputs.
@@ -617,7 +617,7 @@ theorem cuccaroBPos_dataPos_eq_iff (bits n : Nat) :
 /-- **`bits = 4` diagnostic.** At the smallest interesting width
 (`bits = 4`, satisfying `2 * numWin = bits` with `numWin = 2`), the
 window-0 source `cuccaroBPos 0 = 3` and window-0 destination
-`dataPos 4 0 = 3` are EQUAL. A `qubit_swap 3 3` is malformed because
+`dataPos 4 0 = 3` are equal. A `qubit_swap 3 3` is malformed because
 `qubit_swap_correct` requires `a ≠ b`. -/
 theorem cuccaroBitsToDataSwap_invalid_at_bits_4 :
     cuccaroBPos 0 = dataPos 4 0 := by
@@ -649,7 +649,7 @@ Specifically, for `bits = 4`: shared = `{3}`; for `bits = 6`: shared
 The "Cuccaro→Data SWAP" cascade therefore cannot be specified as a
 naive sequence of independent SWAPs. The fix requires either:
 - a permutation network (multiple non-independent swap chains), or
-- shifting the Cuccaro workspace ABOVE the official data register
+- shifting the Cuccaro workspace above the official data register
   (the q_start-parametric layout of `MultiWindowSpecScaffold`). -/
 theorem cuccaroBPos_in_data_range (n bits : Nat)
     (h : 2 * n + 3 < bits) :

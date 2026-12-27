@@ -38,9 +38,9 @@ open Real
 
 /-! ## §1.  The two recurrences -/
 
-/-- **ONE GROVER ITERATE ON THE TWO-REAL SUMMARY.**  Oracle = sign flip at the marked
+/-- **One Grover iterate on the two-real summary.**  Oracle = sign flip at the marked
 amplitude (`p.1 ↦ −p.1`); diffusion = inversion about the mean, `α' x = 2μ − α x` with
-`μ = (∑ α)/N` taken AFTER the flip, i.e. `μ = (−p.1 + (N−1)·p.2)/N`.
+`μ = (∑ α)/N` taken after the flip, i.e. `μ = (−p.1 + (N−1)·p.2)/N`.
 
 No projector, no subspace, no operator `2|ψ⟩⟨ψ| − I`. -/
 noncomputable def rawStep (N : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
@@ -54,7 +54,7 @@ theorem rawStep_apply (N a b μ : ℝ) (hμ : μ = (-a + (N - 1) * b) / N) :
   rw [Prod.ext_iff]
   exact ⟨by simp only [rawStep]; ring, by simp only [rawStep]⟩
 
-/-- The raw step in explicit linear-combination form — and it is NOT a rotation. -/
+/-- The raw step in explicit linear-combination form — and it is not a rotation. -/
 theorem rawStep_matrix {N : ℝ} (hN : N ≠ 0) (a b : ℝ) :
     rawStep N (a, b)
       = ( (1 - 2/N) * a + (2*(N-1)/N) * b,
@@ -109,7 +109,7 @@ theorem cos_two_theta (hN : 1 < N)
     Real.sq_sqrt hN0.le]
   field_simp; ring
 
-/-- **THE BRIDGE.**  Sign flip + inversion about the mean = rotation by `2θ`. -/
+/-- **The bridge.**  Sign flip + inversion about the mean = rotation by `2θ`. -/
 theorem rawStep_phys (hN : 1 < N)
     (hsin : Real.sin θ = 1 / Real.sqrt N)
     (hcos : Real.cos θ = Real.sqrt (N - 1) / Real.sqrt N) (p : ℝ × ℝ) :
@@ -147,7 +147,7 @@ theorem phys_start (hN : 1 < N)
   rw [hcos]
   field_simp
 
-/-- **THE NORMALISATION IS PRESERVED** — `a² + (N−1)b² = 1` at every `k`. -/
+/-- **The normalisation is preserved** — `a² + (N−1)b² = 1` at every `k`. -/
 theorem norm_iterate (hN : 1 < N)
     (hsin : Real.sin θ = 1 / Real.sqrt N)
     (hcos : Real.cos θ = Real.sqrt (N - 1) / Real.sqrt N) (k : ℕ) :
@@ -162,7 +162,7 @@ theorem norm_iterate (hN : 1 < N)
   field_simp
   exact Real.sin_sq_add_cos_sq _
 
-/-- **NON-VACUITY OF `hsin`/`hcos` AT EVERY `1 < N`** (audit addition).  The general lemmas of
+/-- **Non-vacuity of `hsin`/`hcos` at every `1 < N`** (audit addition).  The general lemmas of
 this section were only ever witnessed at `N = 2^n`.  `θ = arcsin (1/√N)` witnesses them at every
 label count, so `sin_two_theta`, `cos_two_theta`, `rawStep_phys`, `phys_start` and `norm_iterate`
 are non-vacuous off the powers of two. -/
@@ -192,7 +192,7 @@ theorem one_le_sqrt_two_pow (n : ℕ) : (1:ℝ) ≤ Real.sqrt ((2:ℝ) ^ n) := b
   have := Real.sqrt_le_sqrt (one_le_two_pow n)
   simpa using! this
 
-/-- The `Real.sin_arcsin` side conditions, DISCHARGED — at every `n`, no hypothesis. -/
+/-- The `Real.sin_arcsin` side conditions, discharged — at every `n`, no hypothesis. -/
 theorem arcsin_arg_bounds (n : ℕ) :
     -1 ≤ 1 / Real.sqrt ((2:ℝ) ^ n) ∧ 1 / Real.sqrt ((2:ℝ) ^ n) ≤ 1 := by
   have h1 : (1:ℝ) ≤ Real.sqrt ((2:ℝ) ^ n) := one_le_sqrt_two_pow n
@@ -216,17 +216,17 @@ theorem cos_groverAngle (n : ℕ) :
 theorem one_lt_two_pow {n : ℕ} (hn : 2 ≤ n) : (1:ℝ) < (2:ℝ) ^ n :=
   one_lt_pow₀ (by norm_num) (by omega)
 
-/-- AUDIT ADDITION — the header's `2 ≤ n` honesty note, as a THEOREM: `n ≠ 0` already buys it. -/
+/-- Audit addition — the header's `2 ≤ n` honesty note, as a theorem: `n ≠ 0` already buys it. -/
 theorem one_lt_two_pow_of_ne_zero {n : ℕ} (hn : n ≠ 0) : (1:ℝ) < (2:ℝ) ^ n :=
   one_lt_pow₀ (by norm_num) hn
 
 /-! ## §5.  The headline. -/
 
-/-- **THE GROVER AMPLITUDE PAIR AFTER `k` ITERATES**, from the uniform state. -/
+/-- **The Grover amplitude pair after `k` iterates**, from the uniform state. -/
 noncomputable def groverAmp (n k : ℕ) : ℝ × ℝ :=
   (rawStep ((2:ℝ) ^ n))^[k] (1 / Real.sqrt ((2:ℝ) ^ n), 1 / Real.sqrt ((2:ℝ) ^ n))
 
-/-- **THE CLOSED FORM, AT THE MINIMAL HYPOTHESIS** (audit addition).  Everything the headline
+/-- **The closed form, at the minimal hypothesis** (audit addition).  Everything the headline
 needs is `1 < 2^n`; `2 ≤ n` was never required. -/
 theorem groverAmp_closed_of {n : ℕ} (hN : (1:ℝ) < (2:ℝ) ^ n) (k : ℕ) :
     groverAmp n k
@@ -236,7 +236,7 @@ theorem groverAmp_closed_of {n : ℕ} (hN : (1:ℝ) < (2:ℝ) ^ n) (k : ℕ) :
     rawStep_iterate hN (sin_groverAngle n) (cos_groverAngle n), rot_closed]
   rfl
 
-/-- **THE CLOSED FORM** (original statement, now a corollary). -/
+/-- **The closed form** (original statement, now a corollary). -/
 theorem groverAmp_closed {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     groverAmp n k
       = ( Real.sin ((2 * (k : ℝ) + 1) * groverAngle n),
@@ -247,7 +247,7 @@ theorem groverAmp_fst {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     (groverAmp n k).1 = Real.sin ((2 * (k : ℝ) + 1) * groverAngle n) := by
   rw [groverAmp_closed hn]
 
-/-- **THE BRIDGE GROVER'S SPEC NEEDS**, at the minimal hypothesis (audit addition). -/
+/-- **The bridge Grover's spec needs**, at the minimal hypothesis (audit addition). -/
 theorem groverProb_eq_sq_of {n : ℕ} (hN : (1:ℝ) < (2:ℝ) ^ n) (k : ℕ) :
     groverProb n k = (groverAmp n k).1 ^ 2 := by
   rw [groverAmp_closed_of hN, groverProb]
@@ -257,7 +257,7 @@ theorem groverProb_eq_sq_of_ne_zero {n : ℕ} (hn : n ≠ 0) (k : ℕ) :
     groverProb n k = (groverAmp n k).1 ^ 2 :=
   groverProb_eq_sq_of (one_lt_two_pow_of_ne_zero hn) k
 
-/-- **THE BRIDGE GROVER'S SPEC NEEDS** (original statement). -/
+/-- **The bridge Grover's spec needs** (original statement). -/
 theorem groverProb_eq_sq {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     groverProb n k = (groverAmp n k).1 ^ 2 :=
   groverProb_eq_sq_of (one_lt_two_pow hn) k
@@ -274,14 +274,14 @@ theorem groverAmp_two_zero : groverAmp 2 0 = (1/2, 1/2) := by
   rw [show ((2:ℝ)^(2:ℕ)) = 2^2 by norm_num, Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 2)]
   norm_num
 
-/-- `n = 2, k = 1`: Grover on four elements is EXACT.  Rational arithmetic only. -/
+/-- `n = 2, k = 1`: Grover on four elements is exact.  Rational arithmetic only. -/
 theorem groverAmp_two_one : groverAmp 2 1 = (1, 0) := by
   have h : groverAmp 2 1 = rawStep ((2:ℝ)^(2:ℕ)) (groverAmp 2 0) := by
     rw [groverAmp, groverAmp, Function.iterate_succ_apply']
   rw [h, groverAmp_two_zero]
   norm_num [rawStep]
 
-/-- **NEGATIVE CONTROL.**  The iterate actually MOVES the pair. -/
+/-- **Negative control.**  The iterate actually moves the pair. -/
 theorem control_step_is_not_identity : groverAmp 2 1 ≠ groverAmp 2 0 := by
   rw [groverAmp_two_one, groverAmp_two_zero]
   simp only [ne_eq, Prod.mk.injEq, not_and]
@@ -293,15 +293,15 @@ theorem control_sin_groverAngle_vs_pi_six :
   rw [sin_groverAngle, Real.sin_pi_div_six,
     show ((2:ℝ)^(2:ℕ)) = 2^2 by norm_num, Real.sqrt_sq (by norm_num : (0:ℝ) ≤ 2)]
 
-/-- **FALSIFIER FOR THE "IT IS JUST A ROTATION" READING.** -/
+/-- **Falsifier for the "it is just a rotation" reading.** -/
 theorem control_raw_step_is_not_orthogonal :
     (groverAmp 2 0).1 ^ 2 + (groverAmp 2 0).2 ^ 2
       ≠ (groverAmp 2 1).1 ^ 2 + (groverAmp 2 1).2 ^ 2 := by
   rw [groverAmp_two_zero, groverAmp_two_one]
   norm_num
 
-/-- AUDIT ADDITION — `rawStep_matrix`'s `hN : N ≠ 0` is LOAD-BEARING, not decoration: at `N = 0`
-the conclusion is FALSE (LHS `(0, −1)`, RHS `(0, 1)`). -/
+/-- Audit addition — `rawStep_matrix`'s `hN : N ≠ 0` is load-bearing, not decoration: at `N = 0`
+the conclusion is false (LHS `(0, −1)`, RHS `(0, 1)`). -/
 theorem control_rawStep_matrix_needs_hN :
     rawStep 0 (0, 1)
       ≠ ((1 - 2/(0:ℝ))*0 + (2*((0:ℝ)-1)/0)*1, (-2/(0:ℝ))*0 + (1 - 2/(0:ℝ))*1) := by
@@ -312,10 +312,10 @@ theorem control_rawStep_matrix_needs_hN :
 /-! ## §7.  The join with L2.
 
 `L2Shim` is a verbatim copy of `L2_recurrence.lean:145-153` (diffed against the file; the copy is
-faithful).  WHEN THE TWO FILES MERGE, DELETE THIS SHIM and re-point `ampPairR_eq_iterate` at the
+faithful).  When the two files merge, delete this shim and re-point `ampPairR_eq_iterate` at the
 real `L2.ampPairR`; the proof body does not change.
 
-These theorems relate L3's `Function.iterate` to a LOCAL COPY of L2's recursion.  They are a
+These theorems relate L3's `Function.iterate` to a local copy of L2's recursion.  They are a
 self-consistency check on text in this file, not a verified import from L2.  No circuit, no
 `superOf`, no `c_eval` occurs anywhere in this file. -/
 
@@ -349,7 +349,7 @@ theorem aSeqR_eq_groverAmp (n k : ℕ) :
   rw [L2Shim.aSeqR, ampPairR_eq_iterate, groverAmp]
 
 /-- The level-3 chain: the shipped `groverProb n k` is the square of the shim's marked-amplitude
-sequence.  NOT "the whole chain" — no L1 object appears in this file. -/
+sequence.  Not "the whole chain" — no L1 object appears in this file. -/
 theorem groverProb_eq_aSeqR_sq {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     groverProb n k
       = (L2Shim.aSeqR ((2:ℝ)^n) (1 / Real.sqrt ((2:ℝ) ^ n), 1 / Real.sqrt ((2:ℝ) ^ n)) k) ^ 2 := by
@@ -357,12 +357,12 @@ theorem groverProb_eq_aSeqR_sq {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
 
 /-! ## §8.  Audit additions.
 
-Everything below was added by the re-run/refutation pass.  §8.1 closes a VERIFIED seam defect;
+Everything below was added by the re-run/refutation pass.  §8.1 closes a verified seam defect;
 §8.2 exercises the closed form's second component, which every §6 control leaves at zero. -/
 
 /-! ### §8.1  The L2 cast seam — a real gap, closed.
 
-`L2_recurrence.lean:402` exports the base `((2 ^ n : ℕ) : ℝ)`, NOT `(2:ℝ) ^ n`.  Running §7's join
+`L2_recurrence.lean:402` exports the base `((2 ^ n : ℕ) : ℝ)`, not `(2:ℝ) ^ n`.  Running §7's join
 against L2's actual base fails:
 
     rewrite failed: Did not find an occurrence of the pattern
@@ -370,17 +370,17 @@ against L2's actual base fails:
     in the target expression
       aSeqR ↑(2 ^ n) (1 / √(2 ^ n), 1 / √(2 ^ n)) k = (groverAmp n k).1
 
-The two lemmas below are stated at L2's EXACT base, so the merge needs no cast juggling. -/
+The two lemmas below are stated at L2's exact base, so the merge needs no cast juggling. -/
 
 theorem natCast_two_pow (n : ℕ) : ((2 ^ n : ℕ) : ℝ) = (2:ℝ) ^ n := by push_cast; ring
 
-/-- §7's join, at L2's ACTUAL base. -/
+/-- §7's join, at L2's actual base. -/
 theorem aSeqR_eq_groverAmp_natCast (n k : ℕ) :
     L2Shim.aSeqR ((2 ^ n : ℕ) : ℝ) (1 / Real.sqrt ((2:ℝ) ^ n), 1 / Real.sqrt ((2:ℝ) ^ n)) k
       = (groverAmp n k).1 := by
   rw [natCast_two_pow, aSeqR_eq_groverAmp]
 
-/-- The level-3 chain at L2's ACTUAL base — this is the statement that composes with
+/-- The level-3 chain at L2's actual base — this is the statement that composes with
 `L2.grover_readout_from_uniform`. -/
 theorem groverProb_eq_aSeqR_sq_natCast {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     groverProb n k
@@ -414,8 +414,8 @@ theorem groverAmp_three_one :
   norm_num
   constructor <;> field_simp <;> ring
 
-/-- **THE SECOND COMPONENT, EXERCISED.**  Combining the rational value above with
-`groverAmp_closed` forces a non-trivial trig identity that is FALSE for any denominator other
+/-- **The second component, exercised.**  Combining the rational value above with
+`groverAmp_closed` forces a non-trivial trig identity that is false for any denominator other
 than `√(2³ − 1) = √7`.  A wrong `phys` would be caught here — and by nothing in §6. -/
 theorem sin_cos_three_groverAngle_three :
     Real.sin (3 * groverAngle 3) = 5 / (2 * Real.sqrt 8)
@@ -432,7 +432,7 @@ theorem sin_cos_three_groverAngle_three :
   · field_simp at h2 ⊢
     linarith [h2]
 
-/-- The normalisation at `n = 3`, where BOTH terms are nonzero: `(5/(2√8))² + 7·(1/(2√8))² = 1`. -/
+/-- The normalisation at `n = 3`, where both terms are nonzero: `(5/(2√8))² + 7·(1/(2√8))² = 1`. -/
 theorem groverAmp_three_one_normalised :
     (groverAmp 3 1).1 ^ 2 + ((2:ℝ) ^ (3:ℕ) - 1) * (groverAmp 3 1).2 ^ 2 = 1 :=
   groverAmp_normalised (by norm_num) 1

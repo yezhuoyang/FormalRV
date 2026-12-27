@@ -1,5 +1,5 @@
 import FormalRV.QParamQEC.FromQec
--- §5 reads the SEAM and PRODUCT columns off the bound term.  Imported explicitly so the numbers
+-- §5 reads the seam and product columns off the bound term.  Imported explicitly so the numbers
 --   come from the canonical counters rather than from a count written here.
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.QEC.Semantics.BatchRank
@@ -40,7 +40,7 @@ qec_def merge_batch2    from "FormalRV/Examples/QECLanguage/merge_batch.qec"
 /-! ## §1. Every memory example has no merge at all.
 
 Two statements: `extract` then `decode`.  A memory joins nothing to anything, so there is no seam
-to open — and the parser REFUSES a one-operand `merge`. -/
+to open — and the parser refuses a one-operand `merge`. -/
 
 theorem mem_d3_is_two_statements : mem_surface_d3.length = 2 := rfl
 theorem mem_d5_is_two_statements : mem_surface_d5.length = 2 := rfl
@@ -53,7 +53,7 @@ theorem d5_extracts_5_rounds : mem_surface_d5[0]? = some (QECStmt.extract (.lit 
 
 /-! ## §2. 05 vs 06 — the same program shape, different logical indices.
 
-Both merge two logical qubits of `lp39` block 0.  The STATEMENTS differ only in the `logical`
+Both merge two logical qubits of `lp39` block 0.  The statements differ only in the `logical`
 field of the two `LFactor`s — which is exactly the information a flat wire index would have lost. -/
 
 theorem costly_merge_names_logicals_1_and_6 :
@@ -64,7 +64,7 @@ theorem cheap_merge_names_logicals_1_and_2 :
     merge_cheap[0]?
       = some (QECStmt.mergeOp [⟨.lit 0, .lit 1, PKind.z⟩, ⟨.lit 0, .lit 2, PKind.z⟩]) := rfl
 
-/-- **THE TWO PROGRAMS ARE DIFFERENT**, and the difference is the logical index alone —
+/-- **The two programs are different**, and the difference is the logical index alone —
 same patch (`0`), same axis, same code, same distance. -/
 theorem costly_and_cheap_differ : merge_costly ≠ merge_cheap := by
   intro h
@@ -92,14 +92,14 @@ reader could read would ever produce, so every consumer of it — `Resource.stmt
 of hole `syscall magic` was in, and it is how `QParamSpecQEC.stmtCost` came to price a batch in a
 way that flatly contradicted `Kernel.Resource.stmtMerges` without anything going red.
 
-**BINDING PROVES THE LANGUAGE CAN STATE A WIDTH-2 SEAM.  IT PROVES NOTHING ABOUT PHYSICS.**  No
+**Binding proves the language can state a width-2 seam.  It proves nothing about physics.**  No
 `t > 1` same-block surgery gadget is constructed here or in Cain–Xu
 (`FormalRV/QEC/Semantics/BatchSurgery.lean`, `FormalRV/QEC/Syscall/PPMContract.lean`).
 
-AND THE TWO RAILS CHECK DIFFERENT THINGS ON THESE BYTES.  This reader does not check the merged
+And the two rails check different things on these bytes.  This reader does not check the merged
 `k` at all (its header says so); `File.obMergedK` does, at `Σ k − t = 4 − 2 = 2`, and `File`'s §9a
-additionally checks that the two targets have disjoint PHYSICAL support.  A green `qec_def` here is
-therefore NOT evidence that the file is well-formed on both rails — `FilePins`/`§16d` is. -/
+additionally checks that the two targets have disjoint physical support.  A green `qec_def` here is
+therefore not evidence that the file is well-formed on both rails — `FilePins`/`§16d` is. -/
 
 theorem batch2_is_four_statements : merge_batch2.length = 4 := rfl
 
@@ -109,16 +109,16 @@ theorem batch2_shape :
                            , [⟨.lit 2, .lit 0, PKind.z⟩, ⟨.lit 3, .lit 0, PKind.z⟩] ]
       , QECStmt.extract (.lit 3), QECStmt.split, QECStmt.decode (.lit 3) ] := rfl
 
-/-- THE WIDTH IS TWO, AND IT IS READ OFF THE TERM — not off the file's prose. -/
+/-- The width is two, and it is read off the term — not off the file's prose. -/
 theorem batch2_measures_two_products :
     (merge_batch2.map FormalRV.QEC.Kernel.Resource.stmtPPMs).foldl (· + ·) 0 = 2 := rfl
 
-/-- …AND IT IS STILL **ONE SEAM**.  `stmtMerges` and `stmtPPMs` agree on every other statement in
-this corpus; a batch is the first place they differ, and that difference IS the claim. -/
+/-- …and it is still **one seam**.  `stmtMerges` and `stmtPPMs` agree on every other statement in
+this corpus; a batch is the first place they differ, and that difference is the claim. -/
 theorem batch2_is_one_seam :
     (merge_batch2.map FormalRV.QEC.Kernel.Resource.stmtMerges).foldl (· + ·) 0 = 1 := rfl
 
-/-- AND THE HONEST COLUMN AGREES WITH THE DECLARED ONE HERE — `dim⟨L⟩ = 2 = |L|`, so this file
+/-- And the honest column agrees with the declared one here — `dim⟨L⟩ = 2 = |L|`, so this file
 is not claiming a speedup it does not have.  A batch naming one operator twice would still report
 `stmtPPMs = 2` and would report `batchRank = 1`. -/
 theorem batch2_products_are_independent :
@@ -127,4 +127,4 @@ theorem batch2_products_are_independent :
 
 end FormalRV.QParamQEC
 
--- touched: `.qec` edits are invisible to Lake, so a green build of this file can be a REPLAY.
+-- touched: `.qec` edits are invisible to Lake, so a green build of this file can be a replay.

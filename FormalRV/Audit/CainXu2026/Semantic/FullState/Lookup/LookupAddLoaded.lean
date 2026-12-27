@@ -470,7 +470,7 @@ theorem lwx_values (F : Nat) (c : Ctx)
     fuel_cast (lwQEc_valueD _ cx_zoneBase cx_lwBuild (F + 4) _ hs harrT hZ hOb hOw hg) (by omega),
     fuel_cast (lwHI_valueCD _ cx_lwBuild (F + 7) _ hs) (by omega)⟩
 
-/-- **`cxLaAt`, THE PARSED CALL AND ITS ROW**, from its five calls' rows only. -/
+/-- **`cxLaAt`, the parsed call and its row**, from its five calls' rows only. -/
 theorem lwx_parsedCall
     (F G dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)

@@ -19,7 +19,7 @@ row with the same reading:
 
 * `RowPost b`: `ensures` (no `given`), or the `ConditionalPost` of `given` and `ensures`;
 * `LocatedRowGiven`: `NoisyRow` with `RowPost` for the state the realisation is close to;
-  `locatedRowGiven_none`: with no `given` it IS `NoisyRow`;
+  `locatedRowGiven_none`: with no `given` it is `NoisyRow`;
 * `gadget_row_located_given`: `gadget_row_located` from `SourceSemanticAt` to `LocatedRowGiven`,
   through the same pass chain (`Endpoint`), the same located bound, and the same transport
   (`transportRow` keeps the `given` clause, `transportRow_given`).

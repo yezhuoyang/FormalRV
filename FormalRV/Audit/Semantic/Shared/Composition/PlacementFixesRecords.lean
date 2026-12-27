@@ -41,15 +41,15 @@ open FormalRV.Shor.Program.GateLang
 
 /-! ## §1  The two arms, at an arbitrary map. -/
 
-/-- **A PLACED MEASUREMENT KEEPS ITS RECORD SLOT.**  Only the measured WIRE moves. -/
+/-- **A placed measurement keeps its record slot.**  Only the measured wire moves. -/
 theorem place_measure_fixes_record (m : MapExpr) (q c : GExpr) :
     Circ.place m (.measure q c) = (m.apply q).map (fun q' => .measure q' c) := rfl
 
-/-- **A PLACED `when c[…]` KEEPS ITS SLOT.**  Only the body is placed. -/
+/-- **A placed `when c[…]` keeps its slot.**  Only the body is placed. -/
 theorem place_cif_fixes_slot (m : MapExpr) (c : GExpr) (b : Circ) :
     Circ.place m (.cif c b) = (Circ.place m b).map (fun b' => .cif c b') := rfl
 
-/-- …and a `ctrl` is NOT the same case: its index IS a qubit wire, so it still moves. -/
+/-- …and a `ctrl` is not the same case: its index is a qubit wire, so it still moves. -/
 theorem place_ctrl_still_maps_its_wire (m : MapExpr) (c : GExpr) (b : Circ) :
     Circ.place m (.ctrl c b)
       = match m.apply c, Circ.place m b with
@@ -83,14 +83,14 @@ theorem placed_cif_slot_is_unchanged (m : MapExpr) (c : GExpr) (b r : Circ)
 
 /-! ## §3  The regression control, at numerals.
 
-If the old arms ever come back, THIS goes red: under `shift 7` the measured wire moves from `2` to
+If the old arms ever come back, this goes red: under `shift 7` the measured wire moves from `2` to
 `9` and the record slot stays at `3`.  The old code produced `c[10]`. -/
 
-/-- the `@ shift(7)` map.  `MapExpr.apply` substitutes SYMBOLICALLY — it returns a `GExpr`, not a
-numeral — so a control must not guess the arithmetic normal form; it must pin the SLOT. -/
+/-- the `@ shift(7)` map.  `MapExpr.apply` substitutes symbolically — it returns a `GExpr`, not a
+numeral — so a control must not guess the arithmetic normal form; it must pin the slot. -/
 def shift7 : MapExpr := .gen ((GExpr.lit 7).add (GExpr.var idxVar))
 
-/-- **THE SLOT SURVIVES A REAL SHIFT.**  Whatever the wire becomes, the record index is still
+/-- **The slot survives a real shift.**  Whatever the wire becomes, the record index is still
 the `GExpr.lit 3` that was written. -/
 theorem shift7_fixes_the_slot :
     ∃ q', Circ.place shift7 (.measure (.lit 2) (.lit 3)) = some (.measure q' (.lit 3)) :=
@@ -103,7 +103,7 @@ theorem shift7_fixes_the_cif_slot :
 
 /-! ## §4  The project-wide invariant — ∀ maps, ∀ circuits.
 
-§1–§3 are about one node and one shift.  A defect that returns in a DIFFERENT arm — a new
+§1–§3 are about one node and one shift.  A defect that returns in a different arm — a new
 constructor, a loop body, a placed `call` — would slip past all of them.  This section states the
 rule once, over every map and every circuit in the language, so there is no arm left to hide in.
 
@@ -114,7 +114,7 @@ lose `partial` to be inducted on; nothing about what they return changed. -/
 
 open Exercise.Parser (recWrites recReads)
 
-/-- **NO PLACEMENT, ANYWHERE, CHANGES THE SLOTS A CIRCUIT WRITES.**
+/-- **No placement, anywhere, changes the slots a circuit writes.**
 
 Universally quantified over the map and the circuit — so this covers every `@ shift(…)`, every
 `@ map(…)`, and every gadget in every `.prog` in the tree at once, including the ones not yet
@@ -153,7 +153,7 @@ theorem place_preserves_recWrites :
                                            | some d' => rw [ha, hc, hd] at h
                                                         simp only [Option.some.injEq] at h
                                                         subst h; rfl
-  -- THE ARM THE FIX IS ABOUT: the slot `c` is carried through UNMAPPED, so both sides are `[c]`.
+  -- The arm the fix is about: the slot `c` is carried through unmapped, so both sides are `[c]`.
   | measure q c => intro m b' h; rw [Circ.place] at h
                    cases hq : m.apply q with
                    | none => rw [hq] at h; exact absurd h (by simp)
@@ -189,8 +189,8 @@ theorem place_preserves_recWrites :
                                  | some bd' => rw [hc, hb] at h
                                                simp only [Option.some.injEq] at h; subst h
                                                exact ih m bd' hb
-  -- `place` CONSUMES an `embed`, so the placed term has no `embed` node — but `recWrites` sees
-  --   through one anyway, so the two sides still agree.  The IH is at the COMPOSED map.
+  -- `place` consumes an `embed`, so the placed term has no `embed` node — but `recWrites` sees
+  --   through one anyway, so the two sides still agree.  The IH is at the composed map.
   | embed o bd ih => intro m b' h; rw [Circ.place] at h
                      cases hm : m.comp (MapExpr.shift o) with
                      | none => rw [hm] at h; exact absurd h (by simp)
@@ -232,7 +232,7 @@ theorem place_preserves_recWrites :
                                              simp only [Option.map, Option.some.injEq] at h; subst h
                                              exact ih m bd' hb
 
-/-- **…AND NONE CHANGES THE SLOTS IT READS.**  The `cif` twin of the theorem above: every
+/-- **…and none changes the slots it reads.**  The `cif` twin of the theorem above: every
 `when c[k]:` in a placed circuit guards on the same `k` it guarded on before. -/
 theorem place_preserves_recReads :
     ∀ (b : Circ) (m : MapExpr) (b' : Circ), Circ.place m b = some b' → recReads b' = recReads b := by
@@ -279,7 +279,7 @@ theorem place_preserves_recReads :
                    | none => rw [hp] at h; exact absurd h (by simp)
                    | some p' => rw [hp] at h
                                 simp only [Option.map, Option.some.injEq] at h; subst h; rfl
-  -- THE ARM THE FIX IS ABOUT ON THE READ SIDE: the guard `c` is carried through UNMAPPED.
+  -- The arm the fix is about on the read side: the guard `c` is carried through unmapped.
   | cif c bd ih => intro m b' h; rw [Circ.place] at h
                    cases hb : Circ.place m bd with
                    | none => rw [hb] at h; exact absurd h (by simp)
@@ -287,7 +287,7 @@ theorem place_preserves_recReads :
                                  simp only [Option.map, Option.some.injEq] at h; subst h
                                  show c :: recReads bd' = c :: recReads bd
                                  rw [ih m bd' hb]
-  -- a record parity's guard is carried through UNMAPPED, like `cif`'s.
+  -- a record parity's guard is carried through unmapped, like `cif`'s.
   | cifPar v n c q bd ih =>
       intro m b' h; rw [Circ.place] at h
       cases hb : Circ.place m bd with
@@ -349,9 +349,9 @@ theorem place_preserves_recReads :
 /-! ### Anti-vacuity for §4 — the invariant is not "placement does nothing".
 
 Both theorems above would hold trivially if `Circ.place` were the identity, or if it always failed.
-It is neither: on the SAME term the wires move while the slots do not. -/
+It is neither: on the same term the wires move while the slots do not. -/
 
-/-- **THE SLOTS ARE FIXED *AND* THE CIRCUIT CHANGED.**  One term, both halves. -/
+/-- **The slots are fixed *and* the circuit changed.**  One term, both halves. -/
 theorem the_invariant_is_not_vacuous :
     ∃ b', Circ.place shift7 (.measure (.lit 2) (.lit 3)) = some b'
         ∧ recWrites b' = recWrites (.measure (.lit 2) (.lit 3))

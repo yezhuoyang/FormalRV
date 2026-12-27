@@ -25,7 +25,7 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §31c The ledger, the two `.lit`-pinned columns re-opened, and the circuit half -/
 
-/-- `gOnePrime` IS SIX CALLS AND NOTHING ELSE.  The ledger is the six welded columns added in
+/-- `gOnePrime` is six calls and nothing else.  The ledger is the six welded columns added in
     the order the `⨾` spine runs them, in exactly the nesting `Grover.cost_seq` produces, so the
     last step of the circuit half is `rfl` and not an associativity rewrite. -/
 def onePrimeCost (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -37,9 +37,9 @@ def onePrimeCost (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
           + (u3Total w3v W3av W3bv eLv pmodv t3bv t3cv tanf tbar
             + u2Total Dv clv pm1v))))
 
-/-- §23d's DELIBERATE NARROWING, RE-OPENED.  `gLoop3_elab_cost` is stated at `.lit` arguments;
+/-- §23d's deliberate narrowing, re-opened.  `gLoop3_elab_cost` is stated at `.lit` arguments;
     `gOnePrime` calls it at `.var`s and at an array read.  `elab_call_lit_args` is exactly the
-    bridge, and only the SIX arguments that move a key carry a value hypothesis. -/
+    bridge, and only the six arguments that move a key carry a value hypothesis. -/
 theorem gLoop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 : GExpr) (mm : MapExpr) (hm : mm.isId = true)
     (w3v W3av W3bv e mdv tv : Nat) (tb : Nat → Nat)
@@ -56,7 +56,7 @@ theorem gLoop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [List.map_cons, List.map_nil, h0, h1, h2, h3, h4, h10]
   exact gLoop3_elab_cost eenv lenv f mm hm w3v W3av W3bv e mdv _ _ _ _ _ tv _ _ tb haenv hw
 
-/-- §30d's DELIBERATE NARROWING, RE-OPENED — same bridge, fifteen arguments, six of them
+/-- §30d's deliberate narrowing, re-opened — same bridge, fifteen arguments, six of them
     load-bearing (`w3`, `W3a`, `W3b`, `ell`, `Pmod[i]`, and the `offL3b` and `offL3c` offsets). -/
 theorem gUnloop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 : GExpr)
@@ -80,16 +80,16 @@ theorem gUnloop3_elab_cost_gen {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     tanf tbar hanf hbar hw (by omega)
 
 set_option maxHeartbeats 2000000 in
-/-- **`gOnePrime`'s CIRCUIT HALF** — six calls, six welded columns, at ABSTRACT widths and
+/-- **`gOnePrime`'s circuit half** — six calls, six welded columns, at abstract widths and
     two real tables.
 
-THE FUEL FLOOR IS COMPUTED FROM THE PARSE.  Writing `F₀` for the fuel at the call, the call peel
+The fuel floor is computed from the parse.  Writing `F₀` for the fuel at the call, the call peel
 puts the body at `F₀−1`; the body is a right-nested six-statement `⨾` spine, so `Circ.instantiate`'s
 `.seq` arm puts `gLoop1` at `F₀−2`, `gLoop2` at `F₀−3`, `gLoop3` at `F₀−4`, `gLoop4` at `F₀−5`, and
-the LAST TWO — `gUnloop3` and `gUnloop2` — BOTH at `F₀−6` (they are the two children of the same
+the last two — `gUnloop3` and `gUnloop2` — both at `F₀−6` (they are the two children of the same
 innermost `.seq`).  The six demands are `23`, `25`, `40`, `38`, `51`, `25`, so the six floors are
-`25`, `28`, `44`, `43`, **`57`**, `31`.  The maximum is `gUnloop3`'s — NOT the first statement's
-and NOT the last's — and `F₀ = 57` is that maximum. -/
+`25`, `28`, `44`, `43`, **`57`**, `31`.  The maximum is `gUnloop3`'s — not the first statement's
+and not the last's — and `F₀ = 57` is that maximum. -/
 theorem gOnePrime_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (iE cbE : GExpr) (mm : MapExpr) (hm : mm.isId = true)
     (W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv : Nat)
@@ -192,8 +192,8 @@ theorem gMeasOnePrime_lookup :
             (SExpr.app "toffU2" [.var "D", .var "cl"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **THE SPEC READS `pAt(i)`; THE CIRCUIT READS `Pmod[i]` AND `Pm1[i]`.**  The `define` below
-    names `pAt(i)` in FOUR places and never touches either array.  What ties the two together is
+/-- **The spec reads `pAt(i)`; the circuit reads `Pmod[i]` and `Pm1[i]`.**  The `define` below
+    names `pAt(i)` in four places and never touches either array.  What ties the two together is
     `gOnePrime`'s own `requires`, conjuncts 4 and 5 (`Pmod[i] = pAt(i)`, `Pm1[i] = pAt(i) - 1`) —
     which is why those two arrive as hypotheses of the weld and not as a definition of ours. -/
 theorem gCliffOnePrime_lookup :
@@ -229,7 +229,7 @@ theorem gCliffOnePrime_lookup :
   ⟨_, rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 1000000 in
-/-- `toffOnePrime(i)` DOES NOT READ `i`.  Six `define` calls, all of them at PROGRAM `param`s,
+/-- `toffOnePrime(i)` does not read `i`.  Six `define` calls, all of them at program `param`s,
     so this line is the same number for every prime — which is exactly what makes `toffApprox`'s
     `Σ i < nP` collapse to a product later. -/
 theorem toffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
@@ -311,7 +311,7 @@ theorem toffOnePrime_app_value (F : Nat) (c : Ctx) (iE : SExpr)
   omega
 
 set_option maxHeartbeats 1000000 in
-/-- `measOnePrime(i)` — the SAME shape, and the `gLoop2`/`gUnloop2` slots read `toffL2`/
+/-- `measOnePrime(i)` — the same shape, and the `gLoop2`/`gUnloop2` slots read `toffL2`/
     `toffU2`, not a `measL2`.  That is the artifact's own line: both blocks measure exactly once
     per Toffoli, so `Gidney2025.prog:587` and `:591` already write their `meas:` as `toffL2` /
     `toffU2`, and `l2Total`'s `.meas` field is definitionally the same `Σ`. -/
@@ -397,10 +397,10 @@ theorem pAtN_ge_two (i : Nat) : 2 ≤ pAtN i := by
   simp only [pAtN]; split_ifs <;> norm_num
 
 set_option maxHeartbeats 4000000 in
-/-- `cliffOnePrime(i)` — the ONLY one of the three that reads `i`, and it reads it SEVEN
+/-- `cliffOnePrime(i)` — the only one of the three that reads `i`, and it reads it seven
     times: four `pAt(i)`s and three `i*primeStride + off…` cube offsets.
 
-**THE TWO ARRAY VALUES ARRIVE AS EQUATIONS AGAINST `pAt(i)`, NOT AS DEFINITIONS.**  `hpm1` and
+**The two array values arrive as equations against `pAt(i)`, not as definitions.**  `hpm1` and
 `hpmod` are `gOnePrime`'s own `requires` conjuncts 5 and 4 written out.  Without them this line
 would be about `pAt(i)` and the circuit half about `Pm1[i]`/`Pmod[i]`, and the two would never
 meet — which is precisely the gap the artifact's `requires` exists to close. -/

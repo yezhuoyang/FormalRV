@@ -25,13 +25,13 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 /-! ## §N The verified arithmetic layer, speaking on the corpus rail
 
-**DO NOT RE-PROVE THE ADDER.**  `FormalRV/Arithmetic/Cuccaro/` already carries the semantic
-correctness of the previous design's Vanilla Shor arithmetic, and it is the SAME CIRCUIT this file's
+**Do not re-prove the adder.**  `FormalRV/Arithmetic/Cuccaro/` already carries the semantic
+correctness of the previous design's Vanilla Shor arithmetic, and it is the same circuit this file's
 `.prog` describes:
 
 | `Shor.prog`                                    | `FormalRV/Arithmetic/Cuccaro/`                |
 |---------------------------------------------------|-----------------------------------------------|
-| `MAJ(a,b,cw) = CX(cw,b); CX(cw,a); CCX(a,b,cw)`   | `cuccaro_MAJ a b c` — VERBATIM                |
+| `MAJ(a,b,cw) = CX(cw,b); CX(cw,a); CCX(a,b,cw)`   | `cuccaro_MAJ a b c` — verbatim                |
 | `majChain(n, base)` (`headfirst`, right-nested)    | `cuccaro_maj_chain n q_start`                 |
 | `umaChainRev(n, base)` (descending)                | `cuccaro_uma_chain_reverse n q_start`         |
 | `adder(n, base) = majChain ⨾ umaChainRev`          | `cuccaro_n_bit_adder_full n q_start`          |
@@ -39,18 +39,18 @@ correctness of the previous design's Vanilla Shor arithmetic, and it is the SAME
 `cuccaro_adder_correct` gives `(a + b) % 2^bits` on the target register, with the read register
 preserved and the carry restored (`cuccaro_adder_correct_full`).  `BasisRail` §12's
 `c_eval_gateCom` carries that from `Gate.applyNat` onto `c_eval`, because the two layers already
-agree on the basis action — `Gate.applyNat (CX c t) f = update f t (xor (f t) (f c))` IS
+agree on the basis action — `Gate.applyNat (CX c t) f = update f t (xor (f t) (f c))` is
 `c_eval_cx_basis`'s right-hand side.
 
-SO THE `adder` ROW'S REMAINING JOB IS **SHAPE, NOT SEMANTICS**: an induction relating the
+So the `adder` row's remaining job is **shape, not semantics**: an induction relating the
 lowering of `Circ`'s `unrollHead` / `unrollDown` to `cuccaro_maj_chain` /
 `cuccaro_uma_chain_reverse`'s recursion, and then §9e's strided-band reader to move between
 `cuccaro_target_val` and `|·⟩_q[base+1, base + 2*n : 2)`.  That is the next row, and it is bounded.
 
-NOT YET DONE, stated so it cannot be read as more than it is: the theorem below is the
-ARITHMETIC half on the rail at an ARBITRARY well-typed `dim`.  It is not yet bound to
+Not yet done, stated so it cannot be read as more than it is: the theorem below is the
+arithmetic half on the rail at an arbitrary well-typed `dim`.  It is not yet bound to
 `maAdderReq`/`shAdderReq`'s parse — no `_lower` pin connects `Circ.call "adder"` to
-`cuccaro_n_bit_adder_full` yet, so this closes NO row and is not counted as one. -/
+`cuccaro_n_bit_adder_full` yet, so this closes no row and is not counted as one. -/
 
 theorem cuccaro_meets_the_corpus_rail (bits q_start a b dim : Nat)
     (ha : a < 2 ^ bits) (hb : b < 2 ^ bits)
@@ -72,8 +72,8 @@ theorem cuccaro_meets_the_corpus_rail (bits q_start a b dim : Nat)
 /-! ### the shape half, for the forward chain
 
 §12 gave the semantics; this gives the shape.  `majChain`'s body is `for 0 ≤ k < n headfirst`,
-which `elab_forRangeH` makes `unrollHead` by `rfl`, and `unrollHead_succ` peels the FRONT with a
-SHIFTED body — exactly `cuccaro_maj_chain (n+1) q = MAJ q ⨾ cuccaro_maj_chain n (q+2)`.  The shift
+which `elab_forRangeH` makes `unrollHead` by `rfl`, and `unrollHead_succ` peels the front with a
+shifted body — exactly `cuccaro_maj_chain (n+1) q = MAJ q ⨾ cuccaro_maj_chain n (q+2)`.  The shift
 `q ↦ q+2` is the only content.  The two shape identities, `cuccaro_maj_chain_eq_headGate` and
 `cuccaro_uma_chain_reverse_eq_downGate`, are in `Arithmetic/Corpus/CorpusArithCuccaroRail`. -/
 
@@ -81,17 +81,17 @@ SHIFTED body — exactly `cuccaro_maj_chain (n+1) q = MAJ q ⨾ cuccaro_maj_chai
 
 /-! ### The pins, env- and arg-general — what a composite can actually quote
 
-A pin stated at ONE env and ONE arg spelling is unusable inside a composite.  When `condAdd`
+A pin stated at one env and one arg spelling is unusable inside a composite.  When `condAdd`
 inlines, `elabAt` literalises its arguments (`elab_call_idM`), so the inner call reads
 `call "adder" [lit bits, lit B]` — not `[var "n", var "base"]` — and it is elaborated in
 **condAdd's** env, not `[("n", N), ("base", B)]`.  Neither matches the pin as first written.
 
-The fix costs nothing, because `elabAt` literalises the arguments IMMEDIATELY: two calls whose
-args EVALUATE the same in their own envs reduce to the same term in one step.  So a pin stated at
-LITERAL args and an ARBITRARY env is defeq to every spelling of the same call, and each
+The fix costs nothing, because `elabAt` literalises the arguments immediately: two calls whose
+args evaluate the same in their own envs reduce to the same term in one step.  So a pin stated at
+literal args and an arbitrary env is defeq to every spelling of the same call, and each
 originally-stated pin below is now literally `pin_G … _ _` — one derivation, quoted twice.
 
-The one place this does NOT paper over is `0 + k`: `Nat.add 0 k` does not reduce at a symbolic
+The one place this does not paper over is `0 + k`: `Nat.add 0 k` does not reduce at a symbolic
 `k`, so a chain pin must be stated with the `0 + k` the unroller actually emits. -/
 
 theorem majCell_lower_G (dim a F : Nat) (env venv : List (String × Nat)) :
@@ -177,8 +177,8 @@ abbrev cellArgs : List GExpr :=
    GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 1),
    GExpr.add (GExpr.add (GExpr.var "base") (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 2)]
 
-/-- FUEL-GENERALISED at `F+4` — the body is `seq _ (seq _ _)`, so four `+1`s are needed before
-    every leaf literalises.  A cell lemma at a LITERAL fuel cannot be reused inside a composite,
+/-- Fuel-generalised at `F+4` — the body is `seq _ (seq _ _)`, so four `+1`s are needed before
+    every leaf literalises.  A cell lemma at a literal fuel cannot be reused inside a composite,
     which is the `gidneyForward` lesson. -/
 theorem majCell_lower (dim N B k F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+4) [("k", k), ("n", N), ("base", B)]
@@ -208,7 +208,7 @@ theorem umaChainRev_unroll_lower (dim N B F : Nat) :
       = some (gateCom dim (cuccaro_uma_chain_reverse N B)) :=
   umaChainRev_unroll_lower_G dim N B F _ _
 
-/-- the pin, FUEL-GENERAL.  A COMPOSITE gadget hands its inner calls whatever fuel is left
+/-- the pin, fuel-general.  A composite gadget hands its inner calls whatever fuel is left
     over, never the literal `8`, so every pin a composite quotes has to stay open in `F`.
     Nothing in the proof changed — the reduction was structural in the fuel all along; the literal
     `8` was an accident of how the first row was written, not a constraint. -/
@@ -226,7 +226,7 @@ theorem adder_lower (dim N B : Nat) :
           [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_n_bit_adder_full N B)) := adder_lower_F dim N B 0
 
-/-- **`Shor.prog`'s `majChain` IS THE VERIFIED `cuccaro_maj_chain`.** -/
+/-- **`Shor.prog`'s `majChain` is the verified `cuccaro_maj_chain`.** -/
 theorem majChain_lower_F (dim N B F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8) [("n", N), ("base", B)]
         (Circ.call "majChain" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
@@ -240,7 +240,7 @@ theorem majChain_lower (dim N B : Nat) :
           [] dim [("n", N), ("base", B)] 0
       = some (gateCom dim (cuccaro_maj_chain N B)) := majChain_lower_F dim N B 0
 
-/-- **…and `umaChainRev` IS `cuccaro_uma_chain_reverse`.** -/
+/-- **…and `umaChainRev` is `cuccaro_uma_chain_reverse`.** -/
 theorem umaChainRev_lower_F (dim N B F : Nat) :
     (FormalRV.QParam.elabAt shGadgets [] (F+8) [("n", N), ("base", B)]
         (Circ.call "umaChainRev" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
@@ -340,7 +340,7 @@ theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     adder_assumes adder_ensures rfl rfl ?_
   rw [adder_binders]
   intro ju hju jv hjv
-  -- the two binder bounds ARE `< 2^N`
+  -- the two binder bounds are `< 2^N`
   set cc := (c.withVar "u" ((ju : Nat) : ℂ)).withVar "v" ((jv : Nat) : ℂ) with hcc
   have hlb : ∀ (d : Ctx), d = cc → d.lookupVar "base" = (B : ℂ) := by
     intro d hd; rw [hd, hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hbc
@@ -363,12 +363,12 @@ theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     rw [hpow (c.withVar "u" ((ju : Nat) : ℂ))
         (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hnc))] at hjv
     exact hjv
-  -- the assumes assignment IS Cuccaro's input encoding
+  -- the assumes assignment is Cuccaro's input encoding
   have hin := adder_basisOf shDefs F cc B N ju jv hb hn hu hv hjuN hjvN
   set f' := Gate.applyNat (cuccaro_n_bit_adder_full N B) (cuccaro_input_F B false ju jv) with hf'
   have hfull := cuccaro_adder_correct_full N B ju jv hjuN hjvN
   refine ⟨?_, ?_⟩
-  · -- the ensures CELLS
+  · -- the ensures cells
     intro p hp
     simp only [writerCells, wires_carry shDefs F cc B hb, wires_odd shDefs F cc B N hb hn,
                wires_even shDefs F cc B N hb hn, List.mem_append] at hp
@@ -380,11 +380,11 @@ theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
         (valN_pow _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn) (Nat.two_pow_pos N))
     simp only [hin]
     rcases hp with (hp | hp) | hp
-    · -- the CARRY wire
+    · -- the carry wire
       simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
       subst hp
       exact ⟨by omega, by rw [← hf']; exact hfull.2.2.2⟩
-    · -- the SUM band
+    · -- the sum band
       simp only [hV, List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 N q hq
@@ -393,7 +393,7 @@ theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
       have := cuccaro_target_val_testBit N B f' q.2 hlt
       rw [hfull.2.1] at this
       rw [show B + 1 + 2 * q.2 = B + 2 * q.2 + 1 by omega, ← this]
-    · -- the READ band, restored
+    · -- the read band, restored
       simp only [List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 N q hq
@@ -402,10 +402,10 @@ theorem adder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
       have := cuccaro_read_val_testBit N B f' q.2 hlt
       rw [hfull.2.2.1] at this
       rw [show B + 2 + 2 * q.2 = B + 2 * q.2 + 2 by omega, ← this]
-  · -- the CHANNEL — §12, verbatim
+  · -- the channel — §12, verbatim
     exact c_eval_gateCom _ hwt _
 
-/-- **THE TWO HALVES MEET** for the Shor adder. -/
+/-- **The two halves meet** for the Shor adder. -/
 theorem adder_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hdim : B + 2*N + 1 ≤ dim) (C : BaseCom dim)
@@ -417,7 +417,7 @@ theorem adder_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
   cases hC
   exact adder_correct F c dim N B hnc hbc hdim
 
-/-- ANTI-VACUITY: `B + 2*N + 1 ≤ dim` and `hC` discharged together at the SMALLEST legal
+/-- Anti-vacuity: `B + 2*N + 1 ≤ dim` and `hC` discharged together at the smallest legal
     setting (`n = 1`, `base = 0`, `dim = 3`), with `hC` from the corpus's own lowering. -/
 theorem adder_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :

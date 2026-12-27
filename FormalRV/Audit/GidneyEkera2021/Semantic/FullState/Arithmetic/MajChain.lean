@@ -443,7 +443,7 @@ theorem chain_cell_elab (F n accBase addBase k : Nat) (aenv : ArrEnv) (env : Var
     exact call3_args "cuccaroMAJ" ⟨_, rfl⟩ rfl (F + 3) aenv _ _ _ _ _
       (by simp [nexpr_eval, majA, hk]; omega)
 
-/-- **`relocMajChain` FROM THE MAJ ROW.** The only fact about each trip's command is the one
+/-- **`relocMajChain` from the MAJ row.** The only fact about each trip's command is the one
 `maj_parsedCall` states: it is the lowering of the MAJ call, and it meets the MAJ row. -/
 theorem chain_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
     (hc : ChainCtx c dim n accBase addBase) (aenv : ArrEnv) (env venv : List (String × Nat)) :

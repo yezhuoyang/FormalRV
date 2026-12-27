@@ -124,7 +124,7 @@ inductive Derivation (dim : Nat) (aenv : ArrEnv) (Leaf : LeafRule dim) :
         (errorFoldL ε L K (List.range (hi.eval env aenv)).reverse 0 1)
 
 /-- Gate-by-gate correctness encapsulates through arbitrary nested preserved structure.
-The only correctness premise supplied by a rule library is its LOCAL leaf theorem. -/
+The only correctness premise supplied by a rule library is its local leaf theorem. -/
 theorem Derivation.sound {dim : Nat} {aenv : ArrEnv} {Leaf : LeafRule dim}
     (hleaf : ∀ env po so W p s Cp Cs J ε, Leaf env po so W p s Cp Cs J ε →
       Capsule aenv dim env po so W p s Cp Cs J ε)

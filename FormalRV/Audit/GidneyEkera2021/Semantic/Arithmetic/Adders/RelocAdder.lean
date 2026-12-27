@@ -36,7 +36,7 @@ theorem relocMajChain_lower {aenv : ArrEnv}
   relocMajChain_lower_gen geGadgets dim n accBase addBase F env venv rfl rfl (fun _ => rfl)
 
 /-- the UMA half.  Its predicate is `n - 1 - k = 0`, not `k = 0` — the `.prog` fires the
-BOUNDARY cell on the LAST trip, because the reversed chain's index is `n-1-k`. -/
+boundary cell on the last trip, because the reversed chain's index is `n-1-k`. -/
 theorem relocUmaChainRev_lower {aenv : ArrEnv}
     (dim n accBase addBase F : Nat) (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 7) env
@@ -46,7 +46,7 @@ theorem relocUmaChainRev_lower {aenv : ArrEnv}
   relocUmaChainRev_lower_gen geGadgets dim n accBase addBase F env venv rfl
     (fun _ => rfl) (fun _ => rfl)
 
-/-- **THE WHOLE `relocAdder`, LOWERED**, both halves. -/
+/-- **The whole `relocAdder`, lowered**, both halves. -/
 theorem relocAdder_lower {aenv : ArrEnv}
     (dim n accBase addBase F : Nat) (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 9) env

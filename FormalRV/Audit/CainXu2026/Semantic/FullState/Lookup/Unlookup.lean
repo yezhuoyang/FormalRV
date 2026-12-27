@@ -319,7 +319,7 @@ theorem unlx_lower (dim fuel W pb ps sl ss w ab pl ph tv cb : Nat) (aenv : ArrEn
 
 /-! ### The parsed call and its row -/
 
-/-- **`cxUnlookup`, THE PARSED CALL AND ITS ROW**, from its three calls' rows only. -/
+/-- **`cxUnlookup`, the parsed call and its row**, from its three calls' rows only. -/
 theorem unlx_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat → Nat)
     (c : Ctx) (hc : Binds c (unlBinds dim W pb ps sl ss w ab pl ph tv cb)) (aenv : ArrEnv)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))

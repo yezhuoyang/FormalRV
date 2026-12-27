@@ -35,7 +35,7 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_seq)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
 open GEWordContract (relLoop0 relCell0 relCell)
 
-/-- the gadget's control of level `k`'s AND, `(1 - (k+2)//hq)·(anc + k + 1) + ((k+2)//hq)·msb`, is
+/-- the gadget's control of level `k`'s and, `(1 - (k+2)//hq)·(anc + k + 1) + ((k+2)//hq)·msb`, is
 the flat iteration's `ctlQ` at `k + 1` -/
 theorem jcCtl_eval (anc msb D k : Nat) (hk : k < D) :
     (1 - (k + 2) / (D + 1)) * (anc + k + 1) + (k + 2) / (D + 1) * msb = ctlQ anc msb D (k + 1) := by

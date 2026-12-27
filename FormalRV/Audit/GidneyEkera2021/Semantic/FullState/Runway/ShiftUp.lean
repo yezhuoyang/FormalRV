@@ -210,7 +210,7 @@ theorem sh_action {dim n s base : Nat} (G : ShGeom dim n s base) (Cm : Nat → B
     (fun z hz ↦ setRegN_lt hz (by omega))
   exact h.congr (fun z _ ↦ by rw [shift_word G.hs z]; rfl)
 
-/-- **`geShiftUp` FROM ITS `accYSwapG` ROWS.** -/
+/-- **`geShiftUp` from its `accYSwapG` rows.** -/
 theorem sh_parsedCall (F dim n s base : Nat) (c : Ctx) (hc : Binds c (shBinds dim n s base))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

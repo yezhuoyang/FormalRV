@@ -172,7 +172,7 @@ theorem chainCtx_bind (c : Ctx) (dim n acc add : Nat) :
       dim n acc add := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [bindCtx, Ctx.lookupVar]
 
-/-- **`addConstInto` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`addConstInto` from its three calls' rows.** -/
 theorem aci_parsedCall (F dim bits cst acc add : Nat) (c : Ctx)
     (hc : Binds c (aciBinds dim bits cst acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -280,7 +280,7 @@ theorem cac_req (F : Nat) (c : Ctx) {dim bits cst ctrl acc add : Nat}
     · exact Or.inl (holds_lt _ _ _ _ _ _ _ vc vd h)
     · exact Or.inr (holds_le _ _ _ _ _ _ _ vtop vc h)
 
-/-- **`ctrlAddConst` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`ctrlAddConst` from its three calls' rows.** -/
 theorem cac_parsedCall (F dim bits cst ctrl acc add : Nat) (c : Ctx)
     (hc : Binds c (cacBinds dim bits cst ctrl acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

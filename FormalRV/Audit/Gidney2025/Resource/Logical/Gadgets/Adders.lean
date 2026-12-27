@@ -39,22 +39,22 @@ open FormalRV.QParam (elabAt)
 
 This column needs three pieces of proof work, and this section is all three:
 the `popCountBelow` `define` through `SExpr.evalF`'s `.sum` arm (§12a), `prepMaskedP`'s bit-test
-loop (§12b), and `gidneyAddNoCarry`'s TAIL-odd loop (§12c).  Nothing new is invented: the Σ arm is
+loop (§12b), and `gidneyAddNoCarry`'s tail-odd loop (§12c).  Nothing new is invented: the Σ arm is
 `QParamEval.evalF_sum_nat`, the loop is `Grover.cost_unrollAsc_sum`, and the odd tail is one
 `Finset.sum_range_succ` peel.
 
-**THE ODD CELL IS THE *LAST*, NOT THE HEAD** — `cost_unrollAsc_head_rest` (which §10c's forward
+**The odd cell is the *last*, NOT the head** — `cost_unrollAsc_head_rest` (which §10c's forward
 loop uses) does not apply and applying it would be a wrong-shape proof of a true-looking number.
-`gRevCell` below is the varying family and `gRevCell_sum` is the peel, stated ONCE for an arbitrary
+`gRevCell` below is the varying family and `gRevCell_sum` is the peel, stated once for an arbitrary
 field projection `F` so that all five `Cost` keys come out of one lemma rather than five copies. -/
 
 qparmspec_def gBackReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gidneyModAddBack"
 
 /-! ### §12a The `define` chain — `bit` under `popCountBelow` under `cliffBack`
 
-**THREE `.app`s DEEP, SO THE FUEL MATTERS THREE TIMES.**  `.app` is `SExpr.evalF`'s only
+**Three `.app`s deep, so the fuel matters three times.**  `.app` is `SExpr.evalF`'s only
 fuel-consuming arm, so `cliffBack(bits, p)` needs `64 = 61 + 3`.  At fuel `62` the innermost `bit`
-would read as `0` and the whole line would evaluate to `14·bits + 2` — a PLAUSIBLE wrong number,
+would read as `0` and the whole line would evaluate to `14·bits + 2` — a plausible wrong number,
 which is why the budget is written out rather than left to `decide`. -/
 
 theorem gBit_lookup :
@@ -69,8 +69,8 @@ theorem gPopCountBelow_lookup :
       ∧ d.body = SExpr.sum "i" (.var "n") (SExpr.app "bit" [.var "a", .var "i"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **THE ARGUMENT ORDER IS `(WIDTH, VALUE)`** — `popCountBelow(n, a)` counts the set bits of `a`
-    below `n`, which is `QParamEval.popCount a n` with the arguments the OTHER way round.  Written
+/-- **The argument order is `(WIDTH, VALUE)`** — `popCountBelow(n, a)` counts the set bits of `a`
+    below `n`, which is `QParamEval.popCount a n` with the arguments the other way round.  Written
     out because a silently swapped pair is still a popcount and would be green on every symmetric
     test case. -/
 theorem gCliffBack_lookup :
@@ -96,7 +96,7 @@ theorem gBit_app_value (F : Nat) (c : Ctx) (E K : SExpr) (sv i : Nat)
   · simp [Ctx.lookupVar, hE]
   · simp [Ctx.lookupVar, hK]
 
-/-- **`popCountBelow(N, A)` READS AS `popCount av nv`.** -/
+/-- **`popCountBelow(N, A)` reads as `popCount av nv`.** -/
 theorem gPopCountBelow_app_value (F : Nat) (c : Ctx) (N A : SExpr) (nv av : Nat)
     (hN : SExpr.evalF gDefs (F + 1) c N = ((nv : ℕ) : ℂ))
     (hA : SExpr.evalF gDefs (F + 1) c A = ((av : ℕ) : ℂ)) :
@@ -110,7 +110,7 @@ theorem gPopCountBelow_app_value (F : Nat) (c : Ctx) (N A : SExpr) (nv av : Nat)
       (["n", "a"].zip ([N, A].map (fun a => SExpr.evalF gDefs (F + 1) c a))) ++ c.vars } with hc1
   have hn1 : c1.lookupVar "n" = ((nv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hN]
   have ha1 : c1.lookupVar "a" = ((av : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hA]
-  -- the `Σ` binds `i` at the FRONT of `vars`, so `n` and `a` are looked up PAST it.
+  -- the `Σ` binds `i` at the front of `vars`, so `n` and `a` are looked up past it.
   have hshadow : ∀ (s : String) (z : ℂ), ¬ s = "i" → c1.lookupVar s = z →
       ∀ j : Nat, (c1.withVar "i" ((j : ℕ) : ℂ)).lookupVar s = z := by
     intro s z hs hz j
@@ -127,7 +127,7 @@ theorem gPopCountBelow_app_value (F : Nat) (c : Ctx) (N A : SExpr) (nv av : Nat)
           (by rw [evalF_var_any]; simp [Ctx.withVar, Ctx.lookupVar])),
       FormalRV.QParamSpec.BasisRail.list_sum_testBit_eq_popCount]
 
-/-- A THIRD CONTEXT, for the same reason §8's `gCtxG` was a second: `bits` and `p` are GADGET
+/-- A third context, for the same reason §8's `gCtxG` was a second: `bits` and `p` are gadget
     parameters and are not among `gCtx`'s five binds. -/
 noncomputable def gCtxB (dim bits p : Nat) : Ctx :=
   ctxOf gTopReq dim [("bits", bits), ("p", p)]
@@ -144,9 +144,9 @@ theorem look_p (dim bits p : Nat) :
     (gCtxB dim bits p).lookupVar "p" = ((p : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, gCtxB_vars]
 
-/-- **`cliffBack(bits, p)` AT ABSTRACT WIDTH, THROUGH THE REAL `gDefs`.**
-    Stated in ℤ at the `toI` boundary, and ADDITIVELY — there is no ℕ-monus in this line, which
-    is precisely why this column needs no `1 ≤ bits` on its SPEC half (the circuit half does). -/
+/-- **`cliffBack(bits, p)` at abstract width, through the real `gDefs`.**
+    Stated in ℤ at the `toI` boundary, and additively — there is no ℕ-monus in this line, which
+    is precisely why this column needs no `1 ≤ bits` on its spec half (the circuit half does). -/
 theorem cliffBack_evalF (dim bits p : Nat) :
     toI (SExpr.evalF gDefs 64 (gCtxB dim bits p) (.app "cliffBack" [.var "bits", .var "p"]))
       = 2 * (popCount p (bits + 1) : ℤ) + 14 * (bits : ℤ) + 2 := by
@@ -176,8 +176,8 @@ theorem cliffBack_evalF (dim bits p : Nat) :
 
 /-! ### §12b The popcount leaves — `prepMaskedP` and `prepConst`
 
-The `else` arm is `Circ.skip`, so the loop really does have a FREE trip; that is what makes the
-cell VARYING rather than absent, and it is why `cost_unrollAsc_const` cannot be used. -/
+The `else` arm is `Circ.skip`, so the loop really does have a free trip; that is what makes the
+cell varying rather than absent, and it is why `cost_unrollAsc_const` cannot be used. -/
 
 theorem gPrepMaskedP_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "prepMaskedP" = some d
@@ -302,7 +302,7 @@ theorem gPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine ⟨by simp, by simp, ?_, by simp, by simp⟩
   simpa using! FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount dv Wv
 
-/-- ANTI-VACUITY FOR §12b, AND IT SEPARATES THE THREE POPCOUNTS.  `p = 0 / 5 / 7` at width 4
+/-- Anti-vacuity for §12b, and it separates the three popcounts.  `p = 0 / 5 / 7` at width 4
     gives `0 / 2 / 3` Cliffords — if the walk were blind to the bit test these would collapse. -/
 theorem gPrepMasked_popcounts_differ :
     Circ.cost? [] [] (elabAt gGadgets [] 8 []
@@ -333,13 +333,13 @@ theorem gidneyAddNoCarry_defines :
                     [GExpr.add (.var "cb") (.var "k")] MapExpr.idM)))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- the reversal family at `n = j + 2`: trip `k` is an INTERIOR reversal unless `j − k = 0`, and
+/-- the reversal family at `n = j + 2`: trip `k` is an interior reversal unless `j − k = 0`, and
     the `j − k` is ℕ monus, so every trip past the last is also the first-segment cell.  That
     total-ness is what lets `cost_unrollAsc_sum` take a `∀ k` hypothesis. -/
 def gRevCell (j k : Nat) : Cost :=
   if j - k = 0 then { cliff := 9, meas := 1 } else { cliff := 10, meas := 1 }
 
-/-- **THE PEEL, ONCE, FOR ALL FIVE KEYS.**  `F` is an arbitrary field projection, so `t`,
+/-- **The peel, once, for all five keys.**  `F` is an arbitrary field projection, so `t`,
     `toff`, `cliff`, `rot` and `meas` all come out of this single `Finset.sum_range_succ`. -/
 theorem gRevCell_sum (j : Nat) (F : Cost → Nat) :
     (∑ k ∈ Finset.range (j + 1), F (gRevCell j k))
@@ -410,7 +410,7 @@ theorem gidneyAddNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
 /-! ### §12d `conditionalAddPNC` and `addConstNoCarry` — the two popcount-wrapped adders
 
 `2·popCount + (14W − 15)`, i.e. `cliffCondAdd` / `cliffAddConstNC` as `256e8a20` corrected them.
-The two are DIFFERENT circuits (`CX` from a flag vs `X`) that happen to cost the same, which is
+The two are different circuits (`CX` from a flag vs `X`) that happen to cost the same, which is
 why they get two proofs and not one with a `simp` between them. -/
 
 def condAddCost (j p : Nat) : Cost :=
@@ -546,9 +546,9 @@ theorem gidneyModAddBack_resource_is_the_parse :
       , (ResKey.meas, .add (.var "bits") (.lit 1))
       , (ResKey.clifford, .app "cliffBack" [.var "bits", .var "p"]) ] := rfl
 
-/-- FIVE keys, and — unlike `gidneyCompare` — **no hypothesis on `bits` is needed on this side**.
+/-- Five keys, and — unlike `gidneyCompare` — **no hypothesis on `bits` is needed on this side**.
     `cliffBack` is written additively (`2·pc + 14·bits + 2`), so there is no ℕ-monus to discharge;
-    the `1 ≤ bits` the block's `requires` carries is needed only by the CIRCUIT half. -/
+    the `1 ≤ bits` the block's `requires` carries is needed only by the circuit half. -/
 theorem gidneyModAddBack_R_count_parsed (dim bits p : Nat) :
     specCostOK gBackReq gDefs 64 (gCtxB dim bits p) (backCost bits p) := by
   intro key val hmem
@@ -566,11 +566,11 @@ theorem gidneyModAddBack_R_count_parsed (dim bits p : Nat) :
       = 2 * (popCount p (bits + 1) : ℤ) + 14 * (bits : ℤ) + 2
     push_cast; ring
 
-/-- **`gidneyModAddBack`'s COLUMN HOLDS** — five keys, all five constrained
+/-- **`gidneyModAddBack`'s column holds** — five keys, all five constrained
     (`toffoli t clifford rot meas`), welded to
     `elabAt gGadgets [] (off + 24) env (Circ.call "gidneyModAddBack" …)`.
-    `bits = j + 1` IS the block's `1 ≤ bits`: at `bits = 0` the inner `gidneyAddNoCarry(1, …)`
-    has an empty forward loop and no `gidneyFirst` to charge, so the circuit half is FALSE there —
+    `bits = j + 1` is the block's `1 ≤ bits`: at `bits = 0` the inner `gidneyAddNoCarry(1, …)`
+    has an empty forward loop and no `gidneyFirst` to charge, so the circuit half is false there —
     the hypothesis is the artifact's own precondition, not a convenience. -/
 theorem gidneyModAddBack_R_count_parsed_holds (dim p : Nat) (env : VarEnv) (off j : Nat)
     (bitsE pE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -582,7 +582,7 @@ theorem gidneyModAddBack_R_count_parsed_holds (dim p : Nat) (env : VarEnv) (off 
     (gidneyModAddBack_elab_cost env env off bitsE pE cbE m hm j p hbE hpE)
     (gidneyModAddBack_R_count_parsed dim (j + 1) p)
 
-/-- ANTI-VACUITY at a NONZERO, NON-DEGENERATE point: `bits = 3` (so the interior loop of the
+/-- Anti-vacuity at a nonzero, non-degenerate point: `bits = 3` (so the interior loop of the
     inner adder runs twice) and `p = 5`, whose popcount below `4` is `2` — a `p` with more than one
     set bit, so the `clifford` key is not accidentally right at a popcount of `0` or `1`. -/
 theorem gidneyModAddBack_column_is_satisfiable :
@@ -599,7 +599,7 @@ theorem gidneyModAddBack_unelaborated_call_refuses_to_price (env : VarEnv) :
         MapExpr.idM))
       = none := rfl
 
-/-- THE SECOND NEGATIVE CONTROL — `backCost` IS NOT CONSTANT IN `p`.  `popCount 5 4 = 2` and
+/-- The second negative control — `backCost` is not constant in `p`.  `popCount 5 4 = 2` and
     `popCount 7 4 = 3`, so the two columns differ by exactly `2`; a `clifford` key blind to the
     addend would be green at both. -/
 theorem backCost_moves_with_p :
@@ -608,19 +608,19 @@ theorem backCost_moves_with_p :
 /-! ## §14 `gLoop2Step` and `gUnloop2Step` — the ninth and tenth columns
 
 These need §12's popcount chain plus `Circ.embed`, since
-both bodies are `@ shift(dlogBase)` blocks.  `Circ.costN?`'s `.embed` arm IS transparent
+both bodies are `@ shift(dlogBase)` blocks.  `Circ.costN?`'s `.embed` arm is transparent
 (`Circ.costN?` in `FormalRV/QParam/GateLang/CostAndInstantiation.lean`, `.embed _ b => b.costN? n env aenv`) and `cost_embed` below says so as a
 theorem rather than leaving it assumed.
 
-**AND THE SPEC HALF NEEDED AN `evalF` ARM THAT DOES NOT EXIST.**  `QParamEval` ships
-`evalF_add_nat` / `_mul_nat` / `_sub_nat` / `_fdiv_nat` / `_mod_nat` but NO general `FormalRV.QParamSpec.BasisRail.valN_pow`
-— only `evalF_pow_two_var`, which matches `2^v` at a bare VARIABLE exponent.  Both step lines are
-`2^(n+1)` and `2^(n−cl)`, i.e. `.pow` at a COMPOUND exponent, so neither matched.  §14a supplies it
+**And the spec half needed an `evalF` arm that does not exist.**  `QParamEval` ships
+`evalF_add_nat` / `_mul_nat` / `_sub_nat` / `_fdiv_nat` / `_mod_nat` but no general `FormalRV.QParamSpec.BasisRail.valN_pow`
+— only `evalF_pow_two_var`, which matches `2^v` at a bare variable exponent.  Both step lines are
+`2^(n+1)` and `2^(n−cl)`, i.e. `.pow` at a compound exponent, so neither matched.  §14a supplies it
 in three lines off `evalF_pow_any`; it is rail material and belongs upstream, not here.
 
-THE ℕ-MONUS IS REAL AND IS DISCHARGED, NOT ASSUMED: `2^(n+1) − modulus·2^(n−cl)` is honest only
+The ℕ-monus is real and is discharged, not assumed: `2^(n+1) − modulus·2^(n−cl)` is honest only
 because `modulus·2^(n−cl) < 2^n`, which is the block's own `requires` for `gLoop2Step` and is
-DERIVED from `modulus < 2^cl ∧ cl ≤ n` for `gUnloop2Step` (`g_d2_lt`).  Without it `evalF`'s ℂ
+derived from `modulus < 2^cl ∧ cl ≤ n` for `gUnloop2Step` (`g_d2_lt`).  Without it `evalF`'s ℂ
 subtraction and the circuit's ℕ subtraction disagree on exactly the inputs the `requires` excludes:
 at `cl = 2, modulus = 7`, outside the `requires`, the two units' line and circuit disagree by 2. -/
 
@@ -757,7 +757,7 @@ theorem gCtxL2_vars (dim n cl md : Nat) :
       [ ("dim", ((dim : ℕ) : ℂ)), ("n", ((n : ℕ) : ℂ)), ("cl", ((cl : ℕ) : ℂ))
       , ("modulus", ((md : ℕ) : ℂ)) ] := rfl
 
-/-- **`cliffL2Step(n, cl, modulus)` AT ABSTRACT WIDTH.**  FOUR `.app`s deep
+/-- **`cliffL2Step(n, cl, modulus)` at abstract width.**  Four `.app`s deep
     (`cliffL2Step → cliffAddConstNC → popCountBelow → bit`), so `64 = 60 + 4`. -/
 theorem cliffL2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
     (hd2 : md * 2 ^ (n - cl) < 2 ^ n) :
@@ -805,7 +805,7 @@ theorem cliffL2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
           + (2 * popCount (md * 2 ^ (n - cl)) n + 14 * n - 15) : ℕ)) : ℂ) from by push_cast; ring]
   exact toI_natCast _
 
-/-- **`cliffU2Step(n, cl, modulus)`** — the mirror, and the two `.app`s are the OTHER way
+/-- **`cliffU2Step(n, cl, modulus)`** — the mirror, and the two `.app`s are the other way
     round.  `cliffCondAdd` runs at width `n` on `2^n − md·2^(n−cl)`, `cliffAddConstNC` at `n+1`. -/
 theorem cliffU2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
     (hd2 : md * 2 ^ (n - cl) < 2 ^ n) :
@@ -852,14 +852,14 @@ theorem cliffU2Step_evalF (dim n cl md : Nat) (hn : 2 ≤ n) (hcl : cl ≤ n)
 
 /-! ### §14d The circuit half — the `@ shift` block is transparent to the cost walk -/
 
-/-- `Circ.costN?`'s `.embed` arm, as a theorem on the ELABORATE, so that the transparency of
+/-- `Circ.costN?`'s `.embed` arm, as a theorem on the elaborate, so that the transparency of
     `.embed` is not an assumption. -/
 theorem cost_embed {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat) (o : GExpr) (b : Circ)
     (c : Cost) (h : (elabAt gGadgets aenv f eenv b).costN? 0 lenv aenv = some c) :
     (elabAt gGadgets aenv (f + 1) eenv (Circ.embed o b)).costN? 0 lenv aenv = some c := by
   rw [FormalRV.QParam.elab_embed]; exact h
 
-/-- ANTI-VACUITY: an `@ shift` really does keep the tally, and the SHIFT really is applied —
+/-- Anti-vacuity: an `@ shift` really does keep the tally, and the shift really is applied —
     the two differ in the elaborate (`.embed (.lit 7) _` vs `.embed (.lit 0) _`) and agree in cost. -/
 theorem embed_is_cost_transparent :
     Circ.cost? [] [] (elabAt gGadgets [] 9 []
@@ -1051,7 +1051,7 @@ theorem gUnloop2Step_R_count_parsed (dim j clv mdv : Nat) (hcl : clv ≤ j + 2)
     simp only [loop2StepCost, show j + 2 + 1 = j + 3 from rfl]
     omega
 
-/-- **`gLoop2Step`'s COLUMN HOLDS** — five keys, all five constrained. -/
+/-- **`gLoop2Step`'s column holds** — five keys, all five constrained. -/
 theorem gLoop2Step_R_count_parsed_holds (dim clv mdv : Nat) (env : VarEnv) (off j : Nat)
     (nE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (hnE : nE.eval env [] = j + 2) (hclE : clE.eval env [] = clv) (hmdE : mdE.eval env [] = mdv)
@@ -1063,7 +1063,7 @@ theorem gLoop2Step_R_count_parsed_holds (dim clv mdv : Nat) (env : VarEnv) (off 
     (gLoop2Step_elab_cost env env off nE clE mdE dbE cbE m hm j clv mdv hnE hclE hmdE)
     (gLoop2Step_R_count_parsed dim j clv mdv hcl hd2)
 
-/-- **`gUnloop2Step`'s COLUMN HOLDS.** -/
+/-- **`gUnloop2Step`'s column holds.** -/
 theorem gUnloop2Step_R_count_parsed_holds (dim clv mdv : Nat) (env : VarEnv) (off j : Nat)
     (nE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (hnE : nE.eval env [] = j + 2) (hclE : clE.eval env [] = clv) (hmdE : mdE.eval env [] = mdv)
@@ -1103,9 +1103,9 @@ theorem gUnloop2Step_column_is_satisfiable :
     (.var "n") (.lit 3) (.lit 5) (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl (by norm_num)
     (g_d2_lt 5 3 4 (by norm_num) (by norm_num))
 
-/-- THE NEGATIVE CONTROL — **THE TWO STEPS ARE NOT THE SAME NUMBER.**  At `n = 4, cl = 3,
+/-- The negative control — **the two steps are not the same number.**  At `n = 4, cl = 3,
     md = 5` the forward step costs `106` Cliffords and the reverse `104`; they share `t`, `toff`
-    and `meas` exactly, so a `clifford` key that read the wrong `cliff*Step` would be caught HERE
+    and `meas` exactly, so a `clifford` key that read the wrong `cliff*Step` would be caught here
     and nowhere else. -/
 theorem gLoop2Step_and_gUnloop2Step_differ :
     Circ.cost? [] [] (elabAt gGadgets [] 40 []
@@ -1134,7 +1134,7 @@ breaking a consumer. -/
 
 /-! ### §15a The bounded loop rules -/
 
-/-- **THE BOUNDED VARYING-CELL LOOP RULE.**  `Grover.cost_unrollAsc_sum` with `∀ k`
+/-- **The bounded varying-cell loop rule.**  `Grover.cost_unrollAsc_sum` with `∀ k`
     weakened to `∀ k < m` — which is what `Core.Ledger.unrollAsc` already provides. -/
 theorem cost_unrollAsc_sum_bdd (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat → Cost)
     {g : Nat → Circ} (m : Nat)
@@ -1172,7 +1172,7 @@ theorem cost_unrollAsc_sum_bdd (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat
       simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Finset.sum_range_succ])
     m hg
 
-/-- **…AND THE CALL+`for` FORM**, which is the shape every remaining Gidney loop has. -/
+/-- **…and the call+`for` form**, which is the shape every remaining Gidney loop has. -/
 theorem cost_call_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     {name : String} {d : GadgetDef} (hfind : GadgetEnv.find gGadgets name = some d)
     (args : List GExpr) {mm : MapExpr} (hm : mm.isId = true)
@@ -1198,8 +1198,8 @@ theorem cost_call_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
 /-! ### §15b The measurement that makes `∀ k` unsatisfiable — not an argument, a number
 
 `gLoop2`'s cell family is `u ↦ gLoop2Step(D−1−u, …)`.  At `D = 6, cl = 2` the four live trips are
-`n = 5, 4, 3, 2`; a fifth trip would be `n = 1`, and `n = 1` is OUTSIDE `gLoop2Step`'s `2 ≤ n`.
-The three costs below are pairwise different in EVERY key, so the family a `∀ k` hypothesis would
+`n = 5, 4, 3, 2`; a fifth trip would be `n = 1`, and `n = 1` is outside `gLoop2Step`'s `2 ≤ n`.
+The three costs below are pairwise different in every key, so the family a `∀ k` hypothesis would
 have to name does not exist: whatever `x` is, it is wrong at some `k`. -/
 
 theorem gLoop2_cell_is_wrong_out_of_range :
@@ -1214,9 +1214,9 @@ theorem gLoop2_cell_is_wrong_out_of_range :
       = some { t := 35, toff := 5, cliff := 76, meas := 5 } :=
   ⟨rfl, rfl, rfl⟩
 
-/-- ANTI-VACUITY FOR §15a — the bounded rule is not merely weaker, it FIRES where the unbounded
+/-- Anti-vacuity for §15a — the bounded rule is not merely weaker, it fires where the unbounded
     one cannot.  `prepMaskedP`'s loop at `p = 5`, width `4`, priced through the bounded rule at a
-    cell family that is only claimed BELOW the trip count. -/
+    cell family that is only claimed below the trip count. -/
 theorem cost_unrollAsc_sum_bdd_is_satisfiable (env : VarEnv) (aenv : ArrEnv) :
     (FormalRV.QParam.unrollAsc (fun k => if k < 2 then Circ.X (.lit k) else Circ.CX (.lit 0) (.lit 9))
         2).costN? 0 env aenv
@@ -1236,8 +1236,8 @@ have (`toffL2(D, cl)` is an `.app` whose body is the `Σ`).  Neither `ResourceSu
 halves are ℕ sums over `Finset.range`.  What the loop needs beyond that is §15a's bound on the loop
 rule's cell hypothesis.
 
-THE Σ IS NOT LEFT SYMBOLIC ON EITHER SIDE.  Both halves land on the SAME
-`∑ k ∈ Finset.range (D − cl)` over the SAME per-trip `Cost`, and the per-trip identity
+The Σ is not left symbolic on either side.  Both halves land on the same
+`∑ k ∈ Finset.range (D − cl)` over the same per-trip `Cost`, and the per-trip identity
 `cliffL2Step(D−1−k, cl, md) = (l2Trip …).cliff` is ordinary ℕ arithmetic with the monus discharged
 (`g_d2_lt`), exactly as §14 did at one trip. -/
 
@@ -1330,7 +1330,7 @@ theorem cliffU2Step_app_value (F : Nat) (c : Ctx) (nE clE mdE : SExpr) (nv clv m
 
 /-! ### §16b The context and the per-trip costs
 
-A THIRD CONTEXT, and it had to be one: `gLoop2`'s lines name `D`, not `n`.  Same `ctxOf gTopReq`
+A third context, and it had to be one: `gLoop2`'s lines name `D`, not `n`.  Same `ctxOf gTopReq`
 door, same `rbase` argument as §2. -/
 
 noncomputable def gCtxD (dim D cl md : Nat) : Ctx :=
@@ -1342,7 +1342,7 @@ theorem gCtxD_vars (dim D cl md : Nat) :
       , ("modulus", ((md : ℕ) : ℂ)) ] := rfl
 
 /-- trip `k` of `gLoop2` runs `gLoop2Step` at width `n = D − 1 − k`, i.e. at §14's `j = D − 3 − k`.
-    WRITTEN IN `j`, NOT IN `n`: `gLoop2Step_elab_cost` is stated at `j + 2`, so phrasing the trip
+    Written in `j`, not in `n`: `gLoop2Step_elab_cost` is stated at `j + 2`, so phrasing the trip
     cost in `j` is what makes the cell obligation `exact`, with no ℕ-monus rewriting inside the
     loop rule where the trip bound is not yet in scope. -/
 def l2j (D k : Nat) : Nat := D - 3 - k
@@ -1691,7 +1691,7 @@ theorem gUnloop2_resource_is_the_parse :
       , (ResKey.meas, .app "toffU2" [.var "D", .var "cl"])
       , (ResKey.clifford, .app "cliffU2" [.var "D", .var "cl", .var "modulus"]) ] := rfl
 
-/-- the `t:` line is `7 × toffoli`, and the CIRCUIT's `t` is `7 ×` its own Toffolis TRIP BY TRIP
+/-- the `t:` line is `7 × toffoli`, and the CIRCUIT's `t` is `7 ×` its own Toffolis trip by trip
     — so the two meet only after `Finset.mul_sum`.  Stated once and used on both sides. -/
 theorem l2_t_is_seven_toff (D cl md : Nat) :
     ∑ k ∈ Finset.range (D - cl), (l2Trip D cl md k).t
@@ -1751,7 +1751,7 @@ theorem gUnloop2_R_count_parsed (dim D cl md : Nat) (hcl2 : 2 ≤ cl) (hcl : cl 
   · exact toI_of_natCast_eq (m := (u2Total D cl md).cliff)
       (cliffU2_evalF dim D cl md hcl2 hcl hmd)
 
-/-- **`gLoop2`'s COLUMN HOLDS** — five keys, all five constrained. -/
+/-- **`gLoop2`'s column holds** — five keys, all five constrained. -/
 theorem gLoop2_R_count_parsed_holds (dim Dv clv mdv : Nat) (env : VarEnv) (off : Nat)
     (DE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (hDE : DE.eval env [] = Dv) (hclE : clE.eval env [] = clv) (hmdE : mdE.eval env [] = mdv)
@@ -1763,7 +1763,7 @@ theorem gLoop2_R_count_parsed_holds (dim Dv clv mdv : Nat) (env : VarEnv) (off :
     (gLoop2_elab_cost env env off DE clE mdE dbE cbE m hm Dv clv mdv hDE hclE hmdE hcl2)
     (gLoop2_R_count_parsed dim Dv clv mdv hcl2 hcl hmd)
 
-/-- **`gUnloop2`'s COLUMN HOLDS.** -/
+/-- **`gUnloop2`'s column holds.** -/
 theorem gUnloop2_R_count_parsed_holds (dim Dv clv mdv : Nat) (env : VarEnv) (off : Nat)
     (DE clE mdE dbE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (hDE : DE.eval env [] = Dv) (hclE : clE.eval env [] = clv) (hmdE : mdE.eval env [] = mdv)
@@ -1775,7 +1775,7 @@ theorem gUnloop2_R_count_parsed_holds (dim Dv clv mdv : Nat) (env : VarEnv) (off
     (gUnloop2_elab_cost env env off DE clE mdE dbE cbE m hm Dv clv mdv hDE hclE hmdE hcl2)
     (gUnloop2_R_count_parsed dim Dv clv mdv hcl2 hcl hmd)
 
-/-- ANTI-VACUITY, **INSIDE THE BLOCK'S OWN `requires`.**  `gLoop2` requires
+/-- Anti-vacuity, **inside the block's own `requires`.**  `gLoop2` requires
     `2 ≤ cl ∧ cl ≤ D ∧ 0 < modulus ∧ modulus < 2^cl ∧ cb + (D−cl)·(D+cl−2) ≤ dim`.
     At `D = 5, cl = 3, modulus = 5, cb = 0, dim = 128`: `2 ≤ 3` ✓, `3 ≤ 5` ✓, `0 < 5` ✓,
     `5 < 8` ✓, `0 + 2·6 = 12 ≤ 128` ✓ — **every conjunct**, checked numerically. -/
@@ -1788,7 +1788,7 @@ theorem gLoop2_column_is_satisfiable :
     (.var "D") (.lit 3) (.lit 5) (.lit 0) (.lit 0) MapExpr.idM rfl rfl rfl rfl
     (by norm_num) (by norm_num) (by norm_num)
 
-/-- ANTI-VACUITY for `gUnloop2`, whose `requires` drops the `0 < modulus` conjunct:
+/-- Anti-vacuity for `gUnloop2`, whose `requires` drops the `0 < modulus` conjunct:
     `2 ≤ 3` ✓, `3 ≤ 5` ✓, `5 < 8` ✓, `0 + 2·6 = 12 ≤ 128` ✓. -/
 theorem gUnloop2_column_is_satisfiable :
     SpecCost [("D", 5)] []
@@ -1811,9 +1811,9 @@ theorem gUnloop2_unelaborated_call_refuses_to_price (env : VarEnv) :
         (Circ.call "gUnloop2" [.var "D", .lit 3, .lit 5, .lit 0, .lit 0] MapExpr.idM))
       = none := rfl
 
-/-- THE NEGATIVE CONTROL — **THE TWO LOOPS ARE NOT THE SAME NUMBER.**  At `D = 5, cl = 3,
+/-- The negative control — **the two loops are not the same number.**  At `D = 5, cl = 3,
     modulus = 5` they agree in `t`, `toff` and `meas` (the two Σ's are reflections of each other)
-    and differ in `clifford` — so a `clifford` key reading the wrong `cliff*` would be caught HERE
+    and differ in `clifford` — so a `clifford` key reading the wrong `cliff*` would be caught here
     and nowhere else, exactly as §14's step-level control is. -/
 theorem gLoop2_and_gUnloop2_differ :
     Circ.cost? [] [] (elabAt gGadgets [] 45 []

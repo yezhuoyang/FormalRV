@@ -37,28 +37,28 @@ open FormalRV.Framework.BaseCom (c_eval)
 /-! ## §1 The program's own `VarEnv` — the seven `params` of `Lookup.prog`, and no more. -/
 
 /-- exactly the file's `params  d, W, addrBase, ancBase, posBase, posStride, ctlW` line, at the
-    packed layout.  It does NOT bind `segLen`/`segStride`/`base`/`tOff`/`cb` — those are supplied
-    by the CALL, which is the whole point of this file. -/
+    packed layout.  It does not bind `segLen`/`segStride`/`base`/`tOff`/`cb` — those are supplied
+    by the call, which is the whole point of this file. -/
 def lkProgEnvP (extra : VarEnv) (d W : Nat) : VarEnv :=
   ("d", d) :: ("W", W) :: ("addrBase", 0) :: ("ancBase", d) :: ("posBase", 2*d) ::
   ("posStride", 1) :: ("ctlW", 2*d + W) :: extra
 
-/-- it is NOT `segEnvP` — the caller's environment is genuinely poorer than the callee's, so
+/-- it is not `segEnvP` — the caller's environment is genuinely poorer than the callee's, so
     nothing below is smuggling the callee's twelve bindings into the program. -/
 theorem lkProgEnvP_is_not_segEnvP : lkProgEnvP [] 1 2 ≠ segEnvP [] 1 2 := by decide
 
-/-- …and it IS the environment the shipped `d = 1` point uses. -/
+/-- …and it is the environment the shipped `d = 1` point uses. -/
 theorem lkProgEnvP_is_envL : lkProgEnvP [] 1 2 = LookupD1.envL := rfl
 
 /-! ## §2 The peel — `lookup`'s body, two `call` levels down, at a symbolic depth
 
 `lkProgC` is `X(ctlW) ; unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, cb)`
-with `cb = ctlW + 1` INJECTED BY THE READER (`Proof.lkProgC_pin`); `unaryQROMCoh`'s body is one
+with `cb = ctlW + 1` injected by the reader (`Proof.lkProgC_pin`); `unaryQROMCoh`'s body is one
 `call` to `unaryQROMSegCoh` supplying `segLen := W`, `segStride := 0` and passing the rest through.
-Both calls are peeled here, in ONE `rfl`, and what comes out is the SAME `segB` term
+Both calls are peeled here, in one `rfl`, and what comes out is the same `segB` term
 `SegCohAssemble` §7 is about.
 
-FUEL: `6d + 10`, i.e. THREE more than the callee's `6d + 7` — one level for the `seq`, one for
+Fuel: `6d + 10`, i.e. Three more than the callee's `6d + 7` — one level for the `seq`, one for
 each of the two `call`s.  §6 pins that this is tight at `d = 1`. -/
 
 theorem lkProgC_elab_gen (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
@@ -67,13 +67,13 @@ theorem lkProgC_elab_gen (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
           (elabAt lkGadgets aenv (6*d + 7) (lkProgEnvP extra d W)
             (segB d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1))) := rfl
 
-/-- **THE CLASSICAL-OFFSET STEP, AS ONE `rfl`, AT A SYMBOLIC DEPTH.**
+/-- **The classical-offset step, as one `rfl`, at a symbolic depth.**
 
 `Lookup.prog:26` writes the `cb` argument `0`; the reader injects the unit's declared `q:` width
-`ctlW + 1`.  At the packed layout that is `2d + W + 1` — which is EXACTLY the `cb` slot `segEnvP`
+`ctlW + 1`.  At the packed layout that is `2d + W + 1` — which is exactly the `cb` slot `segEnvP`
 carries, i.e. the record base every one of the three proved rows is stated at.  So the program line
-and the gadget call DO reconcile: the `cb` literal that reaches `unaryQROMSegCoh` through the
-program is `2d + W + 1`.  **This is stated on the CALL NODE `lkProgC_pin` exhibits**, so it is
+and the gadget call do reconcile: the `cb` literal that reaches `unaryQROMSegCoh` through the
+program is `2d + W + 1`.  **This is stated on the call node `lkProgC_pin` exhibits**, so it is
 about the reader's injected argument and not about a hand-written lookalike. -/
 theorem lkProgC_cb_is_ctlW_succ (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
     elabAt lkGadgets aenv (6*d + 9) (lkProgEnvP extra d W)
@@ -84,8 +84,8 @@ theorem lkProgC_cb_is_ctlW_succ (aenv : ArrEnv) (extra : VarEnv) (d W : Nat) :
       = elabAt lkGadgets aenv (6*d + 7) (lkProgEnvP extra d W)
           (segB d W 0 d (2*d) 1 W 0 (2*d + W) 0 0 (2*d + W + 1)) := rfl
 
-/-- **AND THE `.prog` TEXT'S `0` REALLY IS NOT WHAT IS ELABORATED.**  Replacing the injected
-    `ctlW + 1` by the literal `0` the source line writes gives a DIFFERENT term — so
+/-- **And the `.prog` text's `0` really is not what is elaborated.**  Replacing the injected
+    `ctlW + 1` by the literal `0` the source line writes gives a different term — so
     `lkProgC_cb_is_ctlW_succ` is load-bearing, not a restatement. -/
 theorem the_source_line_cb_zero_is_a_different_term :
     elabAt lkGadgets (aenvOf (fun k => k + 1)) 15 (lkProgEnvP [] 1 2)
@@ -127,11 +127,11 @@ theorem X_head_toBaseCom (aenv : ArrEnv) (env : VarEnv) (dim n : Nat) :
 
 /-! ## §5 `lkupC_split_generic` — the deliverable -/
 
-/-- **`LookupGeneric.lkupC_split` AT A SYMBOLIC DEPTH.**
+/-- **`LookupGeneric.lkupC_split` at a symbolic depth.**
 
 At `d = 1` `lkupC_split` pins `lkupC = Com.useq (Com.embedU (BaseUCom.X 4)) lkupTail` by `rfl`
-against the REAL lowering.  This is the same statement with every numeral replaced by its
-parameter: `lookup`'s OWN elaborate-then-lower is `X(ctlW)` in front of the SEGMENT channel `C`,
+against the real lowering.  This is the same statement with every numeral replaced by its
+parameter: `lookup`'s own elaborate-then-lower is `X(ctlW)` in front of the segment channel `C`,
 and `C` is the channel `SegCohAssemble` §7 proves the three rows about (`segChanG` at the packed
 leaf family).  No hypothesis on `d`, on `W`, or on the table. -/
 theorem lkupC_split_generic (extra : VarEnv) (d W : Nat) (tv : ℕ → ℕ) :
@@ -156,14 +156,14 @@ theorem lkupC_split_generic (extra : VarEnv) (d W : Nat) (tv : ℕ → ℕ) :
 
 Nothing in §2–§5 needed the packed layout: the peel is `rfl` at any `addrBase/ancBase/posBase/
 posStride/ctlW`, and `segB_lowering_gen` has no layout hypothesis either.  So the channel identity
-— the part `SegCohAssemble` §10 does NOT have — is available at the general layout already; what
-§10's residual is missing is the SPEC side, not this.
+— the part `SegCohAssemble` §10 does not have — is available at the general layout already; what
+§10's residual is missing is the spec side, not this.
 
-AND THE PROGRAM PINS `cb`.  §10's residual quantifies `cb` with `ct < cb`; the `lookup` PROGRAM
+And the program pins `cb`.  §10's residual quantifies `cb` with `ct < cb`; the `lookup` program
 does not — the reader injects `cb = ctlW + 1` (§2), so the program's instance of the residual is
 the one at `cb = ct + 1`, which satisfies `ct < cb` outright. -/
 
-/-- the file's seven `params`, at an ARBITRARY layout. -/
+/-- the file's seven `params`, at an arbitrary layout. -/
 def lkProgEnv (extra : VarEnv) (d W addrB ancB posB posS ct : Nat) : VarEnv :=
   ("d", d) :: ("W", W) :: ("addrBase", addrB) :: ("ancBase", ancB) :: ("posBase", posB) ::
   ("posStride", posS) :: ("ctlW", ct) :: extra
@@ -171,7 +171,7 @@ def lkProgEnv (extra : VarEnv) (d W addrB ancB posB posS ct : Nat) : VarEnv :=
 theorem lkProgEnvP_is_lkProgEnv (extra : VarEnv) (d W : Nat) :
     lkProgEnvP extra d W = lkProgEnv extra d W 0 d (2*d) 1 (2*d + W) := rfl
 
-/-- **THE PEEL AT AN ARBITRARY LAYOUT** — same `rfl`, and the `cb` literal it produces is
+/-- **The peel at an arbitrary layout** — same `rfl`, and the `cb` literal it produces is
     `ct + 1` at every layout, never the `0` the source line writes. -/
 theorem lkProgC_elab_general (aenv : ArrEnv) (extra : VarEnv)
     (d W addrB ancB posB posS ct : Nat) :
@@ -180,7 +180,7 @@ theorem lkProgC_elab_general (aenv : ArrEnv) (extra : VarEnv)
           (elabAt lkGadgets aenv (6*d + 7) (lkProgEnv extra d W addrB ancB posB posS ct)
             (segB d W addrB ancB posB posS W 0 ct 0 0 (ct + 1))) := rfl
 
-/-- **`lkupC_split_generic` AT AN ARBITRARY LAYOUT AND AN ARBITRARY `dim`.** -/
+/-- **`lkupC_split_generic` at an arbitrary layout and an arbitrary `dim`.** -/
 theorem lkupC_split_at_a_general_layout (extra : VarEnv)
     (d W addrB ancB posB posS ct dim : Nat) (tv : ℕ → ℕ) :
     ∃ C : BaseCom dim,
@@ -205,16 +205,16 @@ theorem lkupC_split_at_a_general_layout (extra : VarEnv)
 
 /-! ## §6 The row, against `lookup`'s own lowering -/
 
-/-- **THE `lookup` ROW OF `Lookup.prog`, AT A SYMBOLIC DEPTH AND AN ARBITRARY Nat
-TABLE, ABOUT THE CHANNEL THE PROGRAM ITSELF LOWERS TO.**
+/-- **The `lookup` row of `Lookup.prog`, at a symbolic depth and an arbitrary Nat
+table, about the channel the program itself lowers to.**
 
-`SegCohAssemble.lookup_row_generic_at_packed_layout` produced the row for a HAND-BUILT channel
+`SegCohAssemble.lookup_row_generic_at_packed_layout` produced the row for a hand-built channel
 `Com.useq (Com.embedU (BaseUCom.X (2d+W))) C`; the `∃ C … = some C` it carries is about the
 CALLEE's elaborate.  Here the `= some …` is about `lkProgC` — the parse of the `program lookup`
 block — so the row is about `lookup`'s own compilation.
 
-NAMING: NOT `_correct`.  Generic in `d`, `W` (up to the evaluator's fuel `64`) and in the table,
-but the LAYOUT is still the packed one (`SegCohAssemble` §10's residual is unchanged by this
+Naming: not `_correct`.  Generic in `d`, `W` (up to the evaluator's fuel `64`) and in the table,
+but the layout is still the packed one (`SegCohAssemble` §10's residual is unchanged by this
 file). -/
 theorem lookup_row_generic_against_its_own_lowering (extra : VarEnv) (d W : Nat)
     (tf : ℕ → ℂ) (tv : ℕ → ℕ) (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 ≤ 64) :
@@ -234,7 +234,7 @@ theorem lookup_row_generic_against_its_own_lowering (extra : VarEnv) (d W : Nat)
 
 /-! ## §7 The controls -/
 
-/-- **THE GENERIC SPLIT REPRODUCES THE SHIPPED `d = 1` PIN, ON THE NOSE.**
+/-- **The generic split reproduces the shipped `d = 1` pin, on the nose.**
     `6*1 + 10 = 16` is `LookupD1`'s own fuel; `2*1 + 2 + 2^1 = 6` is its own `dim`;
     `lkProgEnvP [] 1 2` is its own `envL`; and the right-hand side is `LookupGeneric.lkupTail`,
     which is `lkupC` minus its `X(4)`.  So `C` above is not a degenerate witness. -/
@@ -243,13 +243,13 @@ theorem lkupC_split_generic_is_the_d1_pin :
         (aenvOf (fun k => k + 1)) (2*1 + 2 + 2^1) (lkProgEnvP [] 1 2) 0
       = some (Com.useq (Com.embedU (BaseUCom.X 4)) LookupGeneric.lkupTail) := rfl
 
-/-- …and the whole thing is `LookupD1.lkupC`, the `Option.get` of the ACTUAL lowering. -/
+/-- …and the whole thing is `LookupD1.lkupC`, the `Option.get` of the actual lowering. -/
 theorem lkupC_split_generic_is_lkupC :
     (elabAt lkGadgets (aenvOf (fun k => k + 1)) (6*1 + 10) (lkProgEnvP [] 1 2) lkProgC).toBaseCom
         (aenvOf (fun k => k + 1)) (2*1 + 2 + 2^1) (lkProgEnvP [] 1 2) 0
       = some LookupD1.lkupC := rfl
 
-/-- **THE FUEL `6d + 10` IS TIGHT AT `d = 1`** — one less and the term is not ground.
+/-- **The fuel `6d + 10` is tight at `d = 1`** — one less and the term is not ground.
     (`LookupD1.lkup_ground_fuel`, restated at the generic env by `lkProgEnvP_is_envL`.) -/
 theorem lkProgC_fuel_is_tight_at_d1 :
     isGround (elabAt lkGadgets (aenvOf (fun k => k + 1)) (6*1 + 9) (lkProgEnvP [] 1 2) lkProgC)
@@ -257,7 +257,7 @@ theorem lkProgC_fuel_is_tight_at_d1 :
       ∧ isGround (elabAt lkGadgets (aenvOf (fun k => k + 1)) (6*1 + 10) (lkProgEnvP [] 1 2)
           lkProgC) = true := ⟨rfl, rfl⟩
 
-/-- **THE RECURSION REALLY RUNS THROUGH THE PROGRAM** — at `d = 3` with the NON-CONSTANT table
+/-- **The recursion really runs through the program** — at `d = 3` with the non-constant table
     `tvNC`, `lkProgC`'s elaborate is ground and writes `2^3 - 1 = 7` distinct record wires.  So the
     `∃ C` is not satisfied by a `cskip`, and the two `call` levels are really being crossed. -/
 theorem lkProgC_at_d3_really_unrolls :
@@ -267,14 +267,14 @@ theorem lkProgC_at_d3_really_unrolls :
           = true := ⟨by decide, by decide⟩
 
 /-- and the record wires it writes are the band `[cb, cb + 2^d - 2] = [9, 10, ..., 15]` at
-    `d = 3, W = 2` — i.e. `cb = 2*3 + 2 + 1 = 9`, the INJECTED record base, not `0`. -/
+    `d = 3, W = 2` — i.e. `cb = 2*3 + 2 + 1 = 9`, the injected record base, not `0`. -/
 theorem lkProgC_at_d3_records_from_cb :
     FormalRV.Examples.Lookup.ListDriverLane.recLits
         (elabAt lkGadgets (aenvOf tvNC) (6*3 + 10) (lkProgEnvP [] 3 2) lkProgC)
       = [9, 10, 11, 12, 13, 14, 15] := by decide
 
-/-- **THE WITNESS `C` IS PINNED, NOT MERELY EXISTENTIAL** — at `d = 1` any `C` satisfying
-    the middle conjunct of `lkupC_split_generic` IS `LookupGeneric.lkupTail`. -/
+/-- **The witness `C` is pinned, not merely existential** — at `d = 1` any `C` satisfying
+    the middle conjunct of `lkupC_split_generic` is `LookupGeneric.lkupTail`. -/
 theorem lkupC_split_generic_witness_at_d1 (C : BaseCom (2*1 + 2 + 2^1))
     (h : (elabAt lkGadgets (aenvOf (fun k => k + 1)) (6*1 + 10) (lkProgEnvP [] 1 2)
             lkProgC).toBaseCom (aenvOf (fun k => k + 1)) (2*1 + 2 + 2^1) (lkProgEnvP [] 1 2) 0

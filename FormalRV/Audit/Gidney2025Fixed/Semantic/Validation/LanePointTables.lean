@@ -71,7 +71,7 @@ def paramsL : List (String × Nat) :=
     -- (2^64 sites, then 2^64 records), as at the paper point.
   , ("dim", 36893488159904233508) ]
 
-/-- THE LANE POINT'S CONTEXT: the lane point's variables, `PointTables`' tables, and the record
+/-- The lane point's context: the lane point's variables, `PointTables`' tables, and the record
 base at the lane program's declared width `q: top = 8164`. -/
 noncomputable def pctxL : Ctx := pointCtx paramsL tanfR tbarR TR 8164
 

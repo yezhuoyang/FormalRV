@@ -194,8 +194,8 @@ theorem Shor_correct_with_sqir_verified_modmult_relaxed
 /-! ## Canonical-n bridge + relaxed continued-fraction chain.
 
 ### Key insight
-Lemma conclusions that do NOT mention `n` (e.g., `r_found_1`,
-`s_closest_ub`) can be invoked at ANY `n` where `BasicSetting` holds.
+Lemma conclusions that do not mention `n` (e.g., `r_found_1`,
+`s_closest_ub`) can be invoked at any `n` where `BasicSetting` holds.
 From `BasicSettingRelaxed a r N m bits`, we construct
 `BasicSetting a r N m (Nat.log2 (2*N))` (the canonical n where the
 tight upper bound holds automatically), then invoke the original

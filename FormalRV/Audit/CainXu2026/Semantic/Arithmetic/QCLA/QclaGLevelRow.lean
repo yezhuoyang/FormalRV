@@ -155,7 +155,7 @@ theorem glevel_value (n qb st qz qx pv gv Lv m : Nat) (hst : 0 < st) (hmL : m �
       (fun k hk => Ne.symm (hzx _ (SemanticProof.qz_target_fits n m k hk) w hw))]
     exact hx w hw
 
-/-- the level's action on ANY basis state of the row's `assumes` shape, both directions -/
+/-- the level's action on any basis state of the row's `assumes` shape, both directions -/
 theorem glevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     (hsL : s ≤ Lv + 1)
     (hbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)

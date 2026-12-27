@@ -132,14 +132,14 @@ import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.QParamSpec.Congr.RenameCongr
 
--- THE SEMANTIC **LOOP** RULE.  `QParamCompose` §S/§F gave the semantic column a SEQUENCE
--- rule and a FRAME lemma; the loop form was missing on that column while the RESOURCE column has
+-- The semantic **loop** rule.  `QParamCompose` §S/§F gave the semantic column a sequence
+-- rule and a frame lemma; the loop form was missing on that column while the resource column has
 -- had `SpecCost.unrollAsc`/`unrollAscSum` all along.  That asymmetry is what left every `Loop`
 -- gadget of `Gidney2025.prog` unstatable.  Indexed invariant, symbolic trip count, no unrolling.
 import FormalRV.QParamSpec.Triple.SpecTripleLoop
 
--- THE FOURTH CONGRUENCE — two artifacts whose blocks differ only in COLUMNS `specTriple`
--- DOES NOT READ (`requires`, `resource`, `outcomes`, `unit`).  The other three transport a WHOLE
+-- The fourth congruence — two artifacts whose blocks differ only in columns `specTriple`
+-- Does not read (`requires`, `resource`, `outcomes`, `unit`).  The other three transport a whole
 -- `SpecBlock`, so none of them composes across `Lookup`/`GE2021`'s `unaryQROMSegCoh`, whose
 -- `assumes`/`ensures` agree byte for byte while their `requires` do not.
 import FormalRV.QParamSpec.Congr.BlockFieldCongr
@@ -153,7 +153,7 @@ spec triples and their composition rules, the basis rails, the congruence and co
 `FormalRV/Arithmetic/Corpus/` modules that prove the arithmetic rows of the corpus.
 -/
 
--- THE `Shor.prog` PROGRAM ROW.  `RowClose` pulls in `ProgramRow`, `ModexpInduction`,
+-- The `Shor.prog` program row.  `RowClose` pulls in `ProgramRow`, `ModexpInduction`,
 -- `SlEmbedClosure`, `ControlLift` and `WorkBandLinearity`; `ControlMatrixLift` is terminal.
 
 -- The example modules live in FormalRV/Examples/<Example>/ and are registered by
@@ -161,5 +161,5 @@ spec triples and their composition rules, the basis rails, the congruence and co
 --   rail lives in `FormalRV/QParamSpec/Basis/` and is imported by name where it is used.
 
 -- `Grover.prog`'s readiness pin is three fuel short of what it reads as (`comReady` at 12,
--- `isGround` only at 15).  Grover itself is SAFE — `groverFuel = 32` — and the file proves it.
+-- `isGround` only at 15).  Grover itself is safe — `groverFuel = 32` — and the file proves it.
 open FormalRV.QParamSpec.BasisAncillaFreshness

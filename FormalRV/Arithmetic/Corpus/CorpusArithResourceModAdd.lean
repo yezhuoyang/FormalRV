@@ -42,20 +42,20 @@ open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ popcN_eq_list_sum su
 prog_env maG from "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog"
 qparmspec_defs maGD from "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog"
 
-/-- ANTI-DRIFT: 30 = this file's own 15 gadgets plus the 15 it reads through
+/-- Anti-drift: 30 = this file's own 15 gadgets plus the 15 it reads through
     `use ../RippleCarryAdder/gidney.prog`.  A gadget added on either side breaks the build here. -/
 theorem maG_count : maG.length = 30 := rfl
 
 /-! ## §0b The `popc` bridge — the `.prog`'s own `define`, evaluated
 
-`popc` is NOT inlined in this `.prog` the way DJ and Grover inline theirs: `gidney_modadd.prog`
+`popc` is not inlined in this `.prog` the way DJ and Grover inline theirs: `gidney_modadd.prog`
 declares `define popc(n, x) = Σ b < n . bit(x, b)` and `define bit(e, k) = (e >> k) % 2`, so a
 `resource` line reading `popc(bits, cst)` parses to `SExpr.app "popc" […]` and reaching a number
-means unfolding TWO nested defines.  Nothing new is proved here: the `Σ` walk is
+means unfolding two nested defines.  Nothing new is proved here: the `Σ` walk is
 `QParamEval.evalF_sum_nat`, the summand is `QParamEval.evalF_bit_any`, and the `.app` step is
 `QParamEval.evalF_app_any`.  This section is only the composition, done once for both rows. -/
 
-/-- **`popc(A, B)` IS `popcN`.**  Stated at ABSTRACT argument expressions `A`/`B`, so both
+/-- **`popc(A, B)` is `popcN`.**  Stated at abstract argument expressions `A`/`B`, so both
     `popc(bits, N)` and `popc(bits, cst)` are instances and neither row re-derives it.
     Fuel `F + 2`: one `.app` for `popc`, one for the `bit` it calls. -/
 theorem popc_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
@@ -71,7 +71,7 @@ theorem popc_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
             rw [hA]; exact toN_natCast nv)
         (by intro j _
             rw [evalF_app_any maGD F _ "bit" "bit" [SExpr.var "x", SExpr.var "b"] _ rfl]
-            -- `SExpr.evalF` is a WF recursion, so the callee `Ctx` is NOT defeq-transparent
+            -- `SExpr.evalF` is a WF recursion, so the callee `Ctx` is not defeq-transparent
             --   until the two argument evaluations are rewritten by their own arm.
             simp only [List.map_cons, List.map_nil, evalF_var_any]
             refine evalF_bit_any maGD F _ "e" "k" xv j ?_ ?_
@@ -84,7 +84,7 @@ theorem popc_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
 /-! ## §1 `maCopyFlag` — the leaf
 
 A LEAF's cost is `rfl`: the body is one `CX`, so `elabAt` yields a closed term and `Circ.cost?`
-folds it to a numeral at ANY `bits`/`flag`. -/
+folds it to a numeral at any `bits`/`flag`. -/
 
 qparmspec_def maCopyFlagR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCopyFlag"
@@ -115,16 +115,16 @@ theorem maCopyFlag_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- Negative control — the column can refuse a wrong `clifford`. -/
 theorem maCopyFlag_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 1) :
     ¬ specCostOK maCopyFlagR maGD F c k := by
   intro h
   have hmem : (ResKey.clifford, SExpr.lit 1) ∈ maCopyFlagR.resource := by
     rw [maCopyFlag_resource_is_the_parse]; simp
-  -- the type ascription is what REDUCES `specCostOK`'s `match` on the literal key.
+  -- the type ascription is what reduces `specCostOK`'s `match` on the literal key.
   have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF maGD F c (SExpr.lit 1)) := h _ _ hmem
   rw [← toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)] at h2
   exact hk (by exact_mod_cast h2)
@@ -174,10 +174,10 @@ theorem maRegSwap_specCostOK (F : Nat) (c : Ctx) (n : Nat)
       (by rw [evalF_mul_any, evalF_lit_any, evalF_var_any, hn]; push_cast; ring)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost` — the column can REFUSE. -/
+/-- Negative control, at an arbitrary `Cost` — the column can refuse. -/
 theorem maRegSwap_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (n : Nat)
     (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 3 * n) :
     ¬ specCostOK maRegSwapR maGD F c k := by
@@ -191,7 +191,7 @@ theorem maRegSwap_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (n : Nat)
         (by rw [evalF_mul_any, evalF_lit_any, evalF_var_any, hn]; push_cast; ring)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- AND THE CONTROL IS INHABITED: at `n = 4` the cost `{cliff := 11}` really is refused. -/
+/-- And the control is inhabited: at `n = 4` the cost `{cliff := 11}` really is refused. -/
 theorem maRegSwap_refutes_eleven_at_four (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((4 : ℕ) : ℂ)) :
     ¬ specCostOK maRegSwapR maGD F c { cliff := 11 } :=
@@ -200,8 +200,8 @@ theorem maRegSwap_refutes_eleven_at_four (F : Nat) (c : Ctx)
 
 /-! ## §3 `maRevRegSwap` — the same loop, the reversed pairing
 
-The cell is `CX(offA + k, offB + (n-1-k))`, so the CIRCUIT differs from `maRegSwap`'s at every
-`n ≥ 2` — but the COST does not: three `CX`s either way.  That is why the two rows are separate
+The cell is `CX(offA + k, offB + (n-1-k))`, so the circuit differs from `maRegSwap`'s at every
+`n ≥ 2` — but the cost does not: three `CX`s either way.  That is why the two rows are separate
 statements over the same rule rather than one theorem quoted twice. -/
 
 qparmspec_def maRevRegSwapR from
@@ -244,10 +244,10 @@ theorem maRevRegSwap_specCostOK (F : Nat) (c : Ctx) (n : Nat)
       (by rw [evalF_mul_any, evalF_lit_any, evalF_var_any, hn]; push_cast; ring)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- Negative control, at an arbitrary `Cost`. -/
 theorem maRevRegSwap_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (n : Nat)
     (hn : c.lookupVar "n" = ((n : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 3 * n) :
     ¬ specCostOK maRevRegSwapR maGD F c k := by
@@ -269,7 +269,7 @@ theorem maRevRegSwap_refutes_eleven_at_four (F : Nat) (c : Ctx)
 
 /-! ## §4 `maMultTargetSwap` — the same rule, over `multBits`
 
-THE ROW IS PARAMETRIC IN `multBits`, NOT IN `bits`.  `bits` appears only in the WIRE indices
+The row is parametric in `multBits`, not in `bits`.  `bits` appears only in the wire indices
 `3*bits + 5 + k`, which the cost walk never reads — so `bits` is universally quantified in the
 cost statement and does not appear in the answer. -/
 
@@ -313,10 +313,10 @@ theorem maMultTargetSwap_specCostOK (F : Nat) (c : Ctx) (multBits : Nat)
       (by rw [evalF_mul_any, evalF_lit_any, evalF_var_any, hm]; push_cast; ring)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- Negative control, at an arbitrary `Cost`. -/
 theorem maMultTargetSwap_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (multBits : Nat)
     (hm : c.lookupVar "multBits" = ((multBits : ℕ) : ℂ)) (k : Cost)
     (hk : k.cliff ≠ 3 * multBits) :
@@ -339,11 +339,11 @@ theorem maMultTargetSwap_refutes_ten_at_three (F : Nat) (c : Ctx)
 
 /-! ## §5 `maPrepConst` — the bitmask loop, and `popc` on both sides
 
-THIS IS THE ROW THE `popc` MACHINERY EXISTS FOR.  `elabAt` decides `if (cst >> k) % 2 = 1` at
-ELABORATION time (`elab_ite`), so cell `k` is EITHER an `X` OR `skip` — a VARYING cell, which
+This is the row the `popc` machinery exists for.  `elabAt` decides `if (cst >> k) % 2 = 1` at
+elaboration time (`elab_ite`), so cell `k` is either an `X` or `skip` — a varying cell, which
 `cost_unrollAsc_sum` (through `cost_call_forRange_sum`) already walks.  `Grover.sum_bitmask` turns
-the componentwise answer into `popcN cst bits`, and §0b turns the PARSED `popc(bits, cst)` into
-the same number.  `cost_unrollAsc_const` genuinely does NOT apply: at `cst = 5` cell 0 costs a
+the componentwise answer into `popcN cst bits`, and §0b turns the parsed `popc(bits, cst)` into
+the same number.  `cost_unrollAsc_const` genuinely does not apply: at `cst = 5` cell 0 costs a
 clifford and cell 1 costs nothing. -/
 
 qparmspec_def maPrepConstR from
@@ -360,11 +360,11 @@ theorem maPrepConst_resource_is_the_parse :
 theorem maPrepConst_resource_is_not_empty : maPrepConstR.resource ≠ [] := by
   rw [maPrepConst_resource_is_the_parse]; simp
 
-/-- **STATED AT `F + 16`, NOT AT THE LITERAL `16`.**  A caller's parse puts this callee at
-    whatever fuel the CALLER had minus one, and `maAddConst` / `maCondAdd` sit above it at
+/-- **Stated at `F + 16`, not at the literal `16`.**  A caller's parse puts this callee at
+    whatever fuel the caller had minus one, and `maAddConst` / `maCondAdd` sit above it at
     `F + 19` — so a pin at the numeral `16` cannot be composed.  Groundness saturation
-    (`Elab.elab_lower_ge`) does NOT rescue a numeral pin here: §7b′ records that the witness
-    `isGround (elabAt … f env c) = true` is not computable at a SYMBOLIC `bits`, because `elabAt`
+    (`Elab.elab_lower_ge`) does not rescue a numeral pin here: §7b′ records that the witness
+    `isGround (elabAt … f env c) = true` is not computable at a symbolic `bits`, because `elabAt`
     produces `unrollAsc … (bits - 0)`.  The fuel variable is the honest form and the proof is
     unchanged — `14` becomes `F + 14`. -/
 theorem maPrepConst_cost (F bits cst : Nat) (env : List (String × Nat)) :
@@ -405,10 +405,10 @@ theorem maPrepConst_specCostOK (F : Nat) (c : Ctx) (bits cst : Nat)
         (by rw [evalF_var_any]; exact hb) (by rw [evalF_var_any]; exact hc))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- Negative control, at an arbitrary `Cost`. -/
 theorem maPrepConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (bits cst : Nat)
     (hb : c.lookupVar "bits" = ((bits : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((cst : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ popcN cst bits) :
@@ -425,8 +425,8 @@ theorem maPrepConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (bits cst : Nat
           (by rw [evalF_var_any]; exact hb) (by rw [evalF_var_any]; exact hc))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- AND THE CONTROL IS INHABITED — `popc(4, 5) = 2`, so `{cliff := 3}` is refused.
-    This is also the ANTI-VACUITY pin on `popc` itself: it counts BITS, not trips. -/
+/-- And the control is inhabited — `popc(4, 5) = 2`, so `{cliff := 3}` is refused.
+    This is also the anti-vacuity pin on `popc` itself: it counts bits, not trips. -/
 theorem maPrepConst_refutes_three_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((5 : ℕ) : ℂ)) :
@@ -438,7 +438,7 @@ theorem maPrepConst_refutes_three_at_four_five (F : Nat) (c : Ctx)
 
 The cell is `CX(flag, 3*k)` where `maPrepConst`'s is `X(3*k)`, and the mask is `N` not `cst` —
 same rule, different `popc` argument.  `flag` is universally quantified in the cost statement:
-it is a WIRE INDEX and the cost walk never reads it. -/
+it is a wire index and the cost walk never reads it. -/
 
 qparmspec_def maPrepMaskedR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maPrepMasked"
@@ -455,7 +455,7 @@ theorem maPrepMasked_resource_is_the_parse :
 theorem maPrepMasked_resource_is_not_empty : maPrepMaskedR.resource ≠ [] := by
   rw [maPrepMasked_resource_is_the_parse]; simp
 
-/-- FUEL-GENERAL for the same reason as `maPrepConst_cost` above — `maCondAdd` composes it. -/
+/-- Fuel-general for the same reason as `maPrepConst_cost` above — `maCondAdd` composes it. -/
 theorem maPrepMasked_cost (F bits N flag : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt maG [] (F + 16) env
         (Circ.call "maPrepMasked" [GExpr.lit bits, GExpr.lit N, GExpr.lit flag] MapExpr.idM))
@@ -496,10 +496,10 @@ theorem maPrepMasked_specCostOK (F : Nat) (c : Ctx) (bits N : Nat)
         (by rw [evalF_var_any]; exact hb) (by rw [evalF_var_any]; exact hN))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- Negative control, at an arbitrary `Cost`. -/
 theorem maPrepMasked_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (bits N : Nat)
     (hb : c.lookupVar "bits" = ((bits : ℕ) : ℂ))
     (hN : c.lookupVar "N" = ((N : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ popcN N bits) :
@@ -516,7 +516,7 @@ theorem maPrepMasked_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (bits N : Nat)
           (by rw [evalF_var_any]; exact hb) (by rw [evalF_var_any]; exact hN))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED — `popc(5, 21) = 3`, so `{cliff := 5}` (the TRIP count) is refused. -/
+/-- Inhabited — `popc(5, 21) = 3`, so `{cliff := 5}` (the trip count) is refused. -/
 theorem maPrepMasked_refutes_five_at_five_twentyone (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((5 : ℕ) : ℂ))
     (hN : c.lookupVar "N" = ((21 : ℕ) : ℂ)) :
@@ -584,35 +584,35 @@ obligation and a different file. -/
 
 /-! ### §7b The refusal, pinned — so it is a machine-checked claim, not a prose one
 
-A refusals section that only ASSERTS its blocker cannot be falsified when the blocker is fixed.
+A refusals section that only asserts its blocker cannot be falsified when the blocker is fixed.
 These four `rfl`s make it falsifiable: rewrite `gidPropRevPatched` as an ascending sweep, or give
 `unrollDown` a cost rule, and the claim below stops matching the tree. -/
 
-/-- **THE BLOCKER.**  `gidPropRevPatched`'s PARSED body is a `Circ.forRangeDown`. -/
+/-- **The blocker.**  `gidPropRevPatched`'s parsed body is a `Circ.forRangeDown`. -/
 theorem gidPropRevPatched_body_is_descending :
     ((GadgetEnv.find maG "gidPropRevPatched").map (fun d =>
       match d.body with
       | Circ.forRangeDown _ _ _ => true
       | _ => false)) = some true := rfl
 
-/-- CONTRAST — the FORWARD sweep is ASCENDING, which is exactly why §2–§6's rows close and the
-    nine of §7 do not.  The two sweeps differ in loop DIRECTION, nothing else. -/
+/-- Contrast — the forward sweep is ascending, which is exactly why §2–§6's rows close and the
+    nine of §7 do not.  The two sweeps differ in loop direction, nothing else. -/
 theorem gidForwardProp_body_is_ascending :
     ((GadgetEnv.find maG "gidForwardProp").map (fun d =>
       match d.body with
       | Circ.forRange _ _ _ _ => true
       | _ => false)) = some true := rfl
 
-/-- …and `elabAt` sends a descending loop to `FormalRV.QParam.unrollDown`, the ONE of the three
-    unrolled shapes this tree has no cost rule for.  Stated at an ABSTRACT `env` so it is about
+/-- …and `elabAt` sends a descending loop to `FormalRV.QParam.unrollDown`, the one of the three
+    unrolled shapes this tree has no cost rule for.  Stated at an abstract `env` so it is about
     the elaborator, not about one setting. -/
 theorem descending_loop_elaborates_to_unrollDown (env : List (String × Nat)) :
     FormalRV.QParam.elabAt maG [] 4 env (Circ.forRangeDown "j" (GExpr.lit 3) Circ.skip)
       = FormalRV.QParam.unrollDown
           (fun k => FormalRV.QParam.elabAt maG [] 3 (("j", k) :: env) Circ.skip) 3 := rfl
 
-/-- AND ONE DEFERRAL IS CHEAPER THAN IT LOOKS: `maSubConst(bits, N)` IS `maAddConst` at the
-    two's-complement constant, as a PARSE.  So the two rows are one row plus an argument
+/-- And one deferral is cheaper than it looks: `maSubConst(bits, N)` is `maAddConst` at the
+    two's-complement constant, as a parse.  So the two rows are one row plus an argument
     evaluation, and `maSubConst`'s `resource` line (`addCliff(bits, 2^bits − N)`) is literally
     `maAddConst`'s with the substituted argument — nothing independent is owed. -/
 theorem maSubConst_body_is_maAddConst_at_the_complement :

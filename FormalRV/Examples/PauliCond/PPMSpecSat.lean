@@ -52,7 +52,7 @@ theorem cond_columns :
 
 /-! ## §7 Rung 4 — `PauliCond`, a parametric conditional
 
-`toBaseCom`'s `ite` arm takes the branch that RUNS, so the compiled fold's body is an `if` over
+`toBaseCom`'s `ite` arm takes the branch that runs, so the compiled fold's body is an `if` over
 the same `testBit` the source tests.  `93` is the general form of the four pure-frame constant-load
 gadgets already in the corpus. -/
 
@@ -102,7 +102,7 @@ theorem cond_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr
   simp only [nexpr_eval, Nat.sub_zero, leaf_frameX_ite aenv dim env]
   exact foldl_option_some _ _ _
 
-/-- **`PauliCond` SATISFIES ITS `.qppm` SPEC, AT EVERY `n` AND EVERY `cst`.** -/
+/-- **`PauliCond` satisfies its `.qppm` spec, at every `n` and every `cst`.** -/
 theorem cond_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     ppmSpecSat condSpec de fuel [] 8 aenv ab mb ma condQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)

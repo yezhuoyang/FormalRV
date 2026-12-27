@@ -63,7 +63,7 @@ def slotTot (rs : List Rot) : Nat := (rs.map rotSlots).sum
 @[simp] theorem slotTot_cons (r : Rot) (rs : List Rot) :
     slotTot (r :: rs) = rotSlots r + slotTot rs := rfl
 
-/-- **THE THREADING LEMMA.** Lowering a concatenation is the concatenation of the
+/-- **The threading lemma.** Lowering a concatenation is the concatenation of the
 lowerings, with the ancilla and slot counters advanced by the first part's totals. -/
 theorem lowerFlat_append : ∀ (rs ss : List Rot) (a c : Nat),
     lowerFlat a c (rs ++ ss)
@@ -217,12 +217,12 @@ theorem foldr_bridge (off : Nat) (F : Nat → Option (List Rot)) (G : Nat → Op
 
 /-! ## §2. Rule-by-rule soundness.
 
-Standard PL discipline: **one lemma per translation rule, each with a LOCAL obligation.**  The
+Standard PL discipline: **one lemma per translation rule, each with a local obligation.**  The
 rule for `seq` assumes its two subprograms are already correctly compiled and establishes the
 result for the composite; the rule for `CX` says nothing about anything but `CX`.  Nothing here
 is a monolithic induction — `soundAt` at the end is one rule application per constructor.
 
-This mirrors the discipline the `Gate` level already follows, and REUSES its rules verbatim:
+This mirrors the discipline the `Gate` level already follows, and reuses its rules verbatim:
 
 | tier | leaf rules | composition rule |
 |---|---|---|
@@ -233,7 +233,7 @@ This mirrors the discipline the `Gate` level already follows, and REUSES its rul
 ### The obligation
 
 `SoundAt env aenv off c` — the rotation sequence the compiler emits for `c` at qubit offset
-`off` IS the rotation sequence of `c`'s own `Gate` meaning.  An equation between `Option`s, so
+`off` is the rotation sequence of `c`'s own `Gate` meaning.  An equation between `Option`s, so
 the out-of-fragment cases (`none = none`) are part of the statement, not a side condition. -/
 
 def SoundAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) (c : Circ) : Prop :=
@@ -275,7 +275,7 @@ theorem S_Seq {env aenv off} {a b : Circ}
               | none => rfl
               | some h => simp [gateRots_shift_seq]
 
-/-- `[S-Embed]`  Assume the body compiles correctly AT THE SHIFTED OFFSET. -/
+/-- `[S-Embed]`  Assume the body compiles correctly at the shifted offset. -/
 theorem S_Embed {env aenv off} {o : GExpr} {b : Circ}
     (hb : SoundAt env aenv (off + o.eval env aenv) b) :
     SoundAt env aenv off (.embed o b) := by
@@ -287,7 +287,7 @@ theorem S_Embed {env aenv off} {o : GExpr} {b : Circ}
   | none => rfl
   | some g => simp [gateShift_gateShift]
 
-/-- `[S-Ite]`  Assume BOTH branches compile correctly (the predicate is a PARAMETER, so which
+/-- `[S-Ite]`  Assume both branches compile correctly (the predicate is a parameter, so which
 branch survives is decided at instantiation, not at compile time). -/
 theorem S_Ite {env aenv off} {p : GPred} {a b : Circ}
     (ha : SoundAt env aenv off a) (hb : SoundAt env aenv off b) :
@@ -298,7 +298,7 @@ theorem S_Ite {env aenv off} {p : GPred} {a b : Circ}
   · rw [ite_eq_left hp, ite_eq_left hp]; exact ha
   · rw [ite_eq_right hp, ite_eq_right hp]; exact hb
 
-/-- `[S-ForRange]`  Assume the body compiles correctly AT EVERY ITERATION of the loop index. -/
+/-- `[S-ForRange]`  Assume the body compiles correctly at every iteration of the loop index. -/
 theorem S_ForRange {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}
     (hb : ∀ k, SoundAt ((v, lo.eval env aenv + k) :: env) aenv off b) :
     SoundAt env aenv off (.forRange v lo hi b) := by
@@ -306,7 +306,7 @@ theorem S_ForRange {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}
   show _ = ((List.range _).foldl _ (some Gate.I)).map _
   exact foldl_bridge off _ _ (fun k => hb k) _ (some []) (some Gate.I) rfl
 
-/-- `[S-ForRangeH]`  Same obligation; the HEAD-FIRST association (a `foldr`). -/
+/-- `[S-ForRangeH]`  Same obligation; the head-first association (a `foldr`). -/
 theorem S_ForRangeH {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}
     (hb : ∀ k, SoundAt ((v, lo.eval env aenv + k) :: env) aenv off b) :
     SoundAt env aenv off (.forRangeH v lo hi b) := by
@@ -324,14 +324,14 @@ theorem S_ForRangeDown {env aenv off} {v : String} {hi : GExpr} {b : Circ}
 
 /-! ### `ctrl` — the one rule with no local proof.
 
-`Circ.rots?` refuses `ctrl` and `Circ.toGate?` does not, so `SoundAt` is FALSE there in general
+`Circ.rots?` refuses `ctrl` and `Circ.toGate?` does not, so `SoundAt` is false there in general
 and no rule can be stated.  §5 supplies the missing ingredient (`applyNat_ctrlAnc`: quantum
-control IS implementable, with one fresh ancilla per Toffoli); wiring it in means threading a
+control is implementable, with one fresh ancilla per Toffoli); wiring it in means threading a
 control context through `rots?` and replacing `toGate?` with `ctrlAnc ∘ toGate?` as the
 reference.  Until then the assembly below carries `ctrlFree` — the boundary is a hypothesis of
 the theorem, not a remark in a docstring. -/
 
-/-- **ASSEMBLY.**  One rule application per constructor.  All the mathematics is in the rules;
+/-- **Assembly.**  One rule application per constructor.  All the mathematics is in the rules;
 this is bookkeeping, which is what a rule-by-rule presentation is for. -/
 theorem soundAt : ∀ (c : Circ), c.ctrlFree = true →
     ∀ (env : VarEnv) (aenv : ArrEnv) (off : Nat), SoundAt env aenv off c := by
@@ -381,8 +381,8 @@ theorem toPPM?_eq (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : Arr
     Circ.toPPM? env aenv off a s c = some (lowerFlat a s (gateRots (gateShift off g))) := by
   simp [Circ.toPPM?, rots?_eq_toGate? c hf env aenv off, hg]
 
-/-- **COMPILATION CORRECTNESS.**  The PPM program obtained by walking the `Circ` AST
-realises, ON EVERY MEASUREMENT BRANCH, the program's own `Gate`-IR basis-state semantics
+/-- **Compilation correctness.**  The PPM program obtained by walking the `Circ` AST
+realises, on every measurement branch, the program's own `Gate`-IR basis-state semantics
 `applyMat`, up to the explicit branch scalar and global phase.
 
 Nothing here is new mathematics: it is `lowerGate_denote` (PauliRotation/…/GadgetLowering.lean:108)
@@ -415,12 +415,12 @@ theorem tcount_gateShift (off : Nat) : ∀ g : Gate,
   | CCX a b c => rfl
   | seq g h ih1 ih2 => simp [gateShift, FormalRV.Framework.Gate.tcount, ih1, ih2]
 
-/-- **THE ANCHOR.**  The number of magic `T` states the compiled PPM program consumes equals
+/-- **The anchor.**  The number of magic `T` states the compiled PPM program consumes equals
 the `T`-count of the source program's own `Gate` semantics.
 
-This is the obligation that makes the resource column mean something: an ERASING compiler (one
+This is the obligation that makes the resource column mean something: an erasing compiler (one
 that emits `skip` for every leaf) satisfies every well-formedness and every count-composition
-law, but it CANNOT satisfy this, because the right-hand side is computed from the source. -/
+law, but it cannot satisfy this, because the right-hand side is computed from the source. -/
 theorem toPPM?_magicT (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : ArrEnv)
     (off a s : Nat) (g : Gate) (hg : c.toGate? env aenv = some g) (P : PPMProg)
     (hP : Circ.toPPM? env aenv off a s c = some P) :
@@ -445,27 +445,27 @@ def shorArith (bits N a ainv : Nat) : Circ :=
 def shorArithPPM (bits N a ainv W : Nat) : Option PPMProg :=
   Circ.toPPM? [] [] 0 W 0 (shorArith bits N a ainv)
 
--- The compiled object EXISTS and is control-free (so §3 applies to it).
+-- The compiled object exists and is control-free (so §3 applies to it).
 #guard (shorArith 2 3 2 2).ctrlFree = true
 #guard ((shorArith 2 3 2 2).toGate? [] []).isSome = true
 #guard (shorArithPPM 2 3 2 2 40).isSome = true
 
--- ANYONE CAN SEE THE PROGRAM: its size, its magic budget, its outcome count.
+-- Anyone can see the program: its size, its magic budget, its outcome count.
 #eval ((shorArithPPM 2 3 2 2 40).getD []).length          -- PPM statements
 #eval FormalRV.Resource.countMagicT ((shorArithPPM 2 3 2 2 40).getD [])
 #eval PPMProg.cwidth ((shorArithPPM 2 3 2 2 40).getD [])  -- classical outcome slots
 #eval ((shorArith 2 3 2 2).cost? [] []).map Cost.t        -- the L1 T-count, for comparison
 
 
--- and the L1 cost walker agrees with both (a THIRD, independent walk).
+-- and the L1 cost walker agrees with both (a third, independent walk).
 #guard ((shorArith 2 3 2 2).cost? [] []).map Cost.t = some 448
 
 
 /-! ## §5. Totality: quantum control, made total by ancilla mediation. -/
 
 
-/-- **TOTAL quantum control.**  `Gate.ctrlBy` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) returns `none` on `CCX`
-because `Gate` has no three-control gate.  This uses ONE FRESH ANCILLA per Toffoli:
+/-- **Total quantum control.**  `Gate.ctrlBy` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) returns `none` on `CCX`
+because `Gate` has no three-control gate.  This uses one fresh ancilla per Toffoli:
 
     ctrl c (CCX a b t)  =  CCX c a anc ; CCX anc b t ; CCX c a anc
 
@@ -497,7 +497,7 @@ def expected (f : Nat → Bool) : Nat → Bool :=
 
 /-! ### The correctness theorem. -/
 
-/-- `g` never WRITES wire `c` (controls are read, targets are written). -/
+/-- `g` never writes wire `c` (controls are read, targets are written). -/
 def avoids (c : Nat) : Gate → Bool
   | .I         => true
   | .X q       => q != c
@@ -547,7 +547,7 @@ theorem ctrlAnc_mono (c : Nat) : ∀ (g : Gate) (anc : Nat), anc ≤ (ctrlAnc c 
   | CCX a b t => intro anc; exact Nat.le_succ _
   | seq p q ihp ihq => intro anc; exact Nat.le_trans (ihp anc) (ihq _)
 
-/-- **TOTAL CONTROL IS CORRECT.**  With one fresh ancilla per Toffoli, the controlled gate
+/-- **Total control is correct.**  With one fresh ancilla per Toffoli, the controlled gate
 acts as `g` when the control is set and as the identity when it is not — and every ancilla is
 restored, which is what the equation says (the right-hand side never mentions them). -/
 theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Bool),
@@ -621,7 +621,7 @@ theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Boo
 gates below the logic level: `PauliRotation/` and `PPM/` carry zero. -/
 
 #verify_clean FormalRV.PauliRotation.lowerFlat_append
--- the RULES, each separately checkable
+-- the rules, each separately checkable
 #verify_clean FormalRV.Descent.S_Seq
 #verify_clean FormalRV.Descent.S_Embed
 #verify_clean FormalRV.Descent.S_Ite

@@ -36,7 +36,7 @@ open FormalRV.Audit.Gidney2025.Loop2Arith (unloop2StepNat l2thrNat thr_lt_of_mod
 open FormalRV.Audit.Gidney2025.Unloop2StepRow (u2C u2sMap1 u2sMap2 u2sBoth_state_at)
 open FormalRV.Audit.Gidney2025.Unloop2Row (u2M u2M_eq u2F)
 
-/-- The base-zero bit-action of trip `u`: the step's two constant-adder maps, in the INVERSE order
+/-- The base-zero bit-action of trip `u`: the step's two constant-adder maps, in the inverse order
 (`cB2` — the conditional borrow — first). -/
 noncomputable def u2Base (cl modulus : Nat) : Nat → BasisFn → BasisFn :=
   fun u g => cB1 (u2M cl u) (l2P (u2M cl u + 2) cl modulus)
@@ -51,7 +51,7 @@ theorem u2F_is_shift (dlogBase cl modulus u : Nat) :
 
 /-! ## §1 The base-zero fold is the value column's fold -/
 
-/-- **THE STATE COLUMN'S BIT-ACTION IS THE `unloop2StepNat` FOLD.** -/
+/-- **The state column's bit-action is the `unloop2StepNat` fold.** -/
 theorem u2Base_fold_is_unloop2StepNat_fold (D cl modulus W x0 : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) :
     ∀ n, n ≤ D - cl →
@@ -117,7 +117,7 @@ theorem u2Fold_target (dlogBase D cl modulus W x0 j : Nat)
     show (1 + 3 * j) / 3 = j from by omega]
   simp [hj]
 
-/-- **AND ON THE FORWARD FOLD'S OUTPUT IT RETURNS `x0`.**
+/-- **And on the forward fold's output it returns `x0`.**
 
 This is the shape `gUnloop2`'s row needs: its `assumes` writes `pyLoop2(x0)` onto the band, and its
 `ensures` demands `x0` back.  The inverse is what closes the gap. -/

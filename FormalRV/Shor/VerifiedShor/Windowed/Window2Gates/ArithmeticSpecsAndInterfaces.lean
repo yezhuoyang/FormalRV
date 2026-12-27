@@ -121,7 +121,7 @@ It requires only:
   `v < 2^windowSize`, the next accumulator is `windowedStepSpec
   a N windowSize k acc v`.
 
-This structure does NOT carry a circuit family; the gate-level
+This structure does not carry a circuit family; the gate-level
 contracts are `Window2LookupCase3Spec`, `Window2SelectedAddSpec` and
 `Window2MulAddSpec`. -/
 structure WindowedLookupModMulSpec (a N : Nat) where
@@ -157,14 +157,14 @@ A minimal circuit-level demonstration that windowed-lookup
 arithmetic fits in the `Gate` IR, combined with an interface for the
 spec-level correctness.
 
-The CONCRETE `Gate` IR construction below shows that the
+The concrete `Gate` IR construction below shows that the
 primitives (CCX + `ControlledModAdd.sqirCuccaroImpl.gate`)
 are sufficient to express one case (v=3) of a windowSize=2 lookup
 step: **no new primitive is needed**.
 
 Circuit structure (for v=3, the simplest case):
 1. `CCX b0Idx b1Idx flagIdx` — compute equality test:
-   flag becomes (b0 AND b1), which is true iff v = 3.
+   flag becomes (b0 and b1), which is true iff v = 3.
 2. `ControlledModAdd.sqirCuccaroImpl.gate bits N c_3 flagIdx` — the
    mod-add gate, controlled by the equality flag.  Adds c_3
    (= `tableValue a N 2 k 3`) to target if flag is true; otherwise

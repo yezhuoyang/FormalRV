@@ -43,13 +43,13 @@ noncomputable def rowOutputState {dim : Nat} (de : DefEnv) (fuel : Nat) (c : Ctx
     (C : BaseCom dim) (pre : Assertion) : DensityMat dim :=
   c_eval C (Assertion.toVec de fuel c dim pre * (Assertion.toVec de fuel c dim pre)ᴴ)
 
-/-- **A `∀`-FREE `outcomes` ROW IS A BORN BOUND.**
+/-- **A `∀`-free `outcomes` row is a born bound.**
 
 For a block with no binder prefix, `specOutcomesOf` unfolds to
 
     (bound) ≤ (eventProb … (rowOutputState …) pr).re
 
-— the Born probability of the block's OWN `outcomes` predicate over the LOWERED program's output.
+— the Born probability of the block's own `outcomes` predicate over the lowered program's output.
 Every hypothesis but `hrow` is a `rfl` fact about the parse. -/
 theorem specOutcomesOf_born_bound_nil (b : SpecBlock)
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
@@ -66,7 +66,7 @@ theorem specOutcomesOf_born_bound_nil (b : SpecBlock)
     outcomesHolds, CmpOp.relR, rowOutputState] at hrow ⊢
   exact hrow hg
 
-/-- **A ONE-BINDER `outcomes` ROW IS A BORN BOUND AT EVERY ADMISSIBLE INSTANTIATION.**
+/-- **A one-binder `outcomes` row is a born bound at every admissible instantiation.**
 
 `Shor.prog`'s `spec shor: ∀ r < N .` is this shape.  The conclusion is the same Born inequality,
 now at the ctx the binder extends — so the artifact's own quantifier is respected rather than
@@ -93,8 +93,8 @@ theorem specOutcomesOf_born_bound_one (b : SpecBlock)
 
 /-! ## §2 Controls -/
 
-/-- **CONTROL — THE UNFOLDING IS NOT AN IDENTITY.**  A block whose `outcomes` is `Outcomes.none`
-carries NO Born bound: `outcomesHolds` on it is `True`, so no inequality can be extracted.  This is
+/-- **Control — the unfolding is not an identity.**  A block whose `outcomes` is `Outcomes.none`
+carries no Born bound: `outcomesHolds` on it is `True`, so no inequality can be extracted.  This is
 why the `hout` hypothesis (the row really is a `Pr[…] ≥ …`) is load-bearing rather than cosmetic —
 without it the lemma would be claiming a bound from a block that states none. -/
 theorem none_outcomes_carries_no_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
@@ -105,7 +105,7 @@ theorem none_outcomes_carries_no_bound (de : DefEnv) (fuel : Nat) (c : Ctx) (dim
 
 `FormalRV/Audit/Semantic/Shared/Readout/Outcomes/DeterministicOutcomes.lean` supplies the `= 1` shape and says, in its own header, that the
 `≥` shape has nothing.  This is the `≥` shape, derived from `eventProb`'s definition and nothing
-else: `eventProb` is a sum of Born reads filtered by the predicate, so ANY finite set of record
+else: `eventProb` is a sum of Born reads filtered by the predicate, so any finite set of record
 values the predicate accepts lower-bounds it by its own mass.
 
 `hnn` is a hypothesis and not a theorem **on purpose**: `DensityMat dim` is `abbrev DensityMat :=
@@ -118,9 +118,9 @@ noncomputable abbrev eventReads (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
   (bandReadsProb dim ((List.range (eventWidth de F c pr)).map (fun j => c.recBase + j)) v rho).re
 
 open Classical in
-/-- **THE `≥`-SHAPE RULE: A SET OF ACCEPTED RECORD VALUES LOWER-BOUNDS THE EVENT.**
+/-- **The `≥`-shape rule: A set of accepted record values lower-bounds the event.**
 
-Read as Hoare: this is CONSEQUENCE for the `outcomes` column — the row's bound is weakened to the
+Read as Hoare: this is consequence for the `outcomes` column — the row's bound is weakened to the
 mass the chain actually delivers, and everything else is `eventProb`'s definition. -/
 theorem specOutcomes_prPred_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim : Nat) (pr : SProp') (bound : SExpr) (rho : DensityMat dim) (S : Finset Nat)
@@ -176,10 +176,10 @@ theorem specOutcomes_prPred_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) 
 
 /-! ## §4  The `≥`-shape rule, at the row level
 
-`specOutcomes_prPred_of_goodMass` discharges the column at ONE state; a `∀`-free block's row is that
+`specOutcomes_prPred_of_goodMass` discharges the column at one state; a `∀`-free block's row is that
 column at the state its own `assumes` denotes, so the bridge is `underBinders` at `[]`. -/
 
-/-- **THE ROW, FROM THE MASS.**  The `∀`-free companion of §3, in the shape a lane owes. -/
+/-- **The row, from the mass.**  The `∀`-free companion of §3, in the shape a lane owes. -/
 theorem specOutcomesOf_nil_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) (pre : Assertion) (pr : SProp') (bound : SExpr) (S : Finset Nat)
     (hbind : b.binders = [])

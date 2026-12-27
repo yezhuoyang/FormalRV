@@ -66,7 +66,7 @@ theorem xorNN_eq_foldl (x y : Nat) : ∀ k : Nat,
     define xorN(0, x, y)   = 0
     define xorN(k+1, x, y) = xorN(k, x, y) + ((bit(x, k) ⊕ bit(y, k)) * 2^k)
 
-It is not fuel-FREE in the absolute sense — the `bit` calls inside cost one level.  What it is
+It is not fuel-free in the absolute sense — the `bit` calls inside cost one level.  What it is
 free of is **fuel that grows with `k`**, and that is the property a row needs: the bound below is
 `F + 1` for every `k`, where the recursive spelling's is `F + (k + 1)`. -/
 
@@ -80,9 +80,9 @@ def xorNSigma : SExpr :=
                  (SExpr.app "bit" [SExpr.var "y", SExpr.var "j"]))
       (SExpr.pow (SExpr.lit 2) (SExpr.var "j")))
 
-/-- **THE `Σ` SPELLING IS `xorNN`, AT FUEL `F + 1`, FOR EVERY `k`.**
+/-- **The `Σ` spelling is `xorNN`, at fuel `F + 1`, for every `k`.**
 
-Compare `BasisRail.xorN_value_at`, which proves the SAME value for the recursive spelling at fuel
+Compare `BasisRail.xorN_value_at`, which proves the same value for the recursive spelling at fuel
 `F + (k + 1)`.  Same function, and the `k` is gone from the bound — so a row citing this spelling
 carries no hidden bound inside a numeral, and cannot silently read `= 0` past its fuel. -/
 theorem xorNSigma_value (de : DefEnv)
@@ -119,9 +119,9 @@ theorem xorNSigma_value (de : DefEnv)
 
 This is the defect of every recursive define (`xorN` is live in `cuccaro`, `powerproduct`,
 `gidney`, `CainXu2026` and `Shor`).  A row whose `ensures` cites a recursive define and whose
-consumers pass `fuel := 64` is TRUE ONLY FOR `k < 64` — a hidden bound inside a numeral. -/
+consumers pass `fuel := 64` is true only for `k < 64` — a hidden bound inside a numeral. -/
 
-/-- **AT ZERO FUEL EVERY `define` CALL IS `0`** — whatever it denotes, whatever its arguments.
+/-- **At zero fuel every `define` call is `0`** — whatever it denotes, whatever its arguments.
 This is the arm that makes `evalF` total, and it is also the vacuity. -/
 theorem app_at_zero_fuel_is_zero (de : DefEnv) (c : Ctx) (nm : String) (args : List SExpr) :
     SExpr.evalF de 0 c (SExpr.app nm args) = 0 := by rw [SExpr.evalF]
@@ -134,7 +134,7 @@ theorem the_under_fuelled_value_is_wrong :
   refine ⟨by rw [SExpr.evalF], ?_⟩
   decide
 
-/-- **THE CONTRAST, IN ONE STATEMENT.**  The `Σ` spelling's fuel bound is `F + 1` at EVERY `k`
+/-- **The contrast, in one statement.**  The `Σ` spelling's fuel bound is `F + 1` at every `k`
 (§1); the recursive spelling is `0` whenever the fuel runs out (§2).  A row that migrates therefore
 loses a hypothesis it could never discharge uniformly in `k`. -/
 theorem sigma_spelling_has_no_k_in_its_fuel_bound (de : DefEnv)
@@ -154,12 +154,12 @@ theorem sigma_spelling_has_no_k_in_its_fuel_bound (de : DefEnv)
 `xorLow` (`GE2021`, `Lookup`), `andN` (`gidney`, `CainXu2026`), `bitAnd` and `bitXor`
 (`Gidney2025`), `winSum` (`windowed`), `zeroBits` (`Grover`), `revBits` (`Shor`).
 
-Π class (2 live): `isSubmask` (`Gidney2025`) — ALREADY DONE, and by the best possible route:
+Π class (2 live): `isSubmask` (`Gidney2025`) — already done, and by the best possible route:
 `GE2021.prog` independently spells the same function as `Π j < k . (…)`, and
 `Audit/Gidney2025/Semantic/SubmaskIsPowerProduct.subProd_eq_ppProd` proves the two equal.  Also
 `andPrefix` (`unarylookup`).
 
-NOT in the class, and each for a real reason: `djF` folds with `⊕` (a parity, so it needs
+Not in the class, and each for a real reason: `djF` folds with `⊕` (a parity, so it needs
 restructuring as `(Σ …) % 2`, not a `+`→`Σ` swap), `anyRowBit` folds with `max`, `subMul` squares.
 My first pass called those three respellable by inspection; the machine classification says
 otherwise, and the machine is right.

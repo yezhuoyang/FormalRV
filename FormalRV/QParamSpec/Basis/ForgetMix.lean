@@ -28,7 +28,7 @@ open Matrix
 
 /-! ## §2 The collapse -/
 
-/-- **FORGETTING THE RECORD BAND ERASES THE MIXTURE.**  At every width, every base,
+/-- **Forgetting the record band erases the mixture.**  At every width, every base,
 every core assignment — provided the band's own slots are among the forgotten wires, which is
 exactly what "the `ensures` does not name the record band" means. -/
 theorem forgetRest_bandMix (dim base : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w < dim) :
@@ -64,8 +64,8 @@ theorem MxLC_forgetRest (dim base k : Nat) (C : BaseCom dim) (F : BasisFn → Ba
   rw [hC f hf]
   exact forgetRest_bandMix dim base rs hrs k hband (F f)
 
-/-- **THE ARM ITSELF.**  `g` is the assignment the `ensures` prepares; the last
-hypothesis says the channel's output agrees with it on every wire the `ensures` NAMES. -/
+/-- **The arm itself.**  `g` is the assignment the `ensures` prepares; the last
+hypothesis says the channel's output agrees with it on every wire the `ensures` names. -/
 theorem MxLC_satisfiesKetStab (de : DefEnv) (fuel : Nat) (c : Ctx) (dim base k : Nat)
     (C : BaseCom dim) (F : BasisFn → BasisFn) (kt : Ket)
     (hC : MxLC dim base k C F)
@@ -83,7 +83,7 @@ theorem MxLC_satisfiesKetStab (de : DefEnv) (fuel : Nat) (c : Ctx) (dim base k :
 
 section AntiVacuity
 
-/-- CONTROL.  §2's band hypothesis is LOAD-BEARING: a `bandMix` whose slot is NOT forgotten is a
+/-- Control.  §2's band hypothesis is load-bearing: a `bandMix` whose slot is not forgotten is a
 genuinely different matrix from its core.  At `dim = 1`, `base = 0`, `k = 1`, `rs = []`, the
 mixture is `diag(1/2, 1/2)` and the core is `|0⟩⟨0|`. -/
 theorem forgetRest_bandMix_needs_the_band :
@@ -98,7 +98,7 @@ theorem forgetRest_bandMix_needs_the_band :
     Finset.sum_singleton] at h00
   norm_num [f_to_vec, FormalRV.Framework.basis_vector, funbool_to_nat, update] at h00
 
-/-- CONTROL.  §2 really does COLLAPSE — the mixture and its core are NOT equal before forgetting,
+/-- Control.  §2 really does collapse — the mixture and its core are not equal before forgetting,
 so the theorem is not a restatement of `rfl`. -/
 theorem forgetRest_bandMix_collapses :
     forgetRest 1 [0] (bandMix 1 0 1 (fun _ => false))

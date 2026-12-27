@@ -4,13 +4,13 @@ import FormalRV.QParamSpec.QParam.QParamFromProg
 
 import FormalRV.QParamSpec.FromProg
 
--- §12–§16 (the four MEASURING rows) need the release calculus, which this lane did not reach
+-- §12–§16 (the four measuring rows) need the release calculus, which this lane did not reach
 -- before: `mxInto_chan_mixture` / `maFix*` / `mxInto_output_not_pureOf` live in `MeasAdderState`,
 -- and `OneAt` / `zeroAt_release_cell` / `projAt_conj_*` in `MeasAdderAncilla`.
--- `release-calculus-exists-do-not-rebuild-it` — these are IMPORTED, never re-derived.
+-- `release-calculus-exists-do-not-rebuild-it` — these are imported, never re-derived.
 -- `FormalRV/Examples/Primer/Proof.lean` already sets the precedent by importing `MeasAdderAncilla` for its
 -- release row; this is the same move one file lower.  No cycle: neither module reaches `Corpus/`.
--- `FormalRV.Examples.MeasAdder.Spec` is deliberately NOT imported — see the note in §16d.
+-- `FormalRV.Examples.MeasAdder.Spec` is deliberately not imported — see the note in §16d.
 import FormalRV.Examples.MeasAdder.State
 import FormalRV.QParamSpec.Basis.MeasChainBasis
 import FormalRV.Examples.MeasAdder.Ancilla
@@ -96,7 +96,7 @@ qparmspec_def maMeasANDNReleaseReq from "FormalRV/Examples/MeasAdder/MeasAdder.p
 
 `isSome`, not a shape: a `qparmspec_def` that found nothing would still elaborate.  These are the
 
-cheapest facts that go RED if a block is renamed or deleted in the `.prog`. -/
+cheapest facts that go red if a block is renamed or deleted in the `.prog`. -/
 
 
 
@@ -136,7 +136,7 @@ theorem maMeasANDNReleaseReq_present : (maMeasANDNReleaseReq.assumes.isSome && m
 
 /-! ## §4 The `define` table, pinned — the integer model of the gates
 
-These six `define`s ARE the specification of what this file's gadgets do.  `vFirst` is literally
+These six `define`s are the specification of what this file's gadgets do.  `vFirst` is literally
 the body of `gidneyFirst` (`CCX(0,1,2); CX(2,3); CX(2,4)`) written as arithmetic on the register-as-
 a-number.  So a row here is proved by showing the CIRCUIT's basis action equals the DEFINE's value —
 and `BasisRail` §7 (`flip_eq_xor`) is the bridge that makes the two comparable at all.
@@ -187,7 +187,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 /-! ## §4b The cell model — `cxV`/`ccxV` as Nat functions, and their bits
 
-Named so a row can talk about the value; PINNED to the parse by `ma_cxV_value`/`ma_ccxV_value`
+Named so a row can talk about the value; pinned to the parse by `ma_cxV_value`/`ma_ccxV_value`
 below, so this is not a second model of the gates — it is the file's own `define`, read. -/
 
 def cxNat (u w x : Nat) : Nat := if Nat.testBit x u then x ^^^ 2 ^ w else x
@@ -213,13 +213,13 @@ theorem testBit_ccxNat (u v w x j : Nat) :
 /-! ## §4c The cell actions, and why they are the same object as `cxNat`/`ccxNat`
 
 `c_eval_cx_basis` hands back `update f t (xor (f t) (f c))` and the corpus's `define` hands back
-`cxNat c t x`.  Naming the first makes the two SPELLINGS of one gate line up syntactically, and the
-band lemmas below are then the ONE bridge between them — `BasisRail` §9c does the work.
+`cxNat c t x`.  Naming the first makes the two spellings of one gate line up syntactically, and the
+band lemmas below are then the one bridge between them — `BasisRail` §9c does the work.
 
-THE PAYOFF: a straight-line band row stops open-coding a `funext` + case split per gadget.
+The payoff: a straight-line band row stops open-coding a `funext` + case split per gadget.
 `gidneyFirst_correct` (§6) and `gidneyInterior_correct` (§7) predate these and still carry their
 own `hfin` blocks; `vFirstAct_band` / `vIntAct_band` in §10 are exactly those blocks, factored.
-Refolding §6/§7 onto them is the obvious next simplification and is NOT done here. -/
+Refolding §6/§7 onto them is the obvious next simplification and is not done here. -/
 
 /-- the basis action of one `CX c → t`, named so it matches `c_eval_cx_basis`'s output. -/
 def cxAct (cw tw : Nat) (f : BasisFn) : BasisFn := update f tw (xor (f tw) (f cw))
@@ -227,7 +227,7 @@ def cxAct (cw tw : Nat) (f : BasisFn) : BasisFn := update f tw (xor (f tw) (f cw
 /-- the basis action of one `CCX a b → t`. -/
 def ccxAct (a b tw : Nat) (f : BasisFn) : BasisFn := update f tw (xor (f tw) (f a && f b))
 
-/-- **A `CX` ON A CONTIGUOUS BAND IS `cxNat` ON THE VALUE.**  Both wires must be INSIDE the
+/-- **A `CX` on a contiguous band is `cxNat` on the value.**  Both wires must be inside the
     band — outside it the band write is `false` and the gate would read a wire the value does not
     own. -/
 theorem cxAct_band (W cw tw v : Nat) (hc : cw < W) (ht : tw < W) :
@@ -263,7 +263,7 @@ theorem ccxAct_band (W a b tw v : Nat) (ha : a < W) (hb : b < W) (ht : tw < W) :
     Circuit side is `CCX(0,1,2); CX(2,3); CX(2,4)`, i.e.
       wire2 ↦ b2 ⊕ (b0∧b1),  wire3 ↦ b3 ⊕ wire2',  wire4 ↦ b4 ⊕ wire2'. -/
 
-/-- the five bits, all by ONE tactic: expose the cells with `simp only`, generalise the five input
+/-- the five bits, all by one tactic: expose the cells with `simp only`, generalise the five input
     bits to free `Bool`s, and the remainder is a 32-case Bool identity. -/
 macro "vfirst_bits " v:ident : tactic =>
   `(tactic|
@@ -299,7 +299,7 @@ theorem vFirst_bit4 (x : Nat) :
       = (Nat.testBit x 4 ^^ (Nat.testBit x 2 ^^ (Nat.testBit x 0 && Nat.testBit x 1))) := by
   vfirst_bits x
 
-/-- wires 5 and above are UNTOUCHED — the row needs this for `k ∉ {0,1,2,3,4}`. -/
+/-- wires 5 and above are untouched — the row needs this for `k ∉ {0,1,2,3,4}`. -/
 theorem vFirst_bit_high (x j : Nat) (hj : 5 ≤ j) :
     Nat.testBit (cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 x))) j = Nat.testBit x j := by
   simp only [testBit_cxNat, testBit_ccxNat]
@@ -345,7 +345,7 @@ theorem ma_flip_unfold (F : Nat) (c : Ctx) (X K : SExpr) :
   rw [flip_lookup]
   rfl
 
-/-- the corpus's ARITHMETIC flip IS bitwise XOR — `BasisRail.flip_eq_xor` is the bridge, and
+/-- the corpus's arithmetic flip is bitwise XOR — `BasisRail.flip_eq_xor` is the bridge, and
     the `true` branch is where `valN_sub`'s `2^k ≤ x` side condition is discharged. -/
 theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
     (hx : SExpr.evalF maDefs (F+1) c X = (x : ℂ))
@@ -507,7 +507,7 @@ theorem ma_vFirst_unfold (F : Nat) (c : Ctx) (X : SExpr) :
   rw [vFirst_lookup]
   rfl
 
-/-- **`vFirst` IS THE BODY OF `gidneyFirst`, AS ARITHMETIC.**  Seven `.app` levels deep, so
+/-- **`vFirst` is the body of `gidneyFirst`, as arithmetic.**  Seven `.app` levels deep, so
     `F+7`; each nested call is one §8 chain. -/
 theorem ma_vFirst_value (F : Nat) (c : Ctx) (X : SExpr) (x : Nat)
     (hx : SExpr.evalF maDefs (F+6) c X = (x : ℂ)) :

@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaLocality
--- `cxInitGReq` lives here, and `QclaCarry` does NOT reach it: the two leaf lanes are siblings.
+-- `cxInitGReq` lives here, and `QclaCarry` does not reach it: the two leaf lanes are siblings.
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCcx
 
 /-!
@@ -56,9 +56,9 @@ open FormalRV.Framework.BaseCom
 /-! ## §4  Bit arithmetic — the three facts that join the rows
 
 Each is one line, and each is the reason a stage's `ensures` is the next stage's `assumes`.
-(2) and (3) are also where the OFF-BY-ONE lives: `qclaInitP` starts at index 1 and `qclaInitG`
-writes `q[qz+1, …)`, so wire `qb` and wire `qz` are NOT touched and must already hold the right
-bit.  Both do, and for the same reason — `u − u%2` and `2·g` are EVEN. -/
+(2) and (3) are also where the off-by-one lives: `qclaInitP` starts at index 1 and `qclaInitG`
+writes `q[qz+1, …)`, so wire `qb` and wire `qz` are not touched and must already hold the right
+bit.  Both do, and for the same reason — `u − u%2` and `2·g` are even. -/
 
 theorem testBit_clear_low_zero (u : Nat) : Nat.testBit (u - u % 2) 0 = false := by
   rw [Nat.testBit_zero]

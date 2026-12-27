@@ -29,35 +29,35 @@ open FormalRV.Descent (GateS)
 
 /-! # The QParamPPM abstract syntax — its one and only home
 
-QParamPPM owns the language; a compiler IMPORTS it and TARGETS it, so a `.qppm` program can be
+QParamPPM owns the language; a compiler imports it and targets it, so a `.qppm` program can be
 spoken about without importing a compiler lane or another PPM encoding.  Nothing here mentions a
 compiler, a lowering, or a semantics.
 
 `RotSym.eval : RotSym → RotN` is not here.  It converts a symbolic rotation into `LowerRotN`'s
-ground `RotN` -- a BRIDGE to another model, not syntax of this one -- and lives in
+ground `RotN` -- a bridge to another model, not syntax of this one -- and lives in
 `FormalRV/Descent/CoherentPPM/Compiler.lean` with the compiler that needs it. -/
 /-! ## §1. The parametric IR.
 
 `QParamPPMAST` is `PPMSym` (`FormalRV/Descent/Parametric.lean`) with four leaves added.  Its qubit indices are `GExpr`,
 so it is the program's own indexing — nothing is evaluated at compile time. -/
 
-/-- **WHICH REGISTER A SITE NAMES.**
+/-- **Which register a site names.**
 
-THE REGISTER IS ON THE SITE, NOT ON THE OPERATION -- the same correction the system layer
+The register is on the site, not on the operation -- the same correction the system layer
 already forced, and for the same reason.  T-injection's joint measurement `measure Z q[c] Z q[t] Z
-anc[0]` touches a DATA qubit and a RESOURCE qubit in ONE Pauli product, so an op-level tag could not
+anc[0]` touches a data qubit and a resource qubit in one Pauli product, so an op-level tag could not
 say which was which.
 
-AND IT IS LOAD-BEARING, NOT COSMETIC.  `RotSym.eval` adds a call's `@ shift(k)` offset to
-EVERY factor index (`off + f.qubit.eval`).  Put the injection ancilla in the `q` space and any
+And it is load-bearing, not cosmetic.  `RotSym.eval` adds a call's `@ shift(k)` offset to
+every factor index (`off + f.qubit.eval`).  Put the injection ancilla in the `q` space and any
 gadget invoked under a shift moves its ancilla by `k` -- directly into another gadget's data.  An
-`anc` site is IMMUNE to the offset: the resource register is not what a placement map places.
+`anc` site is immune to the offset: the resource register is not what a placement map places.
 
-The classical side needs no such tag: `.meas q c` already offsets the qubit and NOT the
+The classical side needs no such tag: `.meas q c` already offsets the qubit and not the
 destination bit, so a record index is shift-immune today. -/
 inductive PReg where
-  | q      -- the program's own qubits: PLACED by `@ shift`
-  | anc    -- resource qubits (magic-state injection sites): NOT placed
+  | q      -- the program's own qubits: placed by `@ shift`
+  | anc    -- resource qubits (magic-state injection sites): not placed
   deriving Repr, DecidableEq, Inhabited
 
 def PReg.pretty : PReg → String
@@ -78,16 +78,16 @@ not, which is a remaining gap. -/
 def PReg.offset (r : PReg) (off : Nat) (ancBase : Nat := 0) : Nat :=
   match r with | .q => off | .anc => ancBase
 
-/-- **WHICH CLASSICAL REGISTER A BIT NAMES.**
+/-- **Which classical register a bit names.**
 
-THE PPM OUTCOME BITS ARE A REGISTER OF THEIR OWN -- the "extra bits to store classical
-measurement results introduced to support PPM" the layer was asked for.  They are NOT the program's
-records, and keeping them apart is what makes T-injection expressible INSIDE A GADGET at all: an
+The PPM outcome bits are a register of their own -- the "extra bits to store classical
+measurement results introduced to support PPM" the layer was asked for.  They are not the program's
+records, and keeping them apart is what makes T-injection expressible inside a gadget at all: an
 injection outcome placed in `c` would have to sit above the program's record width, and a gadget
 body cannot see that width.  `m[0]` needs no such knowledge.
 
-A record index is already immune to a call's `@ shift` (`.meas q c` offsets the qubit and NOT
-the destination), so this split is about COLLISION, not placement. -/
+A record index is already immune to a call's `@ shift` (`.meas q c` offsets the qubit and not
+the destination), so this split is about collision, not placement. -/
 inductive CReg where
   | c      -- the source program's own records
   | m      -- PPM measurement outcomes: injection, lattice surgery
@@ -96,30 +96,30 @@ inductive CReg where
 def CReg.pretty : CReg → String
   | .c => "c" | .m => "m"
 
-/-- A classical bit: an index AND the register it lives in. -/
+/-- A classical bit: an index and the register it lives in. -/
 structure CSite where
   idx : GExpr
   reg : CReg := .c
   deriving Repr, DecidableEq
 
-/-- A DELIBERATE COERCION, AND A NARROW ONE.  Every classical site that existed before the PPM
-outcome register did means the SOURCE PROGRAM's records, so `.c` is the right default and this lets
+/-- A deliberate coercion, and a narrow one.  Every classical site that existed before the PPM
+outcome register did means the source PROGRAM's records, so `.c` is the right default and this lets
 the existing sites keep their spelling.  It does not fire the other way: an `m` bit must be written
 out, because writing one by accident is the mistake worth catching. -/
 instance : CoeHead GExpr CSite := ⟨fun e => ⟨e, .c⟩⟩
 
 def CSite.pretty (s : CSite) : String := s.reg.pretty ++ "[" ++ s.idx.pretty ++ "]"
 
-/-- **WHERE THE `m` REGISTER STARTS IN THE GROUND CLASSICAL SPACE.**
+/-- **Where the `m` register starts in the ground classical space.**
 
-A PARAMETER-POINT BINDING, not a number invented here -- the same mechanism `ppmRot` already
-uses for `tSynth`/`synthAnc`/`synthBits`.  The ground `PPMStmt` layer has ONE classical space, so
+A parameter-point binding, not a number invented here -- the same mechanism `ppmRot` already
+uses for `tSynth`/`synthAnc`/`synthBits`.  The ground `PPMStmt` layer has one classical space, so
 `m[i]` has to land somewhere definite, and the only honest source for that base is the program's
 own record width, which is a `GExpr` over the program's parameters.
 
-UNBOUND, THIS RETURNS 0 AND THE `m` BITS COLLIDE WITH THE RECORDS.  That is the
-`supportsOf`-`.getD` defect shape and it is NOT defended by a default -- a wrong base is a wrong
-base.  It is defended by `needsMBase`, which a consumer must check BEFORE grounding. -/
+Unbound, this returns 0 and the `m` bits collide with the records.  That is the
+`supportsOf`-`.getD` defect shape and it is not defended by a default -- a wrong base is a wrong
+base.  It is defended by `needsMBase`, which a consumer must check before grounding. -/
 def mBaseOf (aenv : ArrEnv) : Nat :=
   match aenv.lookup "mBase" with | some f => f 0 | none => 0
 
@@ -129,7 +129,7 @@ def CSite.eval (env : VarEnv) (aenv : ArrEnv) (s : CSite) : Nat :=
   | .m => mBaseOf aenv + s.idx.eval env aenv
 def CSite.subst (σ : List (String × GExpr)) (s : CSite) : CSite := ⟨s.idx.subst σ, s.reg⟩
 
-/-- A symbolic Pauli factor: the qubit index is an EXPRESSION, and it NAMES ITS REGISTER. -/
+/-- A symbolic Pauli factor: the qubit index is an expression, and it names its register. -/
 structure PFactorS where
   qubit : GExpr
   kind  : PKind
@@ -144,33 +144,33 @@ structure RotSym where
   axis : List PFactorS
   deriving Repr, DecidableEq
 
-/-- **WHICH RESOURCE STATE A `prepMagic` DRAWS.**
+/-- **Which resource state a `prepMagic` draws.**
 
-Clifford gates are free at this layer; `T` and `CCZ` are NOT, and the distinction is the whole
+Clifford gates are free at this layer; `T` and `CCZ` are not, and the distinction is the whole
 reason a magic state is a first-class instruction rather than an accounting note.  A program that
 uses `T` without naming where the state came from cannot be charged for it.
 
-**AND ONE MEMBER IS DELIBERATELY NOT MAGIC.**  `yState` is the `+1` eigenstate of `Y`, which is
-a STABILISER state: a Clifford makes one from `|0>`, no factory is involved, and charging for it
-would inflate every `T` count in the corpus.  It lives here anyway because the INSTRUCTION that
+**And one member is deliberately not magic.**  `yState` is the `+1` eigenstate of `Y`, which is
+a stabiliser state: a Clifford makes one from `|0>`, no factory is involved, and charging for it
+would inflate every `T` count in the corpus.  It lives here anyway because the instruction that
 supplies a resource state to a measurement gadget is the same instruction whatever the state is,
 and splitting it would duplicate the wire plumbing, the `prepare` production and the renderer for
-no gain.  THE COST DISCRIMINATION IS THEREFORE ON THE SPECIES, NOT ON THE CONSTRUCTOR --
+no gain.  The cost discrimination is therefore on the species, not on the constructor --
 `isMagic` below is the single place that decides, and `magicCountRaw` / `countsWith` both route
-through it.  Anything that pattern-matches `.prepMagic _ _` and charges 1 is WRONG. -/
+through it.  Anything that pattern-matches `.prepMagic _ _` and charges 1 is wrong. -/
 inductive MagicSpecies where
   | tState
   | cczState
-  /-- **`|Y+>` -- THE π/4 GADGET'S RESOURCE.**  APPENDED AT THE END OF THE INDUCTIVE, NEVER IN
-  THE MIDDLE: inserting a constructor shifts the indices of everything after it and a module
-  compiled against the older inductive then MISREADS one constructor as its neighbour.
+  /-- **`|Y+>` -- the π/4 gadget's resource.**  Appended at the end of the inductive, never in
+  the middle: inserting a constructor shifts the indices of everything after it and a module
+  compiled against the older inductive then misreads one constructor as its neighbour.
 
-  WHY IT EXISTS.  `injectT`'s π/4 arm is a measurement gadget (the ground lowering deletes a
+  Why it exists.  `injectT`'s π/4 arm is a measurement gadget (the ground lowering deletes a
   `frameC`), and that gadget consumes a `|Y+>` ancilla.  With `|0>` the block is right on 4/28
   branches, with `|+>` 8/32, with `|Y->` 8/32, with `|Y+>` **32/32**.  The state is not a free
   choice; it is what makes the gadget the rotation it claims to be.
 
-  NOT COUNTED BY `magicCount` -- see `isMagic`. -/
+  Not counted by `magicCount` -- see `isMagic`. -/
   | yState
   deriving DecidableEq, Repr, Inhabited
 
@@ -179,7 +179,7 @@ def MagicSpecies.pretty : MagicSpecies → String
   | .cczState => "|CCZ>"
   | .yState   => "|Y+>"
 
-/-- **IS THIS SPECIES A DISTILLED RESOURCE, i.e. does it cost anything?**
+/-- **Is this species a distilled resource, i.e. does it cost anything?**
 
 `|Y+>` is a stabiliser state and answers `false`; `|T>` and `|CCZ>` answer `true`.  Written as
 an explicit match rather than `!= .yState` so that a species added later has to be classified
@@ -189,13 +189,13 @@ def MagicSpecies.isMagic : MagicSpecies → Bool
   | .cczState => true
   | .yState   => false
 
-/-- **THE PARAMETRIC PPM PROGRAM, COHERENT FRAGMENT.**  Loops stay loops; `m` stays `m`. -/
+/-- **The parametric PPM program, coherent fragment.**  Loops stay loops; `m` stays `m`. -/
 inductive QParamPPMAST where
   /-- A reversible leaf: `X` / `CX` / `CCX`, via `gateRots`. -/
   | gate         (g : GateS)
   /-- A rotation leaf, at symbolic depth. -/
   | rot          (r : RotSym)
-  /-- `c<dst> = Measure Z[q]` — `q` is the wire, `c` the SOURCE program's classical bit. -/
+  /-- `c<dst> = Measure Z[q]` — `q` is the wire, `c` the source program's classical bit. -/
   | meas         (q c : GExpr)
   /-- Everything in `body`, gated on the source program's classical bit `c`. -/
   | cond         (c : CSite) (body : QParamPPMAST)
@@ -271,30 +271,30 @@ inductive QParamPPMAST where
   groups, so they are different instructions rather than one with a flag.  Zero physical
   operations either way.
 
-  It reuses `RotSym` so the SIGN survives: `P_{-π/4}` and `P_{π/4}` are different frame
+  It reuses `RotSym` so the sign survives: `P_{-π/4}` and `P_{π/4}` are different frame
   updates, and 380 of the corpus's 1032 S-type rotations are negative. -/
   | frameC (r : RotSym)
-  /-- **A RECORD PARITY** — `parity m[d] <- ⊕ v < n . (c[src(v)] ∧ cond(v))`
-  (`docs/design/RECORD_PARITY_GUARD.md` §4).  APPENDED AT THE END, as every constructor here is.
+  /-- **A record parity** — `parity m[d] <- ⊕ v < n . (c[src(v)] ∧ cond(v))`
+  (`docs/design/RECORD_PARITY_GUARD.md` §4).  Appended at the end, as every constructor here is.
 
-  A CLASSICAL step: it reads the records `src(v)` for the `v < n` with `cond(v)` and writes their
+  A classical step: it reads the records `src(v)` for the `v < n` with `cond(v)` and writes their
   XOR to the fresh record `dst`.  No quantum operation, no measurement, no preparation — its
   resource and noise counts are zero, and `.cond dst body` after it is an ordinary guard.  `v` is
   bound in `src` and `cond` only; `dst` is outside it.  This is what `Circ.cifPar` compiles to. -/
   | parityC (v : String) (n : GExpr) (src : CSite) (cond : GPred) (dst : CSite)
-  /-- **AN AUTO-CORRECTED `|CCZ⟩` STATE** — `prepare |AutoCCZ> -> anc[a]`
-  (`docs/design/CCZ_SELECTION_PASS.md` §8.3; Gidney & Fowler 2019).  APPENDED AT THE END.
+  /-- **An auto-corrected `|CCZ⟩` state** — `prepare |AutoCCZ> -> anc[a]`
+  (`docs/design/CCZ_SELECTION_PASS.md` §8.3; Gidney & Fowler 2019).  Appended at the end.
 
-  It claims NINE resource sites `a, …, a+8`: `a, a+1, a+2` hold the `|CCZ⟩` state `x, y, z`, and
+  It claims nine resource sites `a, …, a+8`: `a, a+1, a+2` hold the `|CCZ⟩` state `x, y, z`, and
   the pairs `(a+3, a+4)`, `(a+5, a+6)`, `(a+7, a+8)` are the routing pairs of the three possible
-  `CZ` fix-ups, each prepared as `CZ|++⟩` and CNOT-linked from two state qubits.  It is ONE
+  `CZ` fix-ups, each prepared as `CZ|++⟩` and CNOT-linked from two state qubits.  It is one
   distilled resource (one magic state in every counter, like `|CCZ⟩`), not seven `T`.
 
-  A CONSTRUCTOR, NOT A `MagicSpecies`: several consumers test `sp = .cczState` to decide a site
+  A constructor, not a `MagicSpecies`: several consumers test `sp = .cczState` to decide a site
   count, and a new species would fall through those tests with the wrong count.  A constructor
   makes every match handle it. -/
   | prepAutoCcz (a : GExpr)
-  /-- **THE NEGATED GUARD** — `when !c:` (`CCZ_SELECTION_PASS.md` §8.3).  APPENDED AT THE END.
+  /-- **The negated guard** — `when !c:` (`CCZ_SELECTION_PASS.md` §8.3).  Appended at the end.
 
   Everything in `body`, gated on the record `c` being `0`.  Ground meaning with existing `Circ`
   steps only: `X w; cif w body; X w` on the record wire `w`.  Side condition (checked by the
@@ -368,11 +368,11 @@ def QParamPPMAST.substEWithAvoid (avoid : List String) (σ : List (String × GEx
   | .app a b        => .app (QParamPPMAST.substEWithAvoid avoid σ a)
                             (QParamPPMAST.substEWithAvoid avoid σ b)
   | .embed o b      => .embed (o.subst σ) (QParamPPMAST.substEWithAvoid avoid σ b)
-  -- **THE PREDICATE IS SUBSTITUTED TOO, AND IT WAS NOT.**  This arm read `.ite p …`, leaving
-  -- the guard in terms of the CALLEE'S FORMALS while the body around it had been rewritten to the
+  -- **The predicate is substituted too, and it was not.**  This arm read `.ite p …`, leaving
+  -- the guard in terms of the callee's formals while the body around it had been rewritten to the
   -- caller's arguments.  `eventsIn` then evaluated that guard in the CALLER's environment, so a
   -- compile-time `if` inside a gadget branched on whatever the caller happened to bind to a name
-  -- the callee owns — wrong whenever it terminates, and NON-TERMINATING when it does not:
+  -- the callee owns — wrong whenever it terminates, and non-terminating when it does not:
   -- `Lookup.prog`'s `unaryQROMSegCoh` is self-recursive under `if d != 0`, and with `d` never
   -- decreasing the expansion ran forever (measured: no result at a 2,000,000-frame stack).
   -- `Circ.substE` has always done this correctly (`.ite (p.subst σ) …`); the PPM copy dropped it.
@@ -389,8 +389,8 @@ def QParamPPMAST.substEWithAvoid (avoid : List String) (σ : List (String × GEx
       .forRangeDown v' (h.subst σ) (QParamPPMAST.substEWithAvoid avoid σ' b)
   | .call nm as m   => .call nm (as.map (fun a => a.subst σ)) (m.subst σ)
   | .prepMagic sp d => .prepMagic sp (d.subst σ)
-  -- `ng` IS RE-EMITTED VERBATIM.  A sign carries no index, so substituting it is meaningless
-  --   — but DROPPING it here would re-run R1 inside the compiler, which inlines gadget calls
+  -- `ng` is re-emitted verbatim.  A sign carries no index, so substituting it is meaningless
+  --   — but dropping it here would re-run R1 inside the compiler, which inlines gadget calls
   --   through this very function, and no pin in the tree would see it.
   | .ppmRot ng ax e m al ah cl ch =>
       .ppmRot ng (ax.map (fun f => ⟨f.qubit.subst σ, f.kind, f.reg⟩)) (e.subst σ) (m.subst σ)
@@ -405,7 +405,7 @@ def QParamPPMAST.substEWithAvoid (avoid : List String) (σ : List (String × GEx
   | .prepAutoCcz a  => .prepAutoCcz (a.subst σ)
   | .condNot c b    => .condNot (c.subst σ) (QParamPPMAST.substEWithAvoid avoid σ b)
 
-/-- **SUBSTITUTE A GADGET'S PARAMETERS.**  Phase L0: inlining a `call` means replacing the
+/-- **Substitute A gadget's parameters.**  Phase L0: inlining a `call` means replacing the
 callee's parameter names by the caller's argument expressions, everywhere an index appears. -/
 def QParamPPMAST.substE (σ : List (String × GExpr)) (p : QParamPPMAST) : QParamPPMAST :=
   p.substEWithAvoid [] σ
@@ -441,26 +441,26 @@ moving between the layers meets the same record. -/
 structure QppmFile where
   /-- `params n, a, rec` — the symbolic parameters. -/
   params  : List String := []
-  /-- **THE `amps` NAMES THE ARTIFACT DECLARES** — e.g. `amps α`.
-  **WITHOUT THIS FIELD EVERY SPEC CITING AN AMPLITUDE IS VACUOUS, AND SILENTLY SO.**
+  /-- **The `amps` names the artifact declares** — e.g. `amps α`.
+  **Without this field every spec citing an amplitude is vacuous, and silently so.**
   `SExpr.evalF`'s `.app` arm is `| none => 0`, so `ensures {{ Σ x . α(x) * … }}` over an artifact
-  that cannot resolve `α` denotes the **ZERO VECTOR** — no error, no warning, and every TEXT gate
+  that cannot resolve `α` denotes the **zero vector** — no error, no warning, and every text gate
   still byte-green.  Measured before the table was carried: 65 of 126 transferred triples had an
   unresolved name, including all 8 of `Grover`'s. -/
   amps    : List String := []
-  /-- **THE `define` TABLE, AS THE RAW LINES ON DISK** — the other half of what a spec MEANS.
-  Kept as TEXT for the same reason `specs` is: folding it and re-printing would need a `Defn`
+  /-- **The `define` table, as the raw lines on disk** — the other half of what a spec means.
+  Kept as text for the same reason `specs` is: folding it and re-printing would need a `Defn`
   printer agreeing with the reader exactly, a round-trip this corpus has been bitten by nine times.
   `QParamSpecPPM.SpecParse.envOf` folds them; this only carries.
-  CONTINUATIONS INCLUDED — a `define` body may wrap onto an indented next line (`Grover`'s
-  `grvAmp` does), and taking only the `define` line would truncate the body into a DIFFERENT,
+  Continuations included — a `define` body may wrap onto an indented next line (`Grover`'s
+  `grvAmp` does), and taking only the `define` line would truncate the body into a different,
   well-formed expression. -/
   defines : List String := []
   /-- `program[q: …, c: …]` — declared qubit and classical widths. -/
   qubits  : GExpr := .lit 0
   cwidth  : GExpr := .lit 0
-  /-- PHASE L0: the file's `gadget` blocks.  Before `QParamPPMAST` gained `call` this field could not
-  have existed -- a gadget had nowhere to be called FROM. -/
+  /-- Phase L0: the file's `gadget` blocks.  Before `QParamPPMAST` gained `call` this field could not
+  have existed -- a gadget had nowhere to be called from. -/
   gadgets : List PPMGadget := []
   /-- The program itself. -/
   prog    : Body := .nop
@@ -468,13 +468,13 @@ structure QppmFile where
   requires? : Option String := none
   /-- The `spec` block's `resource` line, as key/value text (QParamSpecPPM parses it). -/
   resource? : Option (List (String × String)) := none
-  /-- **ONE SPEC PER UNIT -- the gadgets AND the program, exactly as `.prog` has.**
+  /-- **One spec per unit -- the gadgets and the program, exactly as `.prog` has.**
 
-  `Grover.prog` carries EIGHT `spec` blocks, one per gadget; the `.qppm` carried one, about the
+  `Grover.prog` carries eight `spec` blocks, one per gadget; the `.qppm` carried one, about the
   program, and it stated resource only.  A gadget with no spec is a gadget nothing can be held to.
 
-  STORED AS THE BLOCK'S LINES, not as parsed structure -- the same split this reader already
-  makes for the program's spec: *"the program reader must not know what a `resource` key MEANS --
+  Stored as the block's lines, not as parsed structure -- the same split this reader already
+  makes for the program's spec: *"the program reader must not know what a `resource` key means --
   that is the spec language's job"*.  QParamSpecPPM interprets; this only carries. -/
   specs   : List (String × List String) := []
 

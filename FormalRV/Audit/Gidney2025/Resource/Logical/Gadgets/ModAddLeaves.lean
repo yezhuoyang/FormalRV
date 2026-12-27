@@ -28,7 +28,7 @@ theorem gidneyModAddSub_defines :
           [GExpr.add (.var "bits") (.lit 1), .var "cb"] MapExpr.idM :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- a ONE-CALL wrapper: `gidneyModAddSub(bits)` IS `gidneyAddNoCarry(bits+1)`, so it costs
+/-- a one-call wrapper: `gidneyModAddSub(bits)` is `gidneyAddNoCarry(bits+1)`, so it costs
     `gidneyAddNoCarry`'s vector at `n = bits + 1` and needs exactly one more fuel level. -/
 theorem gidneyModAddSub_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (j : Nat)
@@ -67,9 +67,9 @@ theorem gidneyModAddBackRec_defines :
                                        (.lit 2))))))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-! **THE PERSISTENT-SLOT TWIN COSTS WHAT THE LOCAL-SLOT ONE COSTS.**  `gidneyModAddBackRec`
-differs from `gidneyModAddBack` in ONE place — the measurement lands at `c[cb + rOff]` instead of
-`c[cb + bits]` — and `Circ.costN?` prices by CONSTRUCTOR, never by slot, so the vector is
+/-! **The persistent-slot twin costs what the local-slot one costs.**  `gidneyModAddBackRec`
+differs from `gidneyModAddBack` in one place — the measurement lands at `c[cb + rOff]` instead of
+`c[cb + bits]` — and `Circ.costN?` prices by constructor, never by slot, so the vector is
 `backCost` unchanged.  Said as a theorem, not as a remark: the two are different `.prog` units
 and a shared price is a claim about the cost walk, not about the text. -/
 set_option maxHeartbeats 1000000 in

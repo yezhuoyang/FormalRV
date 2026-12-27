@@ -38,14 +38,14 @@ open FormalRV.QParamSpec.CorpusShorRow (shProgC)
 
 /-! ## §1. The slot table.
 
-**A SLOT IS NOT `declared width + 1`.**  The `.prog`'s `[q: …]` bounds are conservative and do
-NOT nest: `modMulInPlace[q: 4*bits + 3]` (`Shor.prog:124`) is placed at `@ shift(bits)` INSIDE
+**A slot is not `declared width + 1`.**  The `.prog`'s `[q: …]` bounds are conservative and do
+not nest: `modMulInPlace[q: 4*bits + 3]` (`Shor.prog:124`) is placed at `@ shift(bits)` inside
 `modMulMCP[q: 4*bits + 3]` (`:105, :107`), and `bits + (4*bits+3) > 4*bits+3`.  So each slot is
 chosen against the band that gadget's own `assumes`/`ensures` actually names.
 
-AND THE OUTER SLOT IS `4*bits+5`, NOT `4*bits+3`.  At `4*bits+3` the inner copy address would be
+And the outer slot is `4*bits+5`, not `4*bits+3`.  At `4*bits+3` the inner copy address would be
 `bits + (3*bits+3) = 4*bits+3` — the same wire — and the emitted instruction would be `CX q q`.
-`Circ.applyNat`'s CX writes `f t := f t ⊕ f a`, so a self-CX CLEARS its wire: the control would be
+`Circ.applyNat`'s CX writes `f t := f t ⊕ f a`, so a self-CX clears its wire: the control would be
 silently zeroed and the multiplier would simply never fire.  `CtrlGadget`'s guard `N3c` is that
 trap, pinned. -/
 
@@ -57,7 +57,7 @@ def shSlots : SlotTable
   | _ =>
       ⟨.add (.mul (.lit 4) bitsE) (.lit 5), .add (.mul (.lit 4) bitsE) (.lit 6)⟩
 
-/-- The outer scratch wire.  ONE wire, not a supply indexed by control-nesting depth: nested
+/-- The outer scratch wire.  One wire, not a supply indexed by control-nesting depth: nested
 control is refused outright (`CtrlGadget` §7), so there is only ever one layer to serve.  `Shor`
 never nested a control in the first place — no `.prog` in the tree does. -/
 def shAnc : GExpr := .add (.add (.var "m") (.mul (.lit 4) bitsE)) (.lit 7)
@@ -67,14 +67,14 @@ def shAnc : GExpr := .add (.add (.var "m") (.mul (.lit 4) bitsE)) (.lit 7)
 /-- The `shor` program with its one refused control removed. -/
 def shProgCtrlFree : Circ := (elimCtrlG shSlots shAnc shProgC).getD .skip
 
--- THE PASS ACCEPTS THE FROZEN, PARSED `Shor` PROGRAM.
+-- The pass accepts the frozen, parsed `Shor` program.
 #guard (elimCtrlG shSlots shAnc shProgC).isSome = true
 
--- …AND THE EMITTER ACCEPTS WHAT COMES OUT.  Before this, `toQParamPPMAST shProgC` was
+-- …and the emitter accepts what comes out.  Before this, `toQParamPPMAST shProgC` was
 --   `none`, and `scripts/lean_checks/CompileAllProgs.lean` reported `Shor  LOWER  refused`.
 #guard (Circ.toQParamPPMAST shProgCtrlFree).isSome = true
 
--- THE ANTI-VACUITY PAIR.  Inlining would also make the emitter accept it, and would be wrong.
+-- The anti-vacuity pair.  Inlining would also make the emitter accept it, and would be wrong.
 #guard shProgCtrlFree.hasCall = true
 #guard ctrlPPMReady shProgCtrlFree = true
 
@@ -88,7 +88,7 @@ pass-through and never looks the callee up.  So `elimCtrlG` rewriting the contro
 The obligation this section adds is that every gadget the result calls is defined; `ctlClose`
 supplies the definitions, and the guards below check that the closure builds and covers every call. -/
 
-/-! `Shor`'s gadget environment.  A SECOND `prog_env` ON THE SAME FILE, deliberately:
+/-! `Shor`'s gadget environment.  A second `prog_env` on the same file, deliberately:
 `Proof.lean` binds one at `:77`, but importing 8 000 lines of semantic proof to reach a name would
 put this control downstream of everything it is supposed to be independent of. -/
 prog_env shGadgetsV from "FormalRV/Examples/Shor/Shor.prog"
@@ -96,26 +96,26 @@ prog_env shGadgetsV from "FormalRV/Examples/Shor/Shor.prog"
 /-- The gadget environment closed under twinning: everything `elimCtrlG` may name. -/
 def shGadgetsCtl : GadgetEnv := (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).getD []
 
--- THE CLOSURE EXISTS.  `ctlClose` returns `none` on ANY failure, so `isSome` is the
+-- The closure exists.  `ctlClose` returns `none` on any failure, so `isSome` is the
 --   whole claim: a partial environment is not a value it can produce.
 #guard (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).isSome = true
 
--- **AND EVERY GADGET THE RESULT CALLS IS DEFINED.**  This is the guard whose absence let
+-- **And every gadget the result calls is defined.**  This is the guard whose absence let
 --   §2 be green over a program that called something nobody had built.
 #guard ((calledNames shProgCtrlFree).filter
           (fun n => (GadgetEnv.find shGadgetsCtl n).isNone && (GadgetEnv.find shGadgetsV n).isNone)) = []
 
--- ANTI-VACUITY: the closure really did ADD something — it is strictly larger than the source
+-- Anti-vacuity: the closure really did add something — it is strictly larger than the source
 --   environment, and it contains the twin the program names.
 #guard shGadgetsCtl.length > shGadgetsV.length
 #guard (GadgetEnv.find shGadgetsCtl (ctlName "modMulMCP")).isSome = true
 
--- AND THE FILTER IS NOT VACUOUSLY EMPTY: the program does name the twin.
+-- And the filter is not vacuously empty: the program does name the twin.
 #guard (calledNames shProgCtrlFree).contains (ctlName "modMulMCP") = true
 
 /-! ## §3. The controls that were, and were not, removed. -/
 
--- THE SOURCE REALLY WAS REFUSED — without this the two guards above could be about a program
+-- The source really was refused — without this the two guards above could be about a program
 --   that never had the problem.
 #guard (Circ.toQParamPPMAST shProgC).isNone = true
 -- …and the reason was a control, not something else.
@@ -128,15 +128,15 @@ def shGadgetsCtl : GadgetEnv := (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).g
 These two guards close the loop at the layer that consumes it, and they live here because
 `CtrlGadget` is a `Circ`-level pass that must not import the PPM compiler. -/
 
--- The emitter takes a controlled Hadamard, because it has become a controlled PHASE.
+-- The emitter takes a controlled Hadamard, because it has become a controlled phase.
 #guard (Circ.toQParamPPMAST (FormalRV.Descent.CtrlGadget.ctrlH (.lit 0) (.lit 1))).isSome = true
 
--- AND IT COSTS EXACTLY TWO `T` — one per `Ry`, no ancilla and no Toffoli.  A decomposition
+-- And it costs exactly two `T` — one per `Ry`, no ancilla and no Toffoli.  A decomposition
 --   that reached for the CCX ladder instead would show up here as a much larger number.
 #guard ((circCensus (FormalRV.Descent.CtrlGadget.ctrlH (.lit 0) (.lit 1))).map
           (fun c => c.tCount - c.deepRots)) == some 2
 
--- THE CONTROL IS NOT ELIMINATED, IT IS REDUCED: what survives is a controlled `Rz`, which the
+-- The control is not eliminated, it is reduced: what survives is a controlled `Rz`, which the
 --   emitter compiles natively as three Z-rotations.
 #guard (match FormalRV.Descent.CtrlGadget.ctrlH (.lit 0) (.lit 1) with
         | .seq (.seq _ (.ctrl _ (.Rz _ _))) _ => true | _ => false)

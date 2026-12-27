@@ -29,7 +29,7 @@ open FormalRV.Framework
 
 /-! ## §5 The spec half — the parsed `resource` block holds of the cost -/
 
-/-- **`cxCascade`'s `resource` COLUMN HOLDS.**  Six keys; `ops` is `specCostOK`-`True`. -/
+/-- **`cxCascade`'s `resource` column holds.**  Six keys; `ops` is `specCostOK`-`True`. -/
 theorem cxCascade_R_count_parsed (dim n maskBits W width : Nat) :
     specCostOK gCxCascadeReq gDefs 64 (gCtx dim n maskBits W width) (cxCascadeCost n) := by
   intro key val hmem
@@ -43,7 +43,7 @@ theorem cxCascade_R_count_parsed (dim n maskBits W width : Nat) :
   · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, cxCascadeCost])
   · trivial   -- ops : not constrained by `specCostOK`
 
-/-- **`scatterBand`'s `resource` COLUMN HOLDS.**  Nine keys; four are `True`. -/
+/-- **`scatterBand`'s `resource` column holds.**  Nine keys; four are `True`. -/
 theorem scatterBand_R_count_parsed (dim n maskBits W width : Nat) :
     specCostOK gScatterBandReq gDefs 64 (gCtx dim n maskBits W width)
       (scatterBandCost maskBits) := by
@@ -63,7 +63,7 @@ theorem scatterBand_R_count_parsed (dim n maskBits W width : Nat) :
   · trivial   -- ops
   · trivial   -- qubits
 
-/-- **`mxDescending`'s `resource` COLUMN HOLDS** — the first MEASURING column in this lane,
+/-- **`mxDescending`'s `resource` column holds** — the first measuring column in this lane,
     so `meas` carries content rather than being a `lit 0` waved through. -/
 theorem mxDescending_R_count_parsed (dim n maskBits W width : Nat) :
     specCostOK gMxDescReq gDefs 64 (gCtx dim n maskBits W width) (mxDescCost W) := by
@@ -80,8 +80,8 @@ theorem mxDescending_R_count_parsed (dim n maskBits W width : Nat) :
   · trivial   -- ops
   · trivial   -- qubits
 
-/-- **`mzDescending`'s `resource` COLUMN HOLDS.**  Same SHAPE as `mxDescending` and a
-    DIFFERENT number — `clifford` is `W` here and `2W` there, because this unit has no `H`.  That
+/-- **`mzDescending`'s `resource` column holds.**  Same shape as `mxDescending` and a
+    different number — `clifford` is `W` here and `2W` there, because this unit has no `H`.  That
     the two are not interchangeable is what stops this section reading as one theorem twice. -/
 theorem mzDescending_R_count_parsed (dim n maskBits W width : Nat) :
     specCostOK gMzDescReq gDefs 64 (gCtx dim n maskBits W width) (mzDescCost W) := by
@@ -97,7 +97,7 @@ theorem mzDescending_R_count_parsed (dim n maskBits W width : Nat) :
   · trivial   -- ops
   · trivial   -- qubits
 
-/-- **`ventCorrectAt`'s `resource` COLUMN HOLDS.**  The deferred-phase vent's correction
+/-- **`ventCorrectAt`'s `resource` column holds.**  The deferred-phase vent's correction
     pass: `width` classically-conditioned `Z`s, `rzCost 0 = { cliff := 1 }`. -/
 theorem ventCorrectAt_R_count_parsed (dim n maskBits W width : Nat) :
     specCostOK gVentCorrectReq gDefs 64 (gCtx dim n maskBits W width)
@@ -122,13 +122,13 @@ A weld whose subject is a hand-built `⨾` composite does not hold, and the reas
 
     `elabAt gGadgets [] (off + k) env (Circ.call "<name>" [args] m)`
 
-— the parse `gGadgets` (from `Gidney2025.prog`), the gadget's own NAME, and `elabAt`'s own call
+— the parse `gGadgets` (from `Gidney2025.prog`), the gadget's own name, and `elabAt`'s own call
 rule.  The body is reached by `FormalRV.QParam.elab_call_idM` applied to a `*_defines` pin that is
 `rfl` against the parse, so a `.prog` edit that changes a loop moves these lines instead of leaving
 them true about a stale circuit.
 
-THE FUEL IS POLYMORPHIC IN `off` — which is what lets these lemmas be fed to `SpecCost.seq` at
-whatever a composing caller's own peels leave.  The budget per gadget is FORCED by the body depth:
+The fuel is polymorphic in `off` — which is what lets these lemmas be fed to `SpecCost.seq` at
+whatever a composing caller's own peels leave.  The budget per gadget is forced by the body depth:
 `call`(1) → `forRange`(1) → the cell.  `cxCascade`/`scatterBand` have a one-node cell (`+3`);
 `mzDescending`/`ventCorrectAt` need `seq`/`cif` peels, `mxDescending` one more. -/
 
@@ -136,8 +136,8 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §6a The `*_defines` pins — `rfl` against `gGadgets`
 
-Each body was `#eval`'d off the parse before it was written down.  **`scatterBand` TAKES NO PARAMETERS** — `maskBits` and `accBase` are FILE-LEVEL params,
-free in the body, so they are resolved against the ELABORATION environment, not by substitution.
+Each body was `#eval`'d off the parse before it was written down.  **`scatterBand` takes no parameters** — `maskBits` and `accBase` are file-level params,
+free in the body, so they are resolved against the elaboration environment, not by substitution.
 That is why its pricing lemma below is hypothesised on `(GExpr.var "maskBits").eval eenv aenv` and
 not on an argument.  `gadget-body-free-names-are-silently-wrong-circuits` is the memory that says
 a free name can also elaborate to `0`; here the caller (`gApproxModexp`) is in scope of the same
@@ -204,11 +204,11 @@ theorem ventCorrectAt_defines :
 
 /-! ### §6b The pricing lemmas — on the elaborated call
 
-`eenv` is the ELABORATION environment and `lenv` the one the cost walk reads; they are kept
+`eenv` is the elaboration environment and `lenv` the one the cost walk reads; they are kept
 independent for the same reason `FormalRV/Examples/MeasAdder/Resource.lean` §R2 keeps them so.
 
-Only the TRIP-COUNT argument is constrained.  That is measured content, not laxity:
-`Circ.costN?` prices by CONSTRUCTOR and never by wire or slot index, so the placement arguments
+Only the trip-count argument is constrained.  That is measured content, not laxity:
+`Circ.costN?` prices by constructor and never by wire or slot index, so the placement arguments
 cannot move the vector.  A hypothesis pinning them would have hidden that. -/
 
 theorem cxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -237,7 +237,7 @@ theorem cxCascade_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, cxCascadeCost, Cost.mk.injEq]
   and_intros <;> omega
 
-/-- **NO ARGUMENTS AT ALL.**  `scatterBand` is nullary; its trip count is the FILE-LEVEL param
+/-- **No arguments at all.**  `scatterBand` is nullary; its trip count is the file-level param
     `maskBits`, read out of the elaboration environment. -/
 theorem scatterBand_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (m : MapExpr) (hm : m.isId = true) (nv : Nat)
@@ -261,7 +261,7 @@ theorem scatterBand_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, scatterBandCost, Cost.mk.injEq]
   and_intros <;> omega
 
-/-- **THE Z-BASIS DESCENDING RELEASE COSTS `{ cliff := W, meas := W }`.**  Per trip:
+/-- **The Z-basis descending release costs `{ cliff := W, meas := W }`.**  Per trip:
     `Circ.measure` `{ meas := 1 }` and `Circ.cif` charging its `X` body `{ cliff := 1 }`. -/
 theorem mzDescending_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (WE baseE strideE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
@@ -288,7 +288,7 @@ theorem mzDescending_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · simp only [Option.some_inj, mzDescCost, Cost.mk.injEq]
     and_intros <;> omega
 
-/-- **THE X-BASIS DESCENDING RELEASE COSTS `{ cliff := 2W, meas := W }`** — one more Clifford
+/-- **The X-basis descending release costs `{ cliff := 2W, meas := W }`** — one more Clifford
     per trip than `mzDescending`, and that one gate is the `H` that makes it an X-basis read. -/
 theorem mxDescending_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (WE baseE strideE cbE : GExpr) (m : MapExpr) (hm : m.isId = true) (nv : Nat)
@@ -315,8 +315,8 @@ theorem mxDescending_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · simp only [Option.some_inj, mxDescCost, Cost.mk.injEq]
     and_intros <;> omega
 
-/-- **THE VENT'S PHASE CORRECTION COSTS `{ cliff := width }`.**  `Circ.Rz _ (.lit 0)` is a `Z`
-    — `rzCost 0 = { cliff := 1 }` — under a CLASSICAL `cif`, which adds nothing of its own. -/
+/-- **The vent's phase correction costs `{ cliff := width }`.**  `Circ.Rz _ (.lit 0)` is a `Z`
+    — `rzCost 0 = { cliff := 1 }` — under a classical `cif`, which adds nothing of its own. -/
 theorem ventCorrectAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (mBaseE strideE widthE tgtBaseE tgtStrideE : GExpr) (m : MapExpr) (hm : m.isId = true)
     (nv : Nat) (hwE : widthE.eval eenv aenv = nv) :
@@ -346,8 +346,8 @@ theorem ventCorrectAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §6c The columns, welded
 
-`SpecCost.intro (hprice) (hblock)` — §6b supplies `hprice` about the ELABORATED CALL, §5 supplies
-`hblock` about the PARSED BLOCK, and neither is restated. -/
+`SpecCost.intro (hprice) (hblock)` — §6b supplies `hprice` about the elaborated call, §5 supplies
+`hblock` about the parsed block, and neither is restated. -/
 
 theorem cxCascade_R_count_parsed_holds (dim n maskBits W width : Nat) (env : VarEnv) (off : Nat)
     (nE cStrideE cBaseE tStrideE tBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -406,7 +406,7 @@ theorem ventCorrectAt_R_count_parsed_holds (dim n maskBits W width : Nat) (env :
 Every theorem in §6c is hypothesised on `hm : m.isId = true` and a trip-count equation.  Had either
 been unsatisfiable the five columns would be vacuous with the build green
 (`unsatisfiable-hypothesis-passes-every-gate`).  The lines below instantiate them at concrete
-NONZERO points, so the welds are known to have an inhabitant and not merely a type. -/
+nonzero points, so the welds are known to have an inhabitant and not merely a type. -/
 
 theorem cxCascade_column_is_satisfiable :
     SpecCost [("n", 5)] []
@@ -451,7 +451,7 @@ theorem ventCorrectAt_column_is_satisfiable :
 /-! ### §6e The negative control — `Circ.cost?` really does refuse an un-inlined call
 
 The header says the `∃` in `SpecCost` is load-bearing because `Circ.cost?` is `none` on a surviving
-`.call`.  Here it is CHECKED, on this file's own subject terms.  At fuel `0` the elaborator leaves
+`.call`.  Here it is checked, on this file's own subject terms.  At fuel `0` the elaborator leaves
 the call standing and the cost walk refuses — so §6c's five theorems are evidence that **no `.call`
 survives**, not a consequence of the definition being easy to satisfy. -/
 

@@ -85,9 +85,9 @@ def LogicalBasis.productWeight (B : LogicalBasis) (ls : List Nat) : Nat :=
 
 /-! ## §2. The provider contract — the syscall's implementation side.
 
-This is the interface any surgery construction must present, and the ONLY thing the
+This is the interface any surgery construction must present, and the only thing the
 compiler above is allowed to know about it.  The signature is the fix for W: `ancillaFor`
-takes the operator's WEIGHT, which is the quantity Cain–Xu's ancilla systems scale with. -/
+takes the operator's weight, which is the quantity Cain–Xu's ancilla systems scale with. -/
 
 /-- What a surgery construction must expose. -/
 structure SurgeryProvider where
@@ -100,38 +100,38 @@ structure SurgeryProvider where
       `1` is low-rate surgery; `> 1` is high-rate. -/
   parallelism : Nat
 
-/-- **THE OBLIGATIONS.**  Stated separately so a degenerate provider (everything zero)
+/-- **The obligations.**  Stated separately so a degenerate provider (everything zero)
 cannot certify a zero-cost compilation — the failure mode `RoutingSpecOK.ancilla_pos` exists
 to prevent and that `Adversarial.attack1` shows is not prevented strongly enough. -/
 structure SurgeryProviderOK (S : SurgeryProvider) : Prop where
-  /-- **THE ANCILLA LAW.**  An ancilla system carrying the operator's support has at least
+  /-- **The ancilla law.**  An ancilla system carrying the operator's support has at least
       that many qubits (App. C.1, `|𝒜| = O(|P̄| log³|P̄|)`).  This is the clause a
       weight-blind model cannot satisfy at every weight. -/
   ancilla_ge_weight : ∀ w d, w ≤ S.ancillaFor w d
   /-- Measuring a heavier operator never costs less. -/
   ancilla_mono : ∀ w₁ w₂ d, w₁ ≤ w₂ → S.ancillaFor w₁ d ≤ S.ancillaFor w₂ d
-  /-- **ANTI-DEGENERACY, RESOURCE-SIDE.**  A merge takes time.  Without this
+  /-- **Anti-degeneracy, resource-side.**  A merge takes time.  Without this
       `cyclesFor = fun _ => 0` satisfies everything and the audit reports a free surgery.
 
-      This is NOT a fault-tolerance claim.  Whether `τ_s` is large enough for the code —
-      Cain–Xu's `τ_s ≈ 2d/3`, the framework's `3τ_s ≥ 2d` — is an implementer-supplied INPUT,
+      This is not a fault-tolerance claim.  Whether `τ_s` is large enough for the code —
+      Cain–Xu's `τ_s ≈ 2d/3`, the framework's `3τ_s ≥ 2d` — is an implementer-supplied input,
       on the same footing as the merged-code distance (`LDPCSurgery` header: "accepted as
-      implementer-supplied, paper-cited from QDistRnd").  This layer verifies RESOURCE and
-      LOGICAL-GATE CORRECTNESS; it does not verify distance. -/
+      implementer-supplied, paper-cited from QDistRnd").  This layer verifies resource and
+      logical-gate correctness; it does not verify distance. -/
   cycles_pos : ∀ d, 0 < d → 0 < S.cyclesFor d
   /-- A gadget measures at least one operator. -/
   parallel_pos : 0 < S.parallelism
 
 /-! ## §3. The request and the certificate.
 
-A request names an INTENT — which logicals, at what distance, by when — and never a
+A request names an intent — which logicals, at what distance, by when — and never a
 mechanism.  The runtime is free to realise it by graph surgery, an extractor, an
 automorphism-reduced gadget, or teleportation; the certificate is what it must return. -/
 
 /-- A PPM system call: measure the Pauli product over `logicals`, finishing within `deadline`
 cycles.
 
-`codeDistance` is a COST PARAMETER — it selects the provider's ancilla and cycle laws — and is NOT
+`codeDistance` is a cost parameter — it selects the provider's ancilla and cycle laws — and is not
 a property this layer checks.  Nothing below verifies that it is large enough for the code. -/
 structure PPMRequest where
   logicals : List Nat
@@ -145,7 +145,7 @@ structure Reservation where
   codeDistance : Nat
   deriving Repr
 
-/-- **THE REFERENCE MONITOR FOR ONE CALL.**  Returns `none` — a refusal before execution,
+/-- **The reference monitor for one call.**  Returns `none` — a refusal before execution,
 never a silent overrun — when the contract cannot be met.  Compare the classical
 distinction between best-effort delivery and an admitted reservation: a call that cannot be
 served must fail loudly at admission time. -/
@@ -156,7 +156,7 @@ def serve (S : SurgeryProvider) (B : LogicalBasis) (r : PPMRequest) : Option Res
          , codeDistance := r.codeDistance }
   else none
 
-/-- **THE CERTIFICATE IS HONEST — TIME.**  A served request finishes by its deadline. -/
+/-- **The certificate is honest — time.**  A served request finishes by its deadline. -/
 theorem serve_meets_deadline (S : SurgeryProvider) (B : LogicalBasis) (r : PPMRequest)
     (res : Reservation) (h : serve S B r = some res) : res.cycles ≤ r.deadline := by
   unfold serve at h
@@ -168,7 +168,7 @@ theorem serve_meets_deadline (S : SurgeryProvider) (B : LogicalBasis) (r : PPMRe
 
 /-! ### §3.1 The bound that does not need the basis.
 
-This is the theorem that makes the unpublished basis a non-blocker: for EVERY basis whose
+This is the theorem that makes the unpublished basis a non-blocker: for every basis whose
 single-qubit logicals respect `maxWeight`, a weight-`j` product costs at most
 `ancillaFor (j · maxWeight) d`.  Whatever basis Cain–Xu chose, the ceiling holds. -/
 
@@ -187,7 +187,7 @@ theorem productWeight_le (B : LogicalBasis) :
       simp only [List.length_cons]
       omega
 
-/-- **THE BASIS-FREE CEILING.**  A PPM over `j` logicals costs at most
+/-- **The basis-free ceiling.**  A PPM over `j` logicals costs at most
 `ancillaFor (j · maxWeight) d` ancilla qubits, for every basis with that maximum — so the
 resource model is well defined before the basis is published. -/
 theorem serve_ancilla_basis_free (S : SurgeryProvider) (hS : SurgeryProviderOK S)
@@ -203,13 +203,13 @@ theorem serve_ancilla_basis_free (S : SurgeryProvider) (hS : SurgeryProviderOK S
 
 /-! ## §4. Non-interference, at the level the paper needs.
 
-`Time/LogicalCycle` gates `par` on disjoint virtual-qubit RANGES.  Cain–Xu's high-rate
-surgery measures `t > 1` logicals of ONE block, so the range condition rejects it
-(`LPSurgeryCostModel.T3d`).  The condition below is on the LOGICAL SUPPORTS instead, which
+`Time/LogicalCycle` gates `par` on disjoint virtual-qubit ranges.  Cain–Xu's high-rate
+surgery measures `t > 1` logicals of one block, so the range condition rejects it
+(`LPSurgeryCostModel.T3d`).  The condition below is on the logical supports instead, which
 is what App. C.1's `dim ker H_X'ᵀ = t` construction actually requires: the operators must be
 logically disjoint so one ancilla system can carry all of them.
 
-This is a NECESSARY condition that the repository can check, not a sufficient one.  It
+This is a necessary condition that the repository can check, not a sufficient one.  It
 does not entail that a gadget measuring them exists — that is the provider's obligation
 (`parallelism`), and the paper does not give the construction.  §4 is careful to claim only
 what it proves. -/
@@ -223,9 +223,9 @@ def batchDisjoint : List PPMRequest → Bool
   | [] => true
   | r :: rs => rs.all (fun x => logicallyDisjoint r x) && batchDisjoint rs
 
-/-- **THE PARALLEL SLOT'S COST.**  A batch of `n` logically-disjoint requests served by a
-provider of parallelism `t ≥ n` occupies ONE surgery cycle window, and its ancilla is the
-provider's charge for the COMBINED weight — not `n` copies of a block, which is what the
+/-- **The parallel slot's cost.**  A batch of `n` logically-disjoint requests served by a
+provider of parallelism `t ≥ n` occupies one surgery cycle window, and its ancilla is the
+provider's charge for the combined weight — not `n` copies of a block, which is what the
 placement-based model forces. -/
 def serveBatch (S : SurgeryProvider) (B : LogicalBasis) (rs : List PPMRequest) (d : Nat) :
     Option Reservation :=
@@ -235,7 +235,7 @@ def serveBatch (S : SurgeryProvider) (B : LogicalBasis) (rs : List PPMRequest) (
          , codeDistance := d }
   else none
 
-/-- **T3′ — PARALLEL COSTS ONE TIME SLOT.**  Whatever the batch, a served batch takes the
+/-- **T3′ — parallel costs one time slot.**  Whatever the batch, a served batch takes the
 cycles of a single surgery, not `n` times them.  This is the speedup the paper's
 time-efficient architecture claims; here it is a consequence of the provider's
 `parallelism`, so the claim is located in exactly one place. -/
@@ -247,8 +247,8 @@ theorem serveBatch_one_slot (S : SurgeryProvider) (B : LogicalBasis) (rs : List 
   · cases h; rfl
   · exact absurd h (by simp)
 
-/-- **THE BATCH RESPECTS THE PROVIDER'S DEGREE.**  A batch wider than the construction's
-parallelism is REFUSED, rather than silently served.  This is the clause that keeps the
+/-- **The batch respects the provider's degree.**  A batch wider than the construction's
+parallelism is refused, rather than silently served.  This is the clause that keeps the
 `1000×` speedup honest: it can only be claimed by a provider that exhibits the `t`. -/
 theorem serveBatch_refuses_overwide (S : SurgeryProvider) (B : LogicalBasis)
     (rs : List PPMRequest) (d : Nat) (h : S.parallelism < rs.length) :
@@ -259,7 +259,7 @@ theorem serveBatch_refuses_overwide (S : SurgeryProvider) (B : LogicalBasis)
     omega
   simp [this]
 
-/-- **NEGATIVE CONTROL — THE VIOLATING PAIR.**  Two requests sharing a logical qubit are
+/-- **Negative control — the violating pair.**  Two requests sharing a logical qubit are
 not disjoint, and a batch containing them is refused at every distance and every provider.
 Sharing a logical is precisely the case where one ancilla system cannot carry both operators,
 so this is the physically meaningful rejection that the placement condition could not
@@ -269,7 +269,7 @@ theorem serveBatch_rejects_overlap (S : SurgeryProvider) (B : LogicalBasis) (d :
   unfold serveBatch batchDisjoint logicallyDisjoint
   simp
 
-/-- ...and the SAME two requests on disjoint logicals ARE accepted, at a provider of degree
+/-- ...and the same two requests on disjoint logicals are accepted, at a provider of degree
 `≥ 2`.  Same shape, same distance, same provider — only the supports differ, so the
 rejection above is attributable to the overlap and to nothing else. -/
 theorem serveBatch_accepts_disjoint (S : SurgeryProvider) (B : LogicalBasis) (d : Nat)
@@ -290,7 +290,7 @@ syndrome bandwidth than the decoder can absorb or more magic states than the fac
 produce.  Classically this is the difference between a best-effort scheduler and one with an
 admission test: without the test you get safety but not progress.
 
-The test below is a WINDOW test in the hard-real-time sense: peak demand over a window
+The test below is a window test in the hard-real-time sense: peak demand over a window
 against capacity over the same window. -/
 
 /-- What a compiled program demands of a machine. -/
@@ -305,7 +305,7 @@ structure Workload where
   magicStates : Nat
   deriving Repr
 
-/-- **THE ADMISSION TEST.**  Space, decoder bandwidth, factory throughput and deadline,
+/-- **The admission test.**  Space, decoder bandwidth, factory throughput and deadline,
 each against the corresponding `Device` field.  The two middle conjuncts are the ones no
 predicate in the repository previously took. -/
 def admit (M : Device) (W : Workload) (magicPerFactoryPerCycle deadlineCycles : Nat) : Bool :=
@@ -314,7 +314,7 @@ def admit (M : Device) (W : Workload) (magicPerFactoryPerCycle deadlineCycles : 
   && decide (W.magicStates ≤ M.factoryCount * magicPerFactoryPerCycle * W.cycles)
   && decide (W.cycles ≤ deadlineCycles)
 
-/-- **ADMISSION IMPLIES CAPACITY, ON EVERY AXIS.**  The conclusion a resource claim
+/-- **Admission implies capacity, on every axis.**  The conclusion a resource claim
 actually needs: not "the tally fits" but "no axis of the machine is over-committed". -/
 theorem admit_sound (M : Device) (W : Workload) (mf dl : Nat) (h : admit M W mf dl = true) :
     W.peakAncilla ≤ M.maxCells
@@ -325,7 +325,7 @@ theorem admit_sound (M : Device) (W : Workload) (mf dl : Nat) (h : admit M W mf 
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
-/-- **THE GAP, EXHIBITED.**  A workload that is SPACE-SAFE and still inadmissible,
+/-- **The gap, exhibited.**  A workload that is space-safe and still inadmissible,
 because the decoder cannot absorb its syndrome rate.  `kernOK` accepts the space demand;
 `admit` rejects the program.  This is the system-level failure a space-only invariant cannot
 see, and the reason the two `Device` fields must be read. -/
@@ -334,12 +334,12 @@ theorem admission_catches_decoder_overrun :
     ∧ (500 : Nat) ≤ ge2021Board.maxCells := by
   refine ⟨by decide, by decide⟩
 
-/-- ...and the SAME workload with the syndrome rate inside the decoder's budget is admitted.
+/-- ...and the same workload with the syndrome rate inside the decoder's budget is admitted.
 Only the bandwidth field differs, so the rejection is attributable. -/
 theorem admission_accepts_within_budget :
     admit ge2021Board ⟨100, 500, 3_000_000, 0⟩ 1 1000 = true := by decide
 
-/-- **THE MAGIC AXIS BITES TOO.**  A workload demanding more `CCZ` states than the factories
+/-- **The magic axis bites too.**  A workload demanding more `CCZ` states than the factories
 can produce in its own runtime is refused, at the same space and bandwidth. -/
 theorem admission_catches_magic_starvation :
     admit ge2021Board ⟨100, 500, 3_000_000, 100_000⟩ 1 1000 = false := by decide
@@ -349,9 +349,9 @@ theorem admission_catches_magic_starvation :
 Cain–Xu give no parallel-PPM construction, so we supply the one that needs none: low-rate
 surgery, one logical per gadget, with the graph-based ancilla law of App. C.1 in its crudest
 admissible form.  It is deliberately pessimistic; what matters is that the obligations are
-DISCHARGED, so the end-to-end pipeline produces a real number instead of waiting. -/
+discharged, so the end-to-end pipeline produces a real number instead of waiting. -/
 
-/-- **THE NAIVE PROVIDER.**  Ancilla `2w + d` (a corridor carrying the support plus a
+/-- **The naive provider.**  Ancilla `2w + d` (a corridor carrying the support plus a
 distance-`d` seam), `τ_s = ⌈2d/3⌉` (the paper's own choice), parallelism 1. -/
 def lowRateSequential : SurgeryProvider :=
   { name := "low-rate graph surgery, one logical per gadget"
@@ -359,7 +359,7 @@ def lowRateSequential : SurgeryProvider :=
     cyclesFor := fun d => (2 * d + 2) / 3
     parallelism := 1 }
 
-/-- **THE NAIVE PROVIDER SATISFIES THE CONTRACT.**  So §3–§5 apply to it, and the
+/-- **The naive provider satisfies the contract.**  So §3–§5 apply to it, and the
 end-to-end figures computed through it are figures about an object whose obligations are
 discharged rather than assumed. -/
 theorem lowRateSequential_ok : SurgeryProviderOK lowRateSequential := by
@@ -369,12 +369,12 @@ theorem lowRateSequential_ok : SurgeryProviderOK lowRateSequential := by
   · intro d hd; show 0 < (2 * d + 2) / 3; omega
   · show 0 < 1; omega
 
-/-- Its cycle law IS the paper's `τ_s ≈ 2d/3`: 14 cycles at `d = 20`, 12 at `d = 18`. -/
+/-- Its cycle law is the paper's `τ_s ≈ 2d/3`: 14 cycles at `d = 20`, 12 at `d = 18`. -/
 theorem lowRateSequential_tau_s :
     lowRateSequential.cyclesFor 20 = 14 ∧ lowRateSequential.cyclesFor 18 = 12 :=
   ⟨rfl, rfl⟩
 
-/-- **AND IT IS HONEST ABOUT ITS OWN LIMIT.**  Being sequential, it refuses every batch of
+/-- **And it is honest about its own limit.**  Being sequential, it refuses every batch of
 two or more — so no figure computed through it can silently claim the paper's parallel
 speedup.  The `1000×` has to come from a provider that exhibits `t > 1`, and none is
 constructed here or in the paper. -/
@@ -400,8 +400,8 @@ def Realises (S : SurgeryProvider) (g : SurgeryGadget) (w d : Nat) : Prop :=
   ∧ 0 < S.cyclesFor d
   ∧ w ≤ S.ancillaFor w d
 
-/-- **THE NAIVE PROVIDER IS REALISED** by the verified `lpTiny` X-surgery at `d = 3`,
-weight 2 — the gadget that passes the structural verifier AND measures a genuine logical
+/-- **The naive provider is realised** by the verified `lpTiny` X-surgery at `d = 3`,
+weight 2 — the gadget that passes the structural verifier and measures a genuine logical
 (`LPSurgeryCostModel.T2b`, `T4b`).  The regime is small; the point is that it is not empty. -/
 theorem lowRateSequential_realised :
     Realises lowRateSequential FormalRV.QEC.Codes.LP.CostModel.gX 2 3 := by

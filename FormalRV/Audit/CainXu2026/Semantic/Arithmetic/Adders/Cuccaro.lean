@@ -45,7 +45,7 @@ Both blocks, as parsed:
 These are the two straight-line blocks in the three papers: three gates, no loop, no call, three
 one-wire bands, three `∀ · < 2` binders.  Everything harder reuses this skeleton.
 
-THE FUEL IS `F+4` AND IT IS ARITHMETIC, NOT TASTE: a `.call` costs one, each `.seq` costs one,
+The fuel is `F+4` and it is arithmetic, not taste: a `.call` costs one, each `.seq` costs one,
 and the leaf costs one.  `CorpusArithCuccaro.ccMajCell_lower` states the identical body at the
 identical `F+4`. -/
 

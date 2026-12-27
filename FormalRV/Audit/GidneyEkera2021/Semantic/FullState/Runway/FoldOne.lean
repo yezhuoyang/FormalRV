@@ -380,7 +380,7 @@ theorem fold_action {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
   show word dim (swapRegSN (W4 z) (acc + cm) 1 zP 1 1) = _
   rw [fold_word G z]
 
-/-- **`geFoldOne` FROM ITS FIVE CALLS' ROWS.** -/
+/-- **`geFoldOne` from its five calls' rows.** -/
 theorem fold_parsedCall (F dim cm rB acc zP add : Nat) (c : Ctx)
     (hc : Binds c (foldBinds dim cm rB acc zP add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :
@@ -770,7 +770,7 @@ theorem unfold_action {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc z
   show word dim (swapRegSN (W6 z) (acc + cm) 1 zP 1 1) = _
   rw [unfold_word G z]
 
-/-- **`geUnfoldOne` FROM ITS SEVEN CALLS' ROWS.** -/
+/-- **`geUnfoldOne` from its seven calls' rows.** -/
 theorem unfold_parsedCall (F dim cm rB acc zP add : Nat) (c : Ctx)
     (hc : Binds c (foldBinds dim cm rB acc zP add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

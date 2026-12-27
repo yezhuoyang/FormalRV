@@ -133,8 +133,8 @@ theorem mtruncVal (F : Nat) :
 
 /-! ## §3 Every clause of the parsed `requires` at the point -/
 
-/-- **EVERY CLAUSE OF THE PARSED `requires` OF `spec alicebob` HOLDS AT THE PAPER'S RSA-2048
-POINT**, with the certified residue-system tables, at every fuel above `46000`. -/
+/-- **Every clause of the parsed `requires` of `spec alicebob` holds at the paper's RSA-2048
+point**, with the certified residue-system tables, at every fuel above `46000`. -/
 theorem point_satisfies_parsed_requires (F : Nat) :
     SProp'.holds gDefs (F + 46000) pctx abtrow.requires := by
   refine ⟨

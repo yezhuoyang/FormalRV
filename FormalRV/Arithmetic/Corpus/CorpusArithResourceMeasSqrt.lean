@@ -38,7 +38,7 @@ qparmspec_defs msD from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.p
 
 theorem msG_is_the_file : msG.length = 40 := rfl
 
-/-- **THE CROSSINGS — four `rfl`s, and they are the WHOLE environment dependency.** -/
+/-- **The crossings — four `rfl`s, and they are the whole environment dependency.** -/
 theorem msG_has_gw : gwHas msG := rfl
 theorem msG_has_oh : ohHas msG := rfl
 theorem msG_has_pw : pwHas msG := rfl
@@ -87,8 +87,8 @@ theorem msuMeasBitUncompute_resource_is_the_parse :
 theorem msuMeasBitUncompute_resource_is_not_empty : rMB.resource ≠ [] := by
   rw [msuMeasBitUncompute_resource_is_the_parse]; simp
 
-/-- **THE PRICED PARSE.**  `Circ.cif` costs its BODY: `costN? 0 (.cif _ b) = b.costN? 0`,
-    the WORST-CASE branch, which is what a `resource` line means.  The `+2` Cliffords are the `H`
+/-- **The priced parse.**  `Circ.cif` costs its body: `costN? 0 (.cif _ b) = b.costN? 0`,
+    the worst-case branch, which is what a `resource` line means.  The `+2` Cliffords are the `H`
     outside the `when` and the `X` inside it — a row that had counted only one of them would be
     short by exactly `1` at every parameter, and no sampled point could tell which. -/
 theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE cbE : GExpr) (TVa : Nat → Nat)
@@ -145,7 +145,7 @@ theorem msuMeasBitUncompute_cost (W1 W2 BASE TO f : Nat) (posE cbE : GExpr) (TVa
                            + 2 * (∑ k ∈ Finset.range (2^W1),
                                     popcN (TVa (TO + k * 2^W2)) (2^W1)) + 1,
                 rot := 0, meas := 0 } : Cost) := by
-    -- `.cif` at `n = 0` IS its body — the worst-case branch, and it is `rfl`.
+    -- `.cif` at `n = 0` is its body — the worst-case branch, and it is `rfl`.
     show Circ.cost? lenv aenv
         (Circ.seq (elabAt msG aenv (g+1) env
             (Circ.call "phPhaseupSkeleton"
@@ -166,7 +166,7 @@ abbrev skCliffBody : SExpr :=
   SExpr.add (SExpr.add (SExpr.mul (SExpr.lit 6) ps1) (SExpr.mul (SExpr.lit 3) ps2))
     (SExpr.mul (SExpr.lit 2) ohSum)
 
-/-- the two `define`s ARE `phPhaseupSkeleton`'s own `toffoli` and `clifford` lines, character for
+/-- the two `define`s are `phPhaseupSkeleton`'s own `toffoli` and `clifford` lines, character for
     character — so this file owes no new Σ reasoning at all.  `rfl` is what proves that. -/
 theorem ms_skTof_lookup : msD.find? (fun p => p.1 == "skTof")
     = some ("skTof", { params := ["w1","w2"], body := skTofBody }) := rfl
@@ -264,15 +264,15 @@ theorem msuMeasBitUncompute_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2 
 /-! ## §4 `msuMeasWordUncompute` — the loop over the self-recursion
 
 This is the row the campaign called "⛔ self-recursion" for three passes.  It is a `for` whose
-CELL reaches `ulGrayWalk`, and `cost_call_forRange_sum_env` cannot price it: that rule needs
-`groundAfter genv fc cell = true` at a NUMERAL `fc`, and `groundAfter` bottoms out at `isGround`
-with `isGround (.call _) = false` UNCONDITIONALLY, taking BOTH branches of an `ite` without
+cell reaches `ulGrayWalk`, and `cost_call_forRange_sum_env` cannot price it: that rule needs
+`groundAfter genv fc cell = true` at a numeral `fc`, and `groundAfter` bottoms out at `isGround`
+with `isGround (.call _) = false` unconditionally, taking both branches of an `ite` without
 evaluating the predicate — so a `d != 0` recursion never terminates syntactically and no `fc` helps.
 
-AND THE RULE IT WRAPS DOES NOT NEED IT.  `groundAfter` is used ONLY to move the cell's price from
+And the rule it wraps does not need it.  `groundAfter` is used only to move the cell's price from
 the cell's `VarEnv` to the caller's; the raw `Grover.cost_call_forRange_sum` asks for it at the
-caller's env directly.  `msuMeasBitUncompute_cost` carries a DECOUPLED `lenv`, so it applies as it
-stands.  NO NEW RAIL — the loop rule is the one that was already there. -/
+caller's env directly.  `msuMeasBitUncompute_cost` carries a decoupled `lenv`, so it applies as it
+stands.  No new rail — the loop rule is the one that was already there. -/
 
 qparmspec_def rMW from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
   for "msuMeasWordUncompute"
@@ -293,8 +293,8 @@ theorem msuMeasWordUncompute_resource_is_the_parse :
 theorem msuMeasWordUncompute_resource_is_not_empty : rMW.resource ≠ [] := by
   rw [msuMeasWordUncompute_resource_is_the_parse]; simp
 
-/-- **THE PRICED PARSE.**  The cell's price does NOT move with `j`: the loop index reaches
-    only the `pos` wire, and a wire index does not change a gate count.  So this is the CONSTANT
+/-- **The priced parse.**  The cell's price does not move with `j`: the loop index reaches
+    only the `pos` wire, and a wire index does not change a gate count.  So this is the constant
     cell case of the sum rule, and the `W` factor is `Finset.sum_const`. -/
 theorem msuMeasWordUncompute_cost (WD PB PS W1 W2 BASE TO CB f : Nat) (TVa : Nat → Nat)
     (env lenv : VarEnv) (aenv : ArrEnv)
@@ -491,10 +491,10 @@ theorem msuAddThenUnlookup_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2 T
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- INHABITED at `(w1,w2,tOff,W,bits) = (2,1,0,4,3)` over `[5,3,9,14,7,1,2,15]`:
+/-- Inhabited at `(w1,w2,tOff,W,bits) = (2,1,0,4,3)` over `[5,3,9,14,7,1,2,15]`:
     the skeleton's Clifford is `18 + 3 + 2·8 = 37`, so one measured bit costs `39`, the word costs
     `4·39 = 156`, and the row costs `12 + 156 = 168`.
-    THE `+2` PER BIT IS WHAT THIS PINS: a row that had counted only the `X` (or only the `H`)
+    The `+2` per bit is what this pins: a row that had counted only the `X` (or only the `H`)
     would give `4·38 + 12 = 164`. -/
 theorem the_measured_addThenUnlookup :
     4*3 + 4 * (skC 2 1 (fun i => [5,3,9,14,7,1,2,15].getD i 0) 0 + 2) = 168

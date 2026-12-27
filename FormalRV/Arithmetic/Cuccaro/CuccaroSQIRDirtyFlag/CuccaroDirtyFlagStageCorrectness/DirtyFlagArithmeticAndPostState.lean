@@ -351,7 +351,7 @@ theorem sqir_style_modAddConst_dirtyFlag_carry_in_restored
       (decide (N ≤ x + c)) hbits (by omega) (by omega) h_flag_distinct hflag_out
 
 /-- **Flag holds `decide (N ≤ x + c)`.**
-The flag is DIRTY: it stores the comparison result, not the input
+The flag is dirty: it stores the comparison result, not the input
 `false`.  Naming the field `dirtyFlag` is mandatory; do not advertise
 this as clean modular addition. -/
 theorem sqir_style_modAddConst_dirtyFlag_flag_value

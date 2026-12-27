@@ -104,14 +104,14 @@ theorem gidneyFirst_correct (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim) :
   have hlx : cc.lookupVar "x" = ((j : Nat) : ℂ) := by rw [hcc]; rfl
   have hvx : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "x") = ((j : Nat) : ℂ) :=
     fun f => valN_var _ _ _ _ _ hlx
-  -- the ensures VALUE, through the `define` chain
+  -- the ensures value, through the `define` chain
   have hV : toN (SExpr.evalF maDefs (F+7) cc (SExpr.app "vFirst" [SExpr.var "x"]))
       = cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 j)) :=
     valN_toN (ma_vFirst_value F cc (SExpr.var "x") j (hvx (F+6)))
   set V := cxNat 2 4 (cxNat 2 3 (ccxNat 0 1 2 j)) with hVdef
   have hwir := gidneyFirst_wires maDefs (F+7) cc
   refine ⟨?_, ?_⟩
-  · -- the ensures CELLS agree with `act`
+  · -- the ensures cells agree with `act`
     intro p hp
     simp only [writerCells, hwir, hV, List.zipIdx, List.map, List.mem_cons,
                List.not_mem_nil, or_false] at hp
@@ -121,7 +121,7 @@ theorem gidneyFirst_correct (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim) :
     · exact ⟨d2, by simp only [hV]; simpa using! wb5_2 V⟩
     · exact ⟨d3, by simp only [hV]; simpa using! wb5_3 V⟩
     · exact ⟨d4, by simp only [hV]; simpa using! wb5_4 V⟩
-  · -- the CHANNEL relabels
+  · -- the channel relabels
     have hin : basisOf maDefs (F+7) cc
         (Writer.ketE (SExpr.var "x") (Band.range Space.q (SExpr.lit 0) (SExpr.lit 5)))
         (fun _ => false) = writeBits [0,1,2,3,4] j (fun _ => false) := by
@@ -171,8 +171,8 @@ theorem gidneyFirst_correct (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim) :
     rw [hfin]
     rfl
 
-/-- **THE TWO HALVES MEET** — the circuit is not named here; it is whatever the CORPUS
-    lowers to, and the spec is whatever the CORPUS parses. -/
+/-- **The two halves meet** — the circuit is not named here; it is whatever the corpus
+    lowers to, and the spec is whatever the corpus parses. -/
 theorem gidneyFirst_meets_its_spec (F : Nat) (c : Ctx) (dim : Nat) (hdim : 5 ≤ dim)
     (env : VarEnv) (C : BaseCom dim)
     (hC : (FormalRV.QParam.elabAt maGadgets [] 8 env
@@ -212,7 +212,7 @@ theorem gidneyInterior_lower (dim off I : Nat) :
 six wires are `3*(i-1)+2 … 3*i+4`, so it runs entirely on `BasisRail` §9 (`basisOf_range_eval`)
 and the distinctness side conditions become `omega` obligations under `1 ≤ i`.
 
-`3*(i-1)+2` is MONUS at `i = 0` — it would read wire `2`, aliasing the first cell — which is
+`3*(i-1)+2` is monus at `i = 0` — it would read wire `2`, aliasing the first cell — which is
 exactly what the block's `requires 1 ≤ i` rules out.  `hI1` below is that `requires`, and
 `valN_sub` cannot even be applied without it. -/
 
@@ -253,7 +253,7 @@ theorem ma_vInt_unfold (F : Nat) (c : Ctx) (I X : SExpr) :
   rw [vInt_lookup]
   rfl
 
-/-- `vInt` IS the body of `gidneyInterior`, as arithmetic.  Eight `.app` levels deep. -/
+/-- `vInt` is the body of `gidneyInterior`, as arithmetic.  Eight `.app` levels deep. -/
 theorem ma_vInt_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (hI : SExpr.evalF maDefs (F+7) c Ie = (I : ℂ))
     (hx : SExpr.evalF maDefs (F+7) c Xe = (x : ℂ))
@@ -368,7 +368,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
   rw [gidneyInterior_binders]
   intro jx _hjx
   set cc := c.withVar "x" ((jx : Nat) : ℂ) with hcc
-  -- `i` is a GADGET PARAMETER, not a spec binder: it survives the `withVar "x"` untouched.
+  -- `i` is a gadget parameter, not a spec binder: it survives the `withVar "x"` untouched.
   have hli : cc.lookupVar "i" = (I : ℂ) := by rw [hcc]; simpa [Ctx.withVar, Ctx.lookupVar] using! hIc
   have hlx : cc.lookupVar "x" = ((jx : Nat) : ℂ) := by rw [hcc]; rfl
   have hvi : ∀ f, SExpr.evalF maDefs f cc (SExpr.var "i") = (I : ℂ) :=
@@ -384,7 +384,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     valN_toN (ma_vInt_value F cc (SExpr.var "i") (SExpr.var "x") I jx
                 (hvi (F+7)) (hvx (F+7)) hI1)
   refine ⟨?_, ?_⟩
-  · -- the ensures CELLS agree with `act` — by MEMBERSHIP, there is no finite case list
+  · -- the ensures cells agree with `act` — by membership, there is no finite case list
     intro p hp
     obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F+8) cc _ _ (3*I+5) (vIntNat I jx)
       (hN (F+8))
@@ -393,7 +393,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     refine ⟨by omega, ?_⟩
     simp only [hV, writeBits_range, ite_eq_left hlt]
     exact hval.symm
-  · -- the CHANNEL relabels
+  · -- the channel relabels
     have hin : basisOf maDefs (F+8) cc
         (Writer.ketE (SExpr.var "x")
           (Band.range Space.q (SExpr.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 5))))
@@ -429,7 +429,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     have nAB  : ¬ ((3*I+2 : Nat) = 3*(I+1)+1) := by omega
     have nB'B : ¬ ((3*(I+1) : Nat) = 3*(I+1)+1) := by omega
     have nCA  : ¬ ((3*(I-1)+2 : Nat) = 3*I+2) := by omega
-    -- the ancilla wire after the two writes into it; every later cell READS this
+    -- the ancilla wire after the two writes into it; every later cell reads this
     have hf1A : f1 (3*I+2) = xor (Nat.testBit jx (3*I+2))
         (Nat.testBit jx (3*I) && Nat.testBit jx (3*I+1)) := by
       simp only [hf1, update, eq_self_iff_true, ite_true, gA, gP, gQ]
@@ -444,7 +444,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
       exact gC
     have hf3A : f3 (3*I+2) = f2 (3*I+2) := by
       simp only [hf3, update]; rw [ite_eq_right nAB']
-    -- a wire OTHER than the three the gadget writes is carried through untouched
+    -- a wire other than the three the gadget writes is carried through untouched
     have hother : ∀ k, ¬ (k = 3*I+2) → ¬ (k = 3*(I+1)) → f3 k = g k := by
       intro k h1 h2
       simp only [hf3, update]; rw [ite_eq_right h2]
@@ -480,7 +480,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     rw [hfin]
     rfl
 
-/-- **THE TWO HALVES MEET**, parametrically. -/
+/-- **The two halves meet**, parametrically. -/
 theorem gidneyInterior_meets_its_spec (F : Nat) (c : Ctx) (dim I : Nat)
     (hIc : c.lookupVar "i" = (I : ℂ)) (hI1 : 1 ≤ I) (hdim : 3*I+5 ≤ dim)
     (C : BaseCom dim)
@@ -497,10 +497,10 @@ theorem gidneyInterior_meets_its_spec (F : Nat) (c : Ctx) (dim I : Nat)
 
 The gadget is `CCX(3*i, 3*i+1, 3*i+2)` followed by `if i ≠ 0: CX(3*(i-1)+2, 3*i+2)`, i.e.
 `Circ.ite (GPred.nonzero (GExpr.var "i")) …`.  `GPred.nonzero e` evaluates to `e.eval ≠ 0`, which
-does NOT reduce while `i` is a variable — so a bare `rfl` lowering pin is impossible.
+does not reduce while `i` is a variable — so a bare `rfl` lowering pin is impossible.
 
-THE TRICK, and it keeps the pin a `rfl`: the block's `requires 1 ≤ i` means `i` is a SUCCESSOR.
-Writing it as `J+1` makes `(J+1) != 0` reduce STRUCTURALLY (succ vs zero), the `ite` resolves during
+The trick, and it keeps the pin a `rfl`: the block's `requires 1 ≤ i` means `i` is a successor.
+Writing it as `J+1` makes `(J+1) != 0` reduce structurally (succ vs zero), the `ite` resolves during
 elaboration, and the whole lowering is `rfl` again.  No `elab_ite_true` rewriting is needed.
 `(J+1)-1` likewise reduces to `J`, so the control wire literalises to `3*J+2`. -/
 
@@ -531,7 +531,7 @@ theorem ma_vLast_unfold (F : Nat) (c : Ctx) (I X : SExpr) :
   rw [vLast_lookup]
   rfl
 
-/-- `vLast` IS the body of `gidneyLast`, as arithmetic.  Six `.app` levels deep. -/
+/-- `vLast` is the body of `gidneyLast`, as arithmetic.  Six `.app` levels deep. -/
 theorem ma_vLast_value (F : Nat) (c : Ctx) (Ie Xe : SExpr) (I x : Nat)
     (hI : SExpr.evalF maDefs (F+5) c Ie = (I : ℂ))
     (hx : SExpr.evalF maDefs (F+5) c Xe = (x : ℂ))
@@ -591,7 +591,7 @@ theorem gidneyLast_ensures : maGidneyLastReq.ensures
     = some { ket := .w (.ketE (.app "vLast" [.var "i", .var "x"])
         (.range .q (.lit 0) (SExpr.add (SExpr.mul (.lit 3) (.var "i")) (.lit 3)))) } := rfl
 
-/-- the lowering, WITH THE COMPILE-TIME BRANCH RESOLVED — `rfl`, because `i = J+1`. -/
+/-- the lowering, with the compile-time branch resolved — `rfl`, because `i = J+1`. -/
 theorem gidneyLast_lower (dim off J : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 8 [("i", J+1)]
         (Circ.call "gidneyLast" [GExpr.var "i"] MapExpr.idM)).toBaseCom
@@ -681,7 +681,7 @@ theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
     rw [hfin]
     rfl
 
-/-- **THE TWO HALVES MEET** — `i` written as `J+1`, which is the block's `requires 1 ≤ i`. -/
+/-- **The two halves meet** — `i` written as `J+1`, which is the block's `requires 1 ≤ i`. -/
 theorem gidneyLast_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
     (hIc : c.lookupVar "i" = ((J+1 : Nat) : ℂ)) (hdim : 3*(J+1)+3 ≤ dim)
     (C : BaseCom dim)

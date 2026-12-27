@@ -281,7 +281,7 @@ theorem mfl_req (F : Nat) (c : Ctx) {dim bits low cst cstInv reg acc add : Nat}
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vd vb)
       (evalF_lit_any _ _ _ _)) vm G.L.fits⟩
 
-/-- **`mulFromLowConst` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`mulFromLowConst` from its three calls' rows.** -/
 theorem mfl_parsedCall (F dim bits low cst cstInv reg acc add : Nat) (c : Ctx)
     (hc : Binds c (mflBinds dim bits low cst cstInv reg acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

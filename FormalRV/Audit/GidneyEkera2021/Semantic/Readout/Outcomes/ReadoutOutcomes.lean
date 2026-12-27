@@ -54,7 +54,7 @@ open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc valN_toN writer_proj_support writeBits_stride_at writeBits_stride_off strideWires)
 open Matrix
 
-/-- **`readout`'s PARSED BODY LOWERS TO `roChain`.**  Anchored on `ro_is_the_parse`, so the
+/-- **`readout`'s parsed body lowers to `roChain`.**  Anchored on `ro_is_the_parse`, so the
 command the Born column is proved about is the one `GE2021.prog` declares. -/
 theorem ro_lower (dim B cb N gf : Nat) (env : VarEnv)
     (hNg : roNEg.eval env [] = N)
@@ -100,9 +100,9 @@ wire), so the read collapses to the trace, which is `1`. -/
 
 /-! ## §6  One set of band facts — both columns.
 
-The `ensures` now names the record band, so the post-condition and the Born read are about the SAME
+The `ensures` now names the record band, so the post-condition and the Born read are about the same
 object.  §6a computes the final basis function on both bands; §6b turns that into the `ensures`
-(`specTriple`), and §6c turns the SAME record-band factor into the `outcomes` via
+(`specTriple`), and §6c turns the same record-band factor into the `outcomes` via
 `DeterministicOutcomes.outcomes_of_ensures_record_factor` — which knows nothing about this circuit.
 -/
 

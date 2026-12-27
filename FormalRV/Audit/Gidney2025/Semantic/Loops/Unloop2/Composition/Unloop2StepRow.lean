@@ -58,7 +58,7 @@ open FormalRV.Framework.BaseCom (c_eval)
 
 /-! ## §1 The ledger
 
-THE RECORD BAND SPLITS THE OTHER WAY.  `conditionalAddPNC(n, …)` owns `n-1 = m+1` slots at `cb`
+The record band splits the other way.  `conditionalAddPNC(n, …)` owns `n-1 = m+1` slots at `cb`
 and `addConstNoCarry(n+1, …)` owns `n = m+2` at `cb + (n-1)` — the mirror of `gLoop2Step`, whose
 first callee is the wider one.  The total `2n-1 = 2m+3` is the same. -/
 
@@ -97,9 +97,9 @@ noncomputable def u2sMap2 (dlogBase m cl modulus : Nat) : BasisFn → BasisFn :=
 
 /-! ## §1b The two framing facts, at an arbitrary bound
 
-SAME EXTRACTION AS `ConstAdders`' §18b, AND FOR THE SAME REASON.  `MxLC_gUnloop2Step` proved its
-framing facts inline at `cb` — the trip's OWN record base.  `Frames` is ANTITONE in its bound, so a
-fact at a trip's base does NOT transport to the loop's (smaller) base, and the loop rule needs one
+Same extraction as `ConstAdders`' §18b, and for the same reason.  `MxLC_gUnloop2Step` proved its
+framing facts inline at `cb` — the trip's own record base.  `Frames` is antitone in its bound, so a
+fact at a trip's base does not transport to the loop's (smaller) base, and the loop rule needs one
 bound shared by every trip.  Giving the bound its own name `B` fixes it once.
 
 They hold at the loop's base because of the `.prog` repair (`dlogBase + 3*(D+2) ≤ cb`): every
@@ -177,7 +177,7 @@ theorem Frames_u2sMap2 (dlogBase m cl modulus B : Nat)
     (Gate.applyNat (shiftGate dlogBase
       (prepareConstRead (m + 1 + 2) (l2P (m + 2) cl modulus)))) hFrB1 hpC
 
-/-- **THE INVERSE STEP'S MIXTURE LEDGER.**  BOTH FACTORS PINNED at every `Frames_comp`
+/-- **The inverse step's mixture ledger.**  Both factors pinned at every `Frames_comp`
 and at `MxLC_seq'`: with `_`s the higher-order unifier takes `F := id`. -/
 theorem MxLC_gUnloop2Step (dim m cl modulus dlogBase cb : Nat)
     (hqcb : dlogBase + (3 * m + 12) ≤ cb) (hcbd : cb + (2 * m + 3) ≤ dim) :
@@ -295,7 +295,7 @@ theorem wideCond_is_u2borrow (m cl modulus x : Nat)
 theorem wideAdd_is_u2add (m cl modulus Y : Nat) :
     wideAdd m (l2P (m + 2) cl modulus) Y = u2addNat cl modulus Y (m + 2) := rfl
 
-/-- **THE WHOLE GADGET'S DATA MAP, AT BASE ZERO, IS `unloop2Step`.** -/
+/-- **The whole gadget's data map, at base zero, is `unloop2Step`.** -/
 theorem u2sBoth_state (m cl modulus x : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
     cB1 m (l2P (m + 2) cl modulus) (cB2 m (u2C m cl modulus) (adder_input_F (m + 4) 0 x))
@@ -304,10 +304,10 @@ theorem u2sBoth_state (m cl modulus x : Nat)
   rfl
 
 
-/-- **THE WIDTH-GENERIC FORM — what a LOOP over this gadget must compose through.**
+/-- **The width-generic form — what a loop over this gadget must compose through.**
 
-A LOOP CANNOT CITE `gUnloop2Step`'s ROW: that row's binder is `∀ x < 2^(n+2)`, this gadget's OWN
-register width, and `gUnloop2` feeds it values from a register `2^k` times larger.  Stating the MAP
+A loop cannot cite `gUnloop2Step`'s row: that row's binder is `∀ x < 2^(n+2)`, this gadget's own
+register width, and `gUnloop2` feeds it values from a register `2^k` times larger.  Stating the map
 at an arbitrary band width `W` removes the obstruction — the mirror of `Loop2StepRow`'s
 `l2sBoth_state_at`, and for the same reason. -/
 theorem u2sBoth_state_at (m cl modulus x W : Nat) (hW : m + 3 ≤ W)
@@ -319,7 +319,7 @@ theorem u2sBoth_state_at (m cl modulus x W : Nat) (hW : m + 3 ≤ W)
       wideAdd_is_u2add, wideCond_is_u2borrow m cl modulus x hthr]
   rfl
 
-/-- **THE FIXED-WIDTH STATEMENT IS THE `W := m+4` INSTANCE** — so the generalisation is strict
+/-- **The fixed-width statement is the `W := m+4` instance** — so the generalisation is strict
 and nothing downstream of `u2sBoth_state` needs re-proving. -/
 theorem u2sBoth_state_at_extends (m cl modulus x : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
@@ -347,7 +347,7 @@ theorem u2Map_target (dlogBase m cl modulus xv j : Nat)
 
 qparmspec_def gU2SReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop2Step"
 
-/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- Anti-drift.  `specTriple` reads a missing `ensures` as **False**. -/
 theorem gU2SReq_is_a_full_triple :
     (gU2SReq.assumes.isSome && gU2SReq.ensures.isSome) = true := rfl
 

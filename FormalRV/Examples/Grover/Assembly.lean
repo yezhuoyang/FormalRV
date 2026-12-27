@@ -56,7 +56,7 @@ def gK : Circ := Circ.forRange "t" n0 (v "k")
 def gR : Circ := Circ.forRange "i" n0 (v "n")
   (Circ.mzInto (v "i") (GExpr.add (GExpr.add (v "rec") (v "n")) (v "i")))
 
-/-- NOT A SECOND PROGRAM: the three blocks ARE `groverProg`, by `rfl`. -/
+/-- Not a second program: the three blocks are `groverProg`, by `rfl`. -/
 theorem groverProg_split : groverProg = (gH ⨾ (gK ⨾ gR)) := rfl
 
 /-- The fuel bookkeeping, spelled out: `groverFuel = 32`, `elab_seq` peels one per `⨾`. -/
@@ -87,16 +87,16 @@ theorem seq_lower_inv (a b : Circ) (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (o
 
 /-! ## §2.  The two still-missing pieces, as named `Prop`s
 
-Each is stated ON THE PROGRAM'S OWN SUB-BLOCK, at the fuel `groverFuel = 32` actually forces, and
+Each is stated on the program's own sub-block, at the fuel `groverFuel = 32` actually forces, and
 each is quantified exactly as `grover_S` quantifies.  Nothing below weakens `grover_S`. -/
 
-/-- ⛔ **OWED PIECE 1 — THE OPENING H-BAND MAKES THE UNIFORM BAND SUPERPOSITION.**
+/-- ⛔ **owed piece 1 — the opening H-band makes the uniform band superposition.**
 
-`|0…0⟩ ↦ superOf dim (range (2ⁿ)) (uniformAmp n) (bandAssign 0 n)`, on the LOWERING of the
+`|0…0⟩ ↦ superOf dim (range (2ⁿ)) (uniformAmp n) (bandAssign 0 n)`, on the lowering of the
 program's own `for i in 0..<n do H(i)` at the fuel the top-level `⨾` leaves it (31).
 
-This is the ONE place `pureOf` enters, and it is the shape L1/L2 consume: every wire outside
-`[0,n)` — ancillas AND the whole record band — is `|0⟩`. -/
+This is the one place `pureOf` enters, and it is the shape L1/L2 consume: every wire outside
+`[0,n)` — ancillas and the whole record band — is `|0⟩`. -/
 def HBandUniform : Prop :=
   ∀ (dim n k s anc rec : Nat), GroverW dim n k s anc rec →
     ∀ CH : BaseCom dim,
@@ -127,7 +127,7 @@ theorem gH_lowers (aenv : ArrEnv) (f dim : Nat) (env envL : VarEnv) (n : Nat)
       = some (hBandCom dim 0 n) := by
   rw [elab_gH aenv f env n hn, toBaseCom_unrollAsc_H aenv dim 0 envL 0 n]
 
-/-- `pureOf` and `Ex1_ParallelH`'s `zeroKet` outer product are the SAME term. -/
+/-- `pureOf` and `Ex1_ParallelH`'s `zeroKet` outer product are the same term. -/
 theorem pureOf_false (dim : Nat) :
     pureOf dim (fun _ => false) = zeroKet dim * (zeroKet dim)ᴴ := rfl
 
@@ -146,7 +146,7 @@ theorem uniformBand_outer (dim n : Nat) :
       = superOf dim (Finset.range (2 ^ n)) (L2.uniformAmp n) (bandAssign 0 n) := by
   rw [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket, uniformBand_eq_ket]
 
-/-- ✅ **PIECE 1, DISCHARGED.** -/
+/-- ✅ **piece 1, discharged.** -/
 theorem hBandUniform_holds : HBandUniform := by
   intro dim n k s anc rec hw CH hCH
   have hlow := gH_lowers [] 29 dim (groverEnv n k s anc rec) (groverEnv n k s anc rec) n rfl
@@ -158,15 +158,15 @@ theorem hBandUniform_holds : HBandUniform := by
 
 #print axioms hBandUniform_holds
 
-/-- ⛔ **OWED PIECE 2 — THE `k`-LOOP IS `k`-FOLD CONJUGATION BY ONE `L1Step` MATRIX.**
+/-- ⛔ **owed piece 2 — the `k`-loop is `k`-fold conjugation by one `L1Step` matrix.**
 
 Two things at once, and they are the two structurally hard ones:
 
-  * the `forRange "t"` lowering is the `k`-fold COMPOSITE of one body (loop unrolling), and
+  * the `forRange "t"` lowering is the `k`-fold composite of one body (loop unrolling), and
   * one body — `groverOracle ⨾ groverDiffusion` — acts on band superpositions as conjugation by a
     single matrix `G` meeting `L2.L1Step G 0 n s`, i.e. L1's amplitude update.
 
-The `∃ G` is OUTSIDE the `∀ α`: the same `G` at every step, which is what makes iteration legal
+The `∃ G` is outside the `∀ α`: the same `G` at every step, which is what makes iteration legal
 (the same lift `L2.mcz_l1Step` performs for the `mcz` gadget). -/
 def LoopIsIterate : Prop :=
   ∀ (dim n k s anc rec : Nat), GroverW dim n k s anc rec →
@@ -180,9 +180,9 @@ def LoopIsIterate : Prop :=
 
 /-! ## §3.  The assembly -/
 
-/-- **`grover_S` FROM THE TWO OWED PIECES.**
+/-- **`grover_S` from the two owed pieces.**
 
-Everything else is LANDED and used directly:
+Everything else is landed and used directly:
 
   * `L2.from_uniform_of_l1Step` (which is `L2.iterate_of_l1Step` ∘ `L2.l1Step_twoValR`, and via
     `L2.l1Update_twoValR` rests on `GroverBandSpan.bandSpan_holds` — the unconditional L1),
@@ -191,7 +191,7 @@ Everything else is LANDED and used directly:
   * `Read.grover_readsProb_of_premeasurement` (the Born read-off through the program's own
     record band).
 
-The band-layout side conditions are DISCHARGED from `GroverW`, not assumed: `rec + n + n ≤ dim`
+The band-layout side conditions are discharged from `GroverW`, not assumed: `rec + n + n ≤ dim`
 is `GroverW.hdim` verbatim, and `s < 2^n` is `GroverW.hs`.
 
 The record band sits at `rec + n`, so the separation the read lemma needs is `n ≤ rec + n`,
@@ -222,8 +222,8 @@ theorem grover_S_of_pieces (h1 : HBandUniform) (h2 : LoopIsIterate) : grover_S :
 
 #print axioms grover_S_of_pieces
 
-/-- **THE HONEST RESIDUAL, IN ONE HYPOTHESIS.**  Piece 1 is discharged above, so
-`grover_S` now rests on `LoopIsIterate` ALONE. -/
+/-- **The honest residual, in one hypothesis.**  Piece 1 is discharged above, so
+`grover_S` now rests on `LoopIsIterate` alone. -/
 theorem grover_S_of_loop (h2 : LoopIsIterate) : grover_S :=
   grover_S_of_pieces hBandUniform_holds h2
 
@@ -231,14 +231,14 @@ theorem grover_S_of_loop (h2 : LoopIsIterate) : grover_S :=
 
 /-! ## §4.  The owed pieces are not vacuous — piece 2's `∃ G` interface is met by the real gadget
 
-`L2.mcz_l1Step` produces exactly an `L1Step G 0 n s` from the `mcz` gadget's OWN lowering, at every
+`L2.mcz_l1Step` produces exactly an `L1Step G 0 n s` from the `mcz` gadget's own lowering, at every
 `n ≥ 2`.  So the only thing `LoopIsIterate` adds beyond what is already proved is
 (i) the loop unrolling and (ii) the identification of `groverOracle ⨾ groverDiffusion`'s lowering
 with the `mczG` sandwich.
 
-AND IT EXPOSES A REAL HYPOTHESIS GAP: `mcz_l1Step` needs `base + anc + n < dim` STRICTLY, while
+And it exposes a real hypothesis gap: `mcz_l1Step` needs `base + anc + n < dim` strictly, while
 `GroverW` gives only `anc + (n−2) + n ≤ dim`.  At `n = 2` those differ (`anc + 2 ≤ dim` vs
-`anc + 2 < dim`), so the `mcz` inhabitant does NOT cover the whole of `GroverW` as stated. -/
+`anc + 2 < dim`), so the `mcz` inhabitant does not cover the whole of `GroverW` as stated. -/
 theorem loopIsIterate_interface_is_inhabited (dim n s anc : Nat)
     (h2 : 2 ≤ n) (hna : n ≤ anc) (hdim : anc + n < dim) (hs : s < 2 ^ n) :
     ∃ G : Square dim, L2.L1Step G 0 n s := by
@@ -251,8 +251,8 @@ theorem loopIsIterate_interface_is_inhabited (dim n s anc : Nat)
 
 #print axioms loopIsIterate_interface_is_inhabited
 
-/-- **`LoopIsIterate` IS NOT VACUOUSLY TRUE.**  Its `∀ CK, lowering = some CK → …` premise is
-SATISFIED at every `W`-admitted point: `grover_W_holds` says the WHOLE program lowers, and
+/-- **`LoopIsIterate` is not vacuously true.**  Its `∀ CK, lowering = some CK → …` premise is
+satisfied at every `W`-admitted point: `grover_W_holds` says the whole program lowers, and
 `seq_lower_inv` splits that into the three blocks.  So a lane cannot "close" `grover_S` by
 arranging for `gK` not to lower. -/
 theorem loop_lowers_at_every_W (dim n k s anc rec : Nat) (hw : GroverW dim n k s anc rec) :

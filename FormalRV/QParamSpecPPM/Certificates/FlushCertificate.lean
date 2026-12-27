@@ -6,7 +6,7 @@ import FormalRV.QParamSpecPPM.Certificates.StructuralCertificate
 /-!
 # Emitted-run approximation from single-rotation capsules
 
-The proof tree composes ONE-rotation implementations. Its error is constructed at each sequence
+The proof tree composes one-rotation implementations. Its error is constructed at each sequence
 step; a bound for the complete run is never a premise. The endpoint pins the constructed command
 to the existing synthesis adapter and actual pending-run emitter. Thus a certificate for a
 different command cannot certify the compiler output.
@@ -128,7 +128,7 @@ theorem pending_flush {dim : Nat} {env : VarEnv} {aenv : ArrEnv} {off : Nat}
   rw [ideal_merge dim env aenv off p.rots p.distinct Good hg hc] at h
   exact h
 
-/-- Correctness of the ACTUAL compilation of an arbitrary straight-line source run. Source
+/-- Correctness of the actual compilation of an arbitrary straight-line source run. Source
 identities are per gate, target approximations are per surviving rotation, and merging is
 proved by local algebraic rules. The target command is pinned to the real PPM interpreter. -/
 theorem compiled_run {dim : Nat} {env : VarEnv} {aenv : ArrEnv}

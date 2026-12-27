@@ -113,7 +113,7 @@ theorem controlled_step6_true
   -- Apply CCX
   rw [Gate.applyNat_CCX]
   rw [h_state_ctrl, h_state_tbits, h_state_flag]
-  -- new flagIdx = decide((x+c)<N) XOR (true AND decide((x+c)%N<c)) = TRUE
+  -- new flagIdx = decide((x+c)<N) XOR (true and decide((x+c)%N<c)) = true
   rw [h_compl]
   simp only [Bool.true_and]
   -- !b XOR b = true
@@ -370,7 +370,7 @@ with an `update _ p v` when `p` is outside the gate's read/write set:
 `p ≥ adder_n_qubits (bits+1)` (above the adder block), `p ≠ controlIdx`,
 and `p ≠ flagIdx`.  This is the key infrastructure for the inductive
 multiplier correctness proof, where each iteration's gate must commute
-past updates at OTHER multiplier-bit positions. -/
+past updates at other multiplier-bit positions. -/
 theorem controlledModAddConstGate_commute_update_outer
     (bits N c controlIdx flagIdx p : Nat) (v : Bool) (hbits : 1 ≤ bits)
     (hp_dim : adder_n_qubits (bits + 1) ≤ p)

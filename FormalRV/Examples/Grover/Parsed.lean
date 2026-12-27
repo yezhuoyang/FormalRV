@@ -45,11 +45,11 @@ open FormalRV.Examples.Grover.Spec
 
 /-! ## §1 The context — Grover's five `params`, in the spec language's ℂ-valued form
 
-**THE RECORD BASE COMES FROM THE FILE.**  `ctxOf` reads `groverReq.qWidth`, i.e. the `q:`
+**The record base comes from the file.**  `ctxOf` reads `groverReq.qWidth`, i.e. the `q:`
 expression of `GroverLegacy.prog`'s own `program[q: rec + n, c: n]` line, so `c[j]` is wire `rec + n + j`
 — which is exactly the band `groverS` reads (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`, `readsProb dim (rec + n) n s`).
-`preAt` must NOT be used for anything touching `c[…]`: it never sets `rbase`, so the record band
-would silently name `[0, n)` — the DATA band.  That is the DJ bug recorded at
+`preAt` must not be used for anything touching `c[…]`: it never sets `rbase`, so the record band
+would silently name `[0, n)` — the data band.  That is the DJ bug recorded at
 `dj_W_inhabited'` in `FormalRV/QParamSpec/QParam/QParamBinding.lean`. -/
 
 /-- Grover's environment, as a spec-language `Ctx`. -/
@@ -91,7 +91,7 @@ it.  `Σ` is `SExpr.sum`, whose body is evaluated under `Ctx.withVar`, so the su
 still resolve past the freshly bound `i`. -/
 
 
-/-- **`zeroBits` AND `popCount` PARTITION THE BAND.**  `FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`'s `zeroBits` counts the
+/-- **`zeroBits` and `popCount` partition the band.**  `FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`'s `zeroBits` counts the
     complement of this file's `popCount` over the same `List.range n`. -/
 theorem zeroBits_succ (s m : Nat) :
     zeroBits s (m + 1) = zeroBits s m + (if s.testBit m then 0 else 1) := by
@@ -117,10 +117,10 @@ theorem popCount_le (s n : Nat) : popCount s n ≤ n := by
 
 These are `rfl`, and they are load-bearing rather than decorative.  `groverReq` is an opaque
 `qparmspec_def` constant with no equation lemmas, so `simp` cannot unfold it; rewriting with these is
-what lets `specCostOK`'s membership test reduce.  And they are the DELETION CONTROL: remove the
+what lets `specCostOK`'s membership test reduce.  And they are the deletion control: remove the
 `resource` line from `FormalRV/Examples/Grover/GroverLegacy.prog` and this theorem is the one that goes red. -/
 
-/-- **THE FIVE KEYS, AS THE FILE WRITES THEM.** -/
+/-- **The five keys, as the file writes them.** -/
 theorem grover_resource_is_the_parse :
     groverReq.resource =
       [ (ResKey.toffoli, .mul (.mul (.lit 4) (.var "k")) (.sub (.var "n") (.lit 2)))
@@ -139,8 +139,8 @@ theorem grover_resource_is_the_parse :
       , (ResKey.meas, .var "n")
       , (ResKey.toffdepth, .mul (.mul (.lit 4) (.var "k")) (.sub (.var "n") (.lit 2))) ] := rfl
 
-/-- **THE ANTI-VACUITY PIN.**  `specCostOK` is `∀ (k,v) ∈ resource, …`.  Before the line
-    existed the list was `[]` and the column held of EVERY cost — a green claim about nothing.
+/-- **The anti-vacuity pin.**  `specCostOK` is `∀ (k,v) ∈ resource, …`.  Before the line
+    existed the list was `[]` and the column held of every cost — a green claim about nothing.
     This is the statement that the quantifier now has something to range over. -/
 theorem grover_resource_is_not_empty : groverReq.resource ≠ [] := by
   rw [grover_resource_is_the_parse]; simp
@@ -158,20 +158,20 @@ theorem grover_rbase_is_the_declared_width (dim n k s anc rec : Nat) :
 
 /-! ## §4 The obligation — this is the parse, not a `def`
 
-Note what is NOT here: no `groverCost`, no `groverRcount`.  Those are the words of `FormalRV/Examples/Grover/GadgetSpec.lean`.
+Note what is not here: no `groverCost`, no `groverRcount`.  Those are the words of `FormalRV/Examples/Grover/GadgetSpec.lean`.
 This statement's content is one line of a `.prog` file.
 
-**THE `∃ cost, … = some cost` IS LOAD-BEARING AND MUST NOT BE WEAKENED TO `∀ cost, … → …`.**
+**The `∃ cost, … = some cost` is load-bearing and must not be weakened to `∀ cost, … → …`.**
 `Circ.cost?` returns `none` on any un-inlined `call`, any `prim` and any unresolved `inv`, so the
-`∀`-shaped wrapper inside `Meaning.specSat` is satisfied by a program that REFUSES TO PRICE.  That
+`∀`-shaped wrapper inside `Meaning.specSat` is satisfied by a program that refuses to price.  That
 is the `supportsOf`-`getD` failure class exactly.  Carrying the witness is what makes the column a
-claim about THIS program rather than about the walk's willingness to run. -/
+claim about this program rather than about the walk's willingness to run. -/
 noncomputable def grover_R_count_parsed (dim n k s anc rec : Nat) : Prop :=
   ∃ cost : Cost,
     Circ.cost? (groverEnv n k s anc rec) [] (groverElab n k s anc rec) = some cost
       ∧ specCostOK groverReq groverDefs 64 (groverCtx dim n k s anc rec) cost
 
-/-- **THE PARSED `clifford` EXPRESSION EVALUATES TO THE SHIPPED COST'S `cliff` FIELD.**
+/-- **The parsed `clifford` expression evaluates to the shipped cost's `cliff` field.**
 Factored out of the theorem below because the negative control in §4b consumes it too: a control
 that re-derives its own arithmetic is not testing the same thing the claim asserts. -/
 theorem evalF_res_clifford (dim n k s anc rec : Nat) :
@@ -186,8 +186,8 @@ theorem evalF_res_clifford (dim n k s anc rec : Nat) :
                       (.mod (.shr (.var "s") (.var "i")) (.lit 2))))))
               (.lit 6))))
       = (((groverCost n k s).cliff : ℕ) : ℂ) := by
-  -- THE `simp` SET DESCENDS THROUGH `+ - *` AND STOPS AT THE `Σ` (§1b), so `evalF_popcount`
-  --   still has something to fire on.  `SExpr.evalF` itself is deliberately NOT in it.
+  -- The `simp` set descends through `+ - *` and stops at the `Σ` (§1b), so `evalF_popcount`
+  --   still has something to fire on.  `SExpr.evalF` itself is deliberately not in it.
   have hpop := evalF_popcount groverDefs (groverCtx dim n k s anc rec) "s" "n" n s
     (lookup_n dim n k s anc rec) (lookup_s dim n k s anc rec) (by decide)
   have hzsub : ((n : ℕ) : ℂ) - ((popCount s n : ℕ) : ℂ) = ((zeroBits s n : ℕ) : ℂ) := by
@@ -196,10 +196,10 @@ theorem evalF_res_clifford (dim n k s anc rec : Nat) :
     lookup_n, lookup_k, hpop, hzsub, groverCost]
   push_cast; ring
 
-/-- **GROVER'S `R_count` COLUMN, AS THE PARSED OBLIGATION, HOLDS** — from
+/-- **Grover's `R_count` column, as the parsed obligation, holds** — from
 `grover_R_count_holds`, the lane's own proof, carried across.
 
-`2 ≤ n` is the ONLY hypothesis, exactly as in `grover_R_count_holds`: the resource rail mentions
+`2 ≤ n` is the only hypothesis, exactly as in `grover_R_count_holds`: the resource rail mentions
 no `dim`, no `BaseCom` and no state, so it does not consume the precondition.  `dim` appears only
 because `groverCtx` carries it. -/
 theorem grover_specCostOK_at_groverCost (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
@@ -228,12 +228,12 @@ theorem grover_specCostOK_at_groverCost (dim n k s anc rec : Nat) (hn : 2 ≤ n)
   · -- meas : n
     refine toI_of_natCast_eq (m := (groverCost n k s).meas) ?_
     simp only [evalF_var', lookup_n, groverCost]
-  · -- `toffdepth` is NOT `specCostOK`'s key — it dispatches to `True` here and is the business
+  · -- `toffdepth` is not `specCostOK`'s key — it dispatches to `True` here and is the business
     --   of `specLayeringOK` (§4c).  This arm is where the two meaning functions hand over.
     trivial
 
-/-- **GROVER'S `R_count` COLUMN, AS THE PARSED OBLIGATION, HOLDS** — the witness carried,
-    so the column is a claim about THIS program and not about the walk's willingness to price. -/
+/-- **Grover's `R_count` column, as the parsed obligation, holds** — the witness carried,
+    so the column is a claim about this program and not about the walk's willingness to price. -/
 theorem grover_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
     grover_R_count_parsed dim n k s anc rec :=
   ⟨groverCost n k s, grover_R_count_holds n k s anc rec hn,
@@ -241,13 +241,13 @@ theorem grover_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
 
 /-! ## §4b The negative control — `specCostOK` can fail, and here is a cost that makes it
 
-A CONTROL THAT CANNOT DISCRIMINATE PROVES NOTHING.  Everything above shows the parsed column is
-SATISFIED by the shipped cost; none of it shows the column is capable of REFUSING one.  With an
+A control that cannot discriminate proves nothing.  Everything above shows the parsed column is
+satisfied by the shipped cost; none of it shows the column is capable of refusing one.  With an
 empty `resource` list it would not have been — that is exactly the vacuity `grover_resource_is_not_empty`
 names — so the refusal has to be exhibited, not argued. -/
 
-/-- **A WRONG `clifford` IS REJECTED.**  Stated at an arbitrary `Cost` whose `cliff` differs,
-    so it is a statement about the COLUMN rather than about one unlucky number. -/
+/-- **A wrong `clifford` is rejected.**  Stated at an arbitrary `Cost` whose `cliff` differs,
+    so it is a statement about the column rather than about one unlucky number. -/
 theorem grover_resource_refutes_a_wrong_clifford
     (dim n k s anc rec : Nat) (c : Cost) (hc : c.cliff ≠ (groverCost n k s).cliff) :
     ¬ specCostOK groverReq groverDefs 64 (groverCtx dim n k s anc rec) c := by
@@ -267,13 +267,13 @@ theorem grover_resource_refutes_a_wrong_clifford
   rw [evalF_res_clifford dim n k s anc rec, toI_natCast] at hEq
   exact hc (by exact_mod_cast hEq)
 
-/-- **AND THE DESIGN CORPUS'S OWN NUMBER IS ONE OF THE REJECTED ONES.**
+/-- **And the design corpus's own number is one of the rejected ones.**
 
 The design corpus wrote `clifford: 2*n + k*(4*n + 2*zeroBits(n,s) + 2)`.  At
 `n = 4, k = 1, s = 9` that is `8 + (16 + 2*2 + 2) = 30`, while `groverCost 4 1 9` has `cliff = 34`
 — the `4*k` gap from pricing each `CZ` at one Clifford instead of `crzCost`'s three.
 
-THIS IS WHY THE SHIPPED LINE READS `+ 6` AND NOT THE CORPUS'S `+ 2`.  A verbatim port would have
+This is why the shipped line reads `+ 6` and not the corpus's `+ 2`.  A verbatim port would have
 produced an obligation this very theorem refutes, and the deviation is recorded by this
 theorem rather than made silently. -/
 theorem grover_corpus_clifford_is_refuted :
@@ -290,17 +290,17 @@ theorem grover_corpus_clifford_is_refuted :
 
     toffdepth: 4*k*(n - 2)
 
-— and it AGREES with what Lean proves, unlike the
-corpus's `clifford` (§4b).  Its meaning is `FormalRV/QParamSpec/QParamLayering.specLayeringOK`, a NEW
-meaning function beside `specCostOK` rather than a redefinition of it: the two own DISJOINT key
+— and it agrees with what Lean proves, unlike the
+corpus's `clifford` (§4b).  Its meaning is `FormalRV/QParamSpec/QParamLayering.specLayeringOK`, a new
+meaning function beside `specCostOK` rather than a redefinition of it: the two own disjoint key
 sets (`resKeyHasMeaning` is the map), so no key acquires a second reading.
 
-**AND THE VACUITY THIS CLOSES IS THE ONE THE FILE'S FIRST `resource` LINE HAD TO DODGE.**  Before
+**And the vacuity this closes is the one the file's first `resource` line had to dodge.**  Before
 `specLayeringOK`, `toffdepth` dispatched to `| _ => True` — so writing `toffdepth: 0` for a program
 with `4k(n−2)` Toffoli layers would have been green.  That is why the first version of this file
 shipped five keys and said so. -/
 
-/-- …and the whole `resource` line is keys something can CHECK.  `width`, `ops` and `qubits`
+/-- …and the whole `resource` line is keys something can check.  `width`, `ops` and `qubits`
     have no shipped function (`QParamLayering`'s header gives the reason per key), so this is the
     pin that they are not written.  `resourceIsFullyMeant_rejects_qubits` shows it can fail. -/
 theorem grover_resource_is_fully_meant : resourceIsFullyMeant groverReq := by
@@ -309,7 +309,7 @@ theorem grover_resource_is_fully_meant : resourceIsFullyMeant groverReq := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hk
   rcases hk with ⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩ <;> rfl
 
-/-- **GROVER'S `R_depth` COLUMN, AS THE PARSED OBLIGATION, HOLDS** — from
+/-- **Grover's `R_depth` column, as the parsed obligation, holds** — from
 `grover_R_depth_holds` (`FormalRV/Examples/Grover/Depth.lean`), the lane's own proof, carried across.
 
 `2 ≤ n` is again the only hypothesis, matching `groverRdepth`. -/
@@ -344,88 +344,88 @@ theorem grover_R_depth_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
 Without these two lines `specTriple groverReq …` would be `False` by construction (`triple_fails_without_assumes`) — so the
 column could not be stated at all, let alone proved. -/
 
-/-- The `assumes` line exists and is the whole-qubit-band zero writer.  `rfl`, so it IS the
+/-- The `assumes` line exists and is the whole-qubit-band zero writer.  `rfl`, so it is the
     parse. -/
 theorem grover_assumes_is_the_zero_band :
     groverReq.assumes = some { ket := .w (.ketConst false
       (.range .q (.lit 0) (.add (.var "rec") (.var "n")))) } := rfl
 
-/-- …and the `ensures` line is the SAME writer — Grover returns its whole qubit band to `|0⟩`. -/
+/-- …and the `ensures` line is the same writer — Grover returns its whole qubit band to `|0⟩`. -/
 theorem grover_ensures_is_the_zero_band :
     groverReq.ensures = some { ket := .w (.ketConst false
       (.range .q (.lit 0) (.add (.var "rec") (.var "n")))) } := rfl
 
-/-- **GROVER'S `A` COLUMN, AS THE PARSED OBLIGATION.**
+/-- **Grover's `A` column, as the parsed obligation.**
 
-**STATED HERE, NOT PROVED — and deliberately NOT `sorry`ed**: this is a `def`, so nothing
+**Stated here, not proved — and deliberately not `sorry`ed**: this is a `def`, so nothing
 downstream can mistake it for a discharged obligation.
 
-WHAT IS AND IS NOT AVAILABLE, so the next step is mechanical rather than a search:
-  * the ancilla third IS proved — `FormalRV.Examples.Grover.Ancilla.grover_A_holds` gives
+What is and is not available, so the next step is mechanical rather than a search:
+  * the ancilla third is proved — `FormalRV.Examples.Grover.Ancilla.grover_A_holds` gives
     `ZeroAt dim (anc + j) ρ` for every `j < n - 2`, at every `t ≤ k`;
   * `Meaning.padBand_stabilises` reduces the band to its cells, and
-    `writer_ketConst_is_padBand` is `rfl`, so the parsed writer IS a `padBand`;
-  * ✅ **THE ONE-SIDED ⟶ CONJUGATION ARROW IS NOW WIRED** —
-    `Meaning.satisfiesWriter_ketConst_of_support`.  It takes ONE fact per wire,
+    `writer_ketConst_is_padBand` is `rfl`, so the parsed writer is a `padBand`;
+  * ✅ **the one-sided ⟶ conjugation arrow is now wired** —
+    `Meaning.satisfiesWriter_ketConst_of_support`.  It takes one fact per wire,
     `proj q dim b * c_eval C ρ = c_eval C ρ` (the one-sided `ZeroAt` the `kz`/`ez` calculus already
-    produces) plus `ρᴴ = ρ` for the INPUT (`Meaning.outer_conjTranspose`, any pure state), and
-    returns `satisfiesWriter`.  THE HISTORY IS KEPT BECAUSE THIS BULLET WAS WRONG **TWICE**:
-      - first "no `c_eval`-preserves-Hermiticity lemma exists" — STALE; it did
+    produces) plus `ρᴴ = ρ` for the input (`Meaning.outer_conjTranspose`, any pure state), and
+    returns `satisfiesWriter`.  The history is kept because this bullet was wrong **twice**:
+      - first "no `c_eval`-preserves-Hermiticity lemma exists" — stale; it did
         (`c_eval_conjTranspose`, `FormalRV/QParamSpec/QParam/QParamMeaning.lean`);
-      - then "✅ GAP IS CLOSED … `padBand_stabilises_of_support` consume[s] it" — an OVERCLAIM.
-        That lemma takes Hermiticity as a HYPOTHESIS and had **zero consumers outside its own
+      - then "✅ gap is closed … `padBand_stabilises_of_support` consume[s] it" — an overclaim.
+        That lemma takes Hermiticity as a hypothesis and had **zero consumers outside its own
         file**; nothing composed the two.  An adversarial audit caught it, not the compiler —
         a lemma nobody calls is still green.
     So a `ketConst` `ensures` column is now band bookkeeping only: supply the per-wire facts.
-  * ✅ **THE PADDING BANDS NEED NO NEW THEOREM EITHER.**  `FormalRV.Examples.Grover.Ancilla.kz_groverProg` is stated
-    at a GENERAL wire `q`, excluded only from the input band (`h`) and the record band (`hr`) —
+  * ✅ **the padding bands need no new theorem either.**  `FormalRV.Examples.Grover.Ancilla.kz_groverProg` is stated
+    at a general wire `q`, excluded only from the input band (`h`) and the record band (`hr`) —
     `grover_A_holds` is just that instantiated at `q = anc + j`.  So all of `[n, rec + n)`
-    (ancillas AND padding) is one instantiation plus the arithmetic `n ≤ anc`,
+    (ancillas and padding) is one instantiation plus the arithmetic `n ≤ anc`,
     `anc + (n-2) ≤ rec`, which `GroverW` already supplies.
-  * ✅ **THE INPUT BAND `[0, n)` IS RELEASED** — `FormalRV.Examples.Grover.Readout.grover_zeroAt_inputs`, and with §6b
+  * ✅ **the input band `[0, n)` is released** — `FormalRV.Examples.Grover.Readout.grover_zeroAt_inputs`, and with §6b
     `FormalRV.Examples.Grover.Readout.grover_zeroAt_below_records` gives `ZeroAt dim q` for **every** `q < rec + n`,
     i.e. the whole band this `ensures` names, per wire.  It composes three factors with
     `FormalRV.Examples.MeasAdder.Ancilla.cz_seq_right` — the rule the second-rail merge left standing — so it is an
-    INSTANCE of the release calculus, not a fourth hand-rolled composition.
-    Two steps there are real and were verified, not assumed: `0 + i` is NOT defeq to `i`
+    instance of the release calculus, not a fourth hand-rolled composition.
+    Two steps there are real and were verified, not assumed: `0 + i` is not defeq to `i`
     (`Nat.add` recurses on its second argument), and `rw [elab_seq]` cannot see through the
     `prog_def` constant `groverProg`, so the three-factor text must be spelled out in a `show`.
-  * ✅ **AND THE COLUMN IS NOW DISCHARGED — `grover_A_parsed_holds` (§5b below).**  Both steps that
+  * ✅ **and the column is now discharged — `grover_A_parsed_holds` (§5b below).**  Both steps that
     were owed are written: `GroverParsed` imports `GroverReadout`, and
     `Meaning.toVec_ketConst_false` identifies the parsed `assumes` with the all-zeros pure state.
-    THAT SECOND STEP IS NOT `rfl` — `Ket.denote` returns a LIST folded with `•`/`List.sum` and the
+    That second step is not `rfl` — `Ket.denote` returns a list folded with `•`/`List.sum` and the
     written assignment is `fun k => if k == w then false else …`, extensionally but not
     definitionally `fun _ => false`.  It needed `funext` + `one_smul` + `List.sum_singleton`.
   * ◻ *(historical — the rules this needed, now all proved)*
-      - the CELL: `FormalRV.Examples.MeasAdder.Ancilla.ez_mzInto` gives `EZ dim i (rec+n+i) … (Circ.mzInto i (rec+n+i))`
+      - the cell: `FormalRV.Examples.MeasAdder.Ancilla.ez_mzInto` gives `EZ dim i (rec+n+i) … (Circ.mzInto i (rec+n+i))`
         directly from the surface statements `measure i -> c[i]` + `when c[i]: X(i)`, on the single
-        side condition `i ≠ rec+n+i`.  It carries `ZeroAt dim (rec+n+i)` and that is NOT
-        decoration — from a dirty slot the two branches swap and the wire ends at `|1⟩` in ALL of
+        side condition `i ≠ rec+n+i`.  It carries `ZeroAt dim (rec+n+i)` and that is not
+        decoration — from a dirty slot the two branches swap and the wire ends at `|1⟩` in all of
         the weight (`zeroAt_release_cell`).
-      - the LOOP: `FormalRV.Examples.Grover.Ancilla.ez_unrollAsc_release` — cell `i` establishes, later cells preserve
-        the wire, earlier cells preserve the slot.  `kz_unrollAsc` could NOT state this: it is a
-        `Ledger Unit`, so it transports a UNIFORM property, and a release loop is not uniform.
-    SO THE REMAINING WORK IS ASSEMBLY, AND IT IS ONE FACT: **the program PREFIX (the `H` band and
+      - the loop: `FormalRV.Examples.Grover.Ancilla.ez_unrollAsc_release` — cell `i` establishes, later cells preserve
+        the wire, earlier cells preserve the slot.  `kz_unrollAsc` could not state this: it is a
+        `Ledger Unit`, so it transports a uniform property, and a release loop is not uniform.
+    So the remaining work is assembly, and it is one fact: **the program prefix (the `H` band and
     the `k` diffusion iterations) must preserve `ZeroAt` at the record slot `rec+n+i`.**  It is true
     — nothing before the readout loop addresses a record wire — but `kz_groverProg` cannot supply it
-    as written, because that theorem's `hr` EXCLUDES the record band, and `rec+n+i` is in it.  The
+    as written, because that theorem's `hr` excludes the record band, and `rec+n+i` is in it.  The
     fix is to expose the prefix: `kz_groverProg` already decomposes as
     `kz_seq (kz_hBand …) (kz_seq <iterations> (kz_recordBand …))`, so the prefix `KZ` at a record
     wire is the first two factors with `hr` dropped.  That is a restructuring of an existing proof,
     not a new argument.
 
-AND IT IS NOT `groverA`.  `groverA` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) quantifies `∀ t ≤ k` over
-`groverLower dim n t s anc rec`, i.e. over a FAMILY of prefixes; `specTriple` can only speak about
-the whole program, so the parse is `groverA` at `t = k` only.  The `∀ t` content is NOT expressible
+And it is not `groverA`.  `groverA` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`) quantifies `∀ t ≤ k` over
+`groverLower dim n t s anc rec`, i.e. over a family of prefixes; `specTriple` can only speak about
+the whole program, so the parse is `groverA` at `t = k` only.  The `∀ t` content is not expressible
 as an `ensures` and would be lost by a naive "delete the Lean def" — which is why `groverA` is
 still here and this file says so rather than claiming a clean replacement. -/
 noncomputable def grover_A_parsed (dim n k s anc rec : Nat) : Prop :=
   ∀ C : BaseCom dim, groverLower dim n k s anc rec = some C →
     specTriple groverReq groverDefs 64 (groverCtx dim n k s anc rec) dim C
 
-/-- **THE `assumes`/`ensures` BAND IS `[0, rec+n)`** — membership gives the bound the per-wire
+/-- **The `assumes`/`ensures` band is `[0, rec+n)`** — membership gives the bound the per-wire
     release facts are stated at.  `Band.wires` builds its indices as `o + a + j` with `o = a = 0`,
-    and `0 + 0 + j` is NOT defeq to `j` (`Nat.add` recurses on its second argument), so this is a
+    and `0 + 0 + j` is not defeq to `j` (`Nat.add` recurses on its second argument), so this is a
     real step. -/
 theorem grover_assumes_band_wires_lt (dim n k s anc rec : Nat) (q : Nat)
     (hq : q ∈ FormalRV.QParamSpec.QParamSpec.Band.wires groverDefs 64
@@ -439,23 +439,23 @@ theorem grover_assumes_band_wires_lt (dim n k s anc rec : Nat) (q : Nat)
   have ha : toN (SExpr.evalF groverDefs 64 (groverCtx dim n k s anc rec) (SExpr.lit 0)) = 0 := by
     simp [toN, toI, SExpr.evalF]
   -- the band's offset is `if sp == .c then c.recBase else 0`; at `sp = .q` that is `0`, but the
-  --   `if` only discharges under a FULL `simp` (constructor disequality), not `simp only`.
-  -- the full `simp` discharges the offset `if` AND collapses the `∃ j, j < rec+n ∧ 0+0+j = q`
+  --   `if` only discharges under a full `simp` (constructor disequality), not `simp only`.
+  -- the full `simp` discharges the offset `if` and collapses the `∃ j, j < rec+n ∧ 0+0+j = q`
   --   membership straight to the bound, so there is nothing left to `obtain`.
   simp [FormalRV.QParamSpec.QParamSpec.Band.wires, ha, hb] at hq
   omega
 
-/-- **THE `A` COLUMN IS DISCHARGED — `grover_A_parsed` HOLDS UNDER `GroverW`.**
+/-- **The `A` column is discharged — `grover_A_parsed` holds under `GroverW`.**
 
-IT NEEDS `GroverW`, AND THE `def` ABOVE DOES NOT CARRY IT.  `grover_A_parsed` quantifies over ALL
+It needs `GroverW`, and the `def` above does not carry it.  `grover_A_parsed` quantifies over all
 parameter points; at a point `W` refuses there is no reason for the band to clear.  So the honest
 theorem takes `hW` — and the `def` stays as written because it is the PARSE's shape, not a claim.
 
-WHAT MAKES IT ONE LINE OF ARGUMENT RATHER THAN A PROOF: everything is already a named rule.
-  * `toVec_ketConst_false` says the parsed `assumes` IS the all-zeros pure state — NOT `rfl`;
-  * `grover_zeroAt_below_records` gives `ZeroAt dim q` for EVERY `q < rec + n`, which is exactly the
+What makes it one line of argument rather than a proof: everything is already a named rule.
+  * `toVec_ketConst_false` says the parsed `assumes` is the all-zeros pure state — not `rfl`;
+  * `grover_zeroAt_below_records` gives `ZeroAt dim q` for every `q < rec + n`, which is exactly the
     band `.range .q (.lit 0) (rec + n)` names;
-  * `Meaning.satisfiesWriter_ketConst_of_support` turns those per-wire facts into the CONJUGATION
+  * `Meaning.satisfiesWriter_ketConst_of_support` turns those per-wire facts into the conjugation
     `satisfiesWriter` demands, discharging Hermiticity via `c_eval_conjTranspose`;
   * `Meaning.outer_conjTranspose` supplies `ρᴴ = ρ` for the input. -/
 theorem grover_A_parsed_holds (dim n k s anc rec : Nat)
@@ -497,24 +497,24 @@ and is `noncomputable`, so it needs a proved `evalF_binom` fuel induction).  Tha
 obligation below quantifies the fuel instead of being stated at the literal `64`: the bound
 belongs to the semantics. -/
 
-/-- The `outcomes` line exists and is the record-band read.  `rfl`, so it IS the parse. -/
+/-- The `outcomes` line exists and is the record-band read.  `rfl`, so it is the parse. -/
 theorem grover_outcomes_is_the_band_read :
     groverReq.outcomes = Outcomes.prCmp (.range .c (.lit 0) (.var "n")) (.var "s") .eq
       (.app "groverProb" [.var "n", .var "k"]) := rfl
 
-/-- **GROVER'S `S` COLUMN, AS THE PARSED OBLIGATION.**
+/-- **Grover's `S` column, as the parsed obligation.**
 
-**STATED, NOT PROVED — and deliberately NOT `sorry`ed.**  What is missing is ONE mathematical
+**Stated, not proved — and deliberately not `sorry`ed.**  What is missing is one mathematical
 identity, and it is named rather than hand-waved:
 
-  * the LEFT-HAND SIDE is already bridged.  `Grover.Spec.grover_readsProb_eq` says
+  * the left-hand side is already bridged.  `Grover.Spec.grover_readsProb_eq` says
     `FormalRV.Examples.Grover.Spec.readsProb dim rec n s ρ = bandReadsProb dim (recWires rec n) s ρ`, and `bandReadsProb`
     at the `c`-band wires is exactly what `outcomesHolds`'s `.prCmp` arm evaluates.  With
     `grover_rbase_is_the_declared_width` the two name the same wires `[rec+n, rec+2n)`.
-  * the VALUE is already proved.  `FormalRV.Examples.Grover.SClose.grover_S_holds` gives
+  * the value is already proved.  `FormalRV.Examples.Grover.SClose.grover_S_holds` gives
     `readsProb … = groverProb n k` with `FormalRV.Examples.Grover.Spec.groverProb n k = sin((2k+1)·arcsin(2^(-n/2)))²`.
-  * THE GAP IS THAT THE FILE AND LEAN SPELL THE SAME NUMBER DIFFERENTLY.  The file's
-    `grvAmp(n,k)` is the SIGNED BINOMIAL SUM `Σ j<k+1 . (-1)^j C(2k+1,2j+1) cos^(2(k-j)) sin^(2j+1)`;
+  * The gap is that the file and Lean spell the same number differently.  The file's
+    `grvAmp(n,k)` is the signed binomial sum `Σ j<k+1 . (-1)^j C(2k+1,2j+1) cos^(2(k-j)) sin^(2j+1)`;
     Lean's is `sin((2k+1)θ)`.  They are equal — that is de Moivre's expansion, taking the imaginary
     part of `(cos θ + i sin θ)^(2k+1)` — but the tree does not contain it, and asserting the two
     are "obviously" the same is exactly how a spelling difference becomes an unproved step. -/

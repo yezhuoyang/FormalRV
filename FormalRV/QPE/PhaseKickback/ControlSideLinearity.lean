@@ -189,7 +189,7 @@ theorem pad_u_control_kron_basis_control_vec {m anc n : Nat} (hn : n < m)
 
 /-! ## Linearity on the control side + npar_H factorization -/
 
-/-- Linearity of `kron_vec` on the LEFT over finite sums.
+/-- Linearity of `kron_vec` on the left over finite sums.
 Companion to `kron_vec_sum_right`. -/
 theorem kron_vec_sum_left {a b : Nat}
     {ι : Type*} [Fintype ι] (s : ι → Matrix (Fin (2^a)) (Fin 1) ℂ)

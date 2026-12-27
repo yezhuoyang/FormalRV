@@ -323,7 +323,7 @@ theorem lv_blockG (F dim j fB cB : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j f
   intro g hreq
   exact lv_pairAction (lv_geom _ _ (hc.amp g) (lv_requires ▸ hreq))
 
-/-- **`decQROMLevel`, THE PARSED CALL AND ITS ROW** -/
+/-- **`decQROMLevel`, the parsed call and its row** -/
 theorem lv_parsedCall (F G dim j fB cB : Nat) (c : Ctx) (hc : Binds c (lvBinds dim j fB cB))
     (aenv : ArrEnv) (env venv : VarEnv) :
     ∃ C : BaseCom dim,

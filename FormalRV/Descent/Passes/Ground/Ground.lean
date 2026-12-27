@@ -17,7 +17,7 @@ ground instructions (a `cond` or `embed` keeps a ground body).  The resource dis
 VM's: the resource scoper `inlineAt`, run on the ground list, gives every preparation a fresh
 site, and the record allocator gives every write a fresh wire.
 
-Why a second target semantics.  The symbolic scoper (`ScopedInterpretation.denote`) scopes BOTH
+Why a second target semantics.  The symbolic scoper (`ScopedInterpretation.denote`) scopes both
 branches of an `if` and inlines calls syntactically, so it cannot interpret a recursive gadget:
 `unaryQROMSegCoh` recurses under `if d != 0`, and the symbolic scoper refuses the GE2021 and
 CainXu2026 artifacts at every fuel.  At a parameter point the recursion is decided, as it is in
@@ -142,7 +142,7 @@ def inst (genv : PPMGadgetEnv) (ae : ArrEnv) : Nat → VarEnv → QParamPPMAST �
     | .ppmRot neg P e m al ah cl ch =>
         some [.ppmRot neg (P.map (litF env ae)) (litE env ae e) (litE env ae m) (litE env ae al)
           (litE env ae ah) (litE env ae cl) (litE env ae ch)]
-    -- A RECORD PARITY, EVALUATED: the selected source records become a literal table under
+    -- A record parity, evaluated: the selected source records become a literal table under
     --   the binder, and the mask is spent — every entry of the table is selected.
     | .parityC v n s q d =>
         let rs := paritySel env ae v n s q

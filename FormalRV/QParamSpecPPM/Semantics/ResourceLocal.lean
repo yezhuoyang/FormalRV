@@ -40,12 +40,12 @@ open Matrix
 
 /-! ## §1 The relation -/
 
-/-- **A CHANNEL THAT THE BAND PROJECTOR CANNOT SEE.**  `Pᴴ`, not `P`: `Writer.proj` is not
+/-- **A channel that the band projector cannot see.**  `Pᴴ`, not `P`: `Writer.proj` is not
 assumed Hermitian anywhere, and `satisfiesWriter` is written with the conjugate transpose. -/
 def ResourceLocal {dim : Nat} (P : Square dim) (J : DensityMat dim → DensityMat dim) : Prop :=
   ∀ σ, P * J σ * Pᴴ = J (P * σ * Pᴴ)
 
-/-- **A RESOURCE-LOCAL CHANNEL PRESERVES THE WRITER ARM.**  This is what replaces
+/-- **A resource-local channel preserves the writer arm.**  This is what replaces
 `c_eval Cp ρ = c_eval Cs ρ`: the compiled fragment need not reproduce the source's channel, only
 reproduce it up to `J`. -/
 theorem satisfiesWriter_junk (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w : Writer)
@@ -59,11 +59,11 @@ theorem satisfiesWriter_junk (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w
 
 /-! ### §1b Anti-vacuity, both ways
 
-AT `J = id` THE INTERFACE DEGENERATES TO CHANNEL EQUALITY — which is exactly the transport that
-DISCHARGED all five units of the small ladder (`Examples/PauliLadder.lean`, `ppmSpecSat_of_denote_cEquiv`).
-So §3 is a strict GENERALISATION of a lane with five closed rows, not a new and untested shape.
+At `J = id` the interface degenerates to channel equality — which is exactly the transport that
+discharged all five units of the small ladder (`Examples/PauliLadder.lean`, `ppmSpecSat_of_denote_cEquiv`).
+So §3 is a strict generalisation of a lane with five closed rows, not a new and untested shape.
 
-AND `id` IS NOT THE ONLY INHABITANT — §2 exhibits `mixOn`, which is what a rotation gadget
+And `id` is not the only inhabitant — §2 exhibits `mixOn`, which is what a rotation gadget
 actually leaves on its ancilla.  Without both facts the reader cannot tell whether `ResourceLocal`
 is a real constraint or a tautology. -/
 
@@ -72,27 +72,27 @@ theorem resourceLocal_id {dim : Nat} (P : Square dim) : ResourceLocal P (fun σ 
 
 /-! ## §2 The witness — `ResourceLocal` is not just `id`
 
-WITHOUT THIS SECTION THE INTERFACE WOULD BE READ AS "the compiler changes nothing".  `mixOn A`
+Without this section the interface would be read as "the compiler changes nothing".  `mixOn A`
 is a genuine two-Kraus channel that forgets wire `A`'s `X` information, and `mixOn_absorbs_X` below
 proves it is not `id`.
 
-**IT IS A WITNESS, NOT A CLAIM ABOUT `quarterRot`.**  An earlier version of this comment said
-`mixOn A` IS "the channel a rotation gadget leaves behind on its ancilla".  That is not proved and
-is very probably FALSE: `QuarterRotChannel`'s branches leave the ancilla in `|+⟩` or `|−⟩`
-independently of the data, which is a REPLACEMENT channel (trace out `A`, tensor a fixed state),
-whereas `mixOn` is a TWIRL over `{1, X_A}` — unital, and it keeps whatever was on `A` before.  The
-two agree on nothing in particular.  Which channel `quarterRot` actually leaves is settled by a LEAF
+**It is a witness, not a claim about `quarterRot`.**  An earlier version of this comment said
+`mixOn A` is "the channel a rotation gadget leaves behind on its ancilla".  That is not proved and
+is very probably false: `QuarterRotChannel`'s branches leave the ancilla in `|+⟩` or `|−⟩`
+independently of the data, which is a replacement channel (trace out `A`, tensor a fixed state),
+whereas `mixOn` is a twirl over `{1, X_A}` — unital, and it keeps whatever was on `A` before.  The
+two agree on nothing in particular.  Which channel `quarterRot` actually leaves is settled by a leaf
 proof (◻ owed, `LoweringComposition.lean`), not by this witness. -/
 
-/-- **"FORGET WIRE `A`" — the average over `X_A`.**  A two-Kraus channel, not an abstraction. -/
+/-- **"Forget wire `A`" — the average over `X_A`.**  A two-Kraus channel, not an abstraction. -/
 noncomputable def mixOn (dim A : Nat) (σ : DensityMat dim) : DensityMat dim :=
   (1 / 2 : ℂ) • (σ + pad_u dim A σx * σ * pad_u dim A σx)
 
-/-- **`mixOn A` IS RESOURCE-LOCAL FOR ANY BAND PROJECTOR BUILT OFF WIRE `A`.**
+/-- **`mixOn A` is resource-local for any band projector built off wire `A`.**
 
-THE HYPOTHESES ARE THE CALLER'S OBLIGATION AND THEY ARE THE REAL CONTENT: `P` must commute with
+The hypotheses are the caller's obligation and they are the real content: `P` must commute with
 `X_A` both ways.  For a projector padded at a wire `≠ A` that is `pad_u_disjoint_comm`; stating it
-as a hypothesis keeps the disjointness CHECKABLE per gadget instead of assumed globally.
+as a hypothesis keeps the disjointness checkable per gadget instead of assumed globally.
 
 The proof is the two commutations and linearity, nothing else. -/
 theorem mixOn_resourceLocal {dim A : Nat} (P : Square dim)
@@ -114,9 +114,9 @@ theorem mixOn_resourceLocal {dim A : Nat} (P : Square dim)
     _ = pad_u dim A σx * (P * σ * Pᴴ) * pad_u dim A σx := by
         simp only [Matrix.mul_assoc]
 
-/-- **`mixOn A` REALLY DOES FORGET WIRE `A`** — it is invariant under `X_A`, which `id` is not.
+/-- **`mixOn A` really does forget wire `A`** — it is invariant under `X_A`, which `id` is not.
 
-THIS IS THE ANTI-VACUITY FOR §2, and it is the property that makes `mixOn` the right shape for a
+This is the anti-vacuity for §2, and it is the property that makes `mixOn` the right shape for a
 rotation gadget's leftover ancilla: whatever the branch put there, the channel cannot tell.  Without
 it `mixOn` is just "some other function" and §2 says nothing about the compiler. -/
 theorem mixOn_absorbs_X {dim A : Nat} (hA : A < dim) (σ : DensityMat dim) :
@@ -130,7 +130,7 @@ theorem mixOn_absorbs_X {dim A : Nat} (hA : A < dim) (σ : DensityMat dim) :
         simp only [Matrix.mul_assoc], hxx, Matrix.one_mul, Matrix.mul_one]
   exact add_comm _ _
 
-/-- AND THE HYPOTHESES OF §2 ARE MET BY A GENUINELY DISJOINT WIRE — so `mixOn` is not a channel
+/-- And the hypotheses of §2 are met by a genuinely disjoint wire — so `mixOn` is not a channel
 nothing satisfies.  `pad_u_disjoint_comm` is the repo's own lemma; this is it in the shape
 `mixOn_resourceLocal` consumes. -/
 theorem padded_proj_commutes_off_wire (dim A B : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ)
@@ -140,18 +140,18 @@ theorem padded_proj_commutes_off_wire (dim A B : Nat) (M : Matrix (Fin 2) (Fin 2
 
 /-! ## §3 The transport
 
-THE SHAPE IS THE CANONICAL ONE: the SOURCE triple (proved on the `.prog` rail) plus a LOCAL fact
+The shape is the canonical one: the source triple (proved on the `.prog` rail) plus a local fact
 about the compilation.  Nothing about the program's mathematics is re-derived on this side.
 
-IT COVERS THE `writer` ARM ONLY, AND THAT RESTRICTION IS REAL.  `specTriple`'s other arm
-(`satisfiesKetStab`) is an EQUALITY of forgotten states, and a compilation that leaves an outcome on
+It covers the `writer` arm only, and that restriction is real.  `specTriple`'s other arm
+(`satisfiesKetStab`) is an equality of forgotten states, and a compilation that leaves an outcome on
 a record wire cannot satisfy it — the junk is exactly what an equality forbids.  `hW` is therefore a
 genuine side condition, and stating it keeps the owed work visible. -/
 
 theorem ppmSpecSat_of_resourceLocal
     {b : SpecBlock} {de : DefEnv} {fuel : Nat} {genv : PPMGadgetEnv} {ifuel : Nat}
     {aenv : ArrEnv} {ancBase mBase measAnc : GExpr} {p : QParamPPMAST}
-    -- `src` IS A FUNCTION OF THE ENVIRONMENT, NOT A FIXED `Circ`.  The source side must INLINE
+    -- `src` is a function of the environment, not a fixed `Circ`.  The source side must inline
     --   its gadget calls before it can lower (`Circ.toBaseCom` refuses a `.call`), and `elabAt`
     --   substitutes the environment while doing so — so a fixed `Circ` could not name it.
     {src : VarEnv → Circ}
@@ -164,12 +164,12 @@ theorem ppmSpecSat_of_resourceLocal
     --     be a function of `dim` alone.  The proof below has `hpre` in scope from `intro`, so the
     --     guard costs nothing.
     (J : (dim : Nat) → VarEnv → DensityMat dim → DensityMat dim)
-    -- (0) NO BINDER PREFIX.  `underBinders` introduces a `∀ j < e` and the junk argument would
+    -- (0) no binder prefix.  `underBinders` introduces a `∀ j < e` and the junk argument would
     --     have to run under it.  Every block this interface is for (`DJ`, `Grover`,
-    --     `MeasAdder`) has `binders = []`, so the restriction is a STATED hypothesis rather
+    --     `MeasAdder`) has `binders = []`, so the restriction is a stated hypothesis rather
     --     than a case swept under a `simp`.
     (hbind : b.binders = [])
-    -- (1) the compiled channel IS the source's, up to `J`
+    -- (1) the compiled channel is the source's, up to `J`
     (hLower : ∀ (dim : Nat) (env : VarEnv), b.pre de fuel (ctxOfEnv dim env) →
         ∃ Cp Cs : BaseCom dim,
           ppmDenote genv ifuel aenv dim ancBase mBase measAnc env p = some Cp
@@ -178,15 +178,15 @@ theorem ppmSpecSat_of_resourceLocal
     -- (2) the `ensures` is a bare band writer
     (post : Assertion) (w : Writer)
     (hpost : b.ensures = some post) (hW : Assertion.asWriter post = some w)
-    -- (3) `J` IS INVISIBLE TO **THIS BLOCK'S** WRITER — not to every writer.
-    --     The `∀ w` form was UNSATISFIABLE for any non-trivial `J`: a writer naming the junk wire
-    --     demands `J` commute with a projector ON the wire `J` forgets, and
+    -- (3) `J` is invisible to **this block's** writer — not to every writer.
+    --     The `∀ w` form was unsatisfiable for any non-trivial `J`: a writer naming the junk wire
+    --     demands `J` commute with a projector on the wire `J` forgets, and
     --     `LoweringComposition.mixOn_not_resourceLocal_at_its_own_wire` refutes exactly that.
     --     Only `J = id` met the old hypothesis, i.e. the interface was vacuous for the cases it
     --     was built for.  The proof below uses it at one writer, which is what it now asks for.
     (hJ : ∀ (dim : Nat) (env : VarEnv), b.pre de fuel (ctxOfEnv dim env) →
         ResourceLocal (Writer.proj de fuel (ctxOfEnv dim env) dim w) (J dim env))
-    -- (4) …and the SOURCE satisfies the block
+    -- (4) …and the source satisfies the block
     (hSrc : ∀ (dim : Nat) (env : VarEnv),
         b.pre de fuel (ctxOfEnv dim env) →
           ∀ Cs : BaseCom dim,
@@ -197,14 +197,14 @@ theorem ppmSpecSat_of_resourceLocal
   obtain ⟨Cp, Cs, hCp, hCs, hJeq⟩ := hLower dim env hpre
   refine ⟨Cp, hCp, ?_⟩
   have hs := hSrc dim env hpre Cs hCs
-  -- both triples read the SAME block, so they differ only in the command
+  -- both triples read the same block, so they differ only in the command
   unfold specTriple at hs ⊢
   rw [hbind] at hs ⊢
   simp only [underBinders, hpost, hW] at hs ⊢
   cases hpreE : b.assumes with
   | none => rw [hpreE] at hs; exact absurd hs not_false
   | some pre =>
-      -- `cases hpreE` SUBSTITUTES IN THE GOAL ONLY — `hs` predates it and must be rewritten.
+      -- `cases hpreE` substitutes in the goal only — `hs` predates it and must be rewritten.
       rw [hpreE] at hs
       simp only [hW] at hs ⊢
       rw [hJeq]

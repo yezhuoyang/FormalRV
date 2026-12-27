@@ -77,7 +77,7 @@ theorem actFold_clear_hit (base : Nat) (wr : Nat → Nat) :
 /-! ## §2.  One trip of the measured phase. -/
 
 /-- `ppBase + (1+s) + 2^d` is `(ppBase + (1+s)) + 2^d`; the fold rules of §1 want the offset on
-the RIGHT of the base.  Same number, different term. -/
+the right of the base.  Same number, different term. -/
 theorem relInnerAct_eq (ppBase k i : Nat) :
     relInnerAct ppBase k i
       = actFold (fun s f => update f (ppBase + ((1 + s) + 2 ^ (k - 1 - i))) false)
@@ -87,7 +87,7 @@ theorem relInnerAct_eq (ppBase k i : Nat) :
   funext s f
   rw [Nat.add_assoc]
 
-/-- **TRIP `i` CLEARS EXACTLY THE CELLS STRICTLY BETWEEN `2^(k-1-i)` AND `2^(k-i)`.** -/
+/-- **Trip `i` clears exactly the cells strictly between `2^(k-1-i)` and `2^(k-i)`.** -/
 theorem relInnerAct_hit (ppBase k i w : Nat) (hik : i < k) (g : BasisFn)
     (h1 : 2 ^ (k - 1 - i) < w) (h2 : w < 2 ^ (k - i)) :
     relInnerAct ppBase k i g (ppBase + w) = false := by
@@ -126,7 +126,7 @@ theorem relFold_hit (ppBase k : Nat) : ∀ (m w : Nat), m ≤ k → ∀ g : Basi
       · rw [relInnerAct_miss ppBase k m (ppBase + w) _ ?_ (by omega)]
         · exact ih w (by omega) g ⟨i, by omega, h1, h2⟩
         · intro v hv1 hv2 hveq
-          -- trip `i` (`i < m`) clears a STRICTLY HIGHER interval than trip `m`, so `w` — which
+          -- trip `i` (`i < m`) clears a strictly higher interval than trip `m`, so `w` — which
           --   `h1`/`h2` put in trip `i`'s — cannot also be in trip `m`'s.
           have hvw : v = w := by omega
           subst hvw
@@ -146,8 +146,8 @@ theorem relFold_miss (ppBase k : Nat) : ∀ (m : Nat) (q : Nat), m ≤ k → ∀
       rw [relInnerAct_miss ppBase k m q _ (fun w h1 h2 => h m w (by omega) h1 h2) (by omega)]
       exact ih q (by omega) g (fun i w hi h1 h2 => h i w (by omega) h1 h2)
 
-/-- **THE `Nat` FACT: BELOW `2^k`, EVERY CELL THAT IS NEITHER `0` NOR A POWER OF TWO LIES
-STRICTLY BETWEEN TWO CONSECUTIVE POWERS**, and the trip that clears it is `i = k-1-j`. -/
+/-- **The `Nat` fact: below `2^k`, every cell that is neither `0` nor a power of two lies
+strictly between two consecutive powers**, and the trip that clears it is `i = k-1-j`. -/
 theorem between_powers (k w : Nat) (hw : 0 < w) (hlt : w < 2 ^ k)
     (hnp : ∀ j, j < k → w ≠ 2 ^ j) :
     ∃ i, i < k ∧ 2 ^ (k - 1 - i) < w ∧ w < 2 ^ (k - i) := by
@@ -164,13 +164,13 @@ theorem between_powers (k w : Nat) (hw : 0 < w) (hlt : w < 2 ^ k)
     rw [he]
     exact hup
 
-/-- **AFTER THE MEASURED PHASE, EVERY NON-POWER CELL BELOW `2^k` IS `|0⟩`.** -/
+/-- **After the measured phase, every non-power cell below `2^k` is `|0⟩`.** -/
 theorem relPhase_clears (ppBase k w : Nat) (g : BasisFn) (hw : 0 < w) (hlt : w < 2 ^ k)
     (hnp : ∀ j, j < k → w ≠ 2 ^ j) :
     actFold (relInnerAct ppBase k) k g (ppBase + w) = false :=
   relFold_hit ppBase k k w (le_refl k) g (between_powers k w hw hlt hnp)
 
-/-- …and the cells it must NOT clear — `0` and the powers — survive. -/
+/-- …and the cells it must not clear — `0` and the powers — survive. -/
 theorem relPhase_keeps (ppBase k w : Nat) (g : BasisFn)
     (hnp : w = 0 ∨ ∃ j, j < k ∧ w = 2 ^ j) :
     actFold (relInnerAct ppBase k) k g (ppBase + w) = g (ppBase + w) := by
@@ -209,8 +209,8 @@ theorem ppUpto_two_pow_below (addr i : Nat) : ∀ m, m ≤ i → ppUpto addr (2 
       rw [ih (by omega), testBit_two_pow_self_or_not, decide_eq_false (show i ≠ m by omega)]
       rfl
 
-/-- **CELL `2^i` OF THE PRODUCT TREE HOLDS `bit(addr, i)`.**  The mask `2^i` selects index `i`
-and nothing else, so "every index the mask selects is set in `addr`" IS `bit(addr, i)`. -/
+/-- **Cell `2^i` of the product tree holds `bit(addr, i)`.**  The mask `2^i` selects index `i`
+and nothing else, so "every index the mask selects is set in `addr`" is `bit(addr, i)`. -/
 theorem ppUpto_two_pow (addr i : Nat) : ∀ m, i < m → ppUpto addr (2 ^ i) m
     = Nat.testBit addr i := by
   intro m
@@ -230,9 +230,9 @@ theorem ppUpto_two_pow (addr i : Nat) : ∀ m, i < m → ppUpto addr (2 ^ i) m
 
 /-! ## §5.  The undo loop.
 
-`for 0 ≤ i < k: CX(addrBase+i, ppBase+2^i)` writes cell `2^i` and READS `addrBase+i`.  The reads
+`for 0 ≤ i < k: CX(addrBase+i, ppBase+2^i)` writes cell `2^i` and reads `addrBase+i`.  The reads
 are never clobbered — the whole address register sits strictly below `ppBase` — and the writes are
-at distinct cells, so trip `i` sees the state the loop STARTED in. -/
+at distinct cells, so trip `i` sees the state the loop started in. -/
 
 theorem relUndoFold_miss (addrBase ppBase : Nat) : ∀ (m : Nat) (g : BasisFn) (q : Nat),
     (∀ j, j < m → ppBase + 2 ^ j ≠ q) →
@@ -248,7 +248,7 @@ theorem relUndoFold_miss (addrBase ppBase : Nat) : ∀ (m : Nat) (g : BasisFn) (
       rw [update_read_ne _ _ _ _ (Ne.symm (h m (by omega)))]
       exact ih g q (fun j hj => h j (by omega))
 
-/-- **TRIP `i` XORS CELL `2^i` WITH ADDRESS BIT `i`, BOTH READ FROM THE INITIAL STATE.** -/
+/-- **Trip `i` XORS cell `2^i` with address bit `i`, both read from the initial state.** -/
 theorem relUndoFold_hit (addrBase ppBase : Nat) : ∀ (m i : Nat), i < m → addrBase + m ≤ ppBase →
     ∀ g : BasisFn,
       actFold (relUndoAct addrBase ppBase) m g (ppBase + 2 ^ i)
@@ -285,8 +285,8 @@ theorem relUndoFold_hit (addrBase ppBase : Nat) : ∀ (m i : Nat), i < m → add
 
 /-! ## §6.  What each stage leaves alone.
 
-One predicate covers all three stages: `powerProduct` and the release touch nothing BELOW `ppBase`,
-the table loop touches nothing AT OR ABOVE `addrBase`.  Both facts are pure wire arithmetic and both
+One predicate covers all three stages: `powerProduct` and the release touch nothing below `ppBase`,
+the table loop touches nothing at or above `addrBase`.  Both facts are pure wire arithmetic and both
 come from the block's own `requires`. -/
 
 /-- `F` leaves every wire satisfying `P` alone. -/
@@ -377,12 +377,12 @@ theorem FixesOn_relAct (a addrBase ppBase : Nat) :
 
 /-! ## §7.  The three bands of `lookupPPAct`. -/
 
-/-- **THE RELEASE RETURNS EVERY POWER-PRODUCT CELL TO `|0⟩`.**
+/-- **The release returns every power-product cell to `|0⟩`.**
 
-Three cases, and each is a different mechanism.  Cell `0` holds the EMPTY product, which is `1`, and
+Three cases, and each is a different mechanism.  Cell `0` holds the empty product, which is `1`, and
 the trailing `X` clears it.  Cell `2^i` holds `ppUpto addr (2^i) a = bit(addr,i)`, and the trailing
 `CX(addrBase+i, ppBase+2^i)` XORs it with the same bit.  Every other cell lies strictly between two
-consecutive powers and was cleared by the MEASURED phase (§3). -/
+consecutive powers and was cleared by the measured phase (§3). -/
 theorem relAct_clears_pp (a addrBase ppBase addr w : Nat) (ha : 0 < a)
     (hsep : addrBase + a ≤ ppBase) (p : BasisFn) (hw : w < 2 ^ a)
     (hpp : ∀ S, S < 2 ^ a → p (ppBase + S) = ppUpto addr S a)

@@ -26,7 +26,7 @@ open FormalRV.Framework
 /-! ## §1 The two preps are `WellTyped (3 * bits)` too
 
 `prepareConstRead` writes only `read_idx k = 3k` for `k < bits`, so its span is `3*bits - 2`; the
-shipped bound is again `adder_n_qubits`.  The masked one additionally READS `flagIdx`, so its
+shipped bound is again `adder_n_qubits`.  The masked one additionally reads `flagIdx`, so its
 bound has to mention the flag — but it is never needed below `flagIdx + 1`. -/
 
 theorem prepareConstRead_wt_at (D : Nat) : ∀ (bits c : Nat), 0 < D → 3 * bits ≤ D →
@@ -43,9 +43,9 @@ theorem prepareConstRead_wt_at (D : Nat) : ∀ (bits c : Nat), 0 < D → 3 * bit
       · rw [ite_eq_right hb]; exact hD
 
 
-/-- the MASKED prep's tight bound.  Unlike `prepareConstRead` it also READS `flagIdx`, so the
+/-- the masked prep's tight bound.  Unlike `prepareConstRead` it also reads `flagIdx`, so the
 band has to contain the flag — and the CX needs the flag distinct from every read wire, which is
-the SAME `h_disj` that `prepareMaskedConstRead_yields_input_F` asks for. -/
+the same `h_disj` that `prepareMaskedConstRead_yields_input_F` asks for. -/
 theorem prepareMaskedConstRead_wt_at (D : Nat) :
     ∀ (bits N flagIdx : Nat), 0 < D → 3 * bits ≤ D → flagIdx < D →
       (∀ j, j < bits → flagIdx ≠ read_idx j) →
@@ -65,10 +65,10 @@ theorem prepareMaskedConstRead_wt_at (D : Nat) :
 /-! ## §2 At a known flag value, the masked prep is the unmasked one
 
 The whole content of the file, and it splits cleanly by the flag: `CX flagIdx t` on a state whose
-`flagIdx` reads `true` is `X t`, and on one that reads `false` is the IDENTITY.  The preps never
+`flagIdx` reads `true` is `X t`, and on one that reads `false` is the identity.  The preps never
 write `flagIdx`, so the value survives every earlier step of the induction.
 
-Stating it as one lemma with `if flag then N else 0` does NOT work: `cases flag` leaves the
+Stating it as one lemma with `if flag then N else 0` does not work: `cases flag` leaves the
 `ite` unreduced inside a `Gate`, and every subsequent `rw` misses.  Two lemmas, no `ite`. -/
 
 theorem prepareConstRead_zero_id :

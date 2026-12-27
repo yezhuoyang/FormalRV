@@ -58,12 +58,12 @@ theorem seq_ensures :
                   (Writer.ketE ((SExpr.lit 1).xor (SExpr.var "w"))
                       (Band.one Space.q (SExpr.lit 1)))), none, []⟩ := rfl
 
--- THE DEFAULT HEARTBEAT BUDGET IS NOT ENOUGH: this proof carries TWO gate actions and a
+-- The default heartbeat budget is not enough: this proof carries two gate actions and a
 --   two-factor writer, so the `basisOf` simp calls are roughly double `pauli_correct`'s.
 set_option maxHeartbeats 1000000 in
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 
-/-- **`PauliSeq`'s PROGRAM SATISFIES ITS FILE'S SPEC** — two `X`s, two wires, one `useq`. -/
+/-- **`PauliSeq`'s program satisfies its file's spec** — two `X`s, two wires, one `useq`. -/
 theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim) :
     specTriple seqReq de fuel c dim
       (Com.useq (Com.embedU (BaseUCom.X 0)) (Com.embedU (BaseUCom.X 1))) := by
@@ -86,7 +86,7 @@ theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < d
   set g := basisOf de fuel cc
       ((Writer.ketE (SExpr.var "v") (Band.one Space.q (SExpr.lit 0))).tensor
         (Writer.ketE (SExpr.var "w") (Band.one Space.q (SExpr.lit 1)))) (fun _ => false) with hg
-  -- THE TWO GATE ACTIONS, IN ORDER.  `c_eval (useq a b) = c_eval b ∘ c_eval a`.
+  -- The two gate actions, in order.  `c_eval (useq a b) = c_eval b ∘ c_eval a`.
   have hact0 : uc_eval (BaseUCom.X 0 : BaseUCom dim) * f_to_vec dim g
       = f_to_vec dim (update g 0 (!g 0)) := by
     rw [← Gate.toUCom_X dim 0]; exact gate_x_acts_on_basis dim 0 h0 g
@@ -134,7 +134,7 @@ theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < d
 
 
 /-- `PauliSeq` acts on wires 0 and 1, so it needs `1 < dim`; its `requires 1 < n ∧ n ≤ dim`
-supplies it.  TWO binders to instantiate here, not one. -/
+supplies it.  Two binders to instantiate here, not one. -/
 theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : List (String × ℂ))
     (h : seqReq.pre de fuel { vars := ("dim", ((dim : ℕ) : ℂ)) :: e }) : 1 < dim := by
   unfold SpecBlock.pre at h
@@ -147,17 +147,17 @@ theorem seq_pre_gives_dim_gt_one (de : DefEnv) (fuel : Nat) (dim : Nat) (e : Lis
 
 /-! ## §5b Rung 3 — `PauliLoop`, a parametric loop
 
-THE FIRST ROW THAT IS NOT A FIXED CIRCUIT: one theorem for every `n` at once, at a SYMBOLIC trip
+The first row that is not a fixed circuit: one theorem for every `n` at once, at a symbolic trip
 count.  It goes through `BasisRail` §9d's driver, so the binder/band/matrix plumbing is absorbed
-and what is left IS the content — the band width, the `ensures` value, and the loop's basis action.
+and what is left is the content — the band width, the `ensures` value, and the loop's basis action.
 
-**THE `ensures` HAD TO BE `v ⊕ (2^n - 1)`, AND THAT IS FORCED, NOT COSMETIC.**  The driver's
-`hrun` is `∀ j` **UNBOUNDED** (it has `j < bd` in scope and discards it), so the `ensures` value
-must be correct at EVERY `j`, not only below the binder's bound:
-* `xorN(n, v, 2^n-1)` — a RECURSIVE define, so true only for `n < fuel`;
+**The `ensures` had to be `v ⊕ (2^n - 1)`, and that is forced, not cosmetic.**  The driver's
+`hrun` is `∀ j` **unbounded** (it has `j < bd` in scope and discards it), so the `ensures` value
+must be correct at every `j`, not only below the binder's bound:
+* `xorN(n, v, 2^n-1)` — a recursive define, so true only for `n < fuel`;
 * `2^n - 1 - v` — Nat subtraction, so `0` at `j ≥ 2^n` while the X-chain gives the complement of
   `j`'s low bits.  **Unprovable**, not merely awkward;
-* `v ⊕ (2^n - 1)` — flips the low `n` bits and leaves the rest, which is EXACTLY what the circuit
+* `v ⊕ (2^n - 1)` — flips the low `n` bits and leaves the rest, which is exactly what the circuit
   does, at every `j`.  It is also what the primer already writes for a `CNOT`. -/
 
 

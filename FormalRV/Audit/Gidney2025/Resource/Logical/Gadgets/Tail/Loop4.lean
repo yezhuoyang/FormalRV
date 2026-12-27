@@ -31,11 +31,11 @@ second forces `trunc > 1460588` and the first then forces `f ≥ 21` — which i
 point below is at `f = 21` and not at `gLoop4Step`'s `f = 2`.  `gLoop4Step` has no `trunc ≤ 2^f`
 conjunct; its parent does.
 
-ONE STATEMENT, and §25/§26 already price it.  This column is `cost_call_forRange_sum_bdd` over
-`gLoop4Step` and NOTHING ELSE — no new rule, no new induction. -/
+One statement, and §25/§26 already price it.  This column is `cost_call_forRange_sum_bdd` over
+`gLoop4Step` and nothing else — no new rule, no new induction. -/
 
 /-- the parsed cell of `gLoop4`, as a function of the nine argument expressions it mentions.
-    `W4` does NOT appear in the cell — it is the trip COUNT and nothing else, exactly as `W1` is
+    `W4` does not appear in the cell — it is the trip count and nothing else, exactly as `W1` is
     absent from `l1Cell`. -/
 def l4Cell (w4 fE tr rb ab ad pb tO cb : GExpr) : Circ :=
   Circ.call "gLoop4Step"
@@ -61,8 +61,8 @@ theorem gLoop4_defines :
             (.var "addrBase") (.var "ppBase") (.var "tOff") (.var "cb")) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- trip `j` is `gLoop4Step` at cube `tOff + j·2·2^w4`.  `toff`, `t` and `meas` do NOT depend
-    on the cube, so those three collapse to a product; `cliff` reads both tables THROUGH the cube
+/-- trip `j` is `gLoop4Step` at cube `tOff + j·2·2^w4`.  `toff`, `t` and `meas` do not depend
+    on the cube, so those three collapse to a product; `cliff` reads both tables through the cube
     and does not. -/
 def l4Trip (w4 e trv tOff : Nat) (tanf tbar : Nat → Nat) (j : Nat) : Cost :=
   l4StepCost w4 e (tOff + j * 2 * 2 ^ w4) trv tanf tbar
@@ -95,7 +95,7 @@ theorem l4Total_rot_eq (w4 W4 e trv tOff : Nat) (tanf tbar : Nat → Nat) :
   simp [l4Total, l4Trip, l4StepCost]
 
 set_option maxHeartbeats 1000000 in
-/-- **`gLoop4`'s CIRCUIT HALF.**  FUEL FLOOR FROM THE PARSE:
+/-- **`gLoop4`'s circuit half.**  Fuel floor from the parse:
 `cost_call_forRange_sum_bdd` concludes at `F + 2` with the cell at `F`, and the cell is a single
 `gLoop4Step` call demanding `+32` — so `F = f + 32` and the column sits at `f + 34`.  There is no
 `⨾` spine here at all, which is why the floor is the cell's demand plus exactly the two peels
@@ -208,7 +208,7 @@ theorem measL4_app_value (F : Nat) (c : Ctx) (wE WE fE : SExpr) (wv Wv fv : Nat)
       (by rw [evalF_var_any, hf1]))
 
 set_option maxHeartbeats 1000000 in
-/-- `cliffL4` — the `Σ` whose cell moves BOTH tables, through the cube `tOff + j·2·2^w4`.
+/-- `cliffL4` — the `Σ` whose cell moves both tables, through the cube `tOff + j·2·2^w4`.
     Written at `fW = e + 1` for the reason §26d gives: it is the block's own `1 ≤ f`, and it is
     what makes `cliffL4Step`'s two ℕ subtractions honest. -/
 theorem cliffL4_app_value (F : Nat) (c : Ctx) (wE WE fE trE tE : SExpr)
@@ -318,8 +318,8 @@ theorem gLoop4_resource_is_the_parse :
       , (ResKey.clifford,
           .app "cliffL4" [.var "w4", .var "W4", .var "f", .var "trunc", .var "tOff"]) ] := rfl
 
-/-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED, and — as in §26g — **no hypothesis at all on
-    the SPEC side**.  Writing `f = e + 1` is what buys that. -/
+/-- Five keys, all five `specCostOK`-constrained, and — as in §26g — **no hypothesis at all on
+    the spec side**.  Writing `f = e + 1` is what buys that. -/
 theorem gLoop4_R_count_parsed (dim w4 W4 e trv tv : Nat) (tanf tbar : Nat → Nat) :
     specCostOK gL4Req gDefs 64 (gCtxL4 dim w4 W4 (e + 1) trv tv tanf tbar)
       (l4Total w4 W4 e trv tv tanf tbar) := by
@@ -352,10 +352,10 @@ theorem gLoop4_R_count_parsed (dim w4 W4 e trv tv : Nat) (tanf tbar : Nat → Na
       (by rw [evalF_var_any, look_L4f]) (by rw [evalF_var_any, look_L4tr])
       (by rw [evalF_var_any, look_L4t])
 
-/-- **`gLoop4`'s COLUMN HOLDS** — five keys, on the ELABORATED call, against a real `Tanf`
-    AND a real `Tbar`.
+/-- **`gLoop4`'s column holds** — five keys, on the elaborated call, against a real `Tanf`
+    and a real `Tbar`.
 
-FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only — Gidney 2025 publishes
+Faithfulness: `clifford`, `t` and `meas` are internal consistency only — Gidney 2025 publishes
 no Clifford, T or measurement column. -/
 theorem gLoop4_R_count_parsed_holds (dim w4v W4v e trv tv : Nat) (tanf tbar : Nat → Nat)
     (env : VarEnv) (off : Nat) (aenv : ArrEnv)
@@ -403,7 +403,7 @@ theorem gLoop4_witness_cost_is_nonzero :
     Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**  `Tanf ≡ 0` costs `96`; `Tbar ≡ 0` costs nothing,
+/-- **`Tanf` is load-bearing; `Tbar` is not.**  `Tanf ≡ 0` costs `96`; `Tbar ≡ 0` costs nothing,
     because each step's two phaseups are record-parity grids (`3·16` Cliffords each, whatever the
     table). -/
 theorem gLoop4_column_reads_Tanf_not_Tbar :

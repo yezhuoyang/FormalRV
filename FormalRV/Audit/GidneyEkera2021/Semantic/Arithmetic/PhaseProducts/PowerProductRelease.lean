@@ -79,15 +79,15 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 
 /-! ## §R0 The block, bound — the artifact, never a draft and never a hand-built `SpecBlock` -/
 
-/-- THE TWO PAPERS' TRANSCRIPTIONS ARE THE SAME `Circ`.  `pprBody` is GE2021's pinned parse
-(`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`), `ppRelBody` is Gidney-25's; they are DEFINITIONALLY equal, which is what
+/-- The two papers' transcriptions are the same `Circ`.  `pprBody` is GE2021's pinned parse
+(`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`), `ppRelBody` is Gidney-25's; they are definitionally equal, which is what
 lets §R1 reuse `Gidney2025.Semantic.PPReleaseLowering` instead of re-deriving it. -/
 theorem pprBody_eq_ppRelBody (K A P CB : GExpr) : pprBody K A P CB = ppRelBody K A P CB := rfl
 
 /-! ## §R1 The lowering, at an arbitrary gadget environment
 
 `FormalRV.Audit.Gidney2025.Semantic.PPReleaseLowering` proves exactly this at `gGadgets`.  The body
-is a LEAF (no `Circ.call`), so the gadget environment is inert -- but the shipped statements pin it,
+is a leaf (no `Circ.call`), so the gadget environment is inert -- but the shipped statements pin it,
 so the five theorems are re-run here with it abstract.  The proofs are the shipped ones verbatim. -/
 
 theorem ppr_cell_lower (genv : GadgetEnv) (dim k addrBase ppBase cb i s gf : Nat)

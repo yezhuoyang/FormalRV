@@ -178,7 +178,7 @@ def callRunway (bits gSep L lg runBase ancBase : Nat) : Circ := Circ.call "qclaR
   [GExpr.lit bits, GExpr.lit gSep, GExpr.lit L, GExpr.lit lg, GExpr.lit runBase,
     GExpr.lit ancBase] (MapExpr.gen (GExpr.var "#i"))
 
-/-- **`qclaRunwayAddC` FROM THE `qclaPieceAddC` ROW.** -/
+/-- **`qclaRunwayAddC` from the `qclaPieceAddC` row.** -/
 theorem runway_parsedCall (F G dim bits gSep L lg runBase ancBase : Nat) (c : Ctx)
     (h : RunLk c dim bits gSep L lg runBase ancBase) (env venv : VarEnv) :
     ∃ C : BaseCom dim,

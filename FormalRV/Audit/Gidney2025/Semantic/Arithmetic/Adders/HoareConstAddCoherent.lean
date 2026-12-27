@@ -878,7 +878,7 @@ theorem output_basis (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
 
 /-! ## §5 The row: the channel on the parsed family, the prepared row, its placement
 
-The row's first binder is the placement `base`.  `Block` takes ONE command (the language places
+The row's first binder is the placement `base`.  `Block` takes one command (the language places
 circuits, not rows), so a placement-bound row is stated one placement at a time: `PlacedRow`
 (`QParamSpec/Hoare/PlacedRow.lean`, re-exported here) is `Block`'s body at `base := off` of the
 command placed at `off`, and `placedRow_iff_block` shows it is exactly `Block` when the command does
@@ -1044,7 +1044,7 @@ theorem values_withBase (c : Ctx) (dim off0 W cb d flag : Nat)
     by simpa [Ctx.withVar, Ctx.lookupVar] using! hv.hflag,
     by simp [Ctx.withVar, Ctx.lookupVar]⟩
 
-/-- THE ROW'S CLAUSE at one amplitude: the parsed `requires`, `assumes` and `ensures` of
+/-- The row's clause at one amplitude: the parsed `requires`, `assumes` and `ensures` of
 the command placed at `base`, proved from the lowered body (this unit is an arithmetic
 primitive; its own callees' rows are the boundary of the coherent chain and are not consumed) -/
 theorem block_clause (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
@@ -1079,7 +1079,7 @@ theorem placed (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
   intro α hr
   exact block_clause masked F c dim off W cb d flag hv α hr
 
-/-- THE ROW AT EVERY PLACEMENT -/
+/-- The row at every placement -/
 theorem placed_row (masked : Bool) (F : Nat) (c : Ctx) (dim off0 W cb d flag : Nat)
     (hv : Values c dim off0 W cb d flag) :
     PlacedRow (row masked) gDefs F c dim (fun off ↦ commandAt masked dim off W cb d flag) :=
@@ -1117,7 +1117,7 @@ theorem parsed_masked_at (F G : Nat) (c : Ctx) (dim off W cb d flag : Nat) (env 
 
 A per-basis consumer takes the row's clause at `base := off` (proved above, or hypothesised),
 instantiates the amplitude binder at the one-label amplitude of its basis input (spectator bits
-included: the `assumes` names every wire, so the one-label member IS the basis input), and
+included: the `assumes` names every wire, so the one-label member is the basis input), and
 reads its output cells off the row's `ensures` alone (the record band is what the row forgets —
 `satCells_of_forgetRest`).  Were the row wrong, this derivation — and every row above it —
 would have nothing to consume. -/
@@ -1216,7 +1216,7 @@ theorem family_delta (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
     rw [delta_amplitude masked c dim W p0 hm p hp, ite_eq_right hne, zero_smul]
   · intro h; exact absurd hm h
 
-/-- THE CELLS TRIPLE FROM THE PLACED ROW ALONE: any cell lists `L` (pinning the bands to the
+/-- The cells triple from the placed row alone: any cell lists `L` (pinning the bands to the
 operand `x` and, masked, the flag `s`: every basis input meeting `L` is the row's input label
 at its own spectator bits) and `M` (read off the output label, off the record band) -/
 theorem cells_of_placed (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
@@ -1314,7 +1314,7 @@ theorem commandAt_zero (masked : Bool) (dim W cb d flag : Nat) :
   simp only [commandAt, HoareConstAddChain.command, shiftGate_zero,
     ConstAdders.addNoCarryComAt_zero]
 
-/-- a basis input pinned on the flag, the three rails and the record band IS the row's input
+/-- a basis input pinned on the flag, the three rails and the record band is the row's input
 label at its own spectator bits -/
 theorem labIn_of_facts (masked : Bool) (dim off W cb flag s x : Nat) (f : Nat → Bool)
     (hflag : masked = true → f (off + flag) = s.testBit 0)

@@ -30,31 +30,31 @@ open FormalRV.QParam (elabAt)
 **The spec pre-flight** (`scripts/lean_checks/ProbeSpecPreflight.lean`) on the three columns this
 section serves:
 
-  `gLoop4Step`   `--pin W4=2,ell=2,j=0,f=2,trunc=2000000,P=1`  → **AGREES** at `w4 = 2,3,4,5`
-  `gLoop4`       `--pin W4=2,ell=2,f=21,trunc=2000000,P=1`     → **AGREES** at `w4 = 2,3,4,5`
-  `gUnloop3Step` `--pin j=2,k=0,W3a=3,W3b=1,ell=2,modulus=3`   → **AGREES** at `w3 = 2,3,4,5`
+  `gLoop4Step`   `--pin W4=2,ell=2,j=0,f=2,trunc=2000000,P=1`  → **agrees** at `w4 = 2,3,4,5`
+  `gLoop4`       `--pin W4=2,ell=2,f=21,trunc=2000000,P=1`     → **agrees** at `w4 = 2,3,4,5`
+  `gUnloop3Step` `--pin j=2,k=0,W3a=3,W3b=1,ell=2,modulus=3`   → **agrees** at `w3 = 2,3,4,5`
 
-all five keys compared separately, **0 DIVERGES**, every point GROUND and fuel-stable.
+all five keys compared separately, **0 diverges**, every point ground and fuel-stable.
 
-ONE FAMILY, THREE COLUMNS.  §22's header names `toffVent`/`czVent`/`cliffVent` as one ledger
+One family, three columns.  §22's header names `toffVent`/`czVent`/`cliffVent` as one ledger
 family, and it is exactly what separates `gLoop3Step` (vent-free) from its two twins.  It is
-built ONCE here, at arbitrary widths and an arbitrary table.
+built once here, at arbitrary widths and an arbitrary table.
 
-**A CZ IS THREE CLIFFORDS, AND THE ARTIFACT'S `czParity` COUNTS CZ GATES, NOT CLIFFORDS.**
-A phaseup cell emits `Circ.ctrl _ (Circ.Rz _ 0)`; MEASURED on the elaborate, one such gate prices
+**A CZ is three Cliffords, and the artifact's `czParity` counts CZ gates, not Cliffords.**
+A phaseup cell emits `Circ.ctrl _ (Circ.Rz _ 0)`; measured on the elaborate, one such gate prices
 to `{ cliff := 3 }`.  `cliffVent`/`cliffL4Step`/`cliffU3Step` all carry
 the `3 *` in the artifact, and `gParityGrid_cost` below charges three a cell, so the two sides
 multiply by three in the same place. -/
 
-/-- `cliffPPTotal(k)` — the power-product bracket, opened AND released. -/
+/-- `cliffPPTotal(k)` — the power-product bracket, opened and released. -/
 def cliffPPTotalN (k : Nat) : Nat := 5 * (2 ^ k - k - 1) + 2 * k + 2
 
 /-- `toffVent(n)` — the two half-brackets' Toffolis (and, identically, their measurements). -/
 def toffVentN (n : Nat) : Nat := (2 ^ (n / 2) - n / 2 - 1) + (2 ^ (n - n / 2) - (n - n / 2) - 1)
 
-/-- `Circ.cif` is TRANSPARENT to the cost walk, as a theorem on the elaborate — the classical
+/-- `Circ.cif` is transparent to the cost walk, as a theorem on the elaborate — the classical
     guard never reaches the tally.  §17a's `cif_fan_cost` uses this fact through `rfl` on a leaf
-    body; a CALL body needs it as a lemma. -/
+    body; a call body needs it as a lemma. -/
 theorem cost_cif_body {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e : GExpr) (b : Circ)
     (c : Cost) (h : (elabAt gGadgets aenv f env b).costN? 0 lenv aenv = some c) :
     (elabAt gGadgets aenv (f + 1) env (Circ.cif e b)).costN? 0 lenv aenv = some c := by
@@ -62,7 +62,7 @@ theorem cost_cif_body {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e : GExpr) 
 
 /-! **One record-parity grid** (`docs/design/GIDNEY2025_PHASEUP_PARITY.md`).  A phaseup
 is one grid: cell `(mL, mH)` is `when ⊕ i < W . (c[…] ∧ bit): CZ(…)`.  The kept parity costs its CZ
-ONCE (`costN?_cifPar`), whatever the records and the mask: three Cliffords a cell. -/
+once (`costN?_cifPar`), whatever the records and the mask: three Cliffords a cell. -/
 set_option maxHeartbeats 1000000 in
 theorem gParityGrid_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (kLE kHE nE recE loE hiE : GExpr) (q : GPred) (kLv kHv : Nat)
@@ -98,16 +98,16 @@ theorem gParityGrid_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §25b The two inlined blocks of `gLoop4Step`, each as its own theorem
 
-**A `_` FOR AN INLINED BODY DOES NOT ELABORATE.**  `cost_embed`/`cost_cif_body` determine their
-body `b` by unifying their CONCLUSION with the goal, so an argument that is itself a `cost_seq`
-chain leaves `elabAt f env ?b =?= ?A ⨾ ?B` unsolvable.  MEASURED: written inline, both blocks below
+**A `_` for an inlined body does not elaborate.**  `cost_embed`/`cost_cif_body` determine their
+body `b` by unifying their conclusion with the goal, so an argument that is itself a `cost_seq`
+chain leaves `elabAt f env ?b =?= ?A ⨾ ?B` unsolvable.  Measured: written inline, both blocks below
 fail with an application type mismatch naming exactly that metavariable.  Stated as theorems with
 the constructors spelled out, they elaborate — and the first of them says, as a theorem rather than
-as a remark, that the artifact's INLINED `gidneyModAddBack` costs what the CALL costs. -/
+as a remark, that the artifact's inlined `gidneyModAddBack` costs what the call costs. -/
 
-/-- **THE INLINED `gidneyModAddBack` COSTS EXACTLY `backCost`.**  `CX ⨾ conditionalAddPNC(j+2)
+/-- **The inlined `gidneyModAddBack` costs exactly `backCost`.**  `CX ⨾ conditionalAddPNC(j+2)
     ⨾ H ⨾ measure ⨾ when: X` — the callee's body verbatim, with its measurement at the caller's
-    own next free slot.  `Circ.costN?` prices by CONSTRUCTOR and never by slot, so the vector is
+    own next free slot.  `Circ.costN?` prices by constructor and never by slot, so the vector is
     `gidneyModAddBack`'s unchanged.
 
     `gLoop4Step`'s chain does not use it: the artifact writes those five statements at top level,
@@ -136,10 +136,10 @@ theorem backInline_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     Cost.mk.injEq, show j + 1 + 1 = j + 2 from rfl]
   and_intros <;> first | omega | trivial
 
-/-- the `when c[wrapflag]:` block — a second `lookupPP` at the OTHER cube, `gidneyCompare` under
-    an `@ shift`, and the `mxDescending` that releases it.  The guard is charged NOTHING and the
-    body is charged IN FULL: `Circ.costN?` prices a `cif` by its body, which is what makes the
-    `resource` line a WORST-CASE bound and not an expectation. -/
+/-- the `when c[wrapflag]:` block — a second `lookupPP` at the other cube, `gidneyCompare` under
+    an `@ shift`, and the `mxDescending` that releases it.  The guard is charged nothing and the
+    body is charged in full: `Circ.costN?` prices a `cif` by its body, which is what makes the
+    `resource` line a worst-case bound and not an expectation. -/
 -- The fuel is a bounded variable, `(F : Nat) (hF : 24 ≤ F)`, not a literal `f + 24`: a form
 -- `(elabAt … (f + 24) …)` applies only at a fuel literally of that shape, so a caller whose spine
 -- hands this cell `f + 20` would have to pass `f - 4`, which ℕ truncates.  The bounded form holds at
@@ -171,22 +171,22 @@ theorem cmpBlock_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (F : Nat) (hF : 
 
 /-! ### §25c `gLoop4Step` — the eighteenth column, and the first with a vent
 
-THIRTEEN STATEMENTS, EVERY ONE OF THEM ALREADY PRICED: `cxCascade` ×2 (§6b), `lookupPP` ×2
-(§20), `gidneyModAddSub` (§22a), `mxDescending` ×2 (§6b), the INLINED `gidneyModAddBack` (§25b),
+Thirteen statements, every one of them already priced: `cxCascade` ×2 (§6b), `lookupPP` ×2
+(§20), `gidneyModAddSub` (§22a), `mxDescending` ×2 (§6b), the inlined `gidneyModAddBack` (§25b),
 the `when` block (§25b), `powerProduct` ×2 and `powerProductRelease` ×2 (§20), and the two vent
 bands of §25a.
 
-THE FUEL FLOOR IS COMPUTED FROM THE PARSE, NOT RAISED UNTIL IT STOPPED MOVING.  The body is a
+The fuel floor is computed from the parse, not raised until it stopped moving.  The body is a
 13-statement `⨾` spine, so statement `i` (0-based) elaborates at `F₀ − 1 − i` and the last at
 `F₀ − 12`.  The deepest demand is the `when` block at `i = 5`: `1` for the `cif`, then §25b's `24`
 ⇒ `F₀ − 6 ≥ 25`, i.e. `F₀ ≥ 31`; the call itself is one more.  Hence `f + 32`.
-A CALL PEEL IS A LEVEL OF ITS OWN ON TOP OF THE `.seq`. -/
+A call peel is a level of its own on top of the `.seq`. -/
 
 -- `Gidney2025.prog` writes the five statements of the inlined `gidneyModAddBack` at top level
 -- with absolute wire indices, and only `conditionalAddPNC` carries `@ shift(accBase)`, so they are
 -- five links of the top-level spine rather than one `Circ.embed` subterm.
 -- Transcribed from the compiler's own printout of the parse, not hand-written.  Note the
---   parentheses: `⨾` is `infixr:25`, BELOW `=` at 50, so without them it swallows the equation.
+--   parentheses: `⨾` is `infixr:25`, below `=` at 50, so without them it swallows the equation.
 theorem gLoop4Step_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gLoop4Step" = some d
       ∧ d.params = ["w4", "f", "trunc", "resBase", "accBase", "addrBase", "ppBase", "j",
@@ -313,7 +313,7 @@ theorem gLoop4Step_defines :
                                             (MapExpr.gen (GExpr.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- the step's vector, written at `f = e + 1` so that every field is ADDITIVE — `1 ≤ f` is the
+/-- the step's vector, written at `f = e + 1` so that every field is additive — `1 ≤ f` is the
     block's own `requires`, and writing `e + 1` is what discharges `gidneyAddNoCarry`'s `n = j + 2`
     and `conditionalAddPNC`'s `W = j + 2` without a monus anywhere. -/
 def l4StepCost (w4 e tv trv : Nat) (tanf tbar : Nat → Nat) : Cost :=
@@ -336,16 +336,16 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (hwE : wE.eval eenv aenv = w4v) (hfE : fE.eval eenv aenv = e + 1)
     (htrE : trE.eval eenv aenv = trv) (htE : tE.eval eenv aenv = tv)
     (hw : 2 ≤ w4v)
-    -- THE FOUR EXTRA SPINE LINKS, PAID AS A SIDE CONDITION RATHER THAN AS DEPTH.
+    -- The four extra spine links, paid as a side condition rather than as depth.
     -- The deepest cell (`cmpBlock_elab_cost`) needs fuel ≥ 24 and the lengthened spine hands it
     -- `f + 20`, so `4 ≤ f` is exactly what makes that sufficient.  Raising the theorem's fuel to
-    -- `f + 36` instead would ALSO work and is what I tried first — but it deepens elaboration for
+    -- `f + 36` instead would also work and is what I tried first — but it deepens elaboration for
     -- every caller, and the concrete instantiations downstream then failed to converge at four
     -- million heartbeats.  A bound costs nothing at elaboration time.
     (hf : 4 ≤ f) :
     -- `cmpBlock_elab_cost` is what made this necessary: it was written `lemma eenv lenv f`, so it
     --   could be applied only at a fuel literally of shape `f + 24`, and `f - 4` is not expressible
-    --   in ℕ.  It now takes a BOUNDED fuel (`F` with `24 ≤ F`), which turns "four more depth" into
+    --   in ℕ.  It now takes a bounded fuel (`F` with `24 ≤ F`), which turns "four more depth" into
     --   "four more slack" — a hypothesis instead of a deeper elaboration.
     (elabAt gGadgets aenv (f + 32) eenv
         (Circ.call "gLoop4Step" [wE, fE, trE, rbE, abE, adE, pbE, jE, tE, cbE]
@@ -356,8 +356,8 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       FormalRV.QParam.elab_call_idM gGadgets aenv (f + 31) eenv hfind
         [wE, fE, trE, rbE, abE, adE, pbE, jE, tE, cbE] hm,
       hparams, hbody,
-      -- SIXTEEN ones, not twelve: seventeen spine links now.  The BASE drops four (f+19 → f+15)
-      --   so the TOTAL is unchanged, and every cell below takes an offset four lower.
+      -- Sixteen ones, not twelve: seventeen spine links now.  The base drops four (f+19 → f+15)
+      --   so the total is unchanged, and every cell below takes an offset four lower.
       show f + 31 = f + 15 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1
         from by omega]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq

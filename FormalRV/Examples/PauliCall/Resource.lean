@@ -54,13 +54,13 @@ theorem d94_bit_lookup : d94.find? (fun p => p.1 == "bit")
                      body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
 
-/-- THE PARSE, PINNED.  The program is ONE call, and its map is the identity — which is why the
+/-- The parse, pinned.  The program is one call, and its map is the identity — which is why the
     `elabAt` door inlines it at all. -/
 theorem p94_is_the_parse :
     p94 = Circ.call "loadConst" [GExpr.var "n", GExpr.var "cst"] MapExpr.idM := rfl
 
-/-- §8.1 **THE GADGET, PRICED — STATED IN GENERAL ARGUMENT EXPRESSIONS.**  `program` passes
-    `var "n"` and `var "cst"`, not literals, and `Circ.substE` SUBSTITUTES WITHOUT EVALUATING; a
+/-- §8.1 **the gadget, priced — stated in general argument expressions.**  `program` passes
+    `var "n"` and `var "cst"`, not literals, and `Circ.substE` substitutes without evaluating; a
     literal-only lemma could not be cited at the call site without a normalisation step. -/
 
 theorem loadConst_cost_G (F : Nat) (env : List (String × Nat)) (wE kE : GExpr) :
@@ -91,7 +91,7 @@ theorem loadConst_cost (W K F : Nat) (env : List (String × Nat)) :
   loadConst_cost_G F env (GExpr.lit W) (GExpr.lit K)
 
 
-/-- §8.2 **THE PROGRAM, PRICED.**  It IS the call, so this is §8.1 at the program's own
+/-- §8.2 **the program, priced.**  It is the call, so this is §8.1 at the program's own
     variables — no second proof, and no re-derivation of the bitmask sum. -/
 theorem p94_cost (N C F : Nat) (env : List (String × Nat)) :
     Circ.cost? (("n", N) :: ("cst", C) :: env) []
@@ -124,7 +124,7 @@ theorem r94L_resource_is_not_empty : r94L.resource ≠ [] := by rw [r94L_parse];
 theorem r94_resource_is_not_empty : r94.resource ≠ [] := by rw [r94_parse]; simp
 
 
-/-- §8.3 **THE GADGET'S COLUMN.** -/
+/-- §8.3 **the gadget's column.** -/
 theorem r94L_specCostOK (F : Nat) (c : Ctx) (W K : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hk : c.lookupVar "k" = ((K : ℕ) : ℂ)) :
     specCostOK r94L d94 (F + 2) c
@@ -148,7 +148,7 @@ theorem r94L_specCostOK (F : Nat) (c : Ctx) (W K : Nat)
   · trivial
 
 
-/-- §8.4 **THE PROGRAM'S COLUMN.** -/
+/-- §8.4 **the program's column.** -/
 theorem r94_specCostOK (F : Nat) (c : Ctx) (N C : Nat)
     (hn : c.lookupVar "n" = ((N : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((C : ℕ) : ℂ)) :
     specCostOK r94 d94 (F + 2) c
@@ -197,9 +197,9 @@ theorem r94L_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W K : Nat)
   have h2 := hcol _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- INHABITED, AND AT THE RUNG-4 TRAP.  `93`'s defect was that `n` is right exactly at
-    `cst = 2^n − 1`; this rung inherits the SAME expression, so the same coincidence exists here and
-    the control is chosen off it: at `n = 5, cst = 21` the circuit costs `3` and the row REFUSES
+/-- Inhabited, and at the rung-4 trap.  `93`'s defect was that `n` is right exactly at
+    `cst = 2^n − 1`; this rung inherits the same expression, so the same coincidence exists here and
+    the control is chosen off it: at `n = 5, cst = 21` the circuit costs `3` and the row refuses
     `5`, while at `n = 4, cst = 15` the two agree. -/
 
 theorem r94_refutes_the_width_at_a_sparse_constant (F : Nat) (c : Ctx)

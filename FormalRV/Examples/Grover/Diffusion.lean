@@ -372,7 +372,7 @@ theorem mcz_chain_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
     refine FormalRV.QParamSpec.lower_seq_eq aenv
       (andChain_lowered_eq aenv env envL (fu + 2) off _ _) ?_
     refine FormalRV.QParamSpec.lower_seq_eq aenv hkicklow ?_
-    -- FUEL SHIFTED BY ONE — see `GroverDepth.mcz_supports_chain`.
+    -- Fuel shifted by one — see `GroverDepth.mcz_supports_chain`.
     rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl]
     exact andChain_reverse_lowered_eq aenv env envL (fu + 1) off _ _
 
@@ -505,7 +505,7 @@ theorem conjUpto_eq_true_iff (off : Nat) (h : Nat → Bool) :
         rw [show off + (j + 2) = off + j + 2 by omega] at hj
         exact hj
 
-/-- At `j = n − 2` it is exactly "every wire of the band `[base, base+n)` is SET". -/
+/-- At `j = n − 2` it is exactly "every wire of the band `[base, base+n)` is set". -/
 theorem conjUpto_band_iff (base n : Nat) (h2 : 2 ≤ n) (h : Nat → Bool) :
     conjUpto base h (n - 2) = true ↔ ∀ i, i < n → h (base + i) = true := by
   rw [conjUpto_eq_true_iff base h (n - 2)]
@@ -513,8 +513,8 @@ theorem conjUpto_band_iff (base n : Nat) (h2 : 2 ≤ n) (h : Nat → Bool) :
   · intro hc i hi; exact hc i (by omega)
   · intro hc i hi; exact hc i (by omega)
 
-/-- **THE BRIDGE `hDmid` NEEDS.**  Conjugating by the ALL-FLIP X mask turns `mcz`'s
-    "the band is ALL ONE" into `hDmid`'s "the band is ALL ZERO".  ∀ `n ≥ 2`, ∀ `g`. -/
+/-- **The bridge `hDmid` needs.**  Conjugating by the all-flip X mask turns `mcz`'s
+    "the band is all one" into `hDmid`'s "the band is all zero".  ∀ `n ≥ 2`, ∀ `g`. -/
 theorem conjUpto_maskPerm_all_zero (base n : Nat) (h2 : 2 ≤ n) (g : Nat → Bool) :
     conjUpto base (maskPerm base (fun _ => false) n g) (n - 2) = true
       ↔ ∀ i, i < n → g (base + i) = false := by
@@ -532,9 +532,9 @@ theorem conjUpto_maskPerm_all_zero (base n : Nat) (h2 : 2 ≤ n) (g : Nat → Bo
 
 /-! ## §M2. `MidSpec`, restricted to the labels the diffusion actually feeds it -/
 
-/-- `MidSpec`'s `∀ g` ranges over labels whose ANCILLA wires are DIRTY, and
-    `mcz_masked_body_is_not_a_MidSpec` proves NO ancilla-using gadget can meet it.  THIS is the
-    same statement restricted to labels that vanish OUTSIDE the band — which is exactly the set
+/-- `MidSpec`'s `∀ g` ranges over labels whose ancilla wires are dirty, and
+    `mcz_masked_body_is_not_a_MidSpec` proves no ancilla-using gadget can meet it.  This is the
+    same statement restricted to labels that vanish outside the band — which is exactly the set
     `diffusion_half_of_bandSpan` ever applies `Dmid` to.  The `±1` is copied verbatim from
     `MidSpec`, so it is at ℤ; `midSpecOffBandZero_of_midSpec` is the type-level check of that. -/
 def MidSpecOffBandZero (dim base n : Nat) (Dmid : Square dim) : Prop :=
@@ -542,7 +542,7 @@ def MidSpecOffBandZero (dim base n : Nat) (Dmid : Square dim) : Prop :=
     Dmid * f_to_vec dim g
       = (if (∀ i, i < n → g (base + i) = false) then -1 else 1) • f_to_vec dim g
 
-/-- The restriction really is a WEAKENING of `MidSpec` — same `±1`, same `•`, same everything. -/
+/-- The restriction really is a weakening of `MidSpec` — same `±1`, same `•`, same everything. -/
 theorem midSpecOffBandZero_of_midSpec {dim base n : Nat} {D : Square dim}
     (h : MidSpec dim base n D) : MidSpecOffBandZero dim base n D :=
   fun g _ => h g
@@ -612,8 +612,8 @@ theorem diffusion_from_bandSpan_clean (dim base n : Nat) (hfit : base + n ≤ di
   congr 1
   module
 
-/-- **THE DIFFUSION HALF, ON `BandSpan` ALONE PLUS THE RESTRICTED MIDDLE.**
-    Conclusion IDENTICAL to `diffusion_half_of_bandSpan`'s, character for character. -/
+/-- **The diffusion half, on `BandSpan` alone plus the restricted middle.**
+    Conclusion identical to `diffusion_half_of_bandSpan`'s, character for character. -/
 theorem diffusion_half_of_bandSpan_clean (hBS : BandSpan)
     (dim base n : Nat) (hfit : base + n ≤ dim) (Dmid : Square dim)
     (hDmid : MidSpecOffBandZero dim base n Dmid) (α : Nat → ℂ) :
@@ -649,9 +649,9 @@ theorem grover_iterate_on_superOf_clean (hBS : BandSpan)
 
 /-! ## §M4. The `mcz` gadget as an unconditional `BasisAct`, both arms -/
 
-/-- **THE GADGET'S OWN LOWERING IS A DIAGONAL SIGN FLIP, ∀ LABEL, ∀ WIDTH `n ≥ 2`.**
-    `mark` is the HONEST mark (no ancilla assumption inside the `BasisAct`), and the last conjunct
-    identifies it with the band conjunction exactly on the CLEAN-ancilla labels.  Both arms of
+/-- **The gadget's own lowering is a diagonal sign flip, ∀ label, ∀ width `n ≥ 2`.**
+    `mark` is the honest mark (no ancilla assumption inside the `BasisAct`), and the last conjunct
+    identifies it with the band conjunction exactly on the clean-ancilla labels.  Both arms of
     `mcz`'s compile-time `ite` are covered: `n = 2` is the bare `CZ` (no ancilla, so the clean
     hypothesis is vacuous there), `n ≥ 3` is the AND chain. -/
 theorem mcz_gadget_basisAct {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat)
@@ -684,7 +684,7 @@ theorem mcz_gadget_basisAct {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu 
 
 /-! ## §M5. `hDmid` inhabited at abstract `n`, on the restricted spec -/
 
-/-- **THE MASK CONJUGATION, ∀ `n ≥ 2`.**  Given ONLY that some matrix is a sign flip at a
+/-- **The mask conjugation, ∀ `n ≥ 2`.**  Given only that some matrix is a sign flip at a
     mark that agrees with the band conjunction on the clean-ancilla labels, the X-masked
     conjugate satisfies `hDmid`'s equation on every off-band-zero label.  `mcz` is the intended
     input but nothing here is `mcz`-specific. -/
@@ -707,7 +707,7 @@ theorem midSpecOffBandZero_of_masked_gadget {dim base anc n : Nat}
   show mark (maskPerm base (fun _ => false) n g) = true ↔ _
   rw [hmark _ hclean, conjUpto_maskPerm_all_zero base n h2 g]
 
-/-- For EVERY band width `n ≥ 2`, the `mcz` gadget's OWN lowering,
+/-- For every band width `n ≥ 2`, the `mcz` gadget's own lowering,
     X-masked by the all-flip band, satisfies `hDmid`'s equation at every label the diffusion feeds
     it.  This is the ∀-`n` generalisation of `midSpec_zero` / `midSpec_one` / `midSpec_two`. -/
 theorem midSpecOffBandZero_mcz {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu base : Nat)
@@ -745,7 +745,7 @@ theorem superOf_congr {dim : Nat} {ι : Type} (S : Finset ι) (α β : ι → �
   refine Finset.sum_congr rfl (fun x hx => Finset.sum_congr rfl (fun y hy => ?_))
   rw [h x hx, h y hy]
 
-/-- **THE ORACLE MARKS EXACTLY THE LABEL `s`.**  The gadget's honest mark, X-masked by
+/-- **The oracle marks exactly the label `s`.**  The gadget's honest mark, X-masked by
     `Nat.testBit s`, holds at `bandAssign base n x` iff `x = s`. -/
 theorem mcz_masked_marks_exactly_one {base anc n : Nat} {mark : (Nat → Bool) → Bool}
     (h2 : 2 ≤ n) (hna : n ≤ anc)
@@ -762,11 +762,11 @@ theorem mcz_masked_marks_exactly_one {base anc n : Nat} {mark : (Nat → Bool) �
   rw [hmark _ hclean, conjUpto_band_iff base n h2]
   exact masked_marks_exactly_one base n s x hs hx
 
-/-- **ONE GROVER ITERATE AT ABSTRACT BAND WIDTH `n`, BOTH HALVES FROM THE `mcz`
-    GADGET'S OWN LOWERING, CONDITIONAL ON `BandSpan` AND NOTHING ELSE.**
+/-- **One Grover iterate at abstract band width `n`, both halves from the `mcz`
+    gadget's own lowering, conditional on `BandSpan` and nothing else.**
 
-    ONE unitary `U` — extracted by the shipped `comUnitary` from the program's own
-    `elabAt … "mcz" … |>.toBaseCom` — serves BOTH halves: X-masked by `Nat.testBit s` it is the
+    One unitary `U` — extracted by the shipped `comUnitary` from the program's own
+    `elabAt … "mcz" … |>.toBaseCom` — serves both halves: X-masked by `Nat.testBit s` it is the
     oracle, X-masked by the all-flip band and conjugated by `bandMat` it is the diffusion.  The
     amplitude law is Grover's: negate the marked label, then invert about the mean.
 
@@ -822,14 +822,14 @@ theorem grover_iterate_mcz_forall_n (hBS : BandSpan) {dim : Nat} (aenv : ArrEnv)
 
 /-! ## §M7. Non-vacuity controls -/
 
-/-- CONTROL A: §M5 is inhabited at a REAL chain setting — `n = 6`, `anc = 7`, `m = 3` genuine loop
+/-- Control A: §M5 is inhabited at a real chain setting — `n = 6`, `anc = 7`, `m = 3` genuine loop
     trips.  No hypotheses beyond `dim`. -/
 theorem control_midSpec_chain_nonempty {dim : Nat} (base : Nat) (hdim : base + 7 + 6 < dim) :
     ∃ D : Square dim, MidSpecOffBandZero dim base 6 D :=
   midSpecOffBandZero_forall_n base 7 6 (by omega) (by omega) (by omega)
 
-/-- CONTROL B: the restricted spec is NOT vacuous — its `∀ g` quantifier is INHABITED, and both
-    branches of the `if` are REACHED.  `bandAssign base n 0` is all-zero on the band (the `−1`
+/-- Control B: the restricted spec is not vacuous — its `∀ g` quantifier is inhabited, and both
+    branches of the `if` are reached.  `bandAssign base n 0` is all-zero on the band (the `−1`
     branch) and `bandAssign base n 1` is not (the `+1` branch), at every `n ≥ 1`. -/
 theorem control_midSpecOffBandZero_both_branches (base n : Nat) (hn : 1 ≤ n) :
     ((∀ w, ¬ (base ≤ w ∧ w < base + n) → bandAssign base n 0 w = false)
@@ -844,8 +844,8 @@ theorem control_midSpecOffBandZero_both_branches (base n : Nat) (hn : 1 ≤ n) :
     rw [bandAssign_band_bit base n 1 0 (by omega)] at h0
     exact Bool.noConfusion h0
 
-/-- CONTROL C: `MidSpecOffBandZero` really is STRICTLY weaker than `MidSpec` — the `mcz` body at
-    `n = 3` satisfies the restricted one and PROVABLY NOT the full one.  So the restriction is
+/-- Control C: `MidSpecOffBandZero` really is strictly weaker than `MidSpec` — the `mcz` body at
+    `n = 3` satisfies the restricted one and provably not the full one.  So the restriction is
     load-bearing, not decoration. -/
 theorem control_restriction_is_strict (dim : Nat) (hdim : 4 < dim) :
     MidSpecOffBandZero dim 0 3
@@ -867,8 +867,8 @@ theorem control_restriction_is_strict (dim : Nat) (hdim : 4 < dim) :
   rw [mczMark_eq_conjUpto 0 4 0 (by omega) _ hclean]
   exact conjUpto_maskPerm_all_zero 0 3 (by omega) g
 
-/-- CONTROL E — **THE RESTRICTED SPEC IS NOT DISCHARGED BY DOING NOTHING.**  The identity does
-    NOT satisfy `MidSpecOffBandZero` at any `base`, `n`: the all-zero band label must pick up a
+/-- Control E — **the restricted spec is not discharged by doing nothing.**  The identity does
+    not satisfy `MidSpecOffBandZero` at any `base`, `n`: the all-zero band label must pick up a
     genuine `−1`.  So §M3/§M5 are not certifying a trivial obligation. -/
 theorem control_midSpecOffBandZero_not_identity (dim base n : Nat) :
     ¬ MidSpecOffBandZero dim base n 1 := by
@@ -886,7 +886,7 @@ theorem control_midSpecOffBandZero_not_identity (dim base n : Nat) :
   · exact absurd hc (by norm_num)
   · exact f_to_vec_ne_zero dim _ hc
 
-/-- CONTROL F: **THE CAPSTONE APPLIES AT A SETTING WHERE THE AND CHAIN REALLY RUNS.**
+/-- Control F: **the capstone applies at a setting where the AND chain really runs.**
     `dim = 20`, `base = 0`, `n = 6`, `anc = 7`, `s = 5` ⇒ the chain arm with `m = 3` genuine loop
     trips and a six-wire conjunction.  Every hypothesis of §M6 is discharged here, so it is not
     being read only at the degenerate `n = 2` point. -/

@@ -216,8 +216,8 @@ theorem gLoop2Step_lookup :
            SExpr.var "n"] :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **THE `.prog`'s `loop2Step` IS `Loop2Arith.loop2StepNat`.**
-`cl ≤ n` is the block's own `requires` conjunct and it is spent HERE, on the `SExpr.sub` inside
+/-- **The `.prog`'s `loop2Step` is `Loop2Arith.loop2StepNat`.**
+`cl ≤ n` is the block's own `requires` conjunct and it is spent here, on the `SExpr.sub` inside
 `l2thr` — a second, independent reason that conjunct is load-bearing. -/
 theorem gLoop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Nat)
     (hCL : SExpr.evalF gDefs (F + 3) c CL = ((clv : Nat) : ℂ))
@@ -251,7 +251,7 @@ theorem gLoop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv 
 
 /-! ## §5 The inverse chain — `unloop2Step`
 
-THE SAME DESCENT, AND `gL2Thr_value` IS REUSED VERBATIM: both `u2borrow` and `u2add` call the
+The same descent, and `gL2Thr_value` is reused verbatim: both `u2borrow` and `u2add` call the
 same `l2thr`.  `u2borrow`'s `iteCmp` guard is on the INPUT's bit `n`, exactly as `l2fix`'s is on
 its own input's — so `valN_iteCmp_eq` + `gBit_app_value` carry over unchanged. -/
 
@@ -404,7 +404,7 @@ theorem gUnloop2Step_lookup :
            SExpr.var "n"] :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **THE `.prog`'s `unloop2Step` IS `Loop2Arith.unloop2StepNat`.** -/
+/-- **The `.prog`'s `unloop2Step` is `Loop2Arith.unloop2StepNat`.** -/
 theorem gUnloop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv : Nat)
     (hCL : SExpr.evalF gDefs (F + 3) c CL = ((clv : Nat) : ℂ))
     (hMD : SExpr.evalF gDefs (F + 3) c MD = ((mdv : Nat) : ℂ))
@@ -439,8 +439,8 @@ theorem gUnloop2Step_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv n
 
 section AntiVacuity
 
-/-- CONTROL.  `cl ≤ n` is REALLY spent, and on the `SExpr.sub` inside `l2thr`: ℕ subtraction is
-MONUS and ℂ subtraction is not.  At `clW = 1, n = 0` the artifact's exponent is `-1` and
+/-- Control.  `cl ≤ n` is really spent, and on the `SExpr.sub` inside `l2thr`: ℕ subtraction is
+monus and ℂ subtraction is not.  At `clW = 1, n = 0` the artifact's exponent is `-1` and
 `l2thrNat`'s is `0`, so the two readings differ by a factor of two.  `valN_sub`'s `hle` is the
 only thing keeping them together, and it is the block's own `requires` conjunct. -/
 theorem l2thr_exponent_diverges_without_cl_le_n :

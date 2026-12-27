@@ -4,23 +4,23 @@ import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesClose
 /-!
 # The `outcomes` row of `Shor.prog`
 
-`vanillaShor_outcomes_direct` proves the PARSED `outcomes` row (`specOutcomesOf shShorReq …`) at
+`vanillaShor_outcomes_direct` proves the parsed `outcomes` row (`specOutcomesOf shShorReq …`) at
 every modulus, with every hypothesis of `OutcomesClose.vanillaShor_outcomes_closed` (`hbound`,
 `hw`, `hterm`) discharged and the loop fact taken from the direct circuit proof of the controlled
 multiplication (`WireA.nparH_then_loop`); `vanillaShor_outcomes_at_blockCtx` states it at the
 block's own context.  `Compilation/SourceRow` consumes the row, and `Compilation/IdealRun` and
 `Compilation/ArtifactMeetsPrintedSpec` the decodes.
 
-* §1  `qftInv_call_lowers` — the `qftInv` CALL lowers at ANY caller environment (the standalone
+* §1  `qftInv_call_lowers` — the `qftInv` call lowers at any caller environment (the standalone
       `QftInv.qftInv_lower` lowered only the body at a literal env).
 * §2  the three mechanical decodes: `shBound_re` (the parsed bound evaluates to
       `4 / (π² · invFact N)`), `shPred_cBands`/`shPred_width` (the predicate's record band is
       `c[0,m)`).
-* §3  the assembly: the whole program lowers to FOUR named pieces (`shProgC_lowers_to_four`), the
+* §3  the assembly: the whole program lowers to four named pieces (`shProgC_lowers_to_four`), the
       final state before measurement (`shor_final_state_of_loop`), the per-outcome Born term
       (`shor_hterm_of_loop`), and the row.
 
-Fuel: the spec side is read at a GENERAL fuel `Fs` with two lower bounds (`bits + 2 ≤ Fs` for the
+Fuel: the spec side is read at a general fuel `Fs` with two lower bounds (`bits + 2 ≤ Fs` for the
 `rev` reading, `2m + 7 ≤ Fs` for the predicate decode); the circuit side at `F + 20 + 12` as in
 `RowClose.shProgC_elab_split`.
 -/
@@ -58,8 +58,8 @@ open Matrix
 
 /-! ## §1  The `qftInv` call lowers at any caller environment
 
-`QftInv.stage_lower` / `qftInv_lower` (Proof.lean) lower the BODY at a literal environment.  The
-program calls `qftInv(m, 0)` with `m` a VARIABLE of the caller's env, and `elab_call_idM` inlines
+`QftInv.stage_lower` / `qftInv_lower` (Proof.lean) lower the body at a literal environment.  The
+program calls `qftInv(m, 0)` with `m` a variable of the caller's env, and `elab_call_idM` inlines
 the body with the formals replaced by `.lit (arg.eval env)`.  So the call-level lemma re-runs the
 same two `unrollAsc` folds with the literal cells `stage_lower_lit` / `swapcell_lower_lit`. -/
 
@@ -101,7 +101,7 @@ theorem swapcell_lower_lit (dim bv nv k F : Nat) (env venv : VarEnv) :
                (Com.embedU (BaseUCom.CNOT (0 + (bv + k)) (0 + (bv + nv - 1 - k)))))) = _
   simp only [Nat.zero_add, swp]
 
-/-- **THE `qftInv` CALL, LOWERED AT THE CALLER.**  `n`/`base` are arbitrary `GExpr`s
+/-- **The `qftInv` call, lowered at the caller.**  `n`/`base` are arbitrary `GExpr`s
     evaluated in the caller's `env`; the result is `QftInv.qftInvCom` at those values. -/
 theorem qftInv_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
     (elabAt shGadgets [] (fu + 8) env
@@ -219,7 +219,7 @@ theorem shBound_re (de : DefEnv) (F : Nat) (c : Ctx) (N : Nat)
     ring
   rw [hcx, Complex.ofReal_re]
 
-/-- NOT `rfl` (`cBands` folds through `.app`'s argument list) — `simp` it is. -/
+/-- Not `rfl` (`cBands` folds through `.app`'s argument list) — `simp` it is. -/
 theorem shPred_cBands : shPred.cBands = [(SExpr.lit 0, SExpr.var "m")] := by
   simp [shPred, SProp'.cBands, SExpr.cBands]
 
@@ -262,7 +262,7 @@ theorem evalF_var_regs_blind (de : DefEnv) (f g : Nat) (c : Ctx) (R : Nat → Bo
 
 /-! ## §3  The assembly -/
 
-/-- **THE PROGRAM LOWERS TO FOUR NAMED PIECES** — `nparH`, the controlled-modexp loop,
+/-- **The program lowers to four named pieces** — `nparH`, the controlled-modexp loop,
     `qftInv`, `measurePhase` — each by its own call-level lowering lemma.  Nothing is unrolled. -/
 theorem shProgC_lowers_to_four (dim m bits N aa ainv rec F : Nat) (C : BaseCom dim)
     (hC : (elabAt shGadgets [] (F + 20 + 12) (shorEnv m bits N aa ainv rec) shProgC).toBaseCom
@@ -303,7 +303,7 @@ def LoopOnPrepared (dim m bits N aa : Nat) (C : BaseCom dim) : Prop :=
           ((Real.sqrt 2 / 2 : ℂ)) ^ m
             • f_to_vec dim (mcpState m bits y (modexpAcc m N aa m y)))ᴴ
 
-/-- **THE STATE THE RECORD LOOP READS** — the block's `assumes` state, pushed through
+/-- **The state the record loop reads** — the block's `assumes` state, pushed through
     `nparH ⨾ loop ⨾ qftInv` at the program's own lowering, from the loop fact. -/
 theorem shor_final_state_of_loop (dim m bits N aa ainv rec F : Nat) (C : BaseCom dim)
     (hrec : m + 4 * bits + 3 ≤ rec) (hdim : rec + m + m ≤ dim)
@@ -330,7 +330,7 @@ theorem shor_final_state_of_loop (dim m bits N aa ainv rec F : Nat) (C : BaseCom
       qftInv_on_the_loop_output dim m bits N aa ((Real.sqrt 2 / 2 : ℂ) ^ m) (by omega)]
 
 open scoped Classical in
-/-- **THE PER-OUTCOME BORN TERM** — `vanillaShor_outcomes_closed`'s `hterm`, DISCHARGED
+/-- **The per-outcome born term** — `vanillaShor_outcomes_closed`'s `hterm`, discharged
     at the block's own context: the `assumes` state decodes to the loaded basis state
     (`shAssW_basis` + `shor_R_is_revN`), the circuit is the four pieces, the record wires are
     `[rec+m, rec+2m)` (`hrb`), the predicate decodes to `r_found` (`rFound_is_r_found`), and the
@@ -403,7 +403,7 @@ theorem shor_hterm_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
       split_ifs at hne ⊢ <;> first | rfl | exact absurd rfl hne
     rw [h0, zero_mul, Complex.ofReal_zero]
 
-/-- **THE `outcomes` ROW OF `Shor.prog`, FROM THE LOOP FACT.**  Every hypothesis of
+/-- **The `outcomes` row of `Shor.prog`, from the loop fact.**  Every hypothesis of
     `OutcomesClose.vanillaShor_outcomes_closed` is discharged.  Generic in the context `c` (a
     `ShorGrounding` + the record base); `vanillaShor_outcomes_at_blockCtx` instantiates it at the
     block's own ctx. -/
@@ -432,7 +432,7 @@ theorem vanillaShor_outcomes_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ct
   exact shor_bound_of_peak_invFact aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
     (fun i hi => qpeAvg_peak m j i hjpos hi)
 
-/-- **THE `outcomes` ROW AT EVERY MODULUS**: the loop fact from the direct circuit proof
+/-- **The `outcomes` row at every modulus**: the loop fact from the direct circuit proof
     of the controlled multiplication (`WireA.nparH_then_loop`).  No hypothesis on `N` beyond the
     row's own `requires`. -/
 theorem vanillaShor_outcomes_direct (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
@@ -449,7 +449,7 @@ theorem vanillaShor_outcomes_direct (Fs dim m bits N aa ainv rec : Nat) (c : Ctx
     (FormalRV.QParamSpec.CorpusShorRow.WireA.nparH_then_loop dim m bits N aa ainv
       (revN bits 1) rfl (by omega) hbits (by omega) hN h2N hinv) F C hC
 
-/-- …at the block's OWN context, where the grounding and the record base are theorems
+/-- …at the block's own context, where the grounding and the record base are theorems
     (`shorGrounding_at_blockCtx`, `shor_blockCtx_recBase`): no reading is assumed. -/
 theorem vanillaShor_outcomes_at_blockCtx (Fs dim m bits N aa ainv rec : Nat)
     (hFb : bits + 2 ≤ Fs) (hFm : 2 * m + 7 ≤ Fs)

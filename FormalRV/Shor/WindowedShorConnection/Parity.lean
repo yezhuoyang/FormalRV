@@ -23,7 +23,7 @@ open FormalRV.Shor.VerifiedShor.Windowed
     `windowedForwardGate_apply` needs `2 ∣ bits` (windowSize-2 exact
     coverage `2·numWin = bits`).  We close this as a genuine
     non-restriction: the Shor data-register width is a free parameter,
-    and for any `N` one can always pick an EVEN width that still
+    and for any `N` one can always pick an even width that still
     satisfies both the sizing predicate and the (relaxed) Shor
     setting.  Hence requiring even `bits` costs nothing.
 

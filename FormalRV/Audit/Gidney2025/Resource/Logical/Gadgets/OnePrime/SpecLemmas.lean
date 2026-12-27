@@ -50,7 +50,7 @@ theorem pAt_app_value (F : Nat) (c : Ctx) (iE : SExpr) (iv : Nat)
   rw [evalF_idx_any, evalF_var_any, hiv, toN_natCast]
   exact hP iv
 
-/-! §31b-i `toffL2` / `toffU2` / `cliffL2` / `cliffU2` at an ARBITRARY `Ctx` and ARBITRARY
+/-! §31b-i `toffL2` / `toffU2` / `cliffL2` / `cliffU2` at an arbitrary `Ctx` and arbitrary
 argument `SExpr`s.  §16d's four are pinned to `gCtxD`, which `gOnePrime`'s callee context is not. -/
 
 theorem toffL2_app_value (F : Nat) (c : Ctx) (DE clE : SExpr) (Dv clv mdv : Nat)
@@ -202,7 +202,7 @@ theorem cliffU2_app_value (F : Nat) (c : Ctx) (DE clE mdE : SExpr) (Dv clv mdv :
         show clv + i - 2 + 3 = clv + i + 1 from by omega]
     omega
 
-/-! §31b-ii `toffL3` / `measL3` / `cliffL3` at an ARBITRARY `Ctx`.  §23f's three are pinned to
+/-! §31b-ii `toffL3` / `measL3` / `cliffL3` at an arbitrary `Ctx`.  §23f's three are pinned to
 `gCtxL3`. -/
 
 set_option maxHeartbeats 1000000 in
@@ -440,7 +440,7 @@ theorem cliffL3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE mdE tE : SExpr)
   rw [l3Total_cliff]
 
 
-/-! §31b-iii `toffU3` / `measU3` / `cliffU3` at an ARBITRARY `Ctx`.  §30h's three are pinned to
+/-! §31b-iii `toffU3` / `measU3` / `cliffU3` at an arbitrary `Ctx`.  §30h's three are pinned to
 `gCtxU3`. -/
 
 set_option maxHeartbeats 1000000 in
@@ -534,7 +534,7 @@ theorem measU3_app_value (F : Nat) (c : Ctx) (wE WAE WBE ellE : SExpr)
   rw [toffVentN_two_mul, u3Total_meas_eq]
 
 set_option maxHeartbeats 2000000 in
-/-- ONE WORKER FOR BOTH DOUBLE Σs, fuel-general.  §30h's `u3_double_sum_evalF` is the same
+/-- One worker for both double Σs, fuel-general.  §30h's `u3_double_sum_evalF` is the same
     argument pinned to fuel `63`. -/
 theorem u3_double_sum_app (F : Nat) (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
     (c1 : Ctx) (midE : SExpr) (xtra : Nat)

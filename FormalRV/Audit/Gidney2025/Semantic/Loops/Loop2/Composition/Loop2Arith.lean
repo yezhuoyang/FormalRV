@@ -53,7 +53,7 @@ def loop2StepNat (cl md x n : Nat) : Nat := l2fixNat cl md (l2subNat cl md x n) 
 
 /-! ## §2 The core identity
 
-The circuit ADDS `M − thr`; the define ADDS `M` and SUBTRACTS `thr % M`.  Equal exactly when
+The circuit adds `M − thr`; the define adds `M` and subtracts `thr % M`.  Equal exactly when
 `thr < M` — and that is where the `requires` is spent. -/
 
 theorem addConst_eq_sub_core (a M thr : Nat) (h : thr < M) :
@@ -78,7 +78,7 @@ theorem l2sub_is_addConst (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 ^ n) :
 /-! ## §4 Statement two is `l2fix`
 
 `conditionalAddPNC(n, 3n+1, thr, cb+n)` adds `thr` to the low `n` bits when bit `n` is set, and
-does nothing otherwise.  The `otherwise` branch is NOT trivial: the circuit still adds `0` and
+does nothing otherwise.  The `otherwise` branch is not trivial: the circuit still adds `0` and
 reduces, so it reads `(y − y%2^n) + (y%2^n + 0) % 2^n`, and that is `y` only because
 `y % 2^n < 2^n`. -/
 
@@ -112,15 +112,15 @@ theorem loop2Step_is_composite (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 ^ 
         @ shift(dlogBase): conditionalAddPNC(n, 3*n+1, 2^n - modulus*2^(n-cl), cb)
         @ shift(dlogBase): addConstNoCarry(n+1, modulus*2^(n-cl), cb + (n-1))
 
-THE SAME TWO UNITS AS `gLoop2Step`, IN THE OTHER ORDER, WITH OTHER CONSTANTS — which is why
+The same two units as `gLoop2Step`, in the other order, with other constants — which is why
 `ConstAdderMaps` is parameterised by the constant and neither row needs its own copy.
 
-ITS `requires` DOES NOT LIST `modulus * 2^(n-cl) < 2^n`, and it does not have to:
-`modulus < 2^cl ∧ cl ≤ n` GIVES it (`thr_lt_of_modulus_lt`), because
+Its `requires` does not list `modulus * 2^(n-cl) < 2^n`, and it does not have to:
+`modulus < 2^cl ∧ cl ≤ n` gives it (`thr_lt_of_modulus_lt`), because
 `(2^cl − 1)·2^(n−cl) = 2^n − 2^(n−cl) < 2^n`.  So the two blocks state the same content with
 different redundancy, and the derivation is proved here rather than assumed.
 
-NUMERICALLY VALIDATED BEFORE PROVED: 43,152 states over 243 admissible settings, zero
+Numerically validated before proved: 43,152 states over 243 admissible settings, zero
 mismatches, four mutation controls rejecting (stmt1 omitted 20,048; stmt2 omitted 40,096;
 statements swapped 25,380; stmt1 at the wrong width 30,072) — and, independently,
 `unloop2Step ∘ loop2Step = id` on all 43,152 states. -/
@@ -135,7 +135,7 @@ def u2addNat (cl md y n : Nat) : Nat :=
 
 def unloop2StepNat (cl md x n : Nat) : Nat := u2addNat cl md (u2borrowNat cl md x n) n
 
-/-- **THE `requires` CONJUNCT `gLoop2Step` STATES IS DERIVABLE IN `gUnloop2Step`.**
+/-- **The `requires` conjunct `gLoop2Step` states is derivable in `gUnloop2Step`.**
 `modulus < 2^cl` and `cl ≤ n` give `modulus·2^(n−cl) < 2^n`. -/
 theorem thr_lt_of_modulus_lt (cl md n : Nat) (hcl : cl ≤ n) (hmd : md < 2 ^ cl) :
     l2thrNat cl md n < 2 ^ n := by
@@ -149,7 +149,7 @@ theorem thr_lt_of_modulus_lt (cl md n : Nat) (hcl : cl ≤ n) (hmd : md < 2 ^ cl
   show md * 2 ^ (n - cl) < 2 ^ n
   omega
 
-/-- STATEMENT ONE **IS** `u2borrow`.  Same shape as `l2fix_is_condAdd` — the guard is on
+/-- Statement one **is** `u2borrow`.  Same shape as `l2fix_is_condAdd` — the guard is on
 the INPUT's bit `n`, and the `else` branch still reduces. -/
 theorem u2borrow_is_condAdd (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 ^ n) :
     (x - x % 2 ^ n)
@@ -164,13 +164,13 @@ theorem u2borrow_is_condAdd (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 ^ n) 
     have hle : x % 2 ^ n ≤ x := Nat.mod_le _ _
     omega
 
-/-- STATEMENT TWO **IS** `u2add` — and needs nothing at all: the `.prog` writes the
+/-- Statement two **is** `u2add` — and needs nothing at all: the `.prog` writes the
 unreduced form the adder produces. -/
 theorem u2add_is_addConst (cl md y n : Nat) :
     (y - y % 2 ^ (n + 1)) + (y % 2 ^ (n + 1) + l2thrNat cl md n) % 2 ^ (n + 1)
       = u2addNat cl md y n := rfl
 
-/-- THE TWO STATEMENTS, COMPOSED, ARE `unloop2Step`. -/
+/-- The two statements, composed, are `unloop2Step`. -/
 theorem unloop2Step_is_composite (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 ^ n) :
     (fun y => (y - y % 2 ^ (n + 1))
         + (y % 2 ^ (n + 1) + l2thrNat cl md n) % 2 ^ (n + 1))
@@ -183,21 +183,21 @@ theorem unloop2Step_is_composite (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 
 
 /-! ## §V Anti-vacuity — the `requires` conjunct is spent, and the false branch is not free
 
-`modulus * 2^(n-cl) < 2^n` is exactly `hthr`, and §2 is FALSE without it: at `thr = M` the
+`modulus * 2^(n-cl) < 2^n` is exactly `hthr`, and §2 is false without it: at `thr = M` the
 circuit adds `M - M = 0` while the define computes `(a + M - 0) % M = a % M` — the same here, but
 at `thr > M` the Nat subtraction saturates and the two part company.  The control below exhibits
 the saturation directly.
 
-And §4's `else` branch is real content, not a no-op: the circuit adds `0` AND REDUCES, so the
+And §4's `else` branch is real content, not a no-op: the circuit adds `0` and reduces, so the
 step needs `y % 2^n < 2^n`.  Dropping the reduction would be a different function. -/
 
 section AntiVacuity
 
-/-- CONTROL.  Beyond the bound the two readings genuinely differ: at `M = 4`, `thr = 6`,
+/-- Control.  Beyond the bound the two readings genuinely differ: at `M = 4`, `thr = 6`,
 `a = 0`, the circuit's `M - thr` saturates to `0` while the define subtracts `thr % M = 2`. -/
 example : (0 + (4 - 6)) % 4 ≠ (0 + 4 - 6 % 4) % 4 := by decide
 
-/-- CONTROL.  §4's false branch really does depend on the reduction. -/
+/-- Control.  §4's false branch really does depend on the reduction. -/
 example (cl md : Nat) : l2fixNat cl md 4 0 = 4 := by
   unfold l2fixNat
   rw [ite_eq_right (by decide : ¬ (4 : Nat).testBit 0 = true)]

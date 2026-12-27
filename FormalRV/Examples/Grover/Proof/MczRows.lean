@@ -28,28 +28,28 @@ open FormalRV.QParamSpec.CorpusShor
 open FormalRV.Arithmetic
 
 /-!
-# THE `mcz` ROW OF `Grover.prog`, BOTH ARMS
+# The `mcz` row of `Grover.prog`, both arms
 
 `mcz` is the corpus's first Σ-with-amplitudes row: its `assumes` is
 `Σ x < 2^n . α(x) * (|x⟩_q[0,n) ⊗ |0⟩_q[anc, anc+n-2))` and its `ensures` is the same with
-`grvMcz(n, α)(x) = α(x) - 2·δ(x, 2ⁿ-1)·α(2ⁿ-1)`.  So it is NOT a basis row and
-`specTriple_of_basis_relabel` cannot state it; it lands in `specTriple`'s state-EQUALITY arm and
+`grvMcz(n, α)(x) = α(x) - 2·δ(x, 2ⁿ-1)·α(2ⁿ-1)`.  So it is not a basis row and
+`specTriple_of_basis_relabel` cannot state it; it lands in `specTriple`'s state-equality arm and
 is discharged by Rail §14 `specTriple_of_conjugation`.
 
-THE DRIVER'S ARBITRARY `M` IS WHAT MAKES THIS WORK.  The corpus's `andChain` lowers to a
-LEFT-nested `List.range.foldl` and its `andChainRev` to another one, so the composite has no
+The driver's arbitrary `M` is what makes this work.  The corpus's `andChain` lowers to a
+left-nested `List.range.foldl` and its `andChainRev` to another one, so the composite has no
 `comUnitary` normal form to match against a hand-built right-nested chain.  `ConjBy` (§M2) builds
 `M` compositionally out of the lowering's own shape, and `PermAct` (§M3) reads its basis action off
 the same shape — nothing is ever re-associated.
 
-§M10b is the physics, in one line: on a clean-ancilla input word the whole gadget is the SIGN
+§M10b is the physics, in one line: on a clean-ancilla input word the whole gadget is the sign
 `(-1)^[x = 2ⁿ-1]`.  §M11/§M12 are bookkeeping over the Σ.
 
-BOTH ARMS OF THE GADGET'S COMPILE-TIME `if n - 2 ≠ 0` ARE PROVED: `mcz_correct` at `n = m0+3`
+Both arms of the gadget's compile-time `if n - 2 ≠ 0` are proved: `mcz_correct` at `n = m0+3`
 (the AND-chain arm) and `mcz_correct_n2` at `n = 2` (the bare `CZ(0,1)`).  Together they cover the
 whole parsed `requires 2 ≤ n ∧ n ≤ anc ∧ anc + n ≤ dim`.
 
-`ConjBy`/`PermAct`/`conjBy_*`/`permAct_*` (§M2–§M3) are RAIL material, not `mcz` material — they
+`ConjBy`/`PermAct`/`conjBy_*`/`permAct_*` (§M2–§M3) are rail material, not `mcz` material — they
 belong in `FormalRV/QParamSpec/Basis/Rail.lean` beside §13 once a second row wants them.
 -/
 
@@ -101,29 +101,29 @@ theorem mcz_lower_G (dim m0 anc F : Nat) (env venv : List (String × Nat)) :
 
 /-- `C`'s channel is conjugation by `M`.
 
-    RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+    Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 def ConjBy {dim : Nat} (C : BaseCom dim)
     (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) : Prop :=
   ∀ ρ : DensityMat dim, c_eval C ρ = M * ρ * Matrix.conjTranspose M
 
-/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 theorem conjBy_embedU {dim : Nat} (u : BaseUCom dim) : ConjBy (Com.embedU u) (uc_eval u) :=
   fun ρ => c_eval_embedU u ρ
 
-/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 theorem conjBy_cskip {dim : Nat} : ConjBy (Com.cskip : BaseCom dim) 1 := by
   intro ρ
   show ρ = _
   rw [Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
 
-/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 theorem conjBy_useq {dim : Nat} {A B : BaseCom dim}
     {MA MB : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ}
@@ -132,8 +132,8 @@ theorem conjBy_useq {dim : Nat} {A B : BaseCom dim}
   rw [c_eval_useq, hA, hB, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 theorem conjBy_foldl {dim : Nat} (cell : Nat → BaseCom dim)
     (mc : Nat → Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
@@ -151,21 +151,21 @@ theorem conjBy_foldl {dim : Nat} (cell : Nat → BaseCom dim)
 
 /-- `M` sends every basis vector to a basis vector.
 
-    RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+    Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 def PermAct {dim : Nat} (M : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (π : BasisFn → BasisFn) : Prop :=
   ∀ g : BasisFn, M * f_to_vec dim g = f_to_vec dim (π g)
 
-/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 theorem permAct_one {dim : Nat} : PermAct (1 : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) id := by
   intro g; rw [Matrix.one_mul]; rfl
 
-/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 theorem permAct_comp {dim : Nat} {MA MB : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ}
     {πA πB : BasisFn → BasisFn} (hA : PermAct MA πA) (hB : PermAct MB πB) :
@@ -173,8 +173,8 @@ theorem permAct_comp {dim : Nat} {MA MB : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim))
   intro g
   rw [Matrix.mul_assoc, hA, hB]
 
-/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 theorem permAct_ccx {dim : Nat} (a b t : Nat) (ha : a < dim) (hb : b < dim) (ht : t < dim)
     (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t) :
@@ -185,8 +185,8 @@ theorem permAct_ccx {dim : Nat} (a b t : Nat) (ha : a < dim) (hb : b < dim) (ht 
   rw [h]
   rfl
 
-/-- RAIL MATERIAL — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
-    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a SECOND row
+/-- Rail material — this belongs beside `FormalRV/QParamSpec/Basis/Rail.lean` §13, not here: it is about
+    conjugation/basis-action in general, not about `mcz`.  Move it there the moment a second row
     wants it, so a third copy is never written. -/
 theorem permAct_foldl {dim : Nat} (mc : Nat → Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (act : Nat → BasisFn → BasisFn) :
@@ -352,7 +352,7 @@ theorem allLowBits_eq (n x : Nat) (hx : x < 2^n)
 theorem lowBits_of_eq (n i : Nat) (hi : i < n) : Nat.testBit (2^n - 1) i = true := by
   rw [Nat.testBit_two_pow_sub_one]; simp [hi]
 
-/-- the `mcz` SIGN, AS A NUMBER: the chain's top ancilla AND the top input wire is
+/-- the `mcz` sign, as a number: the chain's top ancilla and the top input wire is
     `x = 2^n - 1`, and nothing else. -/
 theorem mcz_sign_iff (m0 j : Nat) (hj : j < 2^(m0+3)) :
     (acBitB m0 j 0 = true ∧ Nat.testBit j (m0+2) = true) ↔ j = 2^(m0+3) - 1 := by
@@ -502,7 +502,7 @@ theorem toVec_sumN (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
 
 /-! ## §M10b The `mcz` matrix on the input band — the whole physical content, once -/
 
-/-- the `mcz` matrix is a PURE SIGN on a clean-ancilla input word, and the sign is
+/-- the `mcz` matrix is a pure sign on a clean-ancilla input word, and the sign is
     `-1` exactly at the all-ones word. -/
 theorem mczMat_on_input_band (dim m0 anc j : Nat)
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) (hjlt : j < 2^(m0+3)) :
@@ -528,7 +528,7 @@ theorem mczMat_on_input_band (dim m0 anc j : Nat)
   · rw [ite_eq_left ((mcz_sign_iff m0 j hjlt).mpr hje), ite_eq_left hje]
   · rw [ite_eq_right (fun h => hje ((mcz_sign_iff m0 j hjlt).mp h)), ite_eq_right hje]
 
-/-- ANTI-VACUITY: the sign really IS `-1` somewhere, so `mczMat` is not the identity and
+/-- Anti-vacuity: the sign really is `-1` somewhere, so `mczMat` is not the identity and
     the row is not a fixed-point claim. -/
 theorem mczMat_is_not_the_identity (dim m0 anc : Nat)
     (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3) ≤ dim) :
@@ -539,7 +539,7 @@ theorem mczMat_is_not_the_identity (dim m0 anc : Nat)
   have h1 : 1 ≤ 2^(m0+3) := Nat.one_le_two_pow
   rw [mczMat_on_input_band dim m0 anc (2^(m0+3)-1) hanc hdim (by omega), ite_eq_left rfl]
 
-/-- ANTI-VACUITY on the SPEC side: the parsed `ensures` amplitude really is the NEGATION of
+/-- Anti-vacuity on the spec side: the parsed `ensures` amplitude really is the negation of
     the `assumes` amplitude at the marked word — `grvMcz` is not the identity either. -/
 theorem grvMcz_flips_the_marked_amplitude (F : Nat) (c : Ctx) (n : Nat)
     (hn : c.lookupVar "n" = ((n : Nat) : ℂ))
@@ -647,7 +647,7 @@ theorem mcz_meets_its_spec (F : Nat) (c : Ctx) (dim m0 anc : Nat)
   cases hC
   exact mcz_correct F c dim m0 anc hnc hac hanc hdim
 
-/-- ANTI-VACUITY at a real setting, `hC` supplied from the corpus's own lowering. -/
+/-- Anti-vacuity at a real setting, `hC` supplied from the corpus's own lowering. -/
 theorem mcz_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((0+3 : Nat) : ℂ)) (hac : c.lookupVar "anc" = ((3 : Nat) : ℂ)) :
     specTriple grMczReq grDefs (F+3) c 6
@@ -661,7 +661,7 @@ abbrev mczWitCtx : Ctx :=
   { vars := [("n", ((3:Nat):ℂ)), ("anc", ((3:Nat):ℂ)), ("dim", ((6:Nat):ℂ))] }
 
 /-- the anti-vacuity companion: `mcz_row_is_satisfiable`'s environment is not merely
-    consistent, it SATISFIES the block's own `requires` (`2 ≤ 3`, `3 ≤ 3`, `3 + 3 ≤ 6`). -/
+    consistent, it satisfies the block's own `requires` (`2 ≤ 3`, `3 ≤ 3`, `3 + 3 ≤ 6`). -/
 theorem mcz_requires_is_satisfiable :
     SProp'.holds grDefs (0+3) mczWitCtx grMczReq.requires := by
   have hn : SExpr.evalF grDefs (0+3) mczWitCtx (SExpr.var "n") = ((3:Nat):ℂ) :=
@@ -684,7 +684,7 @@ theorem mcz_requires_is_satisfiable :
         ≤ toI (SExpr.evalF grDefs (0+3) mczWitCtx (SExpr.var "dim"))
     rw [evalF_add_nat _ _ _ _ _ 3 3 ha hn, hd]
 
-/-- …and the ROW holds at that very context. -/
+/-- …and the row holds at that very context. -/
 theorem mcz_row_holds_at_the_witness :
     specTriple grMczReq grDefs (0+3) mczWitCtx 6
       (Com.useq (mczChainCom 6 0 3) (Com.useq (czCom 6 (3+0) (0+2)) (mczRevCom 6 0 3))) :=
@@ -699,9 +699,9 @@ theorem mcz_row_holds_at_the_witness :
 
 /-! ## §M15 The other arm — `n = 2`, where the gadget's compile-time `if` takes the bare `CZ`
 
-`mcz`'s `requires` is `2 ≤ n`, and at `n = 2` the body is `CZ(0,1)` with NO ancilla: the whole
+`mcz`'s `requires` is `2 ≤ n`, and at `n = 2` the body is `CZ(0,1)` with no ancilla: the whole
 AND-chain is compiled away.  Stating the row only at `n = m0+3` would leave a third of the
-`requires` unproved, so the second arm is discharged here from the SAME driver. -/
+`requires` unproved, so the second arm is discharged here from the same driver. -/
 
 theorem mcz_lower_G_n2 (dim anc F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt grGadgets [] (F+8) env
@@ -858,14 +858,14 @@ theorem mcz_n2_row_holds_at_the_witness :
 /-! ## §M16 A witness where the and-chain loop actually runs, and the `∀α` `requires`
 
 `mcz_row_holds_at_the_witness` above sits at `n = 3`, i.e. `m0 = 0`, where the AND-chain's
-`(List.range m0).foldl` is the EMPTY fold — the loop body is never entered, so that witness alone
+`(List.range m0).foldl` is the empty fold — the loop body is never entered, so that witness alone
 does not show a real chain cell is reachable.  `n = 4` (`m0 = 1`) does, and the `Ctx` is
-CONSTRUCTED rather than hypothesised while the lowering is SUPPLIED rather than assumed. -/
+constructed rather than hypothesised while the lowering is supplied rather than assumed. -/
 
 abbrev mczWitCtxL : Ctx :=
   { vars := [("n", ((4:Nat):ℂ)), ("anc", ((4:Nat):ℂ)), ("dim", ((8:Nat):ℂ))] }
 
-/-- THE LOAD-BEARING ANTI-VACUITY WITNESS: `n = 4`, so `m0 = 1` and the chain's `List.range m0`
+/-- The load-bearing anti-vacuity witness: `n = 4`, so `m0 = 1` and the chain's `List.range m0`
     really has a cell.  The lowering is produced here, not assumed. -/
 theorem mcz_row_holds_at_a_real_loop_cell :
     ∃ C : BaseCom 8,
@@ -876,7 +876,7 @@ theorem mcz_row_holds_at_a_real_loop_cell :
     mcz_meets_its_spec 0 mczWitCtxL 8 1 4 rfl rfl (by omega) (by omega) 0 [] [] _
       (mcz_lower_G 8 1 4 0 [] [])⟩
 
-/-- …and the block's OWN precondition column — `∀α` binder included — holds at that point. -/
+/-- …and the block's own precondition column — `∀α` binder included — holds at that point. -/
 theorem mcz_pre_holds_at_a_real_loop_cell : grMczReq.pre grDefs (0+3) mczWitCtxL := by
   show ∀ g : ℕ → ℂ, SProp'.holds grDefs (0+3)
       { vars := [("n", ((4:Nat):ℂ)), ("anc", ((4:Nat):ℂ)), ("dim", ((8:Nat):ℂ))],
@@ -888,7 +888,7 @@ theorem mcz_pre_holds_at_a_real_loop_cell : grMczReq.pre grDefs (0+3) mczWitCtxL
            (evalF_add_nat _ _ _ _ _ 4 4 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
-/-- the `n = 2` arm, in the same ∃-shape: lowering SUPPLIED, `Ctx` CONSTRUCTED. -/
+/-- the `n = 2` arm, in the same ∃-shape: lowering supplied, `Ctx` constructed. -/
 theorem mcz_n2_row_holds_with_the_lowering :
     ∃ C : BaseCom 4,
       (FormalRV.QParam.elabAt grGadgets [] 8 []

@@ -32,7 +32,7 @@ def regWidthN (b g p : Nat) : Nat := (b + g - 1) / g * (p + 1)
 /-- the phase grid's `CZ` count: one per cell -/
 def czUnlookN (kL kH : Nat) : Nat := 2 ^ kL * 2 ^ kH
 
-/-- the `clifford` line's ℕ value, SPELLED IN THE `define`'s OWN LEFT-ASSOCIATED ORDER. -/
+/-- the `clifford` line's ℕ value, spelled in the `define`'s own left-associated order. -/
 def cliffUnlookN (Wv wv : Nat) : Nat :=
   2 * Wv + (wv / 2 + 1) + ((wv - wv / 2) + 1)
     + (5 * (2 ^ (wv / 2) - wv / 2 - 1) + wv / 2 + 1)
@@ -47,8 +47,8 @@ def toffPhaseupN (wv : Nat) : Nat :=
 
 /-! ### §19c The two new circuits — `powerProductRelease` and `ge2021UnlookPhaseup`
 
-NEITHER HAS A `spec` BLOCK.  They are internal to `ge2021Unlookup`; there is no column here and
-none is claimed.  `CZ a b` IS `.ctrl a (.Rz b (.lit 0))` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) and a
+Neither has a `spec` block.  They are internal to `ge2021Unlookup`; there is no column here and
+none is claimed.  `CZ a b` is `.ctrl a (.Rz b (.lit 0))` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) and a
 `.ctrl` costs its body at one more control, so the frozen price is `crzCost 0 = { cliff := 3 }` —
 the same leaf §13 spends. -/
 

@@ -22,8 +22,8 @@ open Matrix FormalRV.Arithmetic
 
 /-! ## §13 The composition rule — `a ⨾ b` on the basis rail
 
-The composable unit is NOT `specTriple` — a triple is about ONE block's `assumes`/`ensures` and a
-composite's mid-state is named by neither.  The composable unit is the BASIS ACTION
+The composable unit is not `specTriple` — a triple is about one block's `assumes`/`ensures` and a
+composite's mid-state is named by neither.  The composable unit is the basis action
 `∀ f, c_eval C (pureOf dim f) = pureOf dim (a f)`, and this is the only rule needed to chain them.
 §12's `c_eval_gateCom` and §5's `c_eval_loop_basis` both produce exactly that shape, so a
 `gadget; gadget; gadget` body composes with two applications of this and no new semantics. -/
@@ -36,16 +36,16 @@ theorem c_eval_useq_basis {dim : Nat} (C1 C2 : BaseCom dim) (a1 a2 : BasisFn →
   rw [c_eval_useq, h1, h2]
 
 
-/-- **A `⨾` LOWERS TO A `useq`** — the structural half of §13.  `c_eval_useq_basis` composes
-    the SEMANTICS; this composes the LOWERING, and a `k`-statement gadget body needs exactly `k-1`
+/-- **A `⨾` lowers to a `useq`** — the structural half of §13.  `c_eval_useq_basis` composes
+    the semantics; this composes the lowering, and a `k`-statement gadget body needs exactly `k-1`
     of it.  `Circ.toBaseCom` is an `Option`, so the two halves cannot simply be juxtaposed: the
     `some`-ness has to be carried, which is what makes this a lemma rather than a rewrite.
 
-    **THIS COPY IS DELIBERATE — DO NOT "CONSOLIDATE" IT BY IMPORTING THE OTHER ONE.**
+    **This copy is deliberate — do not "consolidate" it by importing the other one.**
     `GE2021/IdealQFT/PinnedSeam.lean:248` and `GE2021/IdealQFT/CertInstances.lean:273` hold the
     same lemma with the same proof.  Neither imports `QParamSpec`, and importing either here would
     drag the whole GE2021 IdealQFT chain into the corpus rail — a dependency the rail must not have.
-    (Those two DO duplicate each other, in the same directory; that one is a real defect, in that
+    (Those two do duplicate each other, in the same directory; that one is a real defect, in that
     lane, not this one.) -/
 theorem toBaseCom_seq {dim : Nat} (aenv : ArrEnv) (venv : List (String × Nat)) (off : Nat)
     (a b : Circ) (x y : BaseCom dim)
@@ -61,7 +61,7 @@ theorem toBaseCom_seq {dim : Nat} (aenv : ArrEnv) (venv : List (String × Nat)) 
 
 §6's `foldl_setAt_*` are about `List (Nat × Bool)` — the shape `writerCells` produces.  `basisOf`'s
 `.ketConst` arm folds over a bare `List Nat` instead, and no lemma covered it, which is why the
-first row whose `assumes` writes `|0⟩` over a BAND (`condAdd`) had nothing to read it with. -/
+first row whose `assumes` writes `|0⟩` over a band (`condAdd`) had nothing to read it with. -/
 
 /-- a `ketConst` band leaves a wire it does not name alone. -/
 theorem foldl_setAtC_notMem (bit : Bool) :
@@ -79,9 +79,9 @@ theorem foldl_setAtC_notMem (bit : Bool) :
 
 /-! ### §11b A `ketConst` band over wires that already hold that bit is a no-op
 
-WHY THIS IS A RAIL LEMMA AND NOT A ROW STEP.  A spec that borrows a clean ancilla writes it
-twice — `⊗ |0⟩_q[flag]` in BOTH `assumes` and `ensures` — while the prior design's encoding function
-(`adder_input_F` and friends) already returns `false` there.  So the corpus writer has one MORE
+Why this is a rail lemma and not a row step.  A spec that borrows a clean ancilla writes it
+twice — `⊗ |0⟩_q[flag]` in both `assumes` and `ensures` — while the prior design's encoding function
+(`adder_input_F` and friends) already returns `false` there.  So the corpus writer has one more
 tensor factor than the legacy state has content, and every such row hits the same obstruction:
 an `n`-band bridge where the legacy supplies an `(n-1)`-band fact.
 
@@ -90,8 +90,8 @@ Without this, `maModAddConst` would need its four-band `basisOf` proof written o
 peels off and the row reduces to the bridge that is already proved.
 
 The content is exactly "setting a bit that is already set changes nothing", lifted through the
-`foldl`.  `basisOf` applies the RIGHT writer LAST (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`), so the peeled factor
-is the OUTERMOST one — which is where a borrowed ancilla is always written. -/
+`foldl`.  `basisOf` applies the right writer last (`FormalRV/QParamSpec/QParam/QParamMeaning.lean`), so the peeled factor
+is the outermost one — which is where a borrowed ancilla is always written. -/
 
 theorem basisOf_ketConst_of_agrees (de : DefEnv) (fuel : Nat) (c : Ctx)
     (bit : Bool) (b : Band) (g : BasisFn)
@@ -111,7 +111,7 @@ theorem basisOf_tensor_ketConst_of_agrees (de : DefEnv) (fuel : Nat) (c : Ctx)
     basisOf de fuel c (.tensor W (.ketConst bit b)) f = basisOf de fuel c W f :=
   basisOf_ketConst_of_agrees de fuel c bit b _ hagree
 
-/-- ANTI-VACUITY.  The hypothesis is SATISFIABLE at a real band: a one-wire band over a
+/-- Anti-vacuity.  The hypothesis is satisfiable at a real band: a one-wire band over a
     function that is already `false` there.  Without this the two lemmas above could be discharging
     an empty premise and no row would ever notice. -/
 theorem basisOf_ketConst_of_agrees_is_satisfiable :
@@ -119,29 +119,29 @@ theorem basisOf_ketConst_of_agrees_is_satisfiable :
       (fun _ => false) = (fun _ => false) :=
   basisOf_ketConst_of_agrees [] 0 default false _ _ (fun _ _ => rfl)
 
-/-- …AND THE WITNESS'S BAND IS NOT EMPTY — it is exactly `[0]`, ONE wire.
+/-- …and the witness's band is not empty — it is exactly `[0]`, one wire.
 
 This second check is the one that matters.  `basisOf_ketConst_of_agrees`'s hypothesis is
-`∀ w ∈ b.wires …`, which is VACUOUSLY TRUE over an empty band — so a "satisfiability witness" built
+`∀ w ∈ b.wires …`, which is vacuously true over an empty band — so a "satisfiability witness" built
 on a band that happens to evaluate to `[]` would prove nothing at all, and would look exactly like
 a real one.  Pinning the wire list is what makes the witness above load-bearing.
 
-`rfl` CANNOT DO THIS, at any fuel: `Band.wires` goes through `toN` on a `ℂ`, which is
-NONCOMPUTABLE.  The working idiom is the `simp` set at line 247 — and a `Band.one`, which is also
-the right shape, since a borrowed flag ancilla IS a single wire. -/
+`rfl` cannot do this, at any fuel: `Band.wires` goes through `toN` on a `ℂ`, which is
+noncomputable.  The working idiom is the `simp` set at line 247 — and a `Band.one`, which is also
+the right shape, since a borrowed flag ancilla is a single wire. -/
 theorem basisOf_ketConst_witness_band_is_one_wire :
     Band.wires [] 0 (default : Ctx) (Band.one Space.q (SExpr.lit 0)) = [0] := by
   simp [Band.wires, toN, toI, SExpr.evalF]
 
 /-! ### §11c `setAt` is `update` — the corpus's write and the prior design's, identified
 
-THEY ARE NOT THE SAME FUNCTION.  `setAt f w b = fun k => if k == w then b else f k`
+They are not the same function.  `setAt f w b = fun k => if k == w then b else f k`
 (`setAt` in `FormalRV/QParamSpec/QParam/QParamAst.lean`, a **`Bool` `==`**) and `update f c v = fun i => if i = c then v else f i`
 (`update` in `FormalRV/Core/QuantumLib.lean`, a **`Prop` `=`**, matching SQIR's).  They are propositionally equal and
-NOT definitionally so — `rfl` will not close it, which is exactly the kind of near-miss that looks
+not definitionally so — `rfl` will not close it, which is exactly the kind of near-miss that looks
 like it should already work.
 
-EVERY CONTROLLED ROW NEEDS THIS.  The prior design states its controlled theorems over
+Every controlled row needs this.  The prior design states its controlled theorems over
 `update (adder_input_F …) controlIdx controlBit` (e.g. `controlledModAddConstGate_correct`,
 `controlledModAddConstGate_correct` in `FormalRV/Arithmetic/ModularAdder/Gidney/ControlledPipeline/MultiplierStepBaseCases.lean`), while a corpus `ketE` band over a one-wire band writes with
 `setAt`.  Without this bridge the two sides never meet, however right both are. -/
@@ -153,11 +153,11 @@ theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) : setAt f w b = updat
   · rw [ite_eq_left h, ite_eq_left (by simp [h])]
   · rw [ite_eq_right h, ite_eq_right (by simpa using! h)]
 
--- I WROTE A SECOND `writeBits_one` HERE AND DELETED IT: `writeBits_one` ALREADY EXISTS at
---   Rail:1187, with the same statement AND the same observation in its docstring.  Search the rail
+-- I wrote a second `writeBits_one` here and deleted it: `writeBits_one` already exists at
+--   Rail:1187, with the same statement and the same observation in its docstring.  Search the rail
 --   before adding to it — `search-for-the-parametric-calculus-before-hand-rolling`.
 
-/-- ANTI-VACUITY: the bridge COMPUTES, and on a wire that is actually written. -/
+/-- Anti-vacuity: the bridge computes, and on a wire that is actually written. -/
 theorem setAt_eq_update_is_satisfiable :
     setAt (fun _ => false) 3 true 3 = true ∧ update (fun _ => false) 3 true 3 = true :=
   ⟨rfl, rfl⟩
@@ -165,9 +165,9 @@ theorem setAt_eq_update_is_satisfiable :
 /-! ### two more arms of the calculus
 
 `valN_iteCmp_eq` was the only comparison arm, and `Shor`'s `cmpGE` tests with `≤`.
-`cmpHolds .le` compares the REAL PARTS in ℂ, and `Nat.cast_le` is what makes that the same test as
-the ℕ one — the same bridge `_eq` needs from `Nat.cast_inj`.  Adding the arm is EXTENDING THE
-CALCULUS, not adding spec syntax: `≤` was already in the grammar and already parsed. -/
+`cmpHolds .le` compares the real parts in ℂ, and `Nat.cast_le` is what makes that the same test as
+the ℕ one — the same bridge `_eq` needs from `Nat.cast_inj`.  Adding the arm is extending the
+calculus, not adding spec syntax: `≤` was already in the grammar and already parsed. -/
 
 theorem valN_iteCmp_le (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
     (hl : SExpr.evalF de fuel c l = (x : ℂ)) (hr : SExpr.evalF de fuel c r = (y : ℂ))
@@ -209,16 +209,16 @@ theorem update_update (f : BasisFn) (w : Nat) (a b : Bool) :
 
 /-! ### §S The swap cell and the swap fold, over arbitrary wire maps
 
-Three corpus rows are the same loop of three-CNOT swaps over DIFFERENT wire maps — `revRegSwap`
-pairs `oA+r` with `oB+(n-1-r)`, `swapAccMult` pairs a STRIDED band with a CONTIGUOUS one.  So the
+Three corpus rows are the same loop of three-CNOT swaps over different wire maps — `revRegSwap`
+pairs `oA+r` with `oB+(n-1-r)`, `swapAccMult` pairs a strided band with a contiguous one.  So the
 fold is stated once over two arbitrary maps `wa`, `wb`, with the only hypotheses being what the
-`.prog`'s `requires` actually gives: each map INJECTIVE on `[0,n)` and the two ranges DISJOINT.
+`.prog`'s `requires` actually gives: each map injective on `[0,n)` and the two ranges disjoint.
 
 `swapFold_at` is the whole content: after all `n` cells, `wa r` holds what `wb r` held and vice
-versa.  Its induction needs BOTH halves at once — proving the `wa` half alone leaves the `wb` half
+versa.  Its induction needs both halves at once — proving the `wa` half alone leaves the `wb` half
 unavailable at the step where the two wires exchange — which is why it returns a conjunction.
 
-`swapFold_succ` exists because `List.range (m+1)` is NOT definitionally `List.range m ++ [m]`;
+`swapFold_succ` exists because `List.range (m+1)` is not definitionally `List.range m ++ [m]`;
 a `show`/`rfl` at the fold does not typecheck. -/
 
 def swapAct (A B : Nat) (f : BasisFn) : BasisFn :=
@@ -234,7 +234,7 @@ theorem swapAct_off (A B : Nat) (f : BasisFn) (w : Nat) (h1 : w ≠ A) (h2 : w �
     swapAct A B f w = f w := by
   unfold swapAct; rw [ite_eq_right h1, ite_eq_right h2]
 
-/-- the three-CNOT cell IS the swap, on the basis rail. -/
+/-- the three-CNOT cell is the swap, on the basis rail. -/
 theorem swapCell_basis (dim A B : Nat) (hAd : A < dim) (hBd : B < dim) (hne : A ≠ B)
     (f : BasisFn) :
     c_eval (Com.useq (Com.embedU (BaseUCom.CNOT A B))
@@ -309,33 +309,33 @@ theorem swapFold_at (wa wb : Nat → Nat) (g : BasisFn) (n : Nat)
 
 /-! ## §14 The phase driver — a phase row is an eigenvalue claim, nothing more
 
-§4 named this gap and left it open: a `.smul` row "lands in `specTriple`'s state-EQUALITY arm and
-needs `toVec_smul`".  §11 then built `toVec_smul` — and NOTHING consumed it
+§4 named this gap and left it open: a `.smul` row "lands in `specTriple`'s state-equality arm and
+needs `toVec_smul`".  §11 then built `toVec_smul` — and nothing consumed it
 (`a-green-module-can-be-dead-only-a-consumer-reveals-it`).  This section is the consumer, and it is
 the whole of step 4 for a phase row exactly as §1 is for a basis row.
 
-THE SHAPE.  `ensures {{ e * ket }}` is not a writer, so `Assertion.asWriter` gives `none` and the
-obligation is the state EQUALITY `c_eval C ρin = toVec post * (toVec post)ᴴ`.  With `post = e * pre`
+The shape.  `ensures {{ e * ket }}` is not a writer, so `Assertion.asWriter` gives `none` and the
+obligation is the state equality `c_eval C ρin = toVec post * (toVec post)ᴴ`.  With `post = e * pre`
 the right-hand side is `(e * conj e) • ρin` (§11 `toVec_smul`, then `smul_outer_product`), and the
-left-hand side of a UNITARY channel on a pure state is `(U u)(U u)ᴴ`.  So the row reduces to
+left-hand side of a unitary channel on a pure state is `(U u)(U u)ᴴ`.  So the row reduces to
 
-    **`U u = λ u`** — `u` is an EIGENVECTOR of the channel, with the parsed scalar as eigenvalue.
+    **`U u = λ u`** — `u` is an eigenvector of the channel, with the parsed scalar as eigenvalue.
 
-ONE hypothesis, no matrix algebra, and no `|λ| = 1` side condition: both sides carry the SAME
+One hypothesis, no matrix algebra, and no `|λ| = 1` side condition: both sides carry the same
 `λ * conj λ` factor, so it cancels formally rather than numerically.
 
-**AND THAT MAKES THE OBLIGATION STRICTLY WEAKER THAN THE SPEC TEXT READS.**  A density matrix
+**And that makes the obligation strictly weaker than the spec text reads.**  A density matrix
 cannot see a global phase — `((-1)^v • u)((-1)^v • u)ᴴ = u uᴴ` — so `ensures {{ (-1)^v * … }}` and
-`ensures {{ 1 * … }}` are *the same obligation*.  `toVec_outer_phase_blind` below PROVES that.
+`ensures {{ 1 * … }}` are *the same obligation*.  `toVec_outer_phase_blind` below proves that.
 
-THAT IS WHY THIS DRIVER TAKES THE EIGENVECTOR FACT rather than the density equality it could have
+That is why this driver takes the eigenvector fact rather than the density equality it could have
 got away with.  `U u = λ u` pins `λ` on the nose, so a row proved through here has really checked
 its parsed scalar and the field is not silently discarded
 (`parsed-then-discarded-field-is-a-defect-class`).  A row that only proved stabilisation would go
 green while saying nothing about the sign the `.prog` wrote. -/
 
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product) in
-/-- **A SCALAR KET'S DENSITY IS `|scalar|²` TIMES THE KET'S DENSITY.**  §11's `toVec_smul`,
+/-- **A scalar ket's density is `|scalar|²` times the ket's density.**  §11's `toVec_smul`,
     pushed through the outer product — the form `specTriple`'s state-equality arm actually asks
     for. -/
 theorem toVec_smul_outer (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (e : SExpr) (k : Ket) :
@@ -344,9 +344,9 @@ theorem toVec_smul_outer (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (e : S
           (Ket.toVec de fuel c dim k * (Ket.toVec de fuel c dim k)ᴴ) := by
   rw [toVec_smul, smul_outer_product]
 
-/-- **THE PARSED SCALAR'S PHASE IS INVISIBLE TO THE OBLIGATION.**  Two `ensures` scalars of the
-    same MODULUS denote the same right-hand side, so `specTriple` cannot tell them apart.  This is
-    not a defect to fix — a global phase is genuinely unobservable — but it IS the reason
+/-- **The parsed scalar's phase is invisible to the obligation.**  Two `ensures` scalars of the
+    same modulus denote the same right-hand side, so `specTriple` cannot tell them apart.  This is
+    not a defect to fix — a global phase is genuinely unobservable — but it is the reason
     `specTriple_of_phase_eigen` demands the eigenvector equation: the obligation alone would let a
     row claim any sign it liked. -/
 theorem toVec_outer_phase_blind (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (k : Ket)
@@ -358,11 +358,11 @@ theorem toVec_outer_phase_blind (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   rw [toVec_smul_outer, toVec_smul_outer, h]
 
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product smul_outer_product) in
-/-- **THE PHASE DRIVER.**  A row whose `ensures` is the `assumes` times a scalar reduces to
-    ONE claim: the channel's unitary has that `assumes` state as an EIGENVECTOR, with the parsed
+/-- **The phase driver.**  A row whose `ensures` is the `assumes` times a scalar reduces to
+    one claim: the channel's unitary has that `assumes` state as an eigenvector, with the parsed
     scalar as its eigenvalue.  No matrix algebra survives into the row.
 
-    SCOPE.  `assumes` may be ANY ket — `|±⟩`, a Σ, a sum — because nothing here inspects it; the
+    Scope.  `assumes` may be any ket — `|±⟩`, a Σ, a sum — because nothing here inspects it; the
     row supplies whatever `toVec` normalisation its own writer needs.  What is fixed is that
     `ensures` is `.smul e assumes`, which is the corpus's phase shape (`kickbackCX`, `djOracle`,
     `mcz`, `groverOracle`). -/
@@ -380,32 +380,32 @@ theorem specTriple_of_phase_eigen
   intro c' hc'
   rw [hA, hE]
   simp only [Assertion.asWriter, Assertion.toVec]
-  -- the `| none =>` arm is `satisfiesKetStab` (marginal on the wires the `ensures` NAMES), not a
+  -- the `| none =>` arm is `satisfiesKetStab` (marginal on the wires the `ensures` names), not a
   --   full `dim`-wide equality.  `satisfiesKetStab_of_eq` is the congruence that lets this proof —
-  --   which produces the OLD equality verbatim — carry over unchanged beneath it.
+  --   which produces the old equality verbatim — carry over unchanged beneath it.
   refine satisfiesKetStab_of_eq de fuel c' dim (.smul e pre) _ ?_
   show c_eval (Com.embedU U)
       (Ket.toVec de fuel c' dim pre * (Ket.toVec de fuel c' dim pre)ᴴ) = _
   rw [c_eval_embedU, conj_outer_product, hc', smul_outer_product, toVec_smul_outer]
 
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product) in
-/-- **THE GENERAL DRIVER — A ROW WHOSE `ensures` IS A KET IS A STATE MAP, NOTHING MORE.**
+/-- **The general driver — A row whose `ensures` is a ket is a state map, nothing more.**
 
-`specTriple_of_phase_eigen` takes a single `Com.embedU`; a corpus row almost never IS one.
+`specTriple_of_phase_eigen` takes a single `Com.embedU`; a corpus row almost never is one.
 `djOracle` lowers to a `foldl` of `useq` over `cskip`, and so do `dj`, `nparH`, `mcz` and
 `groverOracle` — every loop does.  `comUnitary` extracts the composite unitary of a
 measurement-free `BaseCom` and `c_eval_of_comUnitary`
-(`c_eval_of_comUnitary` in `FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean`) says that extraction is FAITHFUL, so the whole
-obligation becomes one equation between VECTORS:
+(`c_eval_of_comUnitary` in `FormalRV/Shor/ProgramAdapters/SignedCircBridge.lean`) says that extraction is faithful, so the whole
+obligation becomes one equation between vectors:
 
     uc_eval U * toVec pre  =  toVec post
 
-THIS SUBSUMES THE PHASE DRIVER.  At `post = .smul e pre` the right-hand side is
+This subsumes the phase driver.  At `post = .smul e pre` the right-hand side is
 `evalF e • toVec pre` (§11 `toVec_smul`), which is exactly the eigenvector equation — so
 `specTriple_of_phase_eigen_com` is now a two-line corollary and no longer carries its own proof.
 It also covers the Σ rows, where `post` is not a scalar multiple of `pre` at all (`nparH`).
 
-`0 < dim` is needed here and NOT in the `embedU` version, because `cskip`'s extracted unitary is
+`0 < dim` is needed here and not in the `embedU` version, because `cskip`'s extracted unitary is
 `SKIP` and `uc_eval SKIP = 1` only at a non-empty register. -/
 theorem specTriple_of_conjugation
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
@@ -429,7 +429,7 @@ theorem specTriple_of_conjugation
   rw [hC, conj_outer_product, hc']
 
 /-- …and the `comUnitary` form, for a row that has the extracted unitary rather than the
-    conjugation.  `0 < dim` enters HERE and not above, via `c_eval_of_comUnitary`. -/
+    conjugation.  `0 < dim` enters here and not above, via `c_eval_of_comUnitary`. -/
 theorem specTriple_of_state_map
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (hd : 0 < dim)
     (C : BaseCom dim) (U : BaseUCom dim) (hU : FormalRV.QParam.comUnitary C = some U)
@@ -443,7 +443,7 @@ theorem specTriple_of_state_map
   specTriple_of_conjugation b de fuel c dim C (uc_eval U)
     (FormalRV.QParam.c_eval_of_comUnitary hd C U hU) pre post hA hE hpost hrun
 
-/-- **THE PHASE ARM, AS A COROLLARY OF THE STATE MAP.**  Kept under its own name because it
+/-- **The phase arm, as a corollary of the state map.**  Kept under its own name because it
     is what a phase row wants to cite, and because the `.smul` shape is what makes the eigenvector
     reading obvious — but it no longer duplicates the proof. -/
 theorem specTriple_of_phase_eigen_com
@@ -460,14 +460,14 @@ theorem specTriple_of_phase_eigen_com
     (underBinders_mp1 de fuel b.binders c _ _
       (fun c' h => by rw [h, toVec_smul]) hrun)
 
-/-- **THE ANTI-VACUITY WITNESS.**  `hrun` is an EIGENVECTOR equation, and an unsatisfiable one
+/-- **The anti-vacuity witness.**  `hrun` is an eigenvector equation, and an unsatisfiable one
     would make the driver prove nothing while going green
-    (`unsatisfiable-hypothesis-passes-every-gate`).  It is inhabited, and at a NON-TRIVIAL
+    (`unsatisfiable-hypothesis-passes-every-gate`).  It is inhabited, and at a non-trivial
     eigenvalue: `Z` on `|1⟩_q[0]` has eigenvalue `-1`.
 
     Stated through the real `Ket.toVec` path — the writer is parsed-corpus shaped
     (`.ketConst true (.one .q (.lit 0))`), not a bare `f_to_vec` — so it witnesses the hypothesis
-    the DRIVER asks for and not a weaker cousin of it.  The eigenvalue is `-1`, not `1`: a
+    the driver asks for and not a weaker cousin of it.  The eigenvalue is `-1`, not `1`: a
     witness at `λ = 1` would be satisfied by the identity and would not exercise the phase at
     all. -/
 theorem specTriple_of_phase_eigen_is_satisfiable
@@ -485,13 +485,13 @@ theorem specTriple_of_phase_eigen_is_satisfiable
 
 /-! ### §14b The `|−⟩` arm of `toVec` — the normalisation every phase row needs
 
-`FormalRV/Examples/DJ/Parsed.lean` recorded this as **OWED, NOT PROVED**: "`branchOver` over a one-wire band
+`FormalRV/Examples/DJ/Parsed.lean` recorded this as **owed, not proved**: "`branchOver` over a one-wire band
 emits exactly `minusAt`'s two branches and the coefficients agree (`1/√2 = √2/2`) … but the
 `List.map`/`List.sum` normalisation and the `•`-scalar matching did not close under `simp`/`ring_nf`
-in the time budgeted.  It is a COMPUTATION, not a mathematical gap."  Discharged here.
+in the time budgeted.  It is a computation, not a mathematical gap."  Discharged here.
 
-IN RAIL, NOT IN `DJParsed`, because `kickbackCX`, `djOracle`, `dj`, `mcz` and `groverOracle` all
-need the SAME object.  Stated against `Basis.minusAt` (`Basis/MinusKickback.lean`) rather than
+In rail, not in `DJParsed`, because `kickbackCX`, `djOracle`, `dj`, `mcz` and `groverOracle` all
+need the same object.  Stated against `Basis.minusAt` (`Basis/MinusKickback.lean`) rather than
 re-spelling its two branches, so there is one `|−⟩` state in the tree and not two
 (`one-canonical-proof-path-no-second-rail`). -/
 
@@ -508,19 +508,19 @@ private theorem neg_one_div_sqrt2_C :
   rw [← one_div_sqrt2_C]; ring
 
 /-- `simp` normalises `1 / ↑√2` to `(↑√2)⁻¹`, and `minusAt` is written `↑√2 / 2`.  This is the
-    form the normalisation actually lands in — the SHAPE mismatch that stalled the previous
+    form the normalisation actually lands in — the shape mismatch that stalled the previous
     attempt at this bridge. -/
 private theorem inv_sqrt2_C :
     (((Real.sqrt 2 : ℝ) : ℂ))⁻¹ = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
   rw [← one_div_sqrt2_C, one_div]
 
--- `setAt_eq_update'` WAS HERE, private, and is DELETED: §11c's public `setAt_eq_update` is the
---   same statement and sits ABOVE its only consumer.  Its own docstring asked for exactly this
+-- `setAt_eq_update'` was here, private, and is deleted: §11c's public `setAt_eq_update` is the
+--   same statement and sits above its only consumer.  Its own docstring asked for exactly this
 --   ("should be re-pointed here"), so the private copy was retired rather than kept beside a
---   public twin.  A THIRD copy still lives at `FormalRV/Examples/DJ/Parsed.lean` — out of this lane, but it is
---   now the ONLY remaining duplicate (`one-canonical-proof-path-no-second-rail`).
+--   public twin.  A third copy still lives at `FormalRV/Examples/DJ/Parsed.lean` — out of this lane, but it is
+--   now the only remaining duplicate (`one-canonical-proof-path-no-second-rail`).
 
-/-- **`|−⟩_q[e]` ON TOP OF A BASIS WRITER IS `minusAt`.**  The `⊗` runs the right
+/-- **`|−⟩_q[e]` on top of a basis writer is `minusAt`.**  The `⊗` runs the right
     writer on the single branch the left one produced, so the whole state is `minusAt` at the
     `|−⟩` wire over the basis assignment the left writer wrote. -/
 theorem toVec_tensor_minus (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
@@ -532,12 +532,12 @@ theorem toVec_tensor_minus (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
         Band.wires, branchOver, FormalRV.QParamSpec.Basis.minusAt, neg_one_div_sqrt2_C,
         setAt_eq_update, inv_sqrt2_C]
 
-/-- **THE KICKBACK, ON THE CORPUS RAIL — the phase rows' workhorse.**  A `CX` whose TARGET
-    carries the `|−⟩` has the parsed `assumes` state as an EIGENVECTOR, with eigenvalue `±1` read
+/-- **The kickback, on the corpus rail — the phase rows' workhorse.**  A `CX` whose target
+    carries the `|−⟩` has the parsed `assumes` state as an eigenvector, with eigenvalue `±1` read
     off the CONTROL's bit.  §14's driver wants exactly this shape, so a kickback row is now this
     lemma plus a value-calculus step and nothing else.
 
-    This is `cnot_minusAt` (`Basis/MinusKickback.lean`) lifted from `minusAt` onto the PARSE,
+    This is `cnot_minusAt` (`Basis/MinusKickback.lean`) lifted from `minusAt` onto the parse,
     which is what `the-obligation-must-BE-the-parse` asks for. -/
 theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (w : Writer) (hw : isBasisWriter w = true) (e : SExpr) (b : Nat)
@@ -552,11 +552,11 @@ theorem cx_minus_eigen (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
 
 /-! ### §14c The CNOT cascade into a `|−⟩` wire is a single sign
 
-§14b handles ONE `CX`.  The corpus's phase rows are loops: `djOracle` is a `for` emitting one
+§14b handles one `CX`.  The corpus's phase rows are loops: `djOracle` is a `for` emitting one
 `CX(k, n)` per set bit of the secret, and it lowers to a `foldl` of `useq` over `cskip`.  This
 section collapses the whole cascade to one eigenvalue, which is what §14's `_com` arm consumes.
 
-THE SIGN IS AN XOR-PARITY, and `maskParity` is written to mirror the corpus's own `djF`
+The sign is an XOR-parity, and `maskParity` is written to mirror the corpus's own `djF`
 recursion character for character:
 
     define djF(0, a, x)   = 0
@@ -569,7 +569,7 @@ def maskParity (a : Nat) (g : Nat → Bool) : Nat → Bool
   | 0     => false
   | m + 1 => xor (a.testBit m && g m) (maskParity a g m)
 
-/-- `maskParity` reads its assignment only BELOW the bound, so a row may hand it the parsed band
+/-- `maskParity` reads its assignment only below the bound, so a row may hand it the parsed band
     assignment (which is `false` off the band) and match it against `Nat.testBit` of the band's
     value.  Without this the two spellings would have to agree everywhere, which they do not. -/
 theorem maskParity_congr (a : Nat) (g g' : Nat → Bool) :
@@ -587,13 +587,13 @@ private theorem sign_xor (p q : Bool) :
       = (if p then (-1 : ℂ) else 1) * (if q then (-1 : ℂ) else 1) := by
   cases p <;> cases q <;> norm_num
 
-/-- **THE CASCADE'S EIGENVALUE.**  A chain of `CX(k, N)` — one per set bit of `a` — has
+/-- **The cascade's eigenvalue.**  A chain of `CX(k, N)` — one per set bit of `a` — has
     `minusAt dim N g` as an eigenvector, with eigenvalue `(-1)^{parity of a ∧ g}`.
 
-    It returns the EXTRACTED unitary alongside the eigenvector equation, because §14's `_com`
+    It returns the extracted unitary alongside the eigenvector equation, because §14's `_com`
     arm needs both and proving them separately would mean two inductions over the same fold.
 
-    The hypothesis is BOUNDED (`∀ k < m`), not `∀ k` — an unbounded cell hypothesis is
+    The hypothesis is bounded (`∀ k < m`), not `∀ k` — an unbounded cell hypothesis is
     unsatisfiable here exactly as `loop-rule-cell-hypothesis-must-be-bounded` records. -/
 theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : Nat → Bool) :
     ∀ m, (∀ k, k < m → k < dim ∧ k ≠ N) →
@@ -641,17 +641,17 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
 
 /-! ### §14d The Σ arm — a uniform-superposition row
 
-§14/§14b/§14c are the PHASE half of the phase/Σ/measurement layer.  This is the Σ half, and it has
+§14/§14b/§14c are the phase half of the phase/Σ/measurement layer.  This is the Σ half, and it has
 the same shape: §11 built `toVec_sum` and, like `toVec_smul` before it, nothing consumed it.
 
-THE OBSERVATION.  `ensures {{ Σ x < 2^n . (1/sqrt(2^n)) * |x⟩_q[base,base+n) }}` is a `Ket.sum`,
-so `Assertion.asWriter` is `none` and the row lands in the state-EQUALITY arm — the same arm the
-phase rows use, reached by a different §11 lemma.  And the state it names is ALREADY BUILT:
+The observation.  `ensures {{ Σ x < 2^n . (1/sqrt(2^n)) * |x⟩_q[base,base+n) }}` is a `Ket.sum`,
+so `Assertion.asWriter` is `none` and the row lands in the state-equality arm — the same arm the
+phase rows use, reached by a different §11 lemma.  And the state it names is already built:
 `FormalRV.QParam.Ex1.uniformBand`, whose `bandMat_on_zeros_norm` is `H^⊗n |0…0⟩` at abstract `dim`,
-`base` and `n`.  So a Σ row is a TRANSPLANT, exactly as `djOracle` was — the work is joining the
+`base` and `n`.  So a Σ row is a transplant, exactly as `djOracle` was — the work is joining the
 parse to that object, not doing the linear algebra. -/
 
-/-- `toVec_sum`'s `(j : ℂ)` is elaborated as a coercion of the LIST, not of the element, so its
+/-- `toVec_sum`'s `(j : ℂ)` is elaborated as a coercion of the list, not of the element, so its
     right-hand side is a `List.flatMap (fun a => [↑a])` and not the `List.map` it reads as. This
     turns it back into a map over ℕ, which is the form a row's per-branch lemma matches. -/
 theorem map_flatMap_singleton {α β γ : Type*} (g : β → γ) (h : α → β) (l : List α) :
@@ -668,7 +668,7 @@ theorem finset_range_sum_eq_list {β : Type*} [AddCommMonoid β] (f : Nat → β
   | zero => simp
   | succ k ih => rw [Finset.sum_range_succ, ih, List.range_succ, List.map_append]; simp
 
-/-- **THE PARSED CONTIGUOUS BAND WRITE IS `Ex1.bandAssign`.**  `q[base, base+n)` is
+/-- **The parsed contiguous band write is `Ex1.bandAssign`.**  `q[base, base+n)` is
     `strideWires base 1 n`, and writing `v` across it is exactly what `bandAssign` names. -/
 theorem writeBits_range_base (base n v : Nat) :
     writeBits (strideWires base 1 n) v (fun _ => false)
@@ -686,11 +686,11 @@ theorem writeBits_range_base (base n v : Nat) :
     simp only [FormalRV.QParam.Ex1.bandAssign]
     rw [ite_eq_right h]
 
-/-- **THE PARSED UNIFORM SUPERPOSITION *IS* `Ex1.uniformBand`.**  The Σ counterpart of
+/-- **The parsed uniform superposition *is* `Ex1.uniformBand`.**  The Σ counterpart of
     §14b's `toVec_tensor_minus`: one lemma, and the row never writes a `2ⁿ`-term sum itself.
 
-    The hypotheses are stated under `c.withVar xv z` for an ARBITRARY `z`, because `toVec_sum`
-    re-reads the band expressions once per branch — a hypothesis at the OUTER `c` would not reach
+    The hypotheses are stated under `c.withVar xv z` for an arbitrary `z`, because `toVec_sum`
+    re-reads the band expressions once per branch — a hypothesis at the outer `c` would not reach
     them.  Same trap as §14c's `hn`/`ha`. -/
 theorem toVec_uniform_band (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
     (xv : String) (NE BE HE SE : SExpr) (base n : Nat)
@@ -714,18 +714,18 @@ theorem toVec_uniform_band (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
     simp only [basisOf,
       wires_range_q de F _ BE HE base (base + n) (hB _) (hH _), Nat.add_sub_cancel_left, hX j]
     exact writeBits_range_base base n j
-  -- `simp`, not `rw`: the `do`-notation form is not SYNTACTICALLY a `flatMap`, so `rw` cannot
+  -- `simp`, not `rw`: the `do`-notation form is not syntactically a `flatMap`, so `rw` cannot
   -- match `map_flatMap_singleton` against it, though `simp` normalises it first.
   simp [hbr, List.smul_sum, FormalRV.QParam.Ex1.uniformBand, finset_range_sum_eq_list,
         map_flatMap_singleton, Function.comp_def]
 
-/-- **THE H-BAND ROW, ONCE.**  `|0⟩_q[b,b+n)` ↦ `Σ x < 2ⁿ . (1/√2ⁿ)·|x⟩_q[b,b+n)` is
-    declared by BOTH `primer.prog` and `Shor.prog`, with different binder names and different
+/-- **The H-band row, once.**  `|0⟩_q[b,b+n)` ↦ `Σ x < 2ⁿ . (1/√2ⁿ)·|x⟩_q[b,b+n)` is
+    declared by both `primer.prog` and `Shor.prog`, with different binder names and different
     `DefEnv`s.  Proving it per file would be the `composed-columns-were-about-hand-built-circuits`
     mistake in miniature, so it is proved here over an arbitrary block and instantiated twice
     (`prove-parametrically-never-instantiate`).
 
-    NOTE WHAT IS **NOT** A HYPOTHESIS: the band expressions are never evaluated at the OUTER `c`.
+    Note what is **not** A hypothesis: the band expressions are never evaluated at the outer `c`.
     `|0⟩_band` writes `false` over an already-all-`false` assignment, so the `assumes` side does not
     care which wires the band names — only the `ensures` side does, and it reads them under the
     `Σ`'s own binder.  An earlier version carried two outer-`c` hypotheses that no step used. -/
@@ -767,11 +767,11 @@ theorem specTriple_of_hband
 
 /-! ### §14d′ The H-band row at a strided band
 
-**`specTriple_of_hband` IS THE CONTIGUOUS CASE AND `Gidney2025.prog` HAS NONE OF THOSE.**
+**`specTriple_of_hband` is the contiguous case and `Gidney2025.prog` has none of those.**
 That lane lays every register out at stride three (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`),
 so its `scatterBand` is a band of Hadamards on `accBase + 3*b + 1` — a family the `base + i` rail
 cannot name.  `QParam.Ex1_HBandWires` generalises the band's linear algebra to an arbitrary
-DISTINCT-wire family, and `Ex1_ParallelH` §4a now derives the contiguous case FROM it, so there is
+distinct-wire family, and `Ex1_ParallelH` §4a now derives the contiguous case from it, so there is
 still one rail rather than two.  These three lemmas are the corpus-side half. -/
 
 /-- the strided twin of `writeBits_range_base`.  `0 < st` is what makes the family injective —
@@ -794,7 +794,7 @@ theorem writeBits_stride_base (a st n v : Nat) (hst : 0 < st) :
         (fun i hi he => h i hi he)]
 
 set_option maxHeartbeats 1000000 in
-/-- **THE PARSED UNIFORM SUPERPOSITION OVER A STRIDED BAND *IS* `Ex1W.uniformBandW`.** -/
+/-- **The parsed uniform superposition over a strided band *is* `Ex1W.uniformBandW`.** -/
 theorem toVec_uniform_band_stride (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
     (xv : String) (NE LO HI ST SE : SExpr) (a st n : Nat) (hst : 0 < st)
     (hN : toN (SExpr.evalF de F c NE) = 2 ^ n)
@@ -827,10 +827,10 @@ theorem toVec_uniform_band_stride (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
         map_flatMap_singleton, Function.comp_def]
 
 set_option maxHeartbeats 1000000 in
-/-- **THE H-BAND ROW, AT A STRIDED BAND.**  `|0⟩_band` ↦ `Σ x < 2ⁿ . (1/√2ⁿ)·|x⟩_band`,
+/-- **The H-band row, at a strided band.**  `|0⟩_band` ↦ `Σ x < 2ⁿ . (1/√2ⁿ)·|x⟩_band`,
 where the band names `a, a+st, …, a+st(n-1)`.
 
-`hfit` IS PER-WIRE, not `a + st*n ≤ dim`.  A strided band's TOP is `a + st*(n-1)`, and the
+`hfit` is per-wire, not `a + st*n ≤ dim`.  A strided band's top is `a + st*(n-1)`, and the
 block's own `requires` states it that way (`∀ k < maskBits . accBase + 3*k + 1 < dim`) — reading it
 as an interval bound would be a stronger hypothesis than the artifact gives. -/
 theorem specTriple_of_hband_stride
@@ -872,7 +872,7 @@ theorem specTriple_of_hband_stride
           simp [Ctx.withVar, Ctx.lookupVar]) hS]
   exact FormalRV.QParam.Ex1W.bandMatW_on_zeros_norm dim (fun i => a + st * i) n hfit hinj
 
-/-- the `Com` fold `toBaseCom_unrollAsc` produces IS `hBandComW`. -/
+/-- the `Com` fold `toBaseCom_unrollAsc` produces is `hBandComW`. -/
 theorem hBandComW_eq_foldl (dim : Nat) (wire : Nat → Nat) :
     ∀ n, FormalRV.QParam.Ex1W.hBandComW dim wire n
       = (List.range n).foldl
@@ -884,7 +884,7 @@ theorem hBandComW_eq_foldl (dim : Nat) (wire : Nat → Nat) :
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ← ih]
       rfl
 
-/-- **AN ASCENDING `Circ` LOOP OF `H`s LOWERS TO `hBandComW`**, at an ARBITRARY wire family
+/-- **An ascending `Circ` loop of `H`s lowers to `hBandComW`**, at an arbitrary wire family
 — the cell's own lowering is the only thing that names the family. -/
 theorem toBaseCom_unrollAsc_HW {dim : Nat} (venv : List (String × Nat))
     (wire : Nat → Nat) (cell : Nat → Circ)
@@ -896,15 +896,15 @@ theorem toBaseCom_unrollAsc_HW {dim : Nat} (venv : List (String × Nat))
 
 /-! ### §14e `H` is an involution
 
-`primer`'s `hLayerCollapsed` applies `H` to ONE wire `n` times; the parity collapse of that loop,
+`primer`'s `hLayerCollapsed` applies `H` to one wire `n` times; the parity collapse of that loop,
 `c_eval_hRepeat`, is in `Basis/AscProductBasis.lean` beside the ascending product it folds. -/
 
-/-- `H` on a wire in range IS an involution. -/
+/-- `H` on a wire in range is an involution. -/
 theorem uc_eval_H_involutive (dim q : Nat) (hq : q < dim) :
     uc_eval (BaseUCom.H q : BaseUCom dim) * uc_eval (BaseUCom.H q : BaseUCom dim) = 1 := by
   rw [uc_eval_H_eq, pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id hq]
 
-/-- **ANTI-VACUITY.**  `cnotCascade_minusAt`'s bounded hypothesis is inhabited AND the sign is
+/-- **Anti-vacuity.**  `cnotCascade_minusAt`'s bounded hypothesis is inhabited and the sign is
     really `-1` somewhere — a witness at parity `false` would be met by the identity and would not
     exercise the cascade at all.  At `a = 1`, `g 0 = true`, one trip: parity is `true`. -/
 theorem cnotCascade_minusAt_is_satisfiable :

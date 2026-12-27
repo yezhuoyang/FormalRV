@@ -81,7 +81,7 @@ theorem giqft_body_subst (expWire nE nA : Nat) (eenv : VarEnv)
               [.lit 1, .lit expWire, .var "p", .lit nA] MapExpr.idM) :=
   ⟨_, rfl, by rw [← he, ← hne, ← hn]; rfl⟩
 
-/-- **THE PARSED CALL LOWERS TO A FOLD OF THE CALLEE'S CIRCUITS**, one per exponent bit.
+/-- **The parsed call lowers to a fold of the callee's circuits**, one per exponent bit.
     Trip `p` is produced by `iqr_lower`, the callee's own lowering theorem — this file never opens
     `gIdealIQFTRead`'s body. -/
 theorem giqft_lower (dim expWire nE nA f : Nat) (venv eenv : VarEnv)
@@ -241,7 +241,7 @@ side conditions in ℕ, and a ℕ restatement is not the parsed text.  These two
 gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so `gIdealIQFT_correct_of_requires`
 holds at every point the block's own `requires` admits. -/
 
-/-- **THE `ensures` COEFFICIENT IS THE TWO LADDERS' WEIGHTS.**  `1/sqrt(2^nT)` splits as
+/-- **The `ensures` coefficient is the two ladders' weights.**  `1/sqrt(2^nT)` splits as
     `(√2/2)^nA · (√2/2)^nB`, and each `ω(-rev·k, 2^n)` is the corresponding `ph`. -/
 theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv : Nat)
     (h : GIQFTParamsAt cc wExp expWire numMults nA) (hnA : 0 < nA)
@@ -611,7 +611,7 @@ theorem giqft_post_toVec (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
       giqft_eval_COEF F c4 wExp expWire numMults nA e a b hP4 hnA hle he4 ha4 hb4,
       hamp, smul_smul]
 
-/-- **THE `ensures` FAMILY IS THE MATRIX APPLIED TO THE `assumes` FAMILY** — for every
+/-- **The `ensures` family is the matrix applied to the `assumes` family** — for every
     source amplitude table, including all off-diagonal coherences between exponent words. -/
 theorem giqft_post_eq_mat_pre (F dimv wExp expWire numMults nA : Nat) (c : Ctx)
     (h : GIQFTParamsAt c wExp expWire numMults nA)

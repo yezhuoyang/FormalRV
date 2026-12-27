@@ -205,7 +205,7 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode_control_false_q
 
 Mirrors `sqir_style_controlledModAddConst_candidate_workspace_control_false`
 but parametric in `q_start` and `flagPos`.  Both `controlIdx` and
-`flagPos` must lie OUTSIDE the Cuccaro workspace
+`flagPos` must lie outside the Cuccaro workspace
 `[q_start, q_start + 2 * bits + 1)` and be distinct.
 
 After the candidate gate applied to `(update F controlIdx false)`:
@@ -286,7 +286,7 @@ flagPos` applied to `(update F controlIdx false)`:
 5. `flagPos` = false.
 6. `controlIdx` = false.
 
-Parametric in `q_start`, `flagPos`, `controlIdx`, AND the ambient
+Parametric in `q_start`, `flagPos`, `controlIdx`, and the ambient
 dimension `dim`.  Wrapper over:
 - `sqir_style_controlledModAddConst_candidate_target_decode_control_false_qstart`,
 - `sqir_style_controlledModAddConst_candidate_workspace_control_false_qstart`,
@@ -298,7 +298,7 @@ dimension `dim`.  Wrapper over:
   `cuccaro_maj_chain_inv_wellTyped`,
   `sqir_prepareMaskedConstRead_wellTyped`).
 
-No new infrastructure introduced; control=true direction NOT touched. -/
+No new infrastructure introduced; control=true direction not touched. -/
 theorem sqir_style_controlledModAddConst_candidate_clean_control_false_qstart
     (bits q_start N c x dim controlIdx flagPos : Nat)
     (hbits : 1 ≤ bits)

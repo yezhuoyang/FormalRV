@@ -127,7 +127,7 @@ theorem mathlib_dens_div_general (o m : Nat) (n : Nat) (h_mod : o % (2^m) = 0) :
   · rw [GenContFract.dens_stable_of_terminated (n := 0) (m := n) (by omega) h_term]
     exact GenContFract.zeroth_den_eq_one
 
-/-- **KEY RECURRENCE: mathlib's stream Euclidean shift = cf_aux's Euclidean
+/-- **Key recurrence: mathlib's stream Euclidean shift = cf_aux's Euclidean
 step**: for `o, m : Nat` with `m > 0`
 and `o % m ≠ 0`, mathlib's `IntFractPair.stream` at step `n+1` for `o/m`
 equals the stream at step `n` for `m/(o%m)`. This is the structural bridge

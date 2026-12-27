@@ -60,7 +60,7 @@ noncomputable def gphase : FormalRV.Framework.Gate → ℂ
 /-! ## §2. `applyNat` is realized on `Fin (2^n)`. -/
 
 /-- Within width, the Boolean action of any gate on an encoded basis state
-is realized by an encoded basis state (agreeing at ALL bit positions). -/
+is realized by an encoded basis state (agreeing at all bit positions). -/
 theorem applyNat_realized (n : Nat) :
     ∀ (g : FormalRV.Framework.Gate), width g ≤ n → ∀ (j : Fin (2 ^ n)),
       ∃ k : Fin (2 ^ n), ∀ b : Nat,
@@ -169,7 +169,7 @@ theorem applyMat_seq (n : Nat) (g₁ g₂ : FormalRV.Framework.Gate)
 
 /-! ## §4. The assembly. -/
 
-/-- **THE DICTIONARY LEG, CLOSED**: every Gate-IR program's compiled
+/-- **The dictionary leg, closed**: every Gate-IR program's compiled
 rotation sequence denotes the gate's Boolean semantics, with the explicit
 global phase. -/
 theorem gateRots_denote_applyNat (n : Nat) :
@@ -209,7 +209,7 @@ theorem gateRots_denote_applyNat (n : Nat) :
       show _ = (gphase g₁ * gphase g₂) • _
       rw [mul_comm]
 
-/-- **THE CAPSTONE**: the PARALLELIZED rotation program of any Gate-IR
+/-- **The capstone**: the parallelized rotation program of any Gate-IR
 gadget denotes the gadget's Boolean semantics — compile → schedule →
 denote → `Gate.applyNat`, no specification seam. -/
 theorem gateRotSchedule_applyNat (n : Nat) (g : FormalRV.Framework.Gate)
@@ -219,7 +219,7 @@ theorem gateRotSchedule_applyNat (n : Nat) (g : FormalRV.Framework.Gate)
 
 /-! ## §5. A gadget, end to end. -/
 
-/-- **The 4-bit Cuccaro adder, FULLY semantically compiled**: its
+/-- **The 4-bit Cuccaro adder, fully semantically compiled**: its
 parallelized Pauli-rotation program denotes the adder's own Boolean
 semantics (the function `cuccaro_n_bit_adder_full_correct` is about), up to
 the explicit global phase. -/

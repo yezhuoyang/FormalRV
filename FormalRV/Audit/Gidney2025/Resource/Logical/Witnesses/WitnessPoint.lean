@@ -94,7 +94,7 @@ def admTables : Tables := ⟨pAtN, gpAtN, dwW⟩
 noncomputable def admArrs : List (String × (Nat → ℂ)) :=
   [ ("Gpr", fun j => ((gpAtN j : Nat) : ℂ)), ("DLW", fun j => ((dwW j : Nat) : ℂ)) ]
 
-/-- THE WITNESS CONTEXT: the column context at the witness point, with the layout and the
+/-- The witness context: the column context at the witness point, with the layout and the
 instance parameters appended, the instance arrays appended, and the record base at the program's
 declared width `q: top = 295` (the column context, which reads no record, leaves it `0`). -/
 noncomputable def admCtx (tanf tbar : Nat → Nat) : Ctx :=

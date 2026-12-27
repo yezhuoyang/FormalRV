@@ -17,7 +17,7 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 /-! ## §3. General-state constant comparator.
 
 `sqir_style_compareConst_candidate` (prepare K=2^bits−N ; MAJ chain ;
-CX top→flag ; inverse MAJ chain ; unprepare) on an ARBITRARY state whose
+CX top→flag ; inverse MAJ chain ; unprepare) on an arbitrary state whose
 carry-in is clear, read register is clear, and target register holds `x`:
 the whole state is preserved except the flag, which is XOR'd with
 `[N ≤ x]`.  (The Tick-59/61 stage lemmas prove this only on the
@@ -124,12 +124,12 @@ theorem compareConstXor_state_general
 
 /-! ## §4. The register-register comparator (new primitive).
 
-`regCompareXor` XORs `[acc < addend]` into the flag, where BOTH operands are
+`regCompareXor` XORs `[acc < addend]` into the flag, where both operands are
 register values: it conjugates the MAJ chain by X on every accumulator bit,
 so the top carry computes `¬acc + addend ≥ 2^bits ⟺ acc < addend`
 (`carry_compl_lt`).  Compute–CX–uncompute: the workspace is fully restored.
 This is the repo's first register-register comparator (the existing
-comparators take one CONSTANT operand). -/
+comparators take one constant operand). -/
 
 def regCompareXor (bits q_start flagPos : Nat) : Gate :=
   Gate.seq (targetComplement bits q_start)
@@ -211,7 +211,7 @@ theorem regCompareXor_workspace_restored_at
     · rw [cuccaro_maj_chain_inv_after_chain_eq_id bits q_start
           (Gate.applyNat (targetComplement bits q_start) f)]
 
-/-- **HEADLINE state equation for the register-register comparator.**
+/-- **Headline state equation for the register-register comparator.**
     On any state with carry-in clear, accumulator `u` and addend `t`,
     `regCompareXor` is exactly `flag ^= [u < t]` (everything else fixed). -/
 theorem regCompareXor_state_general

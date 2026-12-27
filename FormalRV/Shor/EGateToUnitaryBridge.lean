@@ -53,7 +53,7 @@ noncomputable section
 /-! ## §1. The measure-and-reset channel — the density model of `EGate.mz`.
 
     `EGate.mz q` resets qubit `q` to `|0⟩` (the net effect of X-measure +
-    phase-fixup + reset, per `MeasUncompute.lean`).  Its honest DENSITY model is
+    phase-fixup + reset, per `MeasUncompute.lean`).  Its honest density model is
     the measure-and-reset channel: X-measure `q`, and on outcome 1 apply `X q`
     to release the qubit as `|0⟩`; on outcome 0 do nothing.  (This is exactly
     the reset half of `measANDUncompute`/`measWordUncompute`, without the
@@ -63,7 +63,7 @@ def measReset (dim q : Nat) : BaseCom dim :=
 
 /-- **The per-gadget measurement-uncompute fact, at the basis level.**  On a
     single computational basis density `|f⟩⟨f|`, the measure-and-reset channel
-    `measReset dim q` produces `|update f q false⟩⟨…|`: it RESETS qubit `q` to
+    `measReset dim q` produces `|update f q false⟩⟨…|`: it resets qubit `q` to
     `|0⟩`, regardless of its basis value.  This is the density-faithful
     justification of `EGate.mz`'s Boolean `Function.update … false` model — the
     foundational single-gadget principle the whole-circuit lift composes. -/
@@ -101,7 +101,7 @@ theorem measReset_basis (dim q : Nat) (hq : q < dim) (f : Nat → Bool) :
     `EGate.toCom dim g` is the `BaseCom` density program realising the measured
     gate `g`: base gates via `Gate.toUCom`, `mz q` via the genuine
     measure-and-reset channel `measReset`, `seq` via `useq`.  Crucially the `mz`
-    constructor is NOT a free Boolean reset here — it is the physical
+    constructor is not a free Boolean reset here — it is the physical
     measurement channel whose basis action `measReset_basis` proves to coincide
     with `EGate.applyNat`'s `Function.update … false`. -/
 def EGate.toCom (dim : Nat) : EGate → BaseCom dim
@@ -119,15 +119,15 @@ def EGate.WellTypedAt (dim : Nat) : EGate → Prop
 /-! ## §3. The reusable lift — measured EGate = its Boolean semantics on basis
        (clean-ancilla) states, lifted from the gadget to the whole circuit. -/
 
-/-- **THE LIFT — the measured-uncompute principle, whole-circuit.**  For
+/-- **The lift — the measured-uncompute principle, whole-circuit.**  For
     every well-typed measured EGate `g` and every computational basis state `f`,
     the measured channel `c_eval (EGate.toCom dim g)` sends the basis density
     `|f⟩⟨f|` to `|EGate.applyNat g f⟩⟨…|` — i.e. the measured circuit acts
-    EXACTLY as its Boolean (reversible) semantics on basis states.
+    exactly as its Boolean (reversible) semantics on basis states.
 
     This is the per-gadget measurement-uncompute perfection
     (`measReset_basis`, the value-layer of `measANDUncompute_perfect` /
-    `measWordUncompute_perfect`) LIFTED through the entire EGate structure by
+    `measWordUncompute_perfect`) lifted through the entire EGate structure by
     induction: base gates by the `Gate.toUCom` basis adapter
     (`uc_eval_toUCom_acts_on_basis`), `mz` by `measReset_basis`, `seq` by
     composition.  Because it is parametric in `g`, it applies for free to the
@@ -154,7 +154,7 @@ theorem eGate_toCom_basis (dim : Nat) (g : EGate)
 
     The whole-circuit lift, applied to the measured `modExpAt`: on a clean basis
     input, the measured exponentiation's density channel reproduces the Boolean
-    value `EGate.applyNat (modExpAt …) f`.  THIS is "the measured `modExpAt`
+    value `EGate.applyNat (modExpAt …) f`.  This is "the measured `modExpAt`
     acts as its reversible unitary on the clean-ancilla encoded subspace", at the
     basis level; that this value is `(a·y) mod N` in the Gidney coset
     representation is the Boolean obligation §5 isolates. -/
@@ -181,18 +181,18 @@ theorem measuredModExpAt_acts_as_reversible_on_clean
 /-! ## §5. The constrained bridge: tying a measured EGate family to a reversible
        `VerifiedModMulFamily` through the basis-level lift.
 
-    `eGate_toCom_basis` proves the BASIS-state half: the measured channel on a
+    `eGate_toCom_basis` proves the basis-state half: the measured channel on a
     clean basis density is the pure outer product of its Boolean output.  To
-    drive the Shor success bound we need a UNITARY `BaseUCom` family
+    drive the Shor success bound we need a unitary `BaseUCom` family
     (`VerifiedModMulFamily`) whose action coincides with that channel on the
     encoded basis states — for QPE iterate `i`, multiplication by `a^(2^i) mod N`.
 
-    `MeasuredEqualsReversibleOnEncoded` bundles BOTH: a verified reversible
-    family `rev` (which already carries the Shor bound) AND the single precise
+    `MeasuredEqualsReversibleOnEncoded` bundles both: a verified reversible
+    family `rev` (which already carries the Shor bound) and the single precise
     residual `egate_matches_rev` constraining `rev`'s per-iterate unitary to
-    reproduce, on the encoded subspace, the SAME basis output as the measured
-    EGate family `eg`.  The field is stated at the basis level — the EXACT shape
-    `eGate_toCom_basis` certifies for the channel side — so this is NOT a free
+    reproduce, on the encoded subspace, the same basis output as the measured
+    EGate family `eg`.  The field is stated at the basis level — the exact shape
+    `eGate_toCom_basis` certifies for the channel side — so this is not a free
     object: `rev` is pinned to the measured family's Boolean action.
 
     The lone genuinely-remaining work (the honest frontier) is supplying
@@ -200,7 +200,7 @@ theorem measuredModExpAt_acts_as_reversible_on_clean
     the measured exponentiation's Boolean output equals the reversible windowed
     multiplier's on each encoded basis state, at the full-circuit/encoded-layout
     granularity.  It is a Boolean (value-layer)
-    obligation, NOT an amplitude one — the amplitude content is already
+    obligation, not an amplitude one — the amplitude content is already
     discharged by `eGate_toCom_basis`. -/
 structure MeasuredEqualsReversibleOnEncoded
     (a N bits anc : Nat) (eg : Nat → EGate) (encode : Nat → Nat → (Nat → Bool)) where
@@ -208,9 +208,9 @@ structure MeasuredEqualsReversibleOnEncoded
   rev : VerifiedModMulFamily a N bits anc
   /-- Each measured iterate is well-typed at the family's total dimension. -/
   eg_wellTyped : ∀ i, EGate.WellTypedAt (bits + anc) (eg i)
-  /-- THE CONSTRAINT (the lone residual): on every encoded basis state
+  /-- The constraint (the lone residual): on every encoded basis state
       `encode i x` (`x < N`), the reversible unitary `rev.family i` reproduces
-      the SAME basis output as the measured EGate `eg i`.  This pins `rev` to the
+      the same basis output as the measured EGate `eg i`.  This pins `rev` to the
       measured family — the channel side `c_eval (EGate.toCom _ (eg i))` of this
       equality is `|EGate.applyNat (eg i) (encode i x)⟩⟨…|` by `eGate_toCom_basis`. -/
   egate_matches_rev : ∀ i x, x < N →
@@ -222,7 +222,7 @@ structure MeasuredEqualsReversibleOnEncoded
     witness, on each encoded basis density `|encode i x⟩⟨…|` the measured EGate
     channel `c_eval (EGate.toCom _ (eg i))` equals the reversible unitary
     channel `ρ ↦ U ρ U†` of `rev.family i`.  This is the genuine
-    measured = reversible identity ON THE ENCODED SUBSPACE: the amplitude side
+    measured = reversible identity on the encoded subspace: the amplitude side
     (`eGate_toCom_basis`) and the value side (`egate_matches_rev`) combined. -/
 theorem MeasuredEqualsReversibleOnEncoded.channel_eq_unitary_on_encoded
     {a N bits anc : Nat} {eg : Nat → EGate} {encode : Nat → Nat → (Nat → Bool)}
@@ -239,7 +239,7 @@ theorem MeasuredEqualsReversibleOnEncoded.channel_eq_unitary_on_encoded
 
 /-- **The reversible family extracted from the constrained witness** — the
     `VerifiedModMulFamily` that the measured EGate family is pinned to.  This is
-    the constrained object the Shor bound rides: `rev` is NOT free, it is tied
+    the constrained object the Shor bound rides: `rev` is not free, it is tied
     by `egate_matches_rev` to the measured exponentiation's Boolean action. -/
 def MeasuredEqualsReversibleOnEncoded.family
     {a N bits anc : Nat} {eg : Nat → EGate} {encode : Nat → Nat → (Nat → Bool)}

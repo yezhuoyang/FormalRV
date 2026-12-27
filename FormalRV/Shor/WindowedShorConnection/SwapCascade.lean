@@ -300,7 +300,7 @@ theorem swapTargetWindows_read_b1
         (fun i j hi hj hij => h_dist_b1b0 i j (Nat.lt_succ_of_lt hi) (Nat.lt_succ_of_lt hj) hij)
         (fun i j hi hj hij => h_dist_b1b1 i j (Nat.lt_succ_of_lt hi) (Nat.lt_succ_of_lt hj) hij)
 
-/-- **The target↔windows SWAP — PROVEN.**  Applying `swapTargetWindows`
+/-- **The target↔windows SWAP — proven.**  Applying `swapTargetWindows`
     to a `windowed2Input` whose accumulator is `acc` and whose windows
     carry `w`'s bits yields the `windowed2Input` whose accumulator is `w`
     and whose windows carry `acc`'s bits.  This is the open `h_tw`
@@ -393,7 +393,7 @@ theorem swapTargetWindows_apply
           rw [cuccaro_base_false bits acc q hacc (h_not_b q ht0 ht1)]
           rw [cuccaro_base_false bits w q hw (h_not_b q ht0 ht1)]
 
-/-- **`h_tw` at the concrete windowed layout — CLOSED.**  Instantiates
+/-- **`h_tw` at the concrete windowed layout — closed.**  Instantiates
     `swapTargetWindows_apply` at `wb0Idx`/`wb1Idx`/`wnumWin`, discharging
     every layout hypothesis by `omega` (using `2 ∣ bits` for
     `2·wnumWin = bits`).  This is exactly the open `h_tw` hypothesis of

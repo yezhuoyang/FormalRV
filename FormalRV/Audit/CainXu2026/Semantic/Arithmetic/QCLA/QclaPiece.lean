@@ -47,10 +47,10 @@ qparmspec_def cxPieceAddReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 
       qclaInPlace(n, lg, addBase, accBase, 1, qanc, qanc + n + 1)
 
-The `C` is for CONTIGUOUS, not controlled: the two data bands are plain ranges at stride 1
-rather than the odd/even interleave, and the block's separations come from a CHAIN of bounds
+The `C` is for contiguous, not controlled: the two data bands are plain ranges at stride 1
+rather than the odd/even interleave, and the block's separations come from a chain of bounds
 (`accBase + n ≤ addBase ≤ … ≤ qanc`) instead of a disjunction.
-NOTE THE ROLE SWAP: the accumulator `accBase` is the adder's `qb` (it receives the sum) and
+Note the role SWAP: the accumulator `accBase` is the adder's `qb` (it receives the sum) and
 `addBase` is its `qa`. -/
 
 qparmspec_def cxPieceAddCReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"

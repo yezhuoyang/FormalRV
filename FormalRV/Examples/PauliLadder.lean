@@ -51,7 +51,7 @@ open FormalRV.Examples.PauliLoop.PPMSpecSat
 open FormalRV.Examples.PauliCond.PPMSpecSat
 open FormalRV.Examples.PauliCall.PPMSpecSat
 
-/-- AND THE COLUMN THAT DOES **NOT** TRANSPORT, pinned so nobody quotes `specCostOK` over one of
+/-- And the column that does **not** transport, pinned so nobody quotes `specCostOK` over one of
 these blocks: over an empty `resource` it is vacuously true. -/
 theorem specs_carry_no_resource :
     pauliSpec.resource = [] ∧ seqSpec.resource = [] ∧ loopSpec.resource = []
@@ -60,11 +60,11 @@ theorem specs_carry_no_resource :
 
 /-! ## §10 The ladder, in one statement
 
-NOT A SUMMARY — a THEOREM.  A prose tally of what is proved can drift from what is proved; this
+Not a summary — a theorem.  A prose tally of what is proved can drift from what is proved; this
 cannot, because it is checked. -/
 
-/-- **ALL FIVE SMALL EXERCISES SATISFY THEIR `.qppm` SPECS, AND ALL FIVE PRECONDITIONS ARE
-SATISFIABLE.**  Each conjunct pairs the obligation with its anti-vacuity witness, because neither
+/-- **All five small exercises satisfy their `.qppm` specs, and all five preconditions are
+satisfiable.**  Each conjunct pairs the obligation with its anti-vacuity witness, because neither
 half means anything alone. -/
 theorem small_ladder_is_proved (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     (ppmSpecSat pauliSpec de fuel [] 8 aenv ab mb ma pauliQppm.prog
@@ -83,7 +83,7 @@ theorem small_ladder_is_proved (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb
    ⟨cond_ppmSpecSat de fuel aenv ab mb ma, cond_is_satisfiable de fuel⟩,
    ⟨call_ppmSpecSat fuel aenv ab mb ma, call_is_satisfiable fuel⟩⟩
 
-/-- **THE FIVE REFUTATIONS.**  Each wrong artifact is rejected by the SAME equation that
+/-- **The five refutations.**  Each wrong artifact is rejected by the same equation that
 accepts the right one. -/
 theorem wrong_artifacts_are_refused :
     (compilePPM pauliProgC).map railNorm ≠ some badAxisQppm.prog
@@ -93,9 +93,9 @@ theorem wrong_artifacts_are_refused :
   ∧ (compilePPM callProgC).map railNorm  ≠ some badArgQppm.prog := by
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **AND THE WRONG ARTIFACTS ARE NOT WRONG BY BEING EMPTY.**  A missing file reads as an empty
+/-- **And the wrong artifacts are not wrong by being empty.**  A missing file reads as an empty
 program, and an empty program would be refused too — so the refutations above would hold for a
-boring reason.  Each has a real program body, and each DIFFERS from the file it corrupts. -/
+boring reason.  Each has a real program body, and each differs from the file it corrupts. -/
 theorem wrong_artifacts_are_real_and_different :
     badAxisQppm.prog ≠ pauliQppm.prog ∧ badWireQppm.prog ≠ pauliQppm.prog
   ∧ badAxisQppm.prog ≠ badWireQppm.prog

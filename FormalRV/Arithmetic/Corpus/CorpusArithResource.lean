@@ -49,12 +49,12 @@ theorem ccMAJ_specCostOK (F : Nat) (c : Ctx) : specCostOK ccMAJR cucGD F c { t :
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `depth` is NOT a `specCostOK` key
-  · trivial   -- `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- `width` is NOT a `specCostOK` key
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `depth` is not a `specCostOK` key
+  · trivial   -- `toffdepth` is not a `specCostOK` key
+  · trivial   -- `width` is not a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- Negative control — the column can refuse a wrong `clifford`. -/
 theorem ccMAJ_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
     ¬ specCostOK ccMAJR cucGD F c k := by
   intro h
@@ -85,12 +85,12 @@ theorem ccUMA_specCostOK (F : Nat) (c : Ctx) : specCostOK ccUMAR cucGD F c { t :
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `depth` is NOT a `specCostOK` key
-  · trivial   -- `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- `width` is NOT a `specCostOK` key
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `depth` is not a `specCostOK` key
+  · trivial   -- `toffdepth` is not a `specCostOK` key
+  · trivial   -- `width` is not a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- Negative control — the column can refuse a wrong `clifford`. -/
 theorem ccUMA_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
     ¬ specCostOK ccUMAR cucGD F c k := by
   intro h
@@ -121,12 +121,12 @@ theorem ccMAJinv_specCostOK (F : Nat) (c : Ctx) : specCostOK ccMAJinvR cucGD F c
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `depth` is NOT a `specCostOK` key
-  · trivial   -- `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- `width` is NOT a `specCostOK` key
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `depth` is not a `specCostOK` key
+  · trivial   -- `toffdepth` is not a `specCostOK` key
+  · trivial   -- `width` is not a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- Negative control — the column can refuse a wrong `clifford`. -/
 theorem ccMAJinv_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
     ¬ specCostOK ccMAJinvR cucGD F c k := by
   intro h
@@ -162,13 +162,13 @@ theorem gidneyInterior_specCostOK (F : Nat) (c : Ctx) : specCostOK gidneyInterio
   · exact toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `depth` is NOT a `specCostOK` key
-  · trivial   -- `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- `width` is NOT a `specCostOK` key
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `depth` is not a `specCostOK` key
+  · trivial   -- `toffdepth` is not a `specCostOK` key
+  · trivial   -- `width` is not a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- Negative control — the column can refuse a wrong `clifford`. -/
 theorem gidneyInterior_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 3) :
     ¬ specCostOK gidneyInteriorR maddGD F c k := by
   intro h
@@ -199,13 +199,13 @@ theorem gidneyFirst_specCostOK (F : Nat) (c : Ctx) : specCostOK gidneyFirstR mad
   · exact toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `depth` is NOT a `specCostOK` key
-  · trivial   -- `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- `width` is NOT a `specCostOK` key
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `depth` is not a `specCostOK` key
+  · trivial   -- `toffdepth` is not a `specCostOK` key
+  · trivial   -- `width` is not a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- Negative control — the column can refuse a wrong `clifford`. -/
 theorem gidneyFirst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 2) :
     ¬ specCostOK gidneyFirstR maddGD F c k := by
   intro h
@@ -236,13 +236,13 @@ theorem gidneyLast_specCostOK (F : Nat) (c : Ctx) : specCostOK gidneyLastR maddG
   · exact toI_of_natCast_eq (m := 1) (evalF_lit_any _ _ _ 1)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `depth` is NOT a `specCostOK` key
-  · trivial   -- `toffdepth` is NOT a `specCostOK` key
-  · trivial   -- `width` is NOT a `specCostOK` key
-  · trivial   -- `ops` is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `depth` is not a `specCostOK` key
+  · trivial   -- `toffdepth` is not a `specCostOK` key
+  · trivial   -- `width` is not a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL — the column can REFUSE a wrong `clifford`. -/
+/-- Negative control — the column can refuse a wrong `clifford`. -/
 theorem gidneyLast_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 1) :
     ¬ specCostOK gidneyLastR maddGD F c k := by
   intro h

@@ -31,10 +31,10 @@ prog_def djC from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_defs djD from "FormalRV/Examples/DJ/DJ.prog"
 qparmspec_def rdj from "FormalRV/Examples/DJ/DJ.prog" for "dj"
 
-/-- THE CROSSING — `DJ.prog` `use`s `primer.prog`, and this is the whole dependency. -/
+/-- The crossing — `DJ.prog` `use`s `primer.prog`, and this is the whole dependency. -/
 theorem djG_has_djOracle : djOracleHas djG := rfl
 
-/-- **THE PARSE, PINNED — INCLUDING THE MEASUREMENT SLOT.**  The text writes `c[i]`; the
+/-- **The parse, pinned — including the measurement slot.**  The text writes `c[i]`; the
     circuit carries `n + 1 + i`. -/
 theorem djC_is_the_parse :
     djC = Circ.seq (Circ.forRange "i" (GExpr.lit 0) (GExpr.var "n") (Circ.H (GExpr.var "i")))
@@ -67,9 +67,9 @@ theorem rdj_resource_is_not_empty : rdj.resource ≠ [] := by rw [rdj_parse]; si
 
 /-! ## §2 The program's price
 
-THE FUEL IS `F + 9` AND EVERY UNIT IS SPENT: six right-nested statements put the last two at
-`F + 4`, the measure-and-correct cell at `F + 3`, its `measure`/`cif` at `F + 2`, and the `X` INSIDE
-the `when` at `F + 1`.  At `F + 8` that `X` lands on a symbolic `F` where `elabAt` is STUCK, and the
+The fuel is `F + 9` and every unit is spent: six right-nested statements put the last two at
+`F + 4`, the measure-and-correct cell at `F + 3`, its `measure`/`cif` at `F + 2`, and the `X` inside
+the `when` at `F + 1`.  At `F + 8` that `X` lands on a symbolic `F` where `elabAt` is stuck, and the
 failure reads as a `rfl` mismatch on a primitive rather than as a wrong number. -/
 
 theorem dj_cost (F N A : Nat) (env : List (String × Nat)) :
@@ -89,7 +89,7 @@ theorem dj_cost (F N A : Nat) (env : List (String × Nat)) :
       = some ({ cliff := N } : Cost) := by
     rw [cost_unrollAsc_const e [] 0 ({ cliff := 1 } : Cost) (fun _ => rfl) (N - 0)]
     simp
-  -- the measure-and-correct cell is CONSTANT in `k`: one record and one `X`, wherever they land.
+  -- the measure-and-correct cell is constant in `k`: one record and one `X`, wherever they land.
   have hMC : (FormalRV.QParam.unrollAsc
       (fun k => FormalRV.QParam.elabAt djG [] (F+3) (("i", 0+k) :: e)
         (Circ.seq
@@ -103,8 +103,8 @@ theorem dj_cost (F N A : Nat) (env : List (String × Nat)) :
   have hOr := djOracle_cost_at djG djG_has_djOracle (F+1) N A e
   have hX : Circ.cost? e [] (Circ.X (GExpr.lit N)) = some ({ cliff := 1 } : Cost) := rfl
   have hHn : Circ.cost? e [] (Circ.H (GExpr.lit N)) = some ({ cliff := 1 } : Cost) := rfl
-  -- the SHAPE is pinned as a `Circ` equation, not inside the `costN?` goal: a `show` that
-  --   carries the whole six-statement chain AND its `.costN?` tail mis-nests by one paren and the
+  -- the shape is pinned as a `Circ` equation, not inside the `costN?` goal: a `show` that
+  --   carries the whole six-statement chain and its `.costN?` tail mis-nests by one paren and the
   --   error reads as "a placeholder cannot be used where a function is expected".
   have hshape : FormalRV.QParam.elabAt djG [] (F + 9) e djC
       = ((FormalRV.QParam.unrollAsc
@@ -153,7 +153,7 @@ theorem dj_specCostOK (F : Nat) (c : Ctx) (N A : Nat)
           (by rw [evalF_var_any]; exact hn) (by rw [evalF_var_any]; exact ha)))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := N) (by rw [evalF_var_any]; exact hn)
-  · trivial   -- `depth` is NOT a `specCostOK` key — and it is the only key mentioning `djDepth`
+  · trivial   -- `depth` is not a `specCostOK` key — and it is the only key mentioning `djDepth`
   · trivial   -- width
   · trivial   -- ops
   · trivial   -- qubits
@@ -172,8 +172,8 @@ theorem dj_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (N A : Nat)
   have h2 := hcol _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- INHABITED, AND OFF THE COINCIDENCE.  At `n = 5, a = 21` the row is `3·5 + 2 + 3 = 20`; a
-    reading that priced the oracle at the WIDTH would say `22`, and the row refuses it.
+/-- Inhabited, and off the coincidence.  At `n = 5, a = 21` the row is `3·5 + 2 + 3 = 20`; a
+    reading that priced the oracle at the width would say `22`, and the row refuses it.
     At `a = 2^n − 1` the two agree — `popcN 31 5 = 5` — which is exactly why the control is not
     taken there. -/
 theorem dj_refutes_the_width_oracle (F : Nat) (c : Ctx)

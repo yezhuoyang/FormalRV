@@ -74,9 +74,9 @@ theorem evalF_linv (de : DefEnv) (F : Nat) (c : Ctx) (v : String) (a N r : Nat)
 open FormalRV.QParamSpec.CorpusArithResourceB (evalF_lin_sub)
 open FormalRV.QParamSpec.BasisRail (valN_sub valN_pow)
 
-/-- **`addCliff(A, B)` IS `(8n - 6) + 2·popcN`.**  The `.prog`'s own define, evaluated.
+/-- **`addCliff(A, B)` is `(8n - 6) + 2·popcN`.**  The `.prog`'s own define, evaluated.
     Fuel `F + 3`: one `.app` for `addCliff`, and `popc_app_eval`'s two underneath it.
-    `h6 : 6 ≤ 8 * nv` is what dissolves `SExpr.sub` (TRUE subtraction over ℂ) into ℕ monus;
+    `h6 : 6 ≤ 8 * nv` is what dissolves `SExpr.sub` (true subtraction over ℂ) into ℕ monus;
     every call site discharges it from the row's own `requires 2 ≤ bits`. -/
 theorem addCliff_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv cv : Nat)
     (hA : SExpr.evalF maGD (F + 2) c A = ((nv : ℕ) : ℂ))
@@ -110,8 +110,8 @@ theorem evalF_pow_two_sub (F : Nat) (c : Ctx) (v w : String) (nv xv : Nat)
     (valN_pow maGD F c _ _ 2 nv (evalF_lit_any _ _ _ 2) (by rw [evalF_var_any]; exact hv))
     (by rw [evalF_var_any]; exact hw) h
 
-/-- **`ctrlCliff(A, BN, BC)` — FIVE `addCliff`s AND THE FLAG `CX`.**
-    This is the cell the two REFUTED aliases now declare, and the reason no closed form in `bits`
+/-- **`ctrlCliff(A, BN, BC)` — five `addCliff`s and the flag `CX`.**
+    This is the cell the two refuted aliases now declare, and the reason no closed form in `bits`
     could ever have worked: the four popcounts move with `N` and `cst`, not with `n`. -/
 theorem ctrlCliff_app_eval (F : Nat) (c : Ctx) (A BN BC : SExpr) (nv Nv cv : Nat)
     (hA : SExpr.evalF maGD (F + 3) c A = ((nv : ℕ) : ℂ))
@@ -361,12 +361,12 @@ theorem maCtrlModAddConst_cost (F m Nv cstv ctlv flv : Nat) (a b cc d e : GExpr)
   rw [FormalRV.QParam.elab_call_idM (genv := maG) (aenv := []) (f := F + 27) (env := env)
         (n := "maCtrlModAddConst") rfl [a, b, cc, d, e] rfl]
   simp only [List.map_cons, List.map_nil, ha, hb, hc, hd, he]
-  -- THESE THREE MUST BE `have`s, NOT INLINE `(rfl : …)` ASCRIPTIONS.  `Circ.CCX`'s cost is
-  --   `blocksCost (ctrlBlocks 0 (0,1))`, which is DEFEQ to `{t := 7, toff := 1, cliff := 0}` but
-  --   not syntactically it — so `refine` solves `cost_seq`'s implicit `x` from the GOAL, the
+  -- These three must be `have`s, not inline `(rfl : …)` ascriptions.  `Circ.CCX`'s cost is
+  --   `blocksCost (ctrlBlocks 0 (0,1))`, which is defeq to `{t := 7, toff := 1, cliff := 0}` but
+  --   not syntactically it — so `refine` solves `cost_seq`'s implicit `x` from the goal, the
   --   ascription still typechecks, and the unreduced projection survives into an `omega` that
   --   cannot unfold it.  A `have` fixes the type before unification sees it.  `Circ.CX` does
-  --   NOT show the bug (its cost really is a literal `Cost`), which is exactly why it hid here.
+  --   Not show the bug (its cost really is a literal `Cost`), which is exactly why it hid here.
   have hccx1 : (FormalRV.QParam.elabAt maG [] (F+24) env
       (Circ.CCX (GExpr.lit ctlv)
         (((GExpr.lit 3).mul (GExpr.lit (m+1))).add (GExpr.lit 1))
@@ -466,7 +466,7 @@ theorem evalF_pow_two_addone_sub (F : Nat) (c : Ctx) (v w : String) (nv xv : Nat
     (valN_pow maGD F c _ _ 2 (nv + 1) (evalF_lit_any _ _ _ 2) (evalF_var_add_one F c v nv hv))
     (by rw [evalF_var_any]; exact hw) h
 
-/-- `addCliff` AT THE `bits = m+2` SHAPE, with the `8n-6` monus already dissolved.  Stated once
+/-- `addCliff` at the `bits = m+2` shape, with the `8n-6` monus already dissolved.  Stated once
     because `maAddConst`, `maCondAdd` and `maSubConst` differ only in the second argument. -/
 theorem addCliff_at_bits (F : Nat) (c : Ctx) (B : SExpr) (m cv : Nat)
     (hb : c.lookupVar "bits" = (((m+2) : ℕ) : ℂ))
@@ -478,7 +478,7 @@ theorem addCliff_at_bits (F : Nat) (c : Ctx) (B : SExpr) (m cv : Nat)
   exact addCliff_app_eval F c (SExpr.var "bits") B (m+2) cv
     (by rw [evalF_var_any]; exact hb) hB (by omega)
 
-/-- the same at the `bits = m+1` shape the four MODULAR rows use, where the callee width is
+/-- the same at the `bits = m+1` shape the four modular rows use, where the callee width is
     `bits + 1`. -/
 theorem addCliff_at_bits_succ (F : Nat) (c : Ctx) (B : SExpr) (m cv : Nat)
     (hb : c.lookupVar "bits" = (((m+1) : ℕ) : ℂ))
@@ -504,7 +504,7 @@ theorem maAddConst_resource_is_the_parse :
          (ResKey.rot, SExpr.lit 0), (ResKey.meas, SExpr.lit 0),
          (ResKey.ops, SExpr.app "addOps" [SExpr.var "bits", SExpr.var "cst"])] := rfl
 
-/-- `specCostOK` is `∀ (k,v) ∈ resource, …`; an EMPTY list holds of EVERY cost. -/
+/-- `specCostOK` is `∀ (k,v) ∈ resource, …`; an empty list holds of every cost. -/
 theorem maAddConst_resource_is_not_empty : maAddConstR.resource ≠ [] := by
   rw [maAddConst_resource_is_the_parse]; simp
 
@@ -526,9 +526,9 @@ theorem maAddConst_specCostOK (F : Nat) (c : Ctx) (m cstv : Nat)
       (addCliff_at_bits F c (SExpr.var "cst") m cstv hb (by rw [evalF_var_any]; exact hc))
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- Negative control, at an arbitrary `Cost`. -/
 theorem maAddConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m cstv : Nat)
     (hb : c.lookupVar "bits" = (((m+2) : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((cstv : ℕ) : ℂ))
@@ -545,7 +545,7 @@ theorem maAddConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m cstv : Nat)
           (by rw [evalF_var_any]; exact hc))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: at `bits = 3, cst = 3` the truth is `22` (measured), and `{cliff := 21}` is
+/-- Inhabited: at `bits = 3, cst = 3` the truth is `22` (measured), and `{cliff := 21}` is
     refused — one Clifford short, i.e. what a popcount-blind closed form would give. -/
 theorem maAddConst_refutes_twentyone_at_three (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((3 : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((3 : ℕ) : ℂ)) :
@@ -604,7 +604,7 @@ theorem maCondAdd_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv : Nat)
           (by rw [evalF_var_any]; exact hN))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: `bits = 3, N = 5` measures `22`; `{cliff := 21}` is refused. -/
+/-- Inhabited: `bits = 3, N = 5` measures `22`; `{cliff := 21}` is refused. -/
 theorem maCondAdd_refutes_twentyone_at_three (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((3 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK maCondAddR maGD (F + 3) c { cliff := 21 } :=
@@ -630,8 +630,8 @@ theorem maSubConst_resource_is_the_parse :
 theorem maSubConst_resource_is_not_empty : maSubConstR.resource ≠ [] := by
   rw [maSubConst_resource_is_the_parse]; simp
 
-/-- `hN2 : Nv ≤ 2^(m+2)` IS the row's own `requires N ≤ 2^bits`, and it is load-bearing: it is
-    what makes the declared `2^bits - N` (TRUE subtraction over ℂ) agree with ℕ monus. -/
+/-- `hN2 : Nv ≤ 2^(m+2)` is the row's own `requires N ≤ 2^bits`, and it is load-bearing: it is
+    what makes the declared `2^bits - N` (true subtraction over ℂ) agree with ℕ monus. -/
 theorem maSubConst_specCostOK (F : Nat) (c : Ctx) (m Nv : Nat)
     (hb : c.lookupVar "bits" = (((m+2) : ℕ) : ℂ))
     (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ)) (hN2 : Nv ≤ 2^(m+2)) :
@@ -672,7 +672,7 @@ theorem maSubConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv : Nat)
           (evalF_pow_two_sub (F+2) c "bits" "N" (m+2) Nv hb hN hN2))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: `bits = 3, N = 5` measures `22` (the complement `8-5 = 3` has popcount 2). -/
+/-- Inhabited: `bits = 3, N = 5` measures `22` (the complement `8-5 = 3` has popcount 2). -/
 theorem maSubConst_refutes_twentyone_at_three (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((3 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK maSubConstR maGD (F + 3) c { cliff := 21 } :=
@@ -683,7 +683,7 @@ theorem maSubConst_refutes_twentyone_at_three (F : Nat) (c : Ctx)
 qparmspec_def maModAddDirtyR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maModAddDirty"
 
-/-- the `addCliff` cell of a MODULAR row, written once: `2^(bits+1) - x`. -/
+/-- the `addCliff` cell of a modular row, written once: `2^(bits+1) - x`. -/
 abbrev cmplE (w : String) : SExpr :=
   SExpr.sub (SExpr.pow (SExpr.lit 2) (SExpr.add (SExpr.var "bits") (SExpr.lit 1)))
     (SExpr.var w)
@@ -770,7 +770,7 @@ theorem maModAddDirty_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv cstv : 
         (maModAddDirty_clifford_value F c m Nv cstv hb hN hc hN2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: `bits = 2, N = 3, cst = 1` measures `65`; `{cliff := 64}` is refused. -/
+/-- Inhabited: `bits = 2, N = 3, cst = 1` measures `65`; `{cliff := 64}` is refused. -/
 theorem maModAddDirty_refutes_sixtyfour_at_two (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((2 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((3 : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((1 : ℕ) : ℂ)) :
@@ -851,7 +851,7 @@ theorem maFlagUncompute_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m cstv : N
         (maFlagUncompute_clifford_value F c m cstv hb hc hc2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: `bits = 2, cst = 1` measures `46`; `{cliff := 45}` is refused. -/
+/-- Inhabited: `bits = 2, cst = 1` measures `46`; `{cliff := 45}` is refused. -/
 theorem maFlagUncompute_refutes_fortyfive_at_two (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((2 : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((1 : ℕ) : ℂ)) :
     ¬ specCostOK maFlagUncomputeR maGD (F + 3) c { cliff := 45 } :=
@@ -952,7 +952,7 @@ theorem maModAddConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv cstv : 
         (maModAddConst_clifford_value F c m Nv cstv hb hN hc hN2 hc2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: `bits = 2, N = 3, cst = 1` measures `111`; `{cliff := 99}` — the number the OLD,
+/-- Inhabited: `bits = 2, N = 3, cst = 1` measures `111`; `{cliff := 99}` — the number the old,
     lossy `(32*(bits+1)) + 3` closed form gave — is refused. -/
 theorem maModAddConst_refutes_the_old_ninetynine (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((2 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((3 : ℕ) : ℂ))
@@ -1062,7 +1062,7 @@ theorem maCtrlModAddConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv cst
         (ctrlCliff_at_bits_succ F c m Nv cstv hb hN hc hN2 hc2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED: `bits = 2, N = 3, cst = 1` measures `109`; `{cliff := 123}` — the number the OLD
+/-- Inhabited: `bits = 2, N = 3, cst = 1` measures `109`; `{cliff := 123}` — the number the old
     `(40*(bits+1)) + 3` closed form gave — is refused. -/
 theorem maCtrlModAddConst_refutes_the_old_onetwentythree (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((2 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((3 : ℕ) : ℂ))
@@ -1073,24 +1073,24 @@ theorem maCtrlModAddConst_refutes_the_old_onetwentythree (F : Nat) (c : Ctx)
 
 /-! ## §9 The two refuted aliases — `cmaGidneyBackend` and `mrGidneyBackend`
 
-**WHAT WAS WRONG, AND WHY "TWO-NUMBER FIX" UNDERSTATES IT.**  Both files carry ONE gadget whose
+**What was wrong, and why "two-number fix" understates it.**  Both files carry one gadget whose
 body is `maCtrlModAddConst(bits, N, cst, ctl, flag) @ id()` — the identity placement, formals
 passed straight through — and both margins state the rule they broke: *the alias carries the
-callee's contract VERBATIM*.  `maCtrlModAddConst` was re-priced against `Circ.cost?` earlier the
-same day and BOTH aliases were missed, so they still declared
+callee's contract verbatim*.  `maCtrlModAddConst` was re-priced against `Circ.cost?` earlier the
+same day and both aliases were missed, so they still declared
 
     toffoli: 10 * (bits + 1)    t: 70 * (bits + 1)    clifford: (40 * (bits + 1)) + 3
 
 `toffoli`/`t` were short by the callee's two `CCX`s (2 and 14 at every width) — that is the half
 `HANDOFF_RESOURCE.md` §3 describes.
-`clifford`/`ops` were WORSE THAN A CONSTANT OFFSET, and `CorpusArithResourceSmall` §4a proves it:
-at `bits = 6` one expression in `bits` had to equal BOTH `293` (`N=63, cst=31`) and `275`
+`clifford`/`ops` were worse than a constant offset, and `CorpusArithResourceSmall` §4a proves it:
+at `bits = 6` one expression in `bits` had to equal both `293` (`N=63, cst=31`) and `275`
 (`N=32, cst=1`).  Five `maCondAdd`s each cost `addCliff(n,c) = (8n-6) + 2·popc(n,c)`, so the count
-moves with the POPCOUNTS of `N` and `cst`.  No closed form in `bits` can do that, and the repair is
+moves with the popcounts of `N` and `cst`.  No closed form in `bits` can do that, and the repair is
 not a number — it is `ctrlCliff(bits+1, N, cst)`, the callee's own cell.
 
-**THE ENV TRANSPORT AGAIN.**  Each alias file has its OWN `prog_env`, and `elabAt` on the
-`maCtrlModAddConst` subtree is DEFEQ across all three envs, so §7's cost row is reused, not redone. -/
+**The env transport again.**  Each alias file has its own `prog_env`, and `elabAt` on the
+`maCtrlModAddConst` subtree is defeq across all three envs, so §7's cost row is reused, not redone. -/
 
 prog_env cmaG from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
 qparmspec_defs cmaGD from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
@@ -1101,8 +1101,8 @@ prog_env mrG from "FormalRV/Arithmetic/ModAddReg/modaddreg.prog"
 qparmspec_defs mrGD from "FormalRV/Arithmetic/ModAddReg/modaddreg.prog"
 qparmspec_def mrR from "FormalRV/Arithmetic/ModAddReg/modaddreg.prog" for "mrGidneyBackend"
 
-/-- ANTI-DRIFT, AND THE REASON THE SPEC SIDE NEEDS NO SECOND COPY: neither alias file declares a
-    `define` of its own, so `use` gives each of them the callee's table EXACTLY.  If either file
+/-- Anti-drift, and the reason the spec side needs no second copy: neither alias file declares a
+    `define` of its own, so `use` gives each of them the callee's table exactly.  If either file
     ever grows a `define`, this goes red and the `maGD` lemmas below stop applying — which is the
     correct failure. -/
 theorem cmaGD_is_maGD : cmaGD = maGD := rfl
@@ -1208,8 +1208,8 @@ theorem cma_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv cstv : Nat)
         (ctrlCliff_at_bits_succ F c m Nv cstv hb hN hc hN2 hc2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- **THE REGRESSION GUARD — THE OLD NUMBER IS STILL REFUSED, AT BOTH POINTS THAT KILLED
-    IT.**  `(40 * (bits + 1)) + 3` is `283` at `bits = 6`, and the corrected block refuses `283`
+/-- **The regression guard — the old number is still refused, at both points that killed
+    it.**  `(40 * (bits + 1)) + 3` is `283` at `bits = 6`, and the corrected block refuses `283`
     at `N=63, cst=31` (where the truth is `293`) — this is the `toffoli`-style undercount half. -/
 theorem cma_refutes_the_old_clifford_at_six_A (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((6 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((63 : ℕ) : ℂ))
@@ -1218,8 +1218,8 @@ theorem cma_refutes_the_old_clifford_at_six_A (F : Nat) (c : Ctx)
   cma_refutes_a_wrong_clifford F c 5 63 31 hb hN hc (by decide) (by decide)
     { cliff := 283 } (by decide)
 
-/-- …and refuses THE SAME `283` at `N=32, cst=1`, where the truth is `275` — the
-    OVERcount half.  THE PAIR IS THE POINT: one declared expression, one width, two moduli,
+/-- …and refuses the same `283` at `N=32, cst=1`, where the truth is `275` — the
+    OVERcount half.  The pair is the point: one declared expression, one width, two moduli,
     two different true answers and two different signs of error.  That is what makes
     "no expression in `bits` alone" a machine-checked claim rather than a remark. -/
 theorem cma_refutes_the_old_clifford_at_six_B (F : Nat) (c : Ctx)
@@ -1338,7 +1338,7 @@ theorem mr_refutes_the_old_clifford_at_six_B (F : Nat) (c : Ctx)
 
 /-! ## §10 The measurements, at held-out points
 
-Every closed form above was proved PARAMETRICALLY, but a parametric proof of the wrong statement
+Every closed form above was proved parametrically, but a parametric proof of the wrong statement
 is still wrong.  These price the elaborated call by `rfl` at concrete parameters and agree with the
 theorems.  The last two are the pair that killed the old `clifford`: same width, two moduli. -/
 
@@ -1378,7 +1378,7 @@ example : Circ.cost? [] [] (FormalRV.QParam.elabAt cmaG [] 29 []
       [GExpr.lit 6, GExpr.lit 63, GExpr.lit 31, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
   = some { t := 504, toff := 72, cliff := 293, rot := 0, meas := 0 } := rfl
 
-/-- …and `bits = 6`, `N = 32`, `cst = 1` — SAME width, `275`, not `293`. -/
+/-- …and `bits = 6`, `N = 32`, `cst = 1` — same width, `275`, not `293`. -/
 example : Circ.cost? [] [] (FormalRV.QParam.elabAt cmaG [] 29 []
     (Circ.call "cmaGidneyBackend"
       [GExpr.lit 6, GExpr.lit 32, GExpr.lit 1, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))

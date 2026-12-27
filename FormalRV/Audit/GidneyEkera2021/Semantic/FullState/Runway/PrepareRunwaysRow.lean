@@ -233,7 +233,7 @@ theorem pr_gpos {dim bits cm gSep N Ninv k reg acc add : Nat}
     (G : PrGeom dim bits cm gSep N Ninv k reg acc add) : 0 < gSep := by
   have := G.hcm; have := G.hcg; omega
 
-/-- **`gePrepareRunways` FROM ITS TWO CALLS' ROWS.** -/
+/-- **`gePrepareRunways` from its two calls' rows.** -/
 theorem pr_parsedCall (F dim bits cm N Ninv k gSep reg acc add : Nat) (c : Ctx)
     (hc : Binds c (prBinds dim bits cm N Ninv k gSep reg acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

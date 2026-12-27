@@ -54,16 +54,16 @@ open FormalRV.Shor.WindowedArith (window tableValue windowedLookupFold)
 
 /-! ## §1. The shared-accumulator layout and circuit. -/
 
-/-- Window `k`'s `w`-qubit ADDRESS register base: stacked above the shared accumulator
+/-- Window `k`'s `w`-qubit address register base: stacked above the shared accumulator
     block `[q_start, q_start + 2·bits + 1)`, stride `2·w` (address `w` qubits + ancilla
     `w` qubits per window). -/
 def addrBaseOf (w bits q_start k : Nat) : Nat := q_start + 2 * bits + 1 + k * (2 * w)
 
-/-- Window `k`'s `w`-qubit AND-ANCILLA register base (immediately above its address
+/-- Window `k`'s `w`-qubit AND-ancilla register base (immediately above its address
     register). -/
 def ancBaseOf (w bits q_start k : Nat) : Nat := addrBaseOf w bits q_start k + w
 
-/-- One window's measured lookup-add on the SHARED accumulator at `q_start`: the
+/-- One window's measured lookup-add on the shared accumulator at `q_start`: the
     layout-correct `babbushLookupAddAt` for window `k` of multiply-add `m`, reading table
     `Tfam m k`, with window `k`'s own address/ancilla registers. -/
 def laAt (w W bits : Nat) (Tfam : Nat → Nat → Nat → Nat) (q_start m k : Nat) : EGate :=
@@ -136,7 +136,7 @@ theorem tcount_modExpAt (w W bits : Nat) (Tfam : Nat → Nat → Nat → Nat)
     obtain ⟨j, _, rfl⟩ := hg
     exact tcount_multiplicationAt _ _ _ _ _ _ _
 
-/-- **END-TO-END STRUCTURAL TOFFOLI COUNT ** of the shared-accumulator modular
+/-- **End-to-end structural Toffoli count ** of the shared-accumulator modular
     exponentiation: `numMults · 2 · numWin · ((2^w − 1) + 2·bits)`. -/
 theorem toffoli_modExpAt (w W bits : Nat) (Tfam : Nat → Nat → Nat → Nat)
     (q_start numMults numWin : Nat) :
@@ -148,7 +148,7 @@ theorem toffoli_modExpAt (w W bits : Nat) (Tfam : Nat → Nat → Nat → Nat)
          = (numMults * 2 * numWin * ((2 ^ w - 1) + 2 * bits)) * 7 by ring]
   exact Nat.mul_div_cancel _ (by norm_num)
 
-/-- **The count is IDENTICAL to the original** (layout fix and shared accumulator are
+/-- **The count is identical to the original** (layout fix and shared accumulator are
     count-free): for any tables, `modExpAt` and `WindowedComposed.modExp` have the same
     Toffoli count. -/
 theorem toffoli_modExpAt_eq_modExp (w W bits : Nat) (Tfam : Nat → Nat → Nat → Nat)
@@ -165,9 +165,9 @@ theorem rsa2048_modExpAt_toffoli (W : Nat) (Tfam : Nat → Nat → Nat → Nat) 
 
 /-! ## §3. Parameter derivation — killing the reverse-engineering flag.
 
-`WindowedComposedCost` ADMITS that the factorisation `503808 = 246·2·1024` of the paper's
-`LookupAdditionCount` into `numMults·2·numWin` is reverse-engineered.  Here we DERIVE both
-factors from the paper's accounting and PROVE they reproduce `LookupAdditionCount`.
+`WindowedComposedCost` admits that the factorisation `503808 = 246·2·1024` of the paper's
+`LookupAdditionCount` into `numMults·2·numWin` is reverse-engineered.  Here we derive both
+factors from the paper's accounting and prove they reproduce `LookupAdditionCount`.
 
 The paper (`WindowedCostModel.lookupAdditionCount`, l.700–707):
   `LookupAdditionCount = (2·n·n_e)/(g_exp·g_mul) · (g_sep+1)/g_sep = 41/512 · n · n_e`.
@@ -210,7 +210,7 @@ theorem derivedParams_factor_lookupCount :
 /-- And `LookupAdditionCount = 503808`, matching `WindowedComposedCost.rsa2048_head_to_head`. -/
 theorem lookupAddCountPaper_rsa : lookupAddCountPaper 2048 3072 = 503808 := by decide
 
-/-- **The RSA-2048 Toffoli count via the DERIVED parameters** — same `2 578 993 152`, now
+/-- **The RSA-2048 Toffoli count via the derived parameters** — same `2 578 993 152`, now
     with `numMults`/`numWin` produced by `numMultsOf`/`numWinOf` rather than hard-coded. -/
 theorem rsa2048_modExpAt_toffoli_derived (W : Nat) (Tfam : Nat → Nat → Nat → Nat)
     (q_start : Nat) :
@@ -220,13 +220,13 @@ theorem rsa2048_modExpAt_toffoli_derived (W : Nat) (Tfam : Nat → Nat → Nat �
 
 /-! ## §4. Value of one multiply-add on the shared accumulator.
 
-We first re-derive an UNGUARDED, MOD-form per-step lemma for `babbushLookupAddAt` (the
+We first re-derive an unguarded, mod-form per-step lemma for `babbushLookupAddAt` (the
 existing `babbushLookupAddAtValueSpecOn_holds` is mod-free under an overflow guard; we drop
 the guard and keep the `% 2^bits` that the Cuccaro adder genuinely produces), then fold it
 over the `numWin` windows mirroring the `StepInv` technique of `WindowedCircuitCorrect`. -/
 
-/-- The clean-input family for the UNGUARDED mod-form lookup-add: ctrl on, AND-ancillas
-    clean, Cuccaro carry-in and addend clean, table value fits the word width — but NO
+/-- The clean-input family for the unguarded mod-form lookup-add: ctrl on, AND-ancillas
+    clean, Cuccaro carry-in and addend clean, table value fits the word width — but no
     accumulator-overflow guard (the result carries the `% 2^bits` honestly). -/
 def CleanInputModFree (w W bits addrBase ancBase q_start : Nat) (T : Nat → Nat)
     (f : Nat → Bool) : Prop :=
@@ -236,7 +236,7 @@ def CleanInputModFree (w W bits addrBase ancBase q_start : Nat) (T : Nat → Nat
   ∧ (∀ i, i < bits → f (q_start + 2 * i + 2) = false)
   ∧ T (decodeReg (fun i => addrBase + i) w f) < 2 ^ W
 
-/-- **The UNGUARDED mod-form per-step lemma.**  On every `CleanInputModFree` input, the
+/-- **The unguarded mod-form per-step lemma.**  On every `CleanInputModFree` input, the
     layout-correct measured lookup-add realises `acc ↦ (acc + T[addr]) mod 2^bits` — the
     honest, overflow-free statement (the existing spec only gives the mod-free `acc + T[addr]`
     under an extra no-overflow hypothesis).  Same circuit reasoning as
@@ -373,7 +373,7 @@ theorem babbushLookupAddAt_addend_clean
 
 /-- **Frame.**  A lookup-add touches only the accumulator block `[q_start, q_start+2·bits+1)`
     and its own AND-ancilla register `[ancBase, ancBase+w)`; every other position
-    (the always-on ctrl at `0`, the address register, OTHER windows' registers) is
+    (the always-on ctrl at `0`, the address register, other windows' registers) is
     preserved. -/
 theorem babbushLookupAddAt_frame
     (w W bits : Nat) (T : Nat → Nat) (addrBase ancBase q_start : Nat) (f : Nat → Bool)

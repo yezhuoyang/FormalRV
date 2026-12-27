@@ -10,7 +10,7 @@ Every row of a regenerated `.qppm` carries its own error bound (P8 v3,
     outcomes  Pr[ P ] ≥ q - E_g - (L_g) ∧ …          (an `=` bound split into two relaxed bounds)
 
 A module that proved an exact-machine fact about a row (the compiled program on the noiseless
-machine meets the row, `ppmSpecSat`, a checked compilation) proved it about the EXACT row: the
+machine meets the row, `ppmSpecSat`, a checked compilation) proved it about the exact row: the
 source's `requires`/`assumes`/`ensures`/`outcomes`.  That fact still holds; what changed is that the
 artifact now prints the exact row transported by `SpecText.transportRow`.
 

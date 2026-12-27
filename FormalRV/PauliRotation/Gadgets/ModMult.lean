@@ -47,7 +47,7 @@ def modMultMCPRot (bits N a ainv : Nat) : RotProg :=
   gateRotSchedule (modmult_MCP_gate bits N a ainv)
 
 /-- **Rotation T-count = `112·bits²`** for valid Shor parameters — the
-rotation-level restatement of the family's `modmult_tcount`, about EXACTLY
+rotation-level restatement of the family's `modmult_tcount`, about exactly
 the gate term the verified `modmult_correct` is about. -/
 theorem modMultMCPRot_countPi8 (bits N a ainv : Nat)
     (hcop : Nat.Coprime a N) (hcopinv : Nat.Coprime ainv N)

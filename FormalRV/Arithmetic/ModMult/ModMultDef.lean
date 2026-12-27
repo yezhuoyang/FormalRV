@@ -91,7 +91,7 @@ def encode_to_mult_adapter (bits : Nat) : Gate :=
 def modmult_inplace_shifted (bits N a ainv : Nat) : Gate :=
   Gate.shift bits (modmult_inplace_candidate bits N a ainv)
 
-/-- **THE SQIR modular multiplier** (MCP layout): `encode adapter` →
+/-- **The SQIR modular multiplier** (MCP layout): `encode adapter` →
 `shifted in-place multiplier` → `decode adapter`. Maps `x ↦ (a·x) mod N`.
 
 Correctness: `modmult_correct`.  Resource: `modmult_tcount = 112·bits²`. -/

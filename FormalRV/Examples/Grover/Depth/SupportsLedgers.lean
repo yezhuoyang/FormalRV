@@ -350,8 +350,8 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
         (Circ.callRev "andChain"
           [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)] MapExpr.idM))
       = some A.reverse := by
-    -- FUEL SHIFTED BY ONE: `elab_inv` consumed a level (the node was a node); `elab_callRev`
-    -- peels a NAME and leaves the call at the same fuel, so both helpers move up one.
+    -- Fuel shifted by one: `elab_inv` consumed a level (the node was a node); `elab_callRev`
+    -- peels a name and leaves the call at the same fuel, so both helpers move up one.
     rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl,
       opSupports_reverse env aenv _ off deps (andChain_elab_cRev aenv env (f + 1) _ _),
       hchain (f + 1)]
@@ -644,15 +644,15 @@ theorem xMask_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List
     exact ⟨[(false, (off + ((GExpr.lit 0).eval env aenv + k)) :: deps)], rfl,
       CliffOnly_singleton _⟩
 
-/-- **THE CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`, AND IT IS TWO OPS, NOT THREE.**
+/-- **The cell is `Circ.mzInto`, not `Circ.mzRecord`, and it is two ops, not three.**
 
-    `mzRecord q r` = `measure q q ⨾ cif q (CX q r ⨾ X q)` walked as THREE support entries — the
+    `mzRecord q r` = `measure q q ⨾ cif q (CX q r ⨾ X q)` walked as three support entries — the
     self-measurement `[q, q]`, the copy `[q, r, q]` (the extra `q` is the `cif` guard, which
     `opSupports` pushes onto `deps`), and the reset `[q, q]`.
 
-    `mzInto q r` = `measure q r ⨾ cif r (X q)` walks as TWO, both `[q, r] ++ deps`: the measurement
+    `mzInto q r` = `measure q r ⨾ cif r (X q)` walks as two, both `[q, r] ++ deps`: the measurement
     writes the record slot directly (`GateLangLower.lean`'s `.measure` arm honours the record
-    index) so the `CX` copy is gone.  One fewer Clifford per released qubit; the ENTRY SHAPE is
+    index) so the `CX` copy is gone.  One fewer Clifford per released qubit; the entry shape is
     otherwise unchanged, both entries are still `false`-tagged, and the `Circ.wires` set of the
     cell is the same `{q, r}` — which is why nothing downstream of `CliffOnly` moves. -/
 theorem mzInto_cell_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List Nat)
@@ -790,12 +790,12 @@ theorem groverIterBody_eq :
       = (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
           ⨾ FormalRV.QParamSpec.Programs.groverDiffusion) := rfl
 
-/-- **THE RECORD SLOT IS `(rec + n) + i`, NOT `rec + i`** (the classical register is
-    PRIVATE and 0-BASED at the surface, and `FormalRV/QParamSpec/Parser.lean` resolves a PROGRAM's `c[k]` to
+/-- **The record slot is `(rec + n) + i`, not `rec + i`** (the classical register is
+    private and 0-based at the surface, and `FormalRV/QParamSpec/Parser.lean` resolves a PROGRAM's `c[k]` to
     the physical wire `<program qubits> + k`; Grover's program width is `rec + n`, so the record
     band sits immediately above the data band).  This `rfl` is the drift detector against the
     shipped `FormalRV.QParamSpec.Programs.grover`: if the parse of `GroverLegacy.prog` ever stops having this
-    shape, THIS line fails, not something downstream. -/
+    shape, this line fails, not something downstream. -/
 theorem groverProg_kLoop_eq :
     groverProg = (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
       ⨾ Circ.forRange "t" (.lit 0) (.var "k") groverIterBody

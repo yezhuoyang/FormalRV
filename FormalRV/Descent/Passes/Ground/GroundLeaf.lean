@@ -41,7 +41,7 @@ def tmplList (a b c : GExpr) (m : Nat → GExpr) (r : RotSym) : List QParamPPMAS
   | 3 => NamedTAllocation.instructions a b c (m 0) (m 1) (m 2) (m 3) (m 4) (m 5) r
   | _ => []
 
-/-- The P6 template text IS the instruction list. -/
+/-- The P6 template text is the instruction list. -/
 theorem inst_eq_tmplList (a mb : GExpr) (r : RotSym) (hc : closedE r.exp = true)
     (hd : PrimitiveRotation.depth r ≤ 3) :
     (select r).inst a mb =

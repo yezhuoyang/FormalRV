@@ -31,10 +31,10 @@ open FormalRV.Framework.BaseCom (c_eval)
 
 `CellStep.ofFrame` is the `P = Q` corner of this.  Here the callee genuinely moves `L` to `M`
 inside its window `W`, and every cell of `R` — which `W` does not name — is carried across
-UNCHANGED.  That is the frame rule with a real triple in the premise, and it is what lets a
+unchanged.  That is the frame rule with a real triple in the premise, and it is what lets a
 caller's `ensures` mention a band its callee's `ensures` is silent about.
 
-Content: `hloc.2` (the FRAME half of `WindowLocal`; the congruence half is NOT used) says `π`
+Content: `hloc.2` (the frame half of `WindowLocal`; the congruence half is not used) says `π`
 fixes every wire outside `W`, so a label meeting `L ++ R` is sent to a label meeting `M ++ R`;
 `CellStep.ofMeet` turns that into the density statement.  No new density-matrix argument. -/
 theorem CellStep.frameSep {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisFn)
@@ -63,18 +63,18 @@ theorem CellStep.frameSep {dim : Nat} (C : BaseCom dim) (π : BasisFn → BasisF
 
 /-! ### The loop rule, delivered as a parsed row.
 
-`CellStep.range` proves `{I 0} loop n {I n}` about a FOLD of cells.  A lane holds a `.prog` block
+`CellStep.range` proves `{I 0} loop n {I n}` about a fold of cells.  A lane holds a `.prog` block
 whose `assumes`/`ensures` are basis writers, and owes `specTriple`.  This is the one step between
-them: give the indexed invariant `I`, pin its two ENDPOINTS to the parsed writers' cells, and the
+them: give the indexed invariant `I`, pin its two endpoints to the parsed writers' cells, and the
 row follows.
 
-THE TWO ENDPOINT EQUATIONS ARE THE WHOLE SOUNDNESS ARGUMENT.  `I cc 0 = cells(assumes)` and
-`I cc n = cells(ensures)` are what make the invariant a statement about THIS block rather than
-about some family the prover chose; without them a CONSTANT `I` would prove every row.  §V's
+The two endpoint equations are the whole soundness argument.  `I cc 0 = cells(assumes)` and
+`I cc n = cells(ensures)` are what make the invariant a statement about this block rather than
+about some family the prover chose; without them a constant `I` would prove every row.  §V's
 `loopInv_endpoints_are_load_bearing` exhibits exactly that constant family.
 
 `I` is indexed by the `Ctx` as well as the trip, for `SpecTriple.loopChain`'s reason: the
-conclusion lives under the block's `∀` prefix and is read in an EXTENDED context. -/
+conclusion lives under the block's `∀` prefix and is read in an extended context. -/
 theorem specTriple_of_cellLoopInvariant {B : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {pre post : Assertion} {wpre wpost : Writer}
     (cell : Nat → BaseCom dim) (I : Ctx → Nat → List (Nat × Bool)) (n : Nat)
@@ -156,10 +156,10 @@ open FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.Framework
 open FormalRV.Framework.BaseCom (c_eval)
 
-/-- **THE MIXTURE LEDGER AT WIDTH `0` IS THE PURE STATEMENT.**  `bandMix dim base 0 g` is
+/-- **The mixture ledger at width `0` is the pure statement.**  `bandMix dim base 0 g` is
 `pureOf dim g` by `bandMix_zero`, and the cleanliness hypothesis `∀ i < 0, …` is vacuous, so
 `MxLC dim base 0` says exactly "`C` permutes basis states by `F`".  Both `base` and the record
-side conditions drop out — which is why a UNITARY callee can be carried on the measuring rail
+side conditions drop out — which is why a unitary callee can be carried on the measuring rail
 without inventing a record band for it. -/
 theorem MxLC_zero_iff_pure (dim base : Nat) (C : BaseCom dim) (F : BasisFn → BasisFn) :
     MxLC dim base 0 C F ↔ ∀ f : BasisFn, c_eval C (pureOf dim f) = pureOf dim (F f) := by
@@ -169,14 +169,14 @@ theorem MxLC_zero_iff_pure (dim base : Nat) (C : BaseCom dim) (F : BasisFn → B
   · intro h f _
     exact h f
 
-/-- **EVERY PAIR CHANNEL IS A WIDTH-`0` MIXTURE LEDGER.**  `IsPairChannel` is the stronger
+/-- **Every pair channel is a width-`0` mixture ledger.**  `IsPairChannel` is the stronger
     statement (it fixes `C` on every coherence `|f⟩⟨g|`, not just the diagonal), so this direction
-    is free — and there is NO converse: a measuring `C` has no pair action at all. -/
+    is free — and there is no converse: a measuring `C` has no pair action at all. -/
 theorem MxLC_zero_of_isPairChannel (dim base : Nat) (C : BaseCom dim) (π : BasisFn → BasisFn)
     (h : IsPairChannel dim C π) : MxLC dim base 0 C π :=
   (MxLC_zero_iff_pure dim base C π).mpr (fun f => h.pure f)
 
-/-- **A UNITARY CALLEE, AS AN `MxStep`.**  The ledger half is width `0`; the cell half is
+/-- **A unitary callee, as an `MxStep`.**  The ledger half is width `0`; the cell half is
     the same meet statement `CellStep.ofMeet` consumes.  This is the bridge that lets a `for` whose
     trips are unitary be closed by `MxStep.range` alongside trips that measure. -/
 theorem MxStep.ofPairMeet {dim : Nat} (base : Nat) (C : BaseCom dim) (π : BasisFn → BasisFn)
@@ -207,11 +207,11 @@ private theorem wtX (q dim : Nat) (h : q < dim) : Gate.WellTyped dim (Gate.X q) 
 
 /-! ### §V.1  Frame -/
 
-/-- **FRAME IS INHABITED AT A CELL THAT MOVES, WITH A RIDER THAT REALLY RIDES.**
+/-- **Frame is inhabited at a cell that moves, with a rider that really rides.**
 `X 0` at `dim = 2`: the window is `{0}`, the triple `{q0 = 0} X0 {q0 = 1}` genuinely moves wire 0,
 and wire 1 — which the window does not name — is carried across holding `1`.
 
-THE POST IS NOT THE PRE, so `CellStep.ofFrame` cannot state this conclusion at all: its
+The post is not the pre, so `CellStep.ofFrame` cannot state this conclusion at all: its
 conclusion is `CellStep dim C L L`.  That is what makes `frameSep` a generalisation and not a
 restatement (`frameSep_post_differs_from_pre` below is the `≠`). -/
 theorem frameSep_moves_and_carries_a_rider :
@@ -249,9 +249,9 @@ theorem frameSep_post_differs_from_pre :
     ([((0 : Nat), false)] ++ [((1 : Nat), true)])
       ≠ ([((0 : Nat), true)] ++ [((1 : Nat), true)]) := by decide
 
-/-- **THE NEGATIVE CONTROL — `hRout` IS LOAD-BEARING.**  Drop it and take the rider INSIDE the
+/-- **The negative control — `hRout` is load-bearing.**  Drop it and take the rider inside the
 window: `X 1` at `dim = 2` with the rider `q1 = 0`.  Every other hypothesis of `frameSep` still
-holds (with `L = M = []`, `R = [(1,false)]`, `W = {1}`), and the conclusion is FALSE — the gate
+holds (with `L = M = []`, `R = [(1,false)]`, `W = {1}`), and the conclusion is false — the gate
 flips the very wire the rider claims to preserve.  So a use of the frame rule that dropped
 `hRout` would be proving something false, which is what an anti-vacuity control has to exhibit. -/
 theorem frameSep_hRout_is_load_bearing :
@@ -281,7 +281,7 @@ private def parityCells (k : Nat) : List (Nat × Bool) := [(0, decide (k % 2 = 1
 
 open FormalRV.Framework.Boolean (parity_succ)
 
-/-- **THE LOOP'S CELL HYPOTHESIS IS INHABITED, AT A CELL THAT MOVES.**  ∀ trip — nothing is
+/-- **The loop's cell hypothesis is inhabited, at a cell that moves.**  ∀ trip — nothing is
     instantiated at a numeral, so the control exercises the rule's own generality. -/
 theorem loopInv_cellStep_is_inhabited (k : Nat) :
     CellStep 2 (gateCom 2 (Gate.X 0)) (parityCells k) (parityCells (k + 1)) := by
@@ -303,19 +303,19 @@ theorem loopInv_cellStep_is_inhabited (k : Nat) :
     show Gate.applyNat (Gate.X 0) f 0 = decide ((k + 1) % 2 = 1)
     rw [Gate.applyNat_X, update_eq, h0, parity_succ]
 
-/-- **AND THE INVARIANT REALLY MOVES** — one trip changes it. -/
+/-- **And the invariant really moves** — one trip changes it. -/
 theorem loopInv_invariant_really_moves : parityCells 1 ≠ parityCells 0 := by decide
 
-/-- a state lies in the EMPTY cell list unconditionally (`cellsProj [] = 1`). -/
+/-- a state lies in the empty cell list unconditionally (`cellsProj [] = 1`). -/
 theorem satCells_nil (dim : Nat) (ρ : DensityMat dim) : satCells dim [] ρ := by
   unfold satCells cellsProj
   simp
 
-/-- **THE NEGATIVE CONTROL — THE ENDPOINT EQUATIONS CARRY ALL THE CONTENT.**
+/-- **The negative control — the endpoint equations carry all the content.**
 
-`CellStep dim C [] []` holds for EVERY circuit at EVERY width, so the CONSTANT empty invariant
+`CellStep dim C [] []` holds for every circuit at every width, so the constant empty invariant
 satisfies the loop rule's step hypothesis vacuously.  A loop row proved with an invariant that is
-not pinned to the parsed `assumes`/`ensures` therefore says NOTHING — which is exactly why
+not pinned to the parsed `assumes`/`ensures` therefore says nothing — which is exactly why
 `specTriple_of_cellLoopInvariant` takes `I cc 0 = writerCells … wpre` and
 `I cc n = writerCells … wpost` as hypotheses rather than letting the prover choose `I` freely. -/
 theorem loopInv_endpoints_are_load_bearing (dim : Nat) (C : BaseCom dim) :
@@ -331,7 +331,7 @@ private theorem framesX0 : Frames 1 (Gate.applyNat (Gate.X 0)) := by
   rw [update_neq g s 0 b (by omega)]
   exact update_comm g s 0 b (!g 0) (by omega)
 
-/-- **`MxStep.range`'s CELL HYPOTHESIS IS INHABITED — AND BY A UNITARY CALLEE.**
+/-- **`MxStep.range`'s cell hypothesis is inhabited — and by a unitary callee.**
 
 At record width `w = 0` the ledger half is `MxLC_zero_of_isPairChannel` and the cell half is the
 same meet the `CellStep` control uses, so the moving `X 0` family satisfies `MxStep.range`'s
@@ -351,7 +351,7 @@ theorem mxRange_hypothesis_is_inhabited (base k : Nat) :
   show Gate.applyNat (Gate.X 0) f 0 = decide ((k + 1) % 2 = 1)
   rw [Gate.applyNat_X, update_eq, h0, parity_succ]
 
-/-- **AND THE MEASURING LOOP RULE FIRES ON IT, AT A SYMBOLIC TRIP COUNT.**  Nothing is
+/-- **And the measuring loop rule fires on it, at a symbolic trip count.**  Nothing is
     unrolled: `n` is universally quantified, and the conclusion is the fold's own row. -/
 theorem mxRange_fires_at_a_moving_cell (base n : Nat) (hbase : 1 ≤ base) :
     MxStep 2 base (0 * n)

@@ -43,7 +43,7 @@ open FormalRV.QParamPPM.PauliAlgebra
 
 /-! ## §1. The search.
 
-Walk forward from a rotation, through anything whose axis COMMUTES with it, looking for a partner
+Walk forward from a rotation, through anything whose axis commutes with it, looking for a partner
 on the same axis at the same depth.  Stop at the first non-commuting axis: past that point the two
 cannot be brought together. -/
 
@@ -54,23 +54,23 @@ def mergeableAt (d : Nat) (r : RotSym) : Bool :=
 /-- Find a partner for `r`, returning its sign and the list with it removed.
 `none` if the walk meets a non-commuting axis first, or runs out.
 
-**THE STEP-OVER TEST IS `commutesSExact`, NOT `commutesS`, AND THE DIFFERENCE IS SOUNDNESS.**
-`commutesS` answers a `Bool`, and on two syntactically distinct SYMBOLIC wire expressions it answers
+**The step-over test is `commutesSExact`, not `commutesS`, and the difference is soundness.**
+`commutesS` answers a `Bool`, and on two syntactically distinct symbolic wire expressions it answers
 `true` — i.e. "these commute" — when the truth at `i = j` is that they anticommute.  This line is
-the only consumer of that answer in the tree, and it spends `true` on AUTHORISING a reorder, so the
+the only consumer of that answer in the tree, and it spends `true` on authorising a reorder, so the
 `Bool` version authorises reorders that are wrong on a parameter point.  `PauliAlgebra` §4 records
 the withdrawn "safe direction" claim in full.  `commutesSExact` is `commutesS? … == some true`:
-it steps over only what is KNOWN to commute, and an undecidable pair simply stops the walk, exactly
+it steps over only what is known to commute, and an undecidable pair simply stops the walk, exactly
 as a genuinely anticommuting one does.
 
-THE COST IS SMALL BECAUSE EQUAL KINDS NEVER ASK THE WIRE QUESTION.  `Z` commutes with `Z` on any
+The cost is small because equal kinds never ask the wire question.  `Z` commutes with `Z` on any
 wire, so a stream of phase rotations is fully decidable however symbolic its indices are; only a
 mixed `Z`/`X` pair — `cxRotsSym` and `hRotsSym` — can reach `none`.
 
-AND `distinct` IS WHAT PAYS FOR THE REST, AT NO NEW COST TO THE COMPILER.  Measured over the
+And `distinct` is what pays for the rest, at no new cost to the compiler.  Measured over the
 9 corpus `.prog` files: the syntax-only rule removes 56 of
 624 π/4 rotations where the old unsound one removed 86, and **every one of the 30 lost merges is
-recovered by the operand-distinctness of a SINGLE GATE** — the very pairs `DictBridge.bridge_CX`
+recovered by the operand-distinctness of a single gate** — the very pairs `DictBridge.bridge_CX`
 already takes as a hypothesis and `bridge_CX_needs_distinct` shows the gate rule is false without.
 So the witness restores 86 of 624 while replacing a silent guess with a stated assumption. -/
 def findPartner (distinct : DistinctWires) (r : RotSym) :
@@ -82,10 +82,10 @@ def findPartner (distinct : DistinctWires) (r : RotSym) :
         (findPartner distinct r t).map (fun p => (p.1, s :: p.2))
       else none
 
-/-- **THE PARTNER IS REMOVED, SO THE LIST GETS EXACTLY ONE SHORTER.**  This is the measure
+/-- **The partner is removed, so the list gets exactly one shorter.**  This is the measure
 `mergeRotsAtDepth` terminates on, and it is why that function is a `def` rather than a `partial def`.
 
-IT WAS `partial` UNTIL THIS LEMMA EXISTED, AND THAT MADE THE WHOLE PASS UNPROVABLE.  A `partial
+It was `partial` until this lemma existed, and that made the whole pass unprovable.  A `partial
 def` has no equation lemmas, so no theorem anywhere could unfold it — `#guard`s could observe it and
 nothing else ever could.  For a rewrite whose entire justification is an operator identity, that is
 the wrong end of the trade. -/
@@ -112,22 +112,22 @@ theorem findPartner_length (distinct : DistinctWires) (r : RotSym) :
 
 /-! ## §2. The rewrite. -/
 
-/-- **MERGE EVERY MATCHED PAIR AT DEPTH `d`, WITH FUEL.**
+/-- **Merge every matched pair at depth `d`, with fuel.**
 
-Same sign ⇒ ONE rotation at depth `d-1`.  Opposite signs ⇒ BOTH vanish.
+Same sign ⇒ one rotation at depth `d-1`.  Opposite signs ⇒ both vanish.
 
-**THE FUEL IS NOT A HACK — IT IS WHAT KEEPS THE PASS COMPUTABLE BY THE KERNEL.**  The
-natural recursion here is on list LENGTH (`findPartner` deletes one term from an arbitrary position,
+**The fuel is not a hack — it is what keeps the pass computable by the kernel.**  The
+natural recursion here is on list length (`findPartner` deletes one term from an arbitrary position,
 so the argument is never a subterm), and Lean compiles a `termination_by` definition through
 `WellFounded.fix`, which does **not** reduce definitionally.  Every downstream `rfl`, `decide` and
 `prog_def`-style computation would then fail while `#guard` — which runs the compiler, not the
-kernel — kept passing.  THAT ASYMMETRY IS EXACTLY THE TRAP THIS FILE EXISTS TO AVOID: a green
+kernel — kept passing.  That asymmetry is exactly the trap this file exists to avoid: a green
 `#guard` next to a theorem nobody can state.
 
-THE RE-EXAMINATION THE WELL-FOUNDED VERSION DID IS A NO-OP, AND THAT IS WHY THE FUEL SUFFICES.
+The re-examination the well-founded version did is a no-op, and that is why the fuel suffices.
 A merged term lands at depth `d - 1`, and `mergeableAt d` tests `= d`, so the merged term can never
-merge again AT THIS DEPTH.  Consing it on and continuing is therefore the same function — the
-collapse of four π/4 into a global phase comes from `mergeCliffords`'s SECOND pass, not from
+merge again at this depth.  Consing it on and continuing is therefore the same function — the
+collapse of four π/4 into a global phase comes from `mergeCliffords`'s second pass, not from
 re-examining within one.  `§3`'s `#guard`s pin that the observable behaviour is unchanged. -/
 def mergeRotsAux (distinct : DistinctWires) (d : Nat) : Nat → List RotSym → List RotSym
   | 0, rs => rs
@@ -142,18 +142,18 @@ def mergeRotsAux (distinct : DistinctWires) (d : Nat) : Nat → List RotSym → 
         | none => r :: mergeRotsAux distinct d fuel t
       else r :: mergeRotsAux distinct d fuel t
 
-/-- **THE PASS.**  THE LIST LENGTH IS ALWAYS ENOUGH FUEL: every recursive call drops the fuel by
-one and the list by AT LEAST one — `findPartner_length` is the case that is not obvious, since the
+/-- **The pass.**  The list length is always enough fuel: every recursive call drops the fuel by
+one and the list by at least one — `findPartner_length` is the case that is not obvious, since the
 partner is removed from the middle rather than the front. -/
 def mergeRotsAtDepth (distinct : DistinctWires) (d : Nat) (rs : List RotSym) : List RotSym :=
   mergeRotsAux distinct d rs.length rs
 
 /-- The Clifford pass: merge π/4 pairs into Paulis, then Pauli pairs into nothing.
-DEPTH 3 IS DELIBERATELY ABSENT — see the module docstring.
+Depth 3 is deliberately absent — see the module docstring.
 
-`distinct` IS THE CALLER'S OBLIGATION, NOT A CONVENIENCE.  Every pair it names is an assertion
+`distinct` is the caller's obligation, not a convenience.  Every pair it names is an assertion
 that the two expressions denote different wires; passing `[]` is always sound and merges strictly
-less. `Descent/CoherentPPM.lean`'s emitter builds it from the run's OWN gate operands, which is the
+less. `Descent/CoherentPPM.lean`'s emitter builds it from the run's own gate operands, which is the
 one source that owes nothing extra. -/
 def mergeCliffords (distinct : DistinctWires) (rs : List RotSym) : List RotSym :=
   mergeRotsAtDepth distinct 1 (mergeRotsAtDepth distinct 2 rs)
@@ -164,24 +164,24 @@ private def zq (n : Nat) : List PFactorS := [⟨.lit n, .z, .q⟩]
 private def xq (n : Nat) : List PFactorS := [⟨.lit n, .x, .q⟩]
 private def q4 (b : Bool) (n : Nat) : RotSym := ⟨b, .lit 2, zq n⟩
 
--- TWO π/4 ON ONE AXIS, SAME SIGN, ADJACENT ⇒ ONE PAULI.
+-- Two π/4 on one axis, same sign, adjacent ⇒ one Pauli.
 #guard mergeRotsAtDepth [] 2 [q4 false 0, q4 false 0] == [⟨false, .lit 1, zq 0⟩]
--- OPPOSITE SIGNS ⇒ NOTHING AT ALL.
+-- Opposite signs ⇒ nothing at all.
 #guard mergeRotsAtDepth [] 2 [q4 false 0, q4 true 0] == []
--- FOUR ⇒ two Paulis ⇒ ONE DEPTH-0 ROTATION.  `exp(-iπP)` is `-I`: a GLOBAL PHASE, which is
+-- Four ⇒ two Paulis ⇒ one depth-0 rotation.  `exp(-iπP)` is `-I`: a global phase, which is
 --   exactly `rotToPPM`'s `e = 0 ⇒ .nop` arm.  Not `[]`: the pass never silently drops a term,
 --   it lands it on the arm that means "nothing happens", and that arm is where the soundness
 --   argument for discarding a global phase already lives.
 #guard mergeCliffords [] [q4 false 0, q4 false 0, q4 false 0, q4 false 0]
         == [⟨false, .lit 0, zq 0⟩]
--- DIFFERENT AXES DO NOT MERGE.
+-- Different axes do not merge.
 #guard mergeRotsAtDepth [] 2 [q4 false 0, q4 false 1] == [q4 false 0, q4 false 1]
 
 /-! ### §3a. The reordering side condition, in both directions. -/
--- A COMMUTING rotation between the pair is stepped over: `Z q1` commutes with `Z q0`.
+-- A commuting rotation between the pair is stepped over: `Z q1` commutes with `Z q0`.
 #guard mergeRotsAtDepth [] 2 [q4 false 0, q4 false 1, q4 false 0]
         == [⟨false, .lit 1, zq 0⟩, q4 false 1]
--- AN ANTICOMMUTING ONE BLOCKS IT: `X q0` anticommutes with `Z q0`, so the pair may NOT be
+-- An anticommuting one blocks it: `X q0` anticommutes with `Z q0`, so the pair may not be
 --   brought together and nothing merges.  Without this the pass would reorder rotations that do
 --   not commute, which is silently wrong on every branch.
 #guard mergeRotsAtDepth [] 2 [q4 false 0, ⟨false, .lit 2, xq 0⟩, q4 false 0]
@@ -189,46 +189,46 @@ private def q4 (b : Bool) (n : Nat) : RotSym := ⟨b, .lit 2, zq n⟩
 
 /-! ### §3a′. And an undecidable one blocks it too — the soundness fix, pinned.
 
-`X q[i]` between two `Z q[j]` with `i` and `j` SYMBOLIC.  Syntactically the wires differ, so the old
-`Bool` rule reported "commutes", stepped over, and merged the pair — a reorder that is WRONG at the
+`X q[i]` between two `Z q[j]` with `i` and `j` symbolic.  Syntactically the wires differ, so the old
+`Bool` rule reported "commutes", stepped over, and merged the pair — a reorder that is wrong at the
 parameter point `i = j`.  The three-valued rule refuses, and the stream is returned untouched. -/
 private def zv (v : String) : List PFactorS := [⟨.var v, .z, .q⟩]
 private def xv (v : String) : List PFactorS := [⟨.var v, .x, .q⟩]
 
 #guard mergeRotsAtDepth [] 2 [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
         == [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
--- THE MUTANT THAT MUST STILL MERGE — otherwise the fix is just "refuse everything symbolic".
---   `Z q[i]` between two `Z q[j]`: SAME KIND, so no wire question is asked and the walk proceeds.
+-- The mutant that must still merge — otherwise the fix is just "refuse everything symbolic".
+--   `Z q[i]` between two `Z q[j]`: same kind, so no wire question is asked and the walk proceeds.
 #guard mergeRotsAtDepth [] 2 [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, zv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
         == [⟨false, .lit 1, zv "j"⟩, ⟨false, .lit 2, zv "i"⟩]
--- AND THE OLD RULE REALLY DID MERGE THE FIRST ONE — so the two answers differ, and this pin is
+-- And the old rule really did merge the first one — so the two answers differ, and this pin is
 --   observing a behaviour change rather than restating the fix.
 #guard commutesS (xv "i") (zv "j") == true && commutesSExact (xv "i") (zv "j") == false
 
 /-! ### §3a″. And the witness buys it back — with the assumption said out loud.
 
-The refusal above is the honest answer to "is `q[i]` the wire `q[j]`?".  A caller that KNOWS they
+The refusal above is the honest answer to "is `q[i]` the wire `q[j]`?".  A caller that knows they
 differ — because they are the two operands of one `CX`, which `DictBridge.bridge_CX` already
 requires distinct — says so, and the merge proceeds.  This is the whole shape of the fix: the
 merge did not get weaker, it got a place to put its reason. -/
 #guard mergeRotsAtDepth [(.var "i", .var "j")] 2
          [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
         == [⟨false, .lit 1, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩]
--- A WITNESS ABOUT SOMETHING ELSE BUYS NOTHING — it must name the pair actually being asked about.
+-- A witness about something else buys nothing — it must name the pair actually being asked about.
 #guard mergeRotsAtDepth [(.var "a", .var "b")] 2
          [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
         == [⟨false, .lit 2, zv "j"⟩, ⟨false, .lit 2, xv "i"⟩, ⟨false, .lit 2, zv "j"⟩]
--- AND A WITNESS MAY NOT UNBLOCK A GENUINE ANTICOMMUTATION.  `X q0` between two `Z q0` is the
---   §3a case: the wires are SYNTACTICALLY EQUAL, so no distinctness claim can reach it.  Listing
+-- And a witness may not unblock a genuine anticommutation.  `X q0` between two `Z q0` is the
+--   §3a case: the wires are syntactically equal, so no distinctness claim can reach it.  Listing
 --   the pair anyway changes nothing — otherwise the witness would be a licence to be wrong.
 #guard mergeRotsAtDepth [(.lit 0, .lit 0)] 2 [q4 false 0, ⟨false, .lit 2, xq 0⟩, q4 false 0]
         == [q4 false 0, ⟨false, .lit 2, xq 0⟩, q4 false 0]
 
 /-! ### §3b. The depth guard. -/
--- A SYMBOLIC DEPTH NEVER MERGES — `e - 1` is not computable on a `GExpr` (ℕ-truncated at 0).
+-- A symbolic depth never merges — `e - 1` is not computable on a `GExpr` (ℕ-truncated at 0).
 #guard mergeRotsAtDepth [] 2 [⟨false, .var "k", zq 0⟩, ⟨false, .var "k", zq 0⟩]
         == [⟨false, .var "k", zq 0⟩, ⟨false, .var "k", zq 0⟩]
--- AND `mergeCliffords` LEAVES DEPTH 3 ALONE, so no T-count moves.  Two `T`s on one axis really
+-- And `mergeCliffords` leaves depth 3 alone, so no T-count moves.  Two `T`s on one axis really
 --   are an `S`, but the corpus's T-counts are pinned against three published papers and this pass
 --   does not get to decide that.
 #guard mergeCliffords [] [⟨false, .lit 3, zq 0⟩, ⟨false, .lit 3, zq 0⟩]
@@ -244,17 +244,17 @@ merge did not get weaker, it got a place to put its reason. -/
 
 /-! ## §4. The merge preserves the unitary — checked, not asserted.
 
-§3 pins the rewrite's SHAPE.  This section checks its MEANING, which is the part that can be
+§3 pins the rewrite's shape.  This section checks its meaning, which is the part that can be
 silently wrong: a merge that dropped a term, doubled an angle, or reordered past something that
 does not commute would satisfy every structural pin above.
 
-EVERY REWRITE THE PASS ACTUALLY PERFORMS IS ON A `Z`-TYPE AXIS, and a product of `Z`s is
-DIAGONAL — so the operator is exactly a vector of `2^n` phases and can be compared entry by entry
+Every rewrite the pass actually performs is on a `Z`-type axis, and a product of `Z`s is
+diagonal — so the operator is exactly a vector of `2^n` phases and can be compared entry by entry
 with no matrix machinery at all.  `exp(∓iθ·Z_S)` multiplies basis state `|x⟩` by `exp(∓iθ·(-1)^p)`
 where `p` is the parity of `x` on `S`.
 
-The one case NOT covered is the anticommuting-blocked one (`X q0` between two `Z q0`), and it
-needs no coverage: the pass performs NO rewrite there, so input and output are the same term. -/
+The one case not covered is the anticommuting-blocked one (`X q0` between two `Z q0`), and it
+needs no coverage: the pass performs no rewrite there, so input and output are the same term. -/
 
 private def piR : Float := 3.14159265358979323846
 
@@ -271,9 +271,9 @@ private def angleAt (x : Nat) (rs : List RotSym) : Float :=
     let sgn := if r.neg then 1.0 else -1.0
     acc + sgn * mag * par) 0.0
 
-/-- Do two rotation lists agree as operators on `n` wires — up to a GLOBAL phase?
+/-- Do two rotation lists agree as operators on `n` wires — up to a global phase?
 
-UP TO GLOBAL PHASE IS THE RIGHT COMPARISON, and it is why depth 0 is allowed to survive as a
+Up to global phase is the right comparison, and it is why depth 0 is allowed to survive as a
 term: `exp(-iπP)` is `-I`, which `rotToPPM` discards as `.nop`.  Comparing absolutely would reject
 the four-π/4 collapse that §3 pins. -/
 private def sameOp (n : Nat) (a b : List RotSym) : Bool :=
@@ -290,10 +290,10 @@ private def sameOp (n : Nat) (a b : List RotSym) : Bool :=
 /-! ### §4a. The harness first. -/
 -- a list agrees with itself…
 #guard sameOp 2 [q4 false 0, q4 false 1] [q4 false 0, q4 false 1]
--- …and DISAGREES with a different one, so `sameOp` is not simply true.
+-- …and disagrees with a different one, so `sameOp` is not simply true.
 #guard !(sameOp 2 [q4 false 0] [q4 false 1])
 #guard !(sameOp 2 [q4 false 0] [q4 true 0])
--- …but IS blind to a global phase, as intended: a depth-0 term is `-I`.
+-- …but is blind to a global phase, as intended: a depth-0 term is `-I`.
 #guard sameOp 2 [⟨false, .lit 0, zq 0⟩] []
 
 /-! ### §4b. Every rewrite §3 pins, checked as an operator. -/
@@ -304,7 +304,7 @@ private def sameOp (n : Nat) (a b : List RotSym) : Bool :=
 -- four ⇒ a global phase
 #guard sameOp 2 [q4 false 0, q4 false 0, q4 false 0, q4 false 0]
                 (mergeCliffords [] [q4 false 0, q4 false 0, q4 false 0, q4 false 0])
--- THE REORDERING CASE — the one that is wrong if `commutesS` is wrong.
+-- The reordering case — the one that is wrong if `commutesS` is wrong.
 #guard sameOp 2 [q4 false 0, q4 false 1, q4 false 0]
                 (mergeCliffords [] [q4 false 0, q4 false 1, q4 false 0])
 -- a two-wire axis, stepped over by a commuting single

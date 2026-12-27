@@ -47,7 +47,7 @@ open FormalRV.Audit.Gidney2025.Loop2RowCorrect (writerCells_strided_const_mem)
 
 /-! ## §1 The pin -/
 
-/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- Anti-drift.  `specTriple` reads a missing `ensures` as **False**. -/
 theorem gU2Row_is_a_full_triple :
     (gU2Row.assumes.isSome && gU2Row.ensures.isSome) = true := rfl
 

@@ -348,7 +348,7 @@ theorem swapBody_value (F : Nat) (c' : Ctx) {z aB aS yB yS n : Nat}
     _ yB yS n _ inner (v _ _ hyB _) (v _ _ hyS _) (v _ _ hn _)
     (valN_xor _ _ _ _ _ _ _ (gA (F + 1)) (gY (F + 1)))
 
-/-- **`accYSwapG` FROM THREE `cxCascade` ROWS.** -/
+/-- **`accYSwapG` from three `cxCascade` rows.** -/
 theorem sw_parsedCall (F dim bits aB aS yB yS : Nat) (c : Ctx)
     (hc : Binds c (stridedBinds "bits" "aStride" "aBase" "yStride" "yBase" dim bits aS aB yS yB))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :

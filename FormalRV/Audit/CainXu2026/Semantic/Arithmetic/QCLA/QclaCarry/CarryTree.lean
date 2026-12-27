@@ -32,12 +32,12 @@ open Matrix FormalRV.Arithmetic
 
 /-! ## §17 The P inverse — the ancilla comes back to `|0⟩`
 
-⭐⭐ **NOTHING IS RE-COMPUTED HERE.**  `qclaPRoundsInv` runs the SAME levels as `qclaPRounds`, in
-the opposite order, and each level is an INVOLUTION — so the composite is the identity on `qx` by
+⭐⭐ **nothing is re-computed here.**  `qclaPRoundsInv` runs the same levels as `qclaPRounds`, in
+the opposite order, and each level is an involution — so the composite is the identity on `qx` by
 `Rail.downGate_ascGate_cancel`, with no reference to what the levels compute.  The G and C rounds
 in between never touch `qx`, which is why the cancellation still applies across them.
 
-THE LOOP CARRIES AN `if s ≠ 0`, so its cell is a `Circ.ite` and `pInvLevelGate 0` is `Gate.I`.
+The loop carries an `if s ≠ 0`, so its cell is a `Circ.ite` and `pInvLevelGate 0` is `Gate.I`.
 That is also the index shift: `qclaPLevel s` for `s = k+1` is `pLevelGate k`. -/
 
 noncomputable def pInvLevelGate (n qb st qx : Nat) : Nat → Gate
@@ -93,9 +93,9 @@ theorem qclaPRoundsInv_lower (dim n lg qb st qx F : Nat) (env venv : VarEnv) :
   exact toBaseCom_downFrom_gate [] venv 0 _ (pInvLevelGate n qb st qx) hcell lg
     Circ.skip Gate.I rfl
 
-/-- **EACH P LEVEL IS AN INVOLUTION** — the layout fact, spent once.
+/-- **Each P level is an involution** — the layout fact, spent once.
 
-Level `0`'s controls are in the `qb` band and its targets in `qx`; every level above has BOTH in
+Level `0`'s controls are in the `qb` band and its targets in `qx`; every level above has both in
 `qx`, one block apart.  Two different disjointness arguments, one conclusion. -/
 theorem pLevelGate_involutive (n qb st qx : Nat) (hst : 0 < st)
     (hqbx : ∀ i, i < n → ∀ w, w < n → qb + st * i ≠ qx + w)
@@ -137,11 +137,11 @@ theorem pLevelGate_involutive (n qb st qx : Nat) (hst : 0 < st)
 
 /-! ## §18 The composite, lowered
 
-`qclaCarry`'s body is four calls, RIGHT-nested as `seq c₁ (seq c₂ (seq c₃ c₄))`.
+`qclaCarry`'s body is four calls, right-nested as `seq c₁ (seq c₂ (seq c₃ c₄))`.
 
-**EVERY `seq` COSTS A FUEL, AND THEY ARE NOT ALL AT THE SAME DEPTH.**  At body fuel `F + 10`
-the first call sits at `F + 9`, the second at `F + 8`, and the last TWO at `F + 7` — so the four
-round lemmas are instantiated at four DIFFERENT `F`s to land on one common fuel.  The `+ 11` is
+**Every `seq` costs a fuel, and they are not all at the same depth.**  At body fuel `F + 10`
+the first call sits at `F + 9`, the second at `F + 8`, and the last two at `F + 7` — so the four
+round lemmas are instantiated at four different `F`s to land on one common fuel.  The `+ 11` is
 that plus the `call` itself. -/
 
 noncomputable def carryGate (n lg qb st qz qx : Nat) : Gate :=
@@ -200,8 +200,8 @@ theorem applyNat_carryGate (n lg qb st qz qx : Nat) (f : BasisFn) :
 
 /-! ## §20 The composite's action — the four stages, chained
 
-NOTHING NEW IS PROVED HERE.  Every band fact comes from §7/§14/§16 and every "this stage
-left that band alone" from the corresponding `_off`.  What the section supplies is the ORDER and
+Nothing new is proved here.  Every band fact comes from §7/§14/§16 and every "this stage
+left that band alone" from the corresponding `_off`.  What the section supplies is the order and
 the bookkeeping that lets each stage's output be the next one's hypothesis. -/
 
 /-- the P-inverse tree leaves `qz` alone — its targets are all in `qx`. -/
@@ -217,15 +217,15 @@ theorem pInvTree_off (n qb st qx lg : Nat) (w : Nat)
 
 /-! ## §21 The encoding — from three band facts to one function equality
 
-§20 says what the circuit does ON the three bands.  `specTriple` wants an equality of `BasisFn`s,
-i.e. at EVERY wire — so the missing half is that OFF the targets nothing moves, on either side.
+§20 says what the circuit does on the three bands.  `specTriple` wants an equality of `BasisFn`s,
+i.e. at every wire — so the missing half is that off the targets nothing moves, on either side.
 Both writers build from `fun _ => false` over the same three bands, so away from them the two sides
 are `false` for the same reason. -/
 
 /-- the composite touches only its own targets.
 
-THE HYPOTHESES ARE THE TARGET SETS, NOT THE BANDS, and the difference is load-bearing: wire
-`qz + 0` lies IN the `qz` band and is written by NOTHING — the G levels start at `qz + 2^(e+1)` and
+The hypotheses are the target sets, not the bands, and the difference is load-bearing: wire
+`qz + 0` lies in the `qz` band and is written by nothing — the G levels start at `qz + 2^(e+1)` and
 the C levels at `qz + 3·2^e`.  A version phrased over the band would be unusable exactly there, and
 `qz + 0` is where the carry-in lives. -/
 theorem carryGate_off (n lg qb st qz qx : Nat) (f : BasisFn) (w : Nat)
@@ -253,16 +253,16 @@ theorem qz_target_fits (n : Nat) :
 
 /-! ## §22 Well-typedness — six conditions per `CCX`, three level families
 
-`Gate.WellTyped` for a `CCX` wants THREE bounds and THREE distinctness facts, and the row has to
-supply all six for every cell of every level.  The distinctness of the two CONTROLS is the one a
+`Gate.WellTyped` for a `CCX` wants three bounds and three distinctness facts, and the row has to
+supply all six for every cell of every level.  The distinctness of the two controls is the one a
 layout argument forgets: two controls that alias make the gate something other than a `CCX`.
 
-EACH LEVEL IS UNFOLDED WITH AN EXPLICIT `show` BEFORE `ccxLevel_wellTyped` IS APPLIED.  Without
-it the trip count stays a METAVARIABLE, every cell hypothesis reads `k < ?m`, and the arithmetic
+Each level is unfolded with an explicit `show` before `ccxLevel_wellTyped` is applied.  Without
+it the trip count stays a metavariable, every cell hypothesis reads `k < ?m`, and the arithmetic
 side goals fail with counterexamples that look like missing facts and are not.
 
-THE LEMMAS ARE PER LEVEL FAMILY, not per composite, because `qclaCarryInv` is built from the
-SAME four families in different orders — inlining them would have made the inverse re-prove all of
+The lemmas are per level family, not per composite, because `qclaCarryInv` is built from the
+same four families in different orders — inlining them would have made the inverse re-prove all of
 it. -/
 
 theorem pLevelGate_wellTyped (dim n qb st qx m : Nat) (hst : 0 < st) (h0d : 0 < dim)
@@ -449,9 +449,9 @@ theorem cLevelGate_wellTyped (dim n qb st qz qx m : Nat) (hst : 0 < st) (h0d : 0
 §17 needed this of the P levels; `qclaCarryInv` needs it of all three families, because it runs
 `P ; C⁻¹ ; G⁻¹ ; P⁻¹` and every join telescopes only if each cell is self-inverse.
 
-THE CROSS-INDEX DISJOINTNESS (`∀ i, ∀ j`) IS WHAT `ccxLevel_involutive` ASKS FOR, and it is
+The cross-index disjointness (`∀ i, ∀ j`) is what `ccxLevel_involutive` asks for, and it is
 strictly more than §22's same-index tuples: a control of cell `i` must miss the target of cell `j`
-for EVERY `j`, or the second pass would read a value the first pass moved. -/
+for every `j`, or the second pass would read a value the first pass moved. -/
 
 theorem gLevelGate_involutive (n qb st qz qx : Nat) (hst : 0 < st)
     (hqbz : ∀ i, i < n → ∀ j, j ≤ n → qb + st * i ≠ qz + j)
@@ -479,7 +479,7 @@ theorem gLevelGate_involutive (n qb st qz qx : Nat) (hst : 0 < st)
         (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (n / 2 ^ (t + 2))) _ = _
       refine ccxLevel_involutive _ _ _ _ _ _ (by omega) _ (fun i _ j _ => ?_)
         (fun i hi j hj => ?_) f
-      · -- an ODD multiple of `2^(t+1)` is never an EVEN one
+      · -- an odd multiple of `2^(t+1)` is never an even one
         intro he
         have e1 : qz + 2 ^ (t + 1) + 2 ^ (t + 2) * i = qz + 2 ^ (t + 1) * (2 * i + 1) := by
           rw [hpow]; ring
@@ -553,12 +553,12 @@ theorem cLevelGate_involutive (n qb st qz qx : Nat) (hst : 0 < st)
     qclaCarry     P  ; G  ; C  ; P⁻¹
     qclaCarryInv  P  ; C⁻¹; G⁻¹; P⁻¹
 
-⭐⭐ **AND THE COMPOSITE TELESCOPES WITHOUT ANY REFERENCE TO WHAT THE LEVELS COMPUTE.**  Read the
+⭐⭐ **and the composite telescopes without any reference to what the levels compute.**  Read the
 concatenation `P G C P⁻¹ P C⁻¹ G⁻¹ P⁻¹` from the middle outwards: `P⁻¹P`, then `CC⁻¹`, then `GG⁻¹`,
-then `PP⁻¹`.  Four cancellations, two in each direction — which is why `Rail` needed BOTH
+then `PP⁻¹`.  Four cancellations, two in each direction — which is why `Rail` needed both
 `downGate_ascGate_cancel` and `ascGate_downGate_cancel`, neither of which follows from the other.
 
-THE WHOLE CARRY TREE IS IRRELEVANT HERE.  A proof that re-derived `cWordPG` and then inverted it
+The whole carry tree is irrelevant here.  A proof that re-derived `cWordPG` and then inverted it
 would repeat §7–§20 backwards; this one never mentions `gSpan`. -/
 
 noncomputable def gInvLevelGate (n qb st qz qx : Nat) : Nat → Gate
@@ -573,9 +573,9 @@ noncomputable def carryInvGate (n lg qb st qz qx : Nat) : Gate :=
 
 /-! ## §27 `qclaCarryInv`, lowered
 
-THE TWO INVERSE ROUND LOOPS RUN THE OPPOSITE WAY FROM THEIR FORWARD TWINS, AND ONLY ONE OF THEM
-CARRIES AN `if`: `qclaCRoundsInv` is `for 0 ≤ s < lg` (ASCENDING, no guard), while
-`qclaGRoundsInv` is `for lg + 1 > s ≥ 0: if s ≠ 0` (DESCENDING, guarded).  So the C inverse builds
+The two inverse round loops run the opposite way from their forward twins, and only one of them
+carries an `if`: `qclaCRoundsInv` is `for 0 ≤ s < lg` (ascending, no guard), while
+`qclaGRoundsInv` is `for lg + 1 > s ≥ 0: if s ≠ 0` (descending, guarded).  So the C inverse builds
 an `ascGate` and the G inverse a `downGate` over `gInvLevelGate`. -/
 
 theorem qclaCRoundsInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
@@ -687,7 +687,7 @@ theorem qclaCarryInv_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
 
 /-! ## §28 The inverse row
 
-`qclaCarryInv`'s `assumes` IS `qclaCarry`'s `ensures` and vice versa. -/
+`qclaCarryInv`'s `assumes` is `qclaCarry`'s `ensures` and vice versa. -/
 
 qparmspec_def cxCarryInvReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "qclaCarryInv"

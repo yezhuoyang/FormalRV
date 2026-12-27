@@ -24,17 +24,17 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1c The value chain — four `define`s, three of them nested
 
-**THE FUEL IS THE HARD PART AND IT IS ARITHMETIC, NOT TASTE.**  `.app` is the only
+**The fuel is the hard part and it is arithmetic, not taste.**  `.app` is the only
 fuel-consuming arm, and `copyWindow`'s body nests four calls:
 
     copyWindow(n)  =  xorBitAt( copyWindow(n-1),  copyTgt(…),  bit(f, copySrc(…)) )
        consumes 1        +1         at F'-2        at F'-2      +1 then copySrc +1
 
-so from `F'` at level `n` the RECURSIVE call sits at `F' - 2`, while `copySrc` — the deepest nest —
-needs `F' - 3 ≥ 1`.  Level `n` therefore needs `F' = F + 2n + 2`: the `+2` is what makes the FIRST
+so from `F'` at level `n` the recursive call sits at `F' - 2`, while `copySrc` — the deepest nest —
+needs `F' - 3 ≥ 1`.  Level `n` therefore needs `F' = F + 2n + 2`: the `+2` is what makes the first
 recursive level reach `copySrc`, and `F + 2n + 1` would fail there and nowhere else.
 
-All six arguments of the outer call are plain VARIABLES (`copyWindow(w, f, w, yBase, j,
+All six arguments of the outer call are plain variables (`copyWindow(w, f, w, yBase, j,
 addrBase)`), so their hypotheses are `∀ fuel` — a lookup ignores fuel.  Only the recursion argument
 `n - 1` moves, and it becomes a lookup in the substituted context, exactly as Rail §8a′'s
 `hpred` does. -/
@@ -116,7 +116,7 @@ theorem ge_copyTgt_value (F : Nat) (c : Ctx) (Ae Ie : SExpr) (addrBase i : Nat)
   rw [hu, hA, hI]
   exact evalF_add_nat _ _ _ _ _ addrBase i (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
 
-/-- `xorBitAt` AS A VALUE — `xorBitAtN`, operator for operator.
+/-- `xorBitAt` as a value — `xorBitAtN`, operator for operator.
 Fuel `F+2`: the unfold costs one and the `bit(x, p)` inside the body costs the second. -/
 theorem ge_xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
     (hX : SExpr.evalF geDefs (F+1) c Xe = ((x : ℕ) : ℂ))
@@ -149,7 +149,7 @@ theorem ge_xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
     fun _ => valN_var _ _ _ _ _ rfl
   have hbit : SExpr.evalF geDefs (F+1) c' (SExpr.app "bit" [.var "x", .var "p"])
       = ((bitN x p : Nat) : ℂ) := bit_value_gen geDefs ge_bit_lookup F c' _ _ x p (hx _) (hp _)
-  -- `valN_mod` carries a POSITIVITY side condition, and `valN_shr` concludes at `/ 2^k`
+  -- `valN_mod` carries a positivity side condition, and `valN_shr` concludes at `/ 2^k`
   --   while `xorBitAtN` is written with `>>>` — `Nat.shiftRight_eq_div_pow` is the bridge.
   have hshr : SExpr.evalF geDefs (F+1) c' (SExpr.shr (.var "x") (SExpr.add (.var "p") (.lit 1)))
       = ((x >>> (p+1) : Nat) : ℂ) := by
@@ -169,9 +169,9 @@ theorem ge_xorBitAt_value (F : Nat) (c : Ctx) (Xe Pe Ve : SExpr) (x p v : Nat)
         (evalF_add_nat _ _ _ _ _ p 1 (hp _) (evalF_lit_any _ _ _ _)))
       hshr)
 
-/-- **`copyWindow` AS A VALUE** — the recursive chain, and the one that needed the fuel
-count above.  `F + 2n + 2`: each level costs TWO (the `xorBitAt` wrapper plus the recursive call
-inside its first argument), and the `+2` is what lets the FIRST recursive level reach `copySrc`,
+/-- **`copyWindow` as a value** — the recursive chain, and the one that needed the fuel
+count above.  `F + 2n + 2`: each level costs two (the `xorBitAt` wrapper plus the recursive call
+inside its first argument), and the `+2` is what lets the first recursive level reach `copySrc`,
 which sits three `.app`s down.  At `F + 2n + 1` it fails there and nowhere else. -/
 theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
     ∀ (n F : Nat) (c : Ctx) (Ne Fe We Ye Je Ae : SExpr),
@@ -249,7 +249,7 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
                                         ("w", ((w : ℕ) : ℂ)), ("yBase", ((yBase : ℕ) : ℂ)),
                                         ("j", ((j : ℕ) : ℂ)),
                                         ("addrBase", ((addrBase : ℕ) : ℂ))] ++ c.vars } with hc'
-  -- every parameter is now a LOOKUP in `c'`, so its value is available at ANY fuel
+  -- every parameter is now a lookup in `c'`, so its value is available at any fuel
       have vn : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "n") = (((N+1 : Nat)) : ℂ) :=
         fun _ => valN_var _ _ _ _ _ rfl
       have vf : ∀ fu, SExpr.evalF geDefs fu c' (SExpr.var "f") = ((f : ℕ) : ℂ) :=
@@ -309,16 +309,16 @@ theorem ge_copyWindow_value (f w yBase j addrBase : Nat) :
         assumes   {{ |f⟩_q[0, dim) }}
         ensures   {{ |copyWindow(w, f, w, yBase, j, addrBase)⟩_q[0, dim) }}
 
-**THE ONLY REMAINING ROW §9d REACHES.**  Its band is `q[0, dim)` — CONTIGUOUS AT BASE ZERO,
+**The only remaining row §9d reaches.**  Its band is `q[0, dim)` — contiguous at base zero,
 which is exactly `specTriple_of_range_row`'s scope and exactly what every QCLA row is not.  So the
 binder and band plumbing is free here and the whole cost was the four-`define` value chain above. -/
 
-/-- **THE LOOP'S FOLD IS `copyWindowN`.**
+/-- **The loop's fold is `copyWindowN`.**
 
-THIS IS WHERE THE DISJOINTNESS `requires` IS SPENT, and it is spent on ONE step: the circuit
-reads the LIVE state for its source, while `copyWindow` reads the ORIGINAL `f`.  Those agree only
+This is where the disjointness `requires` is spent, and it is spent on one step: the circuit
+reads the live state for its source, while `copyWindow` reads the original `f`.  Those agree only
 because no earlier trip wrote the source wire — which is exactly
-`∀ i < w . ∀ i2 < w . copySrc(…, i) ≠ copyTgt(…, i2)`.  Drop it and the row is FALSE, not merely
+`∀ i < w . ∀ i2 < w . copySrc(…, i) ≠ copyTgt(…, i2)`.  Drop it and the row is false, not merely
 unprovable. -/
 theorem copyWindow_fold_eq (dim w yBase j addrBase jf : Nat)
     (hdisj : ∀ i, i < w → ∀ i2, i2 < w → yBase + j*w + i ≠ addrBase + i2)
@@ -336,9 +336,9 @@ theorem copyWindow_fold_eq (dim w yBase j addrBase jf : Nat)
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
       have hTlt : addrBase + M < dim := by omega
       have hSlt : yBase + j*w + M < dim := by omega
-      -- the TARGET, read out of the accumulated band write
+      -- the target, read out of the accumulated band write
       rw [writeBits_range _ _ _ (addrBase + M), ite_eq_left hTlt]
-      -- the SOURCE — still `f`'s bit, because no earlier trip wrote it
+      -- the source — still `f`'s bit, because no earlier trip wrote it
       rw [writeBits_range _ _ _ (yBase + j*w + M), ite_eq_left hSlt,
           testBit_copyWindowN_off jf w yBase j addrBase M (yBase + j*w + M)
             (fun i hi => hdisj M (by omega) i (by omega))]

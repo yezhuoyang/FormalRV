@@ -5,7 +5,7 @@ import FormalRV.QParamSpec.Hoare.Record.RecordCovariance
 
 `MixAct C P R A`: on every pair of basis labels satisfying `P`, the command `C` maps `|F⟩⟨G|` to
 the uniform mixture over its records `R` of `|A F⟩⟨A G|` (`(1/2)^|R|` times SegCoh's `mix`).  A
-measured adder, a lookup with measured AND releases and a measured unlookup all have this form.
+measured adder, a lookup with measured and releases and a measured unlookup all have this form.
 It composes in sequence when the second command does not see the first one's records
 (`MixAct.seq`), and along an ascending loop (`MixAct.asc`).
 -/

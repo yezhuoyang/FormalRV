@@ -53,9 +53,9 @@ set_option maxRecDepth 100000
 
 /-! # §1a  The two cost handles, both bound to the parse -/
 
-/-- **THE PARSE-BOUND COST HANDLE, control-FULL.**  `Circ.pevalAt` resolves the four gadget calls
+/-- **The parse-bound cost handle, control-full.**  `Circ.pevalAt` resolves the four gadget calls
 of the `shor` program against the parsed environment `shGadgets`, and `Circ.costSym`
-(`Circ.costSym` in `FormalRV/Shor/Program/CostSym.lean`) walks the result into a `CostExpr` — a cost SYMBOLIC in the
+(`Circ.costSym` in `FormalRV/Shor/Program/CostSym.lean`) walks the result into a `CostExpr` — a cost symbolic in the
 program's own parameters `m, bits, N, a, ainv`.  Fuel 24 is `Examples/Shor/GadgetSpec.lean`'s.
 
 "control-full" means the `ctrl j:` wrapper of the modular-multiplication loop is still there, so
@@ -70,7 +70,7 @@ theorem shCE_isSome :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_isSome
 
-/-- **[CTRL-1]** the control-elimination pass ACCEPTS the parsed program, so `shProgCtrlFree`'s
+/-- **[CTRL-1]** the control-elimination pass accepts the parsed program, so `shProgCtrlFree`'s
 `.getD .skip` arm (`shProgCtrlFree` in `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`) is unreachable — without this pin every `shCEfree`
 statement below could be a statement about the empty circuit. -/
 theorem elimCtrl_isSome : (elimCtrlG shSlots shAnc shProgC).isSome = true := by decide
@@ -78,16 +78,16 @@ theorem elimCtrl_isSome : (elimCtrlG shSlots shAnc shProgC).isSome = true := by 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.elimCtrl_isSome
 
 /-- and the gadget environment the control-free program calls into really closes: `ctlClose`
-returns `none` on ANY failure, so `isSome` is the whole claim (`shGadgetsCtl` in `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`). -/
+returns `none` on any failure, so `isSome` is the whole claim (`shGadgetsCtl` in `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`). -/
 theorem ctlClose_isSome : (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).isSome = true := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.ctlClose_isSome
 
-/-- **THE CONTROL-FREE COST HANDLE** — the cost of what the PPM emitter actually sees.
+/-- **The control-free cost handle** — the cost of what the PPM emitter actually sees.
 `shProgCtrlFree = (elimCtrlG shSlots shAnc shProgC).getD .skip` (`FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`) and
 `shGadgetsCtl` is its twin-closed gadget environment (`:96`).  Fuel 40, as in the bridge probe.
 
-Its `t` column IS the emitted π/8 site count up to the IQFT's synthesised rotations; its `rot`
+Its `t` column is the emitted π/8 site count up to the IQFT's synthesised rotations; its `rot`
 column is the IQFT ladder alone. -/
 def shCEfree : CostExpr :=
   (Circ.costSym (Circ.pevalAt shGadgetsCtl [] [] 40 shProgCtrlFree)).getD (CostExpr.lit {})
@@ -101,14 +101,14 @@ theorem shCEfree_isSome :
 /-! # §1b  The parameter point
 
 `Shor.prog`'s `params` line is `m, bits, N, a, ainv, rec` (`shorEnv` in `FormalRV/Audit/Textbook/Semantic/Composition/ProgramRow.lean` builds the
-`VarEnv` in that order).  `N a ainv` occur in the cost expression ONLY inside `GPred`s
+`VarEnv` in that order).  `N a ainv` occur in the cost expression only inside `GPred`s
 (`iteE`/`testBit`/`isZero`): they select branches, they never scale counts.  `rec` is not read by
-the cost at all — that is `shCE_readsVar_rec`, and it is why the QUBIT summand downstream must read
+the cost at all — that is `shCE_readsVar_rec`, and it is why the qubit summand downstream must read
 `rec` from the program header rather than from any cost column. -/
 
 /-- A parameter point of `Shor.prog`.
 
-**THE `rec` FIELD IS SPELLED `recWidth`.**  A structure field named `rec` collides with the
+**The `rec` field is spelled `recWidth`.**  A structure field named `rec` collides with the
 auto-generated recursor `ShorPt.rec` and Lean refuses the declaration outright
 (`(kernel) constant has already been declared 'ShorPt.rec'`), so the field carries the name of what
 it means — the width of the `.prog`'s record/workspace band, the `rec` of `params m, bits, N, a,
@@ -136,18 +136,18 @@ theorem shCEfree_readsVar_rec : shCEfree.readsVar "rec" = false := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_readsVar_rec
 
-/-- **LEGALITY IS THE PARSED `requires`.**  This conjunction is, conjunct for conjunct and in
+/-- **Legality is the parsed `requires`.**  This conjunction is, conjunct for conjunct and in
 order, the conclusion of `shCons_decode` (`FormalRV/Audit/Textbook/Semantic/Contracts/RequiresDecode.lean`) — the ℕ facts that file
-DERIVES from `shShorReq.requires`, which is itself pinned to the artifact by
+derives from `shShorReq.requires`, which is itself pinned to the artifact by
 `shor_requires_split : shShorReq.requires = SProp'.imp shAnt shCons := rfl`.
 
-`dim` is the ambient SEMANTIC dimension (the `requires` says `rec + m + m ≤ dim`), a separate
+`dim` is the ambient semantic dimension (the `requires` says `rec + m + m ≤ dim`), a separate
 argument — it is not a qubit count. -/
 def ShorPt.legalAt (dim : Nat) (p : ShorPt) : Prop :=
   0 < p.m ∧ 1 ≤ p.bits ∧ 2 * p.N ≤ 2 ^ p.bits ∧ (p.a * p.ainv) % p.N = 1
     ∧ p.m + 4 * p.bits + 3 ≤ p.recWidth ∧ p.recWidth + p.m + p.m ≤ dim ∧ p.a % p.N ≠ 1
 
-/-- **[CTRL-3] THE TIE TO THE PARSE.**  `legalAt` cannot drift from the `.prog` text without
+/-- **[CTRL-3] The tie to the parse.**  `legalAt` cannot drift from the `.prog` text without
 this theorem breaking: it is `shCons_decode` and nothing else, so the ℕ conjunction above is the
 artifact's own consequent rather than a restatement of it (the
 `a-requires-conjunct-restated-in-nat-is-not-the-parsed-one` hazard).
@@ -162,13 +162,13 @@ theorem legalAt_of_holds (de : DefEnv) (F : Nat) (c : Ctx) (p : ShorPt) (dim : N
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.legalAt_of_holds
 
-/-- **THE WITNESS POINT** — the smallest setting the artifact's own `requires` admits, and the
+/-- **The witness point** — the smallest setting the artifact's own `requires` admits, and the
 point every `rfl`/`decide` pin in this lane is taken at.  It is the same point
 `Shor.qppm`'s `witness` line declares, so Lean and the OCaml compiler ground in one place.
 `2·3 ≤ 2³`, `(2·2) % 3 = 1`, `4 + 4·3 + 3 = 19`. -/
 def witnessPt : ShorPt := ⟨4, 3, 3, 2, 2, 19⟩
 
-/-- the witness point is LEGAL — the anti-vacuity inhabitant of `legalAt`, without which every
+/-- the witness point is legal — the anti-vacuity inhabitant of `legalAt`, without which every
 `∀ p, p.legalAt dim → …` headline downstream could be empty. -/
 theorem witnessPt_legal : witnessPt.legalAt 27 := by
   unfold ShorPt.legalAt witnessPt
@@ -178,7 +178,7 @@ theorem witnessPt_legal : witnessPt.legalAt 27 := by
 
 /-! # §1c  The witness-point cost, and the same numbers about `Circ.cost?` -/
 
-/-- **THE COST OF THE PARSED PROGRAM AT THE WITNESS POINT.**  Every number below is produced by
+/-- **The cost of the parsed program at the witness point.**  Every number below is produced by
 the kernel from `Shor.prog` itself. -/
 theorem shCE_witness :
     shCE.eval witnessPt.env []
@@ -191,41 +191,41 @@ theorem shCE_t_witness : (shCE.eval witnessPt.env []).t = 35370 := by rw [shCE_w
 
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_t_witness
-/-- the TOFFOLI column at the witness. -/
+/-- the Toffoli column at the witness. -/
 theorem shCE_toff_witness : (shCE.eval witnessPt.env []).toff = 5052 := by rw [shCE_witness]
 
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_toff_witness
-/-- the CLIFFORD column at the witness. -/
+/-- the Clifford column at the witness. -/
 theorem shCE_cliff_witness : (shCE.eval witnessPt.env []).cliff = 10494 := by rw [shCE_witness]
 
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_cliff_witness
-/-- the ROTATION column at the witness — a PHANTOM of the ABC decomposition, see
+/-- the rotation column at the witness — a phantom of the ABC decomposition, see
 `rot_is_phantom_witness`. -/
 theorem shCE_rot_witness : (shCE.eval witnessPt.env []).rot = 20742 := by rw [shCE_witness]
 
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_rot_witness
-/-- the MEASUREMENT column at the witness: the program's four terminal measurements. -/
+/-- the measurement column at the witness: the program's four terminal measurements. -/
 theorem shCE_meas_witness : (shCE.eval witnessPt.env []).meas = 4 := by rw [shCE_witness]
 
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_meas_witness
-/-- an `Option` whose `isSome` is known IS its `getD`, spelled once. -/
+/-- an `Option` whose `isSome` is known is its `getD`, spelled once. -/
 private theorem option_eq_some_getD {α : Type _} {o : Option α} (d : α) (h : o.isSome = true) :
     o = some (o.getD d) := by
   cases o with
   | none => exact absurd h (by simp)
   | some _ => rfl
 
-/-- `shCE` IS the symbolic cost of the parsed, partially evaluated program — not a default. -/
+/-- `shCE` is the symbolic cost of the parsed, partially evaluated program — not a default. -/
 theorem shCE_costSym_eq :
     Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC) = some shCE :=
   option_eq_some_getD (CostExpr.lit {}) shCE_isSome
 
-/-- **THE SAME NUMBERS, ABOUT `Circ.cost?` OF THE PARSED PROGRAM.**  Routed through
-`costSym_sound` (`FormalRV/Shor/Program/CostSym.lean`), so the claim is about the repo's CONCRETE cost
+/-- **The same numbers, about `Circ.cost?` of the parsed program.**  Routed through
+`costSym_sound` (`FormalRV/Shor/Program/CostSym.lean`), so the claim is about the repo's concrete cost
 walk over the partially evaluated parse, not only about the symbolic expression `shCE`.  This is
 the pin that makes `shCE` unable to be a second, independently drifting cost model. -/
 theorem shCE_cost?_witness :
@@ -237,13 +237,13 @@ theorem shCE_cost?_witness :
 
 /-! # §1d  The controls -/
 
-/-- **[CTRL-5] THE ROTATION COLUMN OF THE CONTROL-FULL HANDLE IS A PHANTOM.**
+/-- **[CTRL-5] The rotation column of the control-full handle is a phantom.**
 
 One theorem, three conjuncts, so the two lowerings can never be silently swapped:
-* the control-FREE handle — what the PPM emitter sees — has `rot = 6` at the witness;
-* the control-FULL handle has `rot = 20742`, a 3457× inflation produced entirely by the ABC
+* the control-free handle — what the PPM emitter sees — has `rot = 6` at the witness;
+* the control-full handle has `rot = 20742`, a 3457× inflation produced entirely by the ABC
   decomposition's 36 rotations per controlled Toffoli, which the emitter never emits;
-* and the 6 IS the IQFT ladder's own closed form `(m − 1)(m − 2)` at `m = 4` — the `k ≥ 2`
+* and the 6 is the IQFT ladder's own closed form `(m − 1)(m − 2)` at `m = 4` — the `k ≥ 2`
   diagonal of `crzCost`, the only rotations `Shor.prog` actually contains.
 
 The design note wrote the ladder as `3·m·(m−1)/2`, which is 18 at `m = 4`, not 6; the ladder
@@ -256,7 +256,7 @@ theorem rot_is_phantom_witness :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.rot_is_phantom_witness
 
-/-- **[CTRL-8] FUEL IS NOT A KNOB.**  An under-fuelled `Circ.pevalAt` leaves calls unresolved
+/-- **[CTRL-8] Fuel is not a knob.**  An under-fuelled `Circ.pevalAt` leaves calls unresolved
 and prices a truncated program plausibly (memory `under-fuelled-elabat-prices-a-plausible-wrong-
 number`, `one-fuel-short-frees-the-loop-variable`).  At 23, 24 and 25 the symbolic walk succeeds. -/
 theorem shCE_fuel_stable :
@@ -265,7 +265,7 @@ theorem shCE_fuel_stable :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_fuel_stable
 
-/-- and one fuel BELOW the handle's own gives the very same partially evaluated circuit — so 24
+/-- and one fuel below the handle's own gives the very same partially evaluated circuit — so 24
 is past the fixed point, not at its edge.  (`Circ.pevalAt` stops as soon as `hasCall` is false, so
 equality here says the program was fully resolved already at 23.) -/
 theorem shCE_fuel23_eq :
@@ -283,7 +283,7 @@ consumed downstream (`Model.lean`'s `magicDemand`/`magicFloor`) before §2 pins 
         == { t := 23274, toff := 3324, cliff := 142, rot := 6, meas := 4 }
 #guard (shCE.eval (shorEnv 4 3 3 2 2 19) []).t > (shCEfree.eval (shorEnv 4 3 3 2 2 19) []).t
 
--- §2 (W2-T11) — the control-free witness pins and the `floorR_t_le_emitted` control are APPENDED
+-- §2 (W2-T11) — the control-free witness pins and the `floorR_t_le_emitted` control are appended
 -- here by task W2-T11.  Do not renumber §1; W2-T11 owns everything below this marker.
 
 end FormalRV.Audit.Vanilla.SystemBounds

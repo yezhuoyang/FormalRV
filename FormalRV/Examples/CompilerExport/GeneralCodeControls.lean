@@ -7,7 +7,7 @@ import FormalRV.Examples.CompilerExport.ArtifactFixtures
 import FormalRV.Examples.CompilerExport.ArtifactParsedFixtures
 
 /-!
-The seventh production artifact pair: a source that DECLARES its own code — the [[5,1,3]]
+The seventh production artifact pair: a source that declares its own code — the [[5,1,3]]
 code, every generator a mixed row — in the `.qec` `codes:` grammar, and selects it by name.
 The raw bytes are read by the independent Lean reader, associated with the OCaml export,
 checked as a stabilizer code with a kernel-checked rank certificate, and structurally

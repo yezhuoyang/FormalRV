@@ -36,7 +36,7 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §1. Cuccaro-layout bridges (definitional).
 
-The mod-N file works at LITERAL Cuccaro positions (`1+2w+2i+1`,
+The mod-N file works at literal Cuccaro positions (`1+2w+2i+1`,
 `1+2w+(2·bits+1)+i`), while the adder-generic swap and `mulInputOf` speak
 `cuccaroAdder.augendIdx` / `cuccaroAdder.span`.  These are definitionally
 equal; the bridges below restate the generic facts in literal form so `rw`
@@ -61,10 +61,10 @@ private theorem mulInputOf_cuccaro_y_bit (w bits numWin v i : Nat)
 /-! ## §2. Stage 1 — the generalized mod-N pass (nonzero initial accumulator).
 
 `modNStepInv_step` is start-value-agnostic (it advances `ModNStepInv` from
-ANY partial sum `s < N`), so the generalization only needs the fold replayed
+any partial sum `s < N`), so the generalization only needs the fold replayed
 from an arbitrary invariant state with `acc₀ < N`. -/
 
-/-- **The generalized mod-N fold.**  From ANY state `f` satisfying the mod-N
+/-- **The generalized mod-N fold.**  From any state `f` satisfying the mod-N
     invariant with partial sum `acc₀ < N`, running the first `n ≤ numWin`
     mod-N window steps yields the invariant with partial sum
     `windowedLookupFold a N w (window w y) n acc₀`. -/
@@ -124,7 +124,7 @@ theorem modNStepInv_full_pass (w bits a N numWin y acc₀ : Nat)
   unfold windowedModNMulCircuit
   exact h
 
-/-- **Stage 1 HEADLINE — generalized mod-N pass VALUE theorem.**  The
+/-- **Stage 1 headline — generalized mod-N pass value theorem.**  The
     per-window mod-N multiplier run from an invariant state whose accumulator
     holds partial sum `acc₀ < N` leaves `(acc₀ + a·y) mod N` in the
     accumulator. -/
@@ -149,16 +149,16 @@ theorem windowedModNMulCircuit_correct_acc (w bits a N numWin y acc₀ : Nat)
 
 /-! ## §3. The composable I/O shape: `ModNMulReady`.
 
-The state shape the in-place mod-N multiplier both CONSUMES and PRODUCES
+The state shape the in-place mod-N multiplier both consumes and produces
 (the mod-N mirror of `MulReady`): off the Cuccaro block and the flag the
-state IS `mulInputOf cuccaroAdder` (ctrl set, lookup zone clean, `y` in the
+state is `mulInputOf cuccaroAdder` (ctrl set, lookup zone clean, `y` in the
 y-register), and the addend register, carry-in, comparison flag and
 accumulator are all clean.  Output shape = input shape (with the new
 y-value), so in-place mod-N multiplies compose. -/
 
 /-- The in-place mod-N multiplier's input/output contract: a
     `mulInputOf cuccaroAdder`-shaped state with y-register value `y` and a
-    CLEAN block (addend, carry-in, flag, accumulator). -/
+    clean block (addend, carry-in, flag, accumulator). -/
 def ModNMulReady (w bits numWin y : Nat) (f : Nat → Bool) : Prop :=
   (∀ p, ¬ inBlock (1 + 2 * w) (2 * bits + 1) p →
       p ≠ 1 + 2 * w + (2 * bits + 1) + numWin * w →
@@ -188,7 +188,7 @@ theorem modNMulReady_mulInputOf (w bits numWin y : Nat) :
 On a `ModNMulReady` state with y-value `y < N`:  pass 1 puts `(a·y) mod N`
 in the accumulator (flag self-uncomputed); the swap moves it into the
 y-register (leaving `y` in the accumulator — a valid mod-N partial sum since
-`y < N`); pass 2 — the STAGE-1 GENERALIZED pass, initial accumulator `y`,
+`y < N`); pass 2 — the stage-1 generalized pass, initial accumulator `y`,
 multiplier register `(a·y) mod N` — adds `(N − ainv)·((a·y) mod N)`, and
 `y·(1 − ainv·a) ≡ 0 (mod N)` clears the accumulator. -/
 
@@ -200,13 +200,13 @@ def windowedModNMulInPlace (w bits a ainv N numWin : Nat) : Gate :=
       (accYSwap cuccaroAdder w bits))
     (windowedModNMulCircuit w bits (N - ainv) N numWin)
 
-/-- **Stage 3 HEADLINE — in-place mod-N windowed multiplication, full state
+/-- **Stage 3 headline — in-place mod-N windowed multiplication, full state
     restoration.**  With `numWin·w = bits` (the y-register exactly matches
     the accumulator width), `0 < N`, `2·N ≤ 2^bits`, and `a·ainv ≡ 1 (mod N)`:
     the in-place mod-N multiplier maps any `ModNMulReady` state with y-value
     `y < N` to the `ModNMulReady` state with y-value `(a·y) mod N` —
-    accumulator, addend register, carry-in AND comparison flag all returned
-    CLEAN, everything off the y-register restored.  Output shape = input
+    accumulator, addend register, carry-in and comparison flag all returned
+    clean, everything off the y-register restored.  Output shape = input
     shape, so in-place mod-N multiplies compose: this is the Shor-weld entry
     point `y ← (a·y) mod N`. -/
 theorem windowedModNMulInPlace_correct (w bits a ainv N numWin y : Nat)
@@ -259,7 +259,7 @@ theorem windowedModNMulInPlace_correct (w bits a ainv N numWin y : Nat)
       p ≠ 1 + 2 * w + 2 * i + 1 ∧ p ≠ 1 + 2 * w + (2 * bits + 1) + i) →
       s2 p = s1 p :=
     fun p hp => hsw_fr p (fun i hi => hp i hi)
-  -- s2 is a mod-N invariant state for the SECOND pass: y-register value
+  -- s2 is a mod-N invariant state for the second pass: y-register value
   -- (a·y) mod N, partial sum (initial accumulator) y < N.
   have h2F : ∀ p, ¬ inBlock (1 + 2 * w) (2 * bits + 1) p →
       p ≠ 1 + 2 * w + (2 * bits + 1) + numWin * w →
@@ -371,10 +371,10 @@ def windowedModNMulInPlaceSeq (w bits N numWin : Nat)
       Gate.seq g (windowedModNMulInPlace w bits (as k) (ainvs k) N numWin))
     Gate.I
 
-/-- **Stage 4 HEADLINE — the in-place mod-N product chain.**  `n` in-place
+/-- **Stage 4 headline — the in-place mod-N product chain.**  `n` in-place
     mod-N multiplies by invertible constants `as k` compute
     `y ← (Π_{k<n} as k)·y mod N`, returning to the `ModNMulReady` shape
-    (clean accumulator/addend/carry/flag) after EVERY round. -/
+    (clean accumulator/addend/carry/flag) after every round. -/
 theorem windowedModNMulInPlaceSeq_correct (w bits N numWin : Nat)
     (as ainvs : Nat → Nat) (y : Nat)
     (hw : 0 < w) (hbits : numWin * w = bits)
@@ -438,7 +438,7 @@ theorem windowedModNMulGate_correct (w bits N numWin c cinv y : Nat)
 /-- **The squared-power gate family** — QPE iterate `k` of Shor:
     `windowedModNMulGate` at `c = a^(2^k) mod N`, `cinv = ainv^(2^k) mod N`
     realizes `y ← a^(2^k)·y mod N` (the raw-constant value the weld's
-    round-trip at `c = a^(2^k)` requires), needing only the BASE inverse
+    round-trip at `c = a^(2^k)` requires), needing only the base inverse
     `a·ainv ≡ 1 (mod N)`. -/
 theorem windowedModNMulGate_squaredPower (w bits N numWin a ainv k y : Nat)
     (hw : 0 < w) (hbits : numWin * w = bits)

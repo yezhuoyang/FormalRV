@@ -16,7 +16,7 @@ namespace FormalRV.SQIRPort
 modmult eigenstate eigenvalue theorem)
 
 This section provides the smallest piece toward proving the
-modular-multiplier EIGENSTATE eigenvalue relation
+modular-multiplier eigenstate eigenvalue relation
 `uc_eval (f i) * ψ_k = exp(...) • ψ_k`: the action of `f i =
 U^{a^{2^i}}` on a single orbit basis vector `|a^j mod N⟩|0⟩_anc`.
 Combines `ModMulImpl` instantiated at `f i` with the power-product

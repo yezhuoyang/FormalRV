@@ -32,7 +32,7 @@ open FormalRV.QParam (elabAt)
 /-! ### §16a The context — four names, and `low` is one of them
 
 `mulFromLowConst`'s `resource` line reads `bits`, `low`, `cst` and `cstInv`.  Reusing `geCtxMul`
-would have evaluated `low` to `0` (`specFreeName` vacuity) and proved a column about an EMPTY first
+would have evaluated `low` to `0` (`specFreeName` vacuity) and proved a column about an empty first
 loop — a smaller, false number that no build would have flagged. -/
 noncomputable def geCtxMulLow (dim bits low cst cstInv : Nat) : Ctx :=
   ctxOf geTopReq dim [("bits", bits), ("low", low), ("cst", cst), ("cstInv", cstInv)]
@@ -74,7 +74,7 @@ theorem mulAccConstLow_defines :
               (MapExpr.gen (.var "#i"))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- THE SECOND CALL IS `mulAccConst`, NOT `mulAccConstLow` — the narrowing is ONE-SIDED and this
+/-- The second call is `mulAccConst`, not `mulAccConstLow` — the narrowing is one-sided and this
 `rfl` pin is where the artifact says so. -/
 theorem mulFromLowConst_defines :
     ∃ d : GadgetDef, GadgetEnv.find geGadgets "mulFromLowConst" = some d
@@ -99,8 +99,8 @@ theorem mulFromLowConst_defines :
 
 /-! ### §16c The cost witnesses
 
-SPELLED TO MATCH THE `define` CHAIN'S EVALUATION ORDER, as §14c's note demands: `toff` is
-`low * (2 * bits) + bits * (2 * bits)` and NOT `(low + bits) * 2 * bits`. -/
+Spelled to match the `define` chain's evaluation order, as §14c's note demands: `toff` is
+`low * (2 * bits) + bits * (2 * bits)` and not `(low + bits) * 2 * bits`. -/
 
 def mulAccConstLowCost (bits low cst : Nat) : Cost :=
   { t := 7 * (low * (2 * bits)), toff := low * (2 * bits), cliff := mulAccLowCliffN bits cst low }
@@ -112,8 +112,8 @@ def mulFromLowCost (bits low cst cstInv : Nat) : Cost :=
 
 /-! ### §16d The pricing lemmas -/
 
-/-- **THE NARROW VARYING-CELL LOOP.**  Identical to `mulAccConst_elab_cost` except that the
-bound expression is `low`; the CELL is the same `ctrlAddConst` at the same moving constant, which is
+/-- **The narrow varying-cell loop.**  Identical to `mulAccConst_elab_cost` except that the
+bound expression is `low`; the cell is the same `ctrlAddConst` at the same moving constant, which is
 why the two families share `ctrlAddConstCost`. -/
 theorem mulAccConstLow_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE lowE cstE srcBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -303,8 +303,8 @@ theorem toffMulFromLow_value (F : Nat) (c : Ctx) (B L : SExpr) (bits low : Nat)
     (toffMulAccConstLow_value F c1 _ _ bits low l1 l2)
     (toffMulAccConst_value F c1 _ bits l1)
 
-/-- **THE NARROWED Σ OVER A MOVING CONSTANT** — the spec-side twin of
-`mulAccConstLow_elab_cost`.  The `Σ`'s bound is `low` and the popcount's WIDTH is still `bits`;
+/-- **The narrowed Σ over a moving constant** — the spec-side twin of
+`mulAccConstLow_elab_cost`.  The `Σ`'s bound is `low` and the popcount's width is still `bits`;
 getting that pair the wrong way round is precisely the transcription error the two halves would
 never catch separately. -/
 theorem cliffMulAccConstLow_value (F : Nat) (c : Ctx) (B Cst L : SExpr) (bits cst low : Nat)
@@ -345,7 +345,7 @@ theorem cliffMulAccConstLow_value (F : Nat) (c : Ctx) (B Cst L : SExpr) (bits cs
       cliffCtrlAddConst_lookup mb harg
   · rw [list_map_sum_range]; rfl
 
-/-- `hle : cstInv ≤ 2^bits` IS THE BLOCK'S OWN `requires cstInv < 2^bits`, for the reason
+/-- `hle : cstInv ≤ 2^bits` is the block's own `requires cstInv < 2^bits`, for the reason
 `cliffMulInPlace_value` records: `SExpr.evalF` subtracts in ℂ, ℕ truncates at zero. -/
 theorem cliffMulFromLow_value (F : Nat) (c : Ctx) (B Cst CstInv L : SExpr)
     (bits cst cstInv low : Nat) (hle : cstInv ≤ 2 ^ bits)
@@ -399,7 +399,7 @@ theorem mulFromLowConst_resource_is_the_parse :
       , (ResKey.rot, .lit 0), (ResKey.meas, .lit 0)
       , (ResKey.qubits, .add (.mul (.lit 3) (.var "bits")) (.lit 1)) ] := rfl
 
-/-- **`mulFromLowConst`'s `resource` COLUMN HOLDS.**  FOUR of the six declared keys are among
+/-- **`mulFromLowConst`'s `resource` column holds.**  Four of the six declared keys are among
 the five `specCostOK` constrains (`toffoli`, `t`, `clifford`, `rot`, `meas` — all five of those, in
 fact); `qubits` reads as `True` and is the last `trivial`. -/
 theorem mulFromLowConst_R_count_parsed (dim bits low cst cstInv : Nat)
@@ -437,9 +437,9 @@ theorem mulFromLowConst_R_count_parsed (dim bits low cst cstInv : Nat)
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
--- `qubits` is NOT a `specCostOK` key
+-- `qubits` is not a `specCostOK` key
 
-/-- **`mulFromLowConst`'s COLUMN, WELDED.** -/
+/-- **`mulFromLowConst`'s column, welded.** -/
 theorem mulFromLowConst_R_count_parsed_holds (dim bits low cst cstInv : Nat)
     (hle : cstInv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
     (bitsE lowE cstE cstInvE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -459,11 +459,11 @@ theorem mulFromLowConst_R_count_parsed_holds (dim bits low cst cstInv : Nat)
 
 `mulFromLowConst` at `bits = 3, low = 2, cst = 3, cstInv = 3, regBase = 0, accBase = 3,
 addBase = 6`, `dim = 64`:
-`0 < 3` ✓; `0 < 2` ✓; `2 ≤ 3` ✓; `3·3 % 8 = 9 % 8 = 1` ✓ (a GENUINE inverse pair, not `1·1`);
+`0 < 3` ✓; `0 < 2` ✓; `2 ≤ 3` ✓; `3·3 % 8 = 9 % 8 = 1` ✓ (a genuine inverse pair, not `1·1`);
 `3 < 8` ✓; `3 < 8` ✓; `0 + 3 ≤ 3` ✓; `3 + 3 ≤ 6` ✓; `6 + 3 + 1 = 10 ≤ 64` ✓.
-AND THE `∀ x < 2^low` BINDER IS INHABITED — `2^2 = 4 > 0`, so `x = 0` is admissible; `low = bits`
+And the `∀ x < 2^low` binder is inhabited — `2^2 = 4 > 0`, so `x = 0` is admissible; `low = bits`
 recovers `mulInPlaceConst`'s statement, which is the sense in which the narrower `requires` is a
-RE-DERIVATION and not a dodge. -/
+re-derivation and not a dodge. -/
 
 theorem mulFromLowConst_column_is_satisfiable :
     SpecCost [] []
@@ -474,7 +474,7 @@ theorem mulFromLowConst_column_is_satisfiable :
   mulFromLowConst_R_count_parsed_holds 64 3 2 3 3 (by norm_num) [] 0
     (.lit 3) (.lit 2) (.lit 3) (.lit 3) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl rfl rfl rfl rfl
 
-/-- AND THE NUMBER IS NOT `0`, and it is SMALLER than `mulInPlaceConst`'s at the same width —
+/-- And the number is not `0`, and it is smaller than `mulInPlaceConst`'s at the same width —
 `30` Toffoli against `36`, which is the whole content of the narrowing. -/
 theorem mulFromLowConst_circuit_costs_thirty_toffoli :
     Circ.cost? [] []
@@ -488,8 +488,8 @@ theorem mulFromLowConst_unelaborated_call_refuses_to_price (env : VarEnv) :
       (Circ.call "mulFromLowConst"
         [.lit 3, .lit 2, .lit 3, .lit 3, .lit 0, .lit 3, .lit 6] MapExpr.idM) = none := rfl
 
-/-- **THE COLUMN CAN REFUSE, AND `low` IS ONE OF THE THINGS IT REFUSES ON.**  Stated at an
-ARBITRARY `Cost`, so it is about the column and not one unlucky number. -/
+/-- **The column can refuse, and `low` is one of the things it refuses on.**  Stated at an
+arbitrary `Cost`, so it is about the column and not one unlucky number. -/
 theorem mulFromLowConst_refutes_a_wrong_clifford (dim bits low cst cstInv : Nat)
     (hle : cstInv ≤ 2 ^ bits) (kc : Cost)
     (hk : kc.cliff ≠ mulFromLowCliffN bits cst cstInv low) :
@@ -524,7 +524,7 @@ theorem mulFromLowConst_refutes_a_wrong_clifford (dim bits low cst cstInv : Nat)
   rw [← toI_of_natCast_eq (m := mulFromLowCliffN bits cst cstInv low) hcliff] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- AND THE CONTROL IS INHABITED — at `(3,2,3,3)` the true value is `85`, so `84` is REJECTED. -/
+/-- And the control is inhabited — at `(3,2,3,3)` the true value is `85`, so `84` is rejected. -/
 theorem mulFromLowConst_refutes_eightyfour :
     ¬ specCostOK geMulLowReq geDefs 64 (geCtxMulLow 64 3 2 3 3) { cliff := 84 } :=
   mulFromLowConst_refutes_a_wrong_clifford 64 3 2 3 3 (by norm_num) { cliff := 84 }
@@ -534,9 +534,9 @@ theorem mulFromLowConst_refutes_eightyfour :
         | norm_num [mulFromLowCliffN, mulAccLowCliffN, mulAccCliffN,
             FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
 
-/-- **AND THE NARROWING IS LOAD-BEARING, PROVED AS A `¬`.**  `mulInPlaceConst`'s Clifford count
+/-- **And the narrowing is load-bearing, proved as a `¬`.**  `mulInPlaceConst`'s Clifford count
 at the same `(bits, cst, cstInv)` is `99`, `mulFromLowConst`'s at `low = 2` is `85`: a column that
-re-used the FULL-width `define` for the narrow gadget would be FALSE.  This is the negative control
+re-used the full-width `define` for the narrow gadget would be false.  This is the negative control
 that the `low` in the `Σ` bound is not decorative. -/
 theorem mulFromLowConst_refutes_the_full_width_clifford :
     ¬ specCostOK geMulLowReq geDefs 64 (geCtxMulLow 64 3 2 3 3)
@@ -591,8 +591,8 @@ theorem cosetPrepFromZero_defines :
                 (MapExpr.gen (.var "#i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- THE FUEL IS STILL `f + 20`.  `mulFromLowConst` costs the same `+17` as the `mulInPlaceConst`
-it replaced — the descent gained a `define` level on the SPEC side, not a call level on the CIRCUIT
+/-- The fuel is still `f + 20`.  `mulFromLowConst` costs the same `+17` as the `mulInPlaceConst`
+it replaced — the descent gained a `define` level on the spec side, not a call level on the circuit
 side, and saying which is which is the point. -/
 theorem cosetPrepFromZero_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cmE nnE ninvE kE regBaseE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -773,7 +773,7 @@ theorem cosetPrepFromZero_R_count_parsed (dim bits cm nn ninv kv : Nat)
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · trivial
--- `qubits` is NOT a `specCostOK` key
+-- `qubits` is not a `specCostOK` key
 
 theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
     (hle : ninv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
@@ -795,7 +795,7 @@ theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
 `cosetPrepFromZero` at `bits = 3, cm = 2, N = 5, Ninv = 5, k = 1, regBase = 0, accBase = 3,
 addBase = 6`, `dim = 64`:
 `0 < 2` ✓; `2 ≤ 3` ✓; `1 < 5` ✓; `5 % 2 = 1` ✓; `5·5 % 8 = 25 % 8 = 1` ✓; `5 < 8` ✓; `5 < 8` ✓;
-`0 + 3 ≤ 3` ✓; `3 + 3 ≤ 6` ✓; `6 + 3 + 1 = 10 ≤ 64` ✓.  **EVERY conjunct of the block's own
+`0 + 3 ≤ 3` ✓; `3 + 3 ≤ 6` ✓; `6 + 3 + 1 = 10 ≤ 64` ✓.  **Every conjunct of the block's own
 `requires`, at the same point the live `Circ.cost?` pin measures.** -/
 
 theorem cosetPrepFromZero_column_is_satisfiable :

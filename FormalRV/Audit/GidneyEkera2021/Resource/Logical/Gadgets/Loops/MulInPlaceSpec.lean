@@ -27,13 +27,13 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §14e The spec half — nine `define`s, and the Σ that reads a popcount
 
-`de := []` IS A TRUE CLAIM ABOUT `0`.  Every lookup below is `rfl` against `geDefs`, the real
+`de := []` is a true claim about `0`.  Every lookup below is `rfl` against `geDefs`, the real
 `DefEnv` the parser produced, and a `.prog` edit breaks the `rfl` rather than silently rebinding.
 
-THE FUEL BOOKKEEPING IS THE WHOLE DIFFICULTY.  `cliffCosetPrep` reaches `bit` through SIX
+The fuel bookkeeping is the whole difficulty.  `cliffCosetPrep` reaches `bit` through six
 `.app` levels (`cliffCosetPrep → cliffMulInPlace → cliffMulAccConst → cliffCtrlAddConst →
 popCount → bit`); a lemma stated one unit short bottoms out INSIDE the `Σ` and reads `0` at every
-summand — a well-typed FALSE claim, silently.  Each lemma below therefore names its own `F + k`. -/
+summand — a well-typed false claim, silently.  Each lemma below therefore names its own `F + k`. -/
 
 theorem popCount_lookup :
     geDefs.find? (fun p => p.1 == "popCount")
@@ -89,7 +89,7 @@ theorem cliffMulInPlace_lookup :
                              .mod (.sub (.pow (.lit 2) (.var "bits")) (.var "cstInv"))
                                   (.pow (.lit 2) (.var "bits"))]) }) := rfl
 
-/-- The `.app` arm at a FIVE-parameter `define` — `cliffCosetPrep` is the only one in this file. -/
+/-- The `.app` arm at a five-parameter `define` — `cliffCosetPrep` is the only one in this file. -/
 theorem evalF_app5_unfold (nm p1 p2 p3 p4 p5 : String) (bd : SExpr)
     (hlk : geDefs.find? (fun q => q.1 == nm)
       = some (nm, { params := [p1, p2, p3, p4, p5], body := bd }))
@@ -104,12 +104,12 @@ theorem evalF_app5_unfold (nm p1 p2 p3 p4 p5 : String) (bd : SExpr)
   conv_lhs => rw [SExpr.evalF]
   rw [hlk]; rfl
 
-/-- **`popCount(X, N)` READS AS `popcN`.**
+/-- **`popCount(X, N)` reads as `popcN`.**
 
-THE ARGUMENT ORDER IS THE OPPOSITE OF THE CUCCARO LANE'S `popc(n, x)`, which is exactly why
+The argument order is the opposite of the Cuccaro lane's `popc(n, x)`, which is exactly why
 `CorpusArithResourceCuccaro.popc_value_gen` cannot be reused: its `hlk` hypothesis pins
 `params := ["n","x"]` and this artifact says `["x","n"]`.  The recipe is the same; the lemma is
-not.  THE FUEL IS `F+2`: one unit enters `popCount`, a second enters `bit`. -/
+not.  The fuel is `F+2`: one unit enters `popCount`, a second enters `bit`. -/
 theorem popCount_value (F : Nat) (c : Ctx) (X N : SExpr) (xv nv : Nat)
     (hX : ∀ f, SExpr.evalF geDefs f c X = ((xv : ℕ) : ℂ))
     (hN : ∀ f, SExpr.evalF geDefs f c N = ((nv : ℕ) : ℂ)) :
@@ -133,7 +133,7 @@ theorem popCount_value (F : Nat) (c : Ctx) (X N : SExpr) (xv nv : Nat)
       (by rw [evalF_var_any]; exact m1) (by rw [evalF_var_any]; exact m2)
   · rw [list_map_sum_range]; rfl
 
-/-- ANTI-VACUITY — the chain COMPUTES, and it computes the right thing: `popCount(5, 3) = 2`,
+/-- Anti-vacuity — the chain computes, and it computes the right thing: `popCount(5, 3) = 2`,
     not `3` and not `0`.  A value lemma no instance can meet proves nothing. -/
 theorem popCount_value_is_satisfiable (F : Nat) (c : Ctx) :
     SExpr.evalF geDefs (F + 2) c (SExpr.app "popCount" [.lit 5, .lit 3]) = ((2 : Nat) : ℂ) := by
@@ -175,7 +175,7 @@ theorem toffMulInPlace_value (F : Nat) (c : Ctx) (B : SExpr) (bits : Nat)
   exact evalF_mul_nat geDefs (F + 2) c1 _ _ 2 (bits * (2 * bits))
     (evalF_lit_any geDefs (F + 2) c1 2) (toffMulAccConst_value F c1 _ bits l1)
 
-/-- `cliffCtrlAddConst` and `cliffAddConstInto` have IDENTICAL bodies, so one lemma serves both —
+/-- `cliffCtrlAddConst` and `cliffAddConstInto` have identical bodies, so one lemma serves both —
     and saying so is a finding about the artifact, not a shortcut. -/
 theorem cliffCtrlAdd_shape_value (F : Nat) (c : Ctx) (nm : String) (B Cst : SExpr)
     (bits cst : Nat)
@@ -201,8 +201,8 @@ theorem cliffCtrlAdd_shape_value (F : Nat) (c : Ctx) (nm : String) (B Cst : SExp
       (popCount_value F c1 _ _ cst bits l2 l1))
     (relocAdder_coef_value (F + 1) c1 "cliffRelocAdder" 4 _ bits cliffRelocAdder_lookup l1)
 
-/-- **THE Σ OVER A MOVING CONSTANT.**  This is the spec-side twin of
-`mulAccConst_elab_cost`: the summand's SECOND argument depends on the binder, so the two sides meet
+/-- **The Σ over a moving constant.**  This is the spec-side twin of
+`mulAccConst_elab_cost`: the summand's second argument depends on the binder, so the two sides meet
 only because both are a `Finset.range` sum of the same ℕ-valued function. -/
 theorem cliffMulAccConst_value (F : Nat) (c : Ctx) (B Cst : SExpr) (bits cst : Nat)
     (hB : ∀ f, SExpr.evalF geDefs f c B = ((bits : ℕ) : ℂ))
@@ -240,7 +240,7 @@ theorem cliffMulAccConst_value (F : Nat) (c : Ctx) (B Cst : SExpr) (bits cst : N
       cliffCtrlAddConst_lookup mb harg
   · rw [list_map_sum_range]; rfl
 
-/-- `hle : cstInv ≤ 2^bits` IS LOAD-BEARING AND IT IS THE BLOCK'S OWN `requires`.
+/-- `hle : cstInv ≤ 2^bits` is load-bearing and it is the block's own `requires`.
 `SExpr.evalF` subtracts in ℂ and ℕ truncates at zero, so without it the two disagree on exactly
 the inputs `mulInPlaceConst`'s `requires cstInv < 2^bits` is there to exclude.  Stated, not
 hypothesised away. -/
@@ -282,7 +282,7 @@ theorem cliffMulInPlace_value (F : Nat) (c : Ctx) (B Cst CstInv : SExpr)
 
 /-! ### §14f The parse pins and the columns
 
-SIX entries each — neither block declares `depth`, `width` or `ops`, and both DO declare
+Six entries each — neither block declares `depth`, `width` or `ops`, and both do declare
 `qubits`, which `specCostOK` reads as `True`.  The `rcases` chains are six long accordingly. -/
 
 theorem mulInPlaceConst_resource_is_the_parse :
@@ -322,10 +322,10 @@ theorem mulInPlaceConst_R_count_parsed (dim bits cst cstInv : Nat) (hle : cstInv
   · exact toI_of_natCast_eq (m := mulInPlaceCliffN bits cst cstInv) hcliff
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- THE CONTEXT IS `geCtxMul`, NOT `geCtxCoset`: `cosetPrepFromZero`'s own names are
-`bits, cm, N, Ninv, k`, so it gets its OWN five-name context.  A shared one would read `N` as `0`
+/-- The context is `geCtxMul`, not `geCtxCoset`: `cosetPrepFromZero`'s own names are
+`bits, cm, N, Ninv, k`, so it gets its own five-name context.  A shared one would read `N` as `0`
 and prove a column about `popcN 0 bits = 0`. -/
 noncomputable def geCtxCoset (dim bits cm nn ninv kv : Nat) : Ctx :=
   ctxOf geTopReq dim [("bits", bits), ("cm", cm), ("N", nn), ("Ninv", ninv), ("k", kv)]
@@ -338,7 +338,7 @@ theorem geCtxCoset_vars (dim bits cm nn ninv kv : Nat) :
 /-! ### §14g The columns, welded
 
 The `∃` inside `SpecCost` is what makes these say something: `Circ.cost?` is `none` on any
-surviving `.call`, so `some` here says NO `.call` survived the elaboration. -/
+surviving `.call`, so `some` here says no `.call` survived the elaboration. -/
 
 theorem mulInPlaceConst_R_count_parsed_holds (dim bits cst cstInv : Nat)
     (hle : cstInv ≤ 2 ^ bits) (env : VarEnv) (off : Nat)
@@ -354,13 +354,13 @@ theorem mulInPlaceConst_R_count_parsed_holds (dim bits cst cstInv : Nat)
       bits cst cstInv hbits hcst hcstInv)
     (mulInPlaceConst_R_count_parsed dim bits cst cstInv hle)
 
-/-! ### §14h Anti-vacuity — at a point both BLOCKS' own `requires` admit
+/-! ### §14h Anti-vacuity — at a point both blocks' own `requires` admit
 
-AN UNSATISFIABLE `requires` PASSES EVERY GATE.  The witnesses below are checked conjunct by
-conjunct, NUMERICALLY, with non-overlapping registers:
+An unsatisfiable `requires` passes every gate.  The witnesses below are checked conjunct by
+conjunct, numerically, with non-overlapping registers:
 
 `mulInPlaceConst` at `bits = 3, cst = 3, cstInv = 3, regBase = 0, accBase = 3, addBase = 6`:
-`0 < 3` ✓; `3·3 % 8 = 1` ✓ (a GENUINE inverse pair, not `1·1`); `3 < 8` ✓; `3 < 8` ✓;
+`0 < 3` ✓; `3·3 % 8 = 1` ✓ (a genuine inverse pair, not `1·1`); `3 < 8` ✓; `3 < 8` ✓;
 `0 + 3 ≤ 3` ✓; `3 + 3 ≤ 6` ✓; `6 + 3 + 1 = 10 ≤ dim = 64` ✓.
 
 `cosetPrepFromZero` at `bits = 3, cm = 2, N = 5, Ninv = 5, k = 1`:
@@ -376,7 +376,7 @@ theorem mulInPlaceConst_column_is_satisfiable :
   mulInPlaceConst_R_count_parsed_holds 64 3 3 3 (by norm_num) [] 0
     (.lit 3) (.lit 3) (.lit 3) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl rfl rfl rfl
 
-/-- AND THE NUMBER IS NOT `0`.  `36` Toffoli, `252` T and `99` Clifford at `bits = 3` — the
+/-- And the number is not `0`.  `36` Toffoli, `252` T and `99` Clifford at `bits = 3` — the
     three numbers §14's preamble quotes, computed by the elaborator off the artifact. -/
 theorem mulInPlaceConst_circuit_costs_thirtysix_toffoli :
     Circ.cost? [] []
@@ -407,8 +407,8 @@ theorem cosetPrepFromZero_unelaborated_call_refuses_to_price (env : VarEnv) :
         [.lit 3, .lit 2, .lit 5, .lit 5, .lit 1, .lit 0, .lit 3, .lit 6] MapExpr.idM)
       = none := rfl
 
-/-- **THE COLUMN CAN REFUSE, AND THE POPCOUNT IS WHAT IT REFUSES ON.**  Stated at an ARBITRARY
-`Cost`, so it is about the COLUMN and not about one unlucky number.  This is what separates a
+/-- **The column can refuse, and the popcount is what it refuses on.**  Stated at an arbitrary
+`Cost`, so it is about the column and not about one unlucky number.  This is what separates a
 column that reads the constant `cst` from one blind to it: `cliffMulInPlace` genuinely depends on
 the multiplier's Hamming-weight profile, and a cost that gets it wrong is rejected. -/
 theorem mulInPlaceConst_refutes_a_wrong_clifford (dim bits cst cstInv : Nat)
@@ -438,8 +438,8 @@ theorem mulInPlaceConst_refutes_a_wrong_clifford (dim bits cst cstInv : Nat)
   rw [← toI_of_natCast_eq (m := mulInPlaceCliffN bits cst cstInv) hcliff] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- AND THE CONTROL IS INHABITED — at `bits = 3, cst = 3, cstInv = 3` the true value is `99`,
-    so a `Cost` claiming `98` is REJECTED.  Without this the refutation above could be vacuous. -/
+/-- And the control is inhabited — at `bits = 3, cst = 3, cstInv = 3` the true value is `99`,
+    so a `Cost` claiming `98` is rejected.  Without this the refutation above could be vacuous. -/
 theorem mulInPlaceConst_refutes_ninetyeight :
     ¬ specCostOK geMulReq geDefs 64 (geCtxMul 64 3 3 3) { cliff := 98 } :=
   mulInPlaceConst_refutes_a_wrong_clifford 64 3 3 3 (by norm_num) { cliff := 98 }

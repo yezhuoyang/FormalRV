@@ -34,7 +34,7 @@ open FormalRV.QParamSpecPPM.Obligation
 
 /-! ## §1 The three units (b2) already covers — single-qubit rotation axis
 
-`primer` and `DJ` carry these blocks BYTE-IDENTICALLY (12 of their 13 units are the same
+`primer` and `DJ` carry these blocks byte-identically (12 of their 13 units are the same
 text; only `program` differs).  They are declared once, from the primer, deliberately: declaring
 both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below is the `rfl` that
 holds that claim to the artifacts instead of to this comment. -/
@@ -51,7 +51,7 @@ qppm_source_row_def mz from "FormalRV/Examples/Primer/primer.qppm"
 
 /-! ## §2 The multi-factor targets — stated, and blocked on (b2)'s open case
 
-STATED ANYWAY, AND THAT IS NOT PADDING: a proposition that exists can be measured, pinned and
+Stated anyway, and that is not padding: a proposition that exists can be measured, pinned and
 attacked; a comment cannot.  Each one is `∃`-free, resolves every name, and its program lowers. -/
 
 
@@ -65,7 +65,7 @@ qppm_source_row_def qubitSwap from "FormalRV/Examples/Primer/primer.qppm"
   source_prog "FormalRV/Examples/Primer/primer.prog" for "qubitSwap"
 
 
-/-- BOTH CLAUSES PRESENT.  `specTriple` reads a missing `ensures` as `False`, not as satisfied, so
+/-- Both clauses present.  `specTriple` reads a missing `ensures` as `False`, not as satisfied, so
 a block with one clause is not an easy obligation — it is an unsatisfiable one. -/
 example : nparH.assumes.isSome && nparH.ensures.isSome := by decide
 
@@ -74,7 +74,7 @@ example : hLayerCollapsed.assumes.isSome && hLayerCollapsed.ensures.isSome := by
 example : mz.assumes.isSome && mz.ensures.isSome := by decide
 
 
-/-- THE UNIT NAME IS THE ONE ASKED FOR — a lookup returning the wrong block would otherwise be
+/-- The unit name is the one asked for — a lookup returning the wrong block would otherwise be
 invisible. -/
 example : nparH.unit = "nparH" := by rfl
 
@@ -82,12 +82,12 @@ example : nparH.resource = [] := by rfl
 
 example : (nparH_defs.map Prod.fst).contains "hIter" := by decide
 
-/-! **THE 12 SHARED BLOCKS ARE ONE OBLIGATION, NOT TWO.**  `primer.qppm` and `DJ.qppm`
+/-! **The 12 shared blocks are one obligation, not two.**  `primer.qppm` and `DJ.qppm`
 declare the same 13 unit names and 12 of the bodies are byte-identical.  Held to the artifacts by
 `rfl` rather than asserted in prose, because the handoff's "33 units" figure came from counting
 them file-by-file. -/
 
-/-- **THE WITNESS IS `dim = 14` AT `n = 1, base = 0`**, the least `dim` that the row's third
+/-- **The witness is `dim = 14` at `n = 1, base = 0`**, the least `dim` that the row's third
 conjunct `base + 13*n + 1 ≤ dim` admits there.  That conjunct reserves the wires the compiled
 gadget's loop uses (14 at `n = 1`), so a witness below it would sit at a point where the gadget does
 not fit. -/
@@ -112,10 +112,10 @@ theorem nparH_is_satisfiable : ppmSpecSat_nonvacuous nparH nparH_defs 64 := by
 
 /-- `hLayerCollapsed`'s `requires 0 < n ∧ base < dim`, satisfiable at the same point.
 
-AND ITS BLOCK OPENS WITH `∀ v < 2 .`, SO THE WITNESS MUST SURVIVE THE BINDER.  `SpecBlock.pre`
+And its block opens with `∀ v < 2 .`, so the witness must survive the binder.  `SpecBlock.pre`
 applies the prefix via `underBinders`, so this goal is `∀ j < 2, …` and not a bare conjunction —
 which is the whole reason `specTriple` was changed to apply the prefix too: read in the caller's
-`Ctx`, `v` would be UNBOUND, and an unbound name evaluates to `0`, silently shrinking the claim to
+`Ctx`, `v` would be unbound, and an unbound name evaluates to `0`, silently shrinking the claim to
 its `v = 0` instance. -/
 
 theorem hLayerCollapsed_is_satisfiable :
@@ -140,8 +140,8 @@ theorem hLayerCollapsed_is_satisfiable :
 /-- `mz`'s `requires q0 < dim ∧ 0 < phaseDen ∧ cb + 1 ≤ dim ∧ q0 + 1 ≤ cb`, at
 `q0 = 0`, `cb = 1`, `phaseDen = 2`, `dim = 4`.
 
-THE LAST TWO CONJUNCTS ARE THE OWNER'S CLASSICAL-SLOT CONVENTION SHOWING UP IN A PRECONDITION:
-`q0 + 1 ≤ cb` says the record slot sits ABOVE the data band.  A witness that ignored it would be
+The last two conjuncts are the owner's classical-slot convention showing up in a precondition:
+`q0 + 1 ≤ cb` says the record slot sits above the data band.  A witness that ignored it would be
 satisfying a different, weaker spec — which is the shape of the four measuring blocks that are
 false as written elsewhere in this corpus. -/
 

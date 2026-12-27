@@ -43,7 +43,7 @@ def GateS.eval (env : VarEnv) (aenv : ArrEnv) (off : Nat) : GateS → Gate
   | .CX a b    => .CX (off + a.eval env aenv) (off + b.eval env aenv)
   | .CCX a b c => .CCX (off + a.eval env aenv) (off + b.eval env aenv) (off + c.eval env aenv)
 
-/-- **THE PARAMETRIC PPM PROGRAM.**  The `Circ` skeleton — loops stay loops, `m` stays `m` —
+/-- **The parametric PPM program.**  The `Circ` skeleton — loops stay loops, `m` stays `m` —
 with gate leaves standing for their PPM teleport blocks. -/
 inductive PPMSym where
   | gate         (g : GateS)
@@ -55,7 +55,7 @@ inductive PPMSym where
   | forRangeDown (loopVar : String) (hi : GExpr) (body : PPMSym)
 deriving Repr, DecidableEq
 
-/-- **THE PARAMETRIC COMPILER.**  `Circ → PPMSym`: structure-preserving, NO evaluation. -/
+/-- **The parametric compiler.**  `Circ → PPMSym`: structure-preserving, no evaluation. -/
 def Circ.toPPMSym : Circ → Option PPMSym
   | .skip        => some (.gate .I)
   | .X q         => some (.gate (.X q))
@@ -74,7 +74,7 @@ def Circ.toPPMSym : Circ → Option PPMSym
   | .forRangeH v lo hi b => (Circ.toPPMSym b).map (PPMSym.forRangeH v lo hi)
   | .forRangeDown v hi b => (Circ.toPPMSym b).map (PPMSym.forRangeDown v hi)
 
-/-- The symbolic ROTATION sequence a parametric program denotes at a given environment. -/
+/-- The symbolic rotation sequence a parametric program denotes at a given environment. -/
 def PPMSym.rots (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSym → List Rot
   | .gate g      => gateRots (g.eval env aenv off)
   | .app p q     => PPMSym.rots env aenv off p ++ PPMSym.rots env aenv off q
@@ -91,7 +91,7 @@ def PPMSym.rots (env : VarEnv) (aenv : ArrEnv) (off : Nat) : PPMSym → List Rot
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k => acc ++ PPMSym.rots ((v, k) :: env) aenv off b) []
 
-/-- **THE ELABORATOR**: instantiate the parameters and allocate ancillas/slots. -/
+/-- **The elaborator**: instantiate the parameters and allocate ancillas/slots. -/
 def PPMSym.elab (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (p : PPMSym) : PPMProg :=
   lowerFlat a s (PPMSym.rots env aenv off p)
 
@@ -106,7 +106,7 @@ def paramPPM (bits N a ainv : Nat) : PPMProg :=
 def groundPPM (bits N a ainv : Nat) : PPMProg :=
   (Circ.toPPM? [] [] 0 40 0 (shorArith bits N a ainv)).getD []
 
--- THE COMMUTING SQUARE, numerically, at four parameter tuples
+-- The commuting square, numerically, at four parameter tuples
 #guard paramPPM 2 3 2 2 == groundPPM 2 3 2 2
 #guard paramPPM 2 3 1 1 == groundPPM 2 3 1 1
 #guard paramPPM 3 5 2 3 == groundPPM 3 5 2 3
@@ -119,12 +119,12 @@ def groundPPM (bits N a ainv : Nat) : PPMProg :=
 
 **Soundness direction.**  `SqAt` says: *if* the parametric compiler produces a program, then
 instantiating it gives exactly what the ground compiler produces.  Failure to compile is not a
-soundness violation, and the one-directional form is what makes the loop rules true — an EMPTY
+soundness violation, and the one-directional form is what makes the loop rules true — an empty
 loop whose body does not compile has `rots? = some []` but `toPPMSym = none`, so the biconditional
-form is FALSE.  (Found by `#guard`, not by wishful thinking.)
+form is false.  (Found by `#guard`, not by wishful thinking.)
 
 Consequence: every semantic theorem already proved about the ground route (`toPPM?_denote`,
-`toPPM?_magicT`, …) transfers to the parametric route verbatim, with NO new semantics. -/
+`toPPM?_magicT`, …) transfers to the parametric route verbatim, with no new semantics. -/
 
 section Bridges
 variable (F : Nat → List Rot)
@@ -191,7 +191,7 @@ theorem P_Seq {env aenv off} {a b : Circ}
             | some g, some t => some (g ++ t) | _, _ => none) = _
       rw [ha x h1, hb y h2]; rfl
 
-/-- `[P-Embed]` — the body at the SHIFTED offset. -/
+/-- `[P-Embed]` — the body at the shifted offset. -/
 theorem P_Embed {env aenv off} {o : GExpr} {b : Circ}
     (hb : SqAt env aenv (off + o.eval env aenv) b) : SqAt env aenv off (.embed o b) := by
   intro p hp
@@ -222,7 +222,7 @@ theorem P_Ite {env aenv off} {p : GPred} {a b : Circ}
       · rw [ite_eq_left hp, ite_eq_left hp]; exact ha x h1
       · rw [ite_eq_right hp, ite_eq_right hp]; exact hb y h2
 
-/-- `[P-ForRange]` — the body at EVERY iteration. -/
+/-- `[P-ForRange]` — the body at every iteration. -/
 theorem P_ForRange {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}
     (hb : ∀ k, SqAt ((v, lo.eval env aenv + k) :: env) aenv off b) :
     SqAt env aenv off (.forRange v lo hi b) := by
@@ -275,7 +275,7 @@ theorem P_ForRangeH {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}
     simp only [hk]
     exact foldr_some_bridge _ _
 
-/-- **THE SQUARE COMMUTES.**  One rule application per constructor. -/
+/-- **The square commutes.**  One rule application per constructor. -/
 theorem sqAt : ∀ (c : Circ) (env : VarEnv) (aenv : ArrEnv) (off : Nat), SqAt env aenv off c := by
   intro c
   induction c with
@@ -298,7 +298,7 @@ theorem sqAt : ∀ (c : Circ) (env : VarEnv) (aenv : ArrEnv) (off : Nat), SqAt e
   | forRangeH v lo hi b ih => exact fun e a o => P_ForRangeH (fun k => ih _ a o)
   | forRangeDown v hi b ih => exact fun e a o => P_ForRangeDown (fun k => ih _ a o)
 
-/-- **THE PARAMETRIC COMPILATION INSTANTIATES TO THE GROUND ONE**, at every environment.
+/-- **The parametric compilation instantiates to the ground one**, at every environment.
 Therefore every semantic theorem already proved about the ground route transfers verbatim. -/
 theorem toPPMSym_elab (c : Circ) (p : PPMSym) (h : Circ.toPPMSym c = some p)
     (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) :
@@ -311,7 +311,7 @@ theorem toPPMSym_elab (c : Circ) (p : PPMSym) (h : Circ.toPPMSym c = some p)
 
 #verify_clean FormalRV.Descent.foldl_some_bridge
 #verify_clean FormalRV.Descent.foldr_some_bridge
--- the RULES, each separately checkable
+-- the rules, each separately checkable
 #verify_clean FormalRV.Descent.P_Seq
 #verify_clean FormalRV.Descent.P_Embed
 #verify_clean FormalRV.Descent.P_Ite

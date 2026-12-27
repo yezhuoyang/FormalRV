@@ -36,8 +36,8 @@ qparmspec_defs mmDefs from "FormalRV/Arithmetic/ModMult/modmult.prog"
 qparmspec_def mmQubitSwapReq from
   "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmQubitSwap"
 
-/-- ANTI-DRIFT: 5 own gadgets plus the 23 read through `use ../Cuccaro/cuccaro.prog`.
-    A gadget added on either side breaks the build HERE rather than silently changing a row. -/
+/-- Anti-drift: 5 own gadgets plus the 23 read through `use ../Cuccaro/cuccaro.prog`.
+    A gadget added on either side breaks the build here rather than silently changing a row. -/
 theorem mmGadgets_count : mmGadgets.length = 28 := rfl
 
 theorem mmQubitSwapReq_present :
@@ -61,15 +61,15 @@ theorem mmQubitSwap_lower (dim x y : Nat) (env venv : List (String × Nat)) :
         (n := "mmQubitSwap") rfl [GExpr.lit x, GExpr.lit y] rfl]
   exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
-/-- **THE PARSE OF `mmQubitSwap` ACTS AS §S's `swapAct`.**
-`x ≠ y` is REQUIRED and the spec supplies it.  At `x = y` the three CNOTs are self-loops and the
+/-- **The parse of `mmQubitSwap` acts as §S's `swapAct`.**
+`x ≠ y` is required and the spec supplies it.  At `x = y` the three CNOTs are self-loops and the
 gate is not a swap at all — the same `CX(q,q)` degeneracy that `gidLast` had at `i = 0`. -/
 theorem mmSwapG_applyNat (x y : Nat) (hne : x ≠ y) (f : BasisFn) :
     Gate.applyNat (mmSwapG x y) f = swapAct x y f := by
   funext w
   -- `applyNat (CX c t) f = update f t (xor (f t) (f c))` (`FormalRV/Arithmetic/Correctness.lean`),
   -- and `update` is an `if … = …`, so after unfolding everything is a nest of decidable `if`s.
-  -- HAND-DRIVING THE `if`s DOES NOT WORK: `simp only [update]` rewrites `w = w` to `True` but
+  -- Hand-driving the `if`s does not work: `simp only [update]` rewrites `w = w` to `True` but
   --   leaves `if True then …`, so every `ite_eq_left rfl` written against it fails to match.  The
   --   three-wire case split plus `simp_all` is what closes it; the residue is one `Bool` identity,
   --   `f x ^^ (f y ^^ f x) = f y`, which the `cases` tail discharges.
@@ -77,7 +77,7 @@ theorem mmSwapG_applyNat (x y : Nat) (hne : x ≠ y) (f : BasisFn) :
   by_cases hwx : w = x <;> by_cases hwy : w = y <;> simp_all <;>
     cases f x <;> cases f y <;> simp_all
 
-/-- ANTI-VACUITY: the swap COMPUTES and actually EXCHANGES — a witness where both wires held
+/-- Anti-vacuity: the swap computes and actually exchanges — a witness where both wires held
     the same bit would be met by the identity and would prove nothing. -/
 theorem mmSwapG_applyNat_is_satisfiable :
     Gate.applyNat (mmSwapG 0 1) (fun k => k == 0) 0 = false
@@ -86,11 +86,11 @@ theorem mmSwapG_applyNat_is_satisfiable :
 
 /-! ## §3 `mmSwapAccMult` — the SWAP fold, which is §S's whole reason for existing
 
-The loop is `for 0 ≤ k < bits: mmQubitSwap(2*k + 3, 2*bits + 3 + k)` — a STRIDED map paired
-with a CONTIGUOUS one, exactly the case §S's banner names.  So the shape is §12b′'s `ascGate` and
+The loop is `for 0 ≤ k < bits: mmQubitSwap(2*k + 3, 2*bits + 3 + k)` — a strided map paired
+with a contiguous one, exactly the case §S's banner names.  So the shape is §12b′'s `ascGate` and
 the action is §S's `swapFold`, and this section is only the join between them.
 
-THE TWO MAPS ARE DISJOINT BY ARITHMETIC, and that is what `mmSwapG_applyNat` needs at every
+The two maps are disjoint by arithmetic, and that is what `mmSwapG_applyNat` needs at every
 cell: for `r < bits`, `2*r + 3 ≤ 2*bits + 1 < 2*bits + 3 ≤ 2*bits + 3 + r`.  At `r = bits` it would
 FAIL — `2*bits + 3` is exactly `wb 0` — so the bound is not slack. -/
 
@@ -100,10 +100,10 @@ abbrev mmMulW (bits k : Nat) : Nat := 2*bits + 3 + k
 def mmSwapAccMultG (bits : Nat) : Gate :=
   ascGate (fun k => mmSwapG (mmAccW k) (mmMulW bits k)) bits
 
-/-- **THE PARSE OF THE LOOP ACTS AS §S's `swapFold`.**
+/-- **The parse of the loop acts as §S's `swapFold`.**
 
-Stated over ARBITRARY `wa`/`wb` rather than the two concrete maps: the induction shrinks the
-LOOP COUNT while `bits` — which `mmMulW` closes over — must stay FIXED.  Specialising first would
+Stated over arbitrary `wa`/`wb` rather than the two concrete maps: the induction shrinks the
+loop count while `bits` — which `mmMulW` closes over — must stay fixed.  Specialising first would
 have made the induction hypothesis mention `mmMulW (m+1)` where the goal has `mmMulW bits`. -/
 theorem applyNat_ascGate_swapFold (wa wb : Nat → Nat) :
     ∀ (n : Nat), (∀ r, r < n → wa r ≠ wb r) → ∀ (f : BasisFn),
@@ -125,8 +125,8 @@ theorem mmSwapAccMultG_applyNat (bits : Nat) (f : BasisFn) :
     show 2*r + 3 ≠ 2*bits + 3 + r
     omega) f
 
-/-- THE CELL NEEDS ITS OWN LOWERING, at the body's ACTUAL argument shape.  `mmQubitSwap_lower`
-is stated over `GExpr.lit`s, but a loop body passes EXPRESSIONS (`2*k + 3`, `2*bits + 3 + k`) that
+/-- The cell needs its own lowering, at the body's actual argument shape.  `mmQubitSwap_lower`
+is stated over `GExpr.lit`s, but a loop body passes expressions (`2*k + 3`, `2*bits + 3 + k`) that
 `elabAt` literalises only as it makes the call — so the `lit` form does not apply inside the loop
 and this is the version `toBaseCom_unrollAsc_gate` can consume. -/
 theorem mmSwapCell_lower (dim bits k : Nat) (env venv : List (String × Nat)) :
@@ -142,12 +142,12 @@ theorem mmSwapCell_lower (dim bits k : Nat) (env venv : List (String × Nat)) :
         [GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.var "k")) (GExpr.lit 3),
          GExpr.add (GExpr.add (GExpr.mul (GExpr.lit 2) (GExpr.lit bits)) (GExpr.lit 3))
            (GExpr.var "k")] rfl]
-  -- THE FUEL MUST BE A NUMERAL.  Stated at `F+3` this does NOT close: `elabAt` recurses on the
-  --   fuel, so under a variable it unfolds a few steps and STICKS — the same wall
+  -- The fuel must be a numeral.  Stated at `F+3` this does not close: `elabAt` recurses on the
+  --   fuel, so under a variable it unfolds a few steps and sticks — the same wall
   --   `gidAdder_env_agrees_at17` hit.  Every lowering in this file is therefore at a numeral.
   exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
-/-- the loop, LOWERED — §12b′'s `toBaseCom_unrollAsc_gate` over the swap cell. -/
+/-- the loop, lowered — §12b′'s `toBaseCom_unrollAsc_gate` over the swap cell. -/
 theorem mmSwapAccMult_lower (dim bits : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt mmGadgets [] 5 env
         (Circ.call "mmSwapAccMult" [GExpr.lit bits] MapExpr.idM)).toBaseCom [] dim venv 0
@@ -164,7 +164,7 @@ theorem mmSwapAccMult_lower (dim bits : Nat) (env venv : List (String × Nat)) :
       rw [Nat.zero_add]
       exact mmSwapCell_lower dim bits k env venv) bits
 
-/-- ANTI-VACUITY: the fold actually MOVES data at `bits = 2` — wire 3 ends up holding what wire
+/-- Anti-vacuity: the fold actually moves data at `bits = 2` — wire 3 ends up holding what wire
     7 held.  A `bits = 0` witness would be the identity and would prove nothing. -/
 theorem mmSwapAccMultG_applyNat_is_satisfiable :
     Gate.applyNat (mmSwapAccMultG 2) (fun k => k == 7) 3 = true := by
@@ -177,11 +177,11 @@ theorem mmSwapAccMultG_applyNat_is_satisfiable :
 
 /-! ## §4 `mmStep` — and the environment question again
 
-`mmGadgets` IS NOT `ccGadgets`.  Every Cuccaro lowering is stated over `ccGadgets`; this file
+`mmGadgets` is not `ccGadgets`.  Every Cuccaro lowering is stated over `ccGadgets`; this file
 parses `mmGadgets` (5 own + the 23 read through `use ../Cuccaro/cuccaro.prog`), and `elabAt` recurses
-with the WHOLE list, so `ccCtrlModAddConst_lower` does not transfer for free.  Same question
-`gidAdder_env_agrees_at17` settled on the Gidney side, and the same answer: `rfl`-TRUE at a
-CONCRETE fuel, NOT provable under a variable, because `elabAt` recurses on the fuel. -/
+with the whole list, so `ccCtrlModAddConst_lower` does not transfer for free.  Same question
+`gidAdder_env_agrees_at17` settled on the Gidney side, and the same answer: `rfl`-true at a
+concrete fuel, not provable under a variable, because `elabAt` recurses on the fuel. -/
 
 theorem ccCtrlModAddConst_env_agrees_at19 (bits B N C ctl flag : Nat)
     (env : List (String × Nat)) :
@@ -196,7 +196,7 @@ theorem ccCtrlModAddConst_env_agrees_at19 (bits B N C ctl flag : Nat)
 
 /-- `mmStep` fixes the Cuccaro register at `base = 2` and the flag at wire `1`, and puts the
     control on the multiplier qubit `2*bits + 3 + j`.  The constant is `(a * 2^j) % N` — the
-    argument that can be ZERO, which is why `ccCtrlModAddConst`'s guard exists. -/
+    argument that can be zero, which is why `ccCtrlModAddConst`'s guard exists. -/
 def mmStepG (bits N a j : Nat) : Gate :=
   ccCtrlModAddConstG bits 2 N ((a * 2^j) % N) (2*bits + 3 + j) 1
 
@@ -217,7 +217,7 @@ theorem mmStep_lower (dim bits N a j : Nat) (env venv : List (String × Nat)) :
 
 /-! ## §5 `mmConstGate` — the loop over `mmStep`
 
-One `for` over `mmStep`, so §12b′'s `ascGate` again and ONE cell fuel serves every iteration —
+One `for` over `mmStep`, so §12b′'s `ascGate` again and one cell fuel serves every iteration —
 unlike a straight-line body, where each position needs its own.  Outer 22 ⇒ call 1 + `for` 1 ⇒
 cells at 20, exactly `mmStep_lower`'s fuel. -/
 
@@ -270,7 +270,7 @@ def mmInPlaceG (bits N a ainv : Nat) : Gate :=
   Gate.seq (mmConstGateG bits N a)
     (Gate.seq (mmSwapAccMultG bits) (mmConstGateG bits N ((N - ainv) % N)))
 
-/-- ANTI-VACUITY for the definition: `mmInPlaceG` is NOT a fold of `Gate.I` — at `bits = 1` its
+/-- Anti-vacuity for the definition: `mmInPlaceG` is not a fold of `Gate.I` — at `bits = 1` its
     middle factor already moves data (wire 3 takes what wire 5 held), so the composition below is
     about a real three-part tree. -/
 theorem mmInPlaceG_middle_is_not_trivial :
@@ -284,8 +284,8 @@ theorem mmInPlaceG_middle_is_not_trivial :
 
 /-! ### §6a The two fuel lifts -/
 
-/-- **THE LEAF ROUTE.**  `groundAfter` cannot certify this (it is substitution-blind and the cell's
-    wire indices arrive BY substitution), so groundness is proved directly: §6's
+/-- **The leaf route.**  `groundAfter` cannot certify this (it is substitution-blind and the cell's
+    wire indices arrive by substitution), so groundness is proved directly: §6's
     `isGround_unrollAsc` over a cell that is ground by `rfl` because `elab_call_idM` literalises
     every argument before substituting it. -/
 theorem mmSwapAccMult_ground_at5 (bits : Nat) (env : List (String × Nat)) :
@@ -309,7 +309,7 @@ theorem mmSwapAccMult_lower_ge (dim bits F : Nat) (hF : 5 ≤ F)
         (mmSwapAccMult_ground_at5 bits env) F hF]
   exact mmSwapAccMult_lower dim bits env venv
 
-/-- **THE COMPOSITE ROUTE, AND THE `rfl` IS THE POINT.**  `bits`, `N` and `a` are VARIABLES
+/-- **The composite route, and the `rfl` is the point.**  `bits`, `N` and `a` are variables
     here.  `isGround` could not be decided at this statement — `elabAt` leaves
     `unrollAsc … (bits - 0)`, a fold over `List.range` of a stuck term — but `groundAfter` walks the
     gadget graph only, so it never meets the stuck term. -/
@@ -325,13 +325,13 @@ theorem mmConstGate_lower_ge (dim bits N a F : Nat) (hF : 22 ≤ F)
 /-! ### §6b The row that was owed
 
 Outer 25 ⇒ call 1 + outer seq 1 ⇒ s₁ at 23; inner seq 1 ⇒ s₂, s₃ at 22.  So the two
-`mmConstGate` calls land at 23 and 22 — the DIFFERENT depths that were the whole obstruction — and
+`mmConstGate` calls land at 23 and 22 — the different depths that were the whole obstruction — and
 s₃ lands exactly on `mmConstGate_lower`'s own pin, needing no lift at all.
 
 The third argument is written `GExpr.lit ((N - ainv) % N)` although the parse carries the
-UNEVALUATED `mod (sub (var N) (var ainv)) (var N)`.  That is sound and is this file's idiom
+unevaluated `mod (sub (var N) (var ainv)) (var N)`.  That is sound and is this file's idiom
 (`mmStep_lower` does the same): `elab_call_idM` maps every argument through
-`fun e => .lit (e.eval env aenv)` BEFORE substituting, so the two forms agree after one unfolding.
+`fun e => .lit (e.eval env aenv)` before substituting, so the two forms agree after one unfolding.
 It is a `show`, so the kernel checks it. -/
 
 theorem mmInPlace_lower (dim bits N a ainv : Nat) (env venv : List (String × Nat)) :
@@ -360,31 +360,31 @@ theorem mmInPlace_lower (dim bits N a ainv : Nat) (env venv : List (String × Na
 
 Found while trying to make the ledger count this row, and it is the reason it still does not.
 
-`mmInPlace_lower` pins the parse to **`mmInPlaceG`**, a gate DEFINED IN THIS FILE.  `PROGS.md`'s
+`mmInPlace_lower` pins the parse to **`mmInPlaceG`**, a gate defined in this file.  `PROGS.md`'s
 gadget table reads `mmInPlace` ↦ `modmult_inplace_candidate` (`FormalRV/Arithmetic/ModMult/ModMultDef.lean`) without
 qualification, and the two definitions look identical — same three factors, same order.  **They are
 not equal as terms, and the witnesses below prove it**, at `bits = 2, N = 3, a = 1, ainv = 1`, where
-every constant the chain sees (`1, 2, 2, 2, 1`) is NONZERO so the `if C = 0 then Gate.I` guard
+every constant the chain sees (`1, 2, 2, 2, 1`) is nonzero so the `if C = 0 then Gate.I` guard
 cannot make the two sides agree trivially.
 
-**MY FIRST WITNESS WAS `1 1 1 1` AND IT WAS VACUOUS** — there `(a * 2^j) % N = 0`, both sides
-collapse to `Gate.I`, and `decide` reported the disequality FALSE.  The guard is exactly the
+**My first witness was `1 1 1 1` and it was vacuous** — there `(a * 2^j) % N = 0`, both sides
+collapse to `Gate.I`, and `decide` reported the disequality false.  The guard is exactly the
 degeneracy an anti-vacuity witness has to dodge.
 
-**THE DIVERGENCE IS A SINGLE RE-ASSOCIATION, AND IT IS IN THE CUCCARO FILE, NOT HERE.**
+**The divergence is a single re-association, and it is in the Cuccaro file, not here.**
 `ccCompareConstG` (`CorpusArithCuccaro:705`) is `seq (compareConstForwardGate) (seq CX (seq
 majChainInv prepConstRead))` — four factors whose head is itself `seq prep majChain`
 (`cuccaro_compareConstForwardGate` in `FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean`) — while the legacy `sqir_style_compareConst_candidate`
-(`sqir_style_compareConst_candidate` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`) is the same five factors nested to the RIGHT throughout.  Same
+(`sqir_style_compareConst_candidate` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`) is the same five factors nested to the right throughout.  Same
 circuit, different tree.  It propagates: `ccCtrlModAddConstG` → `mmStepG` → `mmConstGateG` →
 `mmInPlaceG`.
 
-THE OTHER THREE LINKS ARE FINE — the conditional adder and the masked comparator ARE the legacy
+The other three links are fine — the conditional adder and the masked comparator are the legacy
 `sqir_conditionalAddConstGate` and `sqir_controlledCompareConst`, and `mmSwapG` is term-equal to
-`qubit_swap` by `rfl` (proved below).  So exactly ONE re-association blocks the whole chain.
+`qubit_swap` by `rfl` (proved below).  So exactly one re-association blocks the whole chain.
 
-**CONSEQUENCE FOR THE SPEC HALF, WHICH IS THE POINT.**  `modmult_inplace_candidate_state_eq`
-(`modmult_inplace_candidate_state_eq` in `FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/InverseAndInPlace.lean`) is stated about `modmult_inplace_candidate`, so it CANNOT be quoted
+**Consequence for the spec half, which is the point.**  `modmult_inplace_candidate_state_eq`
+(`modmult_inplace_candidate_state_eq` in `FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/InverseAndInPlace.lean`) is stated about `modmult_inplace_candidate`, so it cannot be quoted
 for `mmInPlaceG` through a `gateCom` equality — the equality does not exist.  The route is an
 `applyNat`-level bridge, where associativity vanishes, exactly as
 `CorpusArithGidney` §2b records for the three `RippleCarryAdder` cascades.  **This is the same
@@ -392,7 +392,7 @@ class of obstruction, newly found on the Cuccaro side.** -/
 
 theorem mmSwapG_eq (x y : Nat) : mmSwapG x y = qubit_swap x y := rfl
 
-/-- **THE RE-ASSOCIATION, REFUTED AT A WITNESS** rather than asserted from reading the two
+/-- **The re-association, refuted at a witness** rather than asserted from reading the two
     definitions. `rfl` also fails at symbolic parameters, but a failed tactic is not a theorem —
     this is. -/
 theorem ccCompareConstG_ne_legacy :
@@ -402,11 +402,11 @@ theorem mmStepG_ne_legacy : mmStepG 2 3 1 0 ≠ modmult_step_gate 2 3 1 0 := by 
 
 theorem mmConstGateG_ne_legacy : mmConstGateG 2 3 1 ≠ modmult_const_gate 2 3 1 := by decide
 
-/-- THE ONE THAT DECIDES WHETHER THIS ROW COUNTS. -/
+/-- The one that decides whether this row counts. -/
 theorem mmInPlaceG_ne_legacy :
     mmInPlaceG 2 3 1 1 ≠ modmult_inplace_candidate 2 3 1 1 := by decide
 
-/-- ANTI-VACUITY FOR THE WITNESS ITSELF: at these parameters every constant the chain branches on
+/-- Anti-vacuity for the witness itself: at these parameters every constant the chain branches on
     is nonzero, so none of the four disequalities above is about a pair of `Gate.I`s. -/
 theorem mmInPlaceG_ne_legacy_witness_is_not_degenerate :
     ((1 * 2^0) % 3, (1 * 2^1) % 3, ((3 - 1) % 3 * 2^0) % 3, ((3 - 1) % 3 * 2^1) % 3)

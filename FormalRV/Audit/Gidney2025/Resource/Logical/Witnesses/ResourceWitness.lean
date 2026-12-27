@@ -24,12 +24,12 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 
 set_option maxHeartbeats 8000000 in
-/-- **THE WITNESS PRICES SOMETHING, AND HERE IS WHAT.**  Measured off this ledger at the
+/-- **The witness prices something, and here is what.**  Measured off this ledger at the
     admissible point, then written down — never the other way round.
 
 `t = 7 · toff` is not decoration here: `64211 = 7 · 9173` is the arithmetic identity
 `onePrimeCost_t_eq` proves symbolically, checked once numerically so that a ledger whose `t` key
-had drifted on ONE of the six callees would fail here even though the symbolic proof still went
+had drifted on one of the six callees would fail here even though the symbolic proof still went
 through on the other five. -/
 theorem gOnePrime_witness_cost :
     (onePrimeCost 1 2 2 17 16 2 8 8 15 2 1 1 4 35596 35597 0 3072 2048 4096
@@ -47,17 +47,17 @@ theorem gOnePrime_witness_cost :
       decide
 
 set_option maxHeartbeats 8000000 in
-/-- **THE `c:` BAND THIS UNIT DECLARES IS ITS OWN `meas:` KEY, MINUS THE PERSISTENT
-    FIXUP SLOTS — AND THE TWO WERE COMPUTED BY DIFFERENT PROGRAMS.**
+/-- **The `c:` band this unit declares is its own `meas:` key, minus the persistent
+    fixup slots — and the two were computed by different programs.**
 
 `Gidney2025.prog`'s `gadget gOnePrime[…, c: cb + <six bands>]` is a twelve-line expression in
 `W1 w1 D cl w3 W3a W3b ell w4 W4 f`.  `ProbeG25OnePrimeAdmissible.py` evaluates it by hand at the
 witness and gets **13622**.  `onePrimeCost … .meas`, built here out of six `Finset.sum` ledgers,
-gives **13670**.  The difference is **48 = (W3a − 2)·W3b**, which is EXACTLY the count of
-`gLoop3`'s PERSISTENT fixup slots — the ones the artifact's own comment says live in the separate
+gives **13670**.  The difference is **48 = (W3a − 2)·W3b**, which is exactly the count of
+`gLoop3`'s persistent fixup slots — the ones the artifact's own comment says live in the separate
 `recBase` band and are therefore not in `cb`'s.
 
-THIS IS THE CHECK THAT TIES THE RECORD DECLARATION TO THE PRICED COLUMN.  A record band wider or
+This is the check that ties the record declaration to the priced column.  A record band wider or
 narrower than the measurements it holds is a collision or a leak, and `specCostOK` cannot see it —
 it reads `b.resource` and never `b.qWidth`/the `c:` line.  Two independent evaluators agreeing to
 within a term whose value is named in the artifact is the strongest statement available here. -/

@@ -41,7 +41,7 @@ open Matrix
 `LookupD1Run.wrapWL e b` is already the common writer: three fixed factors plus a one-wire
 `|b⟩_q[ctlW]`.  All four assertions of the two blocks are `Σ k < 2^d . α(k) * wrapWL e b`. -/
 
-/-- the ket shape shared by `lookup`'s and `unaryQROMCoh`'s `assumes` AND `ensures`. -/
+/-- the ket shape shared by `lookup`'s and `unaryQROMCoh`'s `assumes` and `ensures`. -/
 noncomputable def sumKet (e : SExpr) (b : Bool) : Ket :=
   Ket.sum "k" (SExpr.pow (.lit 2) (.var "d"))
     (Ket.smul (SExpr.amp "α" (.var "k")) (Ket.w (wrapWL e b)))
@@ -69,7 +69,7 @@ theorem lkCohReqHere_is_the_corpus_req : lkCohReqHere = lkCohReq := rfl
 theorem lkupPreKet_pin : lkupPreKet = sumKet (.var "y") false := rfl
 theorem lkupKet_pin    : lkupKet    = sumKet xorEL true := rfl
 
-/-- `unaryQROMCoh`'s `assumes` — the SAME writer as `lookup`'s, with the ctl bit at `|1⟩`. -/
+/-- `unaryQROMCoh`'s `assumes` — the same writer as `lookup`'s, with the ctl bit at `|1⟩`. -/
 theorem lkCohPre_pin : lkCohReq.assumes = some { ket := sumKet (.var "y") true } := rfl
 
 /-- …and its `ensures` — the same writer as `lookup`'s with `T[k]` replaced by
@@ -80,7 +80,7 @@ theorem lkCohKet_pin : lkCohReq.ensures = some { ket := sumKet xorECoh true } :=
 theorem lkLookupPre_pin : lkLookupReq.assumes = some { ket := sumKet (.var "y") false } := rfl
 theorem lkLookupKet_pin : lkLookupReq.ensures = some { ket := sumKet xorEL true } := rfl
 
-/-- **THE TWO BLOCKS OPEN THE SAME `∀` PREFIX**, so `specTriple`'s binder structure — and the
+/-- **The two blocks open the same `∀` prefix**, so `specTriple`'s binder structure — and the
     bound `y < 2^W`, which is what the deleted `lkSeg_row_at_d2_of_run` threw away — is literally
     the same quantifier on both sides. -/
 theorem binders_agree : lkLookupReq.binders = lkCohReq.binders := rfl
@@ -105,9 +105,9 @@ theorem ctxK_cKL (jy : Nat) (g : ℕ → ℂ) (j : Nat) : cKL jy g j = ctxK ctxL
 /-! ## §3 The writer, wire by wire — the ctl bit factors out, generically
 
 Nothing below mentions a numeral: `dim`, the six band expressions and the table all stay
-symbolic.  The ONLY thing that is read is the LAST tensor factor, `|b⟩_q[ctlW]`. -/
+symbolic.  The only thing that is read is the last tensor factor, `|b⟩_q[ctlW]`. -/
 
-/-- the three factors of `wrapWL` OTHER than the ctl wire — address, pos, ancilla. -/
+/-- the three factors of `wrapWL` other than the ctl wire — address, pos, ancilla. -/
 noncomputable def coreW (e : SExpr) : Writer :=
   Writer.tensor
     (Writer.tensor
@@ -120,7 +120,7 @@ noncomputable def coreW (e : SExpr) : Writer :=
 theorem wrapWL_eq_tensor (e : SExpr) (b : Bool) :
     wrapWL e b = Writer.tensor (coreW e) (Writer.ketConst b (Band.one .q (.var "ctlW"))) := rfl
 
-/-- **THE CTL BIT IS AN `update` ON TOP OF A `b`-INDEPENDENT CORE.**  Generic in `de`,
+/-- **The CTL bit is an `update` on top of a `b`-independent core.**  Generic in `de`,
     `fuel`, `c`, the pos expression `e` and the ambient assignment `f`. -/
 theorem basisOf_wrapWL (de : DefEnv) (fuel : Nat) (c : Ctx) (e : SExpr) (b : Bool) (f : BasisFn) :
     basisOf de fuel c (wrapWL e b) f
@@ -133,7 +133,7 @@ theorem basisOf_wrapWL (de : DefEnv) (fuel : Nat) (c : Ctx) (e : SExpr) (b : Boo
   funext i
   simp only [List.foldl_cons, List.foldl_nil, setAt, update, Nat.zero_add, beq_iff_eq]
 
-/-- …AND THE POS EXPRESSION ENTERS ONLY THROUGH ITS `toN` VALUE. -/
+/-- …and the pos expression enters only through its `toN` value. -/
 theorem basisOf_wrapWL_pos_congr (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 : SExpr) (b : Bool)
     (f : BasisFn) (h : toN (SExpr.evalF de fuel c e1) = toN (SExpr.evalF de fuel c e2)) :
     basisOf de fuel c (wrapWL e1 b) f = basisOf de fuel c (wrapWL e2 b) f := by
@@ -160,8 +160,8 @@ theorem toVec_sumKet_nf (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e : SExpr) (b 
                     (fun _ => false)))).sum :=
   toVec_sumBasis de fuel c dim "k" _ "α" _ (wrapWL e b) (wrapWL_isBasis e b) _ rfl
 
-/-- **THE `X(ctlW)` PREFIX, PROVED — GENERIC.**  `lookup`'s `assumes` state, hit by one
-    `X` on the control wire, IS `unaryQROMCoh`'s `assumes` state.  This is the whole difference
+/-- **The `X(ctlW)` prefix, proved — generic.**  `lookup`'s `assumes` state, hit by one
+    `X` on the control wire, is `unaryQROMCoh`'s `assumes` state.  This is the whole difference
     between the two blocks' preconditions. -/
 theorem toVec_ctl_flip (de : DefEnv) (fuel dim w : Nat) (c : Ctx) (e : SExpr) (hw : w < dim)
     (hctl : ∀ j : Nat,
@@ -173,7 +173,7 @@ theorem toVec_ctl_flip (de : DefEnv) (fuel dim w : Nat) (c : Ctx) (e : SExpr) (h
   rw [basisOf_wrapWL, basisOf_wrapWL, hctl j, f_to_vec_X_uc_eval dim w hw, update_eq]
   simp only [Bool.not_false, update_idem]
 
-/-- **THE TWO `ensures` DENOTE THE SAME STATE** whenever the table index agrees. -/
+/-- **The two `ensures` denote the same state** whenever the table index agrees. -/
 theorem toVec_sumKet_pos_congr (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e1 e2 : SExpr) (b : Bool)
     (h : ∀ j : Nat, toN (SExpr.evalF de fuel (c.withVar "k" ((j : Nat) : ℂ)) e1)
       = toN (SExpr.evalF de fuel (c.withVar "k" ((j : Nat) : ℂ)) e2)) :
@@ -182,7 +182,7 @@ theorem toVec_sumKet_pos_congr (de : DefEnv) (fuel dim : Nat) (c : Ctx) (e1 e2 :
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
   rw [basisOf_wrapWL_pos_congr de fuel _ e1 e2 b _ (h j)]
 
-/-- **…AND THEY NAME THE SAME WIRES, UNCONDITIONALLY.**  `Writer.wires` reads BANDS, and a
+/-- **…and they name the same wires, unconditionally.**  `Writer.wires` reads bands, and a
     `ketE`'s value expression is not a band — so the rest-set `satisfiesKetStab` forgets is the
     same for the two blocks at every `Ctx`, with no hypothesis at all. -/
 theorem wires_sumKet_congr (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 : SExpr) (b : Bool) :
@@ -190,10 +190,10 @@ theorem wires_sumKet_congr (de : DefEnv) (fuel : Nat) (c : Ctx) (e1 e2 : SExpr) 
 
 /-! ## §5 The reduction — `lookup` is `X(ctlW)` then `unaryQROMCoh`, at every point
 
-THE TWO HYPOTHESES ARE *EVALUATION* FACTS ABOUT THE POINT, NOT CIRCUIT FACTS:
+The two hypotheses are *evaluation* facts about the point, not circuit facts:
   * `hctl` — the control wire the two `assumes` disagree on is the wire the `X` is applied to;
-  * `hpos` — the two `ensures` read the SAME table entry, i.e. the caller's `tOff = base = 0`.
-§6 discharges `hpos` from `tOff`/`base` alone, and §7 exhibits a model of the WHOLE bundle. -/
+  * `hpos` — the two `ensures` read the same table entry, i.e. the caller's `tOff = base = 0`.
+§6 discharges `hpos` from `tOff`/`base` alone, and §7 exhibits a model of the whole bundle. -/
 
 theorem lookup_row_of_coh_row
     (de : DefEnv) (fuel dim w : Nat) (c : Ctx) (C : BaseCom dim)
@@ -247,10 +247,10 @@ theorem lookup_row_of_coh_row
 /-! ## §6 The two hypotheses, reduced to three scalars of the caller's `Ctx`
 
 `lookup` calls `unaryQROMCoh(…, base := 0, tOff := 0, cb := ctlW + 1)` (`lkProgC_pin`).  Only
-`base` and `tOff` reach the SPEC side — `cb` appears in no assertion of either block — so the whole
+`base` and `tOff` reach the spec side — `cb` appears in no assertion of either block — so the whole
 `ensures` difference is discharged by "`tOff` and `base` evaluate to `0`". -/
 
-/-- the `Σ k` context reads every OUTER name straight off the caller's `Ctx`. -/
+/-- the `Σ k` context reads every outer name straight off the caller's `Ctx`. -/
 theorem ctxK_ctlW (c : Ctx) (jy : Nat) (g : ℕ → ℂ) (j : Nat) :
     (ctxK c jy g j).lookupVar "ctlW" = c.lookupVar "ctlW" := rfl
 
@@ -263,16 +263,16 @@ theorem ctxK_base (c : Ctx) (jy : Nat) (g : ℕ → ℂ) (j : Nat) :
 theorem ctxK_arr (c : Ctx) (jy : Nat) (g : ℕ → ℂ) (j : Nat) (nm : String) :
     (ctxK c jy g j).lookupArr nm = c.lookupArr nm := rfl
 
-/-- **`SExpr.evalF` IS A CONGRUENCE IN A `define`'s ARGUMENT VALUES.**  the arguments are
-    evaluated at ONE LESS fuel than the call — that is the whole reason this lemma is stated at
+/-- **`SExpr.evalF` is a congruence in a `define`'s argument values.**  the arguments are
+    evaluated at one less fuel than the call — that is the whole reason this lemma is stated at
     `f + 1` and not at a symbolic `fuel`. -/
 theorem evalF_app_congr (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (as bs : List SExpr)
     (h : as.map (fun a => SExpr.evalF de f c a) = bs.map (fun a => SExpr.evalF de f c a)) :
     SExpr.evalF de (f + 1) c (SExpr.app nm as) = SExpr.evalF de (f + 1) c (SExpr.app nm bs) := by
   simp only [SExpr.evalF, h]
 
-/-- **`xorLow(W, y, T[k])` AND `xorLow(W, y, T[tOff+base+k])` AGREE WHEN THE CALLER PASSES
-    `tOff = base = 0`** — at ANY table, ANY `W`, ANY `d`.  This is `lookup`'s whole `ensures`
+/-- **`xorLow(W, y, T[k])` and `xorLow(W, y, T[tOff+base+k])` agree when the caller passes
+    `tOff = base = 0`** — at any table, any `W`, any `d`.  This is `lookup`'s whole `ensures`
     difference from its callee's. -/
 theorem xorE_agree (de : DefEnv) (f : Nat) (c : Ctx)
     (ht : c.lookupVar "tOff" = 0) (hb : c.lookupVar "base" = 0) :
@@ -286,8 +286,8 @@ theorem xorE_agree (de : DefEnv) (f : Nat) (c : Ctx)
     rw [ht, hb, zero_add, zero_add]
   simp only [xorEL, xorECoh, List.map_cons, List.map_nil, hidx]
 
-/-- the same at a symbolic fuel — ONE unit of fuel is genuinely needed, and that is the `.app`
-    arm's, not a technicality: at fuel `0` `xorLow(…)` evaluates to `0` on BOTH sides and the
+/-- the same at a symbolic fuel — one unit of fuel is genuinely needed, and that is the `.app`
+    arm's, not a technicality: at fuel `0` `xorLow(…)` evaluates to `0` on both sides and the
     statement is true for the wrong reason. -/
 theorem xorE_agree' (de : DefEnv) (fuel : Nat) (c : Ctx) (hf : 0 < fuel)
     (ht : c.lookupVar "tOff" = 0) (hb : c.lookupVar "base" = 0) :
@@ -295,7 +295,7 @@ theorem xorE_agree' (de : DefEnv) (fuel : Nat) (c : Ctx) (hf : 0 < fuel)
   obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by omega⟩
   exact xorE_agree de f c ht hb
 
-/-- **THE REDUCTION, PACKAGED: THREE SCALARS AND THE CALLEE'S ROW.**
+/-- **The reduction, packaged: three scalars and the callee's row.**
     `ctlW ↦ w`, `w < dim`, `tOff ↦ 0`, `base ↦ 0` — nothing else about the point is used, and
     `d`, `W`, `dim`, the whole layout, the table `T` and the amplitude family stay symbolic. -/
 theorem lookup_row_of_coh_row_of_offsets
@@ -317,12 +317,12 @@ theorem lookup_row_of_coh_row_of_offsets
 
 /-! ## §7 The whole hypothesis bundle has a model — and the reduction reproves a known row
 
-**AN ANTI-VACUITY WITNESS MUST BE ABOUT THE WHOLE HYPOTHESIS.**  §7 exhibits a CONCRETE
+**An anti-vacuity witness must be about the whole hypothesis.**  §7 exhibits a concrete
 `(de, fuel, dim, w, c, C)` satisfying `0 < fuel`, `w < dim`, `ctlW ↦ w`, `tOff ↦ 0`, `base ↦ 0`
-**and** `specTriple lkCohReq …` — the last one PROVED, not assumed — and then shows the conclusion
+**and** `specTriple lkCohReq …` — the last one proved, not assumed — and then shows the conclusion
 the reduction yields at that model is `LookupD1Run.lookup_row_at_d1` on the nose.
 
-THE CHANNEL IS THE REAL ONE.  `lkupTail` is `lkupC` with its leading `X(4)` removed, and
+The channel is the real one.  `lkupTail` is `lkupC` with its leading `X(4)` removed, and
 `lkupC_split` is `rfl` against `LookupD1.lkupC` — the `Option.get` of the actual
 `elabAt … |>.toBaseCom`.  So `C` here is `unaryQROMCoh`'s own lowering at this point, not a
 lookalike. -/
@@ -335,7 +335,7 @@ noncomputable def lkupTail : BaseCom 6 :=
         (Com.useq (Com.useq (Com.useq Com.cskip Com.cskip) (Com.embedU (BaseUCom.CNOT 1 2)))
           (Com.useq (Com.embedU (BaseUCom.CNOT 4 1)) (SegCohGeneric.blockComg 6 1 4 0 5)))))
 
-/-- **THE PROGRAM'S LOWERING *IS* `X(4)` THEN THE CALLEE'S** — `rfl`, against `lkupC`. -/
+/-- **The program's lowering *is* `X(4)` then the callee's** — `rfl`, against `lkupC`. -/
 theorem lkupC_split : lkupC = Com.useq (Com.embedU (BaseUCom.X 4 : BaseUCom 6)) lkupTail := rfl
 
 /-! ### the three scalars, at `LookupD1.ctxL` -/
@@ -347,10 +347,10 @@ theorem ctxL_ctlW : toN (ctxL.lookupVar "ctlW") = 4 := by
 theorem ctxL_tOff : ctxL.lookupVar "tOff" = 0 := rfl
 theorem ctxL_base : ctxL.lookupVar "base" = 0 := rfl
 
-/-- **AND `ctxL` LEAVES `cb` UNBOUND, HENCE `0`.**  `unaryQROMCoh`'s own `ctlW < cb` conjunct is
-    therefore FALSE at `ctxL`: §7 is a MODEL of the reduction's hypothesis bundle (which does not
-    contain the callee's `requires`) and a re-proof of `lookup`'s row at a point `lookup`'s OWN
-    `requires` DOES admit (`LookupD1.lkup_requires_holds_at_the_point`) — it is not a claim that
+/-- **And `ctxL` leaves `cb` unbound, hence `0`.**  `unaryQROMCoh`'s own `ctlW < cb` conjunct is
+    therefore false at `ctxL`: §7 is a model of the reduction's hypothesis bundle (which does not
+    contain the callee's `requires`) and a re-proof of `lookup`'s row at a point `lookup`'s own
+    `requires` does admit (`LookupD1.lkup_requires_holds_at_the_point`) — it is not a claim that
     `unaryQROMCoh` is being run at a point its `requires` admits. -/
 theorem ctxL_leaves_cb_unbound :
     ctxL.lookupVar "cb" = 0 ∧ ctxL.lookupVar "ctlW" = ((4 : Nat) : ℂ) := ⟨rfl, rfl⟩
@@ -391,8 +391,8 @@ theorem lkCoh_restWires_at_ctxL (jy : Nat) (g : ℕ → ℂ) :
   rw [← wires_sumKet_congr lkDefs 64 (ctxAtL jy g) xorEL xorECoh true]
   exact lkup_restWires jy g
 
-/-- **THE CALLEE'S RESIDUAL, OFF THE CALLER'S** — no new circuit content: the whole
-    program's run (`LookupD1Run.lookupResidual_holds`, against the REAL lowering) IS the callee's
+/-- **The callee's residual, off the caller's** — no new circuit content: the whole
+    program's run (`LookupD1Run.lookupResidual_holds`, against the real lowering) is the callee's
     run on the flipped input. -/
 theorem tail_residual (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) :
     c_eval lkupTail (cohInL jy g * (cohInL jy g)ᴴ)
@@ -404,8 +404,8 @@ theorem tail_residual (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) :
   rw [← h1]
   exact lookupResidual_holds jy hjy g
 
-/-- **THE `unaryQROMCoh` ROW AT THE `d = 1` POINT, AGAINST THE CALLEE'S OWN CHANNEL** —
-    a CLOSED `Prop`, no hypotheses.  see `ctxL_leaves_cb_unbound` for what this does and does not
+/-- **The `unaryQROMCoh` row at the `d = 1` point, against the callee's own channel** —
+    a closed `Prop`, no hypotheses.  see `ctxL_leaves_cb_unbound` for what this does and does not
     say about `unaryQROMCoh`'s `requires`. -/
 theorem lkCoh_row_at_ctxL_d1 : specTriple lkCohReq lkDefs 64 ctxL 6 lkupTail := by
   intro jy hjy g
@@ -422,8 +422,8 @@ theorem lkCoh_row_at_ctxL_d1 : specTriple lkCohReq lkDefs 64 ctxL 6 lkupTail := 
     rw [show (2 ^ 1 : Nat) = 2 from rfl]
     exact lkup_branch_core_always_exists _
 
-/-- **THE MODEL OF THE WHOLE BUNDLE.**  Every conjunct of `lookup_row_of_coh_row_of_offsets`'
-    hypothesis, at one concrete point, with the callee's row PROVED rather than assumed. -/
+/-- **The model of the whole bundle.**  Every conjunct of `lookup_row_of_coh_row_of_offsets`'
+    hypothesis, at one concrete point, with the callee's row proved rather than assumed. -/
 theorem lookup_row_of_coh_row_hypotheses_are_satisfiable :
     ∃ (de : DefEnv) (fuel dim w : Nat) (c : Ctx) (C : BaseCom dim),
       0 < fuel ∧ w < dim ∧ toN (c.lookupVar "ctlW") = w
@@ -435,10 +435,10 @@ theorem lookup_row_of_coh_row_hypotheses_are_satisfiable :
 /-! ### §7b The control that the `X(ctlW)` prefix is load-bearing
 
 A reduction that carried the `assumes` across a difference that did not exist would be worth
-nothing.  The two `assumes` states are DIFFERENT states, and `toVec_ctl_flip` is what relates
+nothing.  The two `assumes` states are different states, and `toVec_ctl_flip` is what relates
 them — not an identity. -/
 
-/-- **THE CTL BIT OF `wrapWL e b` IS `b`, GENERICALLY** — read off `basisOf_wrapWL`. -/
+/-- **The CTL bit of `wrapWL e b` is `b`, generically** — read off `basisOf_wrapWL`. -/
 theorem basisOf_wrapWL_ctl_bit (de : DefEnv) (fuel : Nat) (c : Ctx) (e : SExpr) (b : Bool)
     (f : BasisFn) :
     basisOf de fuel c (wrapWL e b) f (toN (SExpr.evalF de fuel c (SExpr.var "ctlW"))) = b := by
@@ -451,7 +451,7 @@ theorem cohInL_supp_ctl (jy : Nat) (g : ℕ → ℂ) :
   rw [← ctxL_ctlW_at jy g j]
   exact basisOf_wrapWL_ctl_bit lkDefs 64 _ (.var "y") true _
 
-/-- **THE TWO `assumes` ARE NOT THE SAME STATE** — `lookup`'s has the control at `|0⟩`,
+/-- **The two `assumes` are not the same state** — `lookup`'s has the control at `|0⟩`,
     `unaryQROMCoh`'s at `|1⟩`, and at any non-zero amplitude family they differ.  So the `X(ctlW)`
     the reduction inserts is doing work. -/
 theorem ctl_flip_is_observable (g : ℕ → ℂ) (hg : g 0 ≠ 0) : cohInL 0 g ≠ inVecL 0 g := by
@@ -472,37 +472,37 @@ theorem ctl_flip_is_observable_witness : cohInL 0 (fun _ => 1) ≠ inVecL 0 (fun
 
 /-! ## §8 The next obstruction, named and measured — `unaryQROMCoh` ⟵ `unaryQROMSegCoh`
 
-§5 turns `lookup` into `unaryQROMCoh` GENERICALLY.  `CohD2.lkCoh_row_at_d2_of_lkSeg_row` turns
-`unaryQROMCoh` into `unaryQROMSegCoh` — but only AT `ctx2`, `dim = 10`, and the reason it cannot be
-lifted the same way is **NOT** the assertions.  Those differ in two places, both of which the §3/§4
+§5 turns `lookup` into `unaryQROMCoh` generically.  `CohD2.lkCoh_row_at_d2_of_lkSeg_row` turns
+`unaryQROMCoh` into `unaryQROMSegCoh` — but only at `ctx2`, `dim = 10`, and the reason it cannot be
+lifted the same way is **not** the assertions.  Those differ in two places, both of which the §3/§4
 machinery already handles in kind:
 
   * `Writer.ketE (.var "u")` on the one-wire ctl band vs `Writer.ketConst true` — at `u = 1`,
     `writeBits [ctlW] 1 = setAt · ctlW true`, the same assignment;
   * `xorLow(W, y, u * T[…])` vs `xorLow(W, y, T[…])` — at `u = 1`, `evalF_app_congr` again.
 
-**THE BLOCKER IS THE BINDER PREFIX, AND IT IS A `Ctx` QUESTION, NOT A CIRCUIT ONE.**
+**The blocker is the binder prefix, and it is a `Ctx` question, not a circuit one.**
 `unaryQROMSegCoh` opens `∀ y < 2^W . ∀ u < 2 . ∀α` and `unaryQROMCoh` opens `∀ y < 2^W . ∀α`, so
-`underBinders` hands the two bodies contexts that differ by ONE binding — `segCtx_is_cohCtx_withVar`
-proves that difference is EXACTLY a `Ctx.withVar "u"`, by `rfl`.  Transporting a `Ket.toVec` /
+`underBinders` hands the two bodies contexts that differ by one binding — `segCtx_is_cohCtx_withVar`
+proves that difference is exactly a `Ctx.withVar "u"`, by `rfl`.  Transporting a `Ket.toVec` /
 `Ket.wires` across it needs a congruence
 
     `c₁.lookupVar = c₂.lookupVar` (and the same `arrs`/`amps`/`regs`/`rbase`)
       ⟹ `SExpr.evalF de f c₁ e = SExpr.evalF de f c₂ e`
 
 which **does not exist in this tree**.  `FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar_self` below shows the hypothesis of that
-congruence IS available at the point it is needed (re-binding `u` to the value it already carries
+congruence is available at the point it is needed (re-binding `u` to the value it already carries
 does not change a single lookup), so the missing piece is precisely the induction over `SExpr` —
-mutual and fuel-recursive — and nothing beyond it.  ⇒ ONE lemma, not a second circuit proof. -/
+mutual and fuel-recursive — and nothing beyond it.  ⇒ one lemma, not a second circuit proof. -/
 
 /-- the context `underBinders` hands `unaryQROMSegCoh`'s body. -/
 noncomputable def segCtxAtG (c : Ctx) (jy ju : Nat) (g : ℕ → ℂ) : Ctx :=
   { ((c.withVar "y" ((jy : Nat) : ℂ)).withVar "u" ((ju : Nat) : ℂ)) with
       amps := ("α", g) :: ((c.withVar "y" ((jy : Nat) : ℂ)).withVar "u" ((ju : Nat) : ℂ)).amps }
 
-/-- **THE THREE-BINDER CONTEXT IS THE TWO-BINDER ONE PLUS ONE `withVar` — `rfl`.**
+/-- **The three-binder context is the two-binder one plus one `withVar` — `rfl`.**
     `withVar` touches only `vars`, and the `∀α` arm rebuilds `amps` afterwards, so the `u`
-    binding really does sit OUTSIDE everything else the two blocks read. -/
+    binding really does sit outside everything else the two blocks read. -/
 theorem segCtx_is_cohCtx_withVar (c : Ctx) (jy ju : Nat) (g : ℕ → ℂ) :
     segCtxAtG c jy ju g = (ctxAtG c jy g).withVar "u" ((ju : Nat) : ℂ) := rfl
 

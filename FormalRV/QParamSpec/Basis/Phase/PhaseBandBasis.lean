@@ -61,15 +61,15 @@ theorem c_eval_rzCom (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) :
 
 /-! ## §2 The scalar it multiplies by
 
-ONE number per basis state, and it is a product over the wires the assignment SETS. -/
+One number per basis state, and it is a product over the wires the assignment sets. -/
 
 /-- the phase a layer of `m` trips gives the assignment `f`. -/
 noncomputable def rzPhase (wire : Nat → Nat) (θ : Nat → ℝ) (m : Nat) (f : BasisFn) : ℂ :=
   ∏ i ∈ Finset.range m, (if f (wire i) then Complex.exp ((θ i : ℂ) * Complex.I) else 1)
 
 set_option maxHeartbeats 1000000 in
-/-- **THE LAYER IS A SCALAR ON EVERY BASIS STATE.**  Nothing here needs the wires to be
-DISTINCT: `Rz` moves no amplitude, so even a repeated wire just multiplies its phase twice — which
+/-- **The layer is a scalar on every basis state.**  Nothing here needs the wires to be
+Distinct: `Rz` moves no amplitude, so even a repeated wire just multiplies its phase twice — which
 is what the product says. -/
 theorem rzMat_on_basis (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) :
     ∀ (m : Nat), (∀ i, i < m → wire i < dim) → ∀ (f : BasisFn),
@@ -86,7 +86,7 @@ theorem rzMat_on_basis (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) :
         Matrix.mul_smul, f_to_vec_Rz_uc_eval dim (wire k) (hfit k (by omega)) (θ k) f,
         smul_smul, rzPhase, rzPhase, Finset.prod_range_succ, mul_comm]
 
-/-- on a band assignment, the phase is the product over the SET bits. -/
+/-- on a band assignment, the phase is the product over the set bits. -/
 theorem rzPhase_bandAssignW (wire : Nat → Nat) (θ : Nat → ℝ) (m x : Nat)
     (hinj : ∀ a b, a < m → b < m → wire a = wire b → a = b) :
     rzPhase wire θ m (FormalRV.QParam.Ex1W.bandAssignW wire m x)
@@ -98,14 +98,14 @@ theorem rzPhase_bandAssignW (wire : Nat → Nat) (θ : Nat → ℝ) (m x : Nat)
 
 /-! ## §3 The phase gradient
 
-**THE ONE COMPUTATION THE ROW IS ABOUT.**  With `θ i = -(π / 2^(g-i-1))` on wire `i`, the
+**The one computation the row is about.**  With `θ i = -(π / 2^(g-i-1))` on wire `i`, the
 layer's phase on `|k⟩` is `exp(-2πi·k / 2^g)` — which is `ω(-k, 2^g)`, the `ensures`'s own word.
 
-THE ANGLE'S EXPONENT COUNTS DOWN (`g - i - 1`), so wire `i` carries weight `2^i`: the identity
+The angle's exponent counts down (`g - i - 1`), so wire `i` carries weight `2^i`: the identity
 `2^(g-i-1) · 2^(i+1) = 2^g` is what turns the per-wire angle into `2π·2^i / 2^g`, and it needs
 `i < g` — at `i ≥ g` the `Nat` subtraction saturates and the weight is wrong. -/
 
-/-- a bounded index IS the sum of its set bits' weights. -/
+/-- a bounded index is the sum of its set bits' weights. -/
 theorem sum_bits_eq (g : Nat) : ∀ k : Nat,
     ∑ i ∈ Finset.range g, (if Nat.testBit k i then 2 ^ i else 0) = k % 2 ^ g := by
   intro k
@@ -116,7 +116,7 @@ theorem sum_bits_eq (g : Nat) : ∀ k : Nat,
 /-- the per-wire angle of the gradient layer. -/
 noncomputable def gradAngle (g : Nat) (i : Nat) : ℝ := -(Real.pi / (2 : ℝ) ^ (g - i - 1))
 
-/-- the angle, rewritten with the wire's WEIGHT visible. -/
+/-- the angle, rewritten with the wire's weight visible. -/
 theorem gradAngle_eq (g i : Nat) (hi : i < g) :
     gradAngle g i = -(2 * Real.pi * (2 : ℝ) ^ i / (2 : ℝ) ^ g) := by
   have hexp : (2 : ℝ) ^ (g - i - 1) * (2 : ℝ) ^ (i + 1) = (2 : ℝ) ^ g := by
@@ -141,13 +141,13 @@ theorem sum_bits_cast (g k : Nat) (hk : k < 2 ^ g) :
   rw [← hcast, hN]
 
 set_option maxHeartbeats 1000000 in
-/-- **THE GRADIENT LAYER'S PHASE ON `|k⟩` IS `ω(-k, 2^g)`.** -/
+/-- **The gradient layer's phase on `|k⟩` is `ω(-k, 2^g)`.** -/
 theorem gradPhase_eq (g k : Nat) (hk : k < 2 ^ g) :
     (∏ i ∈ Finset.range g,
         (if Nat.testBit k i then Complex.exp (((gradAngle g i : ℝ) : ℂ) * Complex.I) else 1))
       = Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (-(k : ℂ)) / ((2 : ℂ) ^ g)) := by
   have h2 : ((2 : ℂ) ^ g) ≠ 0 := pow_ne_zero g (by norm_num)
-  -- every factor is an `exp`; a CLEAR bit contributes the angle ZERO, not the factor 1
+  -- every factor is an `exp`; a clear bit contributes the angle zero, not the factor 1
   have hfac : ∀ i ∈ Finset.range g,
       (if Nat.testBit k i then Complex.exp (((gradAngle g i : ℝ) : ℂ) * Complex.I) else 1)
         = Complex.exp ((((if Nat.testBit k i then gradAngle g i else 0) : ℝ) : ℂ)
@@ -157,7 +157,7 @@ theorem gradPhase_eq (g k : Nat) (hk : k < 2 ^ g) :
     · rw [ite_eq_left hb, ite_eq_left hb]
     · rw [ite_eq_right hb, ite_eq_right hb]
       norm_num
-  -- and each angle is the wire's WEIGHT times one common factor
+  -- and each angle is the wire's weight times one common factor
   have hstep : ∀ i ∈ Finset.range g,
       (((if Nat.testBit k i then gradAngle g i else 0) : ℝ) : ℂ)
         = -(2 * (Real.pi : ℂ) / ((2 : ℂ) ^ g))
@@ -192,7 +192,7 @@ theorem rzCom_eq_foldl (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) :
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ← ih]
       rfl
 
-/-- **AN ASCENDING `Circ` LOOP OF `Rz`s LOWERS TO `rzCom`** — the cell's own lowering is the
+/-- **An ascending `Circ` loop of `Rz`s lowers to `rzCom`** — the cell's own lowering is the
 only thing that names the family or the angles. -/
 theorem toBaseCom_unrollAsc_Rz {dim : Nat} (venv : List (String × Nat))
     (wire : Nat → Nat) (θ : Nat → ℝ) (cell : Nat → Circ)

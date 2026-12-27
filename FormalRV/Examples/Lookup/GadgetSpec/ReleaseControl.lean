@@ -91,7 +91,7 @@ open FormalRV.Shor.ProgramAdapters.CircMzFragment (dRev dFrag dSem dSafeB dSafe_
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (mzChan)
 open FormalRV.Framework.BaseCom (c_eval_add c_eval_smul)
 
-/-- **THE SUPERSEDED PROGRAM.**  `FormalRV.QParamSpec.Programs.lookup` with the Z-basis release:
+/-- **The superseded program.**  `FormalRV.QParamSpec.Programs.lookup` with the Z-basis release:
 the same `X(ctrl)` and the same ten arguments, calling the Z-basis-release gadget
 `unaryQROM` instead of `unaryQROMCoh`.  Written out here rather than cited, so the negative control
 below is a theorem about an object that exists in this file.
@@ -108,8 +108,8 @@ def lookupProgOLD : Circ :=
        GExpr.var "posBase", GExpr.var "posStride", GExpr.var "ctrl", GExpr.lit 0, GExpr.lit 0,
        GExpr.add (GExpr.var "ctrl") (GExpr.lit 1)] MapExpr.idM)
 
-/-- **PROVED — THE TWO PROGRAMS DIFFER IN EXACTLY ONE TOKEN, THE GADGET NAME.**  `rfl` on the
-shipped side, so this is not a description of the repair — it IS the repair, and a drift in
+/-- **Proved — the two programs differ in exactly one token, the gadget name.**  `rfl` on the
+shipped side, so this is not a description of the repair — it is the repair, and a drift in
 `LookupLegacy.prog` breaks it.  ⇒ every difference the theorems below detect is attributable to the
 ancilla release and to nothing else.
 
@@ -128,7 +128,7 @@ theorem lookupProg_is_lookupProgOLD_with_the_coherent_release :
   intro h
   exact absurd (congrArg (fun c => decide (c = lookupProgOLD)) h) (by decide)
 
-/-- The OLD elaborate, at the same fuel law as the shipped one. -/
+/-- The old elaborate, at the same fuel law as the shipped one. -/
 def lookupElabOLD (tbl : List Nat) (d W addrBase ancBase posBase posStride ctrl : Nat) : Circ :=
   elabAt lookupGenv (lookupAenv tbl) (6 * d + 10)
     (lookupEnv d W addrBase ancBase posBase posStride ctrl) lookupProgOLD
@@ -139,8 +139,8 @@ noncomputable def lookupLowerOLD (tbl : List Nat)
   (lookupElabOLD tbl d W addrBase ancBase posBase posStride ctrl).toBaseCom
     (lookupAenv tbl) dim (lookupEnv d W addrBase ancBase posBase posStride ctrl) 0
 
-/-- **`lookup_S` READ AT THE OLD PROGRAM** — the shipped `def` of §10a with `lookupProg` replaced by
-`lookupProgOLD` and NOTHING else changed.  `lookupS` itself is untouched: the spec is the same
+/-- **`lookup_S` read at the old program** — the shipped `def` of §10a with `lookupProg` replaced by
+`lookupProgOLD` and nothing else changed.  `lookupS` itself is untouched: the spec is the same
 object on both sides of the control. -/
 def lookup_S_OLD (d : Nat) (tbl : List Nat) : Prop :=
   ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,
@@ -150,7 +150,7 @@ def lookup_S_OLD (d : Nat) (tbl : List Nat) : Prop :=
 
 /-! #### The `d = 1`, `tbl = demoTbl` configuration -/
 
-/-- The demo elaborate's REVERSIBLE PREFIX — everything up to the release's `measure`.  Written out
+/-- The demo elaborate's reversible prefix — everything up to the release's `measure`.  Written out
 rather than cited, and pinned to the elaborator by `demoPreComOLD_is_the_lowering`.  It is the term
 `FormalRV/Examples/Lookup/GadgetSpec.lean`'s own `#eval` of `lookupElabOLD demoTbl 1 1 0 1 2 1 3` prints, minus its
 last two nodes: `X ctrl ; CCX ctrl addr anc ; (skip ; CX anc pos) ; CX ctrl anc ; (skip ; skip) ;
@@ -172,7 +172,7 @@ noncomputable def demoPreComOLD : BaseCom 5 :=
           (Com.useq (Com.useq Com.cskip Com.cskip)
             (Com.embedU (BaseUCom.CNOT 3 1))))))
 
-/-- **THE WHOLE LOWERED PROGRAM AT THE DEMO POINT.**  The last two nodes are the release, both on
+/-- **The whole lowered program at the demo point.**  The last two nodes are the release, both on
 wire `1 = ancBase`.
 
 The lowering honours the record slot: `Circ.toBaseCom`'s `.measure q c` arm emits
@@ -190,23 +190,23 @@ noncomputable def demoComOLD : BaseCom 5 :=
               (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)
                 (Com.meas 1 (Com.embedU (BaseUCom.X 1)) Com.cskip)))))))
 
-/-- **PROVED — `demoComOLD` IS THE CANONICAL PATH'S OWN OUTPUT.**  By `rfl` on `elab → lower`, so the
+/-- **Proved — `demoComOLD` is the canonical path's own output.**  By `rfl` on `elab → lower`, so the
 refutation below is about the shipped lowering and not a transcription of it. -/
 theorem demoComOLD_is_the_lowering : lookupLowerOLD demoTbl 5 1 1 0 1 2 1 3 = some demoComOLD := rfl
 
-/-- **PROVED — and so is the prefix.** -/
+/-- **Proved — and so is the prefix.** -/
 theorem demoPreComOLD_is_the_lowering :
     demoPreOLD.toBaseCom (lookupAenv demoTbl) 5 demoEnv 0 = some demoPreComOLD := rfl
 
-/-- **PROVED — THE SPLIT IS DEFINITIONAL.**  `c_eval` of a `useq` is composition, so the program's
-channel IS the release cell after the prefix's.  No associativity lemma and no re-bracketing of the
+/-- **Proved — the split is definitional.**  `c_eval` of a `useq` is composition, so the program's
+channel is the release cell after the prefix's.  No associativity lemma and no re-bracketing of the
 lowered term: `rfl`. -/
 theorem demoComOLD_splits (ρ : DensityMat 5) :
     c_eval demoComOLD ρ = c_eval (mzChan 5 1) (c_eval demoPreComOLD ρ) := rfl
 
-/-- **BIT-LEVEL INJECTIVITY OF `pureOf`, BELOW THE WIDTH.**  The contrapositive of the shipped
+/-- **Bit-level injectivity of `pureOf`, below the width.**  The contrapositive of the shipped
 `RecordedRelease.pureOf_ne_of_bit`, which is why it is four lines and not a re-proof.  ⇒ a `c_eval`
-equation `c_eval C (pureOf dim f) = pureOf dim φ` PINS `φ` on every wire the register has, so a
+equation `c_eval C (pureOf dim f) = pureOf dim φ` pins `φ` on every wire the register has, so a
 statement about `φ` is a statement about the channel and not about a label function. -/
 theorem pureOf_bit_eq {dim w : Nat} (hw : w < dim) {φ ψ : Nat → Bool}
     (h : pureOf dim φ = pureOf dim ψ) : φ w = ψ w := by
@@ -218,10 +218,10 @@ theorem pureOf_bit_eq {dim w : Nat} (hw : w < dim) {φ ψ : Nat → Bool}
       (FormalRV.Shor.ProgramAdapters.RecordedRelease.pureOf_ne_of_bit dim w hw ψ φ hψ hφ)
   · rfl
 
-/-- **THE PREFIX'S CHANNEL, WITH ITS OUTPUT LABEL ON THE RIGHT-HAND SIDE.**  `dFrag_channel_dSem`
+/-- **The prefix's channel, with its output label on the right-hand side.**  `dFrag_channel_dSem`
 instantiated at `demoPreOLD` and transported along `demoPreComOLD_is_the_lowering`.
 
-THIS IS THE ONLY PLACE `dSem` MAY APPEAR: as the label function on the RHS of a `c_eval` equation,
+This is the only place `dSem` may appear: as the label function on the RHS of a `c_eval` equation,
 exactly the sanctioned pattern (`applyNat` is used the same way everywhere else in this tree).  Every
 statement below is phrased on `c_eval` and quantifies its label, so no second semantics is asserted
 about the superseded program — the refutation lives entirely on `elabAt → toBaseCom → c_eval`. -/
@@ -235,14 +235,14 @@ theorem demoPreOLD_channel (f : Nat → Bool) :
   subst hCe
   exact hd f
 
-/-- **PROVED — THE MEASURED WIRE HOLDS THE ADDRESS BIT, SEMANTICALLY.**
+/-- **Proved — the measured wire holds the address bit, semantically.**
 
 `lookup_release_measures_the_address` (§8) showed the measured wire is the target of a `CCX` whose
-controls are `(ctrl, addrBase)`.  This is the other half: the reversible prefix's own CHANNEL, on the
+controls are `(ctrl, addrBase)`.  This is the other half: the reversible prefix's own channel, on the
 two address branches, lands on a basis state whose wire `1` is `false` on `|addr = 0⟩` and `true` on
 `|addr = 1⟩`.  ⇒ what the `Circ.mz` measures is the address.
 
-Stated on `c_eval` with the output label EXISTENTIALLY quantified: `pureOf_bit_eq` shows the
+Stated on `c_eval` with the output label existentially quantified: `pureOf_bit_eq` shows the
 equation pins `φ 1`, so this is neither weaker nor a claim on a second rail.  (It used to read
 `dSem … 1 = false ∧ dSem … 1 = true`, a bare label equation with no `c_eval` in it.) -/
 theorem oldRelease_reads_the_address :
@@ -251,8 +251,8 @@ theorem oldRelease_reads_the_address :
             c_eval demoPreComOLD (pureOf 5 (demoIn 1)) = pureOf 5 φ ∧ φ 1 = true) :=
   ⟨⟨_, demoPreOLD_channel (demoIn 0), rfl⟩, ⟨_, demoPreOLD_channel (demoIn 1), rfl⟩⟩
 
-/-- **PROVED — THE PROGRAM ANNIHILATES EVERY CROSS-BRANCH BLOCK THAT DISAGREES ON THE
-RELEASED WIRE.**  ∀ two labels `g`, `h`: if the prefix leaves them differing on wire `1`, the whole
+/-- **Proved — the program annihilates every cross-branch block that disagrees on the
+released wire.**  ∀ two labels `g`, `h`: if the prefix leaves them differing on wire `1`, the whole
 channel sends `|g⟩⟨h|` to `0`.
 
 Assembled from two shipped theorems, no new induction: `dRev_pair_channel` (the prefix is `dRev`,
@@ -260,10 +260,10 @@ so it carries a pair to a pair with a unit phase) and `mzChan_kills_disagreeing_
 cell kills a disagreeing block).  Not vacuous: `oldRelease_reads_the_address` exhibits a pair
 satisfying the hypothesis, and it is the pair the coherent load is about.
 
-The disagreement hypothesis is stated on the PREFIX'S OWN `c_eval` EQUATION — `φg`/`φh` are the
+The disagreement hypothesis is stated on the prefix's own `c_eval` equation — `φg`/`φh` are the
 labels that equation produces, and `pureOf_bit_eq` pins them — so the statement never leaves
 `elabAt → toBaseCom → c_eval`.  Equivalent to the old `dSem …  ≠ dSem …` form (`demoPreOLD_channel`
-supplies the two equations for EVERY `g`, `h`), so nothing is weakened. -/
+supplies the two equations for every `g`, `h`), so nothing is weakened. -/
 theorem oldCross_block_dies (g h φg φh : Nat → Bool)
     (hg : c_eval demoPreComOLD (pureOf 5 g) = pureOf 5 φg)
     (hh : c_eval demoPreComOLD (pureOf 5 h) = pureOf 5 φh)
@@ -283,21 +283,21 @@ theorem oldCross_block_dies (g h φg φh : Nat → Bool)
 /-- The ideal load at address `k`, at the demo point — `lookupS`'s own `loadAt`, named. -/
 def demoLoad (k : Nat) : Nat → Bool := loadAt demoTbl 1 1 0 2 1 3 k (fun _ => false)
 
-/-- The two ideal outputs are DIFFERENT basis states — the address band still reads `k`.  MEASURED
-at `dim = 5` (`funbool_to_nat` is BIG-ENDIAN, wire `0` most significant): `2` is `|00010⟩` = `ctrl`
+/-- The two ideal outputs are different basis states — the address band still reads `k`.  Measured
+at `dim = 5` (`funbool_to_nat` is big-endian, wire `0` most significant): `2` is `|00010⟩` = `ctrl`
 alone; `22` is `|10110⟩` = `addr`, `pos`, `ctrl`.  They were `1` and `11` at `dim = 4`; the
-labels did not change, the WIDTH did, and every index doubles because the record wire `4` joins the
+labels did not change, the width did, and every index doubles because the record wire `4` joins the
 register at the least-significant end reading `false`. -/
 theorem demoLoad_indices :
     funbool_to_nat 5 (demoLoad 0) = 2 ∧ funbool_to_nat 5 (demoLoad 1) = 22 := ⟨rfl, rfl⟩
 
-/-- **PROVED — WHAT THE PROGRAM ACTUALLY DOES TO THE TWO-ADDRESS SUPERPOSITION: IT OUTPUTS
-THE MIXTURE.**
+/-- **Proved — what the program actually does to the two-address superposition: it outputs
+the mixture.**
 
 On `|0,y⟩ + |1,y⟩` the channel gives `|0, y⊕T[0]⟩⟨0, y⊕T[0]| + |1, y⊕T[1]⟩⟨1, y⊕T[1]|` — the two
-loaded branches with the RIGHT labels and the RIGHT weights, and with the two cross terms GONE.
+loaded branches with the right labels and the right weights, and with the two cross terms gone.
 
-⇒ The gadget is not wrong about the DATA; it is wrong about the COHERENCE, which is the whole
+⇒ The gadget is not wrong about the data; it is wrong about the coherence, which is the whole
 content of §4's `S`.  This is the first statement in this file that is about the program's
 semantics rather than about the shape of an obligation (§11 item 5).
 
@@ -336,11 +336,11 @@ theorem oldChannel_is_the_mixture :
     oldCross_block_dies _ _ φ1 φ0 hφ1 hφ0 (by simp [hb0, hb1])
   rw [hin, hexp, c_eval_add, c_eval_add, c_eval_add, hd0, hd1, hc1, hc2, add_zero, zero_add]
 
-/-- **PROVED — THE SUPERSEDED LOWERING FAILS `lookupS`.**
+/-- **Proved — the superseded lowering fails `lookupS`.**
 
 The shipped `def` of §10a, negated, at the file's own admissible configuration
 (`lookupW_is_inhabited`).  Nothing is weakened: `lookupS` is applied at `α ≡ 1` — the two-address
-superposition — and its right-hand side is `pureVec` of a SUM, a rank-one operator whose `(1, 11)`
+superposition — and its right-hand side is `pureVec` of a sum, a rank-one operator whose `(1, 11)`
 entry is `1`.  `oldChannel_is_the_mixture` says the left-hand side is the mixture, whose `(1, 11)`
 entry is `0`.
 
@@ -363,14 +363,14 @@ theorem lookupS_fails_at_the_old_lowering : ¬ lookupS 1 demoTbl 5 demoEnv demoC
     Fin.sum_univ_one, f_to_vec_apply, demoLoad_indices.1, demoLoad_indices.2] at hentry
   norm_num at hentry
 
-/-- **PROVED — …and therefore the OLD PROGRAM fails `lookup_S`'s own shape.**  One line, because the
-work is in `lookupS_fails_at_the_old_lowering`: the OLD lowering at the demo point is
+/-- **Proved — …and therefore the old program fails `lookup_S`'s own shape.**  One line, because the
+work is in `lookupS_fails_at_the_old_lowering`: the old lowering at the demo point is
 `demoComOLD_is_the_lowering`, so the `∀ C` of `lookup_S_OLD` is instantiated at it. -/
 theorem lookupOLD_S_false_at_demo : ¬ lookup_S_OLD 1 demoTbl :=
   fun hS => lookupS_fails_at_the_old_lowering
     (hS 5 demoEnv lookupW_is_inhabited.2 demoComOLD rfl)
 
-/-- **PROVED — …and therefore the FAMILY reading is false too.**  Residual (a) makes `lookupSpec` a
+/-- **Proved — …and therefore the family reading is false too.**  Residual (a) makes `lookupSpec` a
 family indexed by `(d, tbl)`; one false member refutes the family. -/
 theorem lookupOLD_S_not_universal :
     ¬ ∀ (d : Nat) (tbl : List Nat), 1 ≤ d → tbl.length = 2 ^ d → lookup_S_OLD d tbl :=
@@ -381,20 +381,20 @@ theorem lookupOLD_S_not_universal :
 `lookupS_recorded` (§4-bis) is the record's `S` field because `lookupS` is refuted of the shipped
 lowering.  A replacement clause that no program can fail would be worse than the clause it
 replaced, so the replacement is controlled here, at the one index where this file can
-compute a channel: the SUPERSEDED Z-basis release still FAILS it, at `d = 1`, at a configuration
+compute a channel: the superseded Z-basis release still fails it, at `d = 1`, at a configuration
 `lookupW_is_inhabited` shows is admissible.
 
-WHY THE CONTROL IS ATTRIBUTABLE.  The two lowerings differ ONLY in the release
+Why the control is attributable.  The two lowerings differ only in the release
 (`lookup_S_stands_open`'s second conjunct: `demoCom ≠ demoComOLD`), and the failure is located: the
-Z-basis release DECOHERES, so `oldChannel_is_the_mixture`'s output has a ZERO `(2, 22)` entry, while
+Z-basis release decoheres, so `oldChannel_is_the_mixture`'s output has a zero `(2, 22)` entry, while
 every record pattern of `lookupS_recorded`'s right-hand side keeps that cross-address block — the
 `r = 0` summand carries it at weight `½`.  ⇒ the corrected line still separates a coherent loader
-from a decoherent one, which is the entire content of `S`, and it is NOT weakened into
-`lookup_S_classical` (which the mixture DOES satisfy). -/
+from a decoherent one, which is the entire content of `S`, and it is not weakened into
+`lookup_S_classical` (which the mixture does satisfy). -/
 
-/-- The `d = 1` ideal loads AT A RECORD PATTERN — `lookupS_recorded`'s own `loadAt`, with record
+/-- The `d = 1` ideal loads at a record pattern — `lookupS_recorded`'s own `loadAt`, with record
 slot `ctrl + 1 = 4` carrying bit `r`.  Not a second rail and not a new spec object:
-`demoRec 0 k` IS `demoLoad k` (`demoRec_zero_is_demoLoad`, by `rfl`). -/
+`demoRec 0 k` is `demoLoad k` (`demoRec_zero_is_demoLoad`, by `rfl`). -/
 def demoRec (r k : Nat) : Nat → Bool :=
   loadAt demoTbl 1 1 0 2 1 3 k (writeAddr 4 1 r (fun _ => false))
 
@@ -403,8 +403,8 @@ theorem demoRec_zero_is_demoLoad (k : Nat) : demoRec 0 k = demoLoad k := by
     funext w; simp [writeAddr]
   rw [demoRec, h, demoLoad]
 
-/-- The four labels of the `d = 1` recorded reading.  MEASURED at `dim = 5`: `funbool_to_nat` is
-BIG-ENDIAN and wire `4` is its LEAST significant bit, so the `r = 1` patterns are the `r = 0` ones
+/-- The four labels of the `d = 1` recorded reading.  Measured at `dim = 5`: `funbool_to_nat` is
+big-endian and wire `4` is its least significant bit, so the `r = 1` patterns are the `r = 0` ones
 plus one.  `loadAt` never touches wire `4` — `writeAddr` writes `[0,1)`, `xorWord` writes `{2}`
 and `setBit` writes `{3}` — which is the structural disjointness `LookupW.hdim` buys. -/
 theorem demoRec_indices :
@@ -412,13 +412,13 @@ theorem demoRec_indices :
       ∧ funbool_to_nat 5 (demoRec 1 0) = 3 ∧ funbool_to_nat 5 (demoRec 1 1) = 23 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **PROVED — THE CORRECTED `S` LINE IS FALSE OF THE SUPERSEDED LOWERING.**
+/-- **Proved — the corrected `S` line is false of the superseded lowering.**
 
 `lookupS_recorded`'s right-hand side at `α ≡ 1` is `½·|φ₀⟩⟨φ₀| + ½·|φ₁⟩⟨φ₁|`, where `φ_r` is the
-two-address SUPERPOSITION carrying record bit `r`; its `(2, 22)` entry is `½`, because the `r = 0`
+two-address superposition carrying record bit `r`; its `(2, 22)` entry is `½`, because the `r = 0`
 summand is exactly `pureVec (demoLoad 0 + demoLoad 1)`.  `oldChannel_is_the_mixture` says the
 Z-basis channel outputs `|demoLoad 0⟩⟨demoLoad 0| + |demoLoad 1⟩⟨demoLoad 1|`, whose `(2, 22)`
-entry is `0`.  ⇒ the record slice did NOT absorb the decoherence, and the `S` obligation retains
+entry is `0`.  ⇒ the record slice did not absorb the decoherence, and the `S` obligation retains
 its content at `d = 1`. -/
 theorem lookupS_recorded_fails_at_the_old_lowering :
     ¬ lookupS_recorded 1 demoTbl 5 demoEnv demoComOLD := by
@@ -447,7 +447,7 @@ theorem lookupS_recorded_fails_at_the_old_lowering :
 
 /-! #### And it is not the table's fault — the same refutation at a constant table -/
 
-/-- `T[0] = T[1] = 1`: the loaded WORD does not depend on the address at all. -/
+/-- `T[0] = T[1] = 1`: the loaded word does not depend on the address at all. -/
 def constTbl : List Nat := [1, 1]
 
 /-- The constant table is `W`-admissible at the same layout, so the refutation below is not
@@ -510,8 +510,8 @@ theorem constPreOLD_channel (f : Nat → Bool) :
   subst hCe
   exact hd f
 
-/-- **THE RELEASE STILL READS THE ADDRESS** — with a constant table the WORD is address-blind and
-the released ANCILLA is not, which is the whole point.  Stated on `c_eval`, as its demo twin. -/
+/-- **The release still reads the address** — with a constant table the word is address-blind and
+the released ancilla is not, which is the whole point.  Stated on `c_eval`, as its demo twin. -/
 theorem oldConstRelease_reads_the_address :
     (∃ φ : Nat → Bool, c_eval constPreComOLD (pureOf 5 (demoIn 0)) = pureOf 5 φ ∧ φ 1 = false)
       ∧ (∃ φ : Nat → Bool,
@@ -536,7 +536,7 @@ theorem oldConstCross_block_dies (g h φg φh : Nat → Bool)
 
 def constLoad (k : Nat) : Nat → Bool := loadAt constTbl 1 1 0 2 1 3 k (fun _ => false)
 
-/-- The two ideal outputs STILL differ — at the ADDRESS wire, not at the word wire.  MEASURED at
+/-- The two ideal outputs still differ — at the address wire, not at the word wire.  Measured at
 `dim = 5`: `6` and `22` (they were `3` and `11` at `dim = 4`). -/
 theorem constLoad_indices :
     funbool_to_nat 5 (constLoad 0) = 6 ∧ funbool_to_nat 5 (constLoad 1) = 22 := ⟨rfl, rfl⟩
@@ -574,8 +574,8 @@ theorem oldConstChannel_is_the_mixture :
     oldConstCross_block_dies _ _ φ1 φ0 hφ1 hφ0 (by simp [hb0, hb1])
   rw [hin, hexp, c_eval_add, c_eval_add, c_eval_add, hd0, hd1, hc1, hc2, add_zero, zero_add]
 
-/-- **PROVED — `S` FAILS EVEN WHEN THE TABLE IS CONSTANT.**  `constTbl`'s two rows are
-equal, so the loaded word carries NO address information; the read is still address-DEPENDENT
+/-- **Proved — `S` fails even when the table is constant.**  `constTbl`'s two rows are
+equal, so the loaded word carries no address information; the read is still address-dependent
 because the unary ancilla is, and it is the ancilla that is measured.
 
 ⇒ The defect is the Z-basis release, not the data — and `lookupNmoves`' address-dependence is not
@@ -598,7 +598,7 @@ theorem lookupS_fails_at_the_old_lowering_const :
     Fin.sum_univ_one, f_to_vec_apply, constLoad_indices.1, constLoad_indices.2] at hentry
   norm_num at hentry
 
-/-- **PROVED — the OLD program fails `lookup_S_OLD` at the CONSTANT table too.** -/
+/-- **Proved — the old program fails `lookup_S_OLD` at the constant table too.** -/
 theorem lookupOLD_S_false_at_a_constant_table : ¬ lookup_S_OLD 1 constTbl :=
   fun hS => lookupS_fails_at_the_old_lowering_const
     (hS 5 demoEnv constW_is_inhabited.2 constComOLD rfl)

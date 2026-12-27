@@ -20,7 +20,7 @@ open FormalRV.Examples.MeasAdder FormalRV.Examples.MeasAdder.Spec
 /-- the flag wire: the top carry slot of the width-`bits+1` layout. -/
 def flagW (BITS : Nat) : Nat := 3 * (BITS + 1) + 2
 
-/-- the release, as a `BaseCom` — `mxInto_chan_mixture`'s shape at the EMPTY fixup. -/
+/-- the release, as a `BaseCom` — `mxInto_chan_mixture`'s shape at the empty fixup. -/
 noncomputable def releaseCell (dim F S : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.H F))
     (Com.useq (Com.meas F (Com.embedU (BaseUCom.X S)) Com.cskip)
@@ -29,12 +29,12 @@ noncomputable def releaseCell (dim F S : Nat) : BaseCom dim :=
 
 /-! ## §1 The two primitive legs
 
-`rfl` does NOT close either.  `Circ.toBaseCom` carries an offset accumulator and emits
-`off + q.eval env aenv`, so at `off = 0` every wire is `0 + w` — and `0 + w` is NOT defeq to `w`
-for a SYMBOLIC `w`, because `Nat.add` recurses on its second argument.  `marFix_toBaseCom0` hit
+`rfl` does not close either.  `Circ.toBaseCom` carries an offset accumulator and emits
+`off + q.eval env aenv`, so at `off = 0` every wire is `0 + w` — and `0 + w` is not defeq to `w`
+for a symbolic `w`, because `Nat.add` recurses on its second argument.  `marFix_toBaseCom0` hit
 exactly this and normalised the zero first; so does this.
 
-Note the record index is deliberately NOT shifted by `off` (`Circ.toBaseCom`'s `.measure` arm
+Note the record index is deliberately not shifted by `off` (`Circ.toBaseCom`'s `.measure` arm
 says so in as many words), which is why `S` appears bare on both sides while `F` needs the rewrite. -/
 
 theorem cx_lower (dim a b : Nat) (venv : List (String × Nat)) :
@@ -50,19 +50,19 @@ theorem release_lower (dim F S : Nat) (venv : List (String × Nat)) :
   simp only [Circ.toBaseCom, nexpr_eval, Nat.zero_add, releaseCell]
 
 
-/-- THE RELEASE IS A ONE-SLOT MIXTURE.  `mxInto_chan_mixture` at the EMPTY fixup — the
+/-- The release is a one-slot mixture.  `mxInto_chan_mixture` at the empty fixup — the
 `when` body here is a bare `X(F)`, where the adder's own releases carry `X;CZ;X` before it. -/
 theorem MxLC_release (dim F S : Nat) (hF : F < dim) (hS : S < dim) (hFS : F ≠ S) :
     MxLC dim S 1 (releaseCell dim F S) (fun f => update f F false) := by
   intro f hf
   have hfS : f S = false := by simpa using! hf 0 (by omega)
-  -- TWO OBSTACLES, BOTH ABOUT SYNTAX RATHER THAN CONTENT, AND ONE ANSWER TO BOTH.
-  --   (i) `Com.useq` is a CONSTRUCTOR, so `Com.useq Com.cskip A` is NOT the term `A` -- only
+  -- Two obstacles, both about syntax rather than content, and one answer to both.
+  --   (i) `Com.useq` is a constructor, so `Com.useq Com.cskip A` is not the term `A` -- only
   --       `c_eval` of the two agree, which is what `marCell_channel`'s docstring calls the
   --       association bridge.
-  --   (ii) `pureOf` is declared TWICE (`Corpus/Rail` and `CircTwoRailBridge`); `MxLC` is stated
+  --   (ii) `pureOf` is declared twice (`Corpus/Rail` and `CircTwoRailBridge`); `MxLC` is stated
   --       with the first and `mxInto_chan_mixture` with the second.
-  --   `rw` needs a SYNTACTIC match and fails on both.  `refine`/`exact` check up to DEFEQ and
+  --   `rw` needs a syntactic match and fails on both.  `refine`/`exact` check up to defeq and
   --   see through both at once -- which is exactly why `marCell_channel` is a `:=` and not a
   --   tactic proof.
   refine Eq.trans (mxInto_chan_mixture dim F S hF hS hFS Com.cskip (fun _ _ => rfl) f hfS) ?_

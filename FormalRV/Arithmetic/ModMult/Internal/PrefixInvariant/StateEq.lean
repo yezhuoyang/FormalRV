@@ -329,7 +329,7 @@ Composes:
   115) to read the initial accumulator from the encoded input state;
 - a prefix state-equality (`_prefix_state_eq_qstart`) by induction on
   `k`, consuming `_step_state_eq_qstart` (above) + the
-  q_start-INDEPENDENT `modmult_acc_spec` recurrence;
+  q_start-independent `modmult_acc_spec` recurrence;
 - a prefix target-decode corollary (`_prefix_target_decode_qstart`);
 - the main theorem `_const_gate_target_decode_qstart`, closed via the
   q_start-independent `_acc_spec_eq_mul_mod`. -/

@@ -28,7 +28,7 @@ open FormalRV.QParamSpec.CorpusShor
 open FormalRV.Arithmetic
 
 /-!
-# THE `groverOracle` ROW OF `Grover.prog`, BOTH ARMS
+# The `groverOracle` row of `Grover.prog`, both arms
 
 ```
 gadget groverOracle[q: anc + n - 2](n, s, anc):
@@ -41,34 +41,34 @@ gadget groverOracle[q: anc + n - 2](n, s, anc):
       X(i)
 ```
 
-`groverOracle` is `mcz` CONJUGATED BY AN X-MASK, and its `ensures` is `mcz`'s with the marked word
+`groverOracle` is `mcz` conjugated by an X-mask, and its `ensures` is `mcz`'s with the marked word
 moved from `2ⁿ-1` to `s`: `grvMark(s, α)(x) = α(x) − 2·δ(x,s)·α(s)`.  Its `assumes` writer is
-`mcz`'s VERBATIM (`mczW` / `mczKet` are reused unchanged), so everything new here is the mask.
+`mcz`'s verbatim (`mczW` / `mczKet` are reused unchanged), so everything new here is the mask.
 
-**THE ROW IS PROVED ONCE, AT A SYMBOLIC `n`.**  `groverOracle_correct_of_kernel` takes the
-sandwiched kernel as a PARAMETER — a `BaseCom`, its conjugating matrix, and one hypothesis saying
+**The row is proved once, at a symbolic `n`.**  `groverOracle_correct_of_kernel` takes the
+sandwiched kernel as a parameter — a `BaseCom`, its conjugating matrix, and one hypothesis saying
 the matrix is the sign "every one of the `n` input wires is set" — and both arms of `mcz`'s own
 compile-time `if n - 2 ≠ 0` are then instantiations of it (§O9).  Nothing about the mask, the Σ or
 `grvMark` is proved twice.
 
-**THE SIGN IS CARRIED ON BITS, NOT ON A NUMBER.**  `mczMat_on_input_band` (§M10b) is stated at
-the literal word `writeBits (strideWires 0 1 n) x 0`; the MASKED state is not that term, and
-manufacturing the masked NUMBER `x ⊕ ((2ⁿ-1) ⊕ s)` would drag `Nat.xor` bounds in for nothing.
-`acFold_conj` (§O4) restates the AND-chain's top ancilla as the CONJUNCTION of the low wires — a
-statement about `BasisFn`s — and `mczMat_sign_bits` takes the marker as a `Bool` PARAMETER with an
+**The sign is carried on bits, not on a number.**  `mczMat_on_input_band` (§M10b) is stated at
+the literal word `writeBits (strideWires 0 1 n) x 0`; the masked state is not that term, and
+manufacturing the masked number `x ⊕ ((2ⁿ-1) ⊕ s)` would drag `Nat.xor` bounds in for nothing.
+`acFold_conj` (§O4) restates the AND-chain's top ancilla as the conjunction of the low wires — a
+statement about `BasisFn`s — and `mczMat_sign_bits` takes the marker as a `Bool` parameter with an
 `↔` characterisation, so the oracle simply supplies `decide (x = s)`.
 
 `oracleMat_act` (§O7) is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
 `ConjBy`/`PermAct` pair (`BasisAct.conj_perm` in `FormalRV/Examples/Grover/Iterate.lean` is stated over `Square dim`/`BasisAct`, a
 different column that the rail does not import).  The mask cancels because `maskFold_involutive`,
-which is proved POINTWISE — the cells commute, and a fold-level involution argument would have had
+which is proved pointwise — the cells commute, and a fold-level involution argument would have had
 to say so.
 
-**THE `.prog`'s `if (s >> i) % 2 = 0:` PARSES WITH THE BRANCHES SWAPPED.**  `Parser.lean:1029`
+**The `.prog`'s `if (s >> i) % 2 = 0:` parses with the branches swapped.**  `Parser.lean:1029`
 returns `(GPred.testBit s i, NEGATED)` and `Parser.lean:1222` turns the polarity bit into
-`Circ.ite p b a`, so the parse is `ite (testBit s i) skip (X i)` — `skip` in the THEN arm.  Reading
+`Circ.ite p b a`, so the parse is `ite (testBit s i) skip (X i)` — `skip` in the then arm.  Reading
 the source text instead of the parse would have produced the mask with the polarity flipped, and
-`maskCell_lower_G` REFUSES that (checked as a negative control).
+`maskCell_lower_G` refuses that (checked as a negative control).
 
 Both `_lower` pins are at `off = 0`, like every other row in this lane: they compose
 `mcz_lower_G`, which is itself stated only at `0`.  Generalising the offset is a `mcz`/`andChain`
@@ -97,8 +97,8 @@ def xA (q : Nat) (f : BasisFn) : BasisFn := update f q (!f q)
 
 noncomputable abbrev xCom (dim q : Nat) : BaseCom dim := Com.embedU (BaseUCom.X q)
 
-/-- the mask CELL: an `X` exactly where `s`'s bit is ZERO.  `Com.cskip` sits in the `testBit`
-    arm because that is where the PARSE puts it — see the header. -/
+/-- the mask cell: an `X` exactly where `s`'s bit is zero.  `Com.cskip` sits in the `testBit`
+    arm because that is where the parse puts it — see the header. -/
 noncomputable def maskCell (dim s k : Nat) : BaseCom dim :=
   if Nat.testBit s k then Com.cskip else xCom dim k
 
@@ -125,7 +125,7 @@ theorem maskCom_conj (dim s n : Nat) : ConjBy (maskCom dim s n) (maskMat dim s n
       · rw [ite_eq_right hb, ite_eq_right hb]; exact conjBy_embedU _)
     (List.range n) _ _ conjBy_cskip
 
-/-- the `X` companion of §M3's `permAct_ccx`.  RAIL MATERIAL, like the rest of §M2–§M3. -/
+/-- the `X` companion of §M3's `permAct_ccx`.  Rail material, like the rest of §M2–§M3. -/
 theorem permAct_x {dim : Nat} (q : Nat) (hq : q < dim) :
     PermAct (uc_eval (BaseUCom.X q : BaseUCom dim)) (xA q) := by
   intro g
@@ -188,7 +188,7 @@ theorem maskFold_ge (s : Nat) (g : BasisFn) (n w : Nat) (hw : n ≤ w) :
     maskFold s n g w = g w :=
   maskFold_off s g w n (fun hm => absurd (List.mem_range.mp hm) (by omega))
 
-/-- the X-mask, READ OFF: inside the band a wire is flipped exactly where `s` is ZERO. -/
+/-- the X-mask, read off: inside the band a wire is flipped exactly where `s` is zero. -/
 theorem maskFold_at (s : Nat) (g : BasisFn) :
     ∀ n i, i < n → maskFold s n g i = xor (g i) (!Nat.testBit s i) := by
   intro n
@@ -210,7 +210,7 @@ theorem maskFold_at (s : Nat) (g : BasisFn) :
       · rw [maskAct_off _ _ _ _ hip]
         exact ih i (by omega)
 
-/-- the hypothesis `conj_perm` consumes — proved POINTWISE, because the cells commute. -/
+/-- the hypothesis `conj_perm` consumes — proved pointwise, because the cells commute. -/
 theorem maskFold_involutive (s n : Nat) (g : BasisFn) :
     maskFold s n (maskFold s n g) = g := by
   funext w
@@ -228,7 +228,7 @@ theorem xLit_lower_G (genv : GadgetEnv) (dim q F : Nat) (env venv : List (String
   simp only [Nat.zero_add]
   rw [Gate.toUCom_X]
 
-/-- **THE COMPILE-TIME `if` INSIDE A LOOP BODY.**  `elab_ite` resolves the predicate at
+/-- **The compile-time `if` inside a loop body.**  `elab_ite` resolves the predicate at
     elaboration time against the loop's own binding of `i`, so the cell is a `BaseCom`-level `if`
     on `Nat.testBit s k` and nothing conditional survives into the circuit. -/
 theorem maskCell_lower_G (dim s k F : Nat) (env venv : List (String × Nat)) :
@@ -311,9 +311,9 @@ theorem groverOracle_lower_G_n2 (dim s anc F : Nat) (env venv : List (String × 
 
 /-! ## §O5 The sign kernel, on bits -/
 
-/-- the AND chain's TOP ancilla is the CONJUNCTION of the low wires — stated on BITS, so
-    no `Nat` has to be manufactured for the X-MASKED word.  (`acFold_at` gives the same fact
-    against a NUMBER `x`; the masked state has no such number to hand.) -/
+/-- the AND chain's top ancilla is the conjunction of the low wires — stated on bits, so
+    no `Nat` has to be manufactured for the X-masked word.  (`acFold_at` gives the same fact
+    against a number `x`; the masked state has no such number to hand.) -/
 theorem acFold_conj (m0 anc : Nat) (hanc : m0+3 ≤ anc) (g : BasisFn)
     (hy : ∀ p, p ≤ m0 → g (anc+p) = false) :
     ∀ m, m ≤ m0 →
@@ -351,9 +351,9 @@ theorem acFold_conj (m0 anc : Nat) (hanc : m0+3 ≤ anc) (g : BasisFn)
       · intro h
         exact ⟨h (p+2) (by omega), fun i hi => h i (by omega)⟩
 
-/-- **THE `mcz` KERNEL, ON BITS.**  On a clean-ancilla assignment the whole AND-chain /
-    `CZ` / uncompute sandwich is the SIGN `-1` exactly when every one of the `n` input wires is
-    set.  The marker is a `Bool` PARAMETER plus its `↔` characterisation, so a caller may supply
+/-- **The `mcz` kernel, on bits.**  On a clean-ancilla assignment the whole AND-chain /
+    `CZ` / uncompute sandwich is the sign `-1` exactly when every one of the `n` input wires is
+    set.  The marker is a `Bool` parameter plus its `↔` characterisation, so a caller may supply
     any decision procedure it likes — the oracle supplies `decide (x = s)`, and no `Decidable`
     instance for a `∀ i < n` has to be conjured inside an `if`. -/
 theorem mczMat_sign_bits (dim m0 anc : Nat) (hanc : m0+3 ≤ anc) (hdim : anc+(m0+3) ≤ dim)
@@ -379,7 +379,7 @@ theorem mczMat_sign_bits (dim m0 anc : Nat) (hanc : m0+3 ≤ anc) (hdim : anc+(m
   · rw [ite_eq_left (hiff.mpr hbv), ite_eq_left hbv]
   · rw [ite_eq_right (fun hc => hbv (hiff.mp hc)), ite_eq_right hbv]
 
-/-- the `n = 2` arm's kernel: the bare `CZ(0,1)`, in the SAME shape. -/
+/-- the `n = 2` arm's kernel: the bare `CZ(0,1)`, in the same shape. -/
 theorem czMat_sign_bits (dim : Nat) (h0 : 0 < dim) (h1 : 1 < dim)
     (g : BasisFn) (b : Bool) (hb : b = true ↔ ∀ i, i < 2 → g i = true) :
     uc_eval (FormalRV.SQIRPort.controlled_Rz 0 1 (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))
@@ -429,8 +429,8 @@ theorem gr_grvMark_value (F : Nat) (c : Ctx) (sv j : Nat)
       evalF_lit_any, toN_natCast, toN_natCast, hc2a]
   norm_num
 
-/-- ANTI-VACUITY on the SPEC side: at the marked word the parsed `ensures` amplitude really is
-    the NEGATION of the `assumes` amplitude, so `grvMark` is not the identity. -/
+/-- Anti-vacuity on the spec side: at the marked word the parsed `ensures` amplitude really is
+    the negation of the `assumes` amplitude, so `grvMark` is not the identity. -/
 theorem grvMark_flips_the_marked_amplitude (F : Nat) (c : Ctx) (sv : Nat)
     (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
     (hx : c.lookupVar "x" = ((sv : Nat) : ℂ)) :
@@ -454,7 +454,7 @@ theorem eq_of_lowBits (n x y : Nat) (hx : x < 2^n) (hy : y < 2^n)
 
 /-! ## §O7 the conjugated sign, and one branch of the Σ -/
 
-/-- `X-mask ⨾ K ⨾ X-mask` is the kernel's sign RE-INDEXED, and the mask cancels because it
+/-- `X-mask ⨾ K ⨾ X-mask` is the kernel's sign re-indexed, and the mask cancels because it
     is its own inverse.  This is `Grover.L1.BasisAct.conj_perm`'s content on the corpus rail's own
     `PermAct`/`ConjBy` pair. -/
 theorem oracleMat_act (dim s n : Nat) (hn : n ≤ dim)
@@ -558,9 +558,9 @@ theorem oracle_branch (F : Nat) (dim n s anc j : Nat) (cx : Ctx)
 /-! ## §O8 The row, once, at a symbolic `n` -/
 
 set_option maxHeartbeats 4000000 in
-/-- **THE `groverOracle` ROW, KERNEL-PARAMETRIC.**  Everything that is about the ORACLE —
+/-- **The `groverOracle` row, kernel-parametric.**  Everything that is about the oracle —
     the X-mask, the Σ, `grvMark` — is here, at a symbolic `n`; everything that is about the
-    MULTI-CONTROLLED `Z` is in the `hsign` hypothesis.  Both arms of `mcz`'s compile-time
+    multi-controlled `Z` is in the `hsign` hypothesis.  Both arms of `mcz`'s compile-time
     `if n - 2 ≠ 0` are instantiations (§O9). -/
 theorem groverOracle_correct_of_kernel (F : Nat) (c : Ctx) (dim n s anc : Nat)
     (K : BaseCom dim) (MK : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (hK : ConjBy K MK)
@@ -648,7 +648,7 @@ theorem groverOracle_meets_its_spec_n2 (F : Nat) (c : Ctx) (dim s anc : Nat)
 
 /-! ## §O10 Anti-vacuity -/
 
-/-- THE CIRCUIT SIDE: the oracle really is `-1` at the SEARCHED word `s` — so `oracleMat` is
+/-- The circuit side: the oracle really is `-1` at the searched word `s` — so `oracleMat` is
     not the identity, the mask is not cancelling the sign, and the row is not a fixed-point
     claim. -/
 theorem groverOracle_flips_the_marked_word (dim m0 s anc : Nat)
@@ -677,9 +677,9 @@ theorem groverOracle_flips_the_marked_word (dim m0 s anc : Nat)
       (mczMat_sign_bits dim m0 anc hanc hdim _ hy true ⟨fun _ => hall, fun _ => rfl⟩)
   simpa using! h
 
-/-- **THE PARAMETER POINT, AND WHY IT IS REAL.**  `n = 4`, i.e. `m0 = 1`, so the AND-chain's
-    `List.range m0` really has a cell (at `n = 3` it is the EMPTY fold and no chain cell would be
-    exercised).  `s = 5 = 0b0101`, so the X-mask's compile-time `if` takes BOTH arms — `X` on wires
+/-- **The parameter point, and why it is real.**  `n = 4`, i.e. `m0 = 1`, so the AND-chain's
+    `List.range m0` really has a cell (at `n = 3` it is the empty fold and no chain cell would be
+    exercised).  `s = 5 = 0b0101`, so the X-mask's compile-time `if` takes both arms — `X` on wires
     1 and 3, nothing on wires 0 and 2 — and a mask that was constantly-`skip` or constantly-`X`
     would not be tested.  `anc = 4`, `dim = 8`. -/
 abbrev grOracleWitCtx : Ctx :=
@@ -691,8 +691,8 @@ theorem grOracleWit_mask_takes_both_arms :
     maskCell 8 5 2 = (Com.cskip : BaseCom 8) ∧ maskCell 8 5 3 = xCom 8 3 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- THE LOAD-BEARING ANTI-VACUITY WITNESS: the lowering is PRODUCED here, not assumed, and the
-    `Ctx` is CONSTRUCTED rather than hypothesised. -/
+/-- The load-bearing anti-vacuity witness: the lowering is produced here, not assumed, and the
+    `Ctx` is constructed rather than hypothesised. -/
 theorem groverOracle_row_holds_at_a_real_loop_cell :
     ∃ C : BaseCom 8,
       (FormalRV.QParam.elabAt grGadgets [] 12 []
@@ -703,7 +703,7 @@ theorem groverOracle_row_holds_at_a_real_loop_cell :
     groverOracle_meets_its_spec 0 grOracleWitCtx 8 1 5 4 rfl rfl rfl (by norm_num)
       (by omega) (by omega) 0 [] [] _ (groverOracle_lower_G 8 1 5 4 0 [] [])⟩
 
-/-- …and the block's OWN precondition column — `∀α` binder and the `s < 2ⁿ` conjunct included —
+/-- …and the block's own precondition column — `∀α` binder and the `s < 2ⁿ` conjunct included —
     holds at that point. -/
 theorem groverOracle_pre_holds_at_the_witness :
     grOracleReq.pre grDefs (0+2) grOracleWitCtx := by

@@ -5,7 +5,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowe
 
 /-! # The measured no-carry adder, coherently
 
-`gidneyAddNoCarry`'s lowered command (`ConstAdders.addNoCarryComAt`) on a PAIR of labels
+`gidneyAddNoCarry`'s lowered command (`ConstAdders.addNoCarryComAt`) on a pair of labels
 `|f⟩⟨g|`, hence on every superposition of its data rails: the forward sweep and the cascade are
 unitary basis actions; every measured release cell is
 `MeasuredUncompute.phaseRelease_pair_cancel` — its phase fix cancels because the carry wire holds
@@ -296,7 +296,7 @@ theorem addNoCarry_pair (dim off J CB : Nat) (hcb : off + 3 * (J + 2) ≤ CB)
   exact rev_pair dim off J CB hcb hcd f g _ _ (cas_props off J f hfc) (cas_props off J g hgc)
     hfr hgr (J + 1) le_rfl
 
-/-- `gidneyAddNoCarry`'s command on ANY superposition of labels with clean carries and clean
+/-- `gidneyAddNoCarry`'s command on any superposition of labels with clean carries and clean
 records: the label action on every branch, tensored with the uniform record mixture.  No
 normalisation, no distinctness of the family's labels, arbitrary spectators. -/
 theorem addNoCarry_superposition {ι : Type} (dim off J CB : Nat) (hcb : off + 3 * (J + 2) ≤ CB)

@@ -24,12 +24,12 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §14c The cost witnesses — read off the frozen leaf costs, and spelled to match the spec
 
-THE SPELLING IS LOAD-BEARING, and §11f already paid for learning it: `toff` is written
-`2 * (bits * (2 * bits))` and NOT `4 * bits^2` because that is the ORDER the `define` chain
+The spelling is load-bearing, and §11f already paid for learning it: `toff` is written
+`2 * (bits * (2 * bits))` and not `4 * bits^2` because that is the order the `define` chain
 `toffMulInPlace → toffMulAccConst → toffRelocAdder` evaluates in. -/
 
-/-- **THE NON-CONSTANT CELL, AS A ℕ.**  Trip `i` prepares `(cst·2^i) mod 2^bits`, so the
-    Clifford count of `mulAccConst` is a Σ over a popcount whose ARGUMENT moves with the index.
+/-- **The non-constant cell, as A ℕ.**  Trip `i` prepares `(cst·2^i) mod 2^bits`, so the
+    Clifford count of `mulAccConst` is a Σ over a popcount whose argument moves with the index.
     This is exactly the `.prog`'s `cliffMulAccConst`, spelled in ℕ. -/
 def mulAccCliffN (bits cst : Nat) : Nat :=
   ∑ i ∈ Finset.range bits,

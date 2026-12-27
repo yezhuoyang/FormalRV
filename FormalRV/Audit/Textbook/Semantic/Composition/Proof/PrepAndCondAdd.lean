@@ -56,7 +56,7 @@ file.  `xorLow`/`testBit_xorLow` remain because `prepMasked` (§N.11) states its
 
 /-! ## the value the `ensures` names
 
-`xorLow` and `testBit_xorLow` are NOT `prepConst`'s.  `prepMasked` (§N.11) runs the SAME loop
+`xorLow` and `testBit_xorLow` are not `prepConst`'s.  `prepMasked` (§N.11) runs the same loop
 under an external control and states its fold with them (`pm_fold`, `:2867`), so they stay here
 even though `prepConst` itself no longer needs them. -/
 
@@ -196,18 +196,18 @@ theorem prepConst_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
       (SExpr.app "xorN" [.var "bits", .var "u", .var "cst"])) = xorNN bits ju C :=
     valN_toN (sh_xorN_value ju C bits F cc _ _ _ hn hu hC)
   refine ⟨?_, ?_⟩
-  · -- (A) THE ENCODING BRIDGE.  `basisOf`'s `.ketE` arm IS a `writeBits` of exactly this value
-    --     (`QParamMeaning.lean:90`), so the bridge is the BAND rewrite and nothing else.
+  · -- (A) The encoding bridge.  `basisOf`'s `.ketE` arm is a `writeBits` of exactly this value
+    --     (`QParamMeaning.lean:90`), so the bridge is the band rewrite and nothing else.
     simp only [basisOf, wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _)]
-  · -- (B) THE OLD THEOREM, PER CELL.  `cuccaro_prepareConstRead_at_read` (`CuccaroAddConst.lean:82`)
-    --     IS the content; the corpus supplies only the band index and the `define` value.
+  · -- (B) The old theorem, per cell.  `cuccaro_prepareConstRead_at_read` (`CuccaroAddConst.lean:82`)
+    --     Is the content; the corpus supplies only the band index and the `define` value.
     intro p hp
     simp only [writerCells, wires_pc shDefs (F + (bits+1)) cc B bits (hb _) (hn _), hXN,
                List.mem_map] at hp
     obtain ⟨q, hq, rfl⟩ := hp
     obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
     refine ⟨by simp only [hqe]; omega, ?_⟩
-    -- the two shelves index the SAME wire in two spellings: `cuccaro_prepareConstRead_at_read`
+    -- the two shelves index the same wire in two spellings: `cuccaro_prepareConstRead_at_read`
     --   wants `B + 2*j + 2` (the prior design's read position) and `writeBits_stride_at` wants
     --   `(B+2) + 2*j` (a stride band from `B+2`).  Both `rw`s are needed, in this order.
     simp only [hqe, valN_toN (hu _)]
@@ -229,7 +229,7 @@ theorem prepConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C : Nat)
   cases hC2
   exact prepConst_correct F c dim bits B C hnc hbc hcc hdim
 
-/-- ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering. -/
+/-- Anti-vacuity at a real setting, `hC` from the corpus's own lowering. -/
 theorem prepConst_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
     (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) :
@@ -288,13 +288,13 @@ theorem pmCell_basis (dim B C FL k : Nat) (ht : B + 2*k + 2 < dim) (hf : FL < di
 
 /-! ### the fold, pointwise — the form a composite needs
 
-The band form below says what the loop does to a state that IS a band write.  A composite's
+The band form below says what the loop does to a state that is a band write.  A composite's
 mid-state is not: after `condAdd`'s adder runs, the `a` register holds `f * cst` but the whole
 state is `Gate.applyNat …`, not a `writeBits`.  So the primitive characterisation has to be
-POINTWISE — what the loop does at ONE wire, from ANY state — and the band form is then a
+pointwise — what the loop does at one wire, from any state — and the band form is then a
 corollary of it rather than the other way round. -/
 
-/-- ONE cell, at its own wire. -/
+/-- One cell, at its own wire. -/
 theorem pmAct_at (B C FL m : Nat) (X : BasisFn) :
     pmAct B C FL m X (B + 2*m + 2) = xor (X (B + 2*m + 2)) (Nat.testBit C m && X FL) := by
   unfold pmAct
@@ -304,7 +304,7 @@ theorem pmAct_at (B C FL m : Nat) (X : BasisFn) :
     simp only [Bool.not_eq_true] at hb
     rw [hb]; simp
 
-/-- ONE cell, anywhere else. -/
+/-- One cell, anywhere else. -/
 theorem pmAct_off (B C FL m : Nat) (X : BasisFn) (w : Nat) (h : w ≠ B + 2*m + 2) :
     pmAct B C FL m X w = X w := by
   unfold pmAct
@@ -344,7 +344,7 @@ theorem pm_fold_at (B C FL : Nat) (g : BasisFn) :
       · rw [pmAct_off B C FL m _ _ (by omega)]
         exact ih j (by omega) (fun i hi => hFL i (by omega))
 
-/-- the BAND form, now a COROLLARY of the pointwise pair. -/
+/-- the band form, now a corollary of the pointwise pair. -/
 theorem pm_fold (B C FL bits u : Nat) (init : BasisFn) (Cm : Nat)
     (hCm : ∀ k, Nat.testBit Cm k = (Nat.testBit C k && init FL))
     (hoff : ∀ i, i < bits → FL ≠ (B+2) + 2*i) :
@@ -503,7 +503,7 @@ theorem prepMasked_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
     fun f => valN_var _ _ _ _ _ (by rw [hccx]; rfl)
   have hjf2 : jf < 2 := by simpa [valN_toN (evalF_lit_any shDefs (F + (bits+1))
     (c.withVar "u" ((ju : Nat) : ℂ)) 2)] using! hjf
-  -- the ASSUMES state, named
+  -- the assumes state, named
   have hpre : basisOf shDefs (F + (bits+1)) cc
       ((Writer.ketE (.var "f") (Band.one Space.q (.var "flag"))).tensor
         (Writer.ketE (.var "u") pmBand)) (fun _ => false)
@@ -570,8 +570,8 @@ theorem prepMasked_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
   cases hC2
   exact prepMasked_correct F c dim bits B C FL hnc hbc hcc hfc hoff hdim hfd
 
-/-- ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering.  `flag = 5` is OFF the
-    band `q[2, 5 : 2)` = wires 2, 4 — the side condition is DISCHARGED, not assumed. -/
+/-- Anti-vacuity at a real setting, `hC` from the corpus's own lowering.  `flag = 5` is off the
+    band `q[2, 5 : 2)` = wires 2, 4 — the side condition is discharged, not assumed. -/
 theorem prepMasked_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
     (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :
@@ -584,7 +584,7 @@ theorem prepMasked_row_is_satisfiable (F : Nat) (c : Ctx)
 /-! ### the Cuccaro chains are local to their block — §12d's hypothesis, discharged
 
 `[base, base + 2n + 1)` is exactly the window the gadget headers declare, so this is the
-`q: base + 2*n + 1` of the `.prog` read as a THEOREM about the prior design's gate. -/
+`q: base + 2*n + 1` of the `.prog` read as a theorem about the prior design's gate. -/
 
 theorem cuccaro_MAJ_within (lo hi q : Nat) (h1 : lo ≤ q) (h2 : q + 2 < hi) :
     gWithin lo hi (cuccaro_MAJ q (q+1) (q+2)) :=
@@ -648,9 +648,9 @@ gadget condAdd[q: base + 2*bits + 1](bits, base, cst, flag):
 Three quotes of an env-general pin and two uses of §13's `toBaseCom_seq`.  No `rfl` over the
 composite, no re-derivation of either child.
 
-**THE THREE STATEMENTS DO NOT ELABORATE AT THE SAME FUEL.**  `instantiate`'s `.seq` arm
-DECREMENTS (`elab_seq` is a homomorphism `f+1 ↦ f`, not at a fixed fuel), and the body is parsed
-RIGHT-nested as `s₁ ⨾ (s₂ ⨾ s₃)`.  So from an outer `F+11`: the body is at `F+10`, `s₁` at `F+9`,
+**The three statements do not elaborate at the same fuel.**  `instantiate`'s `.seq` arm
+decrements (`elab_seq` is a homomorphism `f+1 ↦ f`, not at a fixed fuel), and the body is parsed
+right-nested as `s₁ ⨾ (s₂ ⨾ s₃)`.  So from an outer `F+11`: the body is at `F+10`, `s₁` at `F+9`,
 and `s₂`/`s₃` at `F+8`.  A pin fixed at one fuel cannot serve all three positions — which is the
 whole reason the pins had to open in `F` first. -/
 
@@ -684,24 +684,24 @@ theorem condAdd_lower_G (dim bits B C FL F : Nat) (env venv : List (String × Na
 
 /-! ## §N.13 The `condAdd` row — the corpus's first composite, and what it cost
 
-The whole row is: the parse (§N.12), §13's `c_eval_useq_basis` applied twice, and THREE state
+The whole row is: the parse (§N.12), §13's `c_eval_useq_basis` applied twice, and three state
 facts.  No new mathematics about addition — `cuccaro_adder_correct_full` is quoted verbatim.
 
-    s₀  the parsed `assumes`      = `cuccaro_input_F B false 0 u` with the CONTROL written on top
+    s₀  the parsed `assumes`      = `cuccaro_input_F B false 0 u` with the control written on top
     s₁  after the first `prepMasked`  = the same with `a := f * cst`   — `input_F_a_congr`
     s₂  after the adder             = `update A flag (f)`             — §12d `applyNat_update_out`
-    s₃  after the second `prepMasked` — the `a` register XORs BACK TO ZERO
+    s₃  after the second `prepMasked` — the `a` register XORs back to zero
 
-**THE UNCOMPUTE IS WHY THE `Cm`-ABSTRACT `pm_fold` MATTERED.**  Both `prepMasked` calls run the
-SAME loop, but the first sees `a = 0` and loads `f*cst`, and the second sees `a = f*cst` and clears
+**The uncompute is why the `Cm`-abstract `pm_fold` mattered.**  Both `prepMasked` calls run the
+same loop, but the first sees `a = 0` and loads `f*cst`, and the second sees `a = f*cst` and clears
 it.  Reading the loop as "writes `xorN(bits, a, f*cst)`" covers both only because the constant is
 taken abstractly; a lemma phrased as "loads `f*cst`" would have needed a second, different lemma
 for the uncompute.
 
-**`f * cst` IS THE REASON THE BINDER BOUND IS LOAD-BEARING, AGAIN.**  `input_F_a_congr` says the
-encoding does not depend on `a` off the `a`-band — but ONLY because both candidates (`0` and
+**`f * cst` is the reason the binder bound is load-bearing, again.**  `input_F_a_congr` says the
+encoding does not depend on `a` off the `a`-band — but only because both candidates (`0` and
 `f * cst`) fit in `2^bits`, which needs `cst < 2^bits` from `requires` and `f < 2` from the binder.
-Drop either and the bridge is FALSE past the band, not merely unprovable. -/
+Drop either and the bridge is false past the band, not merely unprovable. -/
 
 abbrev pmF (B C FL bits : Nat) (g : BasisFn) : BasisFn :=
   (List.range bits).foldl (fun h i => pmAct B C FL i h) g
@@ -736,10 +736,10 @@ abbrev caAssumesW : Writer :=
     (Writer.ketConst false caEven)).tensor
     (Writer.ketE (.var "f") (Band.one Space.q (.var "flag")))
 
-/-- the `condAdd` ensures writer, OPEN IN THE `cst` SLOT.
-    `condSub`'s parsed `assumes` is BYTE-IDENTICAL to `condAdd`'s and its `ensures` differs in
+/-- the `condAdd` ensures writer, open in the `cst` slot.
+    `condSub`'s parsed `assumes` is byte-identical to `condAdd`'s and its `ensures` differs in
     exactly this one sub-expression (`2^bits - N` instead of `cst`).  The row is therefore a
-    PARAMETERISATION, not a second proof — which is the general move for any gadget that is another
+    parameterisation, not a second proof — which is the general move for any gadget that is another
     gadget at a different argument. -/
 abbrev caEnsuresWG (Ce : SExpr) : Writer :=
   (((Writer.ketConst false (Band.one Space.q (.var "base"))).tensor
@@ -767,7 +767,7 @@ theorem wires_ca_odd (de : DefEnv) (F : Nat) (c : Ctx) (B bits : Nat)
   congr 1
   omega
 
-/-- the `a` register is the ONLY place `cuccaro_input_F` reads its first argument, and only on
+/-- the `a` register is the only place `cuccaro_input_F` reads its first argument, and only on
     wires `B + 2*i + 2`.  Off that band the encoding does not depend on `a` at all — provided both
     candidates fit in `2^bits`, which is where the binder/`requires` bounds earn their keep. -/
 theorem input_F_a_congr (B bits a a' b w : Nat) (ha : a < 2^bits) (ha' : a' < 2^bits)
@@ -786,7 +786,7 @@ theorem input_F_a_congr (B bits a a' b w : Nat) (ha : a < 2^bits) (ha' : a' < 2^
           Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by omega) hm)),
           Nat.testBit_lt_two_pow (lt_of_lt_of_le ha' (Nat.pow_le_pow_right (by omega) hm))]
 
-/-- the ASSUMES state of `condAdd` IS Cuccaro's encoding with the `a` register CLEARED and
+/-- the assumes state of `condAdd` is Cuccaro's encoding with the `a` register cleared and
     the control qubit written on top. -/
 theorem condAdd_basisOf (F : Nat) (c : Ctx) (B bits FL ju jf : Nat)
     (hb : SExpr.evalF shDefs F c (SExpr.var "base") = (B : ℂ))
@@ -858,7 +858,7 @@ noncomputable abbrev caPM (dim B C FL bits : Nat) : BaseCom dim :=
   (List.range bits).foldl (fun acc k => Com.useq acc (pmCell dim 0 B C FL k)) Com.cskip
 
 set_option maxHeartbeats 4000000 in
-/-- **THE `condAdd` SHAPE**, stated once for every block that HAS it.  The `cst` slot is an
+/-- **The `condAdd` shape**, stated once for every block that has it.  The `cst` slot is an
     arbitrary `SExpr`; everything else — binders, `assumes`, the three bands, the control — is pinned
     by the caller's own `rfl`s.  `condAdd` and `condSub` are both instances. -/
 theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
@@ -907,9 +907,9 @@ theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
     · simpa using! hCb
   have hbitJC : ∀ k, Nat.testBit (jf * C) k = (Nat.testBit C k && Nat.testBit jf 0) := by
     intro k; interval_cases jf <;> simp
-  -- STATE 0: the parsed `assumes`
+  -- State 0: the parsed `assumes`
   have hs0 := condAdd_basisOf F cc B bits FL ju jf hb hn hu hfv hFLe hjuN
-  -- STATE 1: the first `prepMasked` LOADS `f * cst` into the `a` register
+  -- State 1: the first `prepMasked` loads `f * cst` into the `a` register
   have hs1 : pmF B C FL bits (update (cuccaro_input_F B false 0 ju) FL (Nat.testBit jf 0))
       = update (cuccaro_input_F B false (jf*C) ju) FL (Nat.testBit jf 0) := by
     funext w
@@ -926,7 +926,7 @@ theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
         rw [pmF_off B C FL bits _ w (fun i hi => hev i hi),
             update_neq _ _ _ _ hwFL, update_neq _ _ _ _ hwFL]
         exact input_F_a_congr B bits 0 (jf*C) ju w (Nat.two_pow_pos bits) hfCb hev
-  -- the PRIOR theorem, and the LOCALITY that lets the flag ride through it
+  -- the prior theorem, and the locality that lets the flag ride through it
   have hfull := cuccaro_adder_correct_full bits B (jf*C) ju hfCb hjuN
   have hwt : Gate.WellTyped dim (cuccaro_n_bit_adder_full bits B) :=
     Gate.WellTyped.mono hfull.1 (by omega)
@@ -959,14 +959,14 @@ theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
                hV, valN_toN hfv, List.mem_append] at hp
     simp only [hs0, hs1, hs2, ← hA]
     rcases hp with ((hp | hp) | hp) | hp
-    · -- the CARRY wire, restored to 0
+    · -- the carry wire, restored to 0
       simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
       subst hp
       refine ⟨by omega, ?_⟩
       rw [pmF_off B C FL bits _ B (fun i hi => by omega),
           update_neq _ _ _ _ (by omega : B ≠ FL)]
       exact hfull.2.2.2
-    · -- the SUM band
+    · -- the sum band
       simp only [List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+1) 2 bits q hq
@@ -977,7 +977,7 @@ theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
       have h := cuccaro_target_val_testBit bits B A q.2 hlt
       rw [hfull.2.1] at h
       rw [← h, Nat.add_comm (jf*C) ju]
-    · -- the `a` register, UNCOMPUTED by the second `prepMasked`
+    · -- the `a` register, uncomputed by the second `prepMasked`
       simp only [List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem (B+2) 2 bits q hq
@@ -989,12 +989,12 @@ theorem condAdd_shape_correct (b : SpecBlock) (Ce : SExpr)
       rw [hfull.2.2.1] at h
       rw [← h, hbitJC q.2]
       cases Nat.testBit C q.2 <;> cases Nat.testBit jf 0 <;> simp
-    · -- the CONTROL, untouched throughout
+    · -- the control, untouched throughout
       simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
       subst hp
       refine ⟨hfd, ?_⟩
       rw [pmF_off B C FL bits _ FL (fun i hi => hoffb i hi), update_eq]
-  · -- the CHANNEL: §13, twice
+  · -- the channel: §13, twice
     simp only [hs0]
     exact c_eval_useq_basis _ _ _ _ hpm
       (fun g => c_eval_useq_basis _ _ _ _ (c_eval_gateCom _ hwt) hpm g) _
@@ -1014,8 +1014,8 @@ theorem condAdd_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
     (fun _ _ => valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hcc))
     hfc hCb hFLout hdim hfd
 
-/-- **THE TWO HALVES MEET** for `condAdd` — the corpus's first COMPOSITE row.
-    `G` (the elaboration fuel) and `F` (the spec fuel) are INDEPENDENT: the parse needs enough
+/-- **The two halves meet** for `condAdd` — the corpus's first composite row.
+    `G` (the elaboration fuel) and `F` (the spec fuel) are independent: the parse needs enough
     fuel to inline three statements, the obligation needs none at all because `condAdd`'s value
     expression calls no `define`. -/
 theorem condAdd_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
@@ -1033,9 +1033,9 @@ theorem condAdd_meets_its_spec (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
   cases hC2
   exact condAdd_correct F c dim bits B C FL hnc hbc hcc hfc hCb hFLout hdim hfd
 
-/-- ANTI-VACUITY at a real setting, with `hC` taken from the corpus's own lowering.
-    `bits = 2`, `base = 0`, `cst = 3`, `flag = 5`: the control is ABOVE the block `[0, 5)`, so
-    `hFLout` is DISCHARGED rather than assumed, and `cst = 3 < 4 = 2^bits`. -/
+/-- Anti-vacuity at a real setting, with `hC` taken from the corpus's own lowering.
+    `bits = 2`, `base = 0`, `cst = 3`, `flag = 5`: the control is above the block `[0, 5)`, so
+    `hFLout` is discharged rather than assumed, and `cst = 3 < 4 = 2^bits`. -/
 theorem condAdd_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((2 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
     (hcc : c.lookupVar "cst" = ((3 : Nat) : ℂ)) (hfc : c.lookupVar "flag" = ((5 : Nat) : ℂ)) :

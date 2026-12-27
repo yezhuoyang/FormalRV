@@ -58,7 +58,7 @@ def signFlip (mark : (Nat → Bool) → Bool) : (Nat → Bool) → ℂ :=
   fun g => if mark g then -1 else 1
 
 /-- The language's `Circ.Z q = Circ.Rz q 0` lowers at angle `-(π / 2^0) = -π`, whose phase is `-1`.
-    So `Z` IS a sign flip at the labels with wire `n` set. -/
+    So `Z` is a sign flip at the labels with wire `n` set. -/
 theorem BasisAct.langZ (dim n : Nat) (h : n < dim) :
     BasisAct dim (uc_eval (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) n : BaseUCom dim))
       (signFlip (fun g => g n)) id := by
@@ -69,7 +69,7 @@ theorem BasisAct.langZ (dim n : Nat) (h : n < dim) :
   by_cases hg : g n <;> simp [hg, FormalRV.SQIRPort.exp_neg_pi_I]
 
 /-- The language's `Circ.CZ a b = Circ.ctrl a (Circ.Rz b 0)` lowers to `controlled_Rz a b (-π)`,
-    a sign flip at exactly the labels with BOTH wires set.  This is the `n = 2` kernel of `mcz`,
+    a sign flip at exactly the labels with both wires set.  This is the `n = 2` kernel of `mcz`,
     and the general shape every multi-controlled `Z` must be shown to have. -/
 theorem BasisAct.langCZ (dim q t : Nat) (hq : q < dim) (ht : t < dim) (hqt : q ≠ t) :
     BasisAct dim (uc_eval (FormalRV.Framework.BaseUCom.controlled_Rz q t
@@ -82,11 +82,11 @@ theorem BasisAct.langCZ (dim q t : Nat) (hq : q < dim) (ht : t < dim) (hqt : q �
   by_cases h1 : g q = true <;> by_cases h2 : g t = true <;>
     simp [h1, h2, FormalRV.SQIRPort.exp_neg_pi_I]
 
-/-- **L1(a) — THE ORACLE HALF.**  A unitary whose basis action is a SIGN FLIP at the marked
+/-- **L1(a) — the oracle half.**  A unitary whose basis action is a sign flip at the marked
     labels sends `superOf dim S α F` to `superOf dim S α₁ F` with
 
-      * the SAME index set `S`,
-      * the SAME label map `F`,
+      * the same index set `S`,
+      * the same label map `F`,
       * `α₁ x = if mark (F x) then -(α x) else α x`   — the concrete amplitude function.
 
     ∀ `dim`, ∀ `ι`, ∀ `S`, ∀ `α`, ∀ `F`, ∀ `mark`.  No normalisation, no injectivity of `F`. -/
@@ -105,7 +105,7 @@ theorem oracle_half {dim : Nat} {M : Square dim} {mark : (Nat → Bool) → Bool
 
 /-! ### §1.1 The X-mask conjugation — how `mcz`'s sign flip becomes the ORACLE's sign flip -/
 
-/-- Conjugating a DIAGONAL action by a PERMUTATION action re-indexes the phase and keeps the action
+/-- Conjugating a diagonal action by a permutation action re-indexes the phase and keeps the action
     diagonal.  Exactly the Grover oracle's shape: `X-mask ⨾ mcz ⨾ X-mask`. -/
 theorem BasisAct.conj_perm {dim : Nat} {P Q D : Square dim} {φ : (Nat → Bool) → ℂ}
     {π σ : (Nat → Bool) → (Nat → Bool)}
@@ -121,7 +121,7 @@ theorem BasisAct.conj_perm {dim : Nat} {P Q D : Square dim} {φ : (Nat → Bool)
 
 /-! ### §1.2 The X-mask band, ∀-parametrically in the band width -/
 
-/-- Flip every wire of the band `[base, base+n)` at which the mask bit `p` is FALSE.  For the Grover
+/-- Flip every wire of the band `[base, base+n)` at which the mask bit `p` is false.  For the Grover
     oracle `p i = Nat.testBit s i`, so this is exactly "X-mask the zero bits of `s`". -/
 def maskPerm (base : Nat) (p : Nat → Bool) (n : Nat) (g : Nat → Bool) : Nat → Bool :=
   fun j => if base ≤ j ∧ j < base + n ∧ p (j - base) = false then !g j else g j
@@ -130,7 +130,7 @@ theorem maskPerm_zero (base : Nat) (p : Nat → Bool) (g : Nat → Bool) :
     maskPerm base p 0 g = g := by
   funext j; simp only [maskPerm]; rw [ite_eq_right]; omega
 
-/-- **THE MASK IS SELF-INVERSE** — the hypothesis `conj_perm` consumes. -/
+/-- **The mask is self-inverse** — the hypothesis `conj_perm` consumes. -/
 theorem maskPerm_involutive (base : Nat) (p : Nat → Bool) (n : Nat) (g : Nat → Bool) :
     maskPerm base p n (maskPerm base p n g) = g := by
   funext j
@@ -139,7 +139,7 @@ theorem maskPerm_involutive (base : Nat) (p : Nat → Bool) (n : Nat) (g : Nat �
   · rw [ite_eq_left h, ite_eq_left h, Bool.not_not]
   · rw [ite_eq_right h, ite_eq_right h]
 
-/-- The X-mask band's matrix: an `X` on wire `base + k` exactly where the mask bit is FALSE. -/
+/-- The X-mask band's matrix: an `X` on wire `base + k` exactly where the mask bit is false. -/
 noncomputable def maskMat (dim base : Nat) (p : Nat → Bool) : Nat → Square dim
   | 0 => 1
   | k + 1 => (if p k then (1 : Square dim)
@@ -190,7 +190,7 @@ theorem maskPerm_succ (base : Nat) (p : Nat → Bool) (k : Nat) (g : Nat → Boo
         intro hc
         exact hb ⟨hc.1, by have := hc.2.1; omega, hc.2.2⟩
 
-/-- **THE X-MASK BAND IS A PERMUTATION ACTION, ∀ BAND WIDTH.**  Induction on `n`; nothing is
+/-- **The X-mask band is a permutation action, ∀ band width.**  Induction on `n`; nothing is
     instantiated. -/
 theorem BasisAct.maskBand (dim base : Nat) (p : Nat → Bool) :
     ∀ n, base + n ≤ dim →
@@ -225,11 +225,11 @@ theorem BasisAct.maskBand (dim base : Nat) (p : Nat → Bool) :
 
 /-! ### §1.3 The oracle, assembled — mask · (sign flip) · mask -/
 
-/-- **THE GROVER ORACLE'S BASIS ACTION, ∀-PARAMETRICALLY.**  Given ONLY that the kernel `D` between
+/-- **The Grover oracle's basis action, ∀-parametrically.**  Given only that the kernel `D` between
     the masks is a sign flip at `mark`, the whole `X-mask ⨾ D ⨾ X-mask` is a sign flip at
     `mark ∘ mask`.  For the shipped oracle `p i = Nat.testBit s i` and `mark g = ⋀_{i<n} g i`, so
     `mark (maskPerm base p n g)` is "`g` agrees with `s` on the band" — the single marked label.
-    That last sentence is PROVED in §6 (`masked_marks_exactly_one`); it was prose here. -/
+    That last sentence is proved in §6 (`masked_marks_exactly_one`); it was prose here. -/
 theorem BasisAct.maskedOracle (dim base : Nat) (p : Nat → Bool) (n : Nat) (hfit : base + n ≤ dim)
     {D : Square dim} {mark : (Nat → Bool) → Bool} (hD : BasisAct dim D (signFlip mark) id) :
     BasisAct dim (maskMat dim base p n * D * maskMat dim base p n)
@@ -238,7 +238,7 @@ theorem BasisAct.maskedOracle (dim base : Nat) (p : Nat → Bool) (n : Nat) (hfi
   exact (BasisAct.conj_perm hm hD hm (maskPerm_involutive base p n)).congr
     (fun _ => rfl) (fun _ => rfl)
 
-/-- **L1(a), END TO END.** -/
+/-- **L1(a), end to end.** -/
 theorem oracle_half_masked (dim base : Nat) (p : Nat → Bool) (n : Nat) (hfit : base + n ≤ dim)
     {D : Square dim} {mark : (Nat → Bool) → Bool} (hD : BasisAct dim D (signFlip mark) id)
     {ι : Type} (S : Finset ι) (α : ι → ℂ) (F : ι → (Nat → Bool)) :
@@ -250,7 +250,7 @@ theorem oracle_half_masked (dim base : Nat) (p : Nat → Bool) (n : Nat) (hfit :
 
 /-! ### §1.4 Non-vacuity controls -/
 
-/-- The oracle half is INHABITED at a real gate — the language's own `CZ`, at abstract `dim`. -/
+/-- The oracle half is inhabited at a real gate — the language's own `CZ`, at abstract `dim`. -/
 theorem oracle_half_is_inhabited (dim base q t : Nat) (p : Nat → Bool) (n : Nat)
     (hfit : base + n ≤ dim) (hq : q < dim) (ht : t < dim) (hqt : q ≠ t)
     {ι : Type} (S : Finset ι) (α : ι → ℂ) (F : ι → (Nat → Bool)) :
@@ -260,9 +260,9 @@ theorem oracle_half_is_inhabited (dim base q t : Nat) (p : Nat → Bool) (n : Na
                     then -(α x) else α x) F :=
   ⟨_, oracle_half_masked dim base p n hfit (BasisAct.langCZ dim q t hq ht hqt) S α F⟩
 
-/-- **THE `α' = α` DEGENERACY IS REAL.**  At `mark = fun _ => false` the conclusion of
-    `oracle_half` is discharged by the IDENTITY.  So `oracle_half` alone certifies nothing about the
-    shipped oracle: what does the work is the `BasisAct … (signFlip mark) id` INPUT together with a
+/-- **The `α' = α` degeneracy is real.**  At `mark = fun _ => false` the conclusion of
+    `oracle_half` is discharged by the identity.  So `oracle_half` alone certifies nothing about the
+    shipped oracle: what does the work is the `BasisAct … (signFlip mark) id` input together with a
     proof that `mark` is inhabited. -/
 theorem oracle_half_degenerates_at_empty_mark {dim : Nat}
     {ι : Type} (S : Finset ι) (α : ι → ℂ) (F : ι → (Nat → Bool)) :
@@ -273,12 +273,12 @@ theorem oracle_half_degenerates_at_empty_mark {dim : Nat}
 
 /-! ## §2. The diffusion half
 
-`H^⊗n` is NOT a `BasisAct`: it sends one basis vector to a `2^n`-term sum, so §0 does not reach it.
-Everything below is what the diffusion needs BESIDES that one fact, and all of it is PROVED. -/
+`H^⊗n` is not a `BasisAct`: it sends one basis vector to a `2^n`-term sum, so §0 does not reach it.
+Everything below is what the diffusion needs besides that one fact, and all of it is proved. -/
 
 /-! ### §2.1 `H^⊗n` on the band is Hermitian and involutive -/
 
-/-- A `pad_u` on a wire OUTSIDE the band commutes with the whole band. -/
+/-- A `pad_u` on a wire outside the band commutes with the whole band. -/
 theorem pad_comm_bandMat (dim base j : Nat) (A : Matrix (Fin 2) (Fin 2) ℂ) :
     ∀ k, (∀ i, i < k → base + i ≠ j) →
       pad_u dim j A * bandMat dim base k = bandMat dim base k * pad_u dim j A := by
@@ -291,7 +291,7 @@ theorem pad_comm_bandMat (dim base j : Nat) (A : Matrix (Fin 2) (Fin 2) ℂ) :
         pad_u_disjoint_comm' dim j (base + k) A hMatrix (fun h => hne k (by omega) h.symm),
         Matrix.mul_assoc, ih (fun i hi => hne i (by omega)), ← Matrix.mul_assoc]
 
-/-- **(D1)** `H^⊗n` on the band is HERMITIAN.  Needs NO fit hypothesis. -/
+/-- **(D1)** `H^⊗n` on the band is Hermitian.  Needs no fit hypothesis. -/
 theorem bandMat_herm (dim base : Nat) :
     ∀ n, (bandMat dim base n)ᴴ = bandMat dim base n := by
   intro n
@@ -302,7 +302,7 @@ theorem bandMat_herm (dim base : Nat) :
         pad_u_conjTranspose, hMatrix_conjTranspose,
         pad_comm_bandMat dim base (base + k) hMatrix k (fun i hi => by omega)]
 
-/-- **(D2)** `H^⊗n` on the band is an INVOLUTION. -/
+/-- **(D2)** `H^⊗n` on the band is an involution. -/
 theorem bandMat_involutive (dim base : Nat) :
     ∀ n, base + n ≤ dim → bandMat dim base n * bandMat dim base n = 1 := by
   intro n
@@ -320,7 +320,7 @@ theorem bandMat_involutive (dim base : Nat) :
 
 /-! ### §2.2 The band labels are an orthonormal family, and `⟨ψ|x⟩ = 2^(-n/2)` -/
 
-/-- `⟨g|f⟩ = 0` for distinct labels.  Existed only INLINE inside
+/-- `⟨g|f⟩ = 0` for distinct labels.  Existed only inline inside
     `CircBornRail.trace_outerOf_of_ne`; re-derived because it is not exported.
     (Confirmed: `lean_local_search "f_to_vec_ortho"` returns no declaration.) -/
 theorem f_to_vec_ortho (dim : Nat) (f g : Nat → Bool)
@@ -357,7 +357,7 @@ theorem star_coeff (n : Nat) :
   rw [← Complex.ofReal_one, ← Complex.ofReal_div]
   exact Complex.conj_ofReal _
 
-/-- **(D3)** every band label has the SAME overlap `2^(-n/2)` with the uniform vector.  The ONLY
+/-- **(D3)** every band label has the same overlap `2^(-n/2)` with the uniform vector.  The only
     place `f_to_vec_bandAssign_inj` is used. -/
 theorem uniform_overlap (dim base n x : Nat) (hfit : base + n ≤ dim) (hx : x < 2 ^ n) :
     (uniformBand dim base n)ᴴ * f_to_vec dim (bandAssign base n x)
@@ -389,7 +389,7 @@ theorem bandZero_iff (base n y : Nat) (hy : y < 2 ^ n) :
     subst h
     rw [bandAssign_band_bit base n 0 i hi, Nat.zero_testBit]
 
-/-- The diagonal middle acts on the band span by subtracting TWICE its `y = 0` component. -/
+/-- The diagonal middle acts on the band span by subtracting twice its `y = 0` component. -/
 theorem mid_on_bandSpan (dim base n : Nat) (Dmid : Square dim)
     (hDmid : ∀ g : Nat → Bool, Dmid * f_to_vec dim g
       = (if (∀ i, i < n → g (base + i) = false) then -1 else 1) • f_to_vec dim g)
@@ -465,9 +465,9 @@ theorem scalar_fact (n : Nat) :
     _ = (2 : ℂ) * ((1 : ℂ) / ((2 : ℂ) ^ n)) := by rw [hinv]
     _ = (2 : ℂ) / ((2 : ℂ) ^ n) := by ring
 
-/-- **THE BASIS-LEVEL DIFFUSION**, from the band-span expansion of `H^⊗n |x⟩`.
+/-- **The basis-level diffusion**, from the band-span expansion of `H^⊗n |x⟩`.
     `H (I − 2P₀) H |x⟩ = |x⟩ − (2/2^n) ∑_y |y⟩` — inversion about the mean, one basis vector at a
-    time.  `Dmid`'s sign flip is on "the BAND is all-zero", NOT on "ALL `dim` wires are zero". -/
+    time.  `Dmid`'s sign flip is on "the band is all-zero", not on "all `dim` wires are zero". -/
 theorem diffusion_from_bandSpan (dim base n : Nat) (hfit : base + n ≤ dim)
     (Dmid : Square dim)
     (hDmid : ∀ g : Nat → Bool, Dmid * f_to_vec dim g
@@ -491,14 +491,14 @@ theorem diffusion_from_bandSpan (dim base n : Nat) (hfit : base + n ≤ dim)
 
 /-! ### §2.5 The diffusion at `superOf` level — inversion about the mean
 
-**THE INDEX SET IS FORCED.**  It is `Finset.range (2^n)`, NOT an arbitrary `S`.  On a proper
-subset the diffusion's output is supported OUTSIDE `S` (every absent label picks up `2μ`), so
-"the SAME index set" is FALSE unless `S` is the whole band.  Hence `S.card = 2^n` and `μ` is
+**The index set is forced.**  It is `Finset.range (2^n)`, not an arbitrary `S`.  On a proper
+subset the diffusion's output is supported outside `S` (every absent label picks up `2μ`), so
+"the same index set" is false unless `S` is the whole band.  Hence `S.card = 2^n` and `μ` is
 `(∑ α)/2^n`, not `(∑ α)/S.card` for an arbitrary `S`.
 
-**THE SIGN.**  The circuit gives `α − 2μ`, not `2μ − α`.  The two `superOf`s agree (a global
-phase cancels in `α x · conj (α y)`), but the VECTOR-level statement carries the minus sign.
-That parenthetical is PROVED in §6 (`superOf_neg`); it was prose here. -/
+**The sign.**  The circuit gives `α − 2μ`, not `2μ − α`.  The two `superOf`s agree (a global
+phase cancels in `α x · conj (α y)`), but the vector-level statement carries the minus sign.
+That parenthetical is proved in §6 (`superOf_neg`); it was prose here. -/
 theorem diffusion_on_superOf (dim base n : Nat) (Ddiff : Square dim) (α : Nat → ℂ)
     (hD : ∀ x ∈ Finset.range (2 ^ n), Ddiff * f_to_vec dim (bandAssign base n x)
       = f_to_vec dim (bandAssign base n x)
@@ -536,22 +536,22 @@ theorem diffusion_on_superOf (dim base n : Nat) (Ddiff : Square dim) (α : Nat �
 
 /-! ## §3. The residual — one named lemma -/
 
-/-- **THE REMAINING MATHEMATICAL FACT IN L1.**
+/-- **The remaining mathematical fact in L1.**
 
-    `H^⊗n` maps a band basis state INTO THE SPAN of the band's basis states.  Note how WEAK this
-    is: the coefficients `c` are EXISTENTIAL — the Walsh–Hadamard SIGNS `(-1)^⟨x,y⟩` are NOT needed,
+    `H^⊗n` maps a band basis state into the span of the band's basis states.  Note how weak this
+    is: the coefficients `c` are existential — the Walsh–Hadamard signs `(-1)^⟨x,y⟩` are not needed,
     and neither is character orthogonality.  §2 recovers the only coefficient it uses (`c 0`) from
     `bandMat_herm` + `uniform_overlap`.
 
     The repo has `Ex1.bandMat_on_zeros_norm`, which is exactly the `x = 0` instance.
-    It is TRUE (so §4 is not vacuous), but it is NOT the only gap — see §6. -/
+    It is true (so §4 is not vacuous), but it is not the only gap — see §6. -/
 def BandSpan : Prop :=
   ∀ (dim base n x : Nat), base + n ≤ dim → x < 2 ^ n →
     ∃ c : Nat → ℂ,
       bandMat dim base n * f_to_vec dim (bandAssign base n x)
         = ∑ y ∈ Finset.range (2 ^ n), c y • f_to_vec dim (bandAssign base n y)
 
-/-- **L1(b) — THE DIFFUSION HALF, CONDITIONAL ON `BandSpan` AND ON `hDmid`.**
+/-- **L1(b) — the diffusion half, conditional on `BandSpan` and on `hDmid`.**
     `BandSpan` is not the only hypothesis; `hDmid` is a second one.  §6 inhabits
     it from language gates at band width ≤ 2. -/
 theorem diffusion_half_of_bandSpan (hBS : BandSpan)
@@ -571,7 +571,7 @@ theorem diffusion_half_of_bandSpan (hBS : BandSpan)
 
 /-! ## §4. The iterate — §1 ∘ §2 -/
 
-/-- **ONE GROVER ITERATE MAPS `superOf` TO `superOf`, SAME INDEX SET, SAME LABEL MAP.**
+/-- **One Grover iterate maps `superOf` to `superOf`, same index set, same label map.**
 
     Oracle: `X-mask ⨾ D ⨾ X-mask` with `D` a sign flip at `mark`.
     Diffusion: `H-band ⨾ Dmid ⨾ H-band` with `Dmid` a sign flip at "the band is all-zero".
@@ -623,7 +623,7 @@ theorem grover_iterate_on_superOf (hBS : BandSpan)
 
 /-! ### §6.1 The §2.5 sign claim, discharged.
 
-§2.5's docstring asserted "a global phase cancels in `α x · conj (α y)`" as PROSE.  It is true,
+§2.5's docstring asserted "a global phase cancels in `α x · conj (α y)`" as prose.  It is true,
 and here it is.  This is what licenses reading the circuit's `α − 2μ` as the design's `2μ − α`. -/
 theorem superOf_neg (dim : Nat) {ι : Type} (S : Finset ι) (α : ι → ℂ) (F : ι → (Nat → Bool)) :
     superOf dim S (fun x => -(α x)) F = superOf dim S α F := by
@@ -636,7 +636,7 @@ theorem superOf_neg (dim : Nat) {ι : Type} (S : Finset ι) (α : ι → ℂ) (F
 /-! ### §6.2 "the single marked label", discharged.
 
 §1.3's docstring asserted that with `p i = Nat.testBit s i` the masked mark picks out exactly the
-label `s`.  That was PROSE.  Proved here, ∀-parametrically in `base`, `n`, `s`, `x`. -/
+label `s`.  That was prose.  Proved here, ∀-parametrically in `base`, `n`, `s`, `x`. -/
 theorem masked_bit (base n s x i : Nat) (hi : i < n) :
     maskPerm base (Nat.testBit s) n (bandAssign base n x) (base + i) = true
       ↔ Nat.testBit x i = Nat.testBit s i := by
@@ -649,10 +649,10 @@ theorem masked_bit (base n s x i : Nat) (hi : i < n) :
     rw [ite_eq_right (by intro h; rw [hs] at h; exact Bool.noConfusion h.2.2),
       bandAssign_band_bit base n x i hi, hs]
 
-/-- **THE ORACLE MARKS EXACTLY ONE LABEL.**  `mark` = "every band wire set" (the `mcz` mark),
+/-- **The oracle marks exactly one label.**  `mark` = "every band wire set" (the `mcz` mark),
     `p i = testBit s i` (X-mask the zero bits of `s`).  The masked mark holds at
     `bandAssign base n x` **iff `x = s`**.  This is the non-vacuity control §1.4 was missing:
-    `oracle_half_degenerates_at_empty_mark` shows the mark CAN be empty; this shows the SHIPPED
+    `oracle_half_degenerates_at_empty_mark` shows the mark can be empty; this shows the shipped
     mark is a singleton. -/
 theorem masked_marks_exactly_one (base n s x : Nat) (hs : s < 2 ^ n) (hx : x < 2 ^ n) :
     (∀ i, i < n → maskPerm base (Nat.testBit s) n (bandAssign base n x) (base + i) = true)
@@ -672,17 +672,17 @@ theorem masked_marks_exactly_one (base n s x : Nat) (hs : s < 2 ^ n) (hx : x < 2
 
 /-! ### §6.3 The second gap — `hDmid`.
 
-`MidSpec dim base n Dmid` is LITERALLY the `hDmid` hypothesis of `diffusion_half_of_bandSpan` and
+`MidSpec dim base n Dmid` is literally the `hDmid` hypothesis of `diffusion_half_of_bandSpan` and
 `grover_iterate_on_superOf`.  Note the `±1` is at type **ℤ** (zsmul): the literal in the original
 statement is unconstrained by `•`, so it defaults to ℤ, not ℂ.  Harmless, but any restatement must
 match it.
 
 `hDmid` is a diagonal ±1 unitary whose `-1` locus is "the whole band is zero" — i.e. an
-`n`-controlled Z conjugated by X's.  The repo has NO matrix semantics for a multi-controlled Z
-(`grep` finds `mcz` only as SYNTAX in `FormalRV/Examples/Grover/GadgetSpec.lean` and `GateLang.lean`; no
+`n`-controlled Z conjugated by X's.  The repo has no matrix semantics for a multi-controlled Z
+(`grep` finds `mcz` only as syntax in `FormalRV/Examples/Grover/GadgetSpec.lean` and `GateLang.lean`; no
 `multi_controlled` / `mcz_eval` under `FormalRV/`).  So `hDmid` is inhabited from real language
-gates only up to band width 2, and closing it ∀ n is a SECOND residual of comparable size to
-`BandSpan`.  It is NOT unsatisfiable, so §4 is conditional-but-not-vacuous. -/
+gates only up to band width 2, and closing it ∀ n is a second residual of comparable size to
+`BandSpan`.  It is not unsatisfiable, so §4 is conditional-but-not-vacuous. -/
 def MidSpec (dim base n : Nat) (Dmid : Square dim) : Prop :=
   ∀ g : Nat → Bool, Dmid * f_to_vec dim g
     = (if (∀ i, i < n → g (base + i) = false) then -1 else 1) • f_to_vec dim g
@@ -702,7 +702,7 @@ theorem midSpec_of_basisAct {dim base n : Nat} {M : Square dim} {mark : (Nat →
       ite_eq_right (fun hc => hmk ((hm g).mpr hc))]
     simp
 
-/-- Band width 0: inhabited, but DEGENERATE — the "diffusion" is `-1` times the identity, and
+/-- Band width 0: inhabited, but degenerate — the "diffusion" is `-1` times the identity, and
     `Finset.range (2^0)` is a single label.  Recorded so the `n = 0` arm cannot be mistaken for
     evidence. -/
 theorem midSpec_zero (dim base : Nat) : MidSpec dim base 0 (-1) := by
@@ -763,7 +763,7 @@ theorem midSpec_two (dim base : Nat) (hfit : base + 2 ≤ dim) :
 
 /-! ### §6.4 The iterate whose only hypothesis is `BandSpan`.
 
-Both the oracle kernel `D` and the diffusion middle `Dmid` are discharged by REAL language gates
+Both the oracle kernel `D` and the diffusion middle `Dmid` are discharged by real language gates
 (`CZ` at wires `base`, `base+1`, X-masked).  What remains is `BandSpan` and nothing else — which is
 what §4 claimed for all `n` but could only deliver here. -/
 theorem grover_iterate_language_n2 (hBS : BandSpan) (dim base : Nat) (hfit : base + 2 ≤ dim)

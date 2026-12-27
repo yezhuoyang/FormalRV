@@ -6,12 +6,12 @@ import FormalRV.Descent.Passes.Budget.RequestBudget
 /-!
 # Every gadget row of a library at once
 
-`GadgetRowGiven.gadget_row_located_given` proves ONE gadget's printed located row from its source
+`GadgetRowGiven.gadget_row_located_given` proves one gadget's printed located row from its source
 row.  Its mechanical inputs — the compiled call, its printed count expressions, the count tables,
 freshness, the zero synthesis budget, the transport of the row, the define-table congruence, the
-callee's formals — are computations.  This module states them for a whole library as ONE kernel
+callee's formals — are computations.  This module states them for a whole library as one kernel
 check (`LibFacts`, evaluated over the list of the artifact's gadget rows), and proves the printed
-row of EVERY gadget of the list from its source row (`lib_row_located`).
+row of every gadget of the list from its source row (`lib_row_located`).
 
 The gadget rows (`gadgetRows`) are read off the parsed files: the alignment `plan` of the
 artifact's blocks with the source's (SpecText), the source rows, and the artifact's parsed rows.
@@ -21,7 +21,7 @@ source row (`gadgetRow_spec`).
 What stays a hypothesis, per gadget and parameter point (each is the model or a checkable
 condition):
 
-* `hsrc`: the gadget's SOURCE row holds of the elaborated source call, in the source's `define`
+* `hsrc`: the gadget's source row holds of the elaborated source call, in the source's `define`
   table (`SourceSemanticAt`: `SemanticAt`, or its record-conditioned form for a `given` row) —
   the paper's semantic obligation, which this theorem makes the only semantic premise;
 * `hpre`: the gadget's admission contract precondition at the call (its wire/record layout), as the
@@ -31,7 +31,7 @@ condition):
 * `hc`, `hwL`, `hwT`, `hfuel`: the row's context agrees with the call's environment on the count
   tables, the Clifford+T step tables, and a fuel at which the call instantiates (as for the
   program row);
-* `hbud`, ONLY for a row with a nonzero printed synthesis budget `E_g`: the instantiated call's
+* `hbud`, only for a row with a nonzero printed synthesis budget `E_g`: the instantiated call's
   certified synthesis error is at most `E_g` (the zero-budget rows get it from `LibFacts`);
 * the layout `D ≤ ab`, `ab + Bmax ≤ mb`, `mb + Rmax ≤ ma < dim` and, in the conclusion, the fit.
 -/
@@ -302,7 +302,7 @@ source row.**
 
 For a source library `gs` compiled gadget by gadget to `L` (`printedLib L = art`, the artifact's
 library), the parsed source rows `src`, the artifact's parsed rows `arts` and their alignment `plan`
-with `transportAll … = some arts` (P8), and the library's computed facts `hF`: for EVERY gadget
+with `transportAll … = some arts` (P8), and the library's computed facts `hF`: for every gadget
 row `d` of the list `gadgetRows fs src plan arts`, at every parameter point where
 
 * the gadget's source row holds of its elaborated source call, in the source's `define` table
@@ -315,7 +315,7 @@ row `d` of the list `gadgetRows fs src plan arts`, at every parameter point wher
   call's synthesis error is at most the printed `E_g` (`hbud`),
 
 the call's footprint is computed, and at every fuel where it fits, every located realisation `N`
-with at most `V` idle locations meets the ARTIFACT'S PARSED ROW for the gadget,
+with at most `V` idle locations meets the artifact's parsed row for the gadget,
 `ensures … within ||Tr_anc(.)||_1 <= E_g + 2 * (pL * NL_g(xs) + pT * NT_g(xs) + pI * N_I)` and the
 relaxed outcomes, read in the source's `define`s followed by the count functions, with `pL`, `pT`,
 `pI`, `N_I = V` bound (`LocatedRowGiven`; `NoisyRow` when the row has no `given`).  Every Toffoli

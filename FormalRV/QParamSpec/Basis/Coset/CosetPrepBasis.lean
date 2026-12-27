@@ -27,12 +27,12 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 The circuit
 
-The Hadamard layer is NOT a `Gate` (a `Gate` is X/CX/CCX only), so the circuit is a `Com.useq` of
+The Hadamard layer is not a `Gate` (a `Gate` is X/CX/CCX only), so the circuit is a `Com.useq` of
 the H band and the `gateCom` of everything after it.  That split is exactly the phase story: the H
 layer makes the superposition, and the `Gate` half is what has to act on it term by term. -/
 
 /-- everything after the Hadamards, as one `Gate`.  `addConstInto` gets `regBase` in the
-ACCUMULATOR slot — it adds the offset into the register itself. -/
+accumulator slot — it adds the offset into the register itself. -/
 def cosetGate (bits cm N Ninv kOff regBase accBase addBase : Nat) : Gate :=
   Gate.seq (mipGate bits N Ninv regBase accBase addBase cm)
     (acGateAll bits kOff regBase addBase)
@@ -46,7 +46,7 @@ theorem cosetGate_wellTyped (dim bits cm N Ninv kOff regBase accBase addBase : N
 
 /-! ## §2 What it does to one term of the superposition
 
-**THE WHOLE ARITHMETIC OF THE ROW, AND IT PROVES NONE OF ITS OWN.**  `mipAct_spec` does the
+**The whole arithmetic of the row, and it proves none of its own.**  `mipAct_spec` does the
 multiply; `acGateAll_spec` does the add; `acGateAll_gap` is what keeps the accumulator band clean
 across the second stage. -/
 
@@ -84,7 +84,7 @@ theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
   have hfadd : ∀ j, j ≤ bits → f (addBase + j) = false := by
     intro j hj
     rw [hf]; simp only [FormalRV.QParam.Ex1.bandAssign]; rw [ite_eq_right (by omega)]
-  -- STAGE 1+2 — the multiplier, quoted
+  -- Stage 1+2 — the multiplier, quoted
   obtain ⟨mr, ma, md, mc, _⟩ := mipAct_spec bits N Ninv regBase accBase addBase x cm
     hv hsrc hinv hNi hcmb hx f hfreg hfacc (fun j hj => hfadd j (by omega))
     (hfadd bits (le_refl bits))
@@ -92,7 +92,7 @@ theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
       (mipAct bits N Ninv regBase accBase addBase cm f) = (N * x) % 2 ^ bits := by
     rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ bits _ _ mr]
     exact Nat.mod_eq_of_lt (Nat.mod_lt _ hn)
-  -- STAGE 3 — the offset, quoted
+  -- Stage 3 — the offset, quoted
   obtain ⟨ar, aadd, acar, _⟩ := acGateAll_spec bits kOff regBase addBase _ (by omega)
     (by omega) (mipAct bits N Ninv regBase accBase addBase cm f) (fun j hj => md j hj) mc hgdec
   have hval : ((N * x) % 2 ^ bits + kOff) % 2 ^ bits = (kOff + x * N) % 2 ^ bits := by
@@ -100,7 +100,7 @@ theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     rw [show N * x + kOff = kOff + x * N from by ring]
   rw [hval] at ar
   -- the two stages, split.  `mipAct_eq_applyNat` is where §8's `Gate` form earns its keep:
-  --   the arithmetic above is stated over the ACT, the row below needs the GATE.
+  --   the arithmetic above is stated over the act, the row below needs the gate.
   have hsplit : ∀ w, FormalRV.Arithmetic.Gate.applyNat
         (cosetGate bits cm N Ninv kOff regBase accBase addBase) f w
       = FormalRV.Arithmetic.Gate.applyNat (acGateAll bits kOff regBase addBase)
@@ -145,8 +145,8 @@ theorem cosetGate_off (bits cm N Ninv kOff regBase accBase addBase : Nat)
 
 /-! ## §3 The term-by-term identification
 
-**ONE TERM OF THE `assumes` GOES TO ONE TERM OF THE `ensures`.**  With the three band
-values and the frame, the two assignments agree at EVERY wire — which is what a vector equality
+**One term of the `assumes` goes to one term of the `ensures`.**  With the three band
+values and the frame, the two assignments agree at every wire — which is what a vector equality
 needs and what a basis row's `satisfiesKetStab` would have let us skip. -/
 
 set_option maxHeartbeats 2000000 in
@@ -196,8 +196,8 @@ theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
 
 /-! ## §4 The row, once, for both papers
 
-The two blocks differ ONLY in the offset's NAME (`kOff` in `CainXu2026.prog`, `k` in
-`GE2021.prog`), so the value expression is a PARAMETER here and each lane pins it. -/
+The two blocks differ only in the offset's name (`kOff` in `CainXu2026.prog`, `k` in
+`GE2021.prog`), so the value expression is a parameter here and each lane pins it. -/
 
 /-- the whole gadget's `Com`: the Hadamard layer, then the `Gate`. -/
 noncomputable def cosetCom (dim bits cm N Ninv kOff regBase accBase addBase : Nat) : BaseCom dim :=
@@ -259,10 +259,10 @@ theorem toVec_coset_post (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (jv : Str
   simp [hbr, List.smul_sum, finset_range_sum_eq_list, map_flatMap_singleton, Function.comp_def]
 
 set_option maxHeartbeats 4000000 in
-/-- **COSET PREPARATION MEETS ITS SPEC.**  `|0…0⟩` ↦ the uniform superposition over
+/-- **Coset preparation meets its spec.**  `|0…0⟩` ↦ the uniform superposition over
 `{ (kOff + j·N) mod 2^bits : j < 2^cm }`, accumulator and addend band clean.
 
-THE `assumes` NEEDS NO BAND PINS AT ALL.  `|0⟩` over any band writes `false` onto an already
+The `assumes` needs no band pins at all.  `|0⟩` over any band writes `false` onto an already
 all-`false` assignment, so which wires it names cannot matter — only the `ensures` side reads them.
 `toVec_uniform_band`'s docstring records the same observation for the contiguous H-band row. -/
 theorem specTriple_of_cosetPrep
@@ -292,7 +292,7 @@ theorem specTriple_of_cosetPrep
           = ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ cm) : ℂ)))
     (hVal : ∀ j : Nat, toN (SExpr.evalF de F (c.withVar jv ((j : Nat) : ℂ)) valE)
         = (kOff + j * N) % 2 ^ bits)
-    -- the `requires`, VERBATIM
+    -- the `requires`, verbatim
     (hcmb : cm ≤ bits) (hkN : kOff < N) (hNb : N < 2 ^ bits)
     (hinv : N * Ninv % 2 ^ bits = 1) (hNi : Ninv < 2 ^ bits)
     (hsrc : regBase + bits ≤ accBase) (hv : accBase + bits ≤ addBase)

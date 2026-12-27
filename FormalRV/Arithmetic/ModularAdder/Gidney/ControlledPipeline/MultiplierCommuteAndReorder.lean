@@ -52,8 +52,8 @@ theorem modMultConstGate_commute_update_outer
 
 /-- **`modMultConstGateAux` commute lemma at a multiplier-bit position.**
 For positions in the multiplier-bit range
-`p = adder_n_qubits (bits+1) + j` with `j < multBits` AND `j ≥ k`
-(i.e., a multiplier bit that has NOT yet been touched by iterations
+`p = adder_n_qubits (bits+1) + j` with `j < multBits` and `j ≥ k`
+(i.e., a multiplier bit that has not yet been touched by iterations
 `0, 1, ..., k-1`), `update _ p v` commutes through
 `modMultConstGateAux bits N a multBits k`.  Proven by induction on `k`,
 using `controlledModAddConstGate_commute_update_outer` for the step. -/
@@ -80,7 +80,7 @@ theorem modMultConstGateAux_commute_update_mult_pos_above
           adder_n_qubits (bits + 1) + j ≠ adder_n_qubits (bits + 1) + multBits := by omega
       have h_p_dim :
           adder_n_qubits (bits + 1) ≤ adder_n_qubits (bits + 1) + j := by omega
-      -- Unfold modMultConstGateAux at (k+1) on BOTH sides.
+      -- Unfold modMultConstGateAux at (k+1) on both sides.
       simp only [modMultConstGateAux_apply_succ]
       -- Apply IH to the inner update on the LHS.
       rw [ih hk' hjk' f]

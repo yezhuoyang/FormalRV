@@ -47,17 +47,17 @@ open FormalRV.QParam
 /-! ## §0 `popc` as a value — the one piece the two `PowerProductLookup` rows needed
 
 `popc(n, x) = Σ b < n . bit(x, b)` is declared by `cuccaro.prog`, `powerproduct.prog` and
-`gidney_modadd.prog` alike, and NO `DefEnv`-general value chain for it existed: `Rail.lean` §8a
+`gidney_modadd.prog` alike, and no `DefEnv`-general value chain for it existed: `Rail.lean` §8a
 carries `bit`, §8b carries the Σ arm, and `FormalRV/QParamSpec/Basis/CostAlgebra.lean` carries `popcN` on the ℕ side,
-but nothing joined them.  This section is that join, stated over an ARBITRARY `DefEnv` that
+but nothing joined them.  This section is that join, stated over an arbitrary `DefEnv` that
 declares the two `define`s, in the shape §8a′ uses for `xorN`.
 
-THE FUEL GROWS BY **TWO**, and it is not the `gCarry` reason.  Entering `popc` costs one unit;
-the `Σ` passes fuel through UNCHANGED (`.sum` is fuel-transparent — only `.app` consumes), and then
-each `bit` application costs the second.  `F + 2` is therefore enough at EVERY `n`, unlike a
+The fuel grows by **two**, and it is not the `gCarry` reason.  Entering `popc` costs one unit;
+the `Σ` passes fuel through unchanged (`.sum` is fuel-transparent — only `.app` consumes), and then
+each `bit` application costs the second.  `F + 2` is therefore enough at every `n`, unlike a
 recursive `define`, whose bound grows with the argument.
 
-RAIL MATERIAL.  It uses nothing but `Rail.lean`'s own `valN_sum`, `bit_value_gen` and
+Rail material.  It uses nothing but `Rail.lean`'s own `valN_sum`, `bit_value_gen` and
 `foldl_range_add_eq_sum` plus `Grover.popcN`; the moment a second corpus wants it, move it to
 `Corpus/Rail.lean` §8a″ unchanged. -/
 
@@ -65,7 +65,7 @@ RAIL MATERIAL.  It uses nothing but `Rail.lean`'s own `valN_sum`, `bit_value_gen
 abbrev popcBody : SExpr :=
   SExpr.sum "b" (.var "n") (SExpr.app "bit" [.var "x", .var "b"])
 
-/-- **`popc(n, x)` IS `popcN x n`** — over any `DefEnv` declaring `popc` and `bit`. -/
+/-- **`popc(n, x)` is `popcN x n`** — over any `DefEnv` declaring `popc` and `bit`. -/
 theorem popc_value_gen (de : DefEnv)
     (hlkP : de.find? (fun p => p.1 == "popc")
       = some ("popc", { params := ["n","x"], body := popcBody }))
@@ -87,7 +87,7 @@ theorem popc_value_gen (de : DefEnv)
   rw [foldl_range_add_eq_sum]
   rfl
 
-/-- ANTI-VACUITY — the chain COMPUTES, and it computes the right thing: `popc(3, 5) = 2`,
+/-- Anti-vacuity — the chain computes, and it computes the right thing: `popc(3, 5) = 2`,
     not `3` and not `0`.  A value lemma no instance can meet proves nothing. -/
 theorem popc_value_is_satisfiable (de : DefEnv)
     (hlkP : de.find? (fun p => p.1 == "popc")
@@ -112,7 +112,7 @@ qparmspec_def mmAccR from "FormalRV/Arithmetic/ModMult/modmult.prog" for "mmSwap
 
 /-! ### §1a `mmQubitSwap` — the `max(…)`-headed leaf the handoff carried as deferred -/
 
-/-- §1a.1 the parsed block, pinned.  ANTI-DRIFT: edit the `.prog` and this `rfl` breaks. -/
+/-- §1a.1 the parsed block, pinned.  Anti-drift: edit the `.prog` and this `rfl` breaks. -/
 theorem mmSwap_resource_is_the_parse :
     mmSwapR.resource
       = [(ResKey.toffoli, SExpr.lit 0), (ResKey.t, SExpr.lit 0),
@@ -121,19 +121,19 @@ theorem mmSwap_resource_is_the_parse :
          (ResKey.depth, SExpr.lit 3), (ResKey.width, SExpr.lit 2),
          (ResKey.qubits, SExpr.lit 2)] := rfl
 
-/-- §1a.2 THE ANTI-VACUITY PIN.  `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an EMPTY
-    `resource` list holds of EVERY cost.  Without this the column is green and dead. -/
+/-- §1a.2 the anti-vacuity pin.  `specCostOK` is `∀ (k,v) ∈ b.resource, …`, so an empty
+    `resource` list holds of every cost.  Without this the column is green and dead. -/
 theorem mmSwap_resource_is_not_empty : mmSwapR.resource ≠ [] := by
   rw [mmSwap_resource_is_the_parse]; simp
 
-/-- §1a.3 **THE PRICED PARSE, AT SYMBOLIC WIRES.**  `x` and `y` are quantified: this is the
+/-- §1a.3 **the priced parse, at symbolic wires.**  `x` and `y` are quantified: this is the
     row the `max(x, y) + 1` header was supposed to block, and it does not. -/
 theorem mmSwap_cost (x y : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mmG [] 12 env
         (Circ.call "mmQubitSwap" [GExpr.lit x, GExpr.lit y] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := 3, rot := 0, meas := 0 } := rfl
 
-/-- §1a.4 **THE COLUMN.** -/
+/-- §1a.4 **the column.** -/
 theorem mmSwap_specCostOK (F : Nat) (c : Ctx) :
     specCostOK mmSwapR mmGD F c { t := 0, toff := 0, cliff := 3, rot := 0, meas := 0 } := by
   intro key val hmem
@@ -145,33 +145,33 @@ theorem mmSwap_specCostOK (F : Nat) (c : Ctx) :
   · exact toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `depth`  is NOT a `specCostOK` key
-  · trivial   -- `width`  is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `depth`  is not a `specCostOK` key
+  · trivial   -- `width`  is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- §1a.5 **THE NEGATIVE CONTROL — the column can REFUSE.**  Everything above shows the parsed
-    block is SATISFIED; none of it shows the block is capable of REJECTING one.  Stated at an
-    ARBITRARY `Cost`, so it is about the COLUMN and not about one unlucky number. -/
+/-- §1a.5 **the negative control — the column can refuse.**  Everything above shows the parsed
+    block is satisfied; none of it shows the block is capable of rejecting one.  Stated at an
+    arbitrary `Cost`, so it is about the column and not about one unlucky number. -/
 theorem mmSwap_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff ≠ 3) :
     ¬ specCostOK mmSwapR mmGD F c k := by
   intro h
   have hmem : (ResKey.clifford, SExpr.lit 3) ∈ mmSwapR.resource := by
     rw [mmSwap_resource_is_the_parse]; simp
-  -- the type ascription is what REDUCES `specCostOK`'s `match` on the literal key.
+  -- the type ascription is what reduces `specCostOK`'s `match` on the literal key.
   have h2 : ((k.cliff : ℕ) : ℤ) = toI (SExpr.evalF mmGD F c (SExpr.lit 3)) := h _ _ hmem
   rw [← toI_of_natCast_eq (m := 3) (evalF_lit_any _ _ _ 3)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- §1a.6 AND THE CONTROL IS INHABITED. -/
+/-- §1a.6 and the control is inhabited. -/
 theorem mmSwap_refutes_five (F : Nat) (c : Ctx) :
     ¬ specCostOK mmSwapR mmGD F c { cliff := 5 } :=
   mmSwap_refutes_a_wrong_clifford F c { cliff := 5 } (by decide)
 
 /-! ### §1b `mmSwapAccMult` — `clifford: 3 * bits`, parametric
 
-The cell is a CALL to `mmQubitSwap`, whose cost is the constant of §1a, so the loop walk is
-`Grover.cost_unrollAsc_const` — the SAME rule `gidFinalCxCascade` uses.  No induction is written. -/
+The cell is a call to `mmQubitSwap`, whose cost is the constant of §1a, so the loop walk is
+`Grover.cost_unrollAsc_const` — the same rule `gidFinalCxCascade` uses.  No induction is written. -/
 
 /-- the loop cell, as it stands after `elab_call_idM` substitutes the gadget's one parameter. -/
 abbrev mmAccCell (B : Nat) : Circ :=
@@ -192,7 +192,7 @@ theorem mmAcc_resource_is_the_parse :
 theorem mmAcc_resource_is_not_empty : mmAccR.resource ≠ [] := by
   rw [mmAcc_resource_is_the_parse]; simp
 
-/-- **THE PRICED PARSE AT AN ABSTRACT WIDTH.**  One `cost_unrollAsc_const` at the swap
+/-- **The priced parse at an abstract width.**  One `cost_unrollAsc_const` at the swap
     cell; the loop walk is `Core.Ledger.unrollAsc`, derived once. -/
 theorem mmAcc_cost (B F : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt mmG [] (F+8) env
@@ -219,10 +219,10 @@ theorem mmAcc_specCostOK (F : Nat) (c : Ctx) (B : Nat)
   · exact toI_of_natCast_eq (m := 3 * B) h3b
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL, at an ARBITRARY `Cost` and an ARBITRARY width. -/
+/-- Negative control, at an arbitrary `Cost` and an arbitrary width. -/
 theorem mmAcc_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ 3 * B) :
     ¬ specCostOK mmAccR mmGD F c k := by
@@ -235,7 +235,7 @@ theorem mmAcc_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B : Nat)
         (evalF_mul_nat mmGD F c _ _ 3 B (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hb))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- AND THE CONTROL IS INHABITED: at `bits = 4` the cost `{cliff := 11}` really is refused. -/
+/-- And the control is inhabited: at `bits = 4` the cost `{cliff := 11}` really is refused. -/
 theorem mmAcc_refutes_eleven_at_four (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) :
     ¬ specCostOK mmAccR mmGD F c { cliff := 11 } :=
@@ -244,15 +244,15 @@ theorem mmAcc_refutes_eleven_at_four (F : Nat) (c : Ctx)
 
 /-! ## §2 `PowerProductLookup/powerproduct.prog` — the two popcount rows
 
-THESE ARE THE `sum_bitmask` FAMILY, AND THEY NEEDED ONE ARITHMETIC STEP MORE.  The `.prog`
+These are the `sum_bitmask` family, and they needed one arithmetic step more.  The `.prog`
 writes the loop `for 0 ≤ j < W: if (T[…] >> ((W-1)-j)) % 2 = 1: …`, i.e. the cell tests bit
-`W-1-j`, DESCENDING.  `Grover.sum_bitmask` is stated on the ASCENDING index, so the bridge is
+`W-1-j`, descending.  `Grover.sum_bitmask` is stated on the ascending index, so the bridge is
 `Finset.sum_range_reflect` — the reflection identity, not a second induction.
 
-**THE TABLE APPEARS ON BOTH RAILS AND THEY ARE DIFFERENT OBJECTS.**  The CIRCUIT reads it out
-of `ArrEnv` (`GExpr.idx` → `List.find?` on `aenv`); the SPEC reads it out of `Ctx.arrs`
+**The table appears on both rails and they are different objects.**  The circuit reads it out
+of `ArrEnv` (`GExpr.idx` → `List.find?` on `aenv`); the spec reads it out of `Ctx.arrs`
 (`SExpr.idx` → `Ctx.lookupArr`).  A row that quantified them independently would be comparing two
-unrelated tables, so the row theorems below take BOTH readings and a hypothesis that they agree —
+unrelated tables, so the row theorems below take both readings and a hypothesis that they agree —
 which is the honest statement of "the spec's `T` is the program's `T`". -/
 
 prog_env pplG from "FormalRV/Arithmetic/PowerProductLookup/powerproduct.prog"
@@ -282,7 +282,7 @@ abbrev cwCell (wb ws Wv tv : Nat) : Circ :=
          (GExpr.sub (GExpr.sub (GExpr.lit Wv) (GExpr.lit 1)) (GExpr.var "j")))))
     Circ.skip
 
-/-- the gadget, its parameter list and its SUBSTITUTED body — the only place this lane
+/-- the gadget, its parameter list and its substituted body — the only place this lane
     transcribes its own circuit, and all three are `rfl` at a literal gadget. -/
 theorem pplCW_defines : ∃ d, GadgetEnv.find pplG "pplConstantWrite" = some d
     ∧ d.params = ["wordBase", "wordStride", "W", "tOff"]
@@ -303,7 +303,7 @@ theorem pplCW_resource_is_the_parse :
 theorem pplCW_resource_is_not_empty : pplCWR.resource ≠ [] := by
   rw [pplCW_resource_is_the_parse]; simp
 
-/-- **THE PRICED PARSE — `popcN C W`, AT ABSTRACT `W` AND AN ABSTRACT TABLE.**
+/-- **The priced parse — `popcN C W`, at abstract `W` and an abstract table.**
     `cost_call_forRange_sum` walks the loop; the cell is a compile-time branch decided by
     `elab_ite_true` / `elab_ite_false`; the reflection is `Finset.sum_range_reflect`. -/
 theorem pplCW_cost (wb ws Wv tv F : Nat) (eenv lenv : List (String × Nat)) (aenv : ArrEnv)
@@ -343,7 +343,7 @@ theorem pplCW_cost (wb ws Wv tv F : Nat) (eenv lenv : List (String × Nat)) (aen
          Finset.sum_range_reflect (fun k => if Nat.testBit C k then 1 else 0) Wv,
          by simp, by simp⟩
 
-/-- **THE COLUMN.**  `popc(W, T[tOff])` on the spec rail meets `popcN C W` on the cost
+/-- **The column.**  `popc(W, T[tOff])` on the spec rail meets `popcN C W` on the cost
     rail — the two `popc`s are the same function, by §0. -/
 theorem pplCW_specCostOK (F : Nat) (c : Ctx) (Wv tv C : Nat)
     (hW : c.lookupVar "W" = ((Wv : ℕ) : ℂ))
@@ -366,9 +366,9 @@ theorem pplCW_specCostOK (F : Nat) (c : Ctx) (Wv tv C : Nat)
   · exact toI_of_natCast_eq (m := popcN C Wv) hpop
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL at an ARBITRARY `Cost` and an ARBITRARY table. -/
+/-- Negative control at an arbitrary `Cost` and an arbitrary table. -/
 theorem pplCW_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (Wv tv C : Nat)
     (hW : c.lookupVar "W" = ((Wv : ℕ) : ℂ))
     (ht : c.lookupVar "tOff" = ((tv : ℕ) : ℂ))
@@ -391,8 +391,8 @@ theorem pplCW_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (Wv tv C : Nat)
   rw [← toI_of_natCast_eq (m := popcN C Wv) hpop] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- AND THE CONTROL IS INHABITED: at `W = 3`, `T[tOff] = 5` the popcount is `2`, so a cost
-    claiming `3` Cliffords really is refused — the table is DATA and the column reads it. -/
+/-- And the control is inhabited: at `W = 3`, `T[tOff] = 5` the popcount is `2`, so a cost
+    claiming `3` Cliffords really is refused — the table is data and the column reads it. -/
 theorem pplCW_refutes_three_at_five (F : Nat) (c : Ctx) (tv : Nat)
     (hW : c.lookupVar "W" = ((3 : ℕ) : ℂ))
     (ht : c.lookupVar "tOff" = ((tv : ℕ) : ℂ))
@@ -501,9 +501,9 @@ theorem pplWF_specCostOK (F : Nat) (c : Ctx) (Wv tv mv C : Nat)
   · exact toI_of_natCast_eq (m := popcN C Wv) hpop
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL. -/
+/-- Negative control. -/
 theorem pplWF_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (Wv tv mv C : Nat)
     (hW : c.lookupVar "W" = ((Wv : ℕ) : ℂ))
     (ht : c.lookupVar "tOff" = ((tv : ℕ) : ℂ))
@@ -546,44 +546,44 @@ theorem pplWF_refutes_one_at_seven (F : Nat) (c : Ctx) (tv mv : Nat)
 
 /-! ## §3 The oblivious runway adder — five rows, and the two missing loop shapes
 
-**THE COST LEDGER HAD ONE LOOP SHAPE OF THREE, AND THAT — NOT ARITHMETIC — IS WHAT BLOCKED
-EVERY CUCCARO-BACKED ROW.**  `runway.prog`'s five gadgets all bottom out in `ccAdder`, and
+**The cost ledger had one loop shape of three, and that — NOT arithmetic — is what blocked
+every Cuccaro-backed row.**  `runway.prog`'s five gadgets all bottom out in `ccAdder`, and
 `ccAdder` is `ccMajChain ⨾ ccUmaChainRev` where
 
     ccMajChain    `for 0 ≤ k < n headfirst`   →  `Circ.forRangeH`     →  `unrollHead`
     ccUmaChainRev `for n > k ≥ 0`             →  `Circ.forRangeDown`  →  `unrollDown`/`downFrom`
 
-`Core.Ledger.unrollAsc` walks NEITHER.  `Audit/CainXu2026/ResourceProof.lean:1229` records the same
-wall from the other side: "the descending unroller is `unrollDown`, for which this tree has NO cost
+`Core.Ledger.unrollAsc` walks neither.  `Audit/CainXu2026/ResourceProof.lean:1229` records the same
+wall from the other side: "the descending unroller is `unrollDown`, for which this tree has no cost
 rule at all".
 
-**AND THE FIX IS A RAIL ADDITION, NOT A SECOND RAIL.**  `Corpus/Rail.lean` §12b ALREADY carries
-all three shapes for the STATE column — `toBaseCom_unrollAsc_gate` (:1560),
+**And the fix is a rail addition, not a second rail.**  `Corpus/Rail.lean` §12b already carries
+all three shapes for the state column — `toBaseCom_unrollAsc_gate` (:1560),
 `toBaseCom_unrollHead_gate` (:1583), `toBaseCom_downFrom_gate` (:1610).  The two rules below are
-the missing two thirds of the same trio for the LEDGER, derived from `L.skip` / `L.seq` in exactly
-the style `Ledger.unrollAsc` is, carrier-GENERIC so every future column gets them at once.  They
-are NOT a second copy of the ascending rule: `unrollAsc` is untouched and every existing consumer
+the missing two thirds of the same trio for the ledger, derived from `L.skip` / `L.seq` in exactly
+the style `Ledger.unrollAsc` is, carrier-generic so every future column gets them at once.  They
+are not a second copy of the ascending rule: `unrollAsc` is untouched and every existing consumer
 is untouched.
 
-RAIL MATERIAL — `FormalRV/QParamSpec/Core/Ledger.lean` §2 OWES THESE TWO.  They are housed here
+Rail material — `FormalRV/QParamSpec/Core/Ledger.lean` §2 owes these two.  They are housed here
 only because `Ledger.lean` is imported by every lane and the rebuild cascades; nothing below
 depends on where they live.  Move them unchanged.
 
-THE CONSTANT-CELL FORM IS THE HONEST ONE FOR THESE TWO SHAPES.  `unrollHead` peels at the FRONT
-onto a SHIFTED body and `downFrom` peels onto a CHANGED SEED, so a varying-cell rule would have to
+The constant-cell form is the honest one for these two shapes.  `unrollHead` peels at the front
+onto a shifted body and `downFrom` peels onto a changed seed, so a varying-cell rule would have to
 carry a two-index recursion `H o (m+1) = mul (F o) (H (o+1) m)` — a shape no caller wants to write.
-At a CONSTANT cell both collapse, which is every case the corpus has.  Stating the general form
+At a constant cell both collapse, which is every case the corpus has.  Stating the general form
 "just in case" would be the vacuity pattern, not generality.
 
-`Ledger` assumes only `one_mul`.  `downFrom` genuinely needs ASSOCIATIVITY and a RIGHT unit —
-so they are explicit HYPOTHESES of the theorem rather than new fields of the structure, and the
+`Ledger` assumes only `one_mul`.  `downFrom` genuinely needs associativity and a right unit —
+so they are explicit hypotheses of the theorem rather than new fields of the structure, and the
 `Cost` instance discharges both.  Adding them to `Ledger` would exclude `StL` (whose `mul` is
 function composition on a non-`Monoid` type) for no gain. -/
 
 universe u
 
-/-- **THE HEAD-FIRST LOOP RULE.**  `unrollHead g m` at a CONSTANT cell value.
-    The induction generalises over `g`, because `unrollHead_succ` hands back a SHIFTED body. -/
+/-- **The head-first loop rule.**  `unrollHead g m` at a constant cell value.
+    The induction generalises over `g`, because `unrollHead_succ` hands back a shifted body. -/
 theorem ledger_unrollHead_const {M : Type u} (L : FormalRV.QParamSpec.Core.Ledger M)
     (x : M) (G : Nat → M) (h0 : G 0 = L.one) (hs : ∀ m, G (m + 1) = L.mul x (G m)) :
     ∀ (m : Nat) (g : Nat → Circ), (∀ k, k < m → L.P (g k) x) →
@@ -597,9 +597,9 @@ theorem ledger_unrollHead_const {M : Type u} (L : FormalRV.QParamSpec.Core.Ledge
       exact L.seq (hg 0 (Nat.succ_pos p))
         (ih (fun k => g (k+1)) (fun k hk => hg (k+1) (by omega)))
 
-/-- **THE DESCENDING LOOP RULE.**  `downFrom g seed m` at a CONSTANT cell value.
-    The induction generalises over the SEED — `downFrom_succ` changes the accumulator, not the
-    tail, which is the fact `Elab.lean` records as "the descending shape has NO seed-independent
+/-- **The descending loop rule.**  `downFrom g seed m` at a constant cell value.
+    The induction generalises over the seed — `downFrom_succ` changes the accumulator, not the
+    tail, which is the fact `Elab.lean` records as "the descending shape has no seed-independent
     peel rule". -/
 theorem ledger_downFrom_const {M : Type u} (L : FormalRV.QParamSpec.Core.Ledger M)
     (x : M) (G : Nat → M)
@@ -638,7 +638,7 @@ theorem cost_unrollHead_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost
       simp [cost_add_eq, Nat.succ_mul, Nat.add_comm])
     m g (fun k _ => hg k)
 
-/-- the `Cost` instance of the descending rule.  `unrollDown g m` IS
+/-- the `Cost` instance of the descending rule.  `unrollDown g m` is
     `downFrom g Circ.skip m`, so the seed contributes `L.one` and `one_mul` clears it. -/
 theorem cost_unrollDown_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost)
     {g : Nat → Circ} (hg : ∀ k, (g k).costN? n env aenv = some c) :
@@ -665,8 +665,8 @@ theorem cost_unrollDown_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost
   rw [cost_zero_add] at h'
   exact h'
 
-/-- ANTI-VACUITY, AND IT IS THE POINT OF THE WHOLE SECTION: the two new shapes are NOT the
-    ascending one.  At an ABSTRACT body the three unrollings are three DIFFERENT circuits — the
+/-- Anti-vacuity, and it is the point of the whole section: the two new shapes are not the
+    ascending one.  At an abstract body the three unrollings are three different circuits — the
     tree already proves `unrollAsc_ne_unrollHead` — so no `unrollAsc` theorem transfers, and these
     two rules are reached by nothing that existed. -/
 theorem the_three_shapes_differ (a b : Circ) :
@@ -680,7 +680,7 @@ theorem the_three_shapes_differ (a b : Circ) :
 
 These three are not `runway.prog` rows — they are `cuccaro.prog`'s, and their own `resource`
 blocks belong to that lane's column.  They are proved here because the five runway rows cannot be
-stated without them, and they are stated PARAMETRICALLY (`N`, `B`, `F`, both environments) so the
+stated without them, and they are stated parametrically (`N`, `B`, `F`, both environments) so the
 Cuccaro lane can quote them rather than re-derive. -/
 
 prog_env orwG from "FormalRV/Arithmetic/ObliviousRunwayAdder/runway.prog"
@@ -700,7 +700,7 @@ abbrev ccTriple (B : Nat) : List GExpr :=
    GExpr.add (GExpr.add (GExpr.lit B) (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 1),
    GExpr.add (GExpr.add (GExpr.lit B) (GExpr.mul (GExpr.lit 2) (GExpr.var "k"))) (GExpr.lit 2)]
 
-/-- the HEAD-FIRST chain, priced.  `n` Toffolis, `7n` T, `2n` Clifford — at abstract `n`. -/
+/-- the head-first chain, priced.  `n` Toffolis, `7n` T, `2n` Clifford — at abstract `n`. -/
 theorem ccMajChain_cost (N B F : Nat) (eenv lenv : List (String × Nat)) (aenv : ArrEnv) :
     Circ.cost? lenv aenv (FormalRV.QParam.elabAt orwG aenv (F+8) eenv
         (Circ.call "ccMajChain" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
@@ -712,7 +712,7 @@ theorem ccMajChain_cost (N B F : Nat) (eenv lenv : List (String × Nat)) (aenv :
     (fun _ => rfl) N]
   simp [Nat.mul_comm]
 
-/-- the DESCENDING chain, priced. -/
+/-- the descending chain, priced. -/
 theorem ccUmaChainRev_cost (N B F : Nat) (eenv lenv : List (String × Nat)) (aenv : ArrEnv) :
     Circ.cost? lenv aenv (FormalRV.QParam.elabAt orwG aenv (F+8) eenv
         (Circ.call "ccUmaChainRev" [GExpr.lit N, GExpr.lit B] MapExpr.idM))
@@ -724,7 +724,7 @@ theorem ccUmaChainRev_cost (N B F : Nat) (eenv lenv : List (String × Nat)) (aen
     (fun _ => rfl) N]
   simp [Nat.mul_comm]
 
-/-- **CUCCARO'S `n`-BIT ADDER COSTS `2n` TOFFOLI / `14n` T / `4n` CLIFFORD**, at abstract
+/-- **Cuccaro's `n`-bit adder costs `2n` Toffoli / `14n` T / `4n` Clifford**, at abstract
     `n` and abstract base.  One `cost_seq` over the two chains. -/
 theorem ccAdder_cost (N B F : Nat) (eenv lenv : List (String × Nat)) (aenv : ArrEnv) :
     Circ.cost? lenv aenv (FormalRV.QParam.elabAt orwG aenv (F+9) eenv
@@ -791,10 +791,10 @@ theorem orwSeg_specCostOK (F : Nat) (c : Ctx) (G : Nat)
   · exact toI_of_natCast_eq (m := 4*(G+1)) (orw_val_mul_succ F c G 4 hgs)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- NEGATIVE CONTROL. -/
+/-- Negative control. -/
 theorem orwSeg_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (G : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) (kc : Cost) (hk : kc.cliff ≠ 4*(G+1)) :
     ¬ specCostOK orwSegR orwGD F c kc := by
@@ -849,8 +849,8 @@ theorem orwLow_specCostOK (F : Nat) (c : Ctx) (G : Nat)
   · exact toI_of_natCast_eq (m := 4*(G+1)) (orw_val_mul_succ F c G 4 hgs)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
 theorem orwLow_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (G : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) (kc : Cost) (hk : kc.cliff ≠ 4*(G+1)) :
@@ -905,8 +905,8 @@ theorem orwHigh_specCostOK (F : Nat) (c : Ctx) (G : Nat)
   · exact toI_of_natCast_eq (m := 4*G) (orw_val_mul F c G 4 hgs)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
 theorem orwHigh_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (G : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) (kc : Cost) (hk : kc.cliff ≠ 4*G) :
@@ -919,8 +919,8 @@ theorem orwHigh_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (G : Nat)
   rw [← toI_of_natCast_eq (m := 4*G) (orw_val_mul F c G 4 hgs)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- AND THE TWO SEGMENT ROWS ARE GENUINELY DIFFERENT ROWS: at `gSep = 2` the low segment
-    costs `12` Cliffords and the high one `8`, so `orwHighAdd`'s block REFUSES the low cost. -/
+/-- And the two segment rows are genuinely different rows: at `gSep = 2` the low segment
+    costs `12` Cliffords and the high one `8`, so `orwHighAdd`'s block refuses the low cost. -/
 theorem orwHigh_refutes_the_low_cost (F : Nat) (c : Ctx)
     (hgs : c.lookupVar "gSep" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK orwHighR orwGD F c
@@ -982,7 +982,7 @@ theorem orwAdd2_specCostOK (F : Nat) (c : Ctx) (G : Nat)
   · exact toI_of_natCast_eq (m := 4*(G+1) + 4*G) (orwAdd2_val F c G 4 hgs)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
 theorem orwAdd2_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (G : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) (kc : Cost)
@@ -1006,9 +1006,9 @@ theorem orwAdd2_refutes_twenty_at_two (F : Nat) (c : Ctx)
 
 /-! #### §3b.5 `orwRunwayAddK` — `k` segments, the row the indexed tensor was added for
 
-THE OUTER LOOP IS ASCENDING, so it is `Grover.cost_unrollAsc_const` — the ONE loop rule — over a
+The outer loop is ascending, so it is `Grover.cost_unrollAsc_const` — the one loop rule — over a
 cell that is `orwSegAdd` at trip `j`.  The cell's cost does not move with `j`: `j` only shifts
-the segment's BASE, and `Circ.cost?` is placement-blind.  That is why the constant rule applies and
+the segment's base, and `Circ.cost?` is placement-blind.  That is why the constant rule applies and
 `cost_unrollAsc_sum` is not needed. -/
 
 theorem orwAddK_resource_is_the_parse :
@@ -1064,7 +1064,7 @@ theorem orwAddK_specCostOK (F : Nat) (c : Ctx) (G K : Nat)
   · exact toI_of_natCast_eq (m := K*(4*(G+1))) (orwAddK_val F c G K 4 hgs hk)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
 theorem orwAddK_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (G K : Nat)
     (hgs : c.lookupVar "gSep" = ((G : ℕ) : ℂ)) (hk : c.lookupVar "k" = ((K : ℕ) : ℂ))
@@ -1080,7 +1080,7 @@ theorem orwAddK_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (G K : Nat)
   rw [← toI_of_natCast_eq (m := K*(4*(G+1))) (orwAddK_val F c G K 4 hgs hk)] at h2
   exact hkc (by exact_mod_cast h2)
 
-/-- AND THE CONTROL IS INHABITED, at a setting where the `k`-fold really matters: three
+/-- And the control is inhabited, at a setting where the `k`-fold really matters: three
     segments of width `3` cost `36` Cliffords, not `12`. -/
 theorem orwAddK_refutes_one_segment_at_three (F : Nat) (c : Ctx)
     (hgs : c.lookupVar "gSep" = ((2 : ℕ) : ℂ)) (hk : c.lookupVar "k" = ((3 : ℕ) : ℂ)) :
@@ -1090,8 +1090,8 @@ theorem orwAddK_refutes_one_segment_at_three (F : Nat) (c : Ctx)
 
 /-! ## §4 Refusals — what this file could not close, and why
 
-REFUTED means the number in the `.prog` is WRONG and the measurement says so.  DEFERRED means the
-number is believed right and the STATEMENT SHAPE (or a missing rail rule) blocks the proof.  The
+Refuted means the number in the `.prog` is wrong and the measurement says so.  Deferred means the
+number is believed right and the statement shape (or a missing rail rule) blocks the proof.  The
 two are not the same finding and are not mixed. -/
 
 /-! ### §4a Refuted: the old `clifford` line of `cmaGidneyBackend` and `mrGidneyBackend`
@@ -1110,7 +1110,7 @@ alias of `maCtrlModAddConst` with a byte-identical `resource` block.  The refute
     bits=6 N=32 cst=1   →  toff  72   t 504   cliff 275      declared  70 / 490 / 283
     bits=7 N=21 cst=11  →  toff  82   t 574   cliff 333      declared  80 / 560 / 323
 
-The Toffoli count is `10*bits + 12`, not `10*(bits+1)`: short by two, one Gidney AND pair, at every
+The Toffoli count is `10*bits + 12`, not `10*(bits+1)`: short by two, one Gidney and pair, at every
 width, and `t` is `7 ×` that.  The Clifford count depends on the popcounts of `N` and `cst` through
 `maPrepMasked` and the constant-prep layers, so at `bits = 6` the same expression would have to
 equal both `293` and `275`; no expression in `bits` alone can do that.
@@ -1132,8 +1132,8 @@ qparmspec_defs cmaGD from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
 qparmspec_def cmaR from "FormalRV/Arithmetic/ControlledModAdd/ctrlmodadd.prog"
   for "cmaGidneyBackend"
 
-/-- the CORRECTED parse.  This pin is what went red when the `.prog` was repaired, and that is
-    the pin working: a `resource` edit MUST break a `rfl` here. -/
+/-- the corrected parse.  This pin is what went red when the `.prog` was repaired, and that is
+    the pin working: a `resource` edit must break a `rfl` here. -/
 theorem cma_resource_is_the_parse :
     cmaR.resource
       = [(ResKey.toffoli, SExpr.add
@@ -1149,8 +1149,8 @@ theorem cma_resource_is_the_parse :
            [SExpr.add (SExpr.var "bits") (SExpr.lit 1), SExpr.var "N",
             SExpr.var "cst"])] := rfl
 
-/-- **THE REPAIR IS OF THE RIGHT KIND, AS A PARSE.**  The `clifford` cell is an `.app` of a
-    `define` taking `N` and `cst` — NOT a closed form in `bits`.  A future edit that "simplifies"
+/-- **The repair is of the right kind, as a parse.**  The `clifford` cell is an `.app` of a
+    `define` taking `N` and `cst` — not a closed form in `bits`.  A future edit that "simplifies"
     it back to an arithmetic expression in `bits` alone breaks this `rfl`, which is precisely the
     regression §4a exists to prevent. -/
 theorem cma_clifford_is_a_popcount_sensitive_define :
@@ -1160,8 +1160,8 @@ theorem cma_clifford_is_a_popcount_sensitive_define :
       | _                 => ("NOT-AN-APP", 0)))
       = some ("ctrlCliff", 3) := rfl
 
-/-- the two MEASUREMENTS, as `rfl` — the same width, two different moduli, two different
-    Clifford counts.  UNCHANGED by the repair: only the `spec` was edited, never the body. -/
+/-- the two measurements, as `rfl` — the same width, two different moduli, two different
+    Clifford counts.  Unchanged by the repair: only the `spec` was edited, never the body. -/
 theorem cma_measured_at_six_A :
     Circ.cost? [] [] (FormalRV.QParam.elabAt cmaG [] 40 []
         (Circ.call "cmaGidneyBackend"
@@ -1174,11 +1174,11 @@ theorem cma_measured_at_six_B :
           [GExpr.lit 6, GExpr.lit 32, GExpr.lit 1, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
       = some { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 } := rfl
 
-/-- **THE FINDING, STILL MACHINE-CHECKED AND NOW INDEPENDENT OF THE BLOCK'S TEXT.**  Two
-    `Cost`s that the SAME gadget really realises at the SAME `bits` differ in `clifford`.  Any
-    `resource` cell that reads only `bits` takes ONE value in a given `Ctx`, so no such cell can
+/-- **The finding, still machine-checked and now independent of the block's text.**  Two
+    `Cost`s that the same gadget really realises at the same `bits` differ in `clifford`.  Any
+    `resource` cell that reads only `bits` takes one value in a given `Ctx`, so no such cell can
     accept both — which is why the repair had to introduce `N` and `cst`, and why re-deriving a
-    closed form in `bits` can never work.  Stated over the MEASUREMENTS, so it survives every
+    closed form in `bits` can never work.  Stated over the measurements, so it survives every
     future edit of the block. -/
 theorem cma_clifford_cannot_be_a_function_of_bits_alone :
     (293 : Nat) ≠ 275
@@ -1230,7 +1230,7 @@ theorem mr_measured_at_six_B :
           [GExpr.lit 6, GExpr.lit 32, GExpr.lit 1, GExpr.lit 30, GExpr.lit 31] MapExpr.idM))
       = some { t := 504, toff := 72, cliff := 275, rot := 0, meas := 0 } := rfl
 
-/-- the SAME finding for the `ModAddReg` alias — it is a distinct `.prog` row, so it owes its own
+/-- the same finding for the `ModAddReg` alias — it is a distinct `.prog` row, so it owes its own
     evidence rather than a cross-reference. -/
 theorem mr_clifford_cannot_be_a_function_of_bits_alone :
     (293 : Nat) ≠ 275

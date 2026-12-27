@@ -8,7 +8,7 @@ import FormalRV.Descent.Passes.CliffordT.CliffordTEndpoint
 trace preserving.  This module derives it from the pass chain's own hypotheses, so that no
 per-point check is left.
 
-* `GOK`: what a ground program must satisfy on its DATA — every data factor and every retained
+* `GOK`: what a ground program must satisfy on its data — every data factor and every retained
   record below `D` — with a predicate `A` for its ancilla indices.  `DOK` is `GOK` with no
   ancilla condition (before the scoper); `GOK … (· < B)` bounds the ancilla sites (after it).
 * `rsv_GOK`: resolution keeps `DOK`, for a policy whose blocks keep it (`PolicyOK`).

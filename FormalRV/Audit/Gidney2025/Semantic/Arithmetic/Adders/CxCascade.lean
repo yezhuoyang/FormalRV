@@ -42,7 +42,7 @@ open FormalRV.Framework.BaseCom
 
 qparmspec_def gCxCascReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "cxCascade"
 
-/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- Anti-drift.  `specTriple` reads a missing `ensures` as **False**. -/
 theorem gCxCascReq_is_a_full_triple :
     (gCxCascReq.assumes.isSome && gCxCascReq.ensures.isSome) = true := rfl
 
@@ -102,7 +102,7 @@ noncomputable def ccEnc (n cB cS tB tS z : Nat) : BasisFn :=
     (writeBits (strideWires cB cS n) (z % 2 ^ n) (fun _ => false))
 
 set_option maxHeartbeats 2000000 in
-/-- **THE CASCADE TAKES ONE TERM TO ONE TERM.**  `hdisj` is the REPAIRED `requires`;
+/-- **The cascade takes one term to one term.**  `hdisj` is the repaired `requires`;
 with only the same-index form this is false, and `Gidney2025.prog` shipped the same-index
 form. -/
 theorem ccEnc_step (n cB cS tB tS z : Nat) (hcS : 0 < cS) (htS : 0 < tS)

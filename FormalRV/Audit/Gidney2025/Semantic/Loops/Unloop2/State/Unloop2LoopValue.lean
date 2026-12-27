@@ -30,7 +30,7 @@ open FormalRV.Audit.Gidney2025.Loop2Arith (unloop2StepNat gUnloop2Step_value)
 
 /-! ## §1 The parse, pinned
 
-READ OFF THE PARSE.  The source writes TWO equations; the parser folds them into ONE body guarded
+Read off the parse.  The source writes two equations; the parser folds them into one body guarded
 by `iteCmp .eq k 0`, with the recursive argument spelled `k - 1` and the index `clW + (k - 1)`. -/
 
 theorem gPyUnloop2At_lookup :
@@ -55,9 +55,9 @@ theorem gPyUnloop2_lookup :
 
 /-! ## §2 The recursion, evaluated -/
 
-/-- **`pyUnloop2At(k, D, cl, md, x0)` IS THE `k`-PREFIX OF THE `unloop2StepNat` FOLD.**
+/-- **`pyUnloop2At(k, D, cl, md, x0)` is the `k`-prefix of the `unloop2StepNat` fold.**
 
-NO SIDE CONDITION.  `gUnloop2Step_value` needs `cl ≤ n`, and here `n = cl + (k-1)`, so it holds
+No side condition.  `gUnloop2Step_value` needs `cl ≤ n`, and here `n = cl + (k-1)`, so it holds
 outright at every level.  The forward lane's `clv + kv ≤ Dv` has no counterpart. -/
 theorem gPyUnloop2At_value :
     ∀ (kv F : Nat) (c : Ctx) (K DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat),
@@ -134,7 +134,7 @@ theorem gPyUnloop2At_value :
 
 /-! ## §3 `pyUnloop2` — what `gUnloop2`'s `assumes`/`ensures` pair rests on -/
 
-/-- **`pyUnloop2(D, cl, md, x0)` IS THE FULL `D-cl`-TRIP FOLD**, at index `cl+t` on trip
+/-- **`pyUnloop2(D, cl, md, x0)` is the full `D-cl`-trip fold**, at index `cl+t` on trip
 `t` — exactly the order and index `Unloop2Row`'s state column runs. -/
 theorem gPyUnloop2_value (F : Nat) (c : Ctx) (DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat)
     (hDW : SExpr.evalF gDefs (2 * (Dv - clv) + F + 5) c DW = ((Dv : Nat) : ℂ))

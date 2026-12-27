@@ -6,32 +6,32 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Commutation and by-target fold structure of `controlled_Rz` ladders
 
-Generic QFT-layer infrastructure (shared, not paper-local): every `controlled_Rz` is DIAGONAL in the
+Generic QFT-layer infrastructure (shared, not paper-local): every `controlled_Rz` is diagonal in the
 computational basis (it scales each basis vector `f_to_vec f` by `if f q ∧ f t then exp(iλ) else 1`), so any
-two of them COMMUTE — with NO wire-disjointness needed.  This gives:
+two of them commute — with no wire-disjointness needed.  This gives:
 
 * `controlled_Rz_comm` — two `controlled_Rz` gates commute (the diagonality fact);
 * `crz_fold_comm_head` — one `controlled_Rz` commutes past a whole *fold* of `controlled_Rz` (identity-seeded,
   so the empty fold is a true triviality — no false-at-empty hazard);
-* `inverse_qft_phase_ladder_uc_eval_fold` — the REAL `inverse_qft_phase_ladder n target` (at the REAL angles
+* `inverse_qft_phase_ladder_uc_eval_fold` — the real `inverse_qft_phase_ladder n target` (at the real angles
   `-(π / 2^(j-target))`) unfolds to `uc_eval (H target) * (fold of controlled_Rz over j = target+1 … n-1)`.
 
-These are the coherent-side (unitary/matrix) enablers of the by-target → by-control regrouping.  They do NOT
-touch the density/measurement model, do NOT cross ladders (they cannot move a `controlled_Rz` past the `H`
-gates of other ladders), and make NO distribution/success claim.
+These are the coherent-side (unitary/matrix) enablers of the by-target → by-control regrouping.  They do not
+touch the density/measurement model, do not cross ladders (they cannot move a `controlled_Rz` past the `H`
+gates of other ladders), and make no distribution/success claim.
 -/
 
 namespace FormalRV.QFT.ControlledRzCommute
 
 open FormalRV.Framework
--- Selective open: bring the SQIRPort *gate* names but NOT `SQIRPort.uc_eval` (the QState→QState function
+-- Selective open: bring the SQIRPort *gate* names but not `SQIRPort.uc_eval` (the QState→QState function
 -- form), so `uc_eval` resolves to the matrix `Framework.uc_eval`.  We also avoid `open BaseUCom` because it
 -- would re-introduce `BaseUCom.controlled_Rz` and clash with `SQIRPort.controlled_Rz`.
 open FormalRV.SQIRPort (controlled_Rz controlled_Rz_acts_on_basis_correct
   inverse_qft_phase_ladder ladder_loop_step ladder_loop_base)
 
 /-- **Two `controlled_Rz` gates commute.**  Both are diagonal in the computational basis, so on every basis
-    column `f_to_vec f` each acts as a scalar; scalars in `ℂ` commute.  NO wire-disjointness is required (the
+    column `f_to_vec f` each acts as a scalar; scalars in `ℂ` commute.  No wire-disjointness is required (the
     gates may share the control, share the target, or overlap) — only each gate's own well-definedness
     `q ≠ t`.  This is exactly the QFT-by-control situation (many controls onto one target, or one control onto
     many targets). -/
@@ -106,11 +106,11 @@ theorem inverse_qft_phase_ladder_loop_uc_eval_fold (n target : Nat) :
     conv_rhs => rw [foldl_leftmul_acc, Matrix.mul_one]
     rw [Matrix.mul_assoc]
 
-/-- **(ii) REAL-QFT CONNECTION.**  The REAL coherent `inverse_qft_phase_ladder n target`, at the REAL QFT
+/-- **(ii) Real-QFT connection.**  The real coherent `inverse_qft_phase_ladder n target`, at the real QFT
     angles `-(π / 2^(j-target))`, unfolds to `uc_eval (H target)` times the (identity-seeded) left-multiplying
     fold of its `controlled_Rz` gates over the controls `j ∈ [target+1, n)`.  This exhibits the ladder as a
     genuine `controlled_Rz` fold on the true object — the coherent side of the by-target grouping.  (It does
-    NOT perform the cross-ladder by-control regroup, touch the `H`/swap gates of OTHER ladders, or reach the
+    not perform the cross-ladder by-control regroup, touch the `H`/swap gates of other ladders, or reach the
     density model.) -/
 theorem inverse_qft_phase_ladder_uc_eval_fold (n target : Nat) :
     (uc_eval (inverse_qft_phase_ladder n target : BaseUCom n) : Square n)

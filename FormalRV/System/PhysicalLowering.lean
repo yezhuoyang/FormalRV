@@ -40,7 +40,7 @@ open FormalRV.System.SysProg FormalRV.QEC.Parametric FormalRV.QEC
 def rowSupport (row : List Bool) : List Nat :=
   row.zipIdx.filterMap (fun q => if q.1 then some q.2 else none)
 
-/-- Gate ids.  A TABLE, not constructors — `SysOpKind.gate1q`/`gate2q` take an id precisely so a
+/-- Gate ids.  A table, not constructors — `SysOpKind.gate1q`/`gate2q` take an id precisely so a
 new gate does not change the IR. -/
 def gH : Nat := 0
 def gCX : Nat := 0
@@ -51,17 +51,17 @@ def bX : Nat := 1
 
 /-! ## §2. One check, as physical system calls.
 
-Emitted in dependency order: allocate, (rotate to `|+⟩` for an X-check), ROUTE, then the CNOTs, then
+Emitted in dependency order: allocate, (rotate to `|+⟩` for an X-check), route, then the CNOTs, then
 measure.  The route sits before the first CNOT because in this model a two-qubit gate is only
 permitted between qubits a route has brought together. -/
 
-/-- `t` is the check's start offset WITHIN a round.  Returns its ops and the next free offset.
+/-- `t` is the check's start offset within a round.  Returns its ops and the next free offset.
 
-Times are laid out SERIALLY within a check, using `Compile.opHoldA` at each op's REAL arity — the
+Times are laid out serially within a check, using `Compile.opHoldA` at each op's real arity — the
 route's hold is `d + 3·(1 + |support|)`, not the `d + 6` a table keyed on the opcode would give. -/
 def checkOps (d : Nat) (isX : Bool) (anc : IdxExpr) (supp : List Nat) (t : IdxExpr)
     : List SysOp × IdxExpr :=
-  -- CONSTANT-FOLDED so a body time reads `r*252 + 30`, not `r*252 + 26 + 4`.  An unnormalised
+  -- Constant-folded so a body time reads `r*252 + 30`, not `r*252 + 26 + 4`.  An unnormalised
   --   offset is still correct and still round-trips; it is simply unreadable, and these listings
   --   exist to be read.
   let addLit : IdxExpr → Nat → IdxExpr := fun b k =>
@@ -96,12 +96,12 @@ def spineOf (l : List SysProg) : SysProg :=
   | last :: rest => rest.foldl (fun acc p => .seq p acc) last
 
 /-- Every check of the code, one after another: X-checks then Z-checks.
-`ancBase` is where the syndrome ancillas start — they are a DISTINCT range from the data qubits,
+`ancBase` is where the syndrome ancillas start — they are a distinct range from the data qubits,
 and nothing here allocates into the data range. -/
 def roundOps (d : Nat) (c : CSSCode) (t0 : IdxExpr) : List SysOp × IdxExpr :=
   let step := fun (acc : List SysOp × IdxExpr × Nat) (row : List Bool × Bool) =>
     let (ops, t, i) := acc
-    -- THE ANCILLA IS `a[i]` — ITS OWN 0-BASED REGISTER.  It is NOT `n + i` in the data range:
+    -- The ancilla is `a[i]` — its own 0-based register.  It is not `n + i` in the data range:
     --   `a[0]` and `d[0]` are different qubits, and a reader can see which is which.
     let (newOps, t') := checkOps d row.2 (.lit i) (rowSupport row.1) t
     (ops ++ newOps, t', i + 1)
@@ -115,15 +115,15 @@ is a literal. -/
 def roundPeriodOf (d : Nat) (c : CSSCode) : Nat := ((roundOps d c (.lit 0)).2).eval (fun (_ : String) => 0)
 
 
-/-- **THE PARAMETRIC EXTRACTION LOOP.**  `R` rounds of the code's full syndrome extraction, as
+/-- **The parametric extraction loop.**  `R` rounds of the code's full syndrome extraction, as
 physical system calls.
 
 `rounds` is an `IdxExpr`, so pass `.var "R"` and the listing serves every round count — that is
 the whole reason `forRange` is a constructor and not a convenience. -/
 def extractionLoop (d : Nat) (c : CSSCode) (rounds : IdxExpr) : SysProg :=
   let period := roundPeriodOf d c
-  -- THE BODY'S TIMES ARE PARAMETRIC IN THE LOOP VARIABLE: trip `r` starts at `r*period`, so
-  --   every instruction inside says `@(r*P + k)cy` and the listing states its ABSOLUTE schedule
+  -- The body's times are parametric in the loop variable: trip `r` starts at `r*period`, so
+  --   every instruction inside says `@(r*P + k)cy` and the listing states its absolute schedule
   --   rather than leaving a reader to add the trip offset.
   let (ops, _) := roundOps d c (.mul (.var "r") (.lit period))
   .forRange "r" (.lit 0) rounds ⟨.lit period, .us⟩ (spineOf (ops.map SysProg.op))
@@ -138,21 +138,21 @@ def surf3 : CSSCode := Codes.Surface.rotatedSurface 3
 #guard surf3.hx.length == 4 ∧ surf3.hz.length == 4
 #guard (surf3.hx.map (fun r => (rowSupport r).length)) == [2, 4, 4, 2]
 
-/-! ONE CHECK EMITS THE WHOLE DEPENDENCY CHAIN: allocate, prepare, ROUTE, CNOTs, measure. -/
+/-! One check emits the whole dependency chain: allocate, prepare, route, CNOTs, measure. -/
 #guard ((checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1.map (fun o =>
           match o.kind with
           | .requestAncilla _ => "alloc" | .gate1q _ => "H" | .route => "route"
           | .gate2q _ => "cx" | .measure _ => "meas" | _ => "?"))
         == ["alloc", "H", "route", "cx", "cx", "cx", "cx", "meas"]
 
-/-! A Z-CHECK HAS NO `H` and its CNOTs point the other way — the ancilla is the TARGET. -/
+/-! A Z-check has no `H` and its CNOTs point the other way — the ancilla is the target. -/
 #guard ((checkOps 3 false (.lit 0) [0, 1] (.lit 0)).1.map (fun o =>
           match o.kind with
           | .requestAncilla _ => "alloc" | .gate1q _ => "H" | .route => "route"
           | .gate2q _ => "cx" | .measure _ => "meas" | _ => "?"))
         == ["alloc", "route", "cx", "cx", "meas"]
 
-/-! THE ROUTE COVERS THE ANCILLA AND ITS WHOLE SUPPORT, and it starts BEFORE the first CNOT.
+/-! The route covers the ancilla and its whole support, and it starts before the first CNOT.
 Without this the CNOTs would act on qubits nothing had brought together. -/
 #guard (((checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1.filter (fun o => o.kind matches .route)).map
           (fun o => o.qubits.map (fun q => (q.reg, q.idx.eval (fun (_ : String) => 0))))) == [[(Reg.anc, 0), (Reg.data, 0), (Reg.data, 1), (Reg.data, 3), (Reg.data, 4)]]
@@ -163,17 +163,17 @@ private def firstStart (ops : List SysOp) (p : SysOpKind → Bool) : Nat :=
 #guard firstStart (checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1 (fun k => k matches .route)
          < firstStart (checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1 (fun k => k matches .gate2q _)
 
-/-! EVERY EMITTED INSTRUCTION IS IN THE PHYSICAL SPACE. -/
+/-! Every emitted instruction is in the physical space. -/
 #guard ((checkOps 3 true (.lit 0) [0, 1, 3, 4] (.lit 0)).1.all
           (fun o => o.qubits.all Site.isPhysical))
 
-/-! AND THE LOOP BOUND IS A PARAMETER, not a literal — this is the listing that serves every
+/-! And the loop bound is a parameter, not a literal — this is the listing that serves every
 round count at one size. -/
 #guard (extractionLoop 3 surf3 (.var "R")).periodOf.isSome
 #guard (extractionLoop 3 surf3 (.var "R")).nodes
          == (extractionLoop 3 surf3 (.var "RSA")).nodes
 
-/-! THE ROUTE IS PRICED AT ITS REAL ARITY.  A weight-4 check routes FIVE qubits, so its hold is
+/-! The route is priced at its real arity.  A weight-4 check routes five qubits, so its hold is
 `d + 3·5 = 18` at `d = 3` — not the `d + 6 = 9` a table keyed on the opcode alone would give. -/
 #guard Compile.opHoldA 3 5 .route == 18
 #guard Compile.opHold 3 .route == 9

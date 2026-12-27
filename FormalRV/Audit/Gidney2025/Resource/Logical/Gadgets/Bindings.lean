@@ -56,7 +56,7 @@ qparmspec_def gVentCorrectReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" f
 /-- The shape of the file, pinned, so a drifting `.prog` moves this line. -/
 theorem gGadgets_count : gGadgets.length = 52 := rfl
 
-/-- …and the program block is bound to the unit it NAMES. -/
+/-- …and the program block is bound to the unit it names. -/
 theorem gTopReq_names_its_unit : gTopReq.unit = "gidney2025" := rfl
 
 /-! ## §2 The context
@@ -64,10 +64,10 @@ theorem gTopReq_names_its_unit : gTopReq.unit = "gidney2025" := rfl
 Built from the PROGRAM's block (`gTopReq`), as every lane does, because `ctxOf` reads the `q:`
 width off the block it is given.
 
-**AND HERE THAT CHOICE HAD TO BE JUSTIFIED, NOT COPIED.**  `gadget-slot-base-is-added-twice-by-
-the-spec-reader` records that `ctxOf`'s `rbase` is WRONG for a gadget that owns records — and three
-of the five gadgets below (`mxDescending`, `mzDescending`, `ventCorrectAt`) DO touch the classical
-register.  It is still sound HERE for a reason that is specific and checkable: `specCostOK` reads
+**And here that choice had to be justified, not copied.**  `gadget-slot-base-is-added-twice-by-
+the-spec-reader` records that `ctxOf`'s `rbase` is wrong for a gadget that owns records — and three
+of the five gadgets below (`mxDescending`, `mzDescending`, `ventCorrectAt`) do touch the classical
+register.  It is still sound here for a reason that is specific and checkable: `specCostOK` reads
 only `b.resource`, a list of `SExpr`s, and evaluates them with `SExpr.evalF`, which never consults
 `Ctx.rbase`.  ⇒ the `rbase` field cannot move any theorem in this file.  **It would move a
 `specTriple`, and this file proves none.** -/
@@ -97,11 +97,11 @@ theorem look_width (dim n maskBits W width : Nat) :
 
 /-! ## §3 The parse pins
 
-`rfl` against the PARSE.  Every list here was `#eval`'d off the artifact before it was written
+`rfl` against the parse.  Every list here was `#eval`'d off the artifact before it was written
 down — an obligation's shape is the parse, and a hand-written list that merely looks right will not close by `rfl`.
 
-NOTE THE RAGGED KEY COUNTS.  `cxCascade` ships SIX keys, `scatterBand` NINE, the other three
-SEVEN.  A single nine-long `rcases` chain copied from the Cain–Xu lane would not have matched any
+Note the ragged key counts.  `cxCascade` ships six keys, `scatterBand` nine, the other three
+seven.  A single nine-long `rcases` chain copied from the Cain–Xu lane would not have matched any
 of them; measuring first is what caught that. -/
 
 theorem cxCascade_resource_is_the_parse :
@@ -137,8 +137,8 @@ theorem ventCorrectAt_resource_is_the_parse :
 /-! ## §4 The cost witnesses — read off the frozen leaf costs, not invented
 
 `xCtrlCost 0 = xCtrlCost 1 = hCtrlCost 0 = some { cliff := 1 }` and `rzCost 0 = { cliff := 1 }`
-(`FormalRV/QParam/GateLang.lean` §8a, FROZEN).  `Circ.measure` charges `{ meas := 1 }` and
-`Circ.cif` is TRANSPARENT — it charges its body — which is why `mxDescending`'s trip is `2` Clifford
+(`FormalRV/QParam/GateLang.lean` §8a, frozen).  `Circ.measure` charges `{ meas := 1 }` and
+`Circ.cif` is transparent — it charges its body — which is why `mxDescending`'s trip is `2` Clifford
 and `mzDescending`'s is `1`. -/
 
 /-- `n` CNOTs. -/

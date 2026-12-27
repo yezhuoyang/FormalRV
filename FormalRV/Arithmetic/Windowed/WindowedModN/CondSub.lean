@@ -15,7 +15,7 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 /-! ## §5. General-state conditional subtract.
 
 `sqir_conditionalSubConstGate` (masked-prepare `2^bits−N` ; adder ;
-masked-unprepare) on an ARBITRARY state with clear carry-in and clear read
+masked-unprepare) on an arbitrary state with clear carry-in and clear read
 register: subtracts `N` from the accumulator iff the flag is set, restores
 read/carry, preserves the flag and everything outside the workspace. -/
 

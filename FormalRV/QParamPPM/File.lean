@@ -31,8 +31,8 @@ def parseFor (l : String) : Except String (String × GExpr × GExpr) := do
   let t := (((l.drop 4).toString.trimAscii.copy).dropEnd 1).copy
   match t.splitOn "<=" with
   | [lo, rest] =>
-      -- SPLIT ON THE **FIRST** `<` AND REJOIN THE REST.  `splitOn "<"` cuts at every one, and an
-      --   upper bound may CONTAIN one: `GExpr.ifLt` prints `(if x < y then a else b)`.  Written as
+      -- Split on the **first** `<` and rejoin the rest.  `splitOn "<"` cuts at every one, and an
+      --   upper bound may contain one: `GExpr.ifLt` prints `(if x < y then a else b)`.  Written as
       --   `[v, hi]` the bound `i < (if w1 < m then …)` yielded three parts, so `hi` was the
       --   fragment `(if w1 ` and the expression reader failed on "malformed conditional".
       --   Same defect class as `parseCall` splitting on every `(`.
@@ -60,13 +60,13 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     match (l.drop 8).toString.splitOn "->" with
     | [p, dst] => return (← measStmt (← parsePauli p) (← parseSlot dst), rest)
     | _ => .error s!"line {ln}: expected `measure <P> -> c[e]` or `-> m[e]`"
-  -- `frame(pi/2^e) <P>` — a CLIFFORD frame update.  Tested BEFORE `frame `, since `frame(` does
+  -- `frame(pi/2^e) <P>` — a Clifford frame update.  Tested before `frame `, since `frame(` does
   --   not start with `frame ` but a careless reorder would still shadow it.
   else if l.startsWith "frame(" then
-    -- THE ANGLE'S OWN PARENTHESES MUST BE MATCHED, NOT SPLIT ON.  `rzRotSym` builds
+    -- The angle's own parentheses must be matched, not split on.  `rzRotSym` builds
     --   `exp = k+1`, so a folded exponent prints as `frame(pi/2^(0+2)) Z q[0]` and `splitOn ")"`
-    --   cuts at the INNER `)`, leaving the angle `pi/2^(0+2` -- "unparseable index expression: (0".
-    --   The NINTH occurrence of this defect class here (`parseCall` on `(`, `parseFor` on `<`,
+    --   cuts at the inner `)`, leaving the angle `pi/2^(0+2` -- "unparseable index expression: (0".
+    --   The ninth occurrence of this defect class here (`parseCall` on `(`, `parseFor` on `<`,
     --   `ppmrot` on `)`), and the round-trip caught it the first time it ran.
     let afterOpen := (l.drop 6).toString
     let closeAt : Option Nat := Id.run do
@@ -91,10 +91,10 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
           else return (.frameC ⟨neg, e, P⟩, rest)
   else if l.startsWith "frame " then
     return (← frameStmt (← parsePauli (l.drop 6).toString), rest)
-  -- The two leaves below are tested BEFORE the gadget-call branch, which matches anything
+  -- The two leaves below are tested before the gadget-call branch, which matches anything
   --   ending in `)`.
   else if l.startsWith "gate " then
-    -- OPERANDS NAME THEIR REGISTER: `gate CX q[a], q[b]`.  The bare `gate CX[a,b]` form is refused.
+    -- Operands name their register: `gate CX q[a], q[b]`.  The bare `gate CX[a,b]` form is refused.
     match (l.drop 5).toString.trimAscii.copy.splitOn " " with
     | nm :: opParts@(_ :: _) =>
         let ops := ((String.intercalate " " opParts).splitOn ",").map (·.trimAscii.copy)
@@ -104,18 +104,18 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         return (← gateStmt nm.trimAscii.copy es, rest)
     | _ => .error s!"line {ln}: expected `gate X q[i]`, `gate CX q[a], q[b]` or `gate CCX q[a], q[b], q[c]`"
   -- `ppmrot <P> by pi/2^e costs { t: _, clifford: _, qubits: _, cbits: _ }`
-  --   A rotation whose ANGLE IS A PARAMETER has no fixed Clifford+T sequence -- the T-count
+  --   A rotation whose angle is a parameter has no fixed Clifford+T sequence -- the T-count
   --   depends on the exponent -- so it declares its cost instead of pretending to a circuit.
-  --   Tested BEFORE `rot `, which is a prefix of it.
+  --   Tested before `rot `, which is a prefix of it.
   -- `ppmrot([-]pi/2^e) <P> with <m> magic states anc[lo,hi) c[lo,hi)`
-  --   A rotation whose angle is a PARAMETER has no fixed Clifford+T sequence, so it names its
-  --   RESOURCE instead of pretending to a circuit -- and it names SITES, not counts: which ancilla
+  --   A rotation whose angle is a parameter has no fixed Clifford+T sequence, so it names its
+  --   Resource instead of pretending to a circuit -- and it names sites, not counts: which ancilla
   --   qubits and which classical bits, in the half-open form `.qec` writes for `alloc anc[0,5)`.
   --   The gate count is deliberately absent: it follows from the angle and the magic count.
-  --     The SITES do not follow from anything, which is why they must be written.
+  --     The sites do not follow from anything, which is why they must be written.
   else if l.startsWith "ppmrot(" then
-    -- THE ANGLE'S OWN PARENTHESES MUST BE MATCHED, not split on.  `splitOn ")"` would cut
-    --   `ppmrot(pi/2^(0+2))` at the INNER `)`, leaving the angle as `pi/2^(0+2` and the reader
+    -- The angle's own parentheses must be matched, not split on.  `splitOn ")"` would cut
+    --   `ppmrot(pi/2^(0+2))` at the inner `)`, leaving the angle as `pi/2^(0+2` and the reader
     --   failing on "unparseable index expression: (0".  Same defect class as `parseCall` splitting
     --   on every `(` and `parseFor` on every `<`.
     let afterOpen := (l.drop 7).toString
@@ -132,9 +132,9 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
       let angS := String.ofList (afterOpen.toList.take ci)
       let restParts : List String := [String.ofList (afterOpen.toList.drop (ci + 1))]
       let a := angS.trimAscii.copy
-      -- THE SIGN IS A PREFIX TEST, NEVER A SEARCH.  14 of the corpus's 19 `ppmrot`
+      -- The sign is a prefix test, never a search.  14 of the corpus's 19 `ppmrot`
       --   exponents contain their own `-` (`pi/2^(g-i-1+1)`, `pi/2^(m·wExp+i-u+2)`); anything that
-      --   looks for a `-` ANYWHERE in the angle reads a subtraction as the rotation's direction
+      --   looks for a `-` anywhere in the angle reads a subtraction as the rotation's direction
       --   and silently inverts it.  Same shape as the `frameC`/`rot` readers.
       let (neg, body) := if a.startsWith "-" then (true, (a.drop 1).toString.trimAscii.copy) else (false, a)
       if !body.startsWith "pi/2^" then
@@ -175,10 +175,10 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
           let e ← parseExpr (a.drop 5).toString
           return (← rotStmt neg e (← parsePauli pauli), rest)
     | _ => .error s!"line {ln}: expected `rot <P> by [-]pi/2^e`"
-  -- `prepare |T> -> q[e]` / `prepare |CCZ> -> q[e]` -- THE DISTILLED RESOURCE, NAMED.
+  -- `prepare |T> -> q[e]` / `prepare |CCZ> -> q[e]` -- the distilled resource, named.
   --   Clifford is free at this layer; the non-Clifford power enters only by consuming one of
   --   these, and a `T` with no `prepare` before it is a `T` nobody paid for.
-  -- `|Y+>` IS ALSO SPELT HERE AND IS **NOT** DISTILLED.  It is the π/4 gadget's ancilla and a
+  -- `|Y+>` is also spelt here and is **not** distilled.  It is the π/4 gadget's ancilla and a
   --   stabiliser state; it shares this production because the instruction that hands a resource
   --   state to a gadget is the same instruction, and `MagicSpecies.isMagic` -- not this parser --
   --   is what decides whether it costs anything.
@@ -186,7 +186,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     match (l.drop 8).toString.splitOn "->" with
     | [sp, dst] =>
         let spT := sp.trimAscii.copy
-        -- `|AutoCCZ>` IS A CONSTRUCTOR OF ITS OWN (nine sites), not a species.
+        -- `|AutoCCZ>` is a constructor of its own (nine sites), not a species.
         if spT == "|AutoCCZ>" then
           let d := dst.trimAscii.copy
           if !(d.startsWith "anc[" && d.endsWith "]") then
@@ -202,15 +202,15 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         | none => .error s!"line {ln}: unknown resource species `{spT}` (|T>, |CCZ>, |AutoCCZ> or |Y+>)"
         | some sp2 =>
           let d := dst.trimAscii.copy
-          -- `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource, never one of the
+          -- `anc[e]`, not `q[e]`: a magic state is factory-supplied resource, never one of the
           --   program's own qubits, and only an `anc` site survives a call's `@ shift` unmoved.
           if !(d.startsWith "anc[" && d.endsWith "]") then
             .error s!"line {ln}: expected `prepare |T> -> anc[e]`"
           else return (.prepMagic sp2 (← parseExpr ((d.drop 4).toString.dropEnd 1).copy), rest)
     | _ => .error s!"line {ln}: expected `prepare |T> -> anc[e]`"
-  -- A RECORD PARITY: `parity m[d] <- ⊕ v < n . (c[e] ∧ P)` (`docs/design/RECORD_PARITY_GUARD.md`
+  -- A record parity: `parity m[d] <- ⊕ v < n . (c[e] ∧ P)` (`docs/design/RECORD_PARITY_GUARD.md`
   --   §4), the OCaml reader's production (`qppm_parse.ml`).  `v` is bound in the source site and the
-  --   mask only.  Tested BEFORE the gadget-call branch, which matches anything ending in `)`.
+  --   mask only.  Tested before the gadget-call branch, which matches anything ending in `)`.
   else if l.startsWith "parity " then
     let bad : String → Except String (Body × Lines) := fun why =>
       .error s!"line {ln}: expected `parity m[d] <- ⊕ v < n . (c[e] ∧ P)` ({why}), got `{l}`"
@@ -220,7 +220,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
       if !r.startsWith "⊕" then bad "no ⊕" else
       match (r.drop 1).toString.splitOn " . " with
       | [range, term] =>
-        -- split on the FIRST `<` only: a count may print as `(if x < y then a else b)`
+        -- split on the first `<` only: a count may print as `(if x < y then a else b)`
         match range.splitOn "<" with
         | v :: nParts@(_ :: _) =>
           let n := String.intercalate "<" nParts
@@ -236,7 +236,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
         | _ => bad "bad range"
       | _ => bad "no ` . `"
     | _ => bad "no ` <- `"
-  -- THE NEGATED GUARD `when !m[k]:`.  Tested BEFORE `when `, which is a prefix of it.
+  -- The negated guard `when !m[k]:`.  Tested before `when `, which is a prefix of it.
   else if l.startsWith "when !" && l.endsWith ":" then
     let sel ← parseSlot ((l.drop 6).toString.dropEnd 1).copy
     let (body, rest') ← parseBlock ind rest
@@ -248,10 +248,10 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     if body.isEmpty then .error s!"line {ln}: `when` has an empty body"
     else return (.cond sel (seqAll body), rest')
   else if l.startsWith "for " && l.endsWith ":" then
-    -- ALL THREE LOOP FORMS, matching the `.prog` grammar exactly:
+    -- All three loop forms, matching the `.prog` grammar exactly:
     --     for lo <= v < hi:              ascending          (QParamPPMAST.forRange)
     --     for lo <= v < hi headfirst:    ascending, `seq`-associated the other way (forRangeH)
-    --     for hi > v >= 0:               DESCENDING         (QParamPPMAST.forRangeDown)
+    --     for hi > v >= 0:               descending         (QParamPPMAST.forRangeDown)
     -- Only the first had a production, so a program using `forRangeDown` could be built by
     --   `Circ.toQParamPPMAST` and not written down -- the same hole `gate`/`rot`/`ite` had.
     let d := ((l.drop 4).toString.trimAscii.copy.dropEnd 1).copy
@@ -272,7 +272,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
       if body.isEmpty then .error s!"line {ln}: `for` has an empty body"
       else return (if headFirst then .forRangeH v lo hi (seqAll body)
                    else .forRange v lo hi (seqAll body), rest')
-  -- `if <pred>:` with an optional `else:` at the SAME indent -- `QParamPPMAST.ite`, which also had
+  -- `if <pred>:` with an optional `else:` at the same indent -- `QParamPPMAST.ite`, which also had
   --   no production.  `parsePred` is the `.prog` reader's, reused: one predicate grammar.
   else if l.startsWith "if " && l.endsWith ":" then
     let (p, neg) ← Exercise.Parser.parsePred ((l.drop 3).toString.dropEnd 1).copy
@@ -293,7 +293,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
     if body.isEmpty then .error s!"line {ln}: `@ shift` has an empty body"
     else return (.embed off (seqAll body), rest')
   else if l.endsWith ")" && l.any (· == '(') then
-    -- A GADGET CALL: `name(a, b) @ id()` or bare `name(a, b)`.
+    -- A gadget call: `name(a, b) @ id()` or bare `name(a, b)`.
     match l.splitOn "@" with
     | [callPart, mapPart] =>
         let m := mapPart.trimAscii.copy
@@ -311,17 +311,17 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
 
 /-- `name(a, b)` → a `QParamPPMAST.call`.
 
-**THE REMAINING LINES MUST COME BACK OUT.**  This returned `[]` — discarding every line after
-the call in the same block — so a gadget call TRUNCATED its own block.  `parseBlock` then saw no
+**The remaining lines must come back out.**  This returned `[]` — discarding every line after
+the call in the same block — so a gadget call truncated its own block.  `parseBlock` then saw no
 more input and stopped, and the statements that followed the call simply did not exist in the
 parse.  All fourteen artifacts lost lines to this (`Gidney2025` 1158 → 1000), and the emitter's
-gate could not see it: the dropped statements were INSIDE gadget bodies, so `gadgets.length` was
+gate could not see it: the dropped statements were inside gadget bodies, so `gadgets.length` was
 still exactly right.  The round-trip check is what makes this class visible. -/
 partial def parseCall (ln : Nat) (s : String) (m : MapExpr) (follow : Lines) :
     Except String (Body × Lines) := do
-  -- SPLIT ON THE **FIRST** `(` ONLY.  `splitOn "("` cuts at every one, so an argument that
+  -- Split on the **first** `(` only.  `splitOn "("` cuts at every one, so an argument that
   --   needs parentheses -- `(a + b)*c`, which `GExpr.pretty` emits whenever precedence demands --
-  --   yielded THREE parts and the call was refused.  Found by the emitter parsing its own output.
+  --   yielded three parts and the call was refused.  Found by the emitter parsing its own output.
   match s.trimAscii.copy.splitOn "(" with
   | nm :: rest@(_ :: _) =>
       let argsS := String.intercalate "(" rest
@@ -358,11 +358,11 @@ def parseProgHeader (l : String) : Except String (GExpr × GExpr) := do
       | none   => .error s!"`program[…]` is missing `{k}:`"
     return (← get "q", ← get "c")
 
-/-- **THE PARSE.** -/
+/-- **The parse.** -/
 def parseFile (src : String) : Except String QppmFile := do
   let ls := layout src
-  -- THE SPEC BLOCK IS TEXT, SO IT MUST BE KEPT AS **THE TEXT ON DISK**.  `layout` returns each
-  --   line TRIMMED (it exists to serve the block reader, which wants the indent as a number), and
+  -- The spec block is text, so it must be kept as **the text on disk**.  `layout` returns each
+  --   line trimmed (it exists to serve the block reader, which wants the indent as a number), and
   --   the spec body was being stored from that — so every spec line came back with its indentation
   --   gone and the printer, which emits those lines verbatim, wrote a file differing from the one
   --   it read.  Reconstructing the indent from `indentOf` would not do either: that is
@@ -376,17 +376,17 @@ def parseFile (src : String) : Except String QppmFile := do
     if l.startsWith "params" then
       out := { out with params := ((l.drop 6).toString.splitOn ",").map (·.trimAscii.copy) }
       i := i + 1
-    -- THE `amps` LINE AND THE `define` TABLE.  WITHOUT THESE TWO BRANCHES THE READER
-    --   DROPS BOTH — they fall through to the final `else i := i + 1` — and then every spec citing
-    --   a declared name denotes the ZERO VECTOR while the text gates stay green.  See
+    -- The `amps` line and the `define` table.  Without these two branches the reader
+    --   Drops both — they fall through to the final `else i := i + 1` — and then every spec citing
+    --   a declared name denotes the zero vector while the text gates stay green.  See
     --   `QppmFile.amps`/`.defines`.
     else if l.startsWith "amps" then
       out := { out with amps := (((l.drop 4).toString.splitOn ",").map (·.trimAscii.copy)).filter
                                   (fun x => !x.isEmpty) }
       i := i + 1
     else if l.startsWith "define" then
-      -- A `define` BODY MAY WRAP.  Continuations are every strictly-deeper line, and they are
-      --   taken from `raw` so the INDENT survives — the printer emits these verbatim, so a trimmed
+      -- A `define` body may wrap.  Continuations are every strictly-deeper line, and they are
+      --   taken from `raw` so the indent survives — the printer emits these verbatim, so a trimmed
       --   continuation would round-trip to a different file.
       let cont := (ls.drop (i + 1)).takeWhile (fun (_, j, _) => j > ind)
       let head := if h : ln - 1 < raw.size then raw[ln - 1] else l
@@ -399,7 +399,7 @@ def parseFile (src : String) : Except String QppmFile := do
       let (body, _) ← parseBlock ind (ls.drop (i + 1))
       if body.isEmpty then .error s!"line {ln}: `program` has an empty body"
       out := { out with qubits := q, cwidth := c, prog := seqAll body }
-      -- advance past the program BODY only, not to end-of-file: a `spec` block follows it, and
+      -- advance past the program body only, not to end-of-file: a `spec` block follows it, and
       -- jumping to `arr.size` silently dropped every spec in the corpus.
       i := arr.size - after.length
     else if l.startsWith "gadget " && l.endsWith ":" then
@@ -416,12 +416,12 @@ def parseFile (src : String) : Except String QppmFile := do
           i := arr.size - after.length
       | _ => .error s!"line {ln}: expected `gadget name(params):`"
     else if l.startsWith "spec " && l.endsWith ":" then
-      -- The spec block is captured as TEXT here and interpreted by QParamSpecPPM.  The program
-      -- reader must not know what a `resource` key MEANS -- that is the spec language's job, and
+      -- The spec block is captured as text here and interpreted by QParamSpecPPM.  The program
+      -- reader must not know what a `resource` key means -- that is the spec language's job, and
       -- splitting them is what lets one spec reader serve more than one program surface.
       let body := (ls.drop (i + 1)).takeWhile (fun (_, j, _) => j > ind)
-      -- EVERY BLOCK IS KEPT, KEYED BY ITS UNIT.  Before this only `requires`/`resource` were
-      --   picked out and the rest of the block was DISCARDED, so a `.qppm` could not carry the
+      -- Every block is kept, keyed by its unit.  Before this only `requires`/`resource` were
+      --   picked out and the rest of the block was discarded, so a `.qppm` could not carry the
       --   `assumes`/`ensures`/`outcomes` a `.prog` spec has -- nor could it carry a second block
       --   at all: each one overwrote the file-level fields of the one before it.
       let unit := (((l.drop 5).toString.trimAscii.copy).dropEnd 1).copy
@@ -440,10 +440,10 @@ def parseFile (src : String) : Except String QppmFile := do
           out := { out with resource? := some kvs }
       i := i + 1 + body.length
     else i := i + 1
-  -- A FILE WITH NO `program` BLOCK IS A **LIBRARY** — legal exactly when it defines gadgets.
+  -- A file with no `program` block is a **library** — legal exactly when it defines gadgets.
   -- `cuccaro.prog`, `gidney.prog`, `modmult.prog` and `primer.prog` are four of the sixteen
-  -- programs in the tree and NONE of them has a top-level program; they exist to be called.
-  -- The emptiness check is kept, not dropped: a file with neither a program NOR a gadget is
+  -- programs in the tree and none of them has a top-level program; they exist to be called.
+  -- The emptiness check is kept, not dropped: a file with neither a program nor a gadget is
   -- still nothing at all, and that is the case this refusal was really guarding.
   if out.prog matches .nop then
     if out.gadgets.isEmpty then

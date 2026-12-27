@@ -52,13 +52,13 @@ ensures {{ |vMFirst(x)⟩_q[0, 5) }}
 ```
 
 The reverse-sweep counterpart of §6's `gidneyFirst`: five literal wires, no `i`, so the band can
-be ENUMERATED and the row reads back cell by cell exactly as §6 does.  What it does NOT share
+be enumerated and the row reads back cell by cell exactly as §6 does.  What it does not share
 with §6 is the channel — the `H(2)`/measure/feed-forward makes the output a mixture, so the row
 runs on §12b's support driver and on the release calculus below, not on
 `specTriple_of_basis_relabel`.
 
-`5 ≤ cb` is the block's `requires` and it is LOAD-BEARING: `zeroAt_release_cell` needs the record
-slot to start at `|0⟩`, and the `assumes` band writes `x`'s bits over wires `0..4`.  §15g CONTROL 2
+`5 ≤ cb` is the block's `requires` and it is load-bearing: `zeroAt_release_cell` needs the record
+slot to start at `|0⟩`, and the `assumes` band writes `x`'s bits over wires `0..4`.  §15g control 2
 exhibits the dirty slot at `cb = 2`.
 
 The row stem is the block name: a `.prog` block's row is its `<blockName>_correct` theorem. -/
@@ -109,14 +109,14 @@ theorem readsAt_pureOf (dim q : Nat) (f : BasisFn) (hq : q < dim) :
   rw [f_to_vec_proj_eq dim q hq (f q) f rfl]
   rfl
 
-/-- **A `controlled_Rz` IS DIAGONAL, SO IT COMMUTES WITH EVERY COMPUTATIONAL-BASIS READING
-— INCLUDING AT ITS OWN CONTROL AND TARGET.**
+/-- **A `controlled_Rz` is diagonal, so it commutes with every computational-basis reading
+— including at its own control AND target.**
 
 This is the one operator fact the row needed and the tree did not have in this form.  The corpus's
 `CZ(0,1)` lowers (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, the `.ctrl q (.Rz t k)` arm) to exactly
-`SQIRPort.controlled_Rz 0 1 (-(π/2^0))`, and `BaseUCom.is_fresh` is FALSE at wires `0` and `1` — so
+`SQIRPort.controlled_Rz 0 1 (-(π/2^0))`, and `BaseUCom.is_fresh` is false at wires `0` and `1` — so
 `pad_u_comm_uc_eval_of_fresh` cannot carry a reading of wire `0` or `1` past the correction.
-`controlled_Rz_acts_on_basis_correct` says the gate SCALES every `f_to_vec`, and a scalar commutes
+`controlled_Rz_acts_on_basis_correct` says the gate scales every `f_to_vec`, and a scalar commutes
 with a projector, so the commutation holds at every wire whatsoever. -/
 theorem proj_comm_crz (dim w q t : Nat) (hw : w < dim) (hq : q < dim) (ht : t < dim)
     (hqt : q ≠ t) (v : Bool) (lam : ℝ) :
@@ -201,7 +201,7 @@ theorem gidneyMeasFirstRev_assumes : maGidneyMeasFirstRevReq.assumes
 theorem gidneyMeasFirstRev_ensures : maGidneyMeasFirstRevReq.ensures
     = some { ket := .w (.ketE (.app "vMFirst" [.var "x"]) (.range .q (.lit 0) (.lit 5))) } := rfl
 
-/-- the `when c[cb]:` body, EXACTLY as the lowering emits it. -/
+/-- the `when c[cb]:` body, exactly as the lowering emits it. -/
 noncomputable abbrev gmfrFix (dim : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.X 1))
     (Com.useq (Com.embedU (FormalRV.SQIRPort.controlled_Rz 0 1 (-(Real.pi / (2:ℝ)^(0:Nat)))))
@@ -215,8 +215,8 @@ noncomputable abbrev gmfrCom (dim CB : Nat) : BaseCom dim :=
         (Com.useq (Com.meas 2 (Com.embedU (BaseUCom.X CB)) Com.cskip)
           (Com.meas CB (gmfrFix dim) Com.cskip))))
 
-/-- **`gidneyMeasFirstRev` LOWERS TO `gmfrCom`.**  Note the asymmetry, which is
-    `toBaseCom`'s: the QUBIT index carries `off`, the RECORD index does not
+/-- **`gidneyMeasFirstRev` lowers to `gmfrCom`.**  Note the asymmetry, which is
+    `toBaseCom`'s: the qubit index carries `off`, the record index does not
     (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so the slot is the bare `CB`. -/
 theorem gidneyMeasFirstRev_lower (dim off CB : Nat) :
     (FormalRV.QParam.elabAt maGadgets [] 8 [("cb", CB)]
@@ -243,7 +243,7 @@ theorem gidneyMeasFirstRev_lower_zero (dim CB : Nat) :
 
 /-! ### §15d the correction body, transported -/
 
-/-- the correction preserves a reading at any wire OTHER than `1` and `2`. -/
+/-- the correction preserves a reading at any wire other than `1` and `2`. -/
 theorem gmfrFix_reads_off (dim w : Nat) (v : Bool) (hw : w < dim) (h0 : (0:Nat) < dim)
     (h1 : (1:Nat) < dim) (hw1 : w ≠ 1) (hw2 : w ≠ 2)
     (σ : DensityMat dim) (h : ReadsAt dim w v σ) : ReadsAt dim w v (c_eval (gmfrFix dim) σ) :=
@@ -265,7 +265,7 @@ theorem gmfrFix_reads_one (dim : Nat) (v : Bool) (h0 : (0:Nat) < dim) (h1 : (1:N
           (readsAt_X_flip dim 1 v σ h)))
   rwa [Bool.not_not] at step
 
-/-- …and at the MEASURED wire `2` it clears the carry — this is `hF` of
+/-- …and at the measured wire `2` it clears the carry — this is `hF` of
     `zeroAt_release_cell`, and the only place the correction's `X(2)` is used. -/
 theorem gmfrFix_release (dim : Nat) (h0 : (0:Nat) < dim) (h1 : (1:Nat) < dim) (h2 : (2:Nat) < dim)
     (σ : DensityMat dim) (h : OneAt dim 2 σ) : ZeroAt dim 2 (c_eval (gmfrFix dim) σ) := by
@@ -286,12 +286,12 @@ holds is `satisfiesWriter`'s one-sided support on the band the `ensures` names, 
 /-! ### §15f The row -/
 
 set_option maxHeartbeats 1000000 in
-/-- **`gidneyMeasFirstRev` MEETS ITS `ensures`.**
+/-- **`gidneyMeasFirstRev` meets its `ensures`.**
 
 The `assumes` is a five-wire basis band; the channel measures wire `2` and feeds the outcome back
 through `X(1); CZ(0,1); X(1); X(2)`.  Wires `0`,`1`,`3`,`4` are carried by `ReadsAt` — the two
 `CNOT`s relabel them, `H(2)` and both measurements are transparent to them, and the correction's
-`CZ` is diagonal (`proj_comm_crz`).  Wire `2` is the RELEASE and is `zeroAt_release_cell`, whose
+`CZ` is diagonal (`proj_comm_crz`).  Wire `2` is the release and is `zeroAt_release_cell`, whose
 clean-slot hypothesis is exactly what `5 ≤ cb` buys. -/
 theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
     (hdim : 5 ≤ dim) (hCB : CB + 1 ≤ dim) (hcb : 5 ≤ CB) :
@@ -346,7 +346,7 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
     c_eval_cx_basis dim 2 4 d2 d4 (by omega) g
   have hc2 : c_eval (Com.embedU (BaseUCom.CNOT 2 3)) (pureOf dim f1) = pureOf dim f2 :=
     c_eval_cx_basis dim 2 3 d2 d3 (by omega) f1
-  -- so the whole channel is the RELEASE PAIR run on `H(2)` applied to a pure basis state
+  -- so the whole channel is the release pair run on `H(2)` applied to a pure basis state
   have hCeval : c_eval (gmfrCom dim CB) (pureOf dim g)
       = c_eval (Com.useq (Com.meas 2 (Com.embedU (BaseUCom.X CB)) Com.cskip)
                   (Com.meas CB (gmfrFix dim) Com.cskip))
@@ -363,13 +363,13 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
     rw [e2CB] at hb
     have nCB2 : CB ≠ 2 := by omega
     exact readsAt_embedU_fresh dim CB false (BaseUCom.H 2) nCB2 _ hb
-  -- the RELEASE — wire 2 comes back to |0⟩
+  -- the release — wire 2 comes back to |0⟩
   have hrel : ZeroAt dim 2
       (c_eval (Com.useq (Com.meas 2 (Com.embedU (BaseUCom.X CB)) Com.cskip)
                 (Com.meas CB (gmfrFix dim) Com.cskip)) ρH) :=
     zeroAt_release_cell dim 2 CB (by omega) (gmfrFix dim)
       (fun σ hσ => gmfrFix_release dim d0 d1 d2 σ hσ) ρH hclean
-  -- the four DATA wires ride through untouched
+  -- the four data wires ride through untouched
   have hdata : ∀ w : Nat, w < dim → w ≠ 2 → w ≠ CB →
       (∀ σ : DensityMat dim, ReadsAt dim w (f2 w) σ →
          ReadsAt dim w (f2 w) (c_eval (gmfrFix dim) σ)) →
@@ -406,8 +406,8 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
   · show proj 4 dim (Nat.testBit (vMFirstNat xv) 4) * _ = _
     rw [vMFirst_bit4, ← e24]; exact h4'
 
-/-- **THE TWO HALVES MEET** — the circuit is not named here; it is whatever the CORPUS
-    lowers to, and the spec is whatever the CORPUS parses. -/
+/-- **The two halves meet** — the circuit is not named here; it is whatever the corpus
+    lowers to, and the spec is whatever the corpus parses. -/
 theorem gidneyMeasFirstRev_meets_its_spec (F : Nat) (c : Ctx) (dim CB : Nat)
     (hdim : 5 ≤ dim) (hCB : CB + 1 ≤ dim) (hcb : 5 ≤ CB) (C : BaseCom dim)
     (hC : (FormalRV.QParam.elabAt maGadgets [] 8 [("cb", CB)]
@@ -418,15 +418,15 @@ theorem gidneyMeasFirstRev_meets_its_spec (F : Nat) (c : Ctx) (dim CB : Nat)
   cases hC
   exact gidneyMeasFirstRev_correct F c dim CB hdim hCB hcb
 
-/-- **THE ANTI-VACUITY WITNESS**, at `dim = 6`, `cb = 5` — and the lowering is SUPPLIED by
+/-- **The anti-vacuity witness**, at `dim = 6`, `cb = 5` — and the lowering is supplied by
 `gidneyMeasFirstRev_lower_zero` rather than assumed, so the row is a theorem about the circuit the file really
 parses to, not about a hand-built `Com`.
 
-`dim = 6` / `cb = 5` is the SMALLEST point admitted by the `requires` (`5 ≤ dim`, `cb + 1 ≤ dim`,
-`5 ≤ cb`), and it is NOT degenerate: all five data wires `0..4` exist and are distinct from the
-record wire `5`, so the `CX(2,4)`, `CX(2,3)`, the `H(2)`/measure and BOTH branches of the
+`dim = 6` / `cb = 5` is the smallest point admitted by the `requires` (`5 ≤ dim`, `cb + 1 ≤ dim`,
+`5 ≤ cb`), and it is not degenerate: all five data wires `0..4` exist and are distinct from the
+record wire `5`, so the `CX(2,4)`, `CX(2,3)`, the `H(2)`/measure and both branches of the
 feed-forward really run.  There is no loop in this gadget, so there is no empty-range failure mode;
-what a degenerate point would look like here is `cb < 5`, where the record slot COLLIDES with a data
+what a degenerate point would look like here is `cb < 5`, where the record slot collides with a data
 wire — and that is exactly the case `5 ≤ cb` excludes and the case the row cannot be proved at. -/
 theorem gidneyMeasFirstRev_row_is_satisfiable (F : Nat) (c : Ctx) :
     ∃ C : BaseCom 6,
@@ -438,15 +438,15 @@ theorem gidneyMeasFirstRev_row_is_satisfiable (F : Nat) (c : Ctx) :
 
 /-! ### §15g The controls -/
 
-/-- CONTROL 1 — **the `ensures` is not the identity**, so the row is not a claim about a no-op.
-    `x = 4` is `|00100⟩`: the carry bit is SET, so both `CX`s fire and the release really clears
+/-- Control 1 — **the `ensures` is not the identity**, so the row is not a claim about a no-op.
+    `x = 4` is `|00100⟩`: the carry bit is set, so both `CX`s fire and the release really clears
     wire `2`.  `24 = 0b11000`. -/
 theorem vMFirstNat_is_not_the_identity : vMFirstNat 4 = 24 := by decide
 
-/-- CONTROL 2 — **`5 ≤ cb` IS LOAD-BEARING, NOT DECORATION.**  `zeroAt_release_cell` needs the
+/-- Control 2 — **`5 ≤ cb` is load-bearing, not decoration.**  `zeroAt_release_cell` needs the
     record slot to start at `|0⟩`; the `assumes` band writes `x`'s bits over wires `0..4`, so at
-    `cb = 2` the slot carries `x`'s bit `2` and is DIRTY on exactly the inputs the gadget exists to
-    uncompute.  Here is that dirty slot, at the `x = 4` of CONTROL 1. -/
+    `cb = 2` the slot carries `x`'s bit `2` and is dirty on exactly the inputs the gadget exists to
+    uncompute.  Here is that dirty slot, at the `x = 4` of control 1. -/
 theorem gidneyMeasFirstRev_slot_is_dirty_below_five :
     writeBits [0,1,2,3,4] 4 (fun _ => false) 2 = true := by
   rw [wb5_2 4]; decide
@@ -461,23 +461,23 @@ gadget measANDNRelease[q: anc+1, c: s+1](r, tgt, anc, s):
 ensures {{ |relV(anc, x)⟩_q[0, anc+1) }}
 ```
 
-The release cell with its wires left FREE — §13/§14/§15 are the three places the reverse sweep
+The release cell with its wires left free — §13/§14/§15 are the three places the reverse sweep
 instantiates it, and this block is the shape they all are.  It is the one of the four whose row
-NAMES the mixture: §16f's driver hands the row an `∃ σ`, `marCell_channel` supplies the two-term
-`mxInto_chan_mixture` output as that `σ`, and `measANDNRelease_output_is_not_pure` then PROVES that
+names the mixture: §16f's driver hands the row an `∃ σ`, `marCell_channel` supplies the two-term
+`mxInto_chan_mixture` output as that `σ`, and `measANDNRelease_output_is_not_pure` then proves that
 no `pureOf` equals it — so `specTriple_of_basis_relabel` and `specTriple_of_range_row` are both
 unusable here as a matter of fact, not of convenience.
 
-`anc < s` is the block's `requires` and it is what makes the record slot start CLEAR;
+`anc < s` is the block's `requires` and it is what makes the record slot start clear;
 `mxInto_chan_mixture`'s `f s = false` is exactly that, and without it the record write would cancel
 against an already-set slot and the reset would never fire. -/
 
 /-! ### §16b the lowered release cell, and the `rfl` pin that says it is the file's -/
 
 /-- `H anc ⨾ measure anc ↦ c[s] ⨾ when c[s]: (X tgt ⨾ CZ r tgt ⨾ X tgt ⨾ X anc)`, lowered.
-    `Parser.parseBlock` RIGHT-folds a statement list, so the four-statement `when` body is
-    `X ⨾ (CZ ⨾ (X ⨾ X))` — NOT `measStep`'s `(X ⨾ CZ ⨾ X) ⨾ X`.  The two associations are
-    the SAME channel, and §16d crosses between them by `rfl` at `c_eval`. -/
+    `Parser.parseBlock` right-folds a statement list, so the four-statement `when` body is
+    `X ⨾ (CZ ⨾ (X ⨾ X))` — not `measStep`'s `(X ⨾ CZ ⨾ X) ⨾ X`.  The two associations are
+    the same channel, and §16d crosses between them by `rfl` at `c_eval`. -/
 noncomputable def marCell (dim r t a s : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.H a))
     (Com.useq (Com.meas a (Com.embedU (BaseUCom.X s)) Com.cskip)
@@ -520,7 +520,7 @@ theorem marFix_toBaseCom0 (dim R T : Nat) :
   simp only [Nat.zero_add]
   rfl
 
-/-- the classical fixup `X t ; CZ r t ; X t` is INERT on a scalar multiple of a basis state —
+/-- the classical fixup `X t ; CZ r t ; X t` is inert on a scalar multiple of a basis state —
     `mxInto_chan_mixture`'s only demand on it. -/
 theorem marFix_inert (dim R T : Nat) (hR : R < dim) (hT : T < dim) (hRT : R ≠ T)
     (z : ℂ) (g : Nat → Bool) :
@@ -533,8 +533,8 @@ theorem marFix_inert (dim R T : Nat) (hR : R < dim) (hT : T < dim) (hRT : R ≠ 
   maFix_fixes_smul_pureOf dim [] [] 0 (GExpr.lit R) (GExpr.lit T)
     (by simpa using! hR) (by simpa using! hT) hRT _ (marFix_toBaseCom0 dim R T) z g
 
-/-- **THE CELL'S CHANNEL, EXACTLY.**  The `:=` is the ASSOCIATION BRIDGE: the corpus's
-    right-folded `when` body and `measStep`'s left-folded one are DEFEQ at `c_eval`. -/
+/-- **The cell's channel, exactly.**  The `:=` is the association bridge: the corpus's
+    right-folded `when` body and `measStep`'s left-folded one are defeq at `c_eval`. -/
 theorem marCell_channel (dim R T A S : Nat)
     (hR : R < dim) (hT : T < dim) (hRT : R ≠ T)
     (hA : A < dim) (hS : S < dim) (hAS : A ≠ S)
@@ -550,9 +550,9 @@ theorem marCell_channel (dim R T A S : Nat)
     (marFix_inert dim R T hR hT hRT) f hf
 
 
-/-! **THE `bandMix` READING OF THIS CELL IS DELIBERATELY *NOT* RESTATED IN LEAN.**  The mixture
+/-! **The `bandMix` reading of this cell is deliberately *not* restated in Lean.**  The mixture
 above is exactly `FormalRV.Examples.MeasAdder.Spec.bandMix dim S 1 (update f A false)` — the MeasAdder layer's own name
-for a ONE-slot record mixture, peeled at slot `s` — so this row's output is the `n = 1` cell of the
+for a one-slot record mixture, peeled at slot `s` — so this row's output is the `n = 1` cell of the
 `measAdder_S` ledger, not a new shape, and `FormalRV.Examples.MeasAdder.Spec.bandMix_succ_low` composes it.  Saying that
 here would drag `FormalRV.Examples.MeasAdder.Spec` (and behind it `ExH_QFT` and the Born rail) into
 this lane's import closure for one corollary that unfolds by `bandMix_zero` + `add_comm`.  The fact
@@ -561,7 +561,7 @@ and it is stated in the two-term form that side already consumes. -/
 
 /-! ### §16e the two facts a mixture owes that a pure state does not -/
 
-/-- `outer_conjTranspose` is RANK-ONE.  A `bandMix`/two-term mixture is not a `v * vᴴ`, so
+/-- `outer_conjTranspose` is rank-one.  A `bandMix`/two-term mixture is not a `v * vᴴ`, so
     `satisfiesWriter_of_support`'s `hσ` needs this instead. -/
 theorem mix2_conjTranspose (dim : Nat) (g h : BasisFn) :
     (((1:ℂ)/2) • pureOf dim g + ((1:ℂ)/2) • pureOf dim h)ᴴ
@@ -582,9 +582,9 @@ theorem mix2_proj (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w : Writer)
 
 /-! ### §16f the driver — §4's `specTriple_of_basis_relabel`, with the output free to be mixed
 
-`specTriple_of_basis_relabel` (Rail §4) and `specTriple_of_range_row` (Rail §9d) BOTH end in
-`c_eval C ρin = pureOf dim (act c')`, and `mxInto_output_not_pureOf` proves NO `pureOf` equals a
-release cell's output.  So neither driver can carry a measuring row: what a MIXTURE owes is the
+`specTriple_of_basis_relabel` (Rail §4) and `specTriple_of_range_row` (Rail §9d) both end in
+`c_eval C ρin = pureOf dim (act c')`, and `mxInto_output_not_pureOf` proves no `pureOf` equals a
+release cell's output.  So neither driver can carry a measuring row: what a mixture owes is the
 `satisfiesWriter` support fact directly.  The `∃ σ` is pinned by its third conjunct, so it
 cannot be met vacuously. -/
 theorem specTriple_of_basis_mixture
@@ -661,7 +661,7 @@ theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
       = ((relNat A jx : Nat) : ℂ) :=
     ma_relV_value F cc (.var "anc") (.var "x") A jx (hva (F+1)) (hvx (F+1))
   set f0 : BasisFn := writeBits (List.range (A+1)) jx (fun _ => false) with hf0
-  -- the record slot lies ABOVE the band, so it starts CLEAR — this is `anc < s` being spent.
+  -- the record slot lies above the band, so it starts clear — this is `anc < s` being spent.
   have hfS : f0 S = false := by
     rw [hf0, writeBits_range, ite_eq_right (by omega)]
   have hbasis : basisOf maDefs (F+2) cc
@@ -683,13 +683,13 @@ theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
 
 /-! ### §16i The anti-vacuity witness — at the smallest non-degenerate parameter point
 
-`r < anc ∧ tgt < anc ∧ r ≠ tgt` needs TWO distinct wires strictly below `anc`, so `anc ≥ 2`;
+`r < anc ∧ tgt < anc ∧ r ≠ tgt` needs two distinct wires strictly below `anc`, so `anc ≥ 2`;
 `anc < s` then forces `s ≥ 3` and `s < dim` forces `dim ≥ 4`.  ⇒ `(r,tgt,anc,s,dim) = (0,1,2,3,4)`
-is the SMALLEST point the `requires` admits at all, and every cell of the gadget is live there:
-the band `q[0,3)` is three real wires, the `CZ` runs on two DISTINCT in-band wires `0`/`1`, the
+is the smallest point the `requires` admits at all, and every cell of the gadget is live there:
+the band `q[0,3)` is three real wires, the `CZ` runs on two distinct in-band wires `0`/`1`, the
 measured ancilla `2` is inside the band, and the record slot `3` is a real wire outside it.
-The `∀ x < 2^(anc+1) = 8` prefix ranges over EIGHT basis inputs, so no branch is empty.
-The lowering is SUPPLIED by `measANDNRelease_lower`, not assumed. -/
+The `∀ x < 2^(anc+1) = 8` prefix ranges over eight basis inputs, so no branch is empty.
+The lowering is supplied by `measANDNRelease_lower`, not assumed. -/
 theorem measANDNRelease_row_is_satisfiable (F : Nat) :
     ∃ C : BaseCom 4,
       (FormalRV.QParam.elabAt maGadgets [] 8 [("r",0),("tgt",1),("anc",2),("s",3)]
@@ -702,7 +702,7 @@ theorem measANDNRelease_row_is_satisfiable (F : Nat) :
   exact measANDNRelease_correct F _ 4 0 1 2 3 (by simp [Ctx.lookupVar])
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
-/-- **THE TWO HALVES MEET** — the circuit is whatever the CORPUS lowers to. -/
+/-- **The two halves meet** — the circuit is whatever the corpus lowers to. -/
 theorem measANDNRelease_meets_its_spec (F : Nat) (c : Ctx) (dim R T A S : Nat)
     (hancC : c.lookupVar "anc" = (A : ℂ))
     (hRA : R < A) (hTA : T < A) (hRT : R ≠ T)
@@ -717,7 +717,7 @@ theorem measANDNRelease_meets_its_spec (F : Nat) (c : Ctx) (dim R T A S : Nat)
   cases hC
   simpa using! measANDNRelease_correct F c dim R T A S hancC hRA hTA hRT hAd hSd hAS
 
-/-- …AND THE PARAMETER POINT REALLY IS ADMITTED BY THE PARSED `requires`.  Without this the
+/-- …and the parameter point really is admitted by the parsed `requires`.  Without this the
     witness above could sit outside the block's own precondition and prove nothing about it
     (`unsatisfiable-hypothesis-passes-every-gate`). -/
 theorem measANDNRelease_requires_is_satisfiable (F : Nat) :
@@ -728,9 +728,9 @@ theorem measANDNRelease_requires_is_satisfiable (F : Nat) :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [SProp'.holds, CmpOp.rel, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI]
 
-/-- **WHY §16f HAD TO EXIST.**  The cell's output is a MIXTURE: no `pureOf` equals it, so
+/-- **Why §16f had to exist.**  The cell's output is a mixture: no `pureOf` equals it, so
     Rail §4's `specTriple_of_basis_relabel` and §9d's `specTriple_of_range_row` — whose last
-    hypothesis is `c_eval C ρin = pureOf dim (act c')` — are BOTH unusable here, not merely
+    hypothesis is `c_eval C ρin = pureOf dim (act c')` — are both unusable here, not merely
     inconvenient.  ⇒ this row could not have been a copy of the twelve above it. -/
 theorem measANDNRelease_output_is_not_pure (dim R T A S : Nat)
     (hR : R < dim) (hT : T < dim) (hRT : R ≠ T) (hA : A < dim) (hS : S < dim) (hAS : A ≠ S)

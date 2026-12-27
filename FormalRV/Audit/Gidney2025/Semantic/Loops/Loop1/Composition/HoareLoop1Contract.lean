@@ -98,7 +98,7 @@ theorem slice_eq_window (v : String → Nat) (G : Geo v) (j y : Nat) (hj : j < v
 /-- the record-stride fuel of the row (the lookup agreement's, at the loop's own offset) -/
 def fuel (F : Nat) (v : String → Nat) := HoareLoop1LookupAgreement.fuel (F + v "W1" + 2) v
 
-/-- the window word the table writes IS the source's lookup (mod `2^D`), by the parsed law -/
+/-- the window word the table writes is the source's lookup (mod `2^D`), by the parsed law -/
 theorem tv_eq_increment (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (hr : SProp'.holds gDefs (fuel F v) c gL1Req.requires) (aenv : ArrEnv)
@@ -196,7 +196,7 @@ theorem ensures_shape : gL1Req.ensures = some { ket := family output } := rfl
 theorem binders_shape : gL1Req.binders = [("i", some (.add (.var "P") (.lit 1))),
   ("α", none)] := rfl
 
-/-! ## §3 The WRITERS' cells (the tail row reads these) -/
+/-! ## §3 The writers' cells (the tail row reads these) -/
 
 theorem range_zero (F : Nat) (c : Ctx) (L H : SExpr) (lo hi : Nat)
     (hL : SExpr.evalF gDefs F c L = (lo : ℂ)) (hH : SExpr.evalF gDefs F c H = (hi : ℂ)) :
@@ -289,7 +289,7 @@ theorem records_cells (F : Nat) (c : Ctx) (v : String → Nat)
   simpa only [Nat.add_sub_cancel_left, futureRecords, recordStart, Nat.zero_mul,
     Nat.add_zero, Nat.sub_zero] using! hh
 
-/-! ## §4 The WRITERS' wires and basis functions -/
+/-! ## §4 The writers' wires and basis functions -/
 
 /-- the five band ends, evaluated -/
 theorem ends_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (hD : 2 ≤ v "D") :
@@ -825,7 +825,7 @@ theorem outCells_fit (v : String → Nat) (G : Geo v) (y sum : Nat) :
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) <;> dsimp only <;> omega
 
-/-- a label satisfying the input cells IS the family's label over itself -/
+/-- a label satisfying the input cells is the family's label over itself -/
 theorem lab_of_cells (v : String → Nat) (G : Geo v) (tanf : Nat → Nat) (y x0 : Nat)
     (f : Nat → Bool) (hf : ∀ p ∈ inCells v y x0, f p.1 = p.2) :
     lab v tanf f x0 y 0 = f := by
@@ -905,7 +905,7 @@ theorem satCells_mix {dim : Nat} (L : List (Nat × Bool)) :
 A consumer that must go through the parsed row takes the `Block` — proved above, or
 hypothesised — instantiates the prime binder at the caller's index and the amplitude binder at
 the one-label amplitude of the basis input (spectator bits included: the `assumes` names every
-wire, so the one-label member IS the basis input), and reads the output cells off the row's
+wire, so the one-label member is the basis input), and reads the output cells off the row's
 `ensures` alone (the record band is what it forgets — `satCells_of_forgetRest`).  Were the row
 wrong, this derivation — and every row above it — would have nothing to consume. -/
 
@@ -973,7 +973,7 @@ theorem family_delta (F : Nat) (c : Ctx) (v : String → Nat)
     rw [delta_amplitude c v z y x0 hm p hp, ite_eq_right hne, zero_smul]
   · intro h; exact absurd hm h
 
-/-- a basis input agreeing with the `assumes` cells IS the one-label member of the family at
+/-- a basis input agreeing with the `assumes` cells is the one-label member of the family at
 its own spectator bits -/
 theorem input_exact (v : String → Nat) (G : Geo v) (tanf : Nat → Nat) (y x0 : Nat)
     (f : Nat → Bool) (hf : ∀ p ∈ inCells v y x0, f p.1 = p.2) :
@@ -999,7 +999,7 @@ theorem outCells_named (F : Nat) (c : Ctx) (v : String → Nat)
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) <;> dsimp only <;> omega
 
-/-- THE CELLS TRIPLE FROM THE PARSED ROW ALONE: the `Block` (proved here or hypothesised),
+/-- The cells triple from the parsed row alone: the `Block` (proved here or hypothesised),
 at the caller's prime index and the one-label amplitude, gives the basis reading the tail row
 consumes — through the row's own `assumes` and `ensures`, never through the channel -/
 theorem cells_of_block (F : Nat) (c : Ctx) (v : String → Nat)

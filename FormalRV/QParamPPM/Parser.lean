@@ -34,16 +34,16 @@ open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
 open FormalRV.PPM.Prog
 
 /-- Shared with the `.prog` reader — not a second arithmetic. -/
--- The namespace is `Exercise.Parser`, NOT `FormalRV.QParamSpec.Parser`: the file lives at
+-- The namespace is `Exercise.Parser`, not `FormalRV.QParamSpec.Parser`: the file lives at
 -- `FormalRV/QParamSpec/Parser.lean` but keeps the old namespace, which is this repo's stated
--- filename/namespace divergence. Referencing the PATH would not resolve.
+-- filename/namespace divergence. Referencing the path would not resolve.
 abbrev parseExpr := Exercise.Parser.parseExpr
 /-- Shared with the `.prog` reader. -/
 abbrev indentOf := Exercise.Parser.indentOf
 
 def clean (l : String) : String := ((l.splitOn "#").headD "").trimAscii.copy
 
-/-- Lines as `(lineNo, indent, text)`, using the SHARED indentation rule. -/
+/-- Lines as `(lineNo, indent, text)`, using the shared indentation rule. -/
 def layout (src : String) : List (Nat × Nat × String) :=
   (src.splitOn "\n").zipIdx.filterMap (fun (raw, i) =>
     let c := clean raw
@@ -53,9 +53,9 @@ def layout (src : String) : List (Nat × Nat × String) :=
 
 /-- Split `Z q[0] Z q[1]` into its factors, cutting before each Pauli letter.
 
-THE FACTOR NAMES ITS REGISTER.  It used to read `Z[0]`, which does not say what `0` IS — a qubit?
+The factor names its register.  It used to read `Z[0]`, which does not say what `0` is — a qubit?
 a classical slot? an offset?  `Z q[0]` says it, in the same `q[…]` form every other site in this
-project uses, and a factor that names no register is now REFUSED rather than guessed at. -/
+project uses, and a factor that names no register is now refused rather than guessed at. -/
 def splitFactors (s : String) : List String :=
   let rec go (cs : List Char) (cur : List Char) (acc : List String) : List String :=
     match cs with
@@ -74,10 +74,10 @@ def parseFactor (s : String) : Except String PFactorS := do
           else if t.startsWith "Z" then .ok PKind.z
           else .error s!"expected a Pauli factor X/Y/Z in `{s}`"
   let body := (t.drop 1).toString.trimAscii.copy
-  -- THE REGISTER IS REQUIRED.  The bare `Z[0]` spelling is REFUSED, not accepted alongside: one
+  -- The register is required.  The bare `Z[0]` spelling is refused, not accepted alongside: one
   --   concept, one spelling, and this one says which register the index lives in.
-  -- `anc[..]` IS A DIFFERENT REGISTER, NOT A CONVENTION ON `q`.  A T-injection's joint
-  --   measurement names a data qubit and a resource qubit in ONE product, and only an `anc` site
+  -- `anc[..]` is a different register, not a convention on `q`.  A T-injection's joint
+  --   measurement names a data qubit and a resource qubit in one product, and only an `anc` site
   --   survives a call's `@ shift` unmoved.
   if body.startsWith "q[" && body.endsWith "]" then
     let e ← parseExpr ((body.drop 2).toString.dropEnd 1).copy
@@ -98,8 +98,8 @@ The leaves are a Pauli-product measurement (`measStmt`), a reversible gate (`gat
 (`rotStmt`) and a frame update (`frameStmt`).  The `gate` and `rot` productions exist so that the
 leaves `Circ.toQParamPPMAST` emits can be printed and read back; `File.lean` parses them. -/
 
-/-- **`measure <P> -> c[e]`** — a Pauli-PRODUCT measurement.
-This used to be REFUSED.  `QParamPPMAST` had only single-wire `meas`, so the parametric layer could
+/-- **`measure <P> -> c[e]`** — a Pauli-product measurement.
+This used to be refused.  `QParamPPMAST` had only single-wire `meas`, so the parametric layer could
 not express its own ground layer's principal leaf; `QParamPPMAST.measP` was added for exactly this. -/
 def measStmt (P : List PFactorS) (dst : CSite) : Except String Body :=
   if P.isEmpty then .error "`measure` needs at least one Pauli factor" else .ok (.measP P dst)
@@ -120,11 +120,11 @@ def gateStmt (nm : String) (args : List GExpr) : Except String Body :=
 
 /-- **`rot <P> by [-]pi/2^e`** — a rotation leaf.
 
-`Circ.toQParamPPMAST` lowers `H q` to THREE of these (the Z-X-Z Euler decomposition at `e = 2`) and
+`Circ.toQParamPPMAST` lowers `H q` to three of these (the Z-X-Z Euler decomposition at `e = 2`) and
 `Rz q k` to one, so this is the production that makes a Clifford+T gadget body printable. -/
 def rotStmt (neg : Bool) (exp : GExpr) (P : List PFactorS) : Except String Body :=
   if P.isEmpty then .error "`rot` needs at least one Pauli factor"
-  else .ok (.rot ⟨neg, exp, P⟩)   -- no repacking: ONE Pauli-product type now
+  else .ok (.rot ⟨neg, exp, P⟩)   -- no repacking: one Pauli-product type now
 
 /-- **`frame <P>`** — a Pauli-frame update.  Classical, zero physical operations. -/
 def frameStmt (P : List PFactorS) : Except String Body :=

@@ -9,9 +9,9 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Preparation.CosetPrep
 import FormalRV.QParamSpec.Basis.Arithmetic.RunwayAddBasis
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.MaskedPhaseFlips
 import FormalRV.Examples.Lookup.Proof
--- the SPEC-SIDE half of the `unaryQROMSegCoh` transport, discharged: `Lookup.prog`'s proved
---   row carries to `GE2021.prog`'s block on the SAME circuit, through the rename / field /
---   `DefEnv` congruences.  Imported HERE because the lakefile has no glob — an unimported module
+-- the spec-side half of the `unaryQROMSegCoh` transport, discharged: `Lookup.prog`'s proved
+--   row carries to `GE2021.prog`'s block on the same circuit, through the rename / field /
+--   `DefEnv` congruences.  Imported here because the lakefile has no glob — an unimported module
 --   is never compiled (`unreachable-lean-files-are-never-compiled`).
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
 -- the rows of `powerProductRelease`, `ge2021UnlookPhaseup` and `gIdealIQFTRead`: the first two are
@@ -20,14 +20,14 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.SegCohTransport
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProductRelease
 import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.UnlookPhaseup
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.IdealIQFTRead
--- `gIdealIQFT`'s row is PROVED but is NOT a chain link: `Assertion.toVec` pins every wire the
+-- `gIdealIQFT`'s row is proved but is not a chain link: `Assertion.toVec` pins every wire the
 --   callee's `assumes` does not name to `|0⟩`, and mid-loop those wires hold the untransformed
---   high bits of `e`.  The gate file RECORDS that gap with two `#chain_gate_rejects` lines.
+--   high bits of `e`.  The gate file records that gap with two `#chain_gate_rejects` lines.
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Fourier.ChainIdealIQFT
--- THE FIRST CHAIN LINK ACROSS MEASUREMENT-BASED UNCOMPUTATION.
---   `ge2021Unlookup` FROM its five callee rows: powerProduct x2 (unitary), ge2021UnlookPhaseup
---   and powerProductRelease x2 (all three MEASURE).  No `CellStep` rule can touch a measuring
---   callee -- each needs `IsPairChannel`, and a `Com.meas` gives a MIXTURE -- so this goes
+-- The first chain link across measurement-based uncomputation.
+--   `ge2021Unlookup` from its five callee rows: powerProduct x2 (unitary), ge2021UnlookPhaseup
+--   and powerProductRelease x2 (all three measure).  No `CellStep` rule can touch a measuring
+--   callee -- each needs `IsPairChannel`, and a `Com.meas` gives a mixture -- so this goes
 --   through `MxStep`/`specTriple_meets_mx` (`FormalRV/QParamSpec/Triple/SpecTripleMeasFrame.lean`).
 import FormalRV.Audit.SharedGadgets.Semantic.Lookup.ChainUnlookup
 

@@ -32,7 +32,7 @@ theorem eucl_iter_first_pos_under_min
 
 /-- **Exact-rational branch of `r_found_1_core`**: case when
 `s_closest m k r * r = k * 2^m` (equivalently, `v = k/r` exactly as ℝ,
-i.e., `r | 2^m`, i.e., `r` is a power of 2). This is the BOUNDARY case
+i.e., `r | 2^m`, i.e., `r` is a power of 2). This is the boundary case
 for mathlib's CF — the CF terminates exactly at k/r, so the smallest
 N_step with `convs N_step = k/r` is the termination index. The standard
 bridge + `dens_eq_r_at_convs_eq_kr` don't apply directly; needs separate

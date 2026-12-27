@@ -7,7 +7,7 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionCore
 The `.qppm` semantics the specification endpoints use (`ScopedInterpretation.denote`) first runs
 the VM's resource scoper `inlineAt`: every `prepare` receives the scoper's next fresh site, and
 every ancilla reference is re-bound to it.  P6's ancilla numbering therefore does not reach the
-channel; it is the resource ACCOUNT, whose soundness is `Alloc.fits`.  P6's record keys do reach
+channel; it is the resource account, whose soundness is `Alloc.fits`.  P6's record keys do reach
 the allocator, where only their distinctness inside one template matters.
 
 This module computes the scoper's image of a P6 block (`blockList_inline`), proves that the image

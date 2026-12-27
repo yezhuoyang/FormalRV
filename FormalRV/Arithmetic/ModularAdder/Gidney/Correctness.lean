@@ -19,7 +19,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- **Gidney modular adder — correctness (THE headline).** For `1 ≤ bits`,
+/-- **Gidney modular adder — correctness (the headline).** For `1 ≤ bits`,
 `0 < N ≤ 2^bits`, `x < N`, and `0 < c < N`, the gate `modAddConstGate bits N c`
 applied to the clean input `adder_input_F (bits+1) 0 x` (data `x` in the target
 register, read register 0, carries 0, flag 0):

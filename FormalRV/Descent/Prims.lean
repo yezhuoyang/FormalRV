@@ -62,9 +62,9 @@ open Matrix
 
 Three names appear in `shorProgram`.  Two of them have bodies in the language already — the
 repo's own `gidneyGadgets` replaced them when it wrote the papers' programs in `GateLang`
-(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`).  We reuse those bodies verbatim and ANCHOR them by `rfl`. -/
+(`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`).  We reuse those bodies verbatim and anchor them by `rfl`. -/
 
-/-- `npar_H` at an arbitrary base: `for i in 0..<n do H (base + i)`.  This is EXACTLY the body of
+/-- `npar_H` at an arbitrary base: `for i in 0..<n do H (base + i)`.  This is exactly the body of
 the repo's `hadamards` gadget (anchored below). -/
 def nparHAt (base n : GExpr) : Circ :=
   .forRange "i" (.lit 0) n (.H (.add base (.var "i")))
@@ -72,12 +72,12 @@ def nparHAt (base n : GExpr) : Circ :=
 /-- `npar_H n` — the phase register is at base 0. -/
 def nparH (n : GExpr) : Circ := nparHAt (.lit 0) n
 
-/-- `measure_phase` as the FROZEN gadget writes it: a loop of BARE `measure`
+/-- `measure_phase` as the frozen gadget writes it: a loop of bare `measure`
 (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`, `measureAll`). -/
 def measurePhaseBareAt (base n : GExpr) : Circ :=
   .forRange "i" (.lit 0) n (.measure (.add base (.var "i")) (.add base (.var "i")))
 
-/-- `measure_phase` as MEASURE-AND-RESET — the repo's own derived `Circ.mz`
+/-- `measure_phase` as measure-AND-reset — the repo's own derived `Circ.mz`
 (`measure q q ⨾ cif q (X q)`, GateLang.lean:~206).  This is the body whose PPM lowering is
 proved in §2; it differs from `measurePhaseBareAt` by exactly the reset `X`. -/
 def measurePhaseAt (base n : GExpr) : Circ :=
@@ -86,7 +86,7 @@ def measurePhaseAt (base n : GExpr) : Circ :=
 /-- `measure_phase n` on the phase register at base 0. -/
 def measurePhase (n : GExpr) : Circ := measurePhaseAt (.lit 0) n
 
-/-- **THE `prim` EXPANSION ENVIRONMENT.**  `QFTinv` is `none` — see §3, where that is not a
+/-- **The `prim` expansion environment.**  `QFTinv` is `none` — see §3, where that is not a
 shrug but a proved obstruction. -/
 def primBody : String → List GExpr → Option Circ
   | "npar_H",        [n] => some (nparH n)
@@ -111,18 +111,18 @@ section Anchors
 open FormalRV.Shor.Program.GidneyPrograms (gidneyGadgets)
 open GExpr
 
-/-- **ANCHOR (A).**  The `npar_H` body is the repo's own `hadamards` gadget, not a new definition. -/
+/-- **Anchor (A).**  The `npar_H` body is the repo's own `hadamards` gadget, not a new definition. -/
 theorem nparHAt_eq_gadget (base n : GExpr) :
     Circ.expand1 gidneyGadgets (.call "hadamards" [base, n] MapExpr.idM) = nparHAt base n := rfl
 
-/-- **ANCHOR (B).**  The bare `measure_phase` body is the repo's own `measureAll` gadget. -/
+/-- **Anchor (B).**  The bare `measure_phase` body is the repo's own `measureAll` gadget. -/
 theorem measurePhaseBareAt_eq_gadget (base n cb : GExpr) :
     Circ.expand1 gidneyGadgets (.call "measureAll" [base, n, cb] MapExpr.idM) = measurePhaseBareAt base n :=
   rfl
 
 end Anchors
 
--- The environment is defined exactly where it claims to be, and REFUSES `QFTinv`.
+-- The environment is defined exactly where it claims to be, and refuses `QFTinv`.
 #guard (primBody "npar_H" [.var "m"]) == some (nparH (.var "m"))
 #guard (primBody "measure_phase" [.var "m"]) == some (measurePhase (.var "m"))
 #guard (primBody "QFTinv" [.var "m"]).isNone
@@ -132,14 +132,14 @@ end Anchors
 /-! ## §1. (A) `npar_H` — compilable exactly.
 
 `H = Z_{π/4} · X_{π/4} · Z_{π/4}` (`hGate`, `FormalRV/PauliRotation/Compiler/GateDictionary.lean`) — three `RAngle.piQuarter`
-rotations, EXACT, Clifford, zero magic `T`.  What is missing is only that `Circ.rots?` refuses
+rotations, exact, Clifford, zero magic `T`.  What is missing is only that `Circ.rots?` refuses
 `.H`; §1.1 adds the arm. -/
 
 /-! ### §1.1 The compiler, with one new arm.
 
 Identical to `FormalRV.Descent.Circ.rots?` (`FormalRV/Descent/PPMCompile.lean`) except for the `.H` line.  It is
 a separate definition rather than an edit because `rots?`'s `none`-on-`H` is load-bearing for that
-module's `SoundAt` (whose reference is `Circ.toGate?`, and `Gate` has NO `H`); §1.2 proves the two
+module's `SoundAt` (whose reference is `Circ.toGate?`, and `Gate` has no `H`); §1.2 proves the two
 agree wherever both are meaningful. -/
 def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (List Rot)
   | .skip        => some []
@@ -147,7 +147,7 @@ def Circ.rotsH? (env : VarEnv) (aenv : ArrEnv) (off : Nat) : Circ → Option (Li
   | .CX a b      => some (gateRots (.CX (off + a.eval env aenv) (off + b.eval env aenv)))
   | .CCX a b c   => some (gateRots (.CCX (off + a.eval env aenv) (off + b.eval env aenv)
                                           (off + c.eval env aenv)))
-  -- THE NEW ARM: the exact three-rotation Hadamard of the standard dictionary.
+  -- The new arm: the exact three-rotation Hadamard of the standard dictionary.
   | .H q         => some ((hGate (off + q.eval env aenv)).flatten)
   | .Rz _ _ | .measure _ _ | .cif _ _ | .call _ _ _ | .prim _ _ => none
   | .cifPar _ _ _ _ _ => none
@@ -187,7 +187,7 @@ def Circ.toPPMH? (env : VarEnv) (aenv : ArrEnv) (off a s : Nat) (c : Circ) : Opt
 
 /-! ### §1.2 Conservativity — rule by rule.
 
-`hFree` marks the programs on which nothing changed.  Each rule is LOCAL: the `seq` rule assumes
+`hFree` marks the programs on which nothing changed.  Each rule is local: the `seq` rule assumes
 its two subprograms already agree and concludes for the composite. -/
 
 /-- No `H` anywhere. -/
@@ -254,7 +254,7 @@ theorem A_ForRangeDown {env aenv off} {v : String} {hi : GExpr} {b : Circ}
   show ((List.range _).reverse).foldl _ (some []) = ((List.range _).reverse).foldl _ (some [])
   congr 1; funext acc k; rw [hb k]; rfl
 
-/-- **THE EXTENSION IS CONSERVATIVE.**  One rule application per constructor. -/
+/-- **The extension is conservative.**  One rule application per constructor. -/
 theorem agreesAt : ∀ (c : Circ), hFree c = true →
     ∀ (env : VarEnv) (aenv : ArrEnv) (off : Nat), AgreesAt env aenv off c := by
   intro c
@@ -300,7 +300,7 @@ theorem rotsH?_eq_toGate? (c : Circ) (hh : hFree c = true) (hf : c.ctrlFree = tr
 /-! ### §1.3 The translation rules of the extended compiler.
 
 `RotsAt env aenv off c rs` — the compiler emits exactly `rs` for `c` at qubit offset `off`.
-One named rule per constructor; every structural rule's hypothesis IS its local obligation. -/
+One named rule per constructor; every structural rule's hypothesis is its local obligation. -/
 
 def RotsAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) (c : Circ) (rs : List Rot) : Prop :=
   Circ.rotsH? env aenv off c = some rs
@@ -316,8 +316,8 @@ theorem R_CCX (env aenv off) (a b c : GExpr) :
       (gateRots (.CCX (off + a.eval env aenv) (off + b.eval env aenv)
         (off + c.eval env aenv))) := rfl
 
-/-- **`[R-H]` — THE HADAMARD RULE.**  `Gate` has no `H` constructor, so this rule is stated
-against the dictionary entry `hGate` (three exact `π/4` rotations), NOT against `Circ.toGate?`.
+/-- **`[R-H]` — the Hadamard rule.**  `Gate` has no `H` constructor, so this rule is stated
+against the dictionary entry `hGate` (three exact `π/4` rotations), not against `Circ.toGate?`.
 Its semantic content is `[D-H]`, `hGate_denote`. -/
 theorem R_H (env aenv off) (q : GExpr) :
     RotsAt env aenv off (.H q) ((hGate (off + q.eval env aenv)).flatten) := rfl
@@ -330,7 +330,7 @@ theorem R_Seq {env aenv off} {a b : Circ} {ra rb : List Rot}
         | some g, some h => some (g ++ h) | _, _ => none) = _
   rw [ha, hb]
 
-/-- `[R-Seq-⊥ᴿ]` — the FAILURE rule: one un-compilable subprogram sinks the composite.  This is
+/-- `[R-Seq-⊥ᴿ]` — the failure rule: one un-compilable subprogram sinks the composite.  This is
 what makes the residual blocker of a whole program nameable (§3.5). -/
 theorem R_Seq_none_right {env aenv off} {a b : Circ}
     (hb : Circ.rotsH? env aenv off b = none) :
@@ -348,12 +348,12 @@ theorem R_Seq_none_left {env aenv off} {a b : Circ}
         | some g, some h => some (g ++ h) | _, _ => none) = none
   rw [ha]
 
-/-- `[R-Embed]` — assume the body compiles AT THE SHIFTED OFFSET. -/
+/-- `[R-Embed]` — assume the body compiles at the shifted offset. -/
 theorem R_Embed {env aenv off} {o : GExpr} {b : Circ} {rs : List Rot}
     (hb : RotsAt env aenv (off + o.eval env aenv) b rs) :
     RotsAt env aenv off (.embed o b) rs := hb
 
-/-- `[R-Ite]` — the predicate is a PARAMETER, so both branches carry an obligation. -/
+/-- `[R-Ite]` — the predicate is a parameter, so both branches carry an obligation. -/
 theorem R_Ite {env aenv off} {p : GPred} {a b : Circ} {ra rb : List Rot}
     (ha : RotsAt env aenv off a ra) (hb : RotsAt env aenv off b rb) :
     RotsAt env aenv off (.ite p a b) (if p.eval env aenv then ra else rb) := by
@@ -364,7 +364,7 @@ theorem R_Ite {env aenv off} {p : GPred} {a b : Circ} {ra rb : List Rot}
 
 /-! ### §1.4 The loop rules.
 
-Both folds get a reusable bridge first: when EVERY iteration compiles, the fold is the
+Both folds get a reusable bridge first: when every iteration compiles, the fold is the
 `flatMap` of the per-iteration outputs. -/
 
 theorem foldl_total (G : Nat → Option (List Rot)) (F : Nat → List Rot)
@@ -401,7 +401,7 @@ theorem foldr_total (G : Nat → Option (List Rot)) (F : Nat → List Rot)
             | some g, some h => some (g ++ h) | _, _ => none) = _
       rw [ih acc, h k, List.flatMap_cons, List.append_assoc]
 
-/-- `[R-ForRange]` — assume the body compiles AT EVERY ITERATION. -/
+/-- `[R-ForRange]` — assume the body compiles at every iteration. -/
 theorem R_ForRange {env aenv off} {v : String} {lo hi : GExpr} {b : Circ} (F : Nat → List Rot)
     (hb : ∀ k, RotsAt ((v, lo.eval env aenv + k) :: env) aenv off b (F k)) :
     RotsAt env aenv off (.forRange v lo hi b)
@@ -430,7 +430,7 @@ theorem R_ForRangeDown {env aenv off} {v : String} {hi : GExpr} {b : Circ} (F : 
 
 /-! ### §1.5 `npar_H` — the loop rule, and the H layer it emits. -/
 
-/-- The H layer starting at wire `o`.  At `o = 0` this IS the repo's `hLayerRots`
+/-- The H layer starting at wire `o`.  At `o = 0` this is the repo's `hLayerRots`
 (QFTLadder.lean:~130) — proved on the next line, so nothing is redefined. -/
 def hLayerRotsFrom (o : Nat) (k : Nat) : List Rot :=
   (List.range k).flatMap (fun q => (hGate (o + q)).flatten)
@@ -441,8 +441,8 @@ theorem hLayerRotsFrom_zero (k : Nat) : hLayerRotsFrom 0 k = hLayerRots k := by
     funext q; rw [Nat.zero_add]
   rw [this]; rfl
 
-/-- **`[R-NparH]` — THE `npar_H` RULE.**  The whole stage compiles, at any offset, to the H layer
-on `n` consecutive wires starting at `off + base`.  Proved by ONE application of `R_ForRange` to
+/-- **`[R-NparH]` — the `npar_H` rule.**  The whole stage compiles, at any offset, to the H layer
+on `n` consecutive wires starting at `off + base`.  Proved by one application of `R_ForRange` to
 `R_H`; no new induction. -/
 theorem R_NparH {env aenv off} {base n : GExpr} {B : Nat}
     (hbase : ∀ k, base.eval (("i", k) :: env) aenv = B) :
@@ -467,7 +467,7 @@ theorem R_NparH {env aenv off} {base n : GExpr} {B : Nat}
   rw [Nat.sub_zero]
   rfl
 
-/-- `npar_H n` at offset 0 emits EXACTLY the repo's `hLayerRots`. -/
+/-- `npar_H n` at offset 0 emits exactly the repo's `hLayerRots`. -/
 theorem R_NparH_zero {env aenv} {n : GExpr} :
     RotsAt env aenv 0 (nparH n) (hLayerRots (n.eval env aenv)) := by
   have h := R_NparH (env := env) (aenv := aenv) (off := 0) (base := .lit 0) (n := n) (B := 0)
@@ -480,14 +480,14 @@ theorem R_NparH_zero {env aenv} {n : GExpr} :
 -- the compiler really produces the repo's H layer, on the nose
 #guard (Circ.rotsH? [("m", 4)] [] 0 (nparH (.var "m"))) == some (hLayerRots 4)
 #guard ((Circ.rotsH? [("m", 4)] [] 0 (nparH (.var "m"))).getD []).length == 12  -- 4 × 3 rotations
--- ZERO magic T: `H` is Clifford
+-- Zero magic T: `H` is Clifford
 #guard countPi8L ((Circ.rotsH? [("m", 4)] [] 0 (nparH (.var "m"))).getD []) == 0
 #guard FormalRV.Resource.countMagicT ((Circ.toPPMH? [("m", 4)] [] 0 8 0 (nparH (.var "m"))).getD [])
         == 0
--- … but it is NOT free: each π/4 rotation costs an ancilla and two outcome slots
+-- … but it is not free: each π/4 rotation costs an ancilla and two outcome slots
 #guard PPMProg.cwidth ((Circ.toPPMH? [("m", 4)] [] 0 8 0 (nparH (.var "m"))).getD []) == 24
 #guard ((Circ.toPPMH? [("m", 4)] [] 0 8 0 (nparH (.var "m"))).getD []).length == 36
--- the extension is CONSERVATIVE where both compilers speak (cf. `agreesAt`)
+-- the extension is conservative where both compilers speak (cf. `agreesAt`)
 #guard (Circ.rotsH? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2)))
         == (Circ.rots? [] [] 0 (.CCX (.lit 0) (.lit 1) (.lit 2)))
 #guard (Circ.rotsH? [("bits", 2)] [] 0 (.forRange "i" (.lit 0) (.var "bits")
@@ -517,13 +517,13 @@ theorem hLayerRots_axes (k : Nat) :
   rcases hrq with rfl | rfl | rfl <;>
     exact ⟨rfl, by simp [PauliProduct.width]; omega⟩
 
-/-- **(A) CLOSED: `npar_H` COMPILES TO PPM, AND THE PPM PROGRAM IS THE H LAYER.**
+/-- **(A) Closed: `npar_H` compiles to PPM, and the PPM program is the H layer.**
 
-On EVERY measurement branch, the PPM program emitted for `npar_H k` — applied to
+On every measurement branch, the PPM program emitted for `npar_H k` — applied to
 `ψ ⊗ (its stabilizer ancillas)` — is the explicit branch scalar times the H-layer matrix
 `((−i)(√2/2))^k · hLayerMat n k` applied to the data, tensored with the collapsed ancillas.
 
-Obtained by ONE application of `lowerFlat_denote` (`FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean`) to the rotations
+Obtained by one application of `lowerFlat_denote` (`FormalRV/PauliRotation/Compiler/ToPPM/Induction.lean`) to the rotations
 `[R-NparH]` emits, then `[D-NparH]`.  No new semantics. -/
 theorem nparH_toPPM_denote (n k : Nat) (hk : k ≤ n) (ω : Nat → Bool) (outs : List Bool)
     (ψ : Fin (2 ^ n) → ℂ) :
@@ -550,7 +550,7 @@ theorem nparH_toPPMH?_eq (env : VarEnv) (aenv : ArrEnv) (a s : Nat) (n : GExpr) 
   rw [R_NparH_zero (env := env) (aenv := aenv) (n := n)]
   rfl
 
-/-- **(A), on the COMPILER'S OWN OUTPUT.**  The same statement as `nparH_toPPM_denote`, but
+/-- **(A), on the compiler's own output.**  The same statement as `nparH_toPPM_denote`, but
 about the program the compiler actually emits for the `Circ` term `nparH n` — the two are tied by
 `nparH_toPPMH?_eq` at ancilla base `n` and slot base `outs.length` (the convention
 `lowerFlat_denote` fixes).  This is the shape `FormalRV.Descent.toPPM?_denote` has one tier up. -/
@@ -569,7 +569,7 @@ theorem nparH_toPPMH?_denote (env : VarEnv) (aenv : ArrEnv) (n : Nat) (nE : GExp
   cases hP
   exact nparH_toPPM_denote n (nE.eval env aenv) hk ω outs ψ
 
-/-- **`npar_H` CONSUMES NO MAGIC.**  The Hadamard is Clifford, so the whole stage costs zero
+/-- **`npar_H` consumes no magic.**  The Hadamard is Clifford, so the whole stage costs zero
 `T` states — the honest counterpart of the H-layer's `countPi8 = 0` one tier up
 (`hLayerRots_countPi8`, QFTLadder.lean:~139). -/
 theorem nparH_magicT (a s k : Nat) :
@@ -605,7 +605,7 @@ slot counter across a sweep.  We name the phase-register instance and reuse the 
 first (at slot `s`), wire `m−1` last (at slot `s + m − 1`). -/
 def sweepWires (m : Nat) : List Nat := (List.range m).reverse
 
-/-- **THE `measure_phase` PPM PROGRAM**, emitted directly — no rotation tier involved.
+/-- **The `measure_phase` PPM program**, emitted directly — no rotation tier involved.
 `a` is unused (a measurement consumes no ancilla; `ancIndep` below proves it). -/
 def measurePhasePPM (a s m : Nat) : PPMProg := lowerEGate a s (mzList (sweepWires m))
 
@@ -623,7 +623,7 @@ theorem measurePhasePPM_ancIndep (a a' s m : Nat) :
 
 /-! ### Numeric validation before the proof. -/
 
--- the emitted program IS the explicit measure-then-reset sweep, wire 0 first
+-- the emitted program is the explicit measure-then-reset sweep, wire 0 first
 #guard measurePhasePPM 0 0 3 ==
   ([PPMStmt.measure 0 [⟨0, PKind.z⟩], PPMStmt.correct [0] [⟨0, PKind.x⟩] []]
     ++ [PPMStmt.measure 1 [⟨1, PKind.z⟩], PPMStmt.correct [1] [⟨1, PKind.x⟩] []]
@@ -654,11 +654,11 @@ theorem measurePhasePPM_magicT (a s m : Nat) :
 
 /-! ### §2.4 Correctness — reusing `lowerMz_denote_basis` / `lowerMzList_denote_basis`. -/
 
-/- `[R-Mz]`, the SINGLE measurement node, is `lowerMz_denote_basis` (Shor/EGatePPMLowering): on a
+/- `[R-Mz]`, the single measurement node, is `lowerMz_denote_basis` (Shor/EGatePPMLowering): on a
 basis state the block keeps only the consistent branch `outcome = x_q` and there returns `|x⟩`
 with wire `q` cleared. -/
 
-/-- **THE MEASUREMENT IS NOT UNITARY — a killed branch, exhibited.**  On the branch whose outcome
+/-- **The measurement is not unitary — a killed branch, exhibited.**  On the branch whose outcome
 disagrees with the state's bit, the block annihilates the vector.  This is precisely what no
 rotation sequence can do (`seqDenote` is a product of `rotOf`s), and precisely why §2 bypasses the
 rotation tier rather than extending it. -/
@@ -667,13 +667,13 @@ theorem R_Mz_kills_branch (n q : Nat) (hq : q < n) (ω : Nat → Bool) (outs : L
     (progDenote n ω outs (lowerMz outs.length q)).mulVec (Pi.single x (1 : ℂ)) = 0 := by
   rw [lowerMz_denote_basis n q hq ω outs x, ite_eq_right hω, zero_smul]
 
-/- `[R-MzSweep]`, the SWEEP composed with `progDenote_append'`, is `lowerMzList_denote_basis`
+/- `[R-MzSweep]`, the sweep composed with `progDenote_append'`, is `lowerMzList_denote_basis`
 (Shor/EGatePPMLowering). -/
 
-/-- **(B) CLOSED: `measure_phase` COMPILES TO PPM AND MEASURES THE PHASE REGISTER.**
+/-- **(B) Closed: `measure_phase` compiles to PPM and measures the phase register.**
 
 On every branch the emitted program takes a basis state `|x⟩` to a scalar times a basis state
-`|y⟩` in which every phase wire `q < m` has been READ OUT and cleared, and every wire outside the
+`|y⟩` in which every phase wire `q < m` has been read out and cleared, and every wire outside the
 phase register is untouched.  One application of `[R-MzSweep]` (`lowerMzList_denote_basis`); the wire-by-wire conclusion comes
 from the repo's own `applyNat_mzList_clears` / `applyNat_mzList_preserves`. -/
 theorem measurePhasePPM_denote_basis (n m : Nat) (hm : m ≤ n) (ω : Nat → Bool)
@@ -702,7 +702,7 @@ theorem measurePhasePPM_denote_basis (n m : Nat) (hm : m ≤ n) (ω : Nat → Bo
 
 /-! ### §2.5 The bare `measure` node, for the record.
 
-The frozen `measureAll` gadget writes a BARE `measure`, with no reset.  Its PPM image is the
+The frozen `measureAll` gadget writes a bare `measure`, with no reset.  Its PPM image is the
 single `PPMStmt.measure` — the projector onto the outcome's eigenspace — and it differs from §2.4's
 block by exactly the `PPMStmt.correct` (an `X` frame fixup on outcome 1).  Stated here so the
 difference between `measurePhaseBareAt` and `measurePhaseAt` is visible rather than glossed. -/
@@ -715,7 +715,7 @@ theorem R_MeasureBare_progDenote (n q : Nat) (ω : Nat → Bool) (outs : List Bo
         = (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) from rfl, Matrix.one_mul]
   rfl
 
-/-- The measure-and-reset block IS the bare measurement followed by the outcome-conditioned `X`
+/-- The measure-and-reset block is the bare measurement followed by the outcome-conditioned `X`
 — i.e. the two bodies differ by one Clifford frame statement, and nothing else. -/
 theorem lowerMz_eq_bare_plus_correct (c q : Nat) :
     lowerMz c q
@@ -730,7 +730,7 @@ theorem lowerMz_eq_bare_plus_correct (c q : Nat) :
 (`RAngle.val` in `FormalRV/PauliRotation/Semantics/Core.lean`) takes exactly the four values `π, π/2, π/4, π/8`.  Everything in §3
 follows from that finiteness. -/
 
--- Numeric validation of the finiteness claim, BEFORE any real-number argument.
+-- Numeric validation of the finiteness claim, before any real-number argument.
 #guard ([RAngle.pi, .piHalf, .piQuarter, .piEighth].map RAngle.eighths) == [8, 4, 2, 1]
 #guard ([RAngle.pi, .piHalf, .piQuarter, .piEighth].all (fun α => 1 ≤ α.eighths))
 -- and the L1 cost model's own boundary, exercised (§3.3 proves the general statement)
@@ -740,7 +740,7 @@ follows from that finiteness. -/
 #guard rzCost 3 == { rot := 1 }     -- needs synthesis — the first index with no `RAngle`
 #guard rzCost 9 == { rot := 1 }
 
-/-- **THE ENUM IS EXHAUSTIVE** — kernel-checked, so "exactly four angles" is not a docstring
+/-- **The enum is exhaustive** — kernel-checked, so "exactly four angles" is not a docstring
 claim.  Everything in §3 is a consequence of this finiteness. -/
 theorem RAngle_four_constructors :
     ∀ α : RAngle, α = .pi ∨ α = .piHalf ∨ α = .piQuarter ∨ α = .piEighth := by
@@ -754,13 +754,13 @@ theorem RAngle_val_pos (α : RAngle) : 0 < α.val := by
   have hpi := Real.pi_pos
   cases α <;> simp [RAngle.val] <;> linarith
 
-/-- Every discrete angle is at least `π/8`: the IR has a FLOOR, and that floor is the whole
+/-- Every discrete angle is at least `π/8`: the IR has a floor, and that floor is the whole
 obstruction. -/
 theorem RAngle_val_ge (α : RAngle) : Real.pi / 8 ≤ α.val := by
   have hpi := Real.pi_pos
   cases α <;> simp [RAngle.val] <;> linarith
 
-/-- **THE REPRESENTABILITY BOUNDARY, EXACTLY.**  The phase `π / 2 ^ e` is a discrete angle of
+/-- **The representability boundary, exactly.**  The phase `π / 2 ^ e` is a discrete angle of
 this IR **iff `e ≤ 3`**.  Both directions are proved: `e ≤ 3` by exhibiting the constructor,
 `e ≥ 4` because `π/2^e ≤ π/16 < π/8 ≤ α.val` for every `α`. -/
 theorem RAngle_representable_iff (e : Nat) :
@@ -796,15 +796,15 @@ whose standard Clifford+T decomposition uses single-qubit rotations at index `d+
 `π / 2 ^ (d+2)` — the same boundary the repo's own compiler already draws
 (`FormalRV/PauliRotation/Compiler/QFTLadder.lean`, `FormalRV/QFT/AQFTCompile.lean`). -/
 
-/-- **A bare `Rz q k` is representable in the rotation IR IFF `k ≤ 2`** (`Z`, `S`, `T`). -/
+/-- **A bare `Rz q k` is representable in the rotation IR iff `k ≤ 2`** (`Z`, `S`, `T`). -/
 theorem Rz_representable_iff (k : Nat) :
     (∃ α : RAngle, α.val = Real.pi / 2 ^ (k + 1)) ↔ k ≤ 2 := by
   rw [RAngle_representable_iff]; omega
 
-/-- **THE `QFTinv` OBSTRUCTION.**  An inverse-QFT ladder rung at distance `d` is representable
+/-- **The `QFTinv` obstruction.**  An inverse-QFT ladder rung at distance `d` is representable
 in this rotation IR **iff `d ≤ 1`**.  An `m`-qubit `QFTinv` has `m(m−1)/2` rungs, of which only
 the `m−1` nearest-neighbour ones (`d = 1`) are representable; the remaining `(m−1)(m−2)/2 = Θ(m²)`
-need a phase that no SINGLE `RAngle` denotes (a SEQUENCE is not ruled out here — see Scope in the
+need a phase that no single `RAngle` denotes (a sequence is not ruled out here — see Scope in the
 module docstring).  `QFTinv m` is therefore not compilable exactly by the single-angle route in this IR
 for any `m ≥ 3` (at `m = 3` the rung between wires 0 and 2 already has `d = 2`). -/
 theorem QFTinv_rung_representable_iff (d : Nat) :
@@ -818,20 +818,20 @@ theorem QFTinv_rung_not_representable (d : Nat) (hd : 2 ≤ d) (α : RAngle) :
   have : d ≤ 1 := (QFTinv_rung_representable_iff d).mp ⟨α, h⟩
   omega
 
-/-- **THE COMPILERS AGREE — `none` on every `Rz`, at every index.**  Note the two DIFFERENT
-reasons, which `none` alone does not distinguish: for `k ≤ 2` this is INCOMPLETENESS (the angle
-exists — `Z`/`S`/`T` — and the arm was simply never written); for `k ≥ 3` it is the OBSTRUCTION
+/-- **The compilers agree — `none` on every `Rz`, at every index.**  Note the two different
+reasons, which `none` alone does not distinguish: for `k ≤ 2` this is incompleteness (the angle
+exists — `Z`/`S`/`T` — and the arm was simply never written); for `k ≥ 3` it is the obstruction
 above (no such angle exists at all). -/
 theorem R_Rz_none (env aenv off) (q k : GExpr) :
     Circ.rotsH? env aenv off (.Rz q k) = none := rfl
 
 /-- The coherent controlled phase — the actual `QFTinv` rung as the language writes it
-(`Circ.cphase = ctrl _ (Rz _ _)`) — is refused for the SECOND, independent reason as well:
+(`Circ.cphase = ctrl _ (Rz _ _)`) — is refused for the second, independent reason as well:
 `Circ.rots?` has no rule for `ctrl` (PPMCompile.lean §2, `S_Inv`/`ctrl` discussion). -/
 theorem R_cphase_none (env aenv off) (a b k : GExpr) :
     Circ.rotsH? env aenv off (Circ.cphase a b k) = none := rfl
 
-/-- And the `prim` itself: the expansion environment of §0 REFUSES `QFTinv`.  This is the honest
+/-- And the `prim` itself: the expansion environment of §0 refuses `QFTinv`.  This is the honest
 form of the gap — a named `none`, not a silent identity. -/
 theorem QFTinv_primBody_none (args : List GExpr) : primBody "QFTinv" args = none := by
   cases args with
@@ -859,10 +859,10 @@ theorem rzCost_rot_iff (k : Nat) : rzCost k = { rot := 1 } ↔ 3 ≤ k := by
 /-! ### §3.4 The frozen program, after `prim` expansion — what is left
 
 Expanding §0's environment over `shorProgram` (`FormalRV/Shor/Program/ShorFull.lean`) replaces two of the three
-`prim`s by real bodies and leaves `QFTinv` standing.  The result STILL does not compile, and the
+`prim`s by real bodies and leaves `QFTinv` standing.  The result still does not compile, and the
 theorems below say by exactly which rules: `[R-Seq-⊥ᴿ]` applied to the surviving `QFTinv`.  (The
 QPE loop is separately blocked by `ctrl`; PPMCompile §5's `ctrlAnc` is the ingredient for that
-one, so `QFTinv` is the residual blocker of THIS module.) -/
+one, so `QFTinv` is the residual blocker of this module.) -/
 
 section FrozenProgram
 open FormalRV.Shor.Program (shorProgram revIdx)
@@ -883,8 +883,8 @@ theorem shorProgram_expandPrims :
           ⨾ Circ.prim "QFTinv" [var "m"]
           ⨾ measurePhase (var "m")) := rfl
 
-/-- **THE RESIDUAL BLOCKER IS `QFTinv`, AND IT IS NAMED.**  After expansion the program still
-compiles to `none` — by `[R-Seq-⊥ᴿ]` twice from the surviving `prim "QFTinv"`, at EVERY
+/-- **The residual blocker is `QFTinv`, and it is named.**  After expansion the program still
+compiles to `none` — by `[R-Seq-⊥ᴿ]` twice from the surviving `prim "QFTinv"`, at every
 environment and offset.  This is the honest end state of §3: not a silent identity, not a zero
 cost, but a `none` whose cause is the theorem of §3.2. -/
 theorem shorProgram_expandPrims_rotsH?_none (env : VarEnv) (aenv : ArrEnv) (off : Nat) :

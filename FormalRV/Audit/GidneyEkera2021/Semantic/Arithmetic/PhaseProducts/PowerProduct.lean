@@ -30,11 +30,11 @@ This ties the shared `ppSpec` model (§6, in `SharedGadgets/Semantic/Arithmetic/
 to `GE2021.prog`: the `rfl` pin below is the artifact's own `define`, and the theorem after it says the parser's
 `Π` arm computes the model.
 
-FUEL `F + 2`: the `Π` body contains `bit(…)` applications, and `.app` is the one fuel-consuming
-arm.  `valN_prod` reads the body at the SAME fuel it is handed, so the `bit`s must still have one
+Fuel `F + 2`: the `Π` body contains `bit(…)` applications, and `.app` is the one fuel-consuming
+arm.  `valN_prod` reads the body at the same fuel it is handed, so the `bit`s must still have one
 level left — `bit_value_gen` concludes at `F+1` from arguments at `F`. -/
 
-/-- THE PIN.  If `GE2021.prog` re-spells `ppSpec`, this breaks before any row does. -/
+/-- The pin.  If `GE2021.prog` re-spells `ppSpec`, this breaks before any row does. -/
 theorem ge_ppSpec_lookup : geDefs.find? (fun p => p.1 == "ppSpec")
     = some ("ppSpec", { params := ["k", "a", "S"], body := ppSpecBody }) := rfl
 
@@ -56,9 +56,9 @@ theorem ge_ppFactor_value (F : Nat) (c : Ctx) (a S j : Nat)
       (by have := bitN_lt_two S j; omega)
   · exact evalF_mul_nat geDefs (F + 1) c _ _ _ _ hbS hba
 
-/-- **`ppSpec(k, a, S)` IS `ppProd a S k`** — the `Π` arm, `bit`, and the ℕ-subtraction
+/-- **`ppSpec(k, a, S)` is `ppProd a S k`** — the `Π` arm, `bit`, and the ℕ-subtraction
 side condition, all discharged.  `valN_sub`'s `hle` is where `bitN ≤ 1` is spent: ℂ subtraction
-is honest and ℕ subtraction is MONUS, and they agree only because the factor is a bit. -/
+is honest and ℕ subtraction is monus, and they agree only because the factor is a bit. -/
 theorem ge_ppSpec_value (F : Nat) (c : Ctx) (k a S : Nat)
     (hk : SExpr.evalF geDefs (F + 1) c (SExpr.var "k") = (k : ℂ))
     (ha : SExpr.evalF geDefs (F + 1) c (SExpr.var "a") = (a : ℂ))
@@ -92,14 +92,14 @@ theorem ge_ppSpec_value (F : Nat) (c : Ctx) (k a S : Nat)
 
 /-! ### §6f The lowering — two nested `toBaseCom_unrollAsc`, and the re-indexing made explicit -/
 
-/-- **THE INNER LOOP LOWERS.**
+/-- **The inner loop lowers.**
 
-TWO ENVIRONMENTS, AND THEY ARE NOT THE SAME ONE.  `elabAt` reads `eenv` (which `elab_forRange`
-EXTENDS with the loop binder); `toBaseCom` reads `venv` and is never extended.  Writing one `env`
+Two environments, and they are not the same one.  `elabAt` reads `eenv` (which `elab_forRange`
+extends with the loop binder); `toBaseCom` reads `venv` and is never extended.  Writing one `env`
 for both is right only at the top level and wrong one loop in — the shape this lemma is used at.
 
-`elab_forRange` also re-indexes `for 1 ≤ S < 2^i` from ZERO: trip `s` carries binder value
-`1 + s` and the trip COUNT is `2^i - 1`.  Both appear below. -/
+`elab_forRange` also re-indexes `for 1 ≤ S < 2^i` from zero: trip `s` carries binder value
+`1 + s` and the trip count is `2^i - 1`.  Both appear below. -/
 theorem pp_inner_lower {aenv : ArrEnv} (dim addrBase ppBase i gf : Nat) (eenv venv : VarEnv)
     (hi0 : (GExpr.var "i").eval eenv aenv = i)
     (hab : ∀ x : Nat, (GExpr.var "addrBase").eval (("S", x) :: eenv) aenv = addrBase)
@@ -135,7 +135,7 @@ theorem pp_inner_lower {aenv : ArrEnv} (dim addrBase ppBase i gf : Nat) (eenv ve
   simp only [Nat.zero_add]
   rfl
 
-/-- **THE OUTER LOOP LOWERS.**  Same re-indexing one level up, and the same two-environment
+/-- **The outer loop lowers.**  Same re-indexing one level up, and the same two-environment
 discipline: the cells elaborate at `("i", 1 + t) :: env` and lower at `env`. -/
 theorem pp_outer_lower {aenv : ArrEnv} (dim addrBase ppBase k gf : Nat) (env : VarEnv)
     (hab : ∀ x : Nat, (GExpr.var "addrBase").eval (("i", x) :: env) aenv = addrBase)
@@ -161,7 +161,7 @@ theorem pp_outer_lower {aenv : ArrEnv} (dim addrBase ppBase k gf : Nat) (env : V
   have h1 : (GExpr.lit 1).eval env aenv = 1 := rfl
   have hiv : (GExpr.var "i").eval (("i", 1 + t) :: env) aenv = 1 + t := by simp [nexpr_eval]
   rw [h1, FormalRV.QParam.elab_seq]
-  -- `ppOuterCom` is a `def` and does not unfold for UNIFICATION; `refine` cannot see the
+  -- `ppOuterCom` is a `def` and does not unfold for unification; `refine` cannot see the
   --   `Com.useq` it must match until it does.
   show _ = some (Com.useq _ _)
   refine toBaseCom_seq (dim := dim) aenv venv 0 _ _ _ _ ?_ ?_
@@ -177,9 +177,9 @@ theorem pp_outer_lower {aenv : ArrEnv} (dim addrBase ppBase k gf : Nat) (env : V
       (fun x => by simpa [nexpr_eval] using! hpb (1 + t))
       (fun x => by simp [nexpr_eval])
 
-/-- **THE WHOLE BODY LOWERS** — prefix, then the outer fold.
-THE BODY IS RIGHT-NESTED: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)` and
-NOT `useq (useq X CX) fold`. -/
+/-- **The whole body lowers** — prefix, then the outer fold.
+The body is right-nested: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)` and
+not `useq (useq X CX) fold`. -/
 theorem pp_lower {aenv : ArrEnv} (dim addrBase ppBase k gf : Nat) (env : VarEnv)
     (hab0 : (GExpr.var "addrBase").eval env aenv = addrBase)
     (hpb0 : (GExpr.var "ppBase").eval env aenv = ppBase)

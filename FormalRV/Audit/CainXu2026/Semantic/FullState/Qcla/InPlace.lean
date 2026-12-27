@@ -509,7 +509,7 @@ def callIP (n lg qa qb st qz qx : Nat) : Circ := Circ.call "qclaInPlace"
   [GExpr.lit n, GExpr.lit lg, GExpr.lit qa, GExpr.lit qb, GExpr.lit st, GExpr.lit qz,
     GExpr.lit qx] (MapExpr.gen (GExpr.var "#i"))
 
-/-- **`qclaInPlace` FROM ITS EIGHT CALLEES' ROWS.** -/
+/-- **`qclaInPlace` from its eight callees' rows.** -/
 theorem inPlace_parsedCall (F G dim n lg qa qb st qz qx : Nat) (c : Ctx)
     (h : CILk c dim n lg qa qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -815,7 +815,7 @@ def callPiece (n lg accBase addBase qanc : Nat) : Circ := Circ.call "qclaPieceAd
   [GExpr.lit n, GExpr.lit lg, GExpr.lit accBase, GExpr.lit addBase, GExpr.lit qanc]
   (MapExpr.gen (GExpr.var "#i"))
 
-/-- **`qclaPieceAddC` FROM THE `qclaInPlace` ROW.** -/
+/-- **`qclaPieceAddC` from the `qclaInPlace` row.** -/
 theorem piece_parsedCall (F G dim n lg accBase addBase qanc : Nat) (c : Ctx)
     (h : PieceLk c dim n lg accBase addBase qanc) (env venv : VarEnv) :
     ∃ C : BaseCom dim,

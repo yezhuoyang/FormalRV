@@ -7,7 +7,7 @@ The basis actions of the adder's three phases at an offset `off` (the forward ca
 `fpCell`, the final `CX` cascade, the measured reverse cells `ncCell`), spelt as the label a
 computational basis state carries at every wire.  What the coherent (pair) reading of the adder
 needs and the diagonal ledger never did: at every measured release the carry wire holds
-`read ∧ ¬target` (`rev_release`), so the release's phase fix cancels on EVERY pair of labels —
+`read ∧ ¬target` (`rev_release`), so the release's phase fix cancels on every pair of labels —
 and the data rails end at `a`, `(a + b) % 2^n`, clean carries (`final_read`, `final_target`,
 `final_carry`).  Pure Boolean algebra; no density matrices here. -/
 

@@ -56,23 +56,23 @@ set_option maxHeartbeats 1000000
 /-! ## §1. The numeric experiment.
 
 `uc_eval` is a `ℂ`-matrix and `ℂ` is noncomputable, so the matrices themselves cannot be
-`#eval`ed.  What CAN be evaluated — and what actually determines the bridge — is the INDEX
+`#eval`ed.  What can be evaluated — and what actually determines the bridge — is the index
 arithmetic: both IRs' gate objects are diagonal, so the question "equality or conjugation?" is
-the question "do the two diagonals have the same SUPPORT SET?".
+the question "do the two diagonals have the same support set?".
 
 For the controlled-phase on wires `(0,1)` at `n = 3`:
   * BaseUCom (MSB): support `{i : i.testBit (3-1-0) ∧ i.testBit (3-1-1)}` = `{i : bits 2,1}`;
   * rotation IR (LSB): support `{j : j.testBit 0 ∧ j.testBit 1}`.
-They are DIFFERENT sets, and `bitReverseVal 3` carries one exactly onto the other. -/
+They are different sets, and `bitReverseVal 3` carries one exactly onto the other. -/
 
 /-- `bitReverseVal` at `n = 1, 2, 3` — the permutation the bridge is a conjugation by. -/
 example : (List.range 2).map (bitReverseVal 1) = [0, 1] := by decide
 example : (List.range 4).map (bitReverseVal 2) = [0, 2, 1, 3] := by decide
 example : (List.range 8).map (bitReverseVal 3) = [0, 4, 2, 6, 1, 5, 3, 7] := by decide
 
-/-- **THE MEASUREMENT.**  At `n = 3`, wires `(0,1)`: the MSB support is `{6,7}`, the LSB support
-is `{3,7}` — NOT equal, so the two IRs' objects are NOT equal.  And `bitReverseVal 3` maps the
-MSB support onto the LSB support exactly, with the WIRE LABELS `(0,1)` UNCHANGED on both sides. -/
+/-- **The measurement.**  At `n = 3`, wires `(0,1)`: the MSB support is `{6,7}`, the LSB support
+is `{3,7}` — not equal, so the two IRs' objects are not equal.  And `bitReverseVal 3` maps the
+MSB support onto the LSB support exactly, with the wire labels `(0,1)` unchanged on both sides. -/
 example : (List.range 8).filter (fun i => i.testBit 2 && i.testBit 1) = [6, 7] := by decide
 example : (List.range 8).filter (fun j => j.testBit 0 && j.testBit 1) = [3, 7] := by decide
 example : ((List.range 8).filter (fun i => i.testBit 2 && i.testBit 1)).map (bitReverseVal 3)
@@ -121,7 +121,7 @@ noncomputable def revPerm (n : Nat) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
 theorem revPerm_apply (n : Nat) (i j : Fin (2 ^ n)) :
     revPerm n i j = if i = revFin n j then 1 else 0 := rfl
 
-/-- `revPerm` is SYMMETRIC (its transpose is itself) — because `revFin` is an involution. -/
+/-- `revPerm` is symmetric (its transpose is itself) — because `revFin` is an involution. -/
 theorem revPerm_transpose (n : Nat) : (revPerm n)ᵀ = revPerm n := by
   ext i j
   rw [Matrix.transpose_apply, revPerm_apply, revPerm_apply]
@@ -139,7 +139,7 @@ theorem revPerm_conjTranspose (n : Nat) : (revPerm n)ᴴ = revPerm n := by
 
 /-! ## §3. Conjugation by `revPerm` is index reversal. -/
 
-/-- Left multiplication by `revPerm` reverses the ROW index. -/
+/-- Left multiplication by `revPerm` reverses the row index. -/
 theorem revPerm_mul (n : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     revPerm n * A = A.submatrix (revFin n) id := by
   ext i j
@@ -150,7 +150,7 @@ theorem revPerm_mul (n : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     rw [revPerm_apply, ite_eq_right (fun hc => hk (by rw [hc, revFin_involutive])), zero_mul]
   · intro hc; exact absurd (Finset.mem_univ _) hc
 
-/-- Right multiplication by `revPerm` reverses the COLUMN index. -/
+/-- Right multiplication by `revPerm` reverses the column index. -/
 theorem mul_revPerm (n : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     A * revPerm n = A.submatrix id (revFin n) := by
   ext i j
@@ -161,7 +161,7 @@ theorem mul_revPerm (n : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     rw [revPerm_apply, ite_eq_right hk, mul_zero]
   · intro hc; exact absurd (Finset.mem_univ _) hc
 
-/-- **Conjugation by `revPerm` = reversing BOTH indices.** -/
+/-- **Conjugation by `revPerm` = reversing both indices.** -/
 theorem revPerm_conj (n : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     revPerm n * A * revPerm n = A.submatrix (revFin n) (revFin n) := by
   rw [revPerm_mul, mul_revPerm]
@@ -180,7 +180,7 @@ theorem revPerm_mul_self (n : Nat) : revPerm n * revPerm n = 1 := by
 theorem revPerm_unitary (n : Nat) : (revPerm n)ᴴ * revPerm n = 1 := by
   rw [revPerm_conjTranspose, revPerm_mul_self]
 
-/-- **Conjugation is MULTIPLICATIVE** — the step that makes the ladder telescope. -/
+/-- **Conjugation is multiplicative** — the step that makes the ladder telescope. -/
 theorem revPerm_conj_mul (n : Nat) (A B : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     (revPerm n * A * revPerm n) * (revPerm n * B * revPerm n)
       = revPerm n * (A * B) * revPerm n := by
@@ -188,13 +188,13 @@ theorem revPerm_conj_mul (n : Nat) (A B : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ
   rw [show revPerm n * (revPerm n * (B * revPerm n)) = B * revPerm n from by
         rw [← Matrix.mul_assoc, revPerm_mul_self, Matrix.one_mul]]
 
-/-- **Conjugation is an INVOLUTION on operators** — conjugating back recovers the original. -/
+/-- **Conjugation is an involution on operators** — conjugating back recovers the original. -/
 theorem revPerm_conj_conj (n : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     revPerm n * (revPerm n * A * revPerm n) * revPerm n = A := by
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, revPerm_mul_self, Matrix.one_mul,
       Matrix.mul_assoc, revPerm_mul_self, Matrix.mul_one]
 
-/-- Conjugation of a DIAGONAL matrix is the diagonal at the reversed index. -/
+/-- Conjugation of a diagonal matrix is the diagonal at the reversed index. -/
 theorem revPerm_conj_diagonal (n : Nat) (d : Fin (2 ^ n) → ℂ) :
     revPerm n * Matrix.diagonal d * revPerm n
       = Matrix.diagonal (fun i => d (revFin n i)) := by
@@ -208,7 +208,7 @@ theorem revPerm_conj_diagonal (n : Nat) (d : Fin (2 ^ n) → ℂ) :
 /-! ## §4. The per-gate dictionary entry: the controlled phase.
 
 The one gate the banded inverse QFT keeps (besides Hadamards and SWAPs) is the adjacent
-controlled-`S†`.  Both IRs give it as a DIAGONAL matrix; this section computes each explicitly
+controlled-`S†`.  Both IRs give it as a diagonal matrix; this section computes each explicitly
 and matches them. -/
 
 /-- **The controlled phase, in the rotation IR's LSB index convention** — wire `a` is bit `a`. -/
@@ -230,7 +230,7 @@ theorem diagonal_mul_f_to_vec (n : Nat) (d : Fin (2 ^ n) → ℂ) (f : Nat → B
       rw [ite_eq_right h]
     rw [hz, mul_zero, mul_zero]
 
-/-- **`uc_eval (controlled_Rz q t lam)` IN EXPLICIT DIAGONAL FORM** at dimension `2^n`, in the
+/-- **`uc_eval (controlled_Rz q t lam)` in explicit diagonal form** at dimension `2^n`, in the
 MSB-first index convention `uc_eval` actually uses: wire `q` is bit `n-1-q`.
 
 (This is also exactly the object `Descent/ApproxError.lean`'s gap (C3) needed.) -/
@@ -257,8 +257,8 @@ theorem uc_eval_controlled_Rz_diagonal (n q t : Nat) (hq : q < n) (ht : t < n) (
   rcases hfq : f q with _ | _ <;> rcases hft : f t with _ | _ <;>
     simp [h1, h2, hfq, hft]
 
-/-- **THE PER-GATE DICTIONARY ENTRY.**  The `BaseUCom` controlled phase on wires `(q,t)` and
-the rotation-IR controlled phase on the SAME wires `(q,t)` differ by conjugation with the
+/-- **The per-gate dictionary entry.**  The `BaseUCom` controlled phase on wires `(q,t)` and
+the rotation-IR controlled phase on the same wires `(q,t)` differ by conjugation with the
 bit-reversal permutation — and by nothing else (no phase, no wire relabelling). -/
 theorem controlled_Rz_dictionary (n q t : Nat) (hq : q < n) (ht : t < n) (hqt : q ≠ t) (lam : ℝ) :
     uc_eval (BaseUCom.controlled_Rz q t lam : BaseUCom n)
@@ -276,12 +276,12 @@ theorem exp_neg_pi_div_two_I : Complex.exp (((-(Real.pi / 2) : ℝ) : ℂ) * Com
   rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
   simp
 
-/-- The rotation IR's `csDagMat` IS the LSB controlled phase at angle `−π/2`. -/
+/-- The rotation IR's `csDagMat` is the LSB controlled phase at angle `−π/2`. -/
 theorem csDagMat_eq_cphaseLSB (n t : Nat) :
     FormalRV.PauliRotation.csDagMat n t = cphaseLSB n t (t + 1) (-(Real.pi / 2)) := by
   rw [FormalRV.PauliRotation.csDagMat, cphaseLSB, exp_neg_pi_div_two_I]
 
-/-- **THE DICTIONARY ENTRY FOR THE BANDED IQFT'S KEPT GATE.**  The rotation IR's proven
+/-- **The dictionary entry for the banded IQFT's kept gate.**  The rotation IR's proven
 `csDagMat n t` (from `PauliRotation/Correctness/QFTRows.lean`, where
 `seqDenote n (csDagRots t) = e^{iπ/8} • csDagMat n t`) is exactly the `BaseUCom` gate
 `controlled_Rz t (t+1) (−π/2)`, conjugated by bit reversal. -/
@@ -293,8 +293,8 @@ theorem csDag_dictionary (n t : Nat) (ht : t + 1 < n) :
 
 /-! ## §5. Plain equality is false — the conjugation is not an artefact. -/
 
-/-- **THE FALSIFICATION.**  At `n = 3` the `BaseUCom` object and the rotation-IR object for the
-SAME gate on the SAME wires are DIFFERENT matrices: they disagree at the diagonal entry `(3,3)`
+/-- **The falsification.**  At `n = 3` the `BaseUCom` object and the rotation-IR object for the
+same gate on the same wires are different matrices: they disagree at the diagonal entry `(3,3)`
 (`1` on the BaseUCom side, `−i` on the rotation-IR side).  So `revPerm`-conjugation in
 `csDag_dictionary` is genuinely needed; no `≡` and no global phase can absorb it. -/
 theorem dictionary_needs_conjugation :
@@ -325,7 +325,7 @@ noncomputable def ladderLSB (n c : Nat) :
       ladderLSB n c rs *
         (if r.m < c then cphaseLSB n r.q r.t (-(Real.pi / 2 ^ r.m)) else 1)
 
-/-- **THE LADDER-LEVEL DICTIONARY ENTRY.**  The ENTIRE compiled cutoff-`c` phase ladder
+/-- **The ladder-level dictionary entry.**  The entire compiled cutoff-`c` phase ladder
 `AQFTCompile.compileLadder` — the actual compiler output whose Clifford+T-ness and error budget
 are already proved — is the bit-reversal conjugate of its LSB (rotation-IR-convention) twin.
 
@@ -360,8 +360,8 @@ theorem compileLadder_dictionary (n c : Nat) (hn : 0 < n) :
 /-! ## §7. The non-diagonal entry: the Hadamard.
 
 The controlled phases of §4 were diagonal, so the whole bridge was index bookkeeping on a
-`Matrix.diagonal`.  The Hadamard is NOT diagonal, so it needs the permutation action of
-bit-reversal on basis vectors, plus the fact that bit-reversal INTERTWINES the bit-`q` flip with
+`Matrix.diagonal`.  The Hadamard is not diagonal, so it needs the permutation action of
+bit-reversal on basis vectors, plus the fact that bit-reversal intertwines the bit-`q` flip with
 the bit-`(n−1−q)` flip.  Those two facts are §7.1; the entry itself is §7.2. -/
 
 /-! ### §7.1 Bit reversal as a permutation of basis vectors. -/
@@ -483,11 +483,11 @@ theorem revPerm_hadSum_revPerm_mul_f_to_vec (n q : Nat) (hq : q < n) (f : Nat �
       bitReverseVal_funbool n f q hq]
   rfl
 
-/-- **THE HADAMARD DICTIONARY ENTRY** — the one NON-DIAGONAL gate of the banded inverse QFT.
+/-- **The Hadamard dictionary entry** — the one non-diagonal gate of the banded inverse QFT.
 
-`hadSum n q = Z_q + X_q` is the rotation IR's UNNORMALIZED Hadamard (the `√2/2` is carried in the
+`hadSum n q = Z_q + X_q` is the rotation IR's unnormalized Hadamard (the `√2/2` is carried in the
 rotation IR's explicit global phase); `uc_eval (H q)` is the `BaseUCom` Hadamard.  They agree
-after the SAME bit-reversal conjugation as the controlled phases, with the SAME wire label `q`,
+after the same bit-reversal conjugation as the controlled phases, with the same wire label `q`,
 and with the single real scalar `√2/2` — no extra phase. -/
 theorem hadamard_dictionary (n q : Nat) (hq : q < n) :
     uc_eval (BaseUCom.H q : BaseUCom n)
@@ -525,7 +525,7 @@ theorem applyMat_CX_mul_basis (n c t v : Nat) (hct : c ≠ t) (ht : t < n) (hv :
       FormalRV.PauliRotation.applyMat_CX n c t hct ht]
   rfl
 
-/-- **THE CNOT DICTIONARY ENTRY.**  `applyMat n (.CX c t)` is the rotation IR's Boolean-gate
+/-- **The CNOT dictionary entry.**  `applyMat n (.CX c t)` is the rotation IR's Boolean-gate
 permutation matrix; `uc_eval (CNOT c t)` is the `BaseUCom` CNOT.  Same bit-reversal conjugation,
 same wire labels, no phase. -/
 theorem cnot_dictionary (n c t : Nat) (hc : c < n) (ht : t < n) (hct : c ≠ t) :
@@ -549,7 +549,7 @@ theorem cnot_dictionary (n c t : Nat) (hc : c < n) (ht : t < n) (hct : c ≠ t) 
         revPerm_flip_funbool n t ht f (!(f t)) rfl, Bool.xor_true]
     rfl
 
-/-- **THE SWAP DICTIONARY ENTRY** — the third and last gate type of the banded inverse QFT.
+/-- **The SWAP dictionary entry** — the third and last gate type of the banded inverse QFT.
 `BaseUCom.SWAP` is three CNOTs in exactly the order `swapRots_denote` produces. -/
 theorem swap_dictionary (n a b : Nat) (ha : a < n) (hb : b < n) (hab : a ≠ b) :
     uc_eval (BaseUCom.SWAP a b : BaseUCom n)
@@ -567,7 +567,7 @@ theorem swap_dictionary (n a b : Nat) (ha : a < n) (hb : b < n) (hab : a ≠ b) 
 
 All three gate types of `aqft2Rots` now have proven dictionary entries, and conjugation is
 multiplicative (`revPerm_conj_mul`), so the whole block transports.  The `BaseUCom` circuits below
-are the LITERAL mirrors of the rotation IR's `bitRevRots ++ (hGate k ++ aqftLadderLow k)`:
+are the literal mirrors of the rotation IR's `bitRevRots ++ (hGate k ++ aqftLadderLow k)`:
 same gates, same wires, same order.  Only the `√2/2` per Hadamard is explicit here, because the
 rotation IR carries it in `iqftPhase` instead. -/
 
@@ -641,12 +641,12 @@ theorem bandedLadder_dictionary (n : Nat) (hn : 0 < n) :
       congr 1
       ring
 
-/-- **THE BANDED INVERSE QFT — CLAIM D FOR THE WHOLE BLOCK.**
+/-- **The banded inverse QFT — claim D for the whole block.**
 
 `FormalRV.PauliRotation.iqftMat n k` is the rotation IR's proven closed form for the banded
 inverse QFT (`aqft2_denote : seqDenote n (aqft2Rots (k+1)) = iqftPhase k • iqftMat n k`).
-`bandedIQFT n k` is the literal `BaseUCom` mirror of the same circuit.  They are the SAME
-OPERATOR up to (i) the bit-reversal conjugation and (ii) the `(√2/2)^(k+1)` the rotation IR
+`bandedIQFT n k` is the literal `BaseUCom` mirror of the same circuit.  They are the same
+operator up to (i) the bit-reversal conjugation and (ii) the `(√2/2)^(k+1)` the rotation IR
 keeps in its global phase — and nothing else. -/
 theorem bandedIQFT_dictionary (n k : Nat) (hk : k + 1 ≤ n) :
     uc_eval (bandedIQFT n k)
@@ -669,9 +669,9 @@ theorem bandedIQFT_dictionary (n k : Nat) (hk : k + 1 ≤ n) :
   congr 1
   ring
 
-/-- **CLAIM D, IN THE FORM THE ROTATION-IR CAPSTONE NEEDS.**  Chained with `aqft2_denote`:
+/-- **Claim D, in the form the rotation-IR capstone needs.**  Chained with `aqft2_denote`:
 the compiled Pauli-rotation sequence for the banded inverse QFT denotes exactly the `BaseUCom`
-circuit's `uc_eval`, bit-reversal-conjugated, with ONE explicit scalar. -/
+circuit's `uc_eval`, bit-reversal-conjugated, with one explicit scalar. -/
 theorem aqft2Rots_uc_eval_bridge (n k : Nat) (hk : k + 1 ≤ n) :
     FormalRV.PauliRotation.seqDenote n (FormalRV.PauliRotation.aqft2Rots (k + 1))
       = (FormalRV.PauliRotation.iqftPhase k / (Real.sqrt 2 / 2 : ℂ) ^ (k + 1))

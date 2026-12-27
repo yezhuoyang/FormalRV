@@ -321,7 +321,7 @@ end Joins
 
 /-! ### `qclaCarry` -/
 
-/-- **`qclaCarry` FROM ITS FOUR ROUNDS ROWS.** -/
+/-- **`qclaCarry` from its four rounds rows.** -/
 theorem carry_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
     (h : TreeRLk c dim n lg qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -362,7 +362,7 @@ theorem carry_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
         (fun z _ ↦ by rw [join_Pinv_out T z, cTreeWordN_bottom])
       exact PairAction.then a1 (PairAction.then a2 (PairAction.then a3 a4))
 
-/-- **`qclaCarryInv` FROM ITS FOUR ROUNDS ROWS.** -/
+/-- **`qclaCarryInv` from its four rounds rows.** -/
 theorem carryInv_parsedCall (F G dim n lg qb st qz qx : Nat) (c : Ctx)
     (h : TreeRLk c dim n lg qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -1042,7 +1042,7 @@ theorem ciZp_lt {dim n lg qa qb st qz qx z : Nat} (K : CmpFacts dim n lg qa qb s
     (hz : z < 2 ^ dim) : ciZp n qa qb st qz z < 2 ^ dim :=
   setRegN_lt (xorRegSN_lt K.T.st0 hz (stride_fit K.T.st0 K.T.fb)) (by have := K.T.fz; omega)
 
-/-- **`qclaComputeInv` FROM ITS THREE CALLEES' ROWS.** -/
+/-- **`qclaComputeInv` from its three callees' rows.** -/
 theorem computeInv_parsedCall (F G dim n lg qa qb st qz qx : Nat) (c : Ctx)
     (h : CILk c dim n lg qa qb st qz qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,

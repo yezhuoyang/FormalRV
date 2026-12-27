@@ -7,7 +7,7 @@ import FormalRV.Descent.Passes.Noise.LocationNoise
 
 `LogicalNoise.NoisyAs` charges each instruction the error of the whole machine and proves a
 product bound `(1 + pL)^N_L · (1 + pT)^N_T − 1`.  Here the machine's run is the ideal program with
-a noise channel inserted AFTER each located step and at each idle location:
+a noise channel inserted after each located step and at each idle location:
 
 * a **location** is one executed physical step (a logical measurement, a `|Y+>` preparation, a
   magic-state preparation) or one idle carrier-round;
@@ -16,7 +16,7 @@ a noise channel inserted AFTER each located step and at each idle location:
 * nothing is assumed about independence or about the noise being stochastic.
 
 `LocatedAs.close`: such a realisation is within `2·(pL·N_L + pT·N_T + pI·v)` of the ideal program
-on every observable — a SUM — with `N_L`, `N_T` the instruction counts of `LogicalNoise`
+on every observable — a sum — with `N_L`, `N_T` the instruction counts of `LogicalNoise`
 (`countL`, `countT`) and `v` the number of idle locations.  The ideal steps are trace
 non-increasing because each realised step is a channel and its noise preserves trace.
 

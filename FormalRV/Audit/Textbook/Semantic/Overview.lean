@@ -10,11 +10,11 @@ import FormalRV.Audit.Textbook.Semantic.Composition.SlEmbedClosure
 import FormalRV.Audit.Textbook.Semantic.Composition.ModexpInduction
 import FormalRV.Audit.Textbook.Semantic.Composition.ProgramRow
 import FormalRV.Audit.Textbook.Semantic.Composition.RowClose
--- the row's precondition, DECODED from the parsed `requires` rather than restated in ℕ
+-- the row's precondition, decoded from the parsed `requires` rather than restated in ℕ
 import FormalRV.Audit.Textbook.Semantic.Contracts.RequiresDecode
--- the ORBIT route to the `outcomes` column — coefficient-level, so it does not touch (G2-1)
+-- the orbit route to the `outcomes` column — coefficient-level, so it does not touch (G2-1)
 import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesOrbit
--- the JOINT: `eventProb`'s filtered sum = `shor_bound_of_peak`'s weighted sum
+-- the joint: `eventProb`'s filtered sum = `shor_bound_of_peak`'s weighted sum
 import FormalRV.Audit.Textbook.Semantic.Readout.Outcomes.OutcomesClose
 import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
 -- the parsed `outcomes` row with every hypothesis discharged, at every modulus

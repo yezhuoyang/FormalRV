@@ -60,7 +60,7 @@ open FormalRV.Resource (width)
 
 /-! ## §1. Gate level: one control layer through one reused ancilla. -/
 
-/-- **Total quantum control with a SINGLE reused ancilla.**  Identical to
+/-- **Total quantum control with a single reused ancilla.**  Identical to
 `Descent.ctrlAnc` except that the ancilla counter is gone: every Toffoli in `g` borrows the
 same wire `anc`, which is legitimate precisely because each block restores it to `0`
 immediately (see the module docstring).  This is what makes the ancilla a static parameter,
@@ -81,7 +81,7 @@ use it to commute the control past a `foldl`/`foldr`. -/
 
 /-! ### Numeric validation before any proof (the repo's own standing rule).
 
-Two Toffolis in sequence, sharing ONE ancilla (wire 5).  If reuse were unsound the second
+Two Toffolis in sequence, sharing one ancilla (wire 5).  If reuse were unsound the second
 block would see a dirty ancilla; the guards check every one of the 32 input assignments. -/
 
 /-- Wire 4 = control, wire 5 = the single shared ancilla. -/
@@ -99,11 +99,11 @@ def twoToffRef (f : Nat → Bool) : Nat → Bool :=
 #guard (List.range 32).all (fun n =>
   let f : Nat → Bool := fun i => n.testBit i
   Gate.applyNat cTwoToff f 5 == false)
--- ONE ancilla for TWO Toffolis — `ctrlAnc` would have used two.
+-- One ancilla for two Toffolis — `ctrlAnc` would have used two.
 #guard width cTwoToff = 6
 #guard (ctrlAnc 4 5 twoToff).2 = 7
 
-/-- **SINGLE-ANCILLA CONTROL IS CORRECT.**  With `anc` above everything `g` touches and
+/-- **Single-ancilla control is correct.**  With `anc` above everything `g` touches and
 holding `0`, the controlled gate acts as `g` when the control is set and as the identity when
 it is not — and `anc` is restored, which is what the equation says (the right-hand side never
 mentions it).  Reuse across the `seq` arm is exactly the ancilla-supply discipline. -/
@@ -153,7 +153,7 @@ theorem applyNat_ctrlAnc1 (c anc : Nat) : ∀ (g : Gate) (f : Nat → Bool),
       -- the control wire is untouched by `g`, so the second block sees the same `f c`
       have hfc' : (if f c then Gate.applyNat g f else f) c = f c := by
         by_cases hfc : f c <;> simp [hfc, applyNat_avoids c g hav.1 f]
-      -- THE REUSE STEP: the shared ancilla is `0` again before `h` starts.
+      -- The reuse step: the shared ancilla is `0` again before `h` starts.
       have hanc' : (if f c then Gate.applyNat g f else f) anc = false := by
         by_cases hfc : f c
         · simp only [hfc, ite_true]; rw [applyNat_above g f anc hw.1]; exact hanc
@@ -166,11 +166,11 @@ theorem applyNat_ctrlAnc1 (c anc : Nat) : ∀ (g : Gate) (f : Nat → Bool),
 
 /-! ## §2. `Circ` level: `ctrlOne`, one control layer, as inductive rules on the AST.
 
-`anc` and `cw` are `GExpr`s, NOT `Nat`s: the pass runs on the un-unrolled program, so the
+`anc` and `cw` are `GExpr`s, not `Nat`s: the pass runs on the un-unrolled program, so the
 control wire of `shorProgram`'s QPE loop is the loop variable `var "j"` and only acquires a
 value at each iteration.  That in turn forces the one hygiene side condition below. -/
 
-/-- The loop variables a program BINDS.  A `GExpr` used as a wire index inside the program
+/-- The loop variables a program binds.  A `GExpr` used as a wire index inside the program
 (the control `cw`, the ancilla `anc`) must not be captured by any of them — otherwise the
 emitted `CX cw q` would read a different wire inside the loop than outside.  This is the only
 side condition control elimination needs beyond freshness, and it is a hygiene condition, not
@@ -221,7 +221,7 @@ theorem GIndep_head {e : GExpr} {v : String} {vs : List String}
     e.eval ((v, k) :: env) = e.eval env :=
   h v (List.mem_cons_self ..) k env
 
-/-- **CONTROL ELIMINATION, ONE LAYER.**  `ctrlOne anc cw b` is a `ctrl`-free program acting as
+/-- **Control elimination, one layer.**  `ctrlOne anc cw b` is a `ctrl`-free program acting as
 `b` controlled on wire `cw`, borrowing the single scratch wire `anc` (§1's discipline).
 
 Refuses (`none`) exactly the constructors for which no local rewrite is correct:
@@ -250,17 +250,17 @@ def Circ.ctrlOne (anc cw : GExpr) : Circ → Option Circ
 
 /-! ### §2b. Numeric validation, before any proof.
 
-Three objects, every input assignment, checking BOTH halves of the specification: the action
-matches `if f cw then <body action> else f`, AND the shared ancilla comes back to `0`. -/
+Three objects, every input assignment, checking both halves of the specification: the action
+matches `if f cw then <body action> else f`, and the shared ancilla comes back to `0`. -/
 
 /-- A single controlled Toffoli: control = wire 3, shared ancilla = wire 4. -/
 def gToff : Circ := .CCX (.lit 0) (.lit 1) (.lit 2)
 def cToff1 : Circ := (Circ.ctrlOne (.lit 4) (.lit 3) gToff).getD .skip
-/-- A controlled TWO-Toffoli sequence: control = wire 4, shared ancilla = wire 5.
+/-- A controlled two-Toffoli sequence: control = wire 4, shared ancilla = wire 5.
     This is the object that would break if the ancilla could not be reused. -/
 def gSeq : Circ := .seq (.CCX (.lit 0) (.lit 1) (.lit 2)) (.CCX (.lit 1) (.lit 2) (.lit 3))
 def cSeq1 : Circ := (Circ.ctrlOne (.lit 5) (.lit 4) gSeq).getD .skip
-/-- A controlled LOOP whose body's wires depend on the loop variable — the case that forced
+/-- A controlled loop whose body's wires depend on the loop variable — the case that forced
     the ancilla to be a static `GExpr`.  Control = wire 4, shared ancilla = wire 5. -/
 def gLoop : Circ := .forRange "i" (.lit 0) (.lit 2) (.CCX (.var "i") (.lit 2) (.lit 3))
 def cLoop1 : Circ := (Circ.ctrlOne (.lit 5) (.lit 4) gLoop).getD .skip
@@ -292,7 +292,7 @@ def refCtrl (cwire : Nat) (b : Circ) (f : Nat → Bool) : Nat → Bool :=
 
 /-! ## §3. Rule-by-rule structure.
 
-`CtrlSound anc cw env b p` is the LOCAL obligation: `p`'s gate-level meaning at `env` is `b`'s,
+`CtrlSound anc cw env b p` is the local obligation: `p`'s gate-level meaning at `env` is `b`'s,
 controlled through §1's single-ancilla scheme.  Each `R_Ctrl<Ctor>` establishes it for one
 constructor **assuming it for that constructor's subprograms** — so `R_CtrlSeq` contains the
 whole of sequential composition and nothing else, and `R_CtrlCCX` contains the whole of the
@@ -341,19 +341,19 @@ theorem R_CtrlSkip (anc cw : GExpr) (env : VarEnv) :
     Circ.ctrlOne anc cw .skip = some .skip ∧ CtrlSound anc cw env .skip .skip :=
   ⟨rfl, rfl⟩
 
-/-- `R_CtrlX` — a controlled `X` is a `CX`.  Correct for ANY wires; the side condition
-`q ≠ cw` is not needed for the STRUCTURE, only for the ACTION (§4, via `avoids`). -/
+/-- `R_CtrlX` — a controlled `X` is a `CX`.  Correct for any wires; the side condition
+`q ≠ cw` is not needed for the structure, only for the action (§4, via `avoids`). -/
 theorem R_CtrlX (anc cw q : GExpr) (env : VarEnv) :
     Circ.ctrlOne anc cw (.X q) = some (.CX cw q) ∧ CtrlSound anc cw env (.X q) (.CX cw q) :=
   ⟨rfl, rfl⟩
 
-/-- `R_CtrlCX` — a controlled `CX` is a Toffoli.  No ancilla: `Gate` HAS a two-control gate. -/
+/-- `R_CtrlCX` — a controlled `CX` is a Toffoli.  No ancilla: `Gate` has a two-control gate. -/
 theorem R_CtrlCX (anc cw a b : GExpr) (env : VarEnv) :
     Circ.ctrlOne anc cw (.CX a b) = some (.CCX cw a b)
       ∧ CtrlSound anc cw env (.CX a b) (.CCX cw a b) :=
   ⟨rfl, rfl⟩
 
-/-- `R_CtrlCCX` — THE ONLY RULE THAT NEEDS THE ANCILLA, and the reason `Gate.ctrlBy` is
+/-- `R_CtrlCCX` — the only rule that needs the ancilla, and the reason `Gate.ctrlBy` is
 `none` here.  `cw ∧ a` is computed into `anc`, used as the control of `b → t`, and uncomputed
 in the same block; that immediate uncompute is what licenses reusing `anc` everywhere else. -/
 theorem R_CtrlCCX (anc cw a b t : GExpr) (env : VarEnv) :
@@ -363,9 +363,9 @@ theorem R_CtrlCCX (anc cw a b t : GExpr) (env : VarEnv) :
           (.seq (.seq (.CCX cw a anc) (.CCX anc b t)) (.CCX cw a anc)) :=
   ⟨rfl, rfl⟩
 
-/-- `R_CtrlSeq` — LOCAL OBLIGATION: assumes both subprograms are already correctly
+/-- `R_CtrlSeq` — local obligation: assumes both subprograms are already correctly
 controlled, and establishes the composite.  This is the rule that consumes §1's ancilla
-REUSE: `p'` and `q'` borrow the same wire. -/
+Reuse: `p'` and `q'` borrow the same wire. -/
 theorem R_CtrlSeq (anc cw : GExpr) (env : VarEnv) {p q p' q' : Circ}
     (hp : Circ.ctrlOne anc cw p = some p') (hq : Circ.ctrlOne anc cw q = some q')
     (ihp : CtrlSound anc cw env p p') (ihq : CtrlSound anc cw env q q') :
@@ -378,7 +378,7 @@ theorem R_CtrlSeq (anc cw : GExpr) (env : VarEnv) {p q p' q' : Circ}
   · show Gate.seq (Circ.toGate env p') (Circ.toGate env q') = _
     rw [ihp, ihq]; rfl
 
-/-- `R_CtrlIte` — parameter-level branching commutes with control: the predicate is CLASSICAL
+/-- `R_CtrlIte` — parameter-level branching commutes with control: the predicate is classical
 (evaluated at compile time), so the control never has to be pushed into it. -/
 theorem R_CtrlIte (anc cw : GExpr) (env : VarEnv) (pr : GPred) {x y x' y' : Circ}
     (hx : Circ.ctrlOne anc cw x = some x') (hy : Circ.ctrlOne anc cw y = some y')
@@ -398,10 +398,10 @@ theorem R_CtrlIte (anc cw : GExpr) (env : VarEnv) (pr : GPred) {x y x' y' : Circ
       show _ = ctrlAnc1 _ _ (if pr.eval env then _ else _)
       rw [ite_eq_right h]
 
-/-- `R_CtrlForRange` — THE RULE THE PER-TOFFOLI ANCILLA COUNTER COULD NOT STATE.  The
-control is pushed INTO the loop body and the SAME `anc` serves every iteration; with
+/-- `R_CtrlForRange` — the rule the per-Toffoli ancilla counter could not state.  The
+control is pushed into the loop body and the same `anc` serves every iteration; with
 `ctrlAnc`'s threaded counter the ancilla index would have to depend on the trip count, which
-is not a `GExpr`.  LOCAL OBLIGATION: the body is already correctly controlled at every
+is not a `GExpr`.  Local obligation: the body is already correctly controlled at every
 iteration's environment, and neither wire expression is captured by the loop variable. -/
 theorem R_CtrlForRange (anc cw : GExpr) (env : VarEnv) (v : String) (lo hi : GExpr)
     {b b' : Circ} (hb : Circ.ctrlOne anc cw b = some b')
@@ -467,7 +467,7 @@ theorem ctrlOne_ite_eq (anc cw : GExpr) (pr : GPred) (x y : Circ) :
         | some a, some b => some (Circ.ite pr a b)
         | _, _ => none := rfl
 
-/-- **THE STRUCTURE THEOREM.**  Wherever `ctrlOne` succeeds, the program it produces has, at
+/-- **The structure theorem.**  Wherever `ctrlOne` succeeds, the program it produces has, at
 every environment, exactly the gate-level meaning of §1's single-ancilla controlled form of the
 source.  The two `GIndep` hypotheses are the hygiene condition of §2 and nothing more. -/
 theorem ctrlOne_toGate (anc cw : GExpr) :
@@ -560,7 +560,7 @@ theorem ctrlOne_toGate (anc cw : GExpr) :
 /-! ### §3d. The output is in the fragment `applyNat_eq_toGate` accepts. -/
 
 /-- Everything `ctrlOne` emits is built from `skip`/`CX`/`CCX`/`seq`/`ite`/loops, so all three
-of the bridge's hypotheses hold of the OUTPUT unconditionally.  (`ctrlFree` is the one the task
+of the bridge's hypotheses hold of the output unconditionally.  (`ctrlFree` is the one the task
 asks for by name; the other two come free from the same induction and are what §4 needs.) -/
 theorem ctrlOne_wf (anc cw : GExpr) :
     ∀ (b p : Circ), Circ.ctrlOne anc cw b = some p →
@@ -645,7 +645,7 @@ theorem ctrlOne_wf (anc cw : GExpr) :
         obtain ⟨a1, a2, a3⟩ := ih b' hb
         exact ⟨a1, a2, a3⟩
 
-/-- **`ctrlOne` PRODUCES A CONTROL-FREE PROGRAM** — the property that unblocks
+/-- **`ctrlOne` produces a control-free program** — the property that unblocks
 `Circ.rots?` / `Circ.toPPM?`. -/
 theorem ctrlOne_ctrlFree (anc cw : GExpr) (b p : Circ) (h : Circ.ctrlOne anc cw b = some p) :
     p.ctrlFree = true := (ctrlOne_wf anc cw b p h).1
@@ -654,17 +654,17 @@ theorem ctrlOne_ctrlFree (anc cw : GExpr) (b p : Circ) (h : Circ.ctrlOne anc cw 
 
 Assembled from exactly three ingredients, none of them re-proved here:
 
-  * §3c `ctrlOne_toGate`      — the STRUCTURE (rule by rule).
-  * §1  `applyNat_ctrlAnc1`   — the ACTION of the single-ancilla scheme.
+  * §3c `ctrlOne_toGate`      — the structure (rule by rule).
+  * §1  `applyNat_ctrlAnc1`   — the action of the single-ancilla scheme.
   * `CircGateBridge.applyNat_eq_toGate` — `Circ.applyNat = Gate.applyNat ∘ Circ.toGate` on the
-    reversible control-free fragment, which is where §3d puts the OUTPUT and where the
-    hypotheses put the SOURCE.
+    reversible control-free fragment, which is where §3d puts the output and where the
+    hypotheses put the source.
 
 The five side conditions are the honest ones: the control is below the ancilla, the body fits
-below the ancilla, the body never WRITES the control wire (`avoids` — this is the condition
+below the ancilla, the body never writes the control wire (`avoids` — this is the condition
 `Gate.ctrlBy` silently needs and `Circ.ctrl` does not), the body's gates are non-degenerate
 (`opsOK`), and the ancilla starts at `0`.  Nothing says the ancilla is restored: it does not
-have to be said, because the right-hand side is the SOURCE program, which never mentions it. -/
+have to be said, because the right-hand side is the source program, which never mentions it. -/
 theorem ctrlOne_applyNat (anc cw : GExpr) (b p : Circ)
     (h : Circ.ctrlOne anc cw b = some p) (env : VarEnv)
     (hIc : GIndep cw (Circ.loopVars b)) (hIa : GIndep anc (Circ.loopVars b))
@@ -701,7 +701,7 @@ theorem ctrlOne_applyNat_ite (anc cw : GExpr) (b p : Circ)
 
 /-! ## §5. A reusable frame lemma: a `Circ` never touches a wire above its `toGate` width.
 
-This is what makes control elimination COMPOSE: after one controlled subprogram has run, the
+This is what makes control elimination compose: after one controlled subprogram has run, the
 shared ancilla must be `0` again for the next one, and that is exactly "the source program
 never touched it".  Stated for arbitrary `Circ` (including `ctrl`, which is why it cannot be
 routed through `applyNat_eq_toGate`), proved once, used by every rule in §6. -/
@@ -758,7 +758,7 @@ theorem foldl_above_foldr (G : Nat → Gate) (A : Nat → (Nat → Bool) → (Na
       show (ks.foldl (fun s k => A k s) (A k f)) i = f i
       rw [ih acc (A k f) i hle.2, hA k f i hle.1]
 
-/-- **THE FRAME LEMMA.**  `Circ.toGate` drops controls but keeps every wire, so its `width`
+/-- **The frame lemma.**  `Circ.toGate` drops controls but keeps every wire, so its `width`
 bounds the program's footprint — including through `ctrl`, `embed` and all three loop forms. -/
 theorem applyNat_above_toGate : ∀ (c : Circ) (env : VarEnv) (f : Nat → Bool) (i : Nat),
     width (Circ.toGate env c) ≤ i → Circ.applyNat env c f i = f i := by
@@ -839,17 +839,17 @@ theorem applyNat_above_toGate : ∀ (c : Circ) (env : VarEnv) (f : Nat → Bool)
 /-! ## §6. The whole-program pass.
 
 `elimCtrl` walks the program and rewrites `ctrl` nodes only; everything else is congruence.
-The depth counter `d` is the CONTROL-NESTING depth, and `sup d` is the scratch wire for that
+The depth counter `d` is the control-nesting depth, and `sup d` is the scratch wire for that
 depth — the ancilla-supply discipline of the module docstring, made a parameter.
 
-**THE SUPPLY MUST DECREASE**: `ctrl` is eliminated bottom-up, so by the time the outer layer
-is controlled its body already writes `sup (d+1)`, and `sup d` must sit ABOVE that.  A correct
+**The supply must decrease**: `ctrl` is eliminated bottom-up, so by the time the outer layer
+is controlled its body already writes `sup (d+1)`, and `sup d` must sit above that.  A correct
 supply for a program of maximum nesting depth `D` is `sup d = lit (W + D - d)` with `W` the
 program width.  For `shorProgram`, `D = 1`: only `sup 0` is ever used and any wire above the
 program suffices.
 
-`embed`, `cif` and `inv` are passed through UNCHANGED when their body is already control-free,
-and REFUSED otherwise — for `embed` that is §0's index-underflow, for `cif`/`inv` it is that
+`embed`, `cif` and `inv` are passed through unchanged when their body is already control-free,
+and refused otherwise — for `embed` that is §0's index-underflow, for `cif`/`inv` it is that
 `Circ.applyNat` has no meaning for them at all, so "controlled" would be unverifiable. -/
 def Circ.elimCtrl (sup : Nat → GExpr) : Nat → Circ → Option Circ
   | d, .ctrl cw b =>
@@ -900,13 +900,13 @@ def qpeElim : Circ := (Circ.elimCtrl (fun _ => .lit 5) 0 qpeShape).getD .skip
     Circ.applyNat [] qpeElim f i == Circ.applyNat [] qpeShape f i))
 -- and the shared ancilla is returned to 0
 #guard (List.range 32).all (fun n => Circ.applyNat [] qpeElim (fun i => n.testBit i) 5 == false)
--- NESTED control: two layers, ancillas 6 (outer) then 5 (inner) — the supply DECREASES
+-- Nested control: two layers, ancillas 6 (outer) then 5 (inner) — the supply decreases
 def nested2 : Circ :=
   .ctrl (.lit 4) (.ctrl (.lit 3) (.CCX (.lit 0) (.lit 1) (.lit 2)))
 def nested2Elim : Circ := (Circ.elimCtrl (fun d => .lit (6 - d)) 0 nested2).getD .skip
 #guard (Circ.elimCtrl (fun d => .lit (6 - d)) 0 nested2).isSome = true
 #guard nested2Elim.ctrlFree = true
--- (`range 32` = bits 0..4: the two ancillas 5,6 START AT ZERO, which is their precondition)
+-- (`range 32` = bits 0..4: the two ancillas 5,6 start at zero, which is their precondition)
 #guard (List.range 32).all (fun n =>
   let f : Nat → Bool := fun i => n.testBit i
   (List.range 7).all (fun i =>
@@ -938,7 +938,7 @@ theorem elimCtrl_ite_eq (sup : Nat → GExpr) (d : Nat) (pr : GPred) (x y : Circ
         | some x', some y' => some (Circ.ite pr x' y')
         | _, _ => none := rfl
 
-/-- Control-free programs are left ALONE by the pass — the fact that makes the depth-1
+/-- Control-free programs are left alone by the pass — the fact that makes the depth-1
 fragment (`shorProgram`'s) reduce to a single application of §4. -/
 theorem elimCtrl_id_of_ctrlFree (sup : Nat → GExpr) :
     ∀ (c : Circ) (d : Nat), c.ctrlFree = true → Circ.elimCtrl sup d c = some c := by
@@ -982,7 +982,7 @@ theorem elimCtrl_id_of_ctrlFree (sup : Nat → GExpr) :
       show (Circ.elimCtrl sup d b).map _ = _
       rw [ih d h]; rfl
 
-/-- **THE PASS PRODUCES A CONTROL-FREE PROGRAM.**  This is the theorem that unblocks
+/-- **The pass produces a control-free program.**  This is the theorem that unblocks
 `Circ.rots?` / `Circ.toPPM?` on `shorProgram`'s QPE loop body. -/
 theorem elimCtrl_ctrlFree (sup : Nat → GExpr) :
     ∀ (c : Circ) (d : Nat) (p : Circ), Circ.elimCtrl sup d c = some p → p.ctrlFree = true := by
@@ -1091,11 +1091,11 @@ clean**.  That side condition is unavoidable and it is not bookkeeping — it is
 precondition of ancilla-mediated control, and it is what §5's frame lemma re-establishes
 between the two halves of a `seq` and between two iterations of a loop.
 
-`ElimOK` is the per-node side condition, defined by ONE CLAUSE PER CONSTRUCTOR so that each
+`ElimOK` is the per-node side condition, defined by one clause per constructor so that each
 rule below reads exactly its own clause and nothing else.  The loop clauses are bounded by
-the TRIP COUNT (`k < hi - lo`): an unbounded `∀ k` would demand the control wire be fresh at
+the trip count (`k < hi - lo`): an unbounded `∀ k` would demand the control wire be fresh at
 iterations that never run, and would make the theorem inapplicable to `shorProgram`, whose QPE
-control IS the loop variable.  §7d discharges the whole bundle on a concrete instance, so this
+control is the loop variable.  §7d discharges the whole bundle on a concrete instance, so this
 is a satisfiable hypothesis set and not a vacuous one. -/
 
 /-- The per-rule correctness obligation. -/
@@ -1170,13 +1170,13 @@ theorem foldl_congr_clean (anc : Nat) (A A' : Nat → (Nat → Bool) → (Nat �
 
 /-! ### §7b. The rules. -/
 
-/-- `R_Leaf` — every constructor the pass leaves ALONE is sound for free: `skip`, `X`, `CX`,
+/-- `R_Leaf` — every constructor the pass leaves alone is sound for free: `skip`, `X`, `CX`,
 `CCX`, `H`, `Rz`, `measure`, `prim`, `call`, and `cif`/`embed`/`inv` with a control-free body.
 There is no obligation because there is no rewrite. -/
 theorem R_Leaf (anc : Nat) (env : VarEnv) (c : Circ) : ElimSound anc env c c :=
   fun _ _ => rfl
 
-/-- `R_Ctrl` — the ONLY rule that does anything, and it is §4 applied once.  LOCAL OBLIGATION:
+/-- `R_Ctrl` — the only rule that does anything, and it is §4 applied once.  Local obligation:
 the body is already control-free (the depth-1 fragment) and satisfies the freshness conditions
 of its own `ElimOK` clause. -/
 theorem R_Ctrl (sup : Nat → GExpr) (anc : Nat) (env : VarEnv) (cw : GExpr) {b p : Circ}
@@ -1191,7 +1191,7 @@ theorem R_Ctrl (sup : Nat → GExpr) (anc : Nat) (env : VarEnv) (cw : GExpr) {b 
   · rw [hsup]; exact hw
   · rw [hsup]; exact hf anc (Nat.le_refl _)
 
-/-- `R_Seq` — LOCAL OBLIGATION: both halves are already sound, AND the first half fits below
+/-- `R_Seq` — local obligation: both halves are already sound, and the first half fits below
 the scratch wire.  That second clause is exactly what re-establishes the cleanliness
 precondition for the second half — via §5's frame lemma, not by inspecting the program. -/
 theorem R_Seq (anc : Nat) (env : VarEnv) {x y x' y' : Circ}
@@ -1217,8 +1217,8 @@ theorem R_Ite (anc : Nat) (env : VarEnv) (pr : GPred) {x y x' y' : Circ}
   · rw [ite_eq_left hp, ite_eq_left hp]; exact ihx f hf
   · rw [ite_eq_right hp, ite_eq_right hp]; exact ihy f hf
 
-/-- `R_ForRange` — LOCAL OBLIGATION: the body is sound at every EXECUTED iteration's
-environment and fits below the scratch wire there.  The scratch wire is the SAME for all
+/-- `R_ForRange` — local obligation: the body is sound at every executed iteration's
+environment and fits below the scratch wire there.  The scratch wire is the same for all
 iterations (the module's whole point); §5's frame lemma carries its cleanliness from one
 iteration to the next, which is why no per-iteration ancilla is needed. -/
 theorem R_ForRange (anc : Nat) (env : VarEnv) (v : String) (lo hi : GExpr) {b b' : Circ}
@@ -1284,12 +1284,12 @@ theorem R_ForRangeDown (anc : Nat) (env : VarEnv) (v : String) (hi : GExpr) {b b
 
 /-! ### §7c. Assembly — one rule application per constructor. -/
 
-/-- **THE WHOLE-PASS CORRECTNESS THEOREM.**  On the depth-1 fragment (every `ctrl` body is
+/-- **The whole-pass correctness theorem.**  On the depth-1 fragment (every `ctrl` body is
 itself control-free — `shorProgram`'s shape after inlining), the eliminated program has
 exactly the source's action on every state whose scratch wire starts clean.
 
-Note what is NOT hypothesised: that the ancilla is restored.  The right-hand side is the
-SOURCE, which never mentions it, so the equation ASSERTS restoration rather than assuming it. -/
+Note what is not hypothesised: that the ancilla is restored.  The right-hand side is the
+source, which never mentions it, so the equation asserts restoration rather than assuming it. -/
 theorem elimCtrl_applyNat (sup : Nat → GExpr) (anc : Nat) :
     ∀ (c p : Circ), Circ.elimCtrl sup 0 c = some p →
       ∀ env : VarEnv, ElimOK sup anc env c → ElimSound anc env c p := by
@@ -1401,7 +1401,7 @@ theorem elimCtrl_applyNat (sup : Nat → GExpr) (anc : Nat) :
 
 `#verify_clean` cannot see vacuity, and a `ctrl`-elimination theorem whose side conditions were
 jointly unsatisfiable would gate green.  So the whole of `ElimOK` is discharged here on
-`qpeShape` (§6a) — the QPE skeleton with the control wire bound BY THE LOOP, which is the
+`qpeShape` (§6a) — the QPE skeleton with the control wire bound by the loop, which is the
 configuration that would have failed had the loop clauses been left unbounded. -/
 
 theorem qpeShape_ElimOK : ElimOK (fun _ => .lit 5) 5 [] qpeShape := by
@@ -1413,30 +1413,30 @@ theorem qpeShape_ElimOK : ElimOK (fun _ => .lit 5) 5 [] qpeShape := by
     by decide, by decide, by decide,
     GIndep_nil _, GIndep_nil _, rfl, by decide, by decide, by decide, by decide⟩
 
-/-- **THE PASS, PROVED CORRECT ON A CONCRETE QPE SKELETON.**  Same statement as the `#guard`s
-in §6a, but as a `Prop` over ALL states with a clean scratch wire, and kernel-checked. -/
+/-- **The pass, proved correct on a concrete QPE skeleton.**  Same statement as the `#guard`s
+in §6a, but as a `Prop` over all states with a clean scratch wire, and kernel-checked. -/
 theorem qpe_elim_applyNat (f : Nat → Bool) (hf : ∀ i, 5 ≤ i → f i = false) :
     Circ.applyNat [] qpeElim f = Circ.applyNat [] qpeShape f :=
   elimCtrl_applyNat (fun _ => .lit 5) 5 qpeShape qpeElim rfl [] qpeShape_ElimOK f hf
 
 /-! ## §8. The refusals, proved.
 
-Each of these is an OBSTRUCTION, not an omission: there is no correct local rewrite, so the
+Each of these is an obstruction, not an omission: there is no correct local rewrite, so the
 pass returns `none` and says so in a theorem rather than in a comment. -/
 
-/-- `embed` under a control is REFUSED.  See §0: the control lives in the OUTER frame and the
+/-- `embed` under a control is refused.  See §0: the control lives in the outer frame and the
 body in the shifted one, and `Nat` subtraction truncates, so a control below the window would
 alias onto wire `0` of the body.  The fix is `Circ.pushEmbed` (sibling module), not a rule
 here. -/
 theorem ctrlOne_embed_eq_none (anc cw o : GExpr) (b : Circ) :
     Circ.ctrlOne anc cw (.embed o b) = none := rfl
 
-/-- Controlling a `ctrl` is refused BY `ctrlOne` — nesting is `elimCtrl`'s job (it eliminates
+/-- Controlling a `ctrl` is refused by `ctrlOne` — nesting is `elimCtrl`'s job (it eliminates
 bottom-up, so `ctrlOne` only ever sees control-free bodies). -/
 theorem ctrlOne_ctrl_eq_none (anc cw cw' : GExpr) (b : Circ) :
     Circ.ctrlOne anc cw (.ctrl cw' b) = none := rfl
 
-/-- `H` and `Rz` are refused: a controlled PHASE is not a controlled permutation, and
+/-- `H` and `Rz` are refused: a controlled phase is not a controlled permutation, and
 `Circ.applyNat` — the only semantics this module can verify against — cannot see it at all.
 Emitting anything here would be an unverifiable claim. -/
 theorem ctrlOne_H_eq_none (anc cw q : GExpr) : Circ.ctrlOne anc cw (.H q) = none := rfl
@@ -1454,7 +1454,7 @@ theorem ctrlOne_prim_eq_none (anc cw : GExpr) (n : String) (args : List GExpr) :
     Circ.ctrlOne anc cw (.prim n args) = none := rfl
 theorem ctrlOne_call_eq_none (anc cw : GExpr) (n : String) (args : List GExpr) :
     Circ.ctrlOne anc cw (.call n args MapExpr.idM) = none := rfl
-/-- The whole-program pass refuses an `embed` that still HIDES a control — the precise
+/-- The whole-program pass refuses an `embed` that still hides a control — the precise
 statement of "run `pushEmbed` first". -/
 theorem elimCtrl_embed_eq_none (sup : Nat → GExpr) (d : Nat) (o : GExpr) (b : Circ)
     (h : b.ctrlFree = false) : Circ.elimCtrl sup d (.embed o b) = none := by

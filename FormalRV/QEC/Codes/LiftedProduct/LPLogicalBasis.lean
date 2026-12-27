@@ -66,7 +66,7 @@ theorem gf2dot_cons (a w : Bool) (as ws : BoolVec) :
 @[simp] theorem gf2dot_nil_right (v : BoolVec) : gf2dot v [] = false := by
   cases v <;> rfl
 
-/-- **BILINEARITY**, on equal-length arguments.  `vec_xor` and `zip` both truncate, so the length
+/-- **Bilinearity**, on equal-length arguments.  `vec_xor` and `zip` both truncate, so the length
 hypothesis is what keeps the two sides looking at the same positions. -/
 theorem gf2dot_vec_xor : ∀ (a b w : BoolVec), a.length = b.length →
     gf2dot (vec_xor a b) w = (gf2dot a w != gf2dot b w)
@@ -90,7 +90,7 @@ theorem vec_xor_length : ∀ (a b : BoolVec), a.length = b.length →
       show (vec_xor as bs).length + 1 = as.length + 1
       rw [vec_xor_length as bs (by simpa using! h)]
 
-/-- **THE SHAPE OF A ROW COMBINATION.**  It is either empty or as wide as the rows.  This is what
+/-- **The shape of a row combination.**  It is either empty or as wide as the rows.  This is what
 makes the bilinearity step of the next theorem applicable — without it the `vec_xor` in
 `row_combination`'s `true` arm could silently truncate. -/
 theorem row_combination_length (n : Nat) :
@@ -156,7 +156,7 @@ theorem gf2dot_row_combination_false (w : BoolVec) (n : Nat) :
           rw [gf2dot_vec_xor r (c :: cs) w (by rw [hrn, hcl]), hr, hrest]
           rfl
 
-/-- **THE CRITERION.**  A witness `w` orthogonal to every row of `M` but not to `v` proves `v`
+/-- **The criterion.**  A witness `w` orthogonal to every row of `M` but not to `v` proves `v`
 is no combination of `M`'s rows.  Linear in the matrix; no elimination anywhere. -/
 theorem not_row_combination_of_witness (M : BoolMat) (v w : BoolVec) (n : Nat)
     (hM : ∀ r ∈ M, gf2dot r w = false)
@@ -185,7 +185,7 @@ theorem commutesWith_of_B (M : BoolMat) (v : BoolVec) (h : commutesWithB M v = t
   have := (List.all_eq_true.mp h) r hr
   simpa using! this
 
-/-- **THE CERTIFICATE BUNDLE** for one logical qubit: an X-representative, a Z-representative, and
+/-- **The certificate bundle** for one logical qubit: an X-representative, a Z-representative, and
 the symplectic pairing that certifies both. -/
 structure LogicalPair (c : CSSCode) where
   lx : BoolVec
@@ -197,14 +197,14 @@ structure LogicalPair (c : CSSCode) where
   /-- They anticommute with each other — the certificate. -/
   paired : gf2dot lx lz = true
 
-/-- **THE X-REPRESENTATIVE IS A GENUINE LOGICAL.**  Not a product of X-stabilizers, certified by
+/-- **The X-representative is a genuine logical.**  Not a product of X-stabilizers, certified by
 its own partner.  No elimination is performed. -/
 theorem LogicalPair.lx_not_stabilizer {c : CSSCode} (P : LogicalPair c) (n : Nat)
     (hlen : ∀ r ∈ c.hx, r.length = n) :
     ∀ sel : BoolVec, row_combination sel c.hx ≠ P.lx :=
   not_row_combination_of_witness c.hx P.lx P.lz n P.hz_comm hlen P.paired
 
-/-- **AND SO IS THE Z-REPRESENTATIVE**, by the same certificate read the other way. -/
+/-- **And so is the Z-representative**, by the same certificate read the other way. -/
 theorem LogicalPair.lz_not_stabilizer {c : CSSCode} (P : LogicalPair c) (n : Nat)
     (hlen : ∀ r ∈ c.hz, r.length = n) :
     ∀ sel : BoolVec, row_combination sel c.hz ≠ P.lz := by
@@ -245,14 +245,14 @@ def lp15LZ : List BoolVec :=
   , [true, false, false, false, false, false, false, true, false, false, false, false, false, false, false]
   , [false, true, false, false, false, false, false, false, true, false, false, false, false, false, false] ]
 
-/-- **THE COMMUTATION CHECKS.**  Each `X̄_i` commutes with all six Z-checks; each `Z̄_i` with all six
+/-- **The commutation checks.**  Each `X̄_i` commutes with all six Z-checks; each `Z̄_i` with all six
 X-checks.  Six dot products per vector. -/
 theorem lp15_commutation :
     (lp15LX.all (fun v => commutesWithB lp15.hz v)) = true
     ∧ (lp15LZ.all (fun v => commutesWithB lp15.hx v)) = true := by
   refine ⟨rfl, rfl⟩
 
-/-- **THE SYMPLECTIC PAIRING** — `⟨X̄_i, Z̄_j⟩ = δ_ij`, all nine entries.  This is the certificate:
+/-- **The symplectic pairing** — `⟨X̄_i, Z̄_j⟩ = δ_ij`, all nine entries.  This is the certificate:
 the diagonal gives genuineness in both sectors, the off-diagonal gives addressability (measuring
 logical `i` does not disturb logical `j`). -/
 theorem lp15_pairing :
@@ -271,7 +271,7 @@ def lp15Pair (i : Nat) (hx : commutesWithB lp15.hz (lp15LX.getD i []) = true)
     hz_comm := commutesWith_of_B _ _ hz
     paired := hp }
 
-/-- **LOGICAL QUBIT 0 OF `lp15`, CERTIFIED.**  Its `X̄` is not a product of X-stabilizers and its
+/-- **Logical qubit 0 of `lp15`, certified.**  Its `X̄` is not a product of X-stabilizers and its
 `Z̄` is not a product of Z-stabilizers — established by three dot-product checks and §1's lemma,
 with no elimination performed at any point. -/
 def lp15Logical0 : LogicalPair lp15 := lp15Pair 0 rfl rfl rfl
@@ -297,8 +297,8 @@ theorem lp15_basis_complete :
 
 The certificate must reject things it should reject, or §3 certifies nothing. -/
 
-/-- **A STABILIZER IS REFUSED.**  The first X-check commutes with everything in the Z sector, but
-pairs to 0 with every Z-representative — so no certificate exists for it, and it is correctly NOT
+/-- **A stabilizer is refused.**  The first X-check commutes with everything in the Z sector, but
+pairs to 0 with every Z-representative — so no certificate exists for it, and it is correctly not
 a logical operator. -/
 theorem stabilizer_has_no_certificate :
     gf2dot (lp15.hx.getD 0 []) (lp15LZ.getD 0 []) = false
@@ -306,12 +306,12 @@ theorem stabilizer_has_no_certificate :
     ∧ gf2dot (lp15.hx.getD 0 []) (lp15LZ.getD 2 []) = false := by
   refine ⟨rfl, rfl, rfl⟩
 
-/-- **THE ALL-ZERO VECTOR IS REFUSED.**  It pairs to 0 with everything, so it has no certificate —
+/-- **The all-zero vector is refused.**  It pairs to 0 with everything, so it has no certificate —
 the case `LPSurgeryCostModel.T4a` shows `verify_surgery_gadget` accepts. -/
 theorem zero_has_no_certificate :
     gf2dot (zero_vec 15) (lp15LZ.getD 0 []) = false := rfl
 
-/-- **THE PAIRING IS NOT VACUOUS** — it genuinely separates the logicals, so §3's off-diagonal
+/-- **The pairing is not vacuous** — it genuinely separates the logicals, so §3's off-diagonal
 zeros carry information. -/
 theorem pairing_separates :
     gf2dot (lp15LX.getD 0 []) (lp15LZ.getD 0 []) = true

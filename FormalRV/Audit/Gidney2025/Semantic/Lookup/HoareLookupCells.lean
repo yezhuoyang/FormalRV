@@ -82,7 +82,7 @@ theorem labelIn_spect (v : String → Nat) (h : Layout v) (z addr y q : Nat)
   rw [labelIn_off _ _ _ _ _ hrec, label_off v z addr y q hpp hp ha]
   exact spect_at v z q hq (by omega)
 
-/-- a basis input carrying the source's fresh state on the owned wires IS the entry member at
+/-- a basis input carrying the source's fresh state on the owned wires is the entry member at
 its own spectator word -/
 theorem labelIn_of_state (v : String → Nat) (h : Layout v) (f : Nat → Bool) (addr y : Nat)
     (hf : ∀ q, q < v "dim" → q ∈ owned v true → f q = state v addr y q) :

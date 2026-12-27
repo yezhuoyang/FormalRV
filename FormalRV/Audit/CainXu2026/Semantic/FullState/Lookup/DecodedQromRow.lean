@@ -76,7 +76,7 @@ theorem dq_final (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     · rfl
     · rw [testBit_posXorN_off _ _ _ _ _ _ W q hpos]
 
-/-- **THE LOOKUP, ON EVERY SUPERPOSITION OF ITS ADMITTED WORDS.** -/
+/-- **The lookup, on every superposition of its admitted words.** -/
 theorem dq_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     (T : Nat → Nat) (α : Nat → ℂ) :
     forgetRest dim (restWires dim (gapWires dim cb (cb + 2 ^ d - 1)))
@@ -190,7 +190,7 @@ theorem dq_block (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat �
   · exact block_of_not_req sDQx newDefs (F + 2 * W + 2) dim c _ dq_binders
       (fun g hr ↦ hG (dq_geom (F + 2 * W + 1) _ (hc.amp g) (dq_requires ▸ hr)))
 
-/-- **`decodedQROMSegCoh`, THE PARSED CALL AND ITS ROW.** Every parsed call of the decoded
+/-- **`decodedQROMSegCoh`, the parsed call and its row.** Every parsed call of the decoded
 lookup, elaborated at fuel 17 or more, lowers to a command that meets the gadget's row. -/
 theorem dq_parsedCall (F f dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : Nat → Nat)
     (c : Ctx) (hc : Binds c (dqBinds dim d W ab fB pb ps sl ss ctl base tOff cb))

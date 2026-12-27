@@ -58,7 +58,7 @@ theorem pauliFn_all_zero (m : Nat) : pauliFn (zero_vec m) (zero_vec m) = fun _ =
   rw [zero_vec_getD]
   rfl
 
-/-- **THE EMPTY PRODUCT IS THE IDENTITY OPERATOR.**  The base case of §4's induction. -/
+/-- **The empty product is the identity operator.**  The base case of §4's induction. -/
 theorem rowMat_zero (m : Nat) : rowMat m (zero_vec (2 * m)) = 1 := by
   unfold rowMat
   rw [xs_zero_vec, zs_zero_vec, pauliFn_all_zero, FormalRV.PauliRotation.opsMat_one]
@@ -84,7 +84,7 @@ theorem toMatrix_zMul (a b : Bool) :
     (ext i j; fin_cases i <;> fin_cases j <;>
       simp [pauliOfBits, Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two])
 
-/-- **THE Z-TYPE HOMOMORPHISM.**  Same induction as the X-type one, dual base case. -/
+/-- **The Z-type homomorphism.**  Same induction as the X-type one, dual base case. -/
 theorem opsMat_zType_mul : ∀ (n : Nat) (a b : BoolVec), a.length = n → b.length = n →
     opsMat n (pauliFn [] (vec_xor a b)) = opsMat n (pauliFn [] a) * opsMat n (pauliFn [] b) := by
   intro n
@@ -185,7 +185,7 @@ theorem foldr_zs_len (m : Nat) : ∀ (rs : List SPauli),
 
 /-! ## §4. The product of any number of generators. -/
 
-/-- **THE LIST HOMOMORPHISM, X-SECTOR.**  ∀ list of X-type rows: the product of their
+/-- **The list homomorphism, X-sector.**  ∀ list of X-type rows: the product of their
 operators is the operator of their `GF(2)` sum. -/
 theorem prod_rowMat_xType (m : Nat) : ∀ (rs : List SPauli),
     (∀ r ∈ rs, (xs m r).length = m) → (∀ r ∈ rs, zs m r = zero_vec m) →
@@ -200,7 +200,7 @@ theorem prod_rowMat_xType (m : Nat) : ∀ (rs : List SPauli),
         (hl r List.mem_cons_self) (foldr_xs_len m rest hlr)
         (hz r List.mem_cons_self) (foldr_zs_zero m rest hzr)).symm
 
-/-- **THE LIST HOMOMORPHISM, Z-SECTOR.** -/
+/-- **The list homomorphism, Z-sector.** -/
 theorem prod_rowMat_zType (m : Nat) : ∀ (rs : List SPauli),
     (∀ r ∈ rs, (zs m r).length = m) → (∀ r ∈ rs, xs m r = zero_vec m) →
     (rs.map (rowMat m)).prod = rowMat m (rs.foldr vec_xor (zero_vec (2 * m)))
@@ -216,7 +216,7 @@ theorem prod_rowMat_zType (m : Nat) : ∀ (rs : List SPauli),
 
 /-! ## §5. The general theorem. -/
 
-/-- **PARALLEL PPM, FOR ANY GADGET, ANY BATCH WIDTH, ANY CODE SIZE.**
+/-- **Parallel PPM, for any gadget, any batch width, any code size.**
 
 Hypotheses, all discharged by the checker or by shape:
 * `hsub`   — the selected generators come from the merged set;
@@ -273,7 +273,7 @@ theorem parallel_ppm_general_z (m : Nat) (S : BoolMat) (rs : List SPauli) (out :
 
 /-! ## §6. The capstone as an instance, and the remaining extension. -/
 
-/-- **`lpBatch2` IS NOW A COROLLARY**, not a special construction: the same theorem that would
+/-- **`lpBatch2` is now a corollary**, not a special construction: the same theorem that would
 serve a `[[1122,148]]` code with `t = 66`. -/
 theorem lpBatch2_via_general (out : List Bool) (hout : out.length = 2) :
     rowMat 17 (lpBatch2.lift (lpBatch2.targets.getD 0 []))
@@ -297,7 +297,7 @@ theorem lpBatch2_via_general (out : List Bool) (hout : out.length = 2) :
     · exact sel_xType.1
     · exact sel_xType.2.1
 
-/-- **GENUINELY MIXED SECTORS ARE NOT COVERED, AND HERE IS WHY.**
+/-- **Genuinely mixed sectors are not covered, and here is why.**
 
 `X·Z = −iY` while `Z·X = +iY`: the discrepancy is a *fourth* root of unity, not a sign.  So no
 `±1`-valued correction can make `rowMat` multiplicative across sectors, and `sgn : Bool → ℂ` is the

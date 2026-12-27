@@ -26,7 +26,7 @@ open Matrix
 
 /-! ## §1. The definition the repository was missing -/
 
-/-- **THE OUTCOME PROBABILITY OF A DENSITY MATRIX ON ONE WIRE.**  `Tr(P_b ρ P_bᴴ)`, the Born rule.
+/-- **The outcome probability of a density matrix on one wire.**  `Tr(P_b ρ P_bᴴ)`, the Born rule.
 
     Real-valued by taking the real part: for a physical `ρ` the trace is real, and nothing below
     needs that fact, so it is not assumed. -/
@@ -61,7 +61,7 @@ theorem trace_pureOf (dim : Nat) (f : Nat → Bool) :
   rw [← outerOf_self, trace_outerOf, f_to_vec_unit]
   simp
 
-/-- **AND THE TOTAL WEIGHT OF A BASIS STATE IS `1`** — so `outcomeProb` on such a state is a
+/-- **And the total weight of a basis state is `1`** — so `outcomeProb` on such a state is a
     genuine probability, not an unnormalised weight. -/
 theorem totalWeight_pureOf (dim : Nat) (f : Nat → Bool) : totalWeight dim (pureOf dim f) = 1 := by
   show (Matrix.trace (pureOf dim f)).re = 1
@@ -69,9 +69,9 @@ theorem totalWeight_pureOf (dim : Nat) (f : Nat → Bool) : totalWeight dim (pur
   simp
 
 
-/-- **STEP 1 — `Tr |f><g| = 0` FOR DISTINCT LABELS.**
+/-- **Step 1 — `Tr |f><g| = 0` for distinct labels.**
 
-    Reuse note: the vector-side computation exists but only INLINE, as a `have key` inside
+    Reuse note: the vector-side computation exists but only inline, as a `have key` inside
     `QuantumLib.probability_of_outcome_basis_orth` (`:718`) -- it is not an exported lemma, so it
     could not be applied.  This mirrors its argument at the trace. -/
 theorem trace_outerOf_of_ne (dim : Nat) (f g : Nat → Bool)
@@ -111,13 +111,13 @@ theorem trace_outerOf_delta (dim : Nat) (f g : Nat → Bool) :
 
 /-- **`Tr (superOf S α F) = ∑ |α x|²`.**
 
-    On a superposition with DISTINCT branch labels, the total weight is the sum of the squared
+    On a superposition with distinct branch labels, the total weight is the sum of the squared
     amplitudes — the Born rule, on exactly the object `CircPairFragment.dFrag_superposition`
     produces.
 
     The off-diagonal terms vanish by step 1; the diagonal ones contribute `α x · conj(α x)` by
     `trace_pureOf`.  No assumption about `ρ` beyond label-distinctness, which is a property of the
-    branch INDEXING, not of the circuit. -/
+    branch indexing, not of the circuit. -/
 theorem trace_superOf (dim : Nat) {ι : Type} [DecidableEq ι] (S : Finset ι) (α : ι → ℂ)
     (F : ι → (Nat → Bool))
     (hinj : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → funbool_to_nat dim (F x) ≠ funbool_to_nat dim (F y)) :

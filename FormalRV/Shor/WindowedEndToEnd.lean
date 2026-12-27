@@ -42,7 +42,7 @@ open FormalRV.Arithmetic.WindowedShorConnection
 open FormalRV.Shor.WindowedComposed
 open FormalRV.Shor.MeasUncompute
 
-/-- **Windowed Shor — BOTH axes, one statement.**  For the standard Shor sizing/setting (plus
+/-- **Windowed Shor — both axes, one statement.**  For the standard Shor sizing/setting (plus
     the base modular inverse `a·ainv0 % N = 1`), the windowed pipeline delivers simultaneously:
 
     (A) **semantics** — the verified windowed modular-multiplier family hits the canonical Shor
@@ -71,7 +71,7 @@ theorem windowed_shor_verified_both_axes
 /-! ## The single remaining unification fact (named, not faked).
 
 `babbushLookupAdd` is `unaryQROM` (babbush read) · Cuccaro add · measure-clear.  The audit found
-NO general `applyNat` correctness for it (only `native_decide` smoke-tests at `w = 2`).  The exact
+no general `applyNat` correctness for it (only `native_decide` smoke-tests at `w = 2`).  The exact
 fact needed to give the count-optimal babbush multiplier full Shor semantics is the per-primitive
 value spec below — once it (plus a shared-accumulator layout rebuild of `modExp`) is in hand, the
 babbush circuit inhabits `EncodeRoundTripModMul` and inherits `windowed_shor_correct`'s bound. -/

@@ -85,7 +85,7 @@ theorem krausApply_flatMap {dim : Nat} (ks₁ ks₂ : List (Square dim)) (ρ : D
   | cons K₂ t ih =>
     rw [List.flatMap_cons, krausApply_append, krausApply_map_mul_left, krausApply_cons, ih]
 
-/-- **`c_eval` IS its Kraus sum.** -/
+/-- **`c_eval` is its Kraus sum.** -/
 theorem c_eval_eq_krausApply {dim : Nat} (C : BaseCom dim) (ρ : DensityMat dim) :
     c_eval C ρ = krausApply (krausList C) ρ := by
   induction C generalizing ρ with
@@ -342,7 +342,7 @@ theorem c_eval_gram {dim : Nat} {ι : Type} [Fintype ι] (C : BaseCom dim) (P : 
   refine Finset.sum_congr rfl (fun j _ => ?_)
   rw [c_eval_smul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
 
-/-- **COMPLETE POSITIVITY, GRAM FORM.**  For PSD `P` and any finite family `ψ`, the block
+/-- **Complete positivity, Gram form.**  For PSD `P` and any finite family `ψ`, the block
 matrix `tr (P · C(ψᵢ ψⱼᴴ))` is positive semidefinite: every quadratic form in it is `≥ 0`. -/
 theorem c_eval_gram_nonneg {dim : Nat} {ι : Type} [Fintype ι] (C : BaseCom dim) {P : Square dim}
     (hP : P.PosSemidef) (ψ : ι → Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (x : ι → ℂ) :

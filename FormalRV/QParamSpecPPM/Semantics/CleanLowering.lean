@@ -47,7 +47,7 @@ open Matrix
 
 /-! ## §1 Clean on a wire set -/
 
-/-- **EVERY WIRE OF `W` IS IN `|0⟩`.**  `SuppAt dim w false ρ` is `P⁰_w ρ P⁰_w = ρ` — the same
+/-- **Every wire of `W` is in `|0⟩`.**  `SuppAt dim w false ρ` is `P⁰_w ρ P⁰_w = ρ` — the same
 predicate the writer arm of `specTriple` is stated with, so the obligation's own `assumes`
 delivers it without translation. -/
 def CleanOn (dim : Nat) (W : List Nat) (ρ : DensityMat dim) : Prop :=
@@ -89,13 +89,13 @@ theorem cleanOn_append_right {dim : Nat} {W₁ W₂ : List Nat} {ρ : DensityMat
 
 /-! ## §2 The conditional relations -/
 
-/-- **`Cp` LOWERS `Cs` UP TO `J`, ON INPUTS CLEAN ON `W`.**  The unconditional
+/-- **`Cp` lowers `Cs` up to `J`, on inputs clean on `W`.**  The unconditional
 `LowersUpToJunk` is the case `W = []`. -/
 def LowersUpToJunkOn {dim : Nat} (W : List Nat) (Cp Cs : BaseCom dim)
     (J : DensityMat dim → DensityMat dim) : Prop :=
   ∀ ρ, CleanOn dim W ρ → c_eval Cp ρ = J (c_eval Cs ρ)
 
-/-- **`Cp` IS THE GATE `U` UP TO JUNK, ON INPUTS CLEAN ON `W`.** -/
+/-- **`Cp` is the gate `U` up to junk, on inputs clean on `W`.** -/
 def EncapsulatesGateOn {dim : Nat} (W : List Nat) (Cp : BaseCom dim) (U : BaseUCom dim)
     (J : DensityMat dim → DensityMat dim) : Prop :=
   LowersUpToJunkOn W Cp (Com.embedU U) J
@@ -130,10 +130,10 @@ theorem lowersUpToJunkOn_refl {dim : Nat} (W : List Nat) (C : BaseCom dim) :
 /-! ## §3 Cleanliness is preserved — by fresh commands and by resource-local junk
 
 Both facts are one-liners over the existing rail, and both are needed by the sequence rule: the
-first step's COMPILED channel must deliver the second step's precondition (a fact about `Cp₁`),
-and the junk `J₁` must not dirty the wires the second step's SOURCE will be run on. -/
+first step's compiled channel must deliver the second step's precondition (a fact about `Cp₁`),
+and the junk `J₁` must not dirty the wires the second step's source will be run on. -/
 
-/-- **A COMMAND FRESH ON `w` LEAVES `w` CLEAN.**  `resourceLocal_c_eval_of_fresh` at
+/-- **A command fresh on `w` leaves `w` clean.**  `resourceLocal_c_eval_of_fresh` at
 `M := proj0` says `P⁰_w · c_eval C σ · P⁰_w = c_eval C (P⁰_w σ P⁰_w)`, and `SuppAt` is exactly the
 right-hand side collapsing to `c_eval C σ`. -/
 theorem suppAt_c_eval_of_fresh {dim w : Nat} (hw : w < dim) (C : BaseCom dim)
@@ -156,7 +156,7 @@ theorem cleanOn_c_eval_of_fresh {dim : Nat} {W : List Nat} (hW : ∀ w ∈ W, w 
     {σ : DensityMat dim} (hσ : CleanOn dim W σ) : CleanOn dim W (c_eval C σ) :=
   fun w hw => suppAt_c_eval_of_fresh (hW w hw) C (hfresh w hw) (hσ w hw)
 
-/-- **RESOURCE-LOCAL JUNK LEAVES A CLEAN WIRE CLEAN.**  `ResourceLocal P J` with `P` the
+/-- **Resource-local junk leaves a clean wire clean.**  `ResourceLocal P J` with `P` the
 `|0⟩` projector of `w`: `P · J σ · P = J (P σ P) = J σ`. -/
 theorem suppAt_of_resourceLocal_proj {dim w : Nat} {J : DensityMat dim → DensityMat dim}
     (hJ : ResourceLocal (BaseUCom.proj w dim false) J)
@@ -185,7 +185,7 @@ theorem cleanOn_c_eval_embedU_of_fresh {dim : Nat} {W : List Nat} (hW : ∀ w �
 
 `useq Cp₁ Cp₂` lowers `useq Cs₁ Cs₂` up to `J₂ ∘ J₁` on inputs clean on `W`, provided
   (i)   step 1 lowers on `W₁`, and `W`-clean inputs are `W₁`-clean;
-  (ii)  step 2 lowers on `W₂`, and step 1's COMPILED channel delivers `W₂`-cleanliness from
+  (ii)  step 2 lowers on `W₂`, and step 1's compiled channel delivers `W₂`-cleanliness from
         `W`-cleanliness;
   (iii) `J₁` is transparent to `Cs₂` (the unconditional rule's hypothesis, unchanged).
 
@@ -203,7 +203,7 @@ theorem lowersUpToJunkOn_useq {dim : Nat} {W W₁ W₂ : List Nat}
   show c_eval Cp₂ (c_eval Cp₁ ρ) = J₂ (J₁ (c_eval Cs₂ (c_eval Cs₁ ρ)))
   rw [h₂ (c_eval Cp₁ ρ) (hpres ρ hρ), h₁ ρ (hW₁ ρ hρ), hcomm (c_eval Cs₁ ρ)]
 
-/-- The common case: both steps read the SAME wire set, and step 1 preserves it. -/
+/-- The common case: both steps read the same wire set, and step 1 preserves it. -/
 theorem lowersUpToJunkOn_useq_same {dim : Nat} {W : List Nat}
     {Cp₁ Cp₂ Cs₁ Cs₂ : BaseCom dim} {J₁ J₂ : DensityMat dim → DensityMat dim}
     (h₁ : LowersUpToJunkOn W Cp₁ Cs₁ J₁) (h₂ : LowersUpToJunkOn W Cp₂ Cs₂ J₂)
@@ -226,16 +226,16 @@ theorem encapsulatesGateOn_seq {dim : Nat} {W W₁ W₂ : List Nat}
 /-! ## §5 The fold rule
 
 Over an arbitrary seed `(A, B, J0, Wl)`, exactly as `lowersUpToJunk_foldl`, with per-step wire
-sets `W k` and one extra hypothesis: step `k`'s COMPILED channel preserves cleanliness on every
-OTHER step's wire set.  `l.Nodup` is what makes "other" meaningful — the same wire set may be
+sets `W k` and one extra hypothesis: step `k`'s compiled channel preserves cleanliness on every
+other step's wire set.  `l.Nodup` is what makes "other" meaningful — the same wire set may be
 reused by the same step index only if the list never repeats it.
 
-THE ORDER OF QUANTIFIERS IN `hpres` IS `k` (the step that runs) THEN `j` (the step whose
+The order of quantifiers in `hpres` is `k` (the step that runs) then `j` (the step whose
 precondition must survive).  Both range over `l`; the `j ≠ k` guard is what a `Nodup` list
 supplies at the cons step.
 
-`hpres` IS THE STRONG FORM: step `k` runs on an input clean on ITS OWN wire set `W k` AS WELL
-AS on `W j`.  The weak form (only `CleanOn (W j)`) is unprovable for a SHARED wire — `DJ`'s
+`hpres` is the strong form: step `k` runs on an input clean on its own wire set `W k` as well
+as on `W j`.  The weak form (only `CleanOn (W j)`) is unprovable for a shared wire — `DJ`'s
 `H` cells all measure into the same ancilla `M`, so `M ∈ W j` for every `j`, and step `k` keeps
 `M` clean only when its own records are clean too (that is what the leaf equation gives).  The
 seed `A` delivers every step's precondition, so the cons step has both. -/

@@ -51,13 +51,13 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_smul)
 
 /-! ## §1.  The fixup fixes every scaled basis state. -/
 
-/-- the `when`-body's phase half is DIAGONAL, so it returns every scaled basis state unchanged —
+/-- the `when`-body's phase half is diagonal, so it returns every scaled basis state unchanged —
 `mxInto_chan_mixture`'s one hypothesis, discharged for the term the `.prog` actually lowers to. -/
 theorem cphase_fixes_smul_pureOf (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b)
     (lam : ℝ) (z : ℂ) (g : Nat → Bool) :
     c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
         (z • pureOf dim g) = z • pureOf dim g := by
-  -- `pureOf` is declared TWICE (`Corpus/Rail` and `CircTwoRailBridge`); they are the SAME term,
+  -- `pureOf` is declared twice (`Corpus/Rail` and `CircTwoRailBridge`); they are the same term,
   --   so the shipped lemma transports by an ascribed `have`, not by `rw`.
   have hfix : c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
       (pureOf dim g) = pureOf dim g :=
@@ -66,9 +66,9 @@ theorem cphase_fixes_smul_pureOf (dim a b : Nat) (ha : a < dim) (hb : b < dim) (
 
 /-! ## §2.  The cell, as an `MxLC`. -/
 
-/-- **THE RELEASE CELL RETURNS ITS ANCILLA TO `|0⟩`, AT THE COST OF ONE RECORD BIT.**
+/-- **The release cell returns its ancilla to `|0⟩`, at the cost of one record bit.**
 
-The output is a MIXTURE over that bit — which is what `bandMix … 1` is — and the qubit register
+The output is a mixture over that bit — which is what `bandMix … 1` is — and the qubit register
 lands on `update f anc false` in both branches.  This is the ledger `lookupPP`'s row consumes. -/
 theorem MxLC_relCell (dim a b anc slot : Nat) (hanc : anc < dim) (hslot : slot < dim)
     (hne : anc ≠ slot) (ha : a < dim) (hb : b < dim) (hab : a ≠ b) (lam : ℝ) :
@@ -90,13 +90,13 @@ theorem MxLC_relCell (dim a b anc slot : Nat) (hanc : anc < dim) (hslot : slot <
 
 `Corpus/MeasAdder/Proof.MxLC_revLoop` is the only loop rule in the tree and it is welded to the
 measured adder's own `vMInt`/`vRevSeg` actions.  `powerProductRelease` needs two things it cannot
-give: an ARBITRARY per-cell action, and — for the outer loop — blocks whose record bands have
-DIFFERENT WIDTHS (outer trip `i` releases `2^(k-1-i) - 1` cells, so the width SHRINKS with `i`).
+give: an arbitrary per-cell action, and — for the outer loop — blocks whose record bands have
+different widths (outer trip `i` releases `2^(k-1-i) - 1` cells, so the width shrinks with `i`).
 
 Both are proved here from `MxLC_seq'`, and both are generic: nothing below mentions `lookupPP`.
 ⇒ They belong upstream next to `MxLC`; they are here because that file is frozen for this session. -/
 
-/-- **THE VARIABLE-WIDTH `MxLC` LOOP RULE.**  Block `i` owns the record band
+/-- **The variable-width `MxLC` loop rule.**  Block `i` owns the record band
 `[base + wsum w i, base + wsum w i + w i)`; the loop owns their concatenation. -/
 theorem MxLC_loopVar {dim : Nat} (Bw base : Nat) (hBw : Bw ≤ base)
     (w : Nat → Nat) (blk : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn) :
@@ -144,7 +144,7 @@ theorem MxLC_loop {dim : Nat} (Bw base : Nat) (hBw : Bw ≤ base)
       for 1 ≤ S < 2^(k-1-i):
         <release cell>
 
-The inner loop's LENGTH SHRINKS with `i` (`2^(k-1-i) - 1` cells), which is exactly why §3's rule is
+The inner loop's length shrinks with `i` (`2^(k-1-i) - 1` cells), which is exactly why §3's rule is
 variable-width.  The record band the whole phase owns is the concatenation, of total width
 
     Σ_{i<k} (2^(k-1-i) - 1)  =  2^k - k - 1  =  toffLk(k)
@@ -177,8 +177,8 @@ theorem MxLC_relInnerBlk (dim k addrBase ppBase i sbase : Nat) (lam : ℝ)
 
 /-! ### §4b.  The outer loop, and the band width the `.prog` declares. -/
 
-/-- **THE MEASURED PHASE RETURNS EVERY POWER-PRODUCT ANCILLA TO `|0⟩`,
-OWNING EXACTLY THE RECORD BAND THE ARTIFACT DECLARES.** -/
+/-- **The measured phase returns every power-product ancilla to `|0⟩`,
+owning exactly the record band the artifact declares.** -/
 theorem MxLC_relMeasPhase (dim k addrBase ppBase cb : Nat) (lam : ℝ)
     (hpp : ppBase + 2 ^ k ≤ dim) (haddr : addrBase + k ≤ ppBase)
     (hcb : ppBase + 2 ^ k ≤ cb) (hcbd : cb + (2 ^ k - k - 1) ≤ dim) :
@@ -216,12 +216,12 @@ theorem MxLC_relMeasPhase (dim k addrBase ppBase cb : Nat) (lam : ℝ)
     for 0 ≤ i < k: CX(addrBase + i, ppBase + 2^i)
     X(ppBase)
 
-These undo `powerProduct`'s own prefix.  They MEASURE NOTHING, and a pure gadget IS an `MxLC` of
+These undo `powerProduct`'s own prefix.  They measure nothing, and a pure gadget is an `MxLC` of
 record width `0` — so they compose onto the measured phase with `MxLC_seq'` at `k := 0`, with no
 new machinery. -/
 
 /-- a pure gadget on the right of an `MxLC`.  (`MxLC_pure_seq` in `Corpus/MeasAdder/Proof` is the
-mirror image — pure on the LEFT — and does not cover this.) -/
+mirror image — pure on the left — and does not cover this.) -/
 theorem MxLC_pure_right {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
     (Fa Fb : BasisFn → BasisFn) (hBw : Bw ≤ base)
     (ha : MxLC dim base m A Fa)
@@ -231,7 +231,7 @@ theorem MxLC_pure_right {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
   FormalRV.Examples.MeasAdder.MxLC_seq' Bw base m 0 m A B Fa Fb hBw (by omega)
     ha (fun f _ => hb f) hFa hFb
 
-/-- a loop of PURE cells is pure. -/
+/-- a loop of pure cells is pure. -/
 theorem pure_loop {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn) :
     ∀ (m : Nat),
       (∀ i, i < m → ∀ f, c_eval (cell i) (pureOf dim f) = pureOf dim (act i f)) →
@@ -274,8 +274,8 @@ theorem relUndo_pure (dim k addrBase ppBase : Nat) (hpp : ppBase + 2 ^ k ≤ dim
 
 /-! ### §4d.  The whole `powerProductRelease`, as one `MxLC`. -/
 
-/-- **`powerProductRelease` RETURNS THE WHOLE POWER-PRODUCT REGISTER TO `|0⟩`,
-OWNING EXACTLY THE `2^k - k - 1` RECORD BITS THE ARTIFACT DECLARES.**
+/-- **`powerProductRelease` returns the whole power-product register to `|0⟩`,
+owning exactly the `2^k - k - 1` record bits the artifact declares.**
 
 The measured phase (§4b) clears every AND ancilla into a mixture over its own record band; the two
 trailing loops (§4c) undo `powerProduct`'s prefix and measure nothing.  This is the ledger
@@ -300,19 +300,19 @@ theorem MxLC_ppRelease (dim k addrBase ppBase cb : Nat) (lam : ℝ)
 
 /-! ## §4.  What remains of `powerProductRelease`.
 
-DONE here: the CELL, which is the piece that carries the measurement and was the reason this stage
+Done here: the cell, which is the piece that carries the measurement and was the reason this stage
 was costed as a fresh lane.  It turned out to be reuse: `mxInto_chan_mixture` is exactly the
 `H ; measure ↦ slot ; when slot : (fixup ; X anc)` shape, and its one hypothesis is discharged by
 `cphase_channel_pureOf` because the `.prog`'s `CZ` lowers to `controlled_Rz`.
 
-REMAINING:
-  * the DOUBLE LOOP over `(i, S)` — `MxLC_seq'` / `MxLC_revLoop` (`Corpus/MeasAdder/Proof`) are the
+Remaining:
+  * the double loop over `(i, S)` — `MxLC_seq'` / `MxLC_revLoop` (`Corpus/MeasAdder/Proof`) are the
     fold rules; the record slot of trip `(i, S)` is `cb + (2^i - 1)*2^(k-i) - i + (S-1)`, and the
-    SPELLING IS LOAD-BEARING (the `.prog` comment at `Gidney2025.prog:2100` records that
-    `normE` folds `(2^i - 1)*2^(k-i)` to `cb` at the first trip and REFUSES the arithmetically
+    spelling is load-bearing (the `.prog` comment at `Gidney2025.prog:2100` records that
+    `normE` folds `(2^i - 1)*2^(k-i)` to `cb` at the first trip and refuses the arithmetically
     identical `2^k - 2^(k-i)`).
   * the two trailing pure loops (`CX(addrBase+i, ppBase+2^i)`, `X(ppBase)`) — `MxLC_pure_seq`.
-  * the LOWERING of the whole gadget, and then `lookupPP`'s assembly.
+  * the lowering of the whole gadget, and then `lookupPP`'s assembly.
 -/
 
 #verify_clean FormalRV.Audit.Gidney2025.PPRelease.cphase_fixes_smul_pureOf

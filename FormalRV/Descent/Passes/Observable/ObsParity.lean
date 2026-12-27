@@ -4,7 +4,7 @@ import FormalRV.Descent.Passes.Observable.ObsCapsule
 # The record-parity branch, as an observable capsule
 
 `when ⊕ i < n . (c[e(i)] ∧ P(i)): body` is compiled to one parity record `m[r]` — flipped by a
-classically controlled `X` for each selected record that reads one — and ONE branch on it.  The
+classically controlled `X` for each selected record that reads one — and one branch on it.  The
 source runs the body once per selected record that reads one.  The two agree because the body is
 its own inverse and touches neither the records nor the parity record: flipping the parity
 record for a record, then branching on the parity record and resetting it, is branching on the
@@ -391,7 +391,7 @@ open scoped ComplexOrder
 
 variable {D M : Nat}
 
-/-- **THE RECORD-PARITY BRANCH RULE.**  A body whose capsule starts one record past the
+/-- **The record-parity branch rule.**  A body whose capsule starts one record past the
 parity record `lo` — and which is its own inverse and touches neither the parity record nor the
 retained records `rs` (data wires) — is, run once on the parity of `rs`, a capsule for the source's
 per-record chain, with the body's own error.  The parity record is junk the data cannot see. -/

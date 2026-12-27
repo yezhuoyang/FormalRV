@@ -64,8 +64,8 @@ theorem toVec_sum_amp (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     exact List.map_congr_left (fun j _ => hterm j)
   rw [hcast, hmap]
 
-/-- **THE VECTOR-LEVEL REVERSE BRIDGE.**  If the prepared `assumes` vector is a linear combination
-of basis vectors on which the gate acts by `π`, and the `ensures` vector is the SAME combination of
+/-- **The vector-level reverse bridge.**  If the prepared `assumes` vector is a linear combination
+of basis vectors on which the gate acts by `π`, and the `ensures` vector is the same combination of
 the images, the exact prepared row holds — whatever ket syntax produced the two vectors. -/
 theorem preparedAt_of_gate_vectors {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}
     {dim : Nat} {pre post : Assertion} {ι : Type*} (g : Gate) (hwt : Gate.WellTyped dim g)
@@ -95,7 +95,7 @@ theorem preparedAt_of_gate_vectors {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c
   rw [← hUv, Matrix.conjTranspose_mul]
   simp only [Matrix.mul_assoc]
 
-/-- **A COHERENT ROW FROM A GATE'S CLASSICAL ACTION.**  The gate must be local to the
+/-- **A coherent row from A gate's classical action.**  The gate must be local to the
 wires the `assumes` names (so it commutes with forgetting the rest) and the `ensures` may name
 only wires the `assumes` names. -/
 theorem coherent_blockAt_of_gate_vectors {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx}

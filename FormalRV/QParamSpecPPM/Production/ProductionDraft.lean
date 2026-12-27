@@ -261,7 +261,7 @@ theorem adapt_out {ctx : Context} {sf : Nat} {st : Cursor} {src : Circ}
   · cases h
     exact ⟨rfl, rfl⟩
 
-/-- ★★ **THE EMBED COMBINATOR.** A child drafted at `off + shift` becomes a parent at `off`
+/-- ★★ **the embed combinator.** A child drafted at `off + shift` becomes a parent at `off`
 carrying `Circ.embed shift`. Every quantitative summary is inherited unchanged: an embedding moves
 where the child's wires land, not how many records or how much error it costs — `recordStart`
 reads `mBase` and the cursor, never `dataOff`.

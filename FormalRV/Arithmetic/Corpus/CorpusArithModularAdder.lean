@@ -51,7 +51,7 @@ qparmspec_def maModAddConstReq from
 qparmspec_def maCtrlModAddConstReq from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maCtrlModAddConst"
 
-/-- ANTI-DRIFT: 30 = the file's own 15 gadgets plus the 15 it reads through
+/-- Anti-drift: 30 = the file's own 15 gadgets plus the 15 it reads through
     `use ../RippleCarryAdder/gidney.prog`.  A gadget added on either side breaks the build here. -/
 theorem maGadgets_count : maGadgets.length = 30 := rfl
 
@@ -63,12 +63,12 @@ theorem maCtrlModAddConstReq_present :
 /-! ## §2 The two read-register preparations — both uniform, so both are `ascGate`
 
 `prepareConstRead` and `prepareMaskedConstRead` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) are
-BOTH written `| 0 => I | k+1 => seq (prev) (cell k)` — the uniform ascending recursion, which is
+both written `| 0 => I | k+1 => seq (prev) (cell k)` — the uniform ascending recursion, which is
 exactly `BasisRail` §12b′'s `ascGate`.  So each bridge is an induction whose step is `rfl`, and
 the lowering is one call to `toBaseCom_unrollAsc_gate`.
 
 Contrast `RippleCarryAdderDef.lean`'s three cascades, whose special case at `1` breaks the fold
-(§12b′).  Whether a legacy family is pinnable is decided by how its recursion was WRITTEN, and
+(§12b′).  Whether a legacy family is pinnable is decided by how its recursion was written, and
 these two were written the easy way. -/
 
 def maPrepConstCellG (cst k : Nat) : Gate :=
@@ -77,11 +77,11 @@ def maPrepConstCellG (cst k : Nat) : Gate :=
 def maPrepMaskedCellG (N flag k : Nat) : Gate :=
   if Nat.testBit N k then Gate.CX flag (3*k) else Gate.I
 
-/-- the legacy X-wall IS `ascGate` at the const cell. -/
+/-- the legacy X-wall is `ascGate` at the const cell. -/
 theorem prepareConstRead_eq_ascGate (cst : Nat) : ∀ n : Nat,
     prepareConstRead n cst = ascGate (maPrepConstCellG cst) n :=
-  -- §12b‴: the induction is the rail's; only the CELL fact is this family's.
-  -- `by_cases` alone closes BOTH branches — it reduces the `if` on each side to the same gate,
+  -- §12b‴: the induction is the rail's; only the cell fact is this family's.
+  -- `by_cases` alone closes both branches — it reduces the `if` on each side to the same gate,
   --   so the goal is already `rfl`-true and an `ite_eq_left`/`ite_eq_right` rewrite would find nothing.
   ascGate_of_recursion rfl (fun k => by
     cases hb : Nat.testBit cst k <;>
@@ -115,7 +115,7 @@ theorem maPrepConstCell_lower (dim C k F : Nat) (env venv : List (String × Nat)
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-/-- **THE PARSE OF `maPrepConst` IS `prepareConstRead`.** -/
+/-- **The parse of `maPrepConst` is `prepareConstRead`.** -/
 theorem maPrepConst_lower_G (dim bits C F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt maGadgets [] (F+8) env
         (Circ.call "maPrepConst" [GExpr.lit bits, GExpr.lit C] MapExpr.idM)).toBaseCom
@@ -148,7 +148,7 @@ theorem maPrepMaskedCell_lower (dim Nc flag k F : Nat) (env venv : List (String 
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-/-- **THE PARSE OF `maPrepMasked` IS `prepareMaskedConstRead`.** -/
+/-- **The parse of `maPrepMasked` is `prepareMaskedConstRead`.** -/
 theorem maPrepMasked_lower_G (dim bits Nc flag F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt maGadgets [] (F+8) env
         (Circ.call "maPrepMasked" [GExpr.lit bits, GExpr.lit Nc, GExpr.lit flag]
@@ -164,23 +164,23 @@ theorem maPrepMasked_lower_G (dim bits Nc flag F : Nat) (env venv : List (String
 /-! ## §3 The environment question — `maGadgets` is not `gidGadgets`
 
 Every lowering in `CorpusArithGidney` is stated for `gidGadgets`.  This file parses `maGadgets`
-(15 own + 15 read through `use ../RippleCarryAdder/gidney.prog`), and `elabAt` recurses with the WHOLE list,
-so a `gidAdder` lowering does not transfer for free: `List.find?` returns the FIRST match, and the
+(15 own + 15 read through `use ../RippleCarryAdder/gidney.prog`), and `elabAt` recurses with the whole list,
+so a `gidAdder` lowering does not transfer for free: `List.find?` returns the first match, and the
 two lists are not the same list.  Settle it by `rfl` before building anything on top. -/
 
-/-- the LOOKUP agrees — cheap, and it is the fact any environment-congruence lemma would rest on. -/
+/-- the lookup agrees — cheap, and it is the fact any environment-congruence lemma would rest on. -/
 theorem gidAdder_lookup_agrees :
     maGadgets.find? (fun g => g.name == "gidAdder")
       = gidGadgets.find? (fun g => g.name == "gidAdder") := by
   rfl
 
-/-- **AND THE WHOLE ELABORATION AGREES — AT A *CONCRETE* FUEL.**  `N` and `env` stay
+/-- **And the whole elaboration agrees — at a *concrete* fuel.**  `N` and `env` stay
 symbolic; only the fuel must be a numeral, because `elabAt` recurses on it and cannot reduce under
 a variable.  That is the whole obstruction, and it is why every row below is stated at a numeral.
 
-THE FUEL-GENERAL VERSION IS **NOT** PROVABLE BY `rfl` — I tried it first and it failed exactly
-here.  The honest general form needs a REACHABILITY hypothesis, not `∀ nm, find? agrees`: that
-stronger statement is FALSE, since `maGadgets` has 10 names `gidGadgets` lacks and `find?` returns
+The fuel-general version is **not** provable by `rfl` — I tried it first and it failed exactly
+here.  The honest general form needs a reachability hypothesis, not `∀ nm, find? agrees`: that
+stronger statement is false, since `maGadgets` has 10 names `gidGadgets` lacks and `find?` returns
 `none` for them.  Recorded in `PROGS.md` as the next rail lemma; a numeral suffices for every row
 this file states. -/
 theorem gidAdder_env_agrees_at17 (N : Nat) (env : List (String × Nat)) :
@@ -192,16 +192,16 @@ theorem gidAdder_env_agrees_at17 (N : Nat) (env : List (String × Nat)) :
 
 /-! ## §4 `maAddConst` — three statements, two `toBaseCom_seq`s, one environment bridge
 
-`addConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is itself written RIGHT-nested,
-`seq prep (seq adder prep)` — the SAME shape the three-statement body parses to.  So unlike the
-adder itself (§2b), no re-association is needed here: the two differ ONLY in the middle sub-gate,
+`addConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is itself written right-nested,
+`seq prep (seq adder prep)` — the same shape the three-statement body parses to.  So unlike the
+adder itself (§2b), no re-association is needed here: the two differ only in the middle sub-gate,
 and `gidAdderG_applyNat` already bridges that. -/
 
 def maAddConstG (bits cst : Nat) : Gate :=
   Gate.seq (prepareConstRead bits cst)
     (Gate.seq (gidAdderG bits) (prepareConstRead bits cst))
 
-/-- **THE PARSE OF `maAddConst` IS `addConstGate`'s SHAPE.**
+/-- **The parse of `maAddConst` is `addConstGate`'s shape.**
 Fuel: outer `20`, call 1 + outer seq 1 ⇒ stmt₁ at `18`; inner seq 1 ⇒ stmt₂, stmt₃ at `17`.
 `maPrepConst` needs `F+8` (18 = 10+8, 17 = 9+8) and `gidAdder` needs `F+17` (17 = 0+17). -/
 theorem maAddConst_lower (dim bits cst : Nat) (env venv : List (String × Nat)) :
@@ -225,12 +225,12 @@ theorem maAddConst_lower (dim bits cst : Nat) (env venv : List (String × Nat)) 
       (gidAdder_lower_G dim bits 0 env venv)
       (maPrepConst_lower_G dim bits cst 9 env venv))
 
-/-- **…AND ITS ACTION IS `addConstGate`'s.**  Only the middle sub-gate differs, and
+/-- **…and its action is `addConstGate`'s.**  Only the middle sub-gate differs, and
 `gidAdderG_applyNat` bridges it.
 
 `m+2`, not `n` — `gidney_adder_full_faithful_no_measurement_patched` is `Gate.I` at `0` and `1`
 while the `.prog`'s loop is uniform, so the two genuinely disagree below 2.  Stating this at `n`
-would be FALSE; §2b of `CorpusArithGidney` records the same boundary. -/
+would be false; §2b of `CorpusArithGidney` records the same boundary. -/
 theorem maAddConstG_applyNat (m cst : Nat) (f : BasisFn) :
     Gate.applyNat (maAddConstG (m+2) cst) f
       = Gate.applyNat (addConstGate (m+2) cst) f := by
@@ -248,17 +248,17 @@ more.  A single-statement body costs one `.seq`-free step: outer `21`, call 1 �
 
 def maSubConstG (bits N : Nat) : Gate := maAddConstG bits (2^bits - N)
 
--- **THE `show`-BASED DEFEQ ROUTE DOES NOT SCALE — AND THE FIX IS NOT MORE HEARTBEATS.**
---   This row first went through as a `show`, which forces `elabAt` to whnf through BOTH gadget
+-- **The `show`-based defeq route does not scale — and the fix is not more heartbeats.**
+--   This row first went through as a `show`, which forces `elabAt` to whnf through both gadget
 --   bodies at once: it needed **4,000,000** heartbeats where `maAddConst` — three statements, one
 --   fuel step below — fits in the default 200k.  1M was not enough.
 -- `FormalRV.QParam.elab_call_idM` (`FormalRV/QParam/Elab.lean`) takes the lookup as an explicit
---   hypothesis and rewrites ONE call, leaving the callee UNEVALUATED.  Same statement, same
---   `[propext, Classical.choice, Quot.sound]`, at the **DEFAULT 200k** — a 20× reduction, measured
+--   hypothesis and rewrites one call, leaving the callee unevaluated.  Same statement, same
+--   `[propext, Classical.choice, Quot.sound]`, at the **default 200k** — a 20× reduction, measured
 --   both ways before this was written down.  `d` is inferred: `rfl` reduces `find` and assigns it,
 --   so no `GadgetDef` has to be transcribed after all — the objection that kept me off this route
 --   was simply wrong.
--- THIS MATTERS BEYOND ONE ROW: `maModAddConst` runs through 4-statement bodies at fuel 24–26,
+-- This matters beyond one row: `maModAddConst` runs through 4-statement bodies at fuel 24–26,
 --   where the `show` route would have exploded well past 4M.  Every row below uses this one.
 theorem maSubConst_lower (dim bits N : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt maGadgets [] 21 env
@@ -276,7 +276,7 @@ theorem maSubConstG_applyNat (m N : Nat) (f : BasisFn) :
 
 /-! ## §6 `maCondAdd` and `maCopyFlag` — the last two leaves
 
-`maCondAdd` is `maAddConst`'s shape with the MASKED preparation, so it is the same two
+`maCondAdd` is `maAddConst`'s shape with the masked preparation, so it is the same two
 `toBaseCom_seq`s over `maPrepMasked_lower_G`.  `maCopyFlag` is a single `CX` and therefore a
 one-step `gateCom` pin — the smallest row in the file, and the only one with no callee at all. -/
 
@@ -297,7 +297,7 @@ theorem maCondAdd_lower (dim bits N flag : Nat) (env venv : List (String × Nat)
       (gidAdder_lower_G dim bits 0 env venv)
       (maPrepMasked_lower_G dim bits N flag 9 env venv))
 
-/-- the ACTION of the masked wrapper is `conditionalAddConstGate`'s. -/
+/-- the action of the masked wrapper is `conditionalAddConstGate`'s. -/
 theorem maCondAddG_applyNat (m N flag : Nat) (f : BasisFn) :
     Gate.applyNat (maCondAddG (m+2) N flag) f
       = Gate.applyNat (conditionalAddConstGate (m+2) N flag) f := by
@@ -316,12 +316,12 @@ theorem maCopyFlag_lower (dim bits flag : Nat) (env venv : List (String × Nat))
       = some (gateCom dim (maCopyFlagG bits flag)) := by
   rw [FormalRV.QParam.elab_call_idM (genv := maGadgets) (aenv := []) (f := 1) (env := env)
         (n := "maCopyFlag") rfl [GExpr.lit bits, GExpr.lit flag] rfl]
-  -- `rfl` alone FAILS here and so does `simp [Circ.substE]`: the elaborated index carries a
+  -- `rfl` alone fails here and so does `simp [Circ.substE]`: the elaborated index carries a
   --   `0 + _` that `rfl` will not see through at reducible transparency.  Stripping the `some`
   --   first is what lets defeq finish — the same idiom `maPrepConstCell_lower` needed.
   exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
-/-- **AND IT IS THE LEGACY FLAG-COPY.**  `copyTargetHighBitToFlag bits flagIdx` is
+/-- **And it is the legacy flag-copy.**  `copyTargetHighBitToFlag bits flagIdx` is
 `Gate.CX (target_idx bits) flagIdx` (`Def.lean:278`), and `target_idx bits = 3*bits + 1` — so this
 one is a `rfl`, not a bridge. -/
 theorem maCopyFlagG_eq (bits flag : Nat) :
@@ -333,8 +333,8 @@ A four-statement body parses `s₁ ⨾ (s₂ ⨾ (s₃ ⨾ s₄))`, so from an o
 the three `.seq`s cost one each down the spine: `s₁` at `G-2`, `s₂` at `G-3`, `s₃` and `s₄` at
 `G-4`.  With `maSubConst` needing 21 at `G-3`, `G = 24` serves every position.
 
-THIS IS WHERE THE `show` ROUTE WOULD HAVE DIED — 24 fuel steps through four nested gadget
-bodies.  On `elab_call_idM` each row is one `rw` and three `toBaseCom_seq`s, at DEFAULT heartbeats. -/
+This is where the `show` route would have died — 24 fuel steps through four nested gadget
+bodies.  On `elab_call_idM` each row is one `rw` and three `toBaseCom_seq`s, at default heartbeats. -/
 
 def maModAddDirtyG (bits N cst flag : Nat) : Gate :=
   Gate.seq (maAddConstG (bits+1) cst)
@@ -358,7 +358,7 @@ theorem maModAddDirty_lower (dim bits N cst flag : Nat) (env venv : List (String
         (maCopyFlag_lower dim bits flag env venv)
         (maCondAdd_lower dim (bits+1) N flag env venv)))
 
-/-- **AND IT IS `modAddConstGate_dirtyFlag`.**  `Def.lean:289` is the SAME right-nested spine —
+/-- **And it is `modAddConstGate_dirtyFlag`.**  `Def.lean:289` is the same right-nested spine —
 `addConst ⨾ (subConst ⨾ (copyFlag ⨾ condAdd))` — so the four sub-gates line up one for one and the
 three action bridges above discharge it. -/
 theorem maModAddDirtyG_applyNat (m N cst flag : Nat) (f : BasisFn) :
@@ -392,7 +392,7 @@ theorem maFlagUncompute_lower (dim bits cst flag : Nat) (env venv : List (String
         (congrArg some (by simp only [Nat.zero_add]; rfl))
         (maAddConst_lower dim (bits+1) cst env venv)))
 
-/-- **AND IT IS `flagUncomputeGate`** (`Def.lean:300`), spine for spine. -/
+/-- **And it is `flagUncomputeGate`** (`Def.lean:300`), spine for spine. -/
 theorem maFlagUncomputeG_applyNat (m cst flag : Nat) (f : BasisFn) :
     Gate.applyNat (maFlagUncomputeG (m+1) cst flag) f
       = Gate.applyNat (flagUncomputeGate (m+1) cst flag) f := by
@@ -407,13 +407,13 @@ theorem maFlagUncomputeG_applyNat (m cst flag : Nat) (f : BasisFn) :
 
 Two statements, so `s₁` and `s₂` both sit at `G-2`; `G = 26` serves the 24 each needs.  The flag
 index the `.prog` writes is `3*bits + 5`, and the legacy picks `adder_n_qubits (bits + 1)` — the
-`_eq` below is the pin that those are the SAME wire, by `rfl`. -/
+`_eq` below is the pin that those are the same wire, by `rfl`. -/
 
 def maModAddConstG (bits N cst : Nat) : Gate :=
   Gate.seq (maModAddDirtyG bits N cst (3*bits + 5))
     (maFlagUncomputeG bits cst (3*bits + 5))
 
-/-- THE FLAG WIRE IS THE SAME WIRE — the `.prog` says `3*bits + 5`, the legacy says
+/-- The flag wire is the same wire — the `.prog` says `3*bits + 5`, the legacy says
 `adder_n_qubits (bits + 1)`.  A row that did not pin this would be about a different circuit. -/
 theorem ma_flag_idx_eq (bits : Nat) : 3*bits + 5 = adder_n_qubits (bits + 1) := rfl
 
@@ -429,7 +429,7 @@ theorem maModAddConst_lower (dim bits N cst : Nat) (env venv : List (String × N
     (maModAddDirty_lower dim bits N cst (3*bits + 5) env venv)
     (maFlagUncompute_lower dim bits cst (3*bits + 5) env venv)
 
-/-- **THE PARSE OF `maModAddConst` HAS `modAddConstGate`'S ACTION.**
+/-- **The parse of `maModAddConst` has `modAddConstGate`'S action.**
 `modAddConstGate bits N c = dirtyFlag ⨾ flagUncompute` at flag `adder_n_qubits (bits+1)`
 (`Def.lean:309`), which `ma_flag_idx_eq` identifies with the `.prog`'s `3*bits + 5`. -/
 theorem maModAddConstG_applyNat (m N cst : Nat) (f : BasisFn) :
@@ -442,10 +442,10 @@ theorem maModAddConstG_applyNat (m N cst : Nat) (f : BasisFn) :
 
 /-! ## §9 `Gate.WellTyped` for the whole chain — §12b″ does the two preparations for free
 
-THE LEGACY `WellTyped` LEMMAS DO **NOT** TRANSFER.  `FormalRV/Arithmetic/Correctness.lean` proves
+The legacy `WellTyped` lemmas do **not** transfer.  `FormalRV/Arithmetic/Correctness.lean` proves
 `Gate.WellTyped (adder_n_qubits (bits+1) + 1) (modAddConstGate bits N c)` — but that is about the
-LEGACY term, and `maModAddConstG` is only its equal at the ACTION level (`gidAdderG` re-associates
-the adder and is uniform at 0/1).  `WellTyped` is a statement about the TREE, so it must be built
+legacy term, and `maModAddConstG` is only its equal at the action level (`gidAdderG` re-associates
+the adder and is uniform at 0/1).  `WellTyped` is a statement about the tree, so it must be built
 for the tree the `.prog` actually parses to.  Reuse stops exactly where term-equality stops.
 
 But §12b″'s `ascGate_wellTyped` covers both preparations at once, via the `_eq_ascGate` bridges
@@ -488,7 +488,7 @@ theorem maCondAddG_wt (dim bits N flag : Nat) (hdim : 3*bits + 2 ≤ dim) (hb : 
    maPrepMasked_wt dim bits N flag (by omega) hf hne⟩
 
 /-- the whole row's tree, WellTyped at the `dim` its `requires` names.
-The flag sits at `3*bits + 5`, ABOVE the register (whose top wire is `3*bits + 4`), which is
+The flag sits at `3*bits + 5`, above the register (whose top wire is `3*bits + 4`), which is
 exactly why `hne` discharges by `omega`: no band wire can collide with it. -/
 theorem maModAddConstG_wt (dim bits N cst : Nat) (hdim : 3*bits + 6 ≤ dim) (hb : 1 ≤ bits) :
     Gate.WellTyped dim (maModAddConstG bits N cst) := by
@@ -504,7 +504,7 @@ theorem maModAddConstG_wt (dim bits N cst : Nat) (hdim : 3*bits + 6 ≤ dim) (hb
 
 /-! ## §10 The row's bands — and the pins that say the parse is what I think it is
 
-THE THREE STRIDED BANDS ARE THE GIDNEY BANDS AT `n = bits + 1`, spelled with `bits`:
+The three strided bands are the Gidney bands at `n = bits + 1`, spelled with `bits`:
 `3*(bits+1) = 3*bits + 3`, `3*(bits+1)+1 = 3*bits + 4`, `3*(bits+1)+2 = 3*bits + 5`.  So this row
 reuses `CorpusArithGidney`'s band machinery at a shifted index rather than restating it — the
 `wires_*` lemmas below are the same `wires_strided_q` call with `bits + 1` in place of `N`. -/
@@ -518,7 +518,7 @@ abbrev maCarryBand : Band :=
 abbrev maFlagBand : Band :=
   Band.one Space.q (SExpr.add (SExpr.mul (.lit 3) (.var "bits")) (.lit 5))
 
-/-- THE PIN.  If the parser builds a different term than this, the row below is about a
+/-- The pin.  If the parser builds a different term than this, the row below is about a
     different circuit and `rfl` says so here rather than three lemmas later. -/
 theorem maModAddConst_assumes : maModAddConstReq.assumes
     = some { ket := .w (Writer.tensor (Writer.tensor (Writer.tensor
@@ -578,20 +578,20 @@ theorem wires_ma_flag (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
 
 /-! ## §11 The encoding bridge — obligation (A), and §11b earns its keep
 
-The corpus writes FOUR factors; `adder_input_F` is one function.  §11b peels the flag first —
+The corpus writes four factors; `adder_input_F` is one function.  §11b peels the flag first —
 the three register bands top out at wire `3*bits + 2`, so nothing they write can reach `3*bits + 5`
 — and what is left is the three-band shape `gidAdder_basisOf` already has.
 
-IT IS NOT LITERALLY `gidAdder_basisOf`.  That one writes `ketE (.var "a")` on the READ band; this
-row writes `ketConst false` there, because the modular adder starts from a ZEROED read register.
-`basisOf` sends those down different arms — a `foldl setAt` versus a `writeBits` — so they are NOT
+It is not literally `gidAdder_basisOf`.  That one writes `ketE (.var "a")` on the read band; this
+row writes `ketConst false` there, because the modular adder starts from a zeroed read register.
+`basisOf` sends those down different arms — a `foldl setAt` versus a `writeBits` — so they are not
 definitionally equal even though both denote all-zero.  The read case below is a `foldl` case. -/
 
-/-- **THE REGISTER, ALONE** — the three strided bands, WITHOUT any ancilla factor.
+/-- **The register, alone** — the three strided bands, without any ancilla factor.
 
-EXTRACTED so that `maModAddConst` and `maCtrlModAddConst` SHARE it.  Both rows tensor extra
+Extracted so that `maModAddConst` and `maCtrlModAddConst` share it.  Both rows tensor extra
 one-wire factors on top of this same register; keeping the case analysis here means the tiling
-argument is written ONCE.  §11b then peels whatever each row adds. -/
+argument is written once.  §11b then peels whatever each row adds. -/
 theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "bits") = (bits : ℂ))
     (hx : SExpr.evalF de F c (SExpr.var "x") = (x : ℂ)) :
@@ -601,7 +601,7 @@ theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
           (Writer.ketE (.var "x") maTargetBand))
           (Writer.ketConst false maCarryBand)) (fun _ => false)
       = adder_input_F (bits + 1) 0 x := by
-  -- THE THREE REGISTER BANDS, outermost first: carry, then target, then read.
+  -- The three register bands, outermost first: carry, then target, then read.
   simp only [basisOf, wires_ma_read de F c bits hb, wires_ma_target de F c bits hb,
              wires_ma_carry de F c bits hb, valN_toN hx]
   funext w
@@ -636,10 +636,10 @@ theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
                   | _ => false)
         rw [show (0 + 3 * j) % 3 = 0 by omega, show (0 + 3 * j) / 3 = j by omega,
             decide_eq_true hj]
-        -- the READ register is ZERO, so this arm is `testBit 0 j`, not a variable's bit.
+        -- the read register is zero, so this arm is `testBit 0 j`, not a variable's bit.
         simp
       · rw [foldl_setAtC_notMem false _ _ w (fun q hq hqw => hr (hqw ▸ hq))]
-        -- OFF EVERY BAND: the three tile `[0, 3*(bits+1))`, so `w` is at or above it.
+        -- Off every band: the three tile `[0, 3*(bits+1))`, so `w` is at or above it.
         show false = adder_input_F (bits+1) 0 x w
         have hw : ¬ (w / 3 < bits + 1) := by
           intro hlt
@@ -652,7 +652,7 @@ theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
                   | 0 => decide (w/3 < bits+1) && Nat.testBit 0 (w/3)
                   | 1 => decide (w/3 < bits+1) && Nat.testBit x (w/3)
                   | _ => false)
-        -- `simp [decide_eq_false hw]` OVER-REACHES here: it rewrites past the `&&` and leaves
+        -- `simp [decide_eq_false hw]` over-reaches here: it rewrites past the `&&` and leaves
         --   `w / 3 ≤ bits → x.testBit (w / 3) = false`, a goal that is not even true in general.
         --   Killing the `decide` and stopping is the whole step.
         rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h
@@ -660,9 +660,9 @@ theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
         · rw [h, decide_eq_false hw]; rfl
         · rw [h]
 
-/-- **THE ENCODING IS `false` ABOVE THE REGISTER.**  Every wire at or past `3*(bits+1)` reads
-    `false`, which is what lets §11b peel ANY ancilla factor a row tensors on.  Stated on
-    `adder_input_F` — the `basisOf` form is one rewrite away and BOTH are used below. -/
+/-- **The encoding is `false` above the register.**  Every wire at or past `3*(bits+1)` reads
+    `false`, which is what lets §11b peel any ancilla factor a row tensors on.  Stated on
+    `adder_input_F` — the `basisOf` form is one rewrite away and both are used below. -/
 theorem adder_input_F_false_above (bits x w : Nat) (hw : 3*bits + 3 ≤ w) :
     adder_input_F (bits + 1) 0 x w = false := by
   have hdiv : ¬ (w / 3 < bits + 1) := by omega
@@ -697,7 +697,7 @@ theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
           (Writer.ketConst false maCarryBand))
           (Writer.ketConst false maFlagBand)) (fun _ => false)
       = adder_input_F (bits + 1) 0 x := by
-  -- §11b peels the flag in ONE line now that `maRegister_false_above` exists — this proof was
+  -- §11b peels the flag in one line now that `maRegister_false_above` exists — this proof was
   --   twenty lines of `foldl`/`writeBits` bookkeeping before the register lemma was extracted.
   rw [basisOf_tensor_ketConst_of_agrees de F c _ false maFlagBand _ (fun w hw => by
         rw [wires_ma_flag de F c bits hb] at hw
@@ -708,8 +708,8 @@ theorem maModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
 
 /-! ## §12 The row — `maModAddConst` meets its spec
 
-The four obligations of `TRANSPLANT.md`, in order: the CIRCUIT is §4–§8 (`maModAddConst_lower`),
-the SEMANTICS is free through §12, the ASSUMES is §11's bridge, and the ENSURES is
+The four obligations of `TRANSPLANT.md`, in order: the circuit is §4–§8 (`maModAddConst_lower`),
+the semantics is free through §12, the assumes is §11's bridge, and the ensures is
 `modAddConstGate_state_eq` read off per cell. -/
 
 theorem maModAddConst_binders : maModAddConstReq.binders = [("x", some (SExpr.var "N"))] := rfl
@@ -743,7 +743,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
     rw [valN_toN (valN_var maDefs F c _ _ hNc)] at hjx; exact hjx
   have henc : adder_input_F (bits+1) 0 (toN (SExpr.evalF maDefs F cx (SExpr.var "x")))
       = adder_input_F (bits+1) 0 jx := by rw [valN_toN hxx]
-  -- THE OLD THEOREM, in one line — a FULL state equality (`modAddConstGate_state_eq` in `FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/ConditionalAddStateEq.lean`)
+  -- The old theorem, in one line — a full state equality (`modAddConstGate_state_eq` in `FormalRV/Arithmetic/ModularAdder/Gidney/ForwardFaithfulness/ConditionalAddStateEq.lean`)
   have hstate : Gate.applyNat (maModAddConstG bits N cst) (adder_input_F (bits+1) 0 jx)
       = adder_input_F (bits+1) 0 ((jx + cst) % N) := by
     obtain ⟨m, rfl⟩ : ∃ m, bits = m + 1 := ⟨bits - 1, by omega⟩
@@ -753,22 +753,22 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
       (SExpr.mod (SExpr.add (.var "x") (.var "cst")) (.var "N"))) = (jx + cst) % N :=
     valN_toN (valN_mod _ _ _ _ _ (jx + cst) N (evalF_add_nat _ _ _ _ _ jx cst hxx hcx') hNx hNpos)
   refine ⟨?_, ?_⟩
-  · -- (A) the ENCODING BRIDGE — §11
+  · -- (A) the encoding bridge — §11
     simp only [henc]
     exact maModAddConst_basisOf maDefs F cx bits jx hbx hxx
-  · -- (B) the OLD THEOREM, per cell, over FOUR bands
+  · -- (B) the old theorem, per cell, over four bands
     intro p hp
-    -- `simp only [henc]` on the GOAL, not just `hp`: §12c hands `enc` over as an unreduced
+    -- `simp only [henc]` on the goal, not just `hp`: §12c hands `enc` over as an unreduced
     --   beta-redex `(fun c' => …) cx`, and `rw` matches syntactically so it would miss it.
     simp only [henc]
     simp only [writerCells, wires_ma_read maDefs F cx bits hbx,
                wires_ma_target maDefs F cx bits hbx, wires_ma_carry maDefs F cx bits hbx,
                wires_ma_flag maDefs F cx bits hbx, hV, List.mem_append, List.mem_map] at hp
-    -- EVERY band goes through `zipIdx` — `writerCells`' `ketConst` arm is
-    --   `(wires).zipIdx.map (fun p => (p.1, bit))`, NOT a plain `map`.  `mem_strideWires`
+    -- Every band goes through `zipIdx` — `writerCells`' `ketConst` arm is
+    --   `(wires).zipIdx.map (fun p => (p.1, bit))`, not a plain `map`.  `mem_strideWires`
     --   does not apply to any of the four; `stride_zipIdx_mem` applies to all of them.
     rcases hp with ((hp | hp) | hp) | hp
-    · -- READ — cleared, and it started at 0
+    · -- Read — cleared, and it started at 0
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 0 3 (bits+1) q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
@@ -780,7 +780,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
             | _ => false) = false
       rw [show (0 + 3*q.2) % 3 = 0 by omega]
       simp
-    · -- TARGET — the modular sum
+    · -- Target — the modular sum
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 1 3 (bits+1) q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
@@ -793,7 +793,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
       rw [show (1 + 3*q.2) % 3 = 1 by omega, show (1 + 3*q.2)/3 = q.2 by omega,
           decide_eq_true hlt]
       rfl
-    · -- CARRY — cleared
+    · -- Carry — cleared
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 2 3 (bits+1) q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
@@ -802,8 +802,8 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
       show (match (2 + 3*q.2) % 3 with | 0 => _ | 1 => _ | _ => false) = false
       rw [show (2 + 3*q.2) % 3 = 2 by omega]
       rfl
-    · -- FLAG — the borrowed ancilla, RETURNED CLEAN.  this is exactly the conjunct the wrapper
-      --   `modAddConst_correct` does NOT state; only the state equality gives it.
+    · -- Flag — the borrowed ancilla, returned clean.  this is exactly the conjunct the wrapper
+      --   `modAddConst_correct` does not state; only the state equality gives it.
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = 3*bits + 5 := by
         have h := List.mem_singleton.mp (by simpa using! hq)
@@ -817,7 +817,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
 
 /-! ### the capstone — the parse, not a hand-written `Circ`, meets the spec -/
 
-/-- **THE ROW, BOUND TO THE FILE.**  `C` is whatever
+/-- **The row, bound to the file.**  `C` is whatever
 `FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog` elaborates to; the hypothesis `hC` is the
 only way in, so this cannot be satisfied by a hand-built circuit. -/
 theorem maModAddConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N cst : Nat)
@@ -834,9 +834,9 @@ theorem maModAddConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N cst : Nat)
   cases hC
   exact maModAddConst_correct F c dim bits N cst hbc hNc hcc hb1 hNpos hNle hcpos hclt hdim
 
-/-- ANTI-VACUITY.  `bits = 1`, `N = 2`, `cst = 1`, `dim = 9` satisfies EVERY side condition —
+/-- Anti-vacuity.  `bits = 1`, `N = 2`, `cst = 1`, `dim = 9` satisfies every side condition —
 `1 ≤ 1`, `0 < 2`, `2 ≤ 2^1`, `0 < 1`, `1 < 2`, `3*1 + 6 ≤ 9` — so the hypothesis stack above is
-INHABITED and the row is not passing on an impossible premise. -/
+inhabited and the row is not passing on an impossible premise. -/
 theorem maModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
     (hbc : c.lookupVar "bits" = ((1 : Nat) : ℂ))
     (hNc : c.lookupVar "N" = ((2 : Nat) : ℂ))
@@ -851,7 +851,7 @@ theorem maModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
 eight-statement body parses, and its `target_idx bits` is this file's `3*bits + 1`.  So the whole
 gadget is one `elab_call_idM` and seven `toBaseCom_seq`s.
 
-FUEL: a body of `n` statements puts `sᵢ` at `G-1-i` down the spine, with the last two sharing.
+Fuel: a body of `n` statements puts `sᵢ` at `G-1-i` down the spine, with the last two sharing.
 Eight statements ⇒ `s₈` at `G-8`; `maCondAdd` needs 20, so `G = 28`. -/
 
 def maCtrlModAddConstG (bits N cst ctl flag : Nat) : Gate :=
@@ -890,7 +890,7 @@ theorem maCtrlModAddConst_lower (dim bits N cst ctl flag : Nat)
                 (congrArg some (by simp only [Nat.zero_add]; rfl))
                 (maCondAdd_lower dim (bits+1) cst ctl env venv)))))))
 
-/-- **…AND ITS ACTION IS `controlledModAddConstGate`'S.**  Five `maCondAdd` bridges; the
+/-- **…and its action is `controlledModAddConstGate`'S.**  Five `maCondAdd` bridges; the
 two `CCX`s and the `CX` are already the legacy terms, since `target_idx bits = 3*bits + 1`. -/
 theorem maCtrlModAddConstG_applyNat (m N cst ctl flag : Nat) (f : BasisFn) :
     Gate.applyNat (maCtrlModAddConstG (m+1) N cst ctl flag) f
@@ -908,9 +908,9 @@ theorem maCtrlModAddConstG_applyNat (m N cst ctl flag : Nat) (f : BasisFn) :
       maCondAddG_applyNat m cst ctl _]
   rfl
 
-/-- the controlled tree, WellTyped under the spec's OWN `requires`.
+/-- the controlled tree, WellTyped under the spec's own `requires`.
 `3*bits + 5 ≤ ctl < flag < dim` is what makes every distinctness side condition fall to `omega`:
-the control and the flag both sit strictly ABOVE the register, and above each other. -/
+the control and the flag both sit strictly above the register, and above each other. -/
 theorem maCtrlModAddConstG_wt (dim bits N cst ctl flag : Nat) (hb1 : 1 ≤ bits)
     (hctl : 3*bits + 5 ≤ ctl) (hcf : ctl < flag) (hfd : flag < dim) :
     Gate.WellTyped dim (maCtrlModAddConstG bits N cst ctl flag) := by
@@ -927,8 +927,8 @@ theorem maCtrlModAddConstG_wt (dim bits N cst ctl flag : Nat) (hb1 : 1 ≤ bits)
 
 /-! ## §14 The controlled row's bands — its ancillas are variables, not `3*bits + 5`
 
-`maModAddConst` names its flag by an EXPRESSION (`3*bits + 5`, the internal wire); `maCtrlModAddConst`
-takes `ctl` and `flag` as PARAMETERS and names them by `.var`.  Same shape, different terms, so the
+`maModAddConst` names its flag by an expression (`3*bits + 5`, the internal wire); `maCtrlModAddConst`
+takes `ctl` and `flag` as parameters and names them by `.var`.  Same shape, different terms, so the
 band abbreviations do not carry over. -/
 
 abbrev maCtlBand : Band := Band.one Space.q (SExpr.var "ctl")
@@ -944,7 +944,7 @@ theorem wires_ma_ctlflag (de : DefEnv) (F : Nat) (c : Ctx) (flag : Nat)
 
 /-! ## §15 The five-band bridge — the register, a control, and a clean flag
 
-THIS IS WHERE §11c PAYS.  The control factor is a `ketE` over a ONE-WIRE band, so it writes with
+This is where §11c pays.  The control factor is a `ketE` over a one-wire band, so it writes with
 `writeBits`/`setAt`; the prior design states `controlledModAddConstGate_correct` over `update`.
 `writeBits_one` (Rail:1187) turns the first into the second, and the two sides meet. -/
 
@@ -964,7 +964,7 @@ theorem maCtrlModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx)
           (Writer.ketE (.var "d") maCtlBand))
           (Writer.ketConst false maCtlFlagBand)) (fun _ => false)
       = update (adder_input_F (bits + 1) 0 x) ctl (Nat.testBit d 0) := by
-  -- (1) the CONTROL factor, as an `update` — §11c's whole purpose
+  -- (1) the control factor, as an `update` — §11c's whole purpose
   have hreg : basisOf de F c
       (Writer.tensor (Writer.tensor (Writer.tensor
         (Writer.ketConst false maReadBand)
@@ -979,8 +979,8 @@ theorem maCtrlModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx)
           (Writer.ketConst false maCarryBand)) (fun _ => false)) = _
     rw [wires_ma_ctl de F c ctl hctl, writeBits_one,
         maRegister_basisOf de F c bits x hb hx, valN_toN hd]
-  -- (2) PEEL THE FLAG — §11b again; `flag > ctl`, so the control write misses it too
-  -- `subst` here would REPLACE `flag` by `w` and then `flag` is an unknown identifier in the
+  -- (2) peel the flag — §11b again; `flag > ctl`, so the control write misses it too
+  -- `subst` here would replace `flag` by `w` and then `flag` is an unknown identifier in the
   --   very next line.  `rw [hwf]` keeps both names alive.
   rw [basisOf_tensor_ketConst_of_agrees de F c _ false maCtlFlagBand _ (fun w hw => by
         rw [wires_ma_ctlflag de F c flag hflag] at hw
@@ -1047,7 +1047,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
     valN_var _ _ _ _ _ (by rw [hcd]; rfl)
   have hjxN : jx < N := by
     rw [valN_toN (valN_var maDefs F c _ _ hNc)] at hjx; exact hjx
-  -- `simpa using hjd` does NOT work: the binder bound is `toN (evalF … (lit 2))`, and `simp`
+  -- `simpa using hjd` does not work: the binder bound is `toN (evalF … (lit 2))`, and `simp`
   --   has no way to reduce `toN` on a `ℂ`.  The value rule is what discharges it.
   have hjd2 : jd < 2 := by
     rw [valN_toN (evalF_lit_any maDefs F (c.withVar "x" ((jx : Nat) : ℂ)) 2)] at hjd; exact hjd
@@ -1055,7 +1055,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
         ctl (Nat.testBit (toN (SExpr.evalF maDefs F cd (SExpr.var "d"))) 0)
       = update (adder_input_F (bits+1) 0 jx) ctl (Nat.testBit jd 0) := by
     rw [valN_toN hxx, valN_toN hdx]
-  -- THE OLD THEOREM — a full state equality PARAMETERISED BY THE CONTROL BIT
+  -- The old theorem — a full state equality parameterised by the control bit
   have hstate : Gate.applyNat (maCtrlModAddConstG bits N cst ctl flag)
         (update (adder_input_F (bits+1) 0 jx) ctl (Nat.testBit jd 0))
       = update (adder_input_F (bits+1) 0
@@ -1078,10 +1078,10 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       rw [hbit, decide_eq_false h, ite_eq_right (by simp)]
       exact hxx
   refine ⟨?_, ?_⟩
-  · -- (A) the FIVE-BAND bridge — §15
+  · -- (A) the five-band bridge — §15
     simp only [henc]
     exact maCtrlModAddConst_basisOf maDefs F cd bits jx jd ctl flag hbx hxx hdx hlx hfx hctl hcf
-  · -- (B) the OLD THEOREM, per cell, over FIVE bands
+  · -- (B) the old theorem, per cell, over five bands
     intro p hp
     simp only [henc]
     simp only [writerCells, wires_ma_read maDefs F cd bits hbx,
@@ -1089,7 +1089,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
                wires_ma_ctl maDefs F cd ctl hlx, wires_ma_ctlflag maDefs F cd flag hfx,
                hV, valN_toN hdx, List.mem_append, List.mem_map] at hp
     rcases hp with (((hp | hp) | hp) | hp) | hp
-    · -- READ — cleared
+    · -- Read — cleared
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 0 3 (bits+1) q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
@@ -1101,7 +1101,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
             | 1 => _ | _ => false) = false
       rw [show (0 + 3*q.2) % 3 = 0 by omega]
       simp
-    · -- TARGET — the conditional modular sum
+    · -- Target — the conditional modular sum
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 1 3 (bits+1) q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
@@ -1116,7 +1116,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       rw [show (1 + 3*q.2) % 3 = 1 by omega, show (1 + 3*q.2)/3 = q.2 by omega,
           decide_eq_true hlt]
       rfl
-    · -- CARRY — cleared
+    · -- Carry — cleared
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem 2 3 (bits+1) q hq
       refine ⟨by simp only [hqe]; omega, ?_⟩
@@ -1126,7 +1126,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       show (match (2 + 3*q.2) % 3 with | 0 => _ | 1 => _ | _ => false) = false
       rw [show (2 + 3*q.2) % 3 = 2 by omega]
       rfl
-    · -- CONTROL — returned UNCHANGED, which is the point of a controlled gate
+    · -- Control — returned unchanged, which is the point of a controlled gate
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = ctl := by
         have h := List.mem_singleton.mp (by simpa using! hq); rw [h]
@@ -1136,7 +1136,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       simp only [hq1, hq2, hstate]
       show (if ctl = ctl then _ else _) = _
       rw [ite_eq_left rfl]
-    · -- FLAG — the borrowed ancilla, RETURNED CLEAN
+    · -- Flag — the borrowed ancilla, returned clean
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = flag := by
         have h := List.mem_singleton.mp (by simpa using! hq); rw [h]
@@ -1146,7 +1146,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       rw [ite_eq_right (by omega)]
       exact adder_input_F_false_above bits _ flag (by omega)
 
-/-- **THE CONTROLLED ROW, BOUND TO THE FILE.** -/
+/-- **The controlled row, bound to the file.** -/
 theorem maCtrlModAddConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N cst ctl flag : Nat)
     (hbc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hcc : c.lookupVar "cst" = (cst : ℂ)) (hlc : c.lookupVar "ctl" = (ctl : ℂ))
@@ -1163,7 +1163,7 @@ theorem maCtrlModAddConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N cst ctl
   exact maCtrlModAddConst_correct F c dim bits N cst ctl flag hbc hNc hcc hlc hfc
     hb1 hNpos hNle hcpos hclt hctl hcf hfd
 
-/-- ANTI-VACUITY.  `bits=1, N=2, cst=1, ctl=8, flag=9, dim=10` meets EVERY side condition —
+/-- Anti-vacuity.  `bits=1, N=2, cst=1, ctl=8, flag=9, dim=10` meets every side condition —
 including the tight ones, `3*1+5 = 8 ≤ ctl` and `ctl < flag < dim`. -/
 theorem maCtrlModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
     (hbc : c.lookupVar "bits" = ((1 : Nat) : ℂ)) (hNc : c.lookupVar "N" = ((2 : Nat) : ℂ))
@@ -1179,15 +1179,15 @@ theorem maCtrlModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
 
 `modMultConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is `modMultConstGateAux … multBits`, an ascending fold
 of `controlledModAddConstGate` over the multiplier register: constant `(a * 2^k) % N`, control
-`adder_n_qubits (bits+1) + k`, and a SHARED flag at `adder_n_qubits (bits+1) + multBits` that is
+`adder_n_qubits (bits+1) + k`, and a shared flag at `adder_n_qubits (bits+1) + multBits` that is
 clean before and after every iteration.  `adder_n_qubits (bits+1) = 3*bits + 5`, which is why the
 `.prog` block writes the two indices as `3*bits + 5 + k` and `3*bits + 5 + multBits`.
 
-**THE CORRESPONDENCE IS AN ACTION BRIDGE, NOT A TERM PIN — DELIBERATELY.**  `maCtrlModAddConstG`
+**The correspondence is an action bridge, not a term pin — deliberately.**  `maCtrlModAddConstG`
 is not `controlledModAddConstGate` as a term (only `maCtrlModAddConstG_applyNat` relates them), so a
 term-level bridge up to the legacy multiplier cannot exist and is not attempted (§6c of
 `CorpusArithModMult` shows three such term equalities that `decide` refutes).  Here the fold is
-built over the CORPUS gate and bridged at `applyNat`, where the difference is invisible.
+built over the corpus gate and bridged at `applyNat`, where the difference is invisible.
 
 The bridge is stated at `bits = m+1` because `maCtrlModAddConstG_applyNat` is — the modular adder
 needs at least one bit, and at `bits = 0` the `3*bits + 1` wire the two `CCX`s touch collapses into
@@ -1200,12 +1200,12 @@ def maModMultConstG (bits N a multBits : Nat) : Gate :=
   ascGate (fun k => maCtrlModAddConstG bits N ((a * 2^k) % N)
                       (3*bits + 5 + k) (3*bits + 5 + multBits)) multBits
 
-/-- THE PARSE IS THE FOLD.  Outer 30 ⇒ call 1 + `for` 1 ⇒ cells at 28, exactly
-    `maCtrlModAddConst_lower`'s pin — so ONE cell fuel serves every iteration.
+/-- The parse is the fold.  Outer 30 ⇒ call 1 + `for` 1 ⇒ cells at 28, exactly
+    `maCtrlModAddConst_lower`'s pin — so one cell fuel serves every iteration.
 
-    The cell's arguments are EXPRESSIONS (`(a * 2^k) % N`, `3*bits + 5 + k`) while
+    The cell's arguments are expressions (`(a * 2^k) % N`, `3*bits + 5 + k`) while
     `maCtrlModAddConst_lower` is stated over `GExpr.lit`s.  They agree because `elab_call_idM` maps
-    every argument through `fun e => .lit (e.eval env aenv)` BEFORE substituting, with `k` bound in
+    every argument through `fun e => .lit (e.eval env aenv)` before substituting, with `k` bound in
     the cell's environment — the same defeq `mmStep_lower` relies on. -/
 theorem maModMultConst_lower (dim bits N a multBits : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt maGadgets [] 30 env
@@ -1235,8 +1235,8 @@ theorem maModMultConst_lower (dim bits N a multBits : Nat) (env venv : List (Str
       exact maCtrlModAddConst_lower dim bits N ((a * 2^k) % N) (3*bits + 5 + k)
         (3*bits + 5 + multBits) (("k", k) :: env) venv) multBits
 
-/-- The induction shrinks the LOOP COUNT while `multBits` — which the shared FLAG index closes
-    over — stays FIXED.  Specialising first would make the hypothesis mention a flag at `n`, i.e. a
+/-- The induction shrinks the loop count while `multBits` — which the shared flag index closes
+    over — stays fixed.  Specialising first would make the hypothesis mention a flag at `n`, i.e. a
     different wire each trip, which is exactly the bug the shared flag exists to avoid. -/
 private theorem maModMultConstG_applyNat_aux (m N a multBits : Nat) :
     ∀ (n : Nat) (f : BasisFn),
@@ -1259,13 +1259,13 @@ private theorem maModMultConstG_applyNat_aux (m N a multBits : Nat) :
             (Gate.applyNat (modMultConstGateAux (m+1) N a multBits n) f)
       rw [adder_n_qubits_succ]
 
-/-- **THE PARSE OF `maModMultConst` DOES WHAT `modMultConstGate` DOES.** -/
+/-- **The parse of `maModMultConst` does what `modMultConstGate` does.** -/
 theorem maModMultConstG_applyNat (m N a multBits : Nat) (f : BasisFn) :
     Gate.applyNat (maModMultConstG (m+1) N a multBits) f
       = Gate.applyNat (modMultConstGate (m+1) N a multBits) f := by
   exact maModMultConstG_applyNat_aux m N a multBits multBits f
 
-/-- ANTI-VACUITY: the fold is NOT empty and NOT `Gate.I` at the parameters a reader would try.
+/-- Anti-vacuity: the fold is not empty and not `Gate.I` at the parameters a reader would try.
     At `multBits = 0` the gate really is `Gate.I`, so a `multBits = 0` witness would prove nothing;
     this one has two trips. -/
 theorem maModMultConstG_is_not_trivial (bits N a : Nat) :
@@ -1281,18 +1281,18 @@ theorem maModMultConstG_is_not_trivial (bits N a : Nat) :
 /-! ## §13 `maMultTargetSwap` — stage 2 of the in-place multiplier, and a real term pin
 
 `mult_target_swap` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) exchanges each multiplier qubit
-`adder_n_qubits (bits+1) + k` with the adder TARGET qubit `target_idx k = 3*k + 1`.  Its own
-docstring records why it cannot reuse `register_swap`: the target register is INTERLEAVED with the
+`adder_n_qubits (bits+1) + k` with the adder target qubit `target_idx k = 3*k + 1`.  Its own
+docstring records why it cannot reuse `register_swap`: the target register is interleaved with the
 adder's read/carry positions, so the pairs are non-contiguous.
 
-**UNLIKE §12, THIS ONE IS A TERM PIN, AND THE DIFFERENCE IS INSTRUCTIVE.**  §12's fold is over
-`maCtrlModAddConstG` — a CORPUS gate that is provably NOT its legacy counterpart as a term (§6c of
-`CorpusArithModMult`), so §12 can only bridge at `applyNat`.  Here the cell IS the legacy
-`qubit_swap`: the `.prog` writes the three CNOTs inline, and three statements parse RIGHT-nested to
+**Unlike §12, this one is a term pin, and the difference is instructive.**  §12's fold is over
+`maCtrlModAddConstG` — a corpus gate that is provably not its legacy counterpart as a term (§6c of
+`CorpusArithModMult`), so §12 can only bridge at `applyNat`.  Here the cell is the legacy
+`qubit_swap`: the `.prog` writes the three CNOTs inline, and three statements parse right-nested to
 `seq (CX a b) (seq (CX b a) (CX a b))` — `qubit_swap`'s definition, term for term.  So
 `maMultTargetSwapG_eq` below is a genuine pin.
 
-The three CNOTs are written INLINE rather than as a `maQubitSwap` gadget on purpose: `modmult.prog`
+The three CNOTs are written inline rather than as a `maQubitSwap` gadget on purpose: `modmult.prog`
 already declares `mmQubitSwap` for the Cuccaro layout, and a second declaration of the same
 three-CNOT block would be a duplicate circuit under a different name.  Inline, the parse pins
 straight to the legacy primitive and nothing is duplicated. -/
@@ -1300,18 +1300,18 @@ straight to the legacy primitive and nothing is duplicated. -/
 def maMultTargetSwapG (bits multBits : Nat) : Gate :=
   ascGate (fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) multBits
 
-/-- **THE PIN.**  `ascGate`'s recursion (`| 0 => I | n+1 => seq (asc n) (gt n)`) is exactly the
+/-- **The pin.**  `ascGate`'s recursion (`| 0 => I | n+1 => seq (asc n) (gt n)`) is exactly the
     legacy auxiliary's, so the induction step closes once `adder_n_qubits (bits+1)` is
     rewritten to `3*bits + 5`; `target_idx` unfolds definitionally.  It is a term equality
     between the corpus gate and the legacy def. -/
 theorem maMultTargetSwapG_eq (bits multBits : Nat) :
     maMultTargetSwapG bits multBits = mult_target_swap bits multBits := by
   -- §12b‴ does the induction; the cell fact is the only content.
-  -- `3*n + 1` is written out for `target_idx n`: `rw`'s closing step runs at REDUCIBLE
+  -- `3*n + 1` is written out for `target_idx n`: `rw`'s closing step runs at reducible
   --   transparency and will not unfold a plain `def`, so the folded spelling would survive.
   exact (ascGate_of_recursion (gt := fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) rfl
     (fun k => by
-      -- the `show` must state the legacy side UNFOLDED.  Left folded at `k+1`, the rewrite lands
+      -- the `show` must state the legacy side unfolded.  Left folded at `k+1`, the rewrite lands
       --   only on the right and the two sides never meet — the mistake that cost a build here.
       show Gate.seq (mult_target_swap_aux bits k)
             (qubit_swap (adder_n_qubits (bits + 1) + k) (3*k + 1))
@@ -1319,7 +1319,7 @@ theorem maMultTargetSwapG_eq (bits multBits : Nat) :
             (qubit_swap (3*bits + 5 + k) (3*k + 1))
       rw [adder_n_qubits_succ]) multBits).symm
 
-/-- FUEL: outer 5 ⇒ call 1 + `for` 1 ⇒ cells at 3, which is exactly the depth of a
+/-- Fuel: outer 5 ⇒ call 1 + `for` 1 ⇒ cells at 3, which is exactly the depth of a
     three-statement right-nested body, so every index is literalised. -/
 theorem maMultTargetSwap_lower (dim bits multBits : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt maGadgets [] 5 env
@@ -1352,8 +1352,8 @@ theorem maMultTargetSwap_lower (dim bits multBits : Nat) (env venv : List (Strin
       rw [Nat.zero_add]
       exact congrArg some (by simp only [Nat.zero_add]; rfl)) multBits
 
-/-- ANTI-VACUITY: at `multBits = 0` the fold is `Gate.I` and would prove nothing, so the witness
-    has two trips — and it exhibits the NON-CONTIGUITY that is the whole point of this gadget: at
+/-- Anti-vacuity: at `multBits = 0` the fold is `Gate.I` and would prove nothing, so the witness
+    has two trips — and it exhibits the non-contiguity that is the whole point of this gadget: at
     `bits = 1` the multiplier wires are 8, 9 while the targets are 1, 4. -/
 theorem maMultTargetSwapG_is_not_trivial :
     maMultTargetSwapG 1 2
@@ -1365,19 +1365,19 @@ theorem maMultTargetSwapG_is_not_trivial :
 /-! ## §14 `maModMultInPlace` — the Gidney-layout in-place multiplier
 
 Three stages, and this file now owns all three: multiply-accumulate by `a` (§12), swap the
-multiplier and target registers (§13), multiply-accumulate by `(N - ainv) % N` — which UNDOES the
+multiplier and target registers (§13), multiply-accumulate by `(N - ainv) % N` — which undoes the
 target because `a * ainv ≡ 1 (mod N)`.  `modMultInPlace` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is right-nested in
 exactly the order three `.prog` statements parse.
 
-**THE SECOND INDEPENDENT USE OF `Elab.lean` §7b, ON A DIFFERENT LAYOUT.**  Outer 33 ⇒ call 1 +
+**The second independent use of `Elab.lean` §7b, on a different layout.**  Outer 33 ⇒ call 1 +
 outer seq 1 ⇒ s₁ at 31; inner seq 1 ⇒ s₂, s₃ at 30.  So the two `maModMultConst` calls land at 31
-and 30 — DIFFERENT depths, the exact wall that blocked `mmInPlace` on the Cuccaro side — while
+and 30 — different depths, the exact wall that blocked `mmInPlace` on the Cuccaro side — while
 `maModMultConst_lower` is pinned to 30 and `maMultTargetSwap_lower` to 5.  Both lift by
 `elab_ge_of_groundAfter`, whose side condition is `rfl` at symbolic `bits`, `N`, `a`, `multBits`.
 
 The `(N - ainv) % N` argument is written `GExpr.lit ((N - ainv) % N)` in the `show` although the
 parse carries the unevaluated `mod (sub (var N) (var ainv)) (var N)`: `elab_call_idM` maps every
-argument through `fun e => .lit (e.eval env aenv)` BEFORE substituting, so the two agree after one
+argument through `fun e => .lit (e.eval env aenv)` before substituting, so the two agree after one
 unfolding.  It is a `show`, so the kernel checks it. -/
 
 theorem maModMultConst_lower_ge (dim bits N a multBits F : Nat) (hF : 30 ≤ F)
@@ -1428,8 +1428,8 @@ theorem maModMultInPlace_lower (dim bits N a ainv multBits : Nat)
       (maMultTargetSwap_lower_ge dim bits multBits 30 (by omega) env venv)
       (maModMultConst_lower dim bits N ((N - ainv) % N) multBits env venv))
 
-/-- **THE PARSE OF `maModMultInPlace` DOES WHAT `modMultInPlace` DOES.**  Stages 1 and 3 go
-    through §12's action bridge; stage 2 through §13's TERM pin, which is why only two rewrites of
+/-- **The parse of `maModMultInPlace` does what `modMultInPlace` does.**  Stages 1 and 3 go
+    through §12's action bridge; stage 2 through §13's term pin, which is why only two rewrites of
     the multiplier bridge appear. -/
 theorem maModMultInPlaceG_applyNat (m N a ainv multBits : Nat) (f : BasisFn) :
     Gate.applyNat (maModMultInPlaceG (m+1) N a ainv multBits) f
@@ -1439,11 +1439,11 @@ theorem maModMultInPlaceG_applyNat (m N a ainv multBits : Nat) (f : BasisFn) :
           (Gate.applyNat (maModMultConstG (m+1) N a multBits) f)) = _
   rw [maModMultConstG_applyNat, maMultTargetSwapG_eq, maModMultConstG_applyNat]
   -- the three rewrites leave the LHS entirely in legacy terms; what remains is unfolding the
-  --   in-place gate on the RIGHT, which `rw`'s own closing step will not do — it runs at
-  --   REDUCIBLE transparency, the same wall `target_idx` hit in §13.
+  --   in-place gate on the right, which `rw`'s own closing step will not do — it runs at
+  --   Reducible transparency, the same wall `target_idx` hit in §13.
   rfl
 
-/-- ANTI-VACUITY: the composition is a real three-part tree — at `multBits = 2` its middle factor
+/-- Anti-vacuity: the composition is a real three-part tree — at `multBits = 2` its middle factor
     already moves data across the two non-contiguous bands (§13's witness), so this is not a fold of
     `Gate.I`. -/
 theorem maModMultInPlaceG_middle_is_not_trivial (bits N a ainv : Nat) :
@@ -1454,14 +1454,14 @@ theorem maModMultInPlaceG_middle_is_not_trivial (bits N a ainv : Nat) :
 /-! ## §15 The other two swap families — `register_swap` and `reverse_register_swap`
 
 Both are `| 0 => Gate.I | k+1 => seq (aux k) (qubit_swap …)`, i.e. `ascGate` over a different wire
-map, and both cells are the LEGACY `qubit_swap` — so both pin at the TERM level, like §13 and unlike
+map, and both cells are the legacy `qubit_swap` — so both pin at the term level, like §13 and unlike
 §12.  Completing the family named in `Gidney/Def.lean` Ticks 14 and 20.
 
-THE ONE STRUCTURAL DIFFERENCE, and it decides the induction.  `register_swap`'s cell depends on
+The one structural difference, and it decides the induction.  `register_swap`'s cell depends on
 `k` alone, so a plain induction on the trip count works.  `reverse_register_swap`'s cell is
-`offB + (n - 1 - k)` — it CLOSES OVER `n`, the very number the induction shrinks.  So its trip count
+`offB + (n - 1 - k)` — it closes over `n`, the very number the induction shrinks.  So its trip count
 must be generalised separately, exactly as §12's fold had to be because the shared flag closed over
-`multBits`.  Specialising first would make the hypothesis mention a REVERSAL LENGTH that changes
+`multBits`.  Specialising first would make the hypothesis mention a reversal length that changes
 each step, which is a different (and false) statement. -/
 
 def maRegSwapG (n offA offB : Nat) : Gate :=
@@ -1500,8 +1500,8 @@ theorem maRegSwap_lower (dim n offA offB : Nat) (env venv : List (String × Nat)
 def maRevRegSwapG (n offA offB : Nat) : Gate :=
   ascGate (fun k => qubit_swap (offA + k) (offB + (n - 1 - k))) n
 
-/-- THE TRIP COUNT IS GENERALISED AWAY FROM `n`.  `n` stays fixed inside the cell — it is the
-    REVERSAL LENGTH — while `m` shrinks.  Collapsing the two would state something else. -/
+/-- The trip count is generalised away from `n`.  `n` stays fixed inside the cell — it is the
+    reversal length — while `m` shrinks.  Collapsing the two would state something else. -/
 private theorem maRevRegSwapG_eq_aux (n offA offB : Nat) : ∀ m,
     ascGate (fun k => qubit_swap (offA + k) (offB + (n - 1 - k))) m
       = reverse_register_swap_aux n offA offB m := fun m =>
@@ -1541,9 +1541,9 @@ theorem maRevRegSwap_lower (dim n offA offB : Nat) (env venv : List (String × N
       rw [Nat.zero_add]
       exact congrArg some (by simp only [Nat.zero_add]; rfl)) n
 
-/-- ANTI-VACUITY, AND IT IS LOAD-BEARING FOR THE *REVERSED* ONE.  At `n = 2` the two families
-    DIFFER — `maRegSwap` pairs `(10,20),(11,21)` while `maRevRegSwap` pairs `(10,21),(11,20)`.  A
-    witness at `n = 1` would make them EQUAL and prove nothing about the reversal. -/
+/-- Anti-vacuity, and it is load-bearing for the *reversed* one.  At `n = 2` the two families
+    differ — `maRegSwap` pairs `(10,20),(11,21)` while `maRevRegSwap` pairs `(10,21),(11,20)`.  A
+    witness at `n = 1` would make them equal and prove nothing about the reversal. -/
 theorem maRegSwapG_and_reverse_differ :
     maRegSwapG 2 10 20 = Gate.seq (Gate.seq Gate.I (qubit_swap 10 20)) (qubit_swap 11 21)
     ∧ maRevRegSwapG 2 10 20 = Gate.seq (Gate.seq Gate.I (qubit_swap 10 21)) (qubit_swap 11 20)
@@ -1581,7 +1581,7 @@ open FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup (loadConst prepareMask
 theorem loadConst_eq_prepareConstRead (d : Nat) : ∀ (n : Nat),
     loadConst n d = prepareConstRead n d := by
   intro n
-  -- §12b‴ twice: both sides ARE `ascGate` over the same cell, so they are equal to each other.
+  -- §12b‴ twice: both sides are `ascGate` over the same cell, so they are equal to each other.
   rw [ascGate_of_recursion (gt := fun k => if d.testBit k then Gate.X (read_idx k) else Gate.I)
         (aux := fun j => loadConst j d) rfl (fun _ => rfl) n,
       ascGate_of_recursion (gt := fun k => if d.testBit k then Gate.X (read_idx k) else Gate.I)
@@ -1598,8 +1598,8 @@ theorem prepareMaskedP_eq_prepareMaskedConstRead (p flagIdx : Nat) : ∀ (n : Na
         (gt := fun k => if p.testBit k then Gate.CX flagIdx (read_idx k) else Gate.I)
         (aux := fun j => prepareMaskedConstRead j p flagIdx) rfl (fun _ => rfl) n]
 
-/-- AND THEREFORE the `.prog`'s `maPrepConst` block already carries `loadConst`: its parse lowers
-    to `ascGate (maPrepConstCellG cst) bits`, which IS this circuit. -/
+/-- And therefore the `.prog`'s `maPrepConst` block already carries `loadConst`: its parse lowers
+    to `ascGate (maPrepConstCellG cst) bits`, which is this circuit. -/
 theorem loadConst_eq_ascGate (d n : Nat) :
     loadConst n d
       = ascGate (maPrepConstCellG d) n := by
@@ -1611,7 +1611,7 @@ theorem prepareMaskedP_eq_ascGate (p flagIdx n : Nat) :
   rw [prepareMaskedP_eq_prepareMaskedConstRead p flagIdx n,
     prepareMaskedConstRead_eq_ascGate p flagIdx n]
 
-/-- ANTI-VACUITY: the shared circuit is NOT `Gate.I`.  At `d = 1` (bit 0 set) it is one `X` on
+/-- Anti-vacuity: the shared circuit is not `Gate.I`.  At `d = 1` (bit 0 set) it is one `X` on
     `read_idx 0 = 0`, so these equalities are not two names for the empty gate. -/
 theorem loadConst_is_not_trivial :
     loadConst 1 1 = Gate.seq Gate.I (Gate.X 0)

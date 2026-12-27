@@ -21,16 +21,16 @@ open Matrix FormalRV.Arithmetic
 
 /-! ## §9 The contiguous band, read by index
 
-§6 gives the AGREEMENT machinery for an arbitrary list of writes, which is what a STRIDED band
+§6 gives the agreement machinery for an arbitrary list of writes, which is what a strided band
 needs.  The overwhelmingly common shape in the corpus is simpler and was still missing: a
 contiguous `q[0, E)`, where wire `w` holds bit `w` and nothing else is touched.
 
-`gidneyFirst` could enumerate its five wires by hand.  NOTHING PARAMETRIC CAN — `gidneyInterior`'s
+`gidneyFirst` could enumerate its five wires by hand.  Nothing parametric can — `gidneyInterior`'s
 band is `q[0, 3*i+5)` and its wires are `3*i-1 … 3*i+4`.  These two rules are what make a
 parametric row cost the same as a literal one, and they are stated on `List.range` so that
 `Band.wires` reduces to them once, here, rather than in every lane. -/
 
-/-- **READING A WIRE OUT OF A CONTIGUOUS BAND WRITE.**  `q[0, n)` puts bit `w` of the value
+/-- **Reading a wire out of a contiguous band write.**  `q[0, n)` puts bit `w` of the value
     at wire `w`, and leaves every wire at or above `n` exactly as it found it. -/
 theorem writeBits_range (v : Nat) : ∀ (n : Nat) (f : BasisFn) (w : Nat),
     writeBits (List.range n) v f w = if w < n then Nat.testBit v w else f w := by
@@ -72,7 +72,7 @@ theorem basisOf_range_eval (de : DefEnv) (F : Nat) (c : Ctx) (E e : SExpr) (n v 
   simp only [basisOf, wires_range_zero de F c E n hE, valN_toN he]
   exact writeBits_range v n _ w
 
-/-- ANTI-VACUITY for §9: `hE`/`he` are INHABITED, and the rule then computes the assignment one
+/-- Anti-vacuity for §9: `hE`/`he` are inhabited, and the rule then computes the assignment one
     expects — bit 0 of `5` written across `q[0,3)` is `1`. -/
 theorem basisOf_range_is_satisfiable (de : DefEnv) (F : Nat) (c : Ctx) :
     basisOf de F c (Writer.ketE (SExpr.lit 5) (Band.range Space.q (SExpr.lit 0) (SExpr.lit 3)))
@@ -84,7 +84,7 @@ theorem basisOf_range_is_satisfiable (de : DefEnv) (F : Nat) (c : Ctx) :
 /-! ### §9b the ensures cells of a contiguous band — the parametric counterpart of a `rcases` -/
 
 /-- `gidneyFirst` could `rcases` its five ensures cells.  A band of width `3*i+5` has no
-    finite case list, so the cells are characterised by MEMBERSHIP instead: every cell of
+    finite case list, so the cells are characterised by membership instead: every cell of
     `|e⟩_q[0, E)` is `(w, bit w of e)` for some `w < n`. -/
 theorem writerCells_range_mem (de : DefEnv) (F : Nat) (c : Ctx) (E e : SExpr) (n v : Nat)
     (hE : SExpr.evalF de F c E = (n : ℂ)) (he : SExpr.evalF de F c e = (v : ℂ)) :
@@ -103,15 +103,15 @@ theorem writerCells_range_mem (de : DefEnv) (F : Nat) (c : Ctx) (E e : SExpr) (n
 
 `gidneyFirst`, `gidneyInterior` and `gidneyLast` each end with a `funext k` and a case split
 proving "the update chain equals the band write of the arithmetic value".  All three are instances
-of ONE fact: a band write is determined by the BITS of the value it writes, so updating wire `t` to
+of one fact: a band write is determined by the bits of the value it writes, so updating wire `t` to
 `w`'s bit `t` turns the band write of `v` into the band write of `w` — provided `v` and `w` agree
 off `t`.  That side condition is exactly what a `testBit_*` lemma supplies, and it is the whole
 content of those three case splits.
 
-It also says why the band cannot be dropped: OUTSIDE the band both sides are `false`, so a cell
+It also says why the band cannot be dropped: outside the band both sides are `false`, so a cell
 whose target escaped `W` would break the equality on a wire nothing writes. -/
 
-/-- **ONE UPDATE ON A CONTIGUOUS BAND.**  If `w` agrees with `v` on every bit but `t`, then
+/-- **One update on a contiguous band.**  If `w` agrees with `v` on every bit but `t`, then
     writing `w`'s bit `t` onto `v`'s band write yields `w`'s band write. -/
 theorem update_writeBits_range (W t v w : Nat) (ht : t < W)
     (hO : ∀ j, j ≠ t → Nat.testBit w j = Nat.testBit v j) :
@@ -125,9 +125,9 @@ theorem update_writeBits_range (W t v w : Nat) (ht : t < W)
     · rw [ite_eq_left hlt, ite_eq_left hlt]; exact (hO k hk).symm
     · rw [ite_eq_right hlt, ite_eq_right hlt]
 
-/-- ANTI-VACUITY for §9c: `hO` is INHABITED at a value that really does differ in one bit —
+/-- Anti-vacuity for §9c: `hO` is inhabited at a value that really does differ in one bit —
     `0` and `1` agree everywhere but bit `0` — and the rule then computes.
-    The load-bearing discharge is at the INTENDED CALLER, which is what actually detects a
+    The load-bearing discharge is at the intended caller, which is what actually detects a
     vacuous hypothesis (`unsatisfiable-hypothesis-passes-every-gate`): `CorpusMeasAdder` §4c's
     `cxAct_band` / `ccxAct_band` meet `hO` from `testBit_cxNat` / `testBit_ccxNat`. -/
 theorem update_writeBits_range_is_satisfiable (W : Nat) (hW : 0 < W) :
@@ -161,7 +161,7 @@ Scope: one binder, assumes writer exactly `|x⟩_q[0, E)`.  `Shor` and `Grover` 
 writers are tensors of `.one`/strided bands at a non-zero base, and need the tensor and stride
 counterparts of §9. -/
 
-/-- **A CONTIGUOUS-BAND BASIS ROW IS THREE FACTS.**  Give the band's width, the `ensures`
+/-- **A contiguous-band basis row is three facts.**  Give the band's width, the `ensures`
     value, and the channel's action on a band write; everything else is discharged here. -/
 theorem specTriple_of_range_row
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
@@ -198,10 +198,10 @@ theorem specTriple_of_range_row
     simp only [hin, hVj]
     exact hrun j
 
-/-- ANTI-VACUITY for §9d.  A driver with five hypotheses could be met by nothing and still be
-    green; here every one is discharged at a REAL parse — `MeasAdder`'s `finalCxCascade` —
+/-- Anti-vacuity for §9d.  A driver with five hypotheses could be met by nothing and still be
+    green; here every one is discharged at a real parse — `MeasAdder`'s `finalCxCascade` —
     in `CorpusMeasAdder` §9.  This local witness only shows the shape is inhabited at all: the
-    IDENTITY channel on a one-wire band, with `vNat = id`. -/
+    identity channel on a one-wire band, with `vNat = id`. -/
 theorem specTriple_of_range_row_is_satisfiable
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (hd : 1 ≤ dim)
     (hB : b.binders = [("x", some (SExpr.lit 2))])
@@ -215,18 +215,18 @@ theorem specTriple_of_range_row_is_satisfiable
 
 /-! ### §9e The strided band — `q[lo, hi : s)`, which §9 could not read
 
-§9's `writeBits_range` reads a CONTIGUOUS band at base 0.  That is `MeasAdder`'s shape and
+§9's `writeBits_range` reads a contiguous band at base 0.  That is `MeasAdder`'s shape and
 essentially nothing else's: `Shor`'s adder writes `|v⟩_q[base+1, base + 2*n : 2)` — a band at a
 non-zero base with stride 2 — and 17 of the corpus's 19 remaining basis rows are in that file.
 Without this section none of them can even state its `assumes`.
 
-ONE NOTION, NOT TWO.  `strideWires a st n` covers both: the contiguous band is `st = 1`, and
+One notion, not two.  `strideWires a st n` covers both: the contiguous band is `st = 1`, and
 `strideWires_zero_one` pins §9's `List.range n` as the `a = 0, st = 1` case, so this is a
 generalisation of §9 rather than a second rail beside it.
 
-Stated as the two facts a row actually uses — READ AT A CELL and UNTOUCHED OFF THE BAND — rather
+Stated as the two facts a row actually uses — read at a cell and untouched off the band — rather
 than as one `if` over a divisibility test.  Both avoid division entirely, which matters because
-`omega` cannot reason about `/` or `%` by a VARIABLE stride. -/
+`omega` cannot reason about `/` or `%` by a variable stride. -/
 
 /-- the wires a band of `n` cells at base `a` and stride `st` names, LSB-first. -/
 def strideWires (a st n : Nat) : List Nat := (List.range n).map (fun j => a + st * j)
@@ -259,7 +259,7 @@ theorem mem_stride3 (a n q : Nat) :
 theorem strideWires_length (a st n : Nat) : (strideWires a st n).length = n := by
   simp [strideWires]
 
-/-- **§9 IS THE `a = 0, st = 1` CASE** — the two sections are one notion. -/
+/-- **§9 is the `a = 0, st = 1` case** — the two sections are one notion. -/
 theorem strideWires_zero_one (n : Nat) : strideWires 0 1 n = List.range n := by
   simp [strideWires]
 
@@ -267,8 +267,8 @@ theorem strideWires_succ (a st m : Nat) :
     strideWires a st (m+1) = strideWires a st m ++ [a + st * m] := by
   simp [strideWires, List.range_succ]
 
-/-- **READING A WIRE OUT OF A STRIDED BAND WRITE.**  Cell `j` holds bit `j`.
-    `0 < st` is what makes the cells DISTINCT; at `st = 0` every cell is the same wire and only
+/-- **Reading a wire out of a strided band write.**  Cell `j` holds bit `j`.
+    `0 < st` is what makes the cells distinct; at `st = 0` every cell is the same wire and only
     the last write survives. -/
 theorem writeBits_stride_at (a st v : Nat) (hst : 0 < st) :
     ∀ (n : Nat) (f : BasisFn) (j : Nat), j < n →
@@ -291,7 +291,7 @@ theorem writeBits_stride_at (a st v : Nat) (hst : 0 < st) :
         simp only [setAt, hb, Bool.false_eq_true, ite_false]
         exact ih f j (by omega)
 
-/-- …and a wire the band does NOT name keeps its old value.  No `0 < st` needed: this is
+/-- …and a wire the band does not name keeps its old value.  No `0 < st` needed: this is
     the `foldl_setAt_notMem` direction, which never has to distinguish the cells. -/
 theorem writeBits_stride_off (a st v : Nat) :
     ∀ (n : Nat) (f : BasisFn) (w : Nat),
@@ -311,7 +311,7 @@ theorem writeBits_stride_off (a st v : Nat) :
       simp only [setAt, hb, Bool.false_eq_true, ite_false]
       exact ih f w (fun i hi => h i (by omega))
 
-/-- a CONTIGUOUS band at ANY base — §9's `wires_range_zero` generalised off `lo = 0`. -/
+/-- a contiguous band at any base — §9's `wires_range_zero` generalised off `lo = 0`. -/
 theorem wires_range_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi : SExpr) (a b : Nat)
     (hlo : SExpr.evalF de F c lo = (a : ℂ)) (hhi : SExpr.evalF de F c hi = (b : ℂ)) :
     Band.wires de F c (Band.range Space.q lo hi) = strideWires a 1 (b - a) := by
@@ -319,7 +319,7 @@ theorem wires_range_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi : SExpr) (a b : N
   simp only [Band.wires, valN_toN hlo, valN_toN hhi, hsp, Bool.false_eq_true, ite_false]
   simp [strideWires]
 
-/-- …and the STRIDED band.  The cell count is `⌈(hi-lo)/st⌉`, written as
+/-- …and the strided band.  The cell count is `⌈(hi-lo)/st⌉`, written as
     `(b - a + st - 1) / st` exactly as `Band.wires` computes it — a row must not re-derive it. -/
 theorem wires_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi s : SExpr) (a b st : Nat)
     (hlo : SExpr.evalF de F c lo = (a : ℂ)) (hhi : SExpr.evalF de F c hi = (b : ℂ))
@@ -332,14 +332,14 @@ theorem wires_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi s : SExpr) (a b
              Bool.false_eq_true, ite_false]
   simp [strideWires]
 
-/-- the CELL COUNT of `q[qb, qb + st*n : st)` is `n`.  `Band.wires` computes
+/-- the cell count of `q[qb, qb + st*n : st)` is `n`.  `Band.wires` computes
     `⌈(hi-lo)/st⌉` as `(b - a + st - 1) / st`, and a row must not re-derive it — but it does have
-    to be SHOWN equal to `n`, and that needs `0 < st` (at `st = 0` the band is empty). -/
+    to be shown equal to `n`, and that needs `0 < st` (at `st = 0` the band is empty). -/
 theorem stride_cells (n st : Nat) (hst : 0 < st) : (st * n + st - 1) / st = n := by
   have he : st * n + st - 1 = (st - 1) + st * n := by omega
   rw [he, Nat.add_mul_div_left _ _ hst, Nat.div_eq_of_lt (by omega), Nat.zero_add]
 
-/-- a cell of a STRIDED band's `zipIdx`. -/
+/-- a cell of a strided band's `zipIdx`. -/
 theorem stride_zipIdx_mem (a st n : Nat) (q : Nat × Nat)
     (hq : q ∈ (strideWires a st n).zipIdx) : q.2 < n ∧ q.1 = a + st * q.2 := by
   obtain ⟨_, hlt, hget⟩ := List.mem_zipIdx hq
@@ -347,8 +347,8 @@ theorem stride_zipIdx_mem (a st n : Nat) (q : Nat × Nat)
   simp only [strideWires, List.getElem_map, List.getElem_range, Nat.sub_zero] at hget
   exact ⟨hlt, hget⟩
 
-/-- **A BAND WRITE ONLY READS THE BITS IT HAS CELLS FOR.**  Two values agreeing below `n`
-    give the SAME band write.  This is what lets a row quote `Nat.xor` (which `omega` and
+/-- **A band write only reads the bits it has cells for.**  Two values agreeing below `n`
+    give the same band write.  This is what lets a row quote `Nat.xor` (which `omega` and
     `Nat.testBit_xor` understand) while its `ensures` says `xorN` (which is a `define`): the two
     are equal on bits `< n` and the band never looks higher. -/
 theorem writeBits_stride_congr (a st n : Nat) (hst : 0 < st) (V W : Nat) (f : BasisFn)
@@ -370,14 +370,14 @@ occurrence" — which reads like a wrong lemma rather than a spelling.  One `rfl
 every band row; a spelling bridge is a rail fact, not a paper's. -/
 theorem nat_xor_eq (x y : Nat) : Nat.xor x y = x ^^^ y := rfl
 
-/-- …and the SAME gap for AND.  `Nat.land` is what `andNN` is written over; core's
+/-- …and the same gap for and.  `Nat.land` is what `andNN` is written over; core's
 `Nat.testBit_land` is stated at `&&&`. -/
 theorem nat_land_eq (x y : Nat) : Nat.land x y = x &&& y := rfl
 
-/-- **ONE UPDATE ON A STRIDED BAND** — §9c's twin, at stride 2 (the corpus's only stride).
+/-- **One update on a strided band** — §9c's twin, at stride 2 (the corpus's only stride).
     Writing `w`'s bit `j` onto `v`'s band write yields `w`'s, provided they agree off bit `j`.
 
-    The base state is ARBITRARY, not `fun _ => false`.  A gadget whose `assumes` is a TENSOR
+    The base state is arbitrary, not `fun _ => false`.  A gadget whose `assumes` is a tensor
     (`prepMasked`: `|f⟩_q[flag] ⊗ |u⟩_band`) writes the band on top of the earlier factor, so the
     band write's base carries the control qubit.  Nothing in the proof ever needed the zero base —
     `writeBits_stride_at`/`_off` are already stated over any `f`. -/
@@ -402,7 +402,7 @@ theorem update_writeBits_stride (a n v w j : Nat) (base : BasisFn) (hj : j < n)
     rw [writeBits_stride_off a 2 v n _ x (fun i hi h => absurd h (hx i hi)),
         writeBits_stride_off a 2 w n _ x (fun i hi h => absurd h (hx i hi))]
 
-/-- **A ONE-WIRE BAND, AT ANY EXPRESSION.**  `wires_carry` was this at `.var "base"`;
+/-- **A one-wire band, at any expression.**  `wires_carry` was this at `.var "base"`;
     `prepMasked` names its control with `.var "flag"`, so the wire expression must stay open. -/
 theorem wires_one_q (de : DefEnv) (F : Nat) (c : Ctx) (e : SExpr) (a : Nat)
     (he : SExpr.evalF de F c e = (a : ℂ)) :
@@ -411,16 +411,16 @@ theorem wires_one_q (de : DefEnv) (F : Nat) (c : Ctx) (e : SExpr) (a : Nat)
   simp only [Band.wires, valN_toN he, hsp, Bool.false_eq_true, ite_false]
   simp
 
-/-- the one-wire WRITE.  `writeBits` closes over `setAt` (a `==` test) and `update` uses
-    `=`; the two are propositionally but NOT definitionally equal, so this needs the case split. -/
+/-- the one-wire write.  `writeBits` closes over `setAt` (a `==` test) and `update` uses
+    `=`; the two are propositionally but not definitionally equal, so this needs the case split. -/
 theorem writeBits_one (w v : Nat) (f : BasisFn) :
     writeBits [w] v f = update f w (Nat.testBit v 0) := by
   funext x
   simp only [writeBits, List.zipIdx, List.foldl_cons, List.foldl_nil, setAt, update]
   by_cases hx : x = w <;> simp [hx]
 
-/-- ANTI-VACUITY for §9e: it COMPUTES.  `|5⟩` over `q[1, 7 : 2)` names wires 1, 3, 5 and
-    `5 = 0b101`, so wire 5 (cell 2) is SET. -/
+/-- Anti-vacuity for §9e: it computes.  `|5⟩` over `q[1, 7 : 2)` names wires 1, 3, 5 and
+    `5 = 0b101`, so wire 5 (cell 2) is set. -/
 theorem writeBits_stride_is_satisfiable :
     writeBits (strideWires 1 2 3) 5 (fun _ => false) 5 = true := by
   have h := writeBits_stride_at 1 2 5 (by omega) 3 (fun _ => false) 2 (by omega)
@@ -428,16 +428,16 @@ theorem writeBits_stride_is_satisfiable :
 
 /-! ## §10 The loop, lowered — the last gap between `elabAt` and `c_eval_loop_basis`
 
-§5 already proves that a fold of RELABELLING CELLS relabels by the corresponding fold
+§5 already proves that a fold of relabelling cells relabels by the corresponding fold
 (`c_eval_loop_basis`), and `Elab.elab_forRange` already proves — by `rfl` — that elaborating a
-`for` IS `unrollAsc`.  What nothing connected was the LOWERING in between: `unrollAsc` builds a
+`for` is `unrollAsc`.  What nothing connected was the lowering in between: `unrollAsc` builds a
 `Circ` fold and `c_eval_loop_basis` consumes a `Com` fold, and `Circ.toBaseCom` is an `Option`, so
 the two could not meet.  That gap is why every `for` row in the corpus was unreachable.
 
-Once this exists a loop row owes exactly what a straight-line row owes: each CELL lowers, and
-each CELL relabels.  The trip count stays symbolic throughout — nothing is unrolled at a numeral. -/
+Once this exists a loop row owes exactly what a straight-line row owes: each cell lowers, and
+each cell relabels.  The trip count stays symbolic throughout — nothing is unrolled at a numeral. -/
 
-/-- **A `Circ` FOLD LOWERS TO THE MATCHING `Com` FOLD.**  Induction on the trip count; the
+/-- **A `Circ` fold lowers to the matching `Com` fold.**  Induction on the trip count; the
     `.seq` arm of `toBaseCom` is what makes the step go through, and `some`-ness is preserved
     because every cell is `some` by hypothesis. -/
 theorem toBaseCom_unrollAsc (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
@@ -457,15 +457,15 @@ theorem toBaseCom_unrollAsc (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Na
             | _, _ => none) = _
       rw [ih, hg m]
 
-/-- **THE LOOP ROW'S ONE RULE.**  Give the CELL's lowering and the CELL's basis action, and
-    the whole `for` relabels by the fold — at a SYMBOLIC trip count.  This is `toBaseCom_unrollAsc`
+/-- **The loop row's one rule.**  Give the CELL's lowering and the CELL's basis action, and
+    the whole `for` relabels by the fold — at a symbolic trip count.  This is `toBaseCom_unrollAsc`
     composed with §5's `c_eval_loop_basis`, and it is what a `for` row should cite. -/
 theorem c_eval_forRange_basis {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn)
     (hg : ∀ k, (g k).toBaseCom aenv dim env off = some (cell k))
     (n : Nat)
-    -- BOUNDED — see §5: the cell at trip `k` may address wires that only `k < n` keeps inside
-    -- `dim`.  The LOWERING (`hg`) is unbounded because it needs no bound; the ACTION is not.
+    -- Bounded — see §5: the cell at trip `k` may address wires that only `k < n` keeps inside
+    -- `dim`.  The lowering (`hg`) is unbounded because it needs no bound; the action is not.
     (hcell : ∀ k, k < n → ∀ f, c_eval (cell k) (pureOf dim f) = pureOf dim (act k f))
     (f : BasisFn) (C : BaseCom dim)
     (hC : (FormalRV.QParam.unrollAsc g n).toBaseCom aenv dim env off = some C) :
@@ -475,14 +475,14 @@ theorem c_eval_forRange_basis {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : 
   exact c_eval_loop_basis cell act (List.range n)
     (fun k hk => hcell k (List.mem_range.mp hk)) f
 
-/-- ANTI-VACUITY for §10, part 1: `hg` is INHABITED — a real cell really does lower. -/
+/-- Anti-vacuity for §10, part 1: `hg` is inhabited — a real cell really does lower. -/
 theorem toBaseCom_unrollAsc_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : VarEnv) :
     (FormalRV.QParam.unrollAsc (fun _ => Circ.X (.lit 0)) 2).toBaseCom aenv dim env 0
       = some ((List.range 2).foldl
                 (fun acc _ => Com.useq acc (Com.embedU (BaseUCom.X (0 + 0)))) Com.cskip) :=
   toBaseCom_unrollAsc aenv dim env 0 _ _ (fun _ => rfl) 2
 
-/-- ANTI-VACUITY for §10, part 2: `hcell` is INHABITED too, so the composite rule is not
+/-- Anti-vacuity for §10, part 2: `hcell` is inhabited too, so the composite rule is not
     conditional on something unsatisfiable — a two-trip `X` loop flips wire 0 twice. -/
 theorem c_eval_forRange_basis_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : VarEnv)
     (h0 : 0 < dim) (f : BasisFn) (C : BaseCom dim)
@@ -497,19 +497,19 @@ theorem c_eval_forRange_basis_is_satisfiable (aenv : ArrEnv) (dim : Nat) (env : 
 
 /-! ### §10b The descending loop, lowered — the `Com`-level twin of §10
 
-**§12b SHIPPED `toBaseCom_downFrom_gate` AND NOTHING AT THE PLAIN `Com` LEVEL.**  That one
-concludes at `gateCom dim (downGate …)`, i.e. it is only usable by a row that is TRANSPLANTING from
+**§12b shipped `toBaseCom_downFrom_gate` and nothing at the plain `Com` level.**  That one
+concludes at `gateCom dim (downGate …)`, i.e. it is only usable by a row that is transplanting from
 an existing `Gate` tree.  A row whose descending loop has no `Gate` twin — Cain–Xu's
 `qclaFanoutInv`, whose cell is an `if` over a tree index — had nothing: §10's `toBaseCom_unrollAsc`
 covers `for lo ≤ k < hi` and there was no `for hi > k ≥ lo` counterpart.
 
-A THIRD DISTINCT INDUCTION, and `Elab.lean` says so outright: `downFrom_succ` changes the SEED,
-not the tail, so the seed must be generalised.  `unrollAsc` appends at the END (seed-independent),
-`unrollHead` prepends and SHIFTS, `downFrom` changes the SEED.  Three shapes, three lemmas.
+A third distinct induction, and `Elab.lean` says so outright: `downFrom_succ` changes the seed,
+not the tail, so the seed must be generalised.  `unrollAsc` appends at the end (seed-independent),
+`unrollHead` prepends and shifts, `downFrom` changes the seed.  Three shapes, three lemmas.
 
 The fold it produces is over `(List.range n).reverse`, which is exactly what §5's
-`c_eval_foldl_basis` already consumes — that rule was stated over an ARBITRARY list precisely so
-the loop's DIRECTION is not baked into it.  So the semantics half needs no new induction at all. -/
+`c_eval_foldl_basis` already consumes — that rule was stated over an arbitrary list precisely so
+the loop's direction is not baked into it.  So the semantics half needs no new induction at all. -/
 
 theorem toBaseCom_downFrom {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
     (g : Nat → Circ) (cell : Nat → BaseCom dim)
@@ -542,8 +542,8 @@ theorem toBaseCom_unrollDown {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : N
           (fun acc k => Com.useq acc (cell k)) (Com.cskip : BaseCom dim)) :=
   toBaseCom_downFrom aenv env off g cell hg n Circ.skip Com.cskip rfl
 
-/-- **THE DESCENDING LOOP ROW'S ONE RULE**, the exact twin of §10's
-    `c_eval_forRange_basis`.  The cell hypothesis is bounded by MEMBERSHIP in
+/-- **The descending loop row's one rule**, the exact twin of §10's
+    `c_eval_forRange_basis`.  The cell hypothesis is bounded by membership in
     `(List.range n).reverse` — same list, same elements, so `List.mem_reverse` + `List.mem_range`
     is the one step a use site pays. -/
 theorem c_eval_forRangeDown_basis {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
@@ -560,7 +560,7 @@ theorem c_eval_forRangeDown_basis {dim : Nat} (aenv : ArrEnv) (env : VarEnv) (of
   exact c_eval_foldl_basis cell act ((List.range n).reverse)
     (fun k hk => hcell k (List.mem_range.mp (List.mem_reverse.mp hk))) Com.cskip f f rfl
 
-/-- ANTI-VACUITY for §10b: the descending fold really does run its cells in DESCENDING order,
+/-- Anti-vacuity for §10b: the descending fold really does run its cells in descending order,
     which is the only thing distinguishing it from §10.  Two trips of `X` on wires `0` and `1`
     produce the fold `[1, 0]`, not `[0, 1]`. -/
 theorem toBaseCom_unrollDown_is_descending (aenv : ArrEnv) (dim : Nat) (env : VarEnv) :
@@ -571,7 +571,7 @@ theorem toBaseCom_unrollDown_is_descending (aenv : ArrEnv) (dim : Nat) (env : Va
 
 /-! ## §11 Phase and Σ — the two arms `specTriple`'s state-equality branch needs -/
 
-/-- **A SCALAR KET IS THAT SCALAR TIMES THE KET.**  `e * ket` multiplies every amplitude in
+/-- **A scalar ket is that scalar times the ket.**  `e * ket` multiplies every amplitude in
     `Ket.denote`'s list, and `toVec` is a `•`-weighted sum over that list, so the scalar factors
     straight out. -/
 theorem toVec_smul (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (e : SExpr) (k : Ket) :
@@ -596,7 +596,7 @@ theorem mul_list_sum {dim : Nat} {ι : Type*} (M : Matrix (Fin (2 ^ dim)) (Fin (
   | nil => simp
   | cons a t ih => simp only [List.map_cons, List.sum_cons, Matrix.mul_add, ih]
 
-/-- **A Σ KET IS THE SUM OF ITS INSTANCES.**  `Σ v < e . ket` is CONCATENATION of the
+/-- **A Σ ket is the sum of its instances.**  `Σ v < e . ket` is concatenation of the
     branches (`Ket.denote`'s `flatMap`), and `toVec`'s sum distributes over concatenation. -/
 theorem toVec_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (v : String) (bd : SExpr) (k : Ket) :
@@ -606,20 +606,20 @@ theorem toVec_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   simp only [Ket.toVec, Ket.denote, List.map_flatMap, sum_flatMap, List.map_map,
              Function.comp_def]
 
-/-- **A SUM OF KETS IS THE SUM OF THEIR VECTORS.**  `Ket.denote`'s `.add` arm is
-    CONCATENATION, and `toVec`'s `List.sum` distributes over it.
+/-- **A sum of kets is the sum of their vectors.**  `Ket.denote`'s `.add` arm is
+    concatenation, and `toVec`'s `List.sum` distributes over it.
 
-    THE THIRD ARM, AND THE LAST ONE `§11` WAS MISSING.  `Ket` has five constructors — `w`,
+    The third arm, and the last one `§11` was missing.  `Ket` has five constructors — `w`,
     `smul`, `sum`, `add`, `ampAt` — and this section covered only `smul` and `sum`.  `rzLadder`'s
     `assumes {{ |0⟩_q[q0] + |1⟩_q[q0] }}` is a `.add`, and it is the first row to need it.
-    `ampAt` (`α(x)`, which `gadgetPaper` needs) is STILL uncovered — it reads `Ctx.lookupAmp`
+    `ampAt` (`α(x)`, which `gadgetPaper` needs) is still uncovered — it reads `Ctx.lookupAmp`
     and has no lemma here. -/
 theorem toVec_add (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (l r : Ket) :
     Ket.toVec de fuel c dim (.add l r)
       = Ket.toVec de fuel c dim l + Ket.toVec de fuel c dim r := by
   simp only [Ket.toVec, Ket.denote, List.map_append, List.sum_append]
 
-/-- ANTI-VACUITY: it COMPUTES, and on a pair that is not a scalar multiple of one another —
+/-- Anti-vacuity: it computes, and on a pair that is not a scalar multiple of one another —
     a witness at `l = r` would be met by `2 • toVec l` and would not exercise the concatenation. -/
 theorem toVec_add_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
     Ket.toVec de fuel c dim
@@ -628,7 +628,7 @@ theorem toVec_add_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
         + Ket.toVec de fuel c dim (.w (.ketConst true (.one .q (.lit 0)))) :=
   toVec_add de fuel c dim _ _
 
-/-- ANTI-VACUITY: both rules COMPUTE; neither is conditional on anything unsatisfiable. -/
+/-- Anti-vacuity: both rules compute; neither is conditional on anything unsatisfiable. -/
 theorem toVec_smul_is_satisfiable (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (k : Ket) :
     Ket.toVec de fuel c dim (.smul (SExpr.lit 2) k)
       = (((2 : Nat)) : ℂ) • Ket.toVec de fuel c dim k := by

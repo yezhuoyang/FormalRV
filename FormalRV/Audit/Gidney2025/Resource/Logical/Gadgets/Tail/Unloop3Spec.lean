@@ -39,10 +39,10 @@ theorem gUnloop3_resource_is_the_parse :
           [.var "w3", .var "W3a", .var "W3b", .var "ell", .var "modulus", .var "tOff",
            .var "ventA", .var "ventC"]) ] := rfl
 
-/-- EIGHT VARIABLES AND TWO ARRAY CHANNELS.  The eight are exactly the ones the three `U3`
-    lines name.  `ventA` IS AMONG THEM AND IS DEAD — `cliffU3` takes it as a parameter and never
+/-- Eight variables and two array channels.  The eight are exactly the ones the three `U3`
+    lines name.  `ventA` is among them and is dead — `cliffU3` takes it as a parameter and never
     uses it (`Gidney2025.prog:163-168`).  It is carried here anyway, because dropping it from
-    the context would make this column's `resource` line stop being the PARSE. -/
+    the context would make this column's `resource` line stop being the parse. -/
 noncomputable def gCtxU3 (dim w3 W3a W3b ell modulus tOff ventA ventC : Nat)
     (tanf tbar : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim
@@ -86,8 +86,8 @@ theorem gMeasU3_lookup :
           (SExpr.app "toffVent" [SExpr.mul (.lit 2) (.var "wW")]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- `cliffU3` TAKES EIGHT PARAMETERS AND USES SEVEN.  `vA` appears in the parameter list and
-    NOWHERE in the body — that is the artifact's own recorded finding, not a transcription slip,
+/-- `cliffU3` takes eight parameters and uses seven.  `vA` appears in the parameter list and
+    nowhere in the body — that is the artifact's own recorded finding, not a transcription slip,
     and this `rfl` is what makes the claim checkable. -/
 theorem gCliffU3_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "cliffU3") = some ("cliffU3", d)
@@ -228,15 +228,15 @@ theorem measU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → N
   rw [toffVentN_two_mul, u3Total_meas_eq]
 
 set_option maxHeartbeats 2000000 in
-/-- **ONE WORKER FOR BOTH DOUBLE Σs.**  `cliffU3`'s two sums differ ONLY in the middle of the
+/-- **One worker for both double Σs.**  `cliffU3`'s two sums differ only in the middle of the
     cube — `(u+2)*(2*WB)` for `HalfA`, `(u+2)*(2*WB) + WB` for `HalfB` — so the `u`-level and
     `k`-level plumbing is written once, and the difference enters as an `SExpr` `midE` together
     with its ℕ value `xtra`.
 
-AN EARLIER VERSION PARAMETRISED THIS BY A `Bool` AND PUT AN `if` **INSIDE THE `SExpr`**.  It
+An earlier version parametrised this by a `Bool` and put an `if` **inside the `SExpr`**.  It
 does not work, and the way it fails is worth recording: `hsum false` leaves
-`if false = true then … else …` UNREDUCED inside the `SExpr`, so the `rw` that consumes the result
-fails with "did not find an occurrence of the pattern" and then PRINTS a pattern that looks
+`if false = true then … else …` unreduced inside the `SExpr`, so the `rw` that consumes the result
+fails with "did not find an occurrence of the pattern" and then prints a pattern that looks
 character-for-character like the goal.  An `SExpr` argument has to be an `SExpr`, not a decision
 procedure over one. -/
 theorem u3_double_sum_evalF (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
@@ -324,10 +324,10 @@ theorem u3_double_sum_evalF (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat)
             hpow))
 
 set_option maxHeartbeats 4000000 in
-/-- **THE CLIFFORD LINE — TWO DOUBLE Σs, EACH OVER A DIFFERENT BLOCK OF CUBES.**
+/-- **The Clifford line — two double Σs, each over a different block of cubes.**
 
-THE TWO Σs DIFFER ONLY BY `+ WB` INSIDE THE CUBE, and that is the entire content of the
-`HalfA`/`HalfB` split.  If the `+ WB` were dropped, this lemma would still be TRUE on `toffoli`,
+The two Σs differ only by `+ WB` inside the cube, and that is the entire content of the
+`HalfA`/`HalfB` split.  If the `+ WB` were dropped, this lemma would still be true on `toffoli`,
 `t`, `rot` and `meas` — none of them reads the cube — and the column would price `HalfB` at
 `HalfA`'s table rows.  §30j's table-not-blind control is what separates the two. -/
 theorem cliffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → Nat)
@@ -428,9 +428,9 @@ theorem cliffU3_evalF (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar : Nat → 
 
 /-! ### §30i `gUnloop3` — the twenty-second column, welded -/
 
-/-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED.
+/-- Five keys, all five `specCostOK`-constrained.
 
-THE TWO HYPOTHESES ARE THE BLOCK'S OWN `requires`, CONJUNCTS 3 AND 4 (`2 ≤ W3a`, `0 < W3b`).
+The two hypotheses are the block's own `requires`, conjuncts 3 and 4 (`2 ≤ W3a`, `0 < W3b`).
 They are spent in exactly one place — `u3Total_cliff_eq`, inside the two reflections — and they
 are what keeps the ℕ-monus loop indices from clamping.  Saying "no hypothesis" would be false;
 saying they are the block's own is the honest form, and `gUnloop3_column_is_satisfiable` checks
@@ -455,11 +455,11 @@ theorem gUnloop3_R_count_parsed (dim w3 W3a W3b e md tv vA vC : Nat) (tanf tbar 
   · exact toI_of_natCast_eq (m := (u3Total w3 W3a W3b e md tv vC tanf tbar).cliff)
       (cliffU3_evalF dim w3 W3a W3b e md tv vA vC tanf tbar hWa hWb)
 
-/-- **`gUnloop3`'s COLUMN HOLDS** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
-    ELABORATED call, against a REAL `Tanf` AND a REAL `Tbar`, with `W3a − 2` rounds of `2·W3b`
-    steps each priced at their OWN table cubes.
+/-- **`gUnloop3`'s column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
+    elaborated call, against a real `Tanf` and a real `Tbar`, with `W3a − 2` rounds of `2·W3b`
+    steps each priced at their own table cubes.
 
-FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only.  Gidney 2025 publishes
+Faithfulness: `clifford`, `t` and `meas` are internal consistency only.  Gidney 2025 publishes
 Toffolis and qubits (`tbl:logical-costs`) and `Additions|Lookups|Phaseups|Toffolis`
 (`tbl:subroutine-tallies`) — **no Clifford, T or measurement column exists in the paper** — so
 those three keys say "the circuit agrees with our own `resource` line", never "the circuit agrees
@@ -502,16 +502,16 @@ theorem gUnloop3_column_is_satisfiable :
     [("Tanf", fun j => (7 * j + 3) % 8), ("Tbar", fun j => (7 * j + 8) % 8)]
     MapExpr.idM rfl rfl rfl (by norm_num) (by norm_num) (by norm_num) (by omega)
 
-/-- **THE FOUR TABLE-FREE KEYS EQUAL THE PRE-FLIGHT'S OWN MEASUREMENT, AT *ARBITRARY*
-    TABLES, AT *TWO* WIDTHS.**
+/-- **The four table-free keys equal the pre-flight's own measurement, at *arbitrary*
+    tables, at *two* widths.**
 
-`ProbeSpecPreflight` walks the ELABORATED circuit in ℚ, in another program, by another method.
+`ProbeSpecPreflight` walks the elaborated circuit in ℚ, in another program, by another method.
 It reported `toffoli 126 · t 882 · meas 164 · rot 0` at `W3a = 3` and
 `toffoli 250 · t 1750 · meas 320 · rot 0` at `W3a = 4`.  `u3Total` — built here out of
 `Finset.sum`s over `gUnloop3Step` — gives the same eight numbers, and the `∀ tanf tbar` says the
 agreement cannot be an artefact of a lucky table.
 
-THE TWO WIDTHS ARE NOT DECORATION.  `W3a = 3` runs ONE round and `W3a = 4` runs TWO, so the
+The two widths are not decoration.  `W3a = 3` runs one round and `W3a = 4` runs two, so the
 difference `250 − 126 = 124` is exactly one round's `2·W3b = 4` steps at `31` Toffolis each.  A
 ledger that had the trip count wrong — the single most likely way to get a reflected loop wrong —
 would match at one width and not at two. -/
@@ -528,7 +528,7 @@ theorem gUnloop3_witness_table_free_keys (tanf tbar : Nat → Nat) :
     · simp only [u3Total_toff_eq, u3Total_t_eq, u3Total_meas_eq, u3Total_rot_eq]
       try decide
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**  Zeroing `Tanf` drops `clifford` by **192** (the
+/-- **`Tanf` is load-bearing; `Tbar` is not.**  Zeroing `Tanf` drops `clifford` by **192** (the
     `cxTable` terms inside the steps' eight `lookupPP`s).  Zeroing `Tbar` changes nothing: the four
     steps' eight phaseups and the tail's one are record-parity grids, `3·16` Cliffords each
     whatever the table; together the grids price `432`.
@@ -544,16 +544,16 @@ theorem gUnloop3_column_reads_Tanf_not_Tbar :
         lookupPPCost, cxTableN, cliffPPTotalN, ppCost, ppRelCost]
       decide
 
-/-- **Summing `HalfB` over `HalfA`'s block of cubes gives the SAME clifford total at period-8
+/-- **Summing `HalfB` over `HalfA`'s block of cubes gives the same clifford total at period-8
 tables, so the `+ WB` is not load-bearing numerically there.**
 
 The cause is not the ledger:
 
-  * `ProbeSpecPreflight.arrFn` is `fun j => (7*j + 3 + 5*k) % 8` — **PERIODIC WITH PERIOD 8**;
-  * every table window this column sums is `2^(2*w3) = 16` consecutive rows — **TWO WHOLE PERIODS**;
+  * `ProbeSpecPreflight.arrFn` is `fun j => (7*j + 3 + 5*k) % 8` — **periodic with period 8**;
+  * every table window this column sums is `2^(2*w3) = 16` consecutive rows — **two whole periods**;
   * and any two windows of `16` consecutive rows of a period-`8` function have equal sums.
 
-**SO THE `+ WB` IS INVISIBLE TO THE PRE-FLIGHT'S OWN DEFAULT TABLES.**  That does not make the
+**So the `+ WB` is invisible to the pre-flight's own default tables.**  That does not make the
 column wrong — `u3_double_reflect_B` carries the `+ WB` symbolically and `cliffU3_evalF` does not
 close without it — but it does mean the pre-flight's `AGREES` and
 `gUnloop3_column_reads_Tanf_not_Tbar` above are **not evidence** for that part of the cube.  A
@@ -568,13 +568,13 @@ theorem gUnloop3_halfB_block_is_invisible_at_period_8_tables :
   simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN]
   decide
 
-/-- **AND HERE IS A TABLE THAT DOES SEE IT.**  `fun j => (j / 64) % 8` is constant on each
+/-- **And here is a table that does see it.**  `fun j => (j / 64) % 8` is constant on each
     block of 64 consecutive rows, so the two windows — one based at `4352`, one at `4416`, which
-    are `64` apart — read DIFFERENT constants.  The two blocks then price differently, which is
+    are `64` apart — read different constants.  The two blocks then price differently, which is
     what says the ledger really does distinguish `HalfA`'s cubes from `HalfB`'s.
 
-THIS IS THE CONTROL THE PERIOD-8 TABLE COULD NOT BE.  It is also a standing note about the
-pre-flight: a `resource` line that reads the wrong cube WITHIN a `2^(2*w3)`-aligned window cannot
+This is the control the period-8 table could not be.  It is also a standing note about the
+pre-flight: a `resource` line that reads the wrong cube within a `2^(2*w3)`-aligned window cannot
 be caught by `--zerotables` either, because zeroing a table removes both windows at once. -/
 theorem gUnloop3_halfB_block_is_visible_at_a_coarse_table :
     (∑ u ∈ Finset.range 1, ∑ k ∈ Finset.range 2,

@@ -38,7 +38,7 @@ theorem cellStep_meets' {dim : Nat} {C : BaseCom dim} {π : BasisFn → BasisFn}
   rw [hpair.pure] at hout
   exact meets_of_satCells_pure dim M hM _ hout
 
-/-- **THE CLASSICAL ACTION FROM THE CELL STEP.**  With the gate local to the `L` wires and `M`
+/-- **The classical action from the cell step.**  With the gate local to the `L` wires and `M`
 naming exactly those wires, the named basis state maps to the named basis state. -/
 theorem applyNat_eq_of_cellStep {dim : Nat} (g : Gate) (hwt : Gate.WellTyped dim g)
     (L M : List (Nat × Bool)) (h : CellStep dim (gateCom dim g) L M)

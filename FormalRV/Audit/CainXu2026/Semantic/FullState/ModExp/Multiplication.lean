@@ -585,7 +585,7 @@ theorem mulx_values (F : Nat) (c : Ctx)
 
 /-! ### The parsed call and its row -/
 
-/-- **`cxMultiplication`, THE PARSED CALL AND ITS ROW**, from its two passes' rows only. -/
+/-- **`cxMultiplication`, the parsed call and its row**, from its two passes' rows only. -/
 theorem mulx_parsedCall
     (F G dim wE wM W bits g L lg pb wb anz az eb ew m nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)

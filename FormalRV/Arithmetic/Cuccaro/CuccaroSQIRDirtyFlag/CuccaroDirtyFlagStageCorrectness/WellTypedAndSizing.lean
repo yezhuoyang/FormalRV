@@ -68,7 +68,7 @@ theorem BasicSetting_twoN_le_pow_succ
 
 The semantic theorems landed in Ticks 59–60 require
 `h_flag_above : q_start + 2*bits + 1 ≤ flagPos`.  The SQIR-exact
-layout has `q_start = 2, flagPos = 1`, putting the flag BELOW
+layout has `q_start = 2, flagPos = 1`, putting the flag below
 workspace.  We provide `_general` variants that accept the
 disjunction, then `_sqir_layout` corollaries. -/
 
@@ -85,7 +85,7 @@ theorem cuccaro_input_F_at_outside_eq_false
   · exact cuccaro_input_F_above_eq_false q_start bits x flagPos h hx
 
 /-- **Generalized flag-copy theorem.**  For any `flagPos` outside the
-workspace (below OR above), the SQIR-style comparator candidate outputs
+workspace (below or above), the SQIR-style comparator candidate outputs
 `decide (N ≤ x)` at `flagPos`. -/
 theorem sqir_style_compareConst_candidate_flag_general
     (bits q_start N x flagPos : Nat)

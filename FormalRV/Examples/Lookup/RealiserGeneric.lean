@@ -33,19 +33,19 @@ open Matrix
 
 /-! ## §1 Locality — the only hypothesis the constructor needs -/
 
-/-- `p` is a map of the FIRST `dim` WIRES: what it writes below `dim` depends only on what it
+/-- `p` is a map of the first `dim` wires: what it writes below `dim` depends only on what it
     reads below `dim`.  Every QROM write is local; a map that reads wire `dim + 7` is not, and
-    genuinely has NO `Square dim` realiser — so this hypothesis cannot be dropped. -/
+    genuinely has no `Square dim` realiser — so this hypothesis cannot be dropped. -/
 def LocalMap (dim : Nat) (p : BasisFn → BasisFn) : Prop :=
   ∀ f g : BasisFn, (∀ i, i < dim → f i = g i) → ∀ i, i < dim → p f i = p g i
 
-/-- `p` restricted to the register is an INVOLUTION.  (Every XOR-write is.) -/
+/-- `p` restricted to the register is an involution.  (Every XOR-write is.) -/
 def InvolutiveOn (dim : Nat) (p : BasisFn → BasisFn) : Prop :=
   ∀ (f : BasisFn) (i : Nat), i < dim → p (p f) i = f i
 
 theorem LocalMap_id (dim : Nat) : LocalMap dim (fun f => f) := fun _ _ h i hi => h i hi
 
-/-- the depth-`e` DISPATCH is local as soon as its two branches are and the address wire is
+/-- the depth-`e` dispatch is local as soon as its two branches are and the address wire is
     inside the register — this is the `cond` that `wordMap` is built from. -/
 theorem LocalMap_cond (dim w : Nat) (p q : BasisFn → BasisFn)
     (hw : w < dim) (hp : LocalMap dim p) (hq : LocalMap dim q) :
@@ -74,10 +74,10 @@ theorem LocalMap_word2 (dim p0 p1 : Nat) : ∀ wb, LocalMap dim (word2 p0 p1 wb)
 /-! ## §2 The constructor
 
 `funbool_to_nat dim` is injective on the first `dim` bits, and `nat_to_funbool dim` is a section
-of it there.  So a LOCAL `p` induces a well-defined function on `Fin (2^dim)`, and the 0/1 matrix
+of it there.  So a local `p` induces a well-defined function on `Fin (2^dim)`, and the 0/1 matrix
 that moves the standard basis by it realises `p`. -/
 
-/-- `funbool_to_nat dim` sees exactly the first `dim` wires — and sees them FAITHFULLY. -/
+/-- `funbool_to_nat dim` sees exactly the first `dim` wires — and sees them faithfully. -/
 theorem funbool_to_nat_inj_below :
     ∀ (n : Nat) (f g : BasisFn), funbool_to_nat n f = funbool_to_nat n g →
       ∀ i, i < n → f i = g i
@@ -93,7 +93,7 @@ theorem funbool_to_nat_inj_below :
         cases hf : f i <;> cases hg : g i <;> rw [hf, hg] at h <;>
           simp only [Bool.false_eq_true, ite_false, ite_true, ite_eq_right, ite_eq_left] at h <;> omega
 
-/-- two basis states are the same vector only if their assignments agree ON THE REGISTER. -/
+/-- two basis states are the same vector only if their assignments agree on the register. -/
 theorem f_to_vec_inj_below (dim : Nat) (a b : BasisFn) (h : f_to_vec dim a = f_to_vec dim b) :
     ∀ w, w < dim → a w = b w := by
   refine funbool_to_nat_inj_below dim a b ?_
@@ -105,16 +105,16 @@ theorem f_to_vec_inj_below (dim : Nat) (a b : BasisFn) (h : f_to_vec dim a = f_t
     basis_vector_apply, basis_vector_apply, ite_eq_left rfl, ite_eq_right hne] at h4
   exact one_ne_zero h4
 
-/-- `nat_to_funbool dim` is a section of `funbool_to_nat dim` ON THE FIRST `dim` WIRES. -/
+/-- `nat_to_funbool dim` is a section of `funbool_to_nat dim` on the first `dim` wires. -/
 theorem nat_to_funbool_section (dim : Nat) (f : BasisFn) :
     ∀ i, i < dim → nat_to_funbool dim (funbool_to_nat dim f) i = f i := by
   refine funbool_to_nat_inj_below dim _ f ?_
   exact funbool_to_nat_nat_to_funbool dim (funbool_to_nat dim f) (funbool_to_nat_lt dim f)
 
-/-- **THE GENERIC BASIS-PERMUTATION MATRIX.**  Column `j` is the standard basis vector
-    at the index `p` sends `j` to.  NOTE WHAT IS *NOT* ASSUMED: `p` need not be injective,
-    surjective or involutive for the ACTION theorem — `f_to_vec` lands on standard basis vectors,
-    so `[i = q j]` realises any LOCAL `q`.  Bijectivity buys UNITARITY (§5d), not existence. -/
+/-- **The generic basis-permutation matrix.**  Column `j` is the standard basis vector
+    at the index `p` sends `j` to.  Note what is *not* assumed: `p` need not be injective,
+    surjective or involutive for the action theorem — `f_to_vec` lands on standard basis vectors,
+    so `[i = q j]` realises any local `q`.  Bijectivity buys unitarity (§5d), not existence. -/
 noncomputable def basisPermMat (dim : Nat) (p : BasisFn → BasisFn) : Square dim :=
   Matrix.of fun i j =>
     if funbool_to_nat dim (p (nat_to_funbool dim j.val)) = i.val then (1 : ℂ) else 0
@@ -123,7 +123,7 @@ theorem basisPermMat_apply (dim : Nat) (p : BasisFn → BasisFn) (i j : Fin (2 ^
     basisPermMat dim p i j
       = if funbool_to_nat dim (p (nat_to_funbool dim j.val)) = i.val then (1 : ℂ) else 0 := rfl
 
-/-- **THE CONSTRUCTOR IS CORRECT.**  EVERY local basis map has a `Square dim` realiser. -/
+/-- **The constructor is correct.**  Every local basis map has a `Square dim` realiser. -/
 theorem basisPermMat_basis (dim : Nat) (p : BasisFn → BasisFn) (hp : LocalMap dim p) :
     BasisOp dim (basisPermMat dim p) p := by
   intro f
@@ -145,11 +145,11 @@ theorem basisPermMat_basis (dim : Nat) (p : BasisFn → BasisFn) (hp : LocalMap 
   · rw [ite_eq_left hh, ite_eq_left hh.symm]
   · rw [ite_eq_right hh, ite_eq_right (fun hc => hh hc.symm)]
 
-/-- the `an`-CONTROLLED realiser of a local body — the exact shape `CtlOp` asks for. -/
+/-- the `an`-controlled realiser of a local body — the exact shape `CtlOp` asks for. -/
 noncomputable def ctlMat (dim an : Nat) (δ : BasisFn → BasisFn) : Square dim :=
   basisPermMat dim (fun f => cond (f an) (δ f) f)
 
-/-- **EVERY LOCAL BODY HAS A CONTROLLED REALISER.** -/
+/-- **Every local body has a controlled realiser.** -/
 theorem CtlOp_ctlMat (dim an : Nat) (δ : BasisFn → BasisFn)
     (han : an < dim) (hδ : LocalMap dim δ) :
     CtlOp dim an (ctlMat dim an δ) δ :=
@@ -157,10 +157,10 @@ theorem CtlOp_ctlMat (dim an : Nat) (δ : BasisFn → BasisFn)
 
 /-! ### §2b `LocalMap` is a real side condition, not decoration -/
 
-/-- a map that READS wire `dim` — one wire outside the register — and flips wire `0` accordingly. -/
+/-- a map that reads wire `dim` — one wire outside the register — and flips wire `0` accordingly. -/
 def peeker (dim : Nat) (f : BasisFn) : BasisFn := cond (f dim) (flipAt 0 f) f
 
-/-- **THE CONTROL ON THE HYPOTHESIS: A NON-LOCAL MAP HAS *NO* REALISER AT ALL.**  So
+/-- **The control on the hypothesis: A non-local map has *no* realiser at all.**  So
     `basisPermMat_basis` could not have been stated without `LocalMap`, and `RealiserFamily_generic`
     is not assuming something for free. -/
 theorem no_realiser_for_a_nonlocal_map (dim : Nat) (hd : 0 < dim) :
@@ -198,9 +198,9 @@ theorem wordMap_local (dim addrB : Nat) (word : Nat → BasisFn → BasisFn)
         (wordMap_local dim addrB word hword e (wb + 2 ^ e) hlo)
         (wordMap_local dim addrB word hword e wb hlo)
 
-/-- **THE RESIDUAL, CLOSED.**  `RealiserFamily` for an ARBITRARY `word`, an ARBITRARY
-    side condition `S`, and EVERY depth `d` — the only hypotheses are that each leaf write is a
-    map of the register (`LocalMap`) and that the `d` address wires it dispatches on ARE in the
+/-- **The residual, closed.**  `RealiserFamily` for an arbitrary `word`, an arbitrary
+    side condition `S`, and every depth `d` — the only hypotheses are that each leaf write is a
+    map of the register (`LocalMap`) and that the `d` address wires it dispatches on are in the
     register.  `S` is not used at all: the family exists for every `S`. -/
 theorem RealiserFamily_generic (dim addrB ancB d : Nat) (word : Nat → BasisFn → BasisFn)
     (S : Nat → Prop) (hword : ∀ wb, LocalMap dim (word wb))
@@ -214,12 +214,12 @@ theorem RealiserFamily_generic (dim addrB ancB d : Nat) (word : Nat → BasisFn 
 /-! ## §4 The arbitrary Nat-valued table -/
 
 /-- the QROM write of the Nat table entry `z` into the position band `posB … posB + W - 1`:
-    XOR wire `posB + i` for every SET bit `i` of `z`.  this is exactly the basis map
+    XOR wire `posB + i` for every set bit `i` of `z`.  this is exactly the basis map
     `SegCohSpecSide.cxFold_basis` reads off the emitted fold of `CX`s (§5a). -/
 def xorBand (posB W z : Nat) (f : BasisFn) : BasisFn :=
   fun w => if (posB ≤ w ∧ w < posB + W) ∧ Nat.testBit z (w - posB) then !f w else f w
 
-/-- the leaf write family of an ARBITRARY Nat-valued table `T`. -/
+/-- the leaf write family of an arbitrary Nat-valued table `T`. -/
 def tableWord (posB W : Nat) (T : Nat → Nat) : Nat → BasisFn → BasisFn :=
   fun wb => xorBand posB W (T wb)
 
@@ -229,10 +229,10 @@ theorem LocalMap_xorBand (dim posB W z : Nat) : LocalMap dim (xorBand posB W z) 
       = (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then !g i else g i)
   rw [hfg i hi]
 
-/-- the OTHER obligation `segChan_run_gen` makes on `word` — `Blind (word wb) w` off the
-    position band — also holds at an ARBITRARY Nat table.  Together with `LocalMap_xorBand` this
-    discharges everything `segChan_run_gen` asks about the DATA MAP at a general table; what is
-    left there is about the leaf CIRCUIT, not about `word`. -/
+/-- the other obligation `segChan_run_gen` makes on `word` — `Blind (word wb) w` off the
+    position band — also holds at an arbitrary Nat table.  Together with `LocalMap_xorBand` this
+    discharges everything `segChan_run_gen` asks about the data map at a general table; what is
+    left there is about the leaf circuit, not about `word`. -/
 theorem Blind_xorBand (posB W z w : Nat) (hw : ¬(posB ≤ w ∧ w < posB + W)) :
     Blind (xorBand posB W z) w := by
   intro f x
@@ -251,16 +251,16 @@ theorem Blind_tableWord (posB W : Nat) (T : Nat → Nat) :
     ∀ wb w, ¬(posB ≤ w ∧ w < posB + W) → Blind (tableWord posB W T wb) w :=
   fun wb w hw => Blind_xorBand posB W (T wb) w hw
 
-/-- **`RealiserFamily` AT AN ARBITRARY Nat-VALUED TABLE, AT EVERY DEPTH.**  This is the
+/-- **`RealiserFamily` at an arbitrary Nat-valued table, at every depth.**  This is the
     deliverable: `T : Nat → Nat` is unconstrained, `W` symbolic, `d` symbolic, `S` arbitrary.
-    The single side condition is the LAYOUT fact that the `d` address wires are in the register. -/
+    The single side condition is the layout fact that the `d` address wires are in the register. -/
 theorem RealiserFamily_table (dim addrB ancB d posB W : Nat) (T : Nat → Nat) (S : Nat → Prop)
     (haddr : ∀ j, j < d → addrB + j < dim) :
     RealiserFamily dim addrB ancB d (tableWord posB W T) S :=
   RealiserFamily_generic dim addrB ancB d (tableWord posB W T) S
     (fun wb => LocalMap_xorBand dim posB W (T wb)) haddr
 
-/-- THE ANTI-VACUITY WITNESS for the one hypothesis: the REAL segment layout satisfies it.
+/-- The anti-vacuity witness for the one hypothesis: the real segment layout satisfies it.
     At the shipped `d`-address / `W`-position segment (`addrB = 0`, `ancB = d`,
     `dim = 2*d + W + 2^d`) the address wires are the first `d`. -/
 theorem RealiserFamily_table_at_seg_layout (d W : Nat) (T : Nat → Nat) (S : Nat → Prop) :
@@ -270,16 +270,16 @@ theorem RealiserFamily_table_at_seg_layout (d W : Nat) (T : Nat → Nat) (S : Na
 
 /-! ## §5 The controls
 
-A `Prop` of the form `∃ Qop, …` is discharged by ANY matrix with the right basis action, so the
-theorems above are worthless unless the matrix that comes out is the one the CIRCUIT builds.
-§5a and §5b pin it, as MATRIX EQUALITIES, against the two operators the tree already built by
+A `Prop` of the form `∃ Qop, …` is discharged by any matrix with the right basis action, so the
+theorems above are worthless unless the matrix that comes out is the one the circuit builds.
+§5a and §5b pin it, as matrix equalities, against the two operators the tree already built by
 hand; §5c is the demanded non-`CNOT` control; §5d says it is unitary. -/
 
 /-! ### §5a The realiser at depth 0 *is* the emitted fold of `CX`s -/
 
-/-- **NOT ABSTRACT JUNK: at depth 0 the generic realiser IS `SegCohSpecSide.cxFold`** —
+/-- **Not abstract junk: at depth 0 the generic realiser is `SegCohSpecSide.cxFold`** —
     the product of `CX (ctl, posB+i)` over the set bits of the table entry that the lowering
-    ACTUALLY EMITS.  So the `Qop 0` slot of `RealiserFamily_table` is a real Clifford circuit. -/
+    actually emits.  So the `Qop 0` slot of `RealiserFamily_table` is a real Clifford circuit. -/
 theorem ctlMat_zero_is_cxFold (dim ctl posB W z : Nat)
     (hctl : ctl < dim) (hW : posB + W ≤ dim) (hne : ¬(posB ≤ ctl ∧ ctl < posB + W)) :
     ctlMat dim ctl (xorBand posB W z) = cxFold dim ctl posB z W := by
@@ -314,9 +314,9 @@ theorem ctlMat_zero_is_cxFold (dim ctl posB W z : Nat)
 
 /-! ### §5b The realiser at depth 1 *is* the hand-built address-dependent `wD` -/
 
-/-- **AND AT DEPTH 1 IT IS `LookupD1Run.wD`** — the address-DEPENDENT write of the real
+/-- **And at depth 1 it is `LookupD1Run.wD`** — the address-dependent write of the real
     `d = 1` lookup at `T = [1,2]`, which `SegCohNonConst` §5 proves is not any `CNOT`.  Together
-    with §5a this says the constructor reproduces BOTH shipped witnesses as EQUALITIES of
+    with §5a this says the constructor reproduces both shipped witnesses as equalities of
     matrices, not merely as another solution of the same `∃`. -/
 theorem ctlMat_one_is_wD (n ct ad t1 t2 : Nat)
     (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n)
@@ -357,9 +357,9 @@ theorem ctlMat_word2_basis (dim ct addrB p0 p1 : Nat) (hct : ct < dim) (haddr : 
         = (cond (f addrB) (flipAt p1 f) (flipAt p0 f)) i
     rw [wordMap_word2 addrB p0 p1 f]
 
-/-- **THE CONTROL DEMANDED: THE DEPTH-1 REALISER OF A NON-CONSTANT TABLE IS NOT ANY
-    `CNOT`.**  `qFun ct ad (flipAt tg) (flipAt tg)` IS the basis action of `CX (ct, tg)`
-    (`SegCohNonConst.BasisOp_CNOT`), so this refutes `ctlMat … = uc_eval (CNOT ct tg)` for EVERY
+/-- **The control demanded: the depth-1 realiser of a non-constant table is not any
+    `CNOT`.**  `qFun ct ad (flipAt tg) (flipAt tg)` is the basis action of `CX (ct, tg)`
+    (`SegCohNonConst.BasisOp_CNOT`), so this refutes `ctlMat … = uc_eval (CNOT ct tg)` for every
     target `tg`, at the depth-1 map of a two-word table `T = [T₀, T₁]` with `T₀ ≠ T₁`. -/
 theorem ctlMat_nonconstant_is_not_a_cnot (dim ct addrB p0 p1 : Nat)
     (hct : ct < dim) (hp0 : p0 < dim) (hp1 : p1 < dim) (haddr : addrB < dim)
@@ -451,7 +451,7 @@ theorem basisPermMat_conjTranspose (dim : Nat) (p : BasisFn → BasisFn)
   · rw [ite_eq_left hc, ite_eq_left (key i j hc), star_one]
   · rw [ite_eq_right hc, ite_eq_right (fun hcon => hc (key j i hcon)), star_zero]
 
-/-- **THE REALISER IS UNITARY** whenever the write is an involution — and every QROM
+/-- **The realiser is unitary** whenever the write is an involution — and every QROM
     write is, being an XOR.  So `RealiserFamily` is discharged by a genuine quantum operator,
     not by an arbitrary 0/1 matrix. -/
 theorem basisPermMat_unitary (dim : Nat) (p : BasisFn → BasisFn)
@@ -460,7 +460,7 @@ theorem basisPermMat_unitary (dim : Nat) (p : BasisFn → BasisFn)
   rw [basisPermMat_conjTranspose dim p hp hinv]
   exact basisPermMat_mul_self dim p hp hinv
 
-/-- the depth-0 slot of `RealiserFamily_table` is unitary — for an ARBITRARY Nat table entry. -/
+/-- the depth-0 slot of `RealiserFamily_table` is unitary — for an arbitrary Nat table entry. -/
 theorem ctlMat_xorBand_unitary (dim an posB W z : Nat) (han : an < dim)
     (hfix : ¬(posB ≤ an ∧ an < posB + W)) :
     (ctlMat dim an (xorBand posB W z))ᴴ * ctlMat dim an (xorBand posB W z) = 1 := by
@@ -474,14 +474,14 @@ theorem ctlMat_xorBand_unitary (dim an posB W z : Nat) (han : an < dim)
 /-! ## §6 The residual is closed at the call site, and nothing is traded away
 
 `RealiserFamily_generic` costs one hypothesis the shipped `RealiserFamily_const` did not pay:
-the `d` address wires must be IN the register.  That is not a defect of the constructor — a map
-that dispatches on wire `dim + 7` has no `Square dim` realiser at all — and §6a shows it is FREE
+the `d` address wires must be in the register.  That is not a defect of the constructor — a map
+that dispatches on wire `dim + 7` has no `Square dim` realiser at all — and §6a shows it is free
 wherever it is used: `segChan_run_gen` already assumes `addrB + d ≤ ancB` and `ancB + d < dim`. -/
 
 /-! ### §6a The call-site form -/
 
-/-- **THE `hQop` ARGUMENT OF `segChan_run_gen` IS NOW FREE.**  `hA` and `hB` are
-    VERBATIM two of `segChan_run_gen`'s own layout hypotheses, so at every call site the
+/-- **The `hQop` argument of `segChan_run_gen` is now free.**  `hA` and `hB` are
+    verbatim two of `segChan_run_gen`'s own layout hypotheses, so at every call site the
     realiser family can be produced with no new obligation beyond leaf locality. -/
 theorem RealiserFamily_at_segChan_layout (dim addrB ancB d : Nat)
     (word : Nat → BasisFn → BasisFn) (S : Nat → Prop)
@@ -490,7 +490,7 @@ theorem RealiserFamily_at_segChan_layout (dim addrB ancB d : Nat)
     RealiserFamily dim addrB ancB d word S :=
   RealiserFamily_generic dim addrB ancB d word S hword (fun j hj => by omega)
 
-/-- …and the same at an ARBITRARY Nat-valued table: the whole `Qop` family, from the table alone. -/
+/-- …and the same at an arbitrary Nat-valued table: the whole `Qop` family, from the table alone. -/
 theorem RealiserFamily_table_at_segChan_layout (dim addrB ancB d posB W : Nat)
     (T : Nat → Nat) (S : Nat → Prop) (hA : addrB + d ≤ ancB) (hB : ancB + d < dim) :
     RealiserFamily dim addrB ancB d (tableWord posB W T) S :=
@@ -504,23 +504,23 @@ theorem RealiserFamily_const_of_generic (dim addrB ancB d tg : Nat)
     RealiserFamily dim addrB ancB d (fun _ => flipAt tg) (fun w => w ≠ tg) :=
   RealiserFamily_generic dim addrB ancB d _ _ (fun _ => LocalMap_flipAt dim tg) haddr
 
-/-- THE PIN: the re-derived `word2` witness has the shipped statement, argument for argument. -/
+/-- The pin: the re-derived `word2` witness has the shipped statement, argument for argument. -/
 example : @RealiserFamily_word2 = @RealiserFamily_word2 := rfl
 
 /-! ### §6c The anti-vacuity witnesses — the control hypotheses are satisfiable, at the real
 `d = 1` layout of `Lookup.prog` (`dim = 6`, address `0`, ancilla `1`, positions `2,3`,
 control `4`, record `5`) — the layout of `SegCohNonConst.segChanG_run_at_nonconstant_table`. -/
 
-/-- the generic realiser at the shipped `d = 1` non-constant table IS `wD 6 4 0 3 2` —
+/-- the generic realiser at the shipped `d = 1` non-constant table is `wD 6 4 0 3 2` —
     the very matrix that `segChanG_run_at_nonconstant_table` concludes with. -/
 theorem ctlMat_at_D1_layout_is_wD :
     ctlMat 6 4 (wordMap 0 (word2 2 3) 1 0) = LookupD1Run.wD 6 4 0 3 2 :=
   ctlMat_one_is_wD 6 4 0 3 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- …AND THE SAME MATRIX IS NOT ANY `CNOT`.  The two together are the control the
+/-- …and the same matrix is not any `CNOT`.  The two together are the control the
     residual asked for: the constructor's output at a non-constant table is a real, hand-checked
-    address-DEPENDENT write, provably outside the reach of the constant-table lemma. -/
+    address-dependent write, provably outside the reach of the constant-table lemma. -/
 theorem ctlMat_at_D1_layout_is_not_a_cnot :
     ∀ tg : Nat, tg < 6 → 4 ≠ tg →
       ctlMat 6 4 (wordMap 0 (word2 2 3) 1 0)
@@ -529,7 +529,7 @@ theorem ctlMat_at_D1_layout_is_not_a_cnot :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)
 
-/-- and the depth-0 slot of the SAME family is the emitted `cxFold` — anti-vacuity for §5a at
+/-- and the depth-0 slot of the same family is the emitted `cxFold` — anti-vacuity for §5a at
     a real layout (positions `2,3`, i.e. `posB = 2`, `W = 2`; control `4` is outside the band). -/
 theorem ctlMat_at_D1_layout_zero_is_cxFold (z : Nat) :
     ctlMat 6 4 (xorBand 2 2 z) = cxFold 6 4 2 z 2 :=

@@ -31,7 +31,7 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §R2 The power-product word — the value the `assumes` band carries
 
-The `.prog` names the BIT (`ppSpec(k, a, S)`, a define of `GE2021.shared.prog`).  A band writer needs the WORD,
+The `.prog` names the bit (`ppSpec(k, a, S)`, a define of `GE2021.shared.prog`).  A band writer needs the word,
 and the block spells it inline as `Σ S < 2^k . ppSpec(k, a, S)*2^S`.  This section says what that
 expression evaluates to and what its bits are. -/
 
@@ -81,7 +81,7 @@ theorem testBit_bitsFold (cf : Nat → Nat) (hc : ∀ S, cf S ≤ 1) :
             Nat.testBit_lt_two_pow hlow]
           simp
 
-/-- the power-product WORD of address `a` at width `k`: bit `S` is `ppSpec(k, a, S)`. -/
+/-- the power-product word of address `a` at width `k`: bit `S` is `ppSpec(k, a, S)`. -/
 def ppWordN (a k : Nat) : Nat := bitsFold (fun S => ppProd a S k) (2 ^ k)
 
 theorem testBit_ppWordN (a k w : Nat) (hw : w < 2 ^ k) :
@@ -104,7 +104,7 @@ def pprPPBand : Band :=
   Band.range Space.q (SExpr.var "ppBase")
     ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (SExpr.var "k")))
 
-/-- the `assumes` band value, EXACTLY as the block spells it. -/
+/-- the `assumes` band value, exactly as the block spells it. -/
 def pprWordE : SExpr :=
   SExpr.sum "S" ((SExpr.lit 2).pow (SExpr.var "k"))
     ((SExpr.app "ppSpec" [SExpr.var "k", SExpr.var "a", SExpr.var "S"]).mul
@@ -149,9 +149,9 @@ open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct relAct_clears_pp 
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support bandMix_conjT)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 
-/-- `relAct_clears_pp` WITHOUT its `0 < a` hypothesis.  At `a = 0` the pp band is the single wire
-`ppBase`, which holds the EMPTY product `ppUpto addr 0 0 = true`, and the trailing `X` clears it —
-both loops are empty.  (This is why the block must NOT carry `0 < k`: the circuit is correct at
+/-- `relAct_clears_pp` without its `0 < a` hypothesis.  At `a = 0` the pp band is the single wire
+`ppBase`, which holds the empty product `ppUpto addr 0 0 = true`, and the trailing `X` clears it —
+both loops are empty.  (This is why the block must not carry `0 < k`: the circuit is correct at
 `k = 0`, and the caller cannot discharge `0 < halfLo(w)` at `w = 1`.) -/
 theorem relAct_clears_pp_at_every_k (a addrBase ppBase addr w : Nat)
     (hsep : addrBase + a ≤ ppBase) (p : BasisFn) (hw : w < 2 ^ a)

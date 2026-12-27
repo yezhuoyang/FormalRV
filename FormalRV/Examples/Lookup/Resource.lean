@@ -104,8 +104,8 @@ theorem segCohE_defines (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) :
 section Conv
 variable (aenv : ArrEnv) (known : VarEnv)
 
-/-- `Reach n c z` — running `Circ.pevalAt` on `c` with ANY fuel `≥ n` reaches `z`, and `z` is a
-`Circ.peval1` FIXPOINT (so surplus fuel cannot move it further). -/
+/-- `Reach n c z` — running `Circ.pevalAt` on `c` with any fuel `≥ n` reaches `z`, and `z` is a
+`Circ.peval1` fixpoint (so surplus fuel cannot move it further). -/
 def Reach (n : Nat) (c z : Circ) : Prop :=
   z.peval1 lookupGenv aenv known = z
     ∧ ∀ f, n ≤ f → Circ.pevalAt lookupGenv aenv known f c = z
@@ -148,7 +148,7 @@ theorem Reach.step {n : Nat} {c z : Circ}
   rw [ite_eq_right (by simp [hc])]
   exact h.2 g (by omega)
 
-/-- Peeling one pass off the LEFT — the lemma that lets `seq` recurse. -/
+/-- Peeling one pass off the left — the lemma that lets `seq` recurse. -/
 theorem Reach.pred {n m : Nat} {c z : Circ} (h : Reach aenv known n c z) (hnm : n ≤ m + 1) :
     Reach aenv known m (c.peval1 lookupGenv aenv known) z := by
   refine ⟨h.1, ?_⟩
@@ -324,7 +324,7 @@ variable (aenv : ArrEnv) (known : VarEnv)
 theorem costSymN_segLeafE (a1 a4 a5 a6 a7 a8 a9 a10 : GExpr) :
     Circ.costSymN 0 (segLeafE a1 a4 a5 a6 a7 a8 a9 a10) = some (segCE 0 (.lit 0) a1 a9 a10) := rfl
 
-/-- **THE INDUCTION ON THE `unaryQROMSegCoh` RECURSION, ON THE `R` RAIL.** -/
+/-- **The induction on the `unaryQROMSegCoh` recursion, on the `R` rail.** -/
 theorem seg_ConvC (hj : (known.map (·.1)).contains "j" = false) :
     ∀ (d e : Nat) (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr),
       a0.eval known aenv = d →
@@ -373,7 +373,7 @@ end Induction
 section Whole
 variable (aenv : ArrEnv) (known : VarEnv)
 
-/-- The twelve arguments the program hands the recursion, as EXPRESSIONS. -/
+/-- The twelve arguments the program hands the recursion, as expressions. -/
 theorem peval1_lookupProg :
     lookupProg.peval1 lookupGenv aenv known
       = (Circ.X (.var "ctrl") ⨾ Circ.call "unaryQROMSegCoh"
@@ -424,7 +424,7 @@ theorem rangeSum_add (m : Nat) (g : Nat → Nat) : ∀ n : Nat,
       simp
       omega
 
-/-- The leaf loop counts the word's bits IN THE WINDOW, and the `W-1-j` reversal does not
+/-- The leaf loop counts the word's bits in the window, and the `W-1-j` reversal does not
 change the count. -/
 theorem filter_rev_len (n : Nat) (p : Nat → Bool) :
     ((List.range n).filter (fun j => p (n - 1 - j))).length
@@ -545,7 +545,7 @@ theorem rangeSum_eq_tablePop (d W : Nat) (tbl : List Nat) :
   rw [tablePop, foldl_add_eq_sum]
   simp
 
-/-- **DISCHARGED — `lookupSpec`'s `R_holds`, ∀ `d`, ∀ `tbl`.** -/
+/-- **Discharged — `lookupSpec`'s `R_holds`, ∀ `d`, ∀ `tbl`.** -/
 theorem lookup_R_count_holds (d : Nat) (tbl : List Nat) : lookup_R_count d tbl := by
   refine ⟨lookupCE d, ?_, ?_⟩
   · obtain ⟨z, hreach, hcost⟩ :=
@@ -574,7 +574,7 @@ theorem lookup_R_holds (d : Nat) (tbl : List Nat) :
         lookupProg) = some ce ∧ lookupRcount d tbl ce :=
   lookup_R_count_holds d tbl
 
-/-- **THE ∀-`d` READING (§10) — DISCHARGED.** -/
+/-- **The ∀-`d` reading (§10) — discharged.** -/
 theorem lookup_R_count_at_every_d_holds : lookup_R_count_at_every_d :=
   fun d tbl _ _ => lookup_R_count_holds d tbl
 
@@ -593,7 +593,7 @@ noncomputable def lookupSpec_fiveSlotsFilled (d : Nat) (tbl : List Nat)
     (hRdepth : lookupRdepth d tbl) : FormalRV.QParamSpec.GadgetSpec :=
   lookupSpec_fourSlotsFilled d tbl hS (lookup_R_count_holds d tbl) hRdepth
 
-/-- The slot-pinned record still carries THE program, THE table and THE fuel. -/
+/-- The slot-pinned record still carries the program, the table and the fuel. -/
 theorem lookupSpec_fiveSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _)
     (hRdepth : lookupRdepth d tbl) :
     (lookupSpec_fiveSlotsFilled d tbl hS hRdepth).prog = FormalRV.QParamSpec.Programs.lookup
@@ -601,7 +601,7 @@ theorem lookupSpec_fiveSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _)
       ∧ (lookupSpec_fiveSlotsFilled d tbl hS hRdepth).fuel [] = 6 * d + 10 :=
   ⟨rfl, rfl, rfl⟩
 
-/-- TYPE-LEVEL PIN: `lookup_R_count_holds` inhabits EXACTLY the `hR` slot, unedited. -/
+/-- Type-level pin: `lookup_R_count_holds` inhabits exactly the `hR` slot, unedited. -/
 theorem hR_discharged (d : Nat) (tbl : List Nat) :
     ∃ ce : CostExpr,
       Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv tbl) (lookupRknown d) (lookupRfuel d)
@@ -633,7 +633,7 @@ theorem lookup_S_at_d_zero_is_vacuous (tbl : List Nat) : lookup_S 0 tbl := by
   obtain ⟨W, addrBase, ancBase, posBase, posStride, ctrl, _, hW⟩ := hw
   exact absurd hW.hd (by omega)
 
-/-- …and the vacuity is attributable: it is the PREMISE that is empty, not the conclusion that is
+/-- …and the vacuity is attributable: it is the premise that is empty, not the conclusion that is
     weak.  At `d = 0` no `dim`/`env` satisfies `lookupW`. -/
 theorem lookupW_at_d_zero_is_empty (tbl : List Nat) (dim : Nat) (env : VarEnv) :
     ¬ lookupW 0 tbl dim env := by

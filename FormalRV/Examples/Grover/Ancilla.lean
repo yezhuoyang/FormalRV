@@ -1,5 +1,5 @@
 import FormalRV.Examples.Grover.Diffusion
--- THE ONE STRUCTURAL TRAVERSAL: `KZ`'s `skip`/`⨾`/`unrollAsc` walk is an INSTANCE of
+-- The one structural traversal: `KZ`'s `skip`/`⨾`/`unrollAsc` walk is an instance of
 -- `FormalRV.QParamSpec.Core.Ledger`, shared with `KSk` (GroverInit) and MeasAdder's five columns.
 import FormalRV.QParamSpec.Core.Ledger
 import FormalRV.Verifier.ProofGate
@@ -69,7 +69,7 @@ open Matrix
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
--- NOT a raise: Lean's default is 200000 and this file lives inside it.
+-- Not a raise: Lean's default is 200000 and this file lives inside it.
 set_option maxHeartbeats 200000
 
 namespace FormalRV.Examples.Grover.Ancilla
@@ -150,14 +150,14 @@ theorem kz_xMask {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     show q ≠ off + (0 + i)
     omega
 
-/-- **THE READOUT BAND — NOW `Circ.mzInto`, TWO OPERATIONS PER TRIP, NOT THREE.**
+/-- **The readout band — now `Circ.mzInto`, two operations per trip, not three.**
 
     `mzInto i (recE+i)` = `measure i (recE+i) ⨾ cif (recE+i) (X i)`, and the lowered cells are
 
         was  `meas q cskip cskip ⨾ meas q (CNOT q r ⨾ X q) cskip`     (`Circ.mzRecord`)
         now  `meas q (X r) cskip ⨾ meas r (X q) cskip`                (`Circ.mzInto`)
 
-    with `q := off + i` and `r := recE.eval … + i`.  `recE` IS THE BAND BASE, NOT THE PARAMETER
+    with `q := off + i` and `r := recE.eval … + i`.  `recE` is the band base, not the parameter
     `rec`: `kz_groverProg` instantiates it at `(.var "rec").add (.var "n")`, because the program's
     classical register is private and 0-based and slot `c[i]` resolves to `(rec + n) + i`.  This
     lemma is ∀-parametric in `recE` and so did not move when the band did.
@@ -165,16 +165,16 @@ theorem kz_xMask {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     is gone, because the measurement itself now writes `r`.  Both `Com.meas` nodes still name only
     `{q, r}`, which is all this column needs.
 
-    **THE RECORD INDEX IS NOT SHIFTED BY `off`** — `hr` is therefore stated on `recE.eval … + w`
-    RAW, where it used to read `off + (recE.eval … + w)`.  That is a CHANGE OF CONTENT, not a
+    **The record index is not shifted by `off`** — `hr` is therefore stated on `recE.eval … + w`
+    raw, where it used to read `off + (recE.eval … + w)`.  That is a change of content, not a
     weakening: at `off = 0` (every call site in this file) the two agree, and off `0` the new form
     is the one the lowering actually produces.
 
-    **NO `|0⟩`-RECORD HYPOTHESIS IS NEEDED HERE, and that is a real asymmetry with the density
+    **No `|0⟩`-record hypothesis is needed here, and that is a real asymmetry with the density
     rail.**  `FormalRV.Examples.DJ.Spec.recCell_minusAt` and `FormalRV.Examples.Grover.Mcz.gN_recCell_pure` must know the record starts at
-    `|0⟩` because they compute the cell's ACTION (a second write would cancel the XOR, and the
+    `|0⟩` because they compute the cell's action (a second write would cancel the XOR, and the
     reset would misfire).  This column only transports `ZeroAt` at a wire the cell never names, so
-    freshness alone suffices and the claim holds at EVERY record value. -/
+    freshness alone suffices and the claim holds at every record value. -/
 theorem kz_recordBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Nat)
     (nE recE : GExpr)
     (h : ∀ w : Nat, w < nE.eval env aenv → q ≠ off + w)
@@ -188,7 +188,7 @@ theorem kz_recordBand {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off :
   refine kz_unrollAsc _ (fun i hi => ?_)
   have hh := h i (by omega)
   have hhr := hr (0 + i) i (by omega)
-  -- ONE STEP SHORTER: no `elab_seq`/`elab_CX` pair inside the `cif` body any more.
+  -- One step shorter: no `elab_seq`/`elab_CX` pair inside the `cif` body any more.
   rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure,
     FormalRV.QParam.elab_cif, FormalRV.QParam.elab_X]
   refine kz_seq (kz_measure aenv envL off _ _ ?_ ?_) (kz_cif ?_ (kz_X aenv envL off _ ?_))
@@ -248,16 +248,16 @@ theorem kz_groverDiffusion {dim q : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu
         (kz_seq (kz_xBand aenv env envL _ off _ h)
           (kz_hBand aenv env envL _ off _ h))))
 
-/-- **THE `k` DIFFUSION ITERATIONS ALONE — AND NOTE WHAT IS *NOT* A HYPOTHESIS.**
+/-- **The `k` diffusion iterations alone — and note what is *not* A hypothesis.**
 
-**THERE IS NO `hr` HERE.**  That is the whole point of factoring this out.  `kz_groverProg`
-below takes `hr` — freshness against the RECORD band `[rec+n, rec+2n)` — but `hr` is consumed by
+**There is no `hr` here.**  That is the whole point of factoring this out.  `kz_groverProg`
+below takes `hr` — freshness against the record band `[rec+n, rec+2n)` — but `hr` is consumed by
 exactly one of its three factors, `kz_recordBand` (the readout loop).  The `H` band and the
 iterations never address a record wire, so their `KZ` holds at a record wire too, and that is
-precisely the fact the input-band release needs: the slot `rec+n+i` must still be CLEAN when trip
+precisely the fact the input-band release needs: the slot `rec+n+i` must still be clean when trip
 `i` of the readout loop runs.
 
-SO THIS IS A STRENGTHENING BY SUBTRACTION, not a new proof — the body below is `kz_groverProg`'s
+So this is a strengthening by subtraction, not a new proof — the body below is `kz_groverProg`'s
 middle factor, moved, unchanged.  `kz_groverProg` now calls it. -/
 theorem kz_groverIterations {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (hq : q < dim)
@@ -291,12 +291,12 @@ theorem kz_groverProg {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (hanc : (GExpr.var "n").eval env [] ≤ (GExpr.var "anc").eval env [])
     (hfit : 0 + (GExpr.var "anc").eval env [] + ((GExpr.var "n").eval env [] - 2 - 1) < dim)
     (h : ∀ w : Nat, w < (GExpr.var "n").eval env [] → q ≠ 0 + w)
-    -- THE RECORD BAND BASE IS `rec + n`, NOT `rec`.  The program's classical register is
-    -- PRIVATE and 0-BASED (`program[q: rec + n, c: n]`), so `FormalRV/QParamSpec/Parser.lean` resolves slot
+    -- The record band base is `rec + n`, not `rec`.  The program's classical register is
+    -- Private and 0-based (`program[q: rec + n, c: n]`), so `FormalRV/QParamSpec/Parser.lean` resolves slot
     -- `c[i]` to the physical wire `<program qubits> + i = (rec + n) + i`.  Freshness stated at
-    -- `rec + w` would be freshness at wires the program never writes — TRUE for free at every
+    -- `rec + w` would be freshness at wires the program never writes — true for free at every
     -- `W`-admitted point, and the proof below would then have nothing to feed `kz_recordBand`.
-    -- Still RAW, not `0 + (…)`: the record index escapes the `off` shift (see `kz_recordBand`).
+    -- Still raw, not `0 + (…)`: the record index escapes the `off` shift (see `kz_recordBand`).
     (hr : ∀ w : Nat, w < (GExpr.var "n").eval env [] →
       q ≠ (GExpr.var "rec").eval env [] + (GExpr.var "n").eval env [] + w)
     (hkn : ∀ x : Nat, (GExpr.var "n").eval (("t", x) :: env) [] = (GExpr.var "n").eval env [])
@@ -313,7 +313,7 @@ theorem kz_groverProg {dim q : Nat} (env envL : VarEnv) (fu : Nat)
       ⨾ Circ.forRange "i" (.lit 0) (.var "n")
           (Circ.mzInto (.var "i") (((GExpr.var "rec").add (.var "n")).add (.var "i")))))
   rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
-  -- THREE FACTORS, AND ONLY THE LAST ONE NEEDS `hr` — see `kz_groverIterations`.
+  -- Three factors, and only the last one needs `hr` — see `kz_groverIterations`.
   exact kz_seq (kz_hBand [] env envL _ 0 _ h)
     (kz_seq (kz_groverIterations env envL fu hq hn hanc hfit h hkn hka)
       (kz_recordBand [] env envL _ 0 _ _ h (fun x w hw => by rw [hkr x]; exact hr w hw)))
@@ -339,8 +339,8 @@ theorem grover_A_holds : FormalRV.Examples.Grover.Spec.grover_A := by
       omega
     · intro w hw'
       have : w < n := hw'
-      -- THE RECORD BAND IS `[rec+n, rec+2n)`.  `W` gives `anc + (n−2) ≤ rec`, and `j < n − 2`,
-      -- so the ancilla wire sits STRICTLY BELOW `rec` and a fortiori below `rec + n`.  The same
+      -- The record band is `[rec+n, rec+2n)`.  `W` gives `anc + (n−2) ≤ rec`, and `j < n − 2`,
+      -- so the ancilla wire sits strictly below `rec` and a fortiori below `rec + n`.  The same
       -- inequality one band lower, `anc + j ≠ rec + w`, also holds, but it is freshness against
       -- wires the program does not touch, so it would not discharge this.
       show anc + j ≠ rec + n + w
@@ -349,19 +349,19 @@ theorem grover_A_holds : FormalRV.Examples.Grover.Spec.grover_A := by
 
 /-! ## §6b. The whole band `[n, rec + n)` — ancillas and padding, in one theorem
 
-**THIS NEEDS NO NEW ARGUMENT.**  The untouched padding bands `[n, anc)` and `[anc + n − 2, rec + n)`
-are the SAME fact as the ancillas: `kz_groverProg` is stated at a GENERAL
+**This needs no new argument.**  The untouched padding bands `[n, anc)` and `[anc + n − 2, rec + n)`
+are the same fact as the ancillas: `kz_groverProg` is stated at a general
 wire `q` and excludes only the input band (`h`) and the record band (`hr`), so every wire between
 them is covered by one instantiation.  `grover_A_holds` above is this theorem at `q = anc + j`.
 
-THE ARITHMETIC IS ALL THAT DIFFERS, AND IT COMES STRAIGHT FROM `GroverW`:
+The arithmetic is all that differs, and it comes straight from `GroverW`:
   * `q < dim` — from `q < rec + n` and `hdim : rec + n + n ≤ dim`;
   * `q ∉ [0, n)` — from `hlo : n ≤ q`, which is the hypothesis;
   * `q ∉ [rec + n, rec + 2n)` — from `hhi : q < rec + n`, likewise.
-So the three bands the `ensures` names above the inputs are ONE claim, not three.
+So the three bands the `ensures` names above the inputs are one claim, not three.
 
-WHAT IT DOES **NOT** COVER: the input band `[0, n)`.  That band is genuinely different — it is
-not untouched, it is MEASURED and reset by `Circ.mzInto`, so it needs the release-cell rule
+What it does **not** cover: the input band `[0, n)`.  That band is genuinely different — it is
+not untouched, it is measured and reset by `Circ.mzInto`, so it needs the release-cell rule
 (`FormalRV.Examples.MeasAdder.Ancilla.zeroAt_mzInto_cell`) and a loop invariant, not a freshness argument.  Excluding
 it here is the hypothesis `hlo`, not an oversight. -/
 theorem grover_zeroAt_above_inputs (dim n k s anc rec : Nat)
@@ -390,23 +390,23 @@ theorem grover_zeroAt_above_inputs (dim n k s anc rec : Nat)
       omega
   exact hkz C hC _ (zeroAt_pureOf dim q _ hqd rfl)
 
-/-- **CONTROL — THE BAND IS INHABITED, AND BY WIRES `grover_A_holds` CANNOT REACH.**
+/-- **Control — the band is inhabited, and by wires `grover_A_holds` cannot reach.**
 
-A `∀ C, … = some C → …` is met by REFUSAL, which is why §7 below exists; this control therefore
-exhibits the lowering FIRST and only then reads the band.
+A `∀ C, … = some C → …` is met by refusal, which is why §7 below exists; this control therefore
+exhibits the lowering first and only then reads the band.
 
-THE POINT IS CHOSEN SO THAT ALL THREE SUB-BANDS ARE NON-EMPTY, which the `n = 4, anc = 4` point
-used elsewhere in this file cannot do — there `[n, anc) = [4,4)` is EMPTY and the "padding below the
+The point is chosen so that all three sub-bands are non-empty, which the `n = 4, anc = 4` point
+used elsewhere in this file cannot do — there `[n, anc) = [4,4)` is empty and the "padding below the
 ancillas" case would be vacuously true.  At `dim = 15, n = 4, k = 1, s = 9, anc = 5, rec = 7`:
 
-    inputs   [0, 4)      ← NOT covered here (measured, see §6b's )
+    inputs   [0, 4)      ← not covered here (measured, see §6b's )
     padding  [4, 5)      = {4}          ← below the ancillas
     ancillas [5, 7)      = {5, 6}       ← the only wires `grover_A_holds` gives
     padding  [7, 11)     = {7,…,10}     ← above the ancillas
     records  [11, 15)
 
 Wires `4` and `9` are outside `[anc, anc + n − 2)`, so `grover_A_holds` — which quantifies
-`j < n − 2` at `anc + j` — cannot produce either.  That is what makes this ATTRIBUTABLE to §6b. -/
+`j < n − 2` at `anc + j` — cannot produce either.  That is what makes this attributable to §6b. -/
 theorem grover_zeroAt_above_inputs_covers_padding :
     (∃ C : BaseCom 15, groverLower 15 4 1 9 5 7 = some C ∧ 0 < comOps C)
       ∧ ∀ C : BaseCom 15, groverLower 15 4 1 9 5 7 = some C →
@@ -421,7 +421,7 @@ theorem grover_zeroAt_above_inputs_covers_padding :
 
 /-! ## §7. Anti-vacuity controls — `grover_A`'s `∀ C, … = some C → …` is not met by refusal -/
 
-/-- CONTROL 1.  At EVERY `W`-admitted point the lowering `grover_A` quantifies over EXISTS and
+/-- Control 1.  At every `W`-admitted point the lowering `grover_A` quantifies over exists and
     does at least one operation — so the implication is discharged against a real `C`, never
     against `none`.  Reuses §11's `grover_W_holds`; no new walk. -/
 theorem grover_A_premise_is_satisfiable (dim n t s anc rec : Nat)
@@ -429,13 +429,13 @@ theorem grover_A_premise_is_satisfiable (dim n t s anc rec : Nat)
     ∃ C : BaseCom dim, groverLower dim n t s anc rec = some C ∧ 0 < comOps C :=
   (grover_W_holds dim (groverEnv n t s anc rec) ⟨n, t, s, anc, rec, rfl, hW⟩).1
 
-/-- CONTROL 2.  A point where the AND chain, the ancillas and the `.inv` are all LIVE and the
-    band `j < n − 2` has TWO wires: `n = 4`, `k = t = 1`, `anc = 4`, `rec = 8`, `dim = 16`.
+/-- Control 2.  A point where the AND chain, the ancillas and the `.inv` are all live and the
+    band `j < n − 2` has two wires: `n = 4`, `k = t = 1`, `anc = 4`, `rec = 8`, `dim = 16`.
 
-    `dim` is `16`, and NOT to make anything go through: `GroverW.hdim` is
+    `dim` is `16`, and not to make anything go through: `GroverW.hdim` is
     `rec + n + n ≤ dim`, and the record band of this configuration is `[rec+n, rec+2n)`
     = `[12,16)`.  At `dim = 12` the point does not satisfy `W` at all, so the control would be
-    unstatable rather than merely unproved.  This is the SAME `16` as
+    unstatable rather than merely unproved.  This is the same `16` as
     `grover_W_is_inhabited_with_a_live_chain` (`FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`);
     the two ancilla wires under test are `{4,5}`. -/
 theorem grover_A_lowering_exists_at_n_four :
@@ -443,7 +443,7 @@ theorem grover_A_lowering_exists_at_n_four :
   grover_A_premise_is_satisfiable 16 4 1 9 4 8
     (GroverW.mk (by omega) (by norm_num) (by omega) (by omega) (by omega))
 
-/-- CONTROL 3.  …and there `grover_A` really says something: BOTH ancillas are clean. -/
+/-- Control 3.  …and there `grover_A` really says something: both ancillas are clean. -/
 theorem grover_A_two_clean_ancillas :
     ∀ C : BaseCom 16, groverLower 16 4 1 9 4 8 = some C →
       ZeroAt 16 (4 + 0) (c_eval C (pureOf 16 (fun _ => false)))
@@ -456,10 +456,10 @@ theorem grover_A_two_clean_ancillas :
     4 1 9 4 8 rfl hW 1 (Nat.le_refl 1) C hC
   exact ⟨h 0 (by omega), h 1 (by omega)⟩
 
-/-- CONTROL 4 — THE UNCOMPUTE IS LOAD-BEARING.  §1's rule needs the permutation to be `id`.
-    The AND chain ALONE has permutation `andChainRun`, which is NOT `id`: at `off = 0`, `anc = 4`,
+/-- Control 4 — the uncompute is load-bearing.  §1's rule needs the permutation to be `id`.
+    The AND chain alone has permutation `andChainRun`, which is not `id`: at `off = 0`, `anc = 4`,
     `m = 0` it flips the ancilla label.  So §3 cannot be obtained gate-by-gate; it is the
-    compute/kick/uncompute BLOCK that is diagonal. -/
+    compute/kick/uncompute block that is diagonal. -/
 theorem control_chain_alone_is_not_the_identity_permutation :
     andChainRun 0 4 0 (fun _ => true) 4 = false ∧ (fun (_ : Nat) => true) 4 = true := by
   refine ⟨?_, rfl⟩
@@ -469,7 +469,7 @@ theorem control_chain_alone_is_not_the_identity_permutation :
   rw [Function.update_self]
   rfl
 
-/-- CONTROL 5 — SHAPE.  The theorem IS the record's `A_holds` field: `groverSpec` accepts it
+/-- Control 5 — shape.  The theorem is the record's `A_holds` field: `groverSpec` accepts it
     in the `hA` slot with `grover_W_holds` already in the `hW` slot.  If `grover_A_holds` were a
     weakened restatement this would be a type error. -/
 noncomputable def grover_A_fills_the_record
@@ -492,10 +492,10 @@ end FormalRV.Examples.Grover.Ancilla
 #verify_clean FormalRV.Examples.Grover.Ancilla.grover_A_premise_is_satisfiable
 #verify_clean FormalRV.Examples.Grover.Ancilla.grover_A_two_clean_ancillas
 #verify_clean FormalRV.Examples.Grover.Ancilla.control_chain_alone_is_not_the_identity_permutation
--- the slot pin: this is what proves `grover_A_holds` IS the record field and not a lookalike.
+-- the slot pin: this is what proves `grover_A_holds` is the record field and not a lookalike.
 #verify_clean FormalRV.Examples.Grover.Ancilla.grover_A_fills_the_record
 
--- §2.3 — LEAF FRESHNESS, the strengthening the `.ctrl` arm needs
+-- §2.3 — leaf freshness, the strengthening the `.ctrl` arm needs
 #verify_clean FormalRV.QParamSpec.BasisAncillaFreshness.pz_of_freshC
 #verify_clean FormalRV.QParamSpec.BasisAncillaFreshness.freshC_control?
 #verify_clean FormalRV.QParamSpec.BasisAncillaFreshness.kz_of_kf

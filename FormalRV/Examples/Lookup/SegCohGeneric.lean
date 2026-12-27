@@ -223,7 +223,7 @@ theorem recC2g (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < di
 
 end Rec
 
-/-- **THE PER-LEVEL LEMMA, GENERIC IN `dim` AND IN ALL FIVE WIRES.** -/
+/-- **The per-level lemma, generic in `dim` and in all five wires.** -/
 theorem block_run_g (dim an ct ad tg r : Nat)
     (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < dim) (hr : r < dim)
     (h1 : ct ≠ ad) (h2 : ct ≠ an) (h3 : ad ≠ an)
@@ -365,7 +365,7 @@ theorem XCov_blockComg (dim an ct ad r w : Nat)
 /-! ## §3 The depth recursion -/
 
 /-- the record band of a depth-`d` instance based at `cb`: `2^d - 1` wires, `[cb, cb+2^d-2]`.
-    Written RECURSIVELY, exactly as the two recursive calls and the level's own `measure`
+    Written recursively, exactly as the two recursive calls and the level's own `measure`
     partition it. -/
 def recBand : Nat → Nat → List Nat
   | _,  0     => []
@@ -391,7 +391,7 @@ theorem recBand_bounds (cb : Nat) : ∀ (d w : Nat), w ∈ recBand cb d → cb �
         subst hx
         omega
 
-/-- **THE DEPTH-`d` CHANNEL.**  `d = 0` is the leaf (the net data unitary, one `CX`);
+/-- **The depth-`d` channel.**  `d = 0` is the leaf (the net data unitary, one `CX`);
     `d+1` is the paper's recursion: `CCX ; SEG(d) ; CX ; SEG(d) ; CX ; measure-uncompute`. -/
 noncomputable def segChan (dim addrB ancB tg : Nat) : Nat → Nat → Nat → BaseCom dim
   | 0,     ct, _  => Com.embedU (BaseUCom.CNOT ct tg)
@@ -415,7 +415,7 @@ theorem segChan_succ (dim addrB ancB tg : Nat) (d ct cb : Nat) :
                 (Com.useq (Com.embedU (BaseUCom.CNOT ct (ancB + d)))
                   (blockComg dim (ancB + d) ct (addrB + d) (cb + 2 ^ (d + 1) - 2)))))) := rfl
 
-/-- **A RECORD WIRE OF ANOTHER SUB-BLOCK IS INVISIBLE TO THIS ONE** — by induction on the
+/-- **A record wire of another sub-block is invisible to this one** — by induction on the
     depth, so it holds at every level of the recursion. -/
 theorem XCov_segChan (dim addrB ancB tg : Nat) (d : Nat) :
     ∀ (ct cb w : Nat),
@@ -655,8 +655,8 @@ theorem recBand_length : ∀ (cb d : Nat), (recBand cb d).length = 2 ^ d - 1
 /-! ## §4 The control — at the `d = 2` point `segChan` is the real lowering
 
 `segChan` would be worthless if it were a lookalike.  §4a shows the generic channel
-INSTANTIATES to `lkSegC` (`SegCohD2.lkSegC`, the `Option.get` of the actual
-`elabAt … |>.toBaseCom`), as a channel; §4b then REPROVES `SegCohD2Run.seg_run`'s equation and
+instantiates to `lkSegC` (`SegCohD2.lkSegC`, the `Option.get` of the actual
+`elabAt … |>.toBaseCom`), as a channel; §4b then reproves `SegCohD2Run.seg_run`'s equation and
 §4c the whole row `unaryQROMSegCoh_row_at_d2` from `segChan_run` alone. -/
 
 theorem recBand_7_2 : recBand 7 2 = [7, 8, 9] := rfl
@@ -688,7 +688,7 @@ theorem segChan_d1_at8 :
                 (Com.useq (Com.embedU (BaseUCom.CNOT 3 2))
                   (blockComg 10 2 3 0 8))))) := rfl
 
-/-- **§4a THE GENERIC CHANNEL IS THE REAL `d = 2` LOWERING.**  `segChan` differs from
+/-- **§4a the generic channel is the real `d = 2` lowering.**  `segChan` differs from
     `SegCohD2Run.segCom` only by the `Com.cskip`s the `for`-loop leaves where `T`'s bit is `0`;
     as channels they are equal. -/
 theorem segChan_c_eval_eq_lkSegC (ρ : DensityMat 10) :
@@ -697,10 +697,10 @@ theorem segChan_c_eval_eq_lkSegC (ρ : DensityMat 10) :
   simp only [SegCohD2Run.segCom, SegCohD2Run.innerCom,
     blockComg, bodyComg, FormalRV.Framework.BaseCom.c_eval_useq,
     FormalRV.Framework.BaseCom.c_eval_skip]
-  -- the ONLY residual difference is `Gate.toUCom 10 (Gate.CCX a b c)` vs `BaseUCom.CCX a b c`
+  -- the only residual difference is `Gate.toUCom 10 (Gate.CCX a b c)` vs `BaseUCom.CCX a b c`
   rfl
 
-/-- **§4b `SegCohD2Run.seg_run`, REPROVED FROM THE GENERIC INDUCTION.** -/
+/-- **§4b `SegCohD2Run.seg_run`, reproved from the generic induction.** -/
 theorem seg_run_of_generic (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
     (hv2 : BaseUCom.proj 2 10 false * v = v) (hv3 : BaseUCom.proj 3 10 false * v = v)
     (hv7 : BaseUCom.proj 7 10 false * v = v) (hv8 : BaseUCom.proj 8 10 false * v = v)
@@ -729,10 +729,10 @@ theorem seg_run_of_generic (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
 #print axioms segChan_c_eval_eq_lkSegC
 #print axioms seg_run_of_generic
 
-/-- **THE WHOLE HYPOTHESIS BUNDLE OF `segChan_run` HAS A MODEL** — a concrete `(dim, layout, d,
+/-- **The whole hypothesis bundle of `segChan_run` has a model** — a concrete `(dim, layout, d,
     v)` satisfying EVERY conjunct, with `v * vᴴ ≠ 0` so the conclusion is not about the zero
     channel.  (`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2` is the stronger witness: it satisfies
-    the same bundle at the REAL `inVec`.) -/
+    the same bundle at the real `inVec`.) -/
 theorem segChan_run_hypotheses_are_satisfiable :
     ∃ (dim addrB ancB tg d ct cb : Nat) (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ),
       (addrB + d ≤ ancB ∧ ancB + d ≤ tg ∧ tg < dim ∧ ancB + d ≤ ct ∧ ct ≠ tg ∧ ct < dim ∧
@@ -758,21 +758,21 @@ theorem segChan_run_hypotheses_are_satisfiable :
 /-! ## §5 What is and is not generic — the residual, stated as `Prop`s
 
 `segChan_run` is generic in `d`, `dim`, `addrB`, `ancB`, `tg`, `ct` and `cb`.  **It is not the
-row.**  Two things stand between it and a `unaryQROMSegCoh_correct`, and a THIRD is not a gap but
+row.**  Two things stand between it and a `unaryQROMSegCoh_correct`, and a third is not a gap but
 a restriction.
 
-**THE RESTRICTION: `T ≡ 1` IS LOAD-BEARING, AND IT IS WHY "the outer and inner levels are the
+**The restriction: `T ≡ 1` is load-bearing, and it is why "the outer and inner levels are the
 same lemma".**  `aenvT` and `ctx2.arrs` both fix the table to the constant `1`.  One level's two
-recursive calls differ ONLY in their `base` argument, so at a CONSTANT table they elaborate to the
-SAME gate sequence and the net data unitary is a single `CX(ct, posBase)` at EVERY depth — which
+recursive calls differ only in their `base` argument, so at a constant table they elaborate to the
+same gate sequence and the net data unitary is a single `CX(ct, posBase)` at every depth — which
 is exactly what `segChan`'s `d = 0` leaf is and what `vUg`'s five-gate shape needs.  At a
-non-constant table the two sub-calls implement DIFFERENT unitaries, the leaf is a FOLD of `CX`s
+non-constant table the two sub-calls implement different unitaries, the leaf is a fold of `CX`s
 (one per set bit of `T[tOff+base]`), and `branch0g`'s `CX(ct,tg)` conclusion is replaced by the
 address-dependent QROM.  §5c pins this on the real parse. -/
 
-/-- **RESIDUAL 1 — THE ELABORATOR AT A SYMBOLIC `d`.**  `SegCohD2.lkSegC` is the `Option.get` of
+/-- **Residual 1 — the elaborator at a symbolic `d`.**  `SegCohD2.lkSegC` is the `Option.get` of
     `elabAt … 19 env2 lkSegBody |>.toBaseCom aenvT 10 env2 0`, every index a numeral.  Stated up to
-    CHANNEL equality because the `for`-loop leaves `Com.cskip`s where `T`'s bit is `0`, so the
+    channel equality because the `for`-loop leaves `Com.cskip`s where `T`'s bit is `0`, so the
     lowering is never syntactically `segChan`.  The `d`-indexed fuel is measured:
     `ListDriverLane.lkSeg_ground_fuel` gives `13 / 19 / 25` at `d = 1 / 2 / 3`, i.e. `6*d + 7`. -/
 def segChan_is_the_lowering (dim addrB ancB tg d ct cb : Nat) (env : VarEnv) : Prop :=
@@ -780,16 +780,16 @@ def segChan_is_the_lowering (dim addrB ancB tg d ct cb : Nat) (env : VarEnv) : P
     (elabAt lkGadgets aenvT (6 * d + 7) env lkSegBody).toBaseCom aenvT dim env 0 = some C
       ∧ ∀ ρ : DensityMat dim, c_eval C ρ = c_eval (segChan dim addrB ancB tg d ct cb) ρ
 
-/-- ✅ …and RESIDUAL 1 IS SATISFIABLE — it holds at the one point where both sides are numerals,
-    against the REAL lowering.  So `segChan` is not a lookalike: at `d = 2` it IS the channel the
+/-- ✅ …and residual 1 is satisfiable — it holds at the one point where both sides are numerals,
+    against the real lowering.  So `segChan` is not a lookalike: at `d = 2` it is the channel the
     elaborator produces. -/
 theorem segChan_is_the_lowering_at_d2 : segChan_is_the_lowering 10 0 2 4 2 6 7 env2 :=
   ⟨SegCohD2.lkSegC, SegCohD2.lkSegC_is_the_lowering, fun ρ => (segChan_c_eval_eq_lkSegC ρ).symm⟩
 
-/-- **RESIDUAL 2 — THE SPEC SIDE AT A SYMBOLIC `d`.**  Both conjuncts are `decide`/`interval_cases`
+/-- **Residual 2 — the spec side at a symbolic `d`.**  Both conjuncts are `decide`/`interval_cases`
     facts at `d = 2`, `W = 2`, `dim = 10` today (`lkSeg_restWires_at_d2`, `outVec_is_cnot`).  the
     second conjunct is `T ≡ 1`-specific: at a general table the `ensures` is not a single `CX`
-    applied to the `assumes`.  `W` cannot be left free either — `xorLow` is a RECURSIVE `define`
+    applied to the `assumes`.  `W` cannot be left free either — `xorLow` is a recursive `define`
     and `SExpr.evalF` is fuel-bounded, so any generic statement must bound `W` by the fuel. -/
 def lkSeg_spec_side_generic (c : Ctx) (dim cb d ct tg : Nat) : Prop :=
   restWires dim (Ket.wires lkDefs 64 c lkSegKet) = recBand cb d
@@ -797,7 +797,7 @@ def lkSeg_spec_side_generic (c : Ctx) (dim cb d ct tg : Nat) : Prop :=
         = uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim)
             * Assertion.toVec lkDefs 64 c dim lkSegPre
 
-/-- ✅ …and RESIDUAL 2 IS SATISFIABLE at the `d = 2` point, at every instance of the block's own
+/-- ✅ …and residual 2 is satisfiable at the `d = 2` point, at every instance of the block's own
     `∀ y < 2^W . ∀ u < 2 . ∀α` prefix.  So neither residual hides an unsatisfiable side condition. -/
 theorem lkSeg_spec_side_generic_at_d2 (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) :
     lkSeg_spec_side_generic (ctxAt jy ju g) 10 7 2 6 4 := by
@@ -815,12 +815,12 @@ def cxLits : Circ → List (Nat × Nat)
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => cxLits b
   | _                                                            => []
 
-/-- a table that is NOT constant and still satisfies the block's `∀ k < 2^d . T[…] < 2^W`
+/-- a table that is not constant and still satisfies the block's `∀ k < 2^d . T[…] < 2^W`
     (`W = 2`, so `1` and `2` are both admissible). -/
 def aenvT2 : ArrEnv := [("T", fun k => if k = 0 then 1 else 2)]
 
-/-- **THE FOUR LEAVES OF A DEPTH-2 INSTANCE ARE NOT THE SAME CIRCUIT AT A NON-CONSTANT
-    TABLE.**  At `T ≡ 1` every leaf is `CX(·, 4)`; at `aenvT2` the leaves at `base = 1,2,3` are
+/-- **The four leaves of a depth-2 instance are not the same circuit at a non-constant
+    table.**  At `T ≡ 1` every leaf is `CX(·, 4)`; at `aenvT2` the leaves at `base = 1,2,3` are
     `CX(·, 5)`.  This is the exact reason `segChan`'s single-`CX` leaf — and with it
     `SegCohD2Run.inner_run`'s "the net data unitary is `CX(3,4)`" — is a `T ≡ 1` statement. -/
 theorem lkSeg_leaves_differ_at_a_nonconstant_table :

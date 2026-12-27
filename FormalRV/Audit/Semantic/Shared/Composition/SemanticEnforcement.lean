@@ -29,10 +29,10 @@ open Matrix
 
 /-! ## §1 A row whose `ensures` is all-`|0⟩` is satisfied by the empty circuit
 
-THE HYPOTHESES ARE EXACTLY THE SHAPE, NOTHING MORE.  `hzero` says the `assumes` prepares the
+The hypotheses are exactly the shape, nothing more.  `hzero` says the `assumes` prepares the
 all-`|0⟩` assignment; `hpostZero` says every cell the `ensures` names demands `|0⟩` (and is a wire
 of the register — which the block's own `requires` supplies).  Under those, `Com.cskip` — and
-therefore ANY circuit that returns the register to `|0⟩`, correct or not — passes. -/
+therefore any circuit that returns the register to `|0⟩`, correct or not — passes. -/
 theorem cskip_satisfies_allZero_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
     (pre post : Writer)
     (hbnd : b.binders = [])
@@ -68,12 +68,12 @@ one `SQIRPort.Shor_correct_var` already consumes, and the one
 
 open FormalRV.SQIRPort (MultiplyCircuitProperty ModMulImpl)
 
-/-- **NO IDENTITY CIRCUIT SATISFIES `MultiplyCircuitProperty`.**  At `a = 2, N = 3` the
+/-- **No identity circuit satisfies `MultiplyCircuitProperty`.**  At `a = 2, N = 3` the
 oracle must send `|1⟩ ↦ |2⟩`; a circuit that computes nothing sends `|1⟩ ↦ |1⟩`.
 
-THIS IS THE ENFORCEMENT.  Put beside §2 it says exactly what the standing complaint means:
+This is the enforcement.  Put beside §2 it says exactly what the standing complaint means:
 `specTriple` on the papers' `ensures` is satisfied by `skip`, and `MultiplyCircuitProperty` is
-not — so a lane has closed Shor's QUANTUM-CIRCUIT correctness only when it has produced the
+not — so a lane has closed Shor's quantum-circuit correctness only when it has produced the
 latter, whatever its row count says. -/
 theorem no_identity_satisfies_MultiplyCircuitProperty (c : BaseUCom (2 + 0))
     (hid : ∀ v, FormalRV.SQIRPort.uc_eval c v = v) : ¬ MultiplyCircuitProperty 2 3 2 0 c := by
@@ -83,8 +83,8 @@ theorem no_identity_satisfies_MultiplyCircuitProperty (c : BaseUCom (2 + 0))
   have hentry := congrArg (fun M => M ⟨1, by norm_num⟩ ⟨0, by norm_num⟩) h1
   norm_num [FormalRV.SQIRPort.basis_vector] at hentry
 
-/-- **AND THE CONTRAST IS NOT AN ARTEFACT OF A DEGENERATE `N`.**  The obligation moves the
-state at EVERY `x` whose orbit is non-trivial, so it pins the circuit's action pointwise. -/
+/-- **And the contrast is not an artefact of a degenerate `N`.**  The obligation moves the
+state at every `x` whose orbit is non-trivial, so it pins the circuit's action pointwise. -/
 theorem MultiplyCircuitProperty_pins_the_action (n anc a N : Nat) (c : BaseUCom (n + anc))
     (h : MultiplyCircuitProperty a N n anc c) (x : Nat) (hx : x < N) :
     FormalRV.SQIRPort.uc_eval c
@@ -116,7 +116,7 @@ The whole obligation rejects the empty circuit.  §1's witness passes `specTripl
 `specSat`, and the column that catches it is `resource`: a circuit that does nothing prices at
 zero Toffolis, and every block in the three papers declares a positive count. -/
 
-/-- **A ZERO-TOFFOLI COST FAILS ANY BLOCK THAT DECLARES A TOFFOLI.**  So `Circ.skip` —
+/-- **A zero-Toffoli cost fails any block that declares a Toffoli.**  So `Circ.skip` —
 whose cost is zero in every key — cannot satisfy the `resource` column of any of the three papers'
 blocks, and therefore cannot satisfy `specSat`, however easily it satisfies `specTriple`. -/
 theorem zeroToff_fails_a_toffoli_block (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)

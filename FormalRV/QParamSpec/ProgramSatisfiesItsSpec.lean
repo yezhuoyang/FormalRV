@@ -23,11 +23,11 @@ open FormalRV.QParamSpec.Hoare (sourceStateColumn sourceClassicalColumn)
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-- **PROGRAM ⊨ SPEC**, over the parsed block and the canonical rail.
+/-- **Program ⊨ spec**, over the parsed block and the canonical rail.
 
 Read: at every `dim` and every elaboration environment the parsed `requires` admits, the program
-LOWERS; its channel takes `assumes` to `ensures`; its priced cost matches the `resource` column's
-five `Cost` keys AND its two scheduler keys; every key it writes is one something CHECKS; and its
+lowers; its channel takes `assumes` to `ensures`; its priced cost matches the `resource` column's
+five `Cost` keys and its two scheduler keys; every key it writes is one something checks; and its
 measurement statistics match `outcomes`.
 
 The `outcomes` conjunct is needed because the empty circuit satisfies Gidney 2025's top-level
@@ -62,11 +62,11 @@ noncomputable def specSat (b : SpecBlock) (de : DefEnv) (fuel : Nat)
 
 Each theorem says the artifact cannot carry a line that costs nothing. -/
 
-/-- **A KEY NOTHING CHECKS CANNOT BE WRITTEN.**  A block whose `resource` mentions
+/-- **A key nothing checks cannot be written.**  A block whose `resource` mentions
 `qubits`/`ops`/`width` fails `resourceIsFullyMeant`, hence fails `specSat` outright — at every
-`dim`, `env` and program.  So an unbacked line is a BUILD failure, not an audit finding.
+`dim`, `env` and program.  So an unbacked line is a build failure, not an audit finding.
 
-Stated on a PARSED block with a line added, never on a hand-built one. -/
+Stated on a parsed block with a line added, never on a hand-built one. -/
 theorem unbacked_resource_key_makes_the_spec_unsatisfiable
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (genv : GadgetEnv) (aenv : ArrEnv)
     (prog : Circ) (efuel : Nat) (k : ResKey) (v : SExpr)
@@ -90,7 +90,7 @@ theorem ops_is_an_unbacked_key : resKeyHasMeaning ResKey.ops = false := rfl
 /-- and `width`. -/
 theorem width_is_an_unbacked_key : resKeyHasMeaning ResKey.width = false := rfl
 
-/-- THE CONTRAST — `depth` IS backed, so it is not rejected; it is CHECKED, by
+/-- The contrast — `depth` is backed, so it is not rejected; it is checked, by
 `specLayeringOK`.  Without this the three above would read as "the gate rejects everything". -/
 theorem depth_is_a_backed_key : resKeyHasMeaning ResKey.depth = true := rfl
 

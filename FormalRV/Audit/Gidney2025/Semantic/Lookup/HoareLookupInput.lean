@@ -42,7 +42,7 @@ theorem restore_spectator (v : String → Nat) (f : BasisFn) (addr y q : Nat)
     (hq : q ∉ owned v true) : restore v f addr y q = f q := by
   simp only [restore, ite_eq_right hq]
 
-/-- the exit member at the input's spectator word IS the restored output -/
+/-- the exit member at the input's spectator word is the restored output -/
 theorem label_restore (v : String → Nat) (h : Layout v) (f : BasisFn) (addr y : Nat) :
     f_to_vec (v "dim") (label v (bitWord f (v "dim")) addr y) =
       f_to_vec (v "dim") (restore v f addr y) := by

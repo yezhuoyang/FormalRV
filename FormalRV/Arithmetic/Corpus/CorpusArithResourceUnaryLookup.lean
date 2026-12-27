@@ -52,7 +52,7 @@ qparmspec_def ulUncR from
 qparmspec_def ulCUR from
   "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulPrefixComputeUncompute"
 
-/-- ANTI-VACUITY ON THE BINDING ITSELF: the env is the file, not an empty list.  `use` splices
+/-- Anti-vacuity on the binding itself: the env is the file, not an empty list.  `use` splices
     `cuccaro.prog` in, so `33` is this file's ten plus the adder library it cites. -/
 theorem ulG_is_the_file : ulG.length = 33 := rfl
 
@@ -70,7 +70,7 @@ theorem ulCasc_resource_is_the_parse :
          (ResKey.ops, SExpr.var "n"),
          (ResKey.qubits, SExpr.add (SExpr.mul (SExpr.lit 2) (SExpr.var "n")) (SExpr.lit 1))] := rfl
 
-/-- `ulPrefixUncompute` carries the SAME block as `ulPrefixCascade` — it is the same ladder walked
+/-- `ulPrefixUncompute` carries the same block as `ulPrefixCascade` — it is the same ladder walked
     downwards.  Pinned separately because they are separate blocks and a repair to one is not a
     repair to the other. -/
 theorem ulUnc_resource_is_the_parse :
@@ -89,7 +89,7 @@ theorem ulCU_resource_is_the_parse :
          (ResKey.ops, SExpr.mul (SExpr.lit 2) (SExpr.var "n")),
          (ResKey.qubits, SExpr.add (SExpr.mul (SExpr.lit 2) (SExpr.var "n")) (SExpr.lit 1))] := rfl
 
-/-- `specCostOK` is `∀ (k,v) ∈ resource, …`; an EMPTY list holds of EVERY cost. -/
+/-- `specCostOK` is `∀ (k,v) ∈ resource, …`; an empty list holds of every cost. -/
 theorem ulStep_resource_is_not_empty : ulStepR.resource ≠ [] := by
   rw [ulStep_resource_is_the_parse]; simp
 theorem ulCasc_resource_is_not_empty : ulCascR.resource ≠ [] := by
@@ -101,7 +101,7 @@ theorem ulCU_resource_is_not_empty : ulCUR.resource ≠ [] := by
 
 /-! ## §2 The priced parses
 
-The whole ladder is Toffoli-only: `clifford = 0` at every row, which is a CLAIM the columns below
+The whole ladder is Toffoli-only: `clifford = 0` at every row, which is a claim the columns below
 carry and not a default — §4's refutations reject a nonzero `clifford` too. -/
 
 /-- ### §2a the leaf — one `CCX`. -/
@@ -121,11 +121,11 @@ theorem ulStep_cost (F iv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv 
         (((GExpr.lit 2).mul (GExpr.lit iv)).add (GExpr.lit 2)))).costN? 0 env aenv = _
   rfl
 
-/-- ### §2b THE CALL-CELL LOOP, IN A SECOND LANE.
+/-- ### §2b the call-cell loop, in a second lane.
 
     `for 0 ≤ k < n: ulPrefixStep(k) @ id()`.  `hcell` is `ulStep_cost` cited verbatim; `hga` is
     `rfl` (the certificate descends through the call to the `CCX`); `hfc` is `omega`.  No loop
-    induction, no unrolling, and the callee is CITED. -/
+    induction, no unrolling, and the callee is cited. -/
 theorem ulCasc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv : ArrEnv)
     (hA : A.eval env aenv = nv) :
     Circ.cost? env aenv (elabAt ulG aenv (F + 4) env
@@ -142,8 +142,8 @@ theorem ulCasc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv 
         (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) aenv rfl)]
   simp
 
-/-- ### §2c the same ladder downwards — the cell index is `(n-1) - k`, and the cost does NOT move
-    with it, so this is still the CONSTANT-cell rule and not the Σ one. -/
+/-- ### §2c the same ladder downwards — the cell index is `(n-1) - k`, and the cost does not move
+    with it, so this is still the constant-cell rule and not the Σ one. -/
 theorem ulUnc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv : ArrEnv)
     (hA : A.eval env aenv = nv) :
     Circ.cost? env aenv (elabAt ulG aenv (F + 4) env
@@ -256,9 +256,9 @@ theorem ulCU_specCostOK (F : Nat) (c : Ctx) (nv : Nat)
 
 /-! ## §4 The negative controls — at an arbitrary `Cost`
 
-Everything above shows the blocks are SATISFIED.  Only these show they can REJECT.
-Two per row: one on `toffoli` (which MOVES with `n`) and one on `clifford` (which is `0` and is a
-CLAIM, not a default — a row whose only guard is on the moving key cannot catch a Clifford leak). -/
+Everything above shows the blocks are satisfied.  Only these show they can reject.
+Two per row: one on `toffoli` (which moves with `n`) and one on `clifford` (which is `0` and is a
+claim, not a default — a row whose only guard is on the moving key cannot catch a Clifford leak). -/
 
 theorem ulCasc_refutes_a_wrong_toffoli (F : Nat) (c : Ctx) (nv : Nat)
     (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ))
@@ -279,7 +279,7 @@ theorem ulCasc_refutes_a_nonzero_clifford (F : Nat) (c : Ctx)
   rw [← toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at `n = 5`: the ladder costs `5` Toffoli and `4` is refused. -/
+/-- Inhabited at `n = 5`: the ladder costs `5` Toffoli and `4` is refused. -/
 theorem ulCasc_refutes_four_at_five (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK ulCascR ulD F c { toff := 4 } :=
@@ -297,8 +297,8 @@ theorem ulCU_refutes_a_wrong_toffoli (F : Nat) (c : Ctx) (nv : Nat)
           (by rw [evalF_var_any]; exact hn))] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- **THE COMPOSITE IS NOT THE LEAF.**  `ulPrefixComputeUncompute` costs `2n`, so the ladder's
-    own `n` is REFUSED there.  Without this, a copy-paste of the cascade's column into the
+/-- **The composite is not the leaf.**  `ulPrefixComputeUncompute` costs `2n`, so the ladder's
+    own `n` is refused there.  Without this, a copy-paste of the cascade's column into the
     composite's would have gone green at `n = 0` and nowhere else. -/
 theorem ulCU_refutes_the_single_ladder (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((5 : ℕ) : ℂ)) :

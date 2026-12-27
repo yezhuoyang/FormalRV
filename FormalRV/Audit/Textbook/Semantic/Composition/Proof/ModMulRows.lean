@@ -24,25 +24,25 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 /-! ## §N.28 `modMulConst`'s parse is `modmult_const_gate` — the circuit obligation
 
 §N.26 gave the cell as a gate, §N.27 gave the fold; this joins them.  `toBaseCom_unrollAsc` turns
-the `for` into a `List.foldl` of cells, `mcCell_lower_G` says each cell IS `modmult_step_gate`, and
+the `for` into a `List.foldl` of cells, `mcCell_lower_G` says each cell is `modmult_step_gate`, and
 `prefixFold_eq_gateCom` collapses the fold to `modmult_prefix_gate`.  `modmult_const_gate` is that at
 `k = bits`, by `rfl`.
 
-**THE CELL LANDS AT `0+k`, NOT `k`** — `elab_forRange` emits `("w", lo+k)` and `lo` is the literal
-`0`, but `0 + k` is NOT defeq to `k` at symbolic `k`.  So `mcCell_lower_G` must be STATED at `0+k`
+**The cell lands at `0+k`, not `k`** — `elab_forRange` emits `("w", lo+k)` and `lo` is the literal
+`0`, but `0 + k` is not defeq to `k` at symbolic `k`.  So `mcCell_lower_G` must be stated at `0+k`
 and the `modmult_step_gate` side normalised with `Nat.zero_add` inside the proof.  Stating it at `k`
 makes the `show` in `modMulConst_lower_G` fail with a shape error that points at the loop, not at the
 cell.
 
-The corpus's map is `MapExpr.gen (GExpr.var "#i")`, which is `MapExpr.idM` UNFOLDED — defeq, so
+The corpus's map is `MapExpr.gen (GExpr.var "#i")`, which is `MapExpr.idM` unfolded — defeq, so
 `cAddModN_lower_gate` (stated with `idM`) applies without a bridge.  The `.prog` writes `@ id()`.
 
-The cell's arguments are EXPRESSIONS in `w`, not literals — `(a*2^w) % N` and
+The cell's arguments are expressions in `w`, not literals — `(a*2^w) % N` and
 `2+(2*bits+1)+w` — yet `cAddModN_lower_gate`, which is stated for `GExpr.lit` arguments, applies
-directly: `elabAt` EVALUATES arguments before instantiating, and the lookup of `"w"` hits the head of
+directly: `elabAt` evaluates arguments before instantiating, and the lookup of `"w"` hits the head of
 `("w", 0+k) :: env`, so both sides reduce to the same `Nat`. -/
 
-/-- the loop CELL: one `cAddModN` at `base = 2`, `flag = 1`, is `modmult_step_gate`. -/
+/-- the loop cell: one `cAddModN` at `base = 2`, `flag = 1`, is `modmult_step_gate`. -/
 theorem mcCell_lower_G (dim bits N a k F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+19) (("w", 0+k) :: env)
       (Circ.call "cAddModN"
@@ -61,7 +61,7 @@ theorem mcCell_lower_G (dim bits N a k F : Nat) (env venv : List (String × Nat)
   exact cAddModN_lower_gate dim bits 2 N ((a * 2^(0+k)) % N)
     (2 + (2*bits+1) + (0+k)) 1 F (("w", 0+k) :: env) venv
 
-/-- **`modMulConst`'s PARSE IS `modmult_const_gate`.** -/
+/-- **`modMulConst`'s parse is `modmult_const_gate`.** -/
 theorem modMulConst_lower_G (dim bits N a F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+21) env
         (Circ.call "modMulConst" [GExpr.lit bits, GExpr.lit N, GExpr.lit a]
@@ -84,24 +84,24 @@ theorem modMulConst_lower_G (dim bits N a F : Nat) (env venv : List (String × N
 
 /-! ## §N.29 `modMulConst`'s `assumes` is `modmult_input_F` — the assumes obligation
 
-Six tensor factors, and they tile `[0, 3*bits+3)` EXACTLY: wires 0/1/2, the stride-2 odd band at
-3 carrying `v`, the stride-2 even band at 4 carrying zero, and the CONTIGUOUS band at `2*bits+3`
+Six tensor factors, and they tile `[0, 3*bits+3)` exactly: wires 0/1/2, the stride-2 odd band at
+3 carrying `v`, the stride-2 even band at 4 carrying zero, and the contiguous band at `2*bits+3`
 carrying `u`.  `input_F_cases 2 bits q` is precisely the right five-way split — `q < 2`, `q = 2`,
 `q = 2+2j+1`, `q = 2+2j+2`, `2*bits+3 ≤ q` — with the last case sub-split on the `u` band.
 
 `modmult_input_F` agrees for a reason worth keeping: wires 0 and 1 come out `false` because
-`cuccaro_input_F` returns `false` BELOW its base, and the base here is 2.  The corpus's
+`cuccaro_input_F` returns `false` below its base, and the base here is 2.  The corpus's
 `|0⟩_q[0] ⊗ |0⟩_q[1]` is not decoration — it is what makes the two encodings equal off the block.
 
-**`hju : ju < 2^bits` IS NOT NEEDED, and that is a genuine asymmetry.**  `hjv` IS needed (the
-strided odd band feeds `input_F_out`, which reads `jv` off-band), but the `u` band is CONTIGUOUS: it
+**`hju : ju < 2^bits` is not needed, and that is a genuine asymmetry.**  `hjv` is needed (the
+strided odd band feeds `input_F_out`, which reads `jv` off-band), but the `u` band is contiguous: it
 writes exactly `bits` wires and `modmult_input_F` reads `Nat.testBit ju` on exactly those, so both
 sides truncate identically and the bound earns nothing.  Contrast
 [[arithmetic-layer-already-proves-vanilla-shor]], where the binder bounds were load-bearing off the
-band in THREE separate lemmas — check which it is, do not assume.
+band in three separate lemmas — check which it is, do not assume.
 
 The `u` band is `strideWires (2*bits+3) 1 bits`, so its reads are at `(2*bits+3) + 1*j` and `1*j`
-does NOT reduce at symbolic `j`.  Produce the witness in that exact form (`⟨q - (2*bits+3), _, _⟩`)
+does not reduce at symbolic `j`.  Produce the witness in that exact form (`⟨q - (2*bits+3), _, _⟩`)
 rather than rewriting afterwards. -/
 
 theorem wires_mc_odd (de : DefEnv) (F : Nat) (c : Ctx) (bits : Nat)
@@ -184,7 +184,7 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
     intro x h1
     show (if x < 2 + 2*bits + 1 then _ else if x < 2 + 2*bits + 1 + bits then _ else _) = _
     rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-  -- the LHS: the u band is OFF for every wire below 2*bits+3
+  -- the LHS: the u band is off for every wire below 2*bits+3
   have hUoff : ∀ (G : BasisFn) x, x < 2*bits+3 ->
       writeBits (strideWires (2*bits+3) 1 bits) ju G x = G x := by
     intro G x hx
@@ -245,21 +245,21 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
 /-! ## §N.31 The tight `WellTyped` — closing §N.30's dimension gap
 
 §N.30 was proved under `hwide : sqir_modmult_rev_anc bits ≤ dim`, i.e. `3*bits+11 ≤ dim`, which
-the block's `requires` (`(4*bits)+3 ≤ dim`) does NOT imply for `bits < 8`.  This proves the gate
-well-typed at `3*bits+3` instead — one MORE than its highest wire, the top of the `u` band at
+the block's `requires` (`(4*bits)+3 ≤ dim`) does not imply for `bits < 8`.  This proves the gate
+well-typed at `3*bits+3` instead — one more than its highest wire, the top of the `u` band at
 `(2*bits+3) + (bits-1) = 3*bits+2` — so `hwide` disappears and the row closes from the corpus's own
 `requires` alone.
 
-Nothing here is new mathematics: every sub-gate ALREADY has a dim-parametric `_wellTyped`
+Nothing here is new mathematics: every sub-gate already has a dim-parametric `_wellTyped`
 (`sqir_conditionalAddConstGate_wellTyped`, `sqir_style_compareConst_candidate_wellTyped`,
 `sqir_conditionalSubConstGate_wellTyped`, `sqir_prepareMaskedConstRead_wellTyped`,
 `cuccaro_maj_chain{,_inv}_wellTyped`).  Only `sqir_controlledCompareConst` lacked one, and it is
 five conjuncts of lemmas that exist.
 
-**THE SHIPPED `modmult_prefix_gate_wellTyped` IS NOT WRONG, IT IS STATED AT A ROOMIER DIMENSION**
+**The shipped `modmult_prefix_gate_wellTyped` is not wrong, it is stated at a roomier dimension**
 (`sqir_modmult_rev_anc bits = 3*bits + 11`, `CuccaroSQIRStyle.lean:105`).  `Gate.WellTyped.mono`
-only ever RAISES a dimension, so it cannot recover the tight bound — the lemma has to be re-derived
-from the sub-gates.  Check what dimension a borrowed `WellTyped` concludes at BEFORE building a row
+only ever raises a dimension, so it cannot recover the tight bound — the lemma has to be re-derived
+from the sub-gates.  Check what dimension a borrowed `WellTyped` concludes at before building a row
 on it; `3*bits+11 ≤ 4*bits+3` silently demands `bits ≥ 8`. -/
 
 theorem ctrlCompare_wellTyped (bits q_start c controlIdx flagPos dim : Nat)
@@ -296,7 +296,7 @@ theorem modmult_step_gate_wellTyped_tight (bits N a j dim : Nat)
         (by intro i hi; rw [hmc]; omega) (by omega)
     · exact ⟨by rw [hmc]; omega, by omega, by rw [hmc]; omega⟩
 
-/-- **THE TIGHT `WellTyped`** — at the CORPUS's declared width, not `3*bits+11`. -/
+/-- **The tight `WellTyped`** — at the CORPUS's declared width, not `3*bits+11`. -/
 theorem modmult_prefix_gate_wellTyped_tight (bits N a dim : Nat)
     (hb1 : 1 ≤ bits) (hdim : 3*bits+3 ≤ dim) :
     ∀ k, k ≤ bits → Gate.WellTyped dim (modmult_prefix_gate bits N a k) := by
@@ -313,12 +313,12 @@ theorem modmult_prefix_gate_wellTyped_tight (bits N a dim : Nat)
 per-cell obligation.  The mathematics is entirely the previous design's:
 `modmult_prefix_state_eq_from` then `modmult_acc_spec_from_eq_add_mul_mod`.
 
-✅✅ **THE ROW IS CLOSED** (§N.32).  This was originally proved under a `hwide` hypothesis that the
+✅✅ **the row is closed** (§N.32).  This was originally proved under a `hwide` hypothesis that the
 block's `requires` did not imply; §N.31's tight `WellTyped` removed it.
 
 `valN_mod` carries a `0 < N` side condition that `evalF_add_nat`/`evalF_mul_nat` do not — the arity differs
 from its siblings.
-The binder bounds arrive as `ju < toN (evalF ((lit 2).pow (var "bits")))`, NOT as `ju < 2^bits`;
+The binder bounds arrive as `ju < toN (evalF ((lit 2).pow (var "bits")))`, not as `ju < 2^bits`;
 `valN_pow` + `valN_toN` convert, and the second binder's context is already `c.withVar "u" ju`. -/
 
 /-! point values of `modmult_input_F`, one per band of the corpus's writer -/
@@ -361,7 +361,7 @@ theorem mmI_u (bits ju w j : Nat) (hj : j < bits) :
   rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   congr 1; omega
 
-/-- the corpus's `modMulConst` writer, GENERALISED over the accumulator's value expression. -/
+/-- the corpus's `modMulConst` writer, generalised over the accumulator's value expression. -/
 abbrev mcWv (val : SExpr) : Writer :=
   ((((((Writer.ketConst false (Band.one Space.q (SExpr.lit 0))).tensor
       (Writer.ketConst false (Band.one Space.q (SExpr.lit 1)))).tensor
@@ -460,7 +460,7 @@ theorem modMulConst_correct (F : Nat) (c : Ctx) (dim bits N a : Nat)
 
 /-! ## §N.32 The `modMulConst` row, closed -/
 
-/-- **THE TWO HALVES MEET** for `modMulConst`. -/
+/-- **The two halves meet** for `modMulConst`. -/
 theorem modMulConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hac : c.lookupVar "a" = (a : ℂ))
@@ -474,7 +474,7 @@ theorem modMulConst_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a : Nat)
   cases hC2
   exact modMulConst_correct F c dim bits N a hnc hNc hac hb1 hN0 h2N hdim
 
-/-- ANTI-VACUITY at a real setting, `hC` from the corpus's OWN lowering.  `bits=3, N=3` keeps
+/-- Anti-vacuity at a real setting, `hC` from the corpus's own lowering.  `bits=3, N=3` keeps
     `2*N ≤ 2^bits` honest (6 ≤ 8) and `dim = 15` is the block's declared `(4*bits)+3`. -/
 theorem modMulConst_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ))
@@ -486,26 +486,26 @@ theorem modMulConst_row_is_satisfiable (F : Nat) (c : Ctx)
 
 /-! ## §N.33 The `modMulInPlace` row, closed — three statements, all off the shelf
 
-`modmult_inplace_candidate bits N a ainv` IS the corpus's three statements
+`modmult_inplace_candidate bits N a ainv` is the corpus's three statements
 (`ModMultDef.lean:72`): `seq (const_gate a) (seq swap_acc_mult (const_gate ((N-ainv)%N)))`.  And
 `modmult_inplace_candidate_state_eq` maps `modmult_input_F bits u 0` to
 `modmult_input_F bits ((a*u)%N) 0` — exactly the block's `assumes` and `ensures`, accumulator
 cleared and all.  No arithmetic was proved here.
 
-The writer differs from `modMulConst`'s in ONE factor: the accumulator band is a `ketConst false`
+The writer differs from `modMulConst`'s in one factor: the accumulator band is a `ketConst false`
 rather than a `ketE`, because the in-place row starts from a clean accumulator.  Hence `mcW0` /
 `mcCells0` alongside `mcWv` / `mcCells`; the five point-value lemmas (`mmI_*`) serve both, which is
 why they were factored out.
 
-**`ainv` NEEDS NO `Ctx` BINDING.**  It appears in the CIRCUIT (as the uncompute constant
+**`ainv` needs no `Ctx` binding.**  It appears in the circuit (as the uncompute constant
 `(N-ainv)%N`) but never in the spec's `assumes`/`ensures`, so `c.lookupVar "ainv"` is not a
 hypothesis of this row — the linter caught it as unused, and removing it is right, not a weakening.
-`(a*ainv)%N = 1` is still required: it is what makes the third statement CLEAR the accumulator.
+`(a*ainv)%N = 1` is still required: it is what makes the third statement clear the accumulator.
 
 The three statements sit at fuels `F+22, F+21, F+21` from an outer `F+24` (at `F+23` they are
-`F+21, F+20, F+20`, and the LAST one then cannot reach `modMulConst_lower_G`'s `_+21`).  Choose the
+`F+21, F+20, F+20`, and the last one then cannot reach `modMulConst_lower_G`'s `_+21`).  Choose the
 outer fuel so every statement lands on the offset its cell lemma is stated at.
-`rw [toBaseCom_seq]` CANNOT fire — the lemma takes the two sub-lowerings as arguments, and the
+`rw [toBaseCom_seq]` cannot fire — the lemma takes the two sub-lowerings as arguments, and the
 goal's `MapExpr.gen (GExpr.var "#i")` / `F+1+21` / literal-vs-expression arguments are defeq but not
 syntactic.  Normalise with `show` onto the cell lemmas' exact spelling first. -/
 
@@ -739,7 +739,7 @@ theorem modMulInPlace_meets_its_spec (F : Nat) (c : Ctx) (dim bits N a ainv : Na
   exact modMulInPlace_correct F c dim bits N a ainv hnc hNc hac
     hb1 hN0 h2N hle hinv hdim
 
-/-- ANTI-VACUITY at a real setting, `hC` from the corpus's OWN lowering. -/
+/-- Anti-vacuity at a real setting, `hC` from the corpus's own lowering. -/
 theorem modMulInPlace_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hNc : c.lookupVar "N" = ((3 : Nat) : ℂ))
     (hac : c.lookupVar "a" = ((1 : Nat) : ℂ)) :

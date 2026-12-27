@@ -14,7 +14,7 @@ namespace FormalRV.SQIRPort
 
 /-- **cf_aux_full's "step at end" expression**: when the
 Euclidean iteration hasn't terminated at step N (i.e., `.2 > 0`), one extra
-iteration `cf_aux_full (N+1)` equals applying ONE cf_aux step to the output
+iteration `cf_aux_full (N+1)` equals applying one cf_aux step to the output
 of `cf_aux_full N`. The step's `a = oN/mN` where `(oN, mN) = euclidean_iter N o m`.
 
 This is the "peel from end" lemma needed to extend bridges past the

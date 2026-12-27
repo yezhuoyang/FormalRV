@@ -8,7 +8,7 @@ import FormalRV.Core.PadAction.PadActionGateEntry.EntryFormulaAndBasisAction
 import FormalRV.Verifier.ProofGate
 
 /-!
-# A measuring gadget's BASIS rows determine its record marginal on ANY clean input
+# A measuring gadget's basis rows determine its record marginal on any clean input
 
 A measuring gadget's parsed row is a basis row: for each exponent word `e`, on the prepared input
 `|e⟩_EW ⊗ |0…0⟩` it reads `e` on the record band `CB` with probability 1.  The program never
@@ -17,7 +17,7 @@ lemma that makes the basis rows consumable anyway:
 
   `record_marginal_of_basis_rows` —
     `Pr[CB = w]` after the gadget  =  `Pr[EW = w]` before it,
-  for EVERY positive input supported on clean `RB`/`CB` bands.
+  for every positive input supported on clean `RB`/`CB` bands.
 
 **The argument** (Heisenberg picture, no basis expansion of `ρ`).  Let `E := C†(P_w)` be the dual
 of the record projector (`KrausForm.dualOf`).  Then `0 ≤ E ≤ 1`, and `E` commutes with every pad on
@@ -421,11 +421,11 @@ theorem mul_cellsProj_eq_of_clean_action {dim n EW RB CB : Nat} (hRB : RB + n �
 
 /-! ## §5  The record marginal -/
 
-/-- **A MEASURING GADGET'S BASIS ROWS DETERMINE ITS RECORD MARGINAL ON ANY CLEAN INPUT.**
+/-- **A measuring gadget's basis rows determine its record marginal on any clean input.**
 
 `EW`, `RB`, `CB` are three pairwise-disjoint contiguous `n`-wire bands on the device; `C` is
 well-formed, touches only those bands, and its parsed row says that on every prepared input
-`|e⟩_EW ⊗ |0…0⟩` the record band `CB` reads `e` with probability `1`.  Then for EVERY positive
+`|e⟩_EW ⊗ |0…0⟩` the record band `CB` reads `e` with probability `1`.  Then for every positive
 input `ρ` whose `RB` and `CB` bands are clean — entangled, superposed, mixed, anything —
 `Pr[CB = w]` after `C` equals `Pr[EW = w]` before it. -/
 theorem record_marginal_of_basis_rows {dim n EW RB CB : Nat}
@@ -512,7 +512,7 @@ theorem record_marginal_of_basis_rows {dim n EW RB CB : Nat}
 
 /-! ## §6  The cleanup companion -/
 
-/-- **THE ROW'S `ensures` ON `EW` TRANSPORTS TO ANY CLEAN INPUT.**  If on every prepared input
+/-- **The row's `ensures` on `EW` transports to any clean input.**  If on every prepared input
 the gadget leaves `EW` at `|0⟩`, it does so on every positive input with clean `RB`/`CB` bands. -/
 theorem cleanup_of_basis_rows {dim n EW RB CB : Nat}
     (hEW : EW + n ≤ dim) (hRB : RB + n ≤ dim) (hCB : CB + n ≤ dim)

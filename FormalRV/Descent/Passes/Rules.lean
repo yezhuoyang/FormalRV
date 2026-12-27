@@ -17,10 +17,10 @@ Each pass is given twice: as an inductive judgement (the rules — what a proof 
 what a validator checks) and as a function (what runs).  `dict_iff` and friends prove the two
 agree, so the rules are neither weaker nor stronger than the implementation.
 
-The leaf tables are the EXISTING ones — `gateRotsSym`, `hRotsSym`, `rzRotSym`, `cpRungSym`,
+The leaf tables are the existing ones — `gateRotsSym`, `hRotsSym`, `rzRotSym`, `cpRungSym`,
 `RotMerge.mergeCliffords` — whose semantic laws are already proved
 (`FormalRV/QParamSpecPPM/GateDictionary/GateDictionary.lean` `local_rule`, `QParamPPM/RotMergeSoundness.lean`).  This
-module adds the rule SYSTEM around them, not a second dictionary.
+module adds the rule system around them, not a second dictionary.
 
 The record-parity guard is the skeleton's `condPar` item — the OCaml skeleton's `CondPar`
 (`docs/design/RECORD_PARITY_GUARD.md`): [D-Par] carries a `Circ.cifPar`'s binder, count, source
@@ -52,7 +52,7 @@ inductive Item (L : Type) where
   | loop  (κ : LoopKind) (v : String) (lo hi : GExpr) (body : List (Item L))
   | ite   (p : GPred) (thenB elseB : List (Item L))
   | call  (g : String) (args : List GExpr) (m : MapExpr)
-  /-- `when ⊕ v < n . (s(v) ∧ p(v)): body` — a guard on the PARITY of records (the OCaml
+  /-- `when ⊕ v < n . (s(v) ∧ p(v)): body` — a guard on the parity of records (the OCaml
   skeleton's `CondPar`).  Appended last, like every later constructor of this repo's IRs. -/
   | condPar (v : String) (n : GExpr) (s : CSite) (p : GPred) (body : List (Item L))
 
@@ -278,7 +278,7 @@ theorem Dict.deterministic {c : Circ} {R R' : RotIR} (h : Dict c R) (h' : Dict c
   have := (dict_of_Dict h).symm.trans (dict_of_Dict h')
   exact Option.some.inj this
 
-/-- **The leaf rules ARE the compiler's run table.**  For every gate the existing compiler
+/-- **The leaf rules are the compiler's run table.**  For every gate the existing compiler
 treats as a run leaf, P3 emits exactly `Circ.runRots` with `Circ.runDistinct` — the objects whose
 matrix laws `GateDictionary.local_rule` proves.  So a D-Leaf derivation inherits that proof
 unchanged, and the dictionary cannot drift from the proved one. -/
@@ -325,7 +325,7 @@ theorem mergeRun_is_flush_merge (r : Run) (a : GExpr) :
 
 /-! ## §4. P5 — selection  `r ⇒S t`
 
-A template names no resource site; its DEMAND is a function of the template alone. -/
+A template names no resource site; its demand is a function of the template alone. -/
 
 /-- The five PPM templates. -/
 inductive Tmpl where
@@ -401,7 +401,7 @@ def TofForm.tmpl : TofForm → GExpr → GExpr → GExpr → Tmpl
   | .andOpen, a, b, t => .accxTel a b t
   | _, a, b, t => .ccxTel a b t
 
-/-- **The rules of P5**, decided by the VALUE of the depth. -/
+/-- **The rules of P5**, decided by the value of the depth. -/
 inductive Select : RotSym → Tmpl → Prop where
   | phase {r : RotSym} : closedE r.exp = true → r.exp.eval [] [] = 0 → Select r .phase
   | pauli {r : RotSym} : closedE r.exp = true → r.exp.eval [] [] = 1 → Select r (.frame r.axis)

@@ -68,7 +68,7 @@ theorem serial_at (F i : Nat)
   exact (PrimesFramed.holds_agree layoutNames envOK_layout _ _ hok pctx pctxL ag_pctxL).mp
     (OnePrimeFramed.holds_conj _ _ _ i _ h)
 
-/-- **EVERY CONJUNCT OF THE LANE PROGRAM'S PARSED TOP `requires` HOLDS AT THE LANE POINT**,
+/-- **Every conjunct of the lane program's parsed top `requires` holds at the lane point**,
 with the certified residue-system tables, at every fuel above `101028`. -/
 theorem lane_point_satisfies_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 101028) pctxL Lanes.trowL.requires := by

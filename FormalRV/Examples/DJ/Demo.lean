@@ -25,9 +25,9 @@ set_option relaxedAutoImplicit false
 private def rep (name : String) (ok : Bool) : Bool :=
   if ok then true else dbg_trace s!"  ****FAIL**** {name}"; false
 
-/-- `n = 3`, records at 4.  `a = 1` ⟹ BALANCED (`f(x) = x₀`). -/
+/-- `n = 3`, records at 4.  `a = 1` ⟹ balanced (`f(x) = x₀`). -/
 def balancedEnv : VarEnv := [("n", 3), ("a", 1), ("rec", 4)]
-/-- `n = 3`, records at 4.  `a = 0` ⟹ CONSTANT (`f ≡ 0`). -/
+/-- `n = 3`, records at 4.  `a = 0` ⟹ constant (`f ≡ 0`). -/
 def constantEnv : VarEnv := [("n", 3), ("a", 0), ("rec", 4)]
 
 def djBalancedInst : Circ := Circ.instantiate exerciseGadgets [] 64 balancedEnv dj
@@ -39,10 +39,10 @@ def djConstantInst : Circ := Circ.instantiate exerciseGadgets [] 64 constantEnv 
 #guard rep "DJ: well-scoped" (dj.wellScoped ["n", "a", "rec"] [])
 #guard rep "DJ: balanced instance emits" (!(Circ.wires balancedEnv [] djBalancedInst).isEmpty)
 
--- THE ORACLE PARAMETER IS LIVE: the two instances are DIFFERENT circuits.
+-- The oracle parameter is live: the two instances are different circuits.
 #guard rep "DJ: balanced ≠ constant" (djBalancedInst != djConstantInst)
 
--- The balanced oracle really touches the target wire `n = 3`; the constant one does NOT
+-- The balanced oracle really touches the target wire `n = 3`; the constant one does not
 -- (its `ite` takes the empty branch at every bit, so no CNOT is emitted at all).
 #guard rep "DJ: balanced oracle touches the target"
   ((Circ.wires balancedEnv [] djBalancedInst).contains 3)
@@ -53,7 +53,7 @@ def djConstantInst : Circ := Circ.instantiate exerciseGadgets [] 64 constantEnv 
 #guard rep "DJ: exactly n measurements (constant)"
   ((Circ.cost constantEnv [] djConstantInst).meas == 3)
 
--- NO `prim` ANYWHERE: the instantiated program is fully elaborated (no residual call either).
+-- No `prim` anywhere: the instantiated program is fully elaborated (no residual call either).
 #guard rep "DJ: fully elaborated (no residual call)" (!djBalancedInst.hasCall)
 
 end FormalRV.Examples.DJ.Demo

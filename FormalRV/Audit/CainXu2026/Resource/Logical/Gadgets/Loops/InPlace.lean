@@ -33,39 +33,39 @@ open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le 
 
 `qclaInPlace`, `qclaInPlaceStd`, `qclaPieceAdd`, `qclaPieceAddC`.
 
-**THE ONE PIECE OF REAL MATHEMATICS HERE IS `lgM1`.**  `mod-2n-sec` runs the carry tree at
-width `n − 1`, so its count is in `w(n−1)` and `⌊log(n−1)⌋` — a SECOND log.  An earlier note in the
-`.prog` predicted that this forces a second log PARAMETER threaded through `qclaPieceAdd` /
+**The one piece of real mathematics here is `lgM1`.**  `mod-2n-sec` runs the carry tree at
+width `n − 1`, so its count is in `w(n−1)` and `⌊log(n−1)⌋` — a second log.  An earlier note in the
+`.prog` predicted that this forces a second log parameter threaded through `qclaPieceAdd` /
 `qclaRunwayAdd` and the `Std` placements; that prediction was wrong, and
-§17a is why: `2^lg ≤ n < 2·2^lg` DETERMINES `⌊log(n−1)⌋`, and the `.prog` writes it in-line as
+§17a is why: `2^lg ≤ n < 2·2^lg` determines `⌊log(n−1)⌋`, and the `.prog` writes it in-line as
 `lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` — an indicator built from truncated subtraction, because
-`GExpr` (the CIRCUIT index language) has no `ilog2` and the `.prog` conditional is parsed at the
+`GExpr` (the circuit index language) has no `ilog2` and the `.prog` conditional is parsed at the
 wrong precedence.
 
-`lgM1_bounds` DISCHARGES THE SIDE CONDITION rather than assuming it: `2^lgM1 ≤ n−1 < 2·2^lgM1`,
-which is what §15's carry-tree lemmas demand at width `n−1`.  IT HAS TWO CASES AND BOTH ARE
-REAL — at `n = 2^lg` the indicator is `0` and `lgM1` reads `lg − 1`, everywhere else it reads `lg`.
+`lgM1_bounds` discharges the side condition rather than assuming it: `2^lgM1 ≤ n−1 < 2·2^lgM1`,
+which is what §15's carry-tree lemmas demand at width `n−1`.  It has two cases and both are
+real — at `n = 2^lg` the indicator is `0` and `lgM1` reads `lg − 1`, everywhere else it reads `lg`.
 `lgM1_switches` measures both branches; a proof that saw only one would be a proof about half the
 widths.
 
-THE OTHER FIVE COLUMNS ARE FREE ONCE `qclaInPlace` IS PRICED.  `qclaInPlaceStd`,
-`qclaPieceAdd` and `qclaPieceAddC` are SINGLE CALLS to it at three different register geometries
+The other five columns are free once `qclaInPlace` is priced.  `qclaInPlaceStd`,
+`qclaPieceAdd` and `qclaPieceAddC` are single calls to it at three different register geometries
 (and the geometry cannot move the vector — `Circ.costN?` prices by constructor).
 
-`2 < n` IS CARRIED EXPLICITLY through every theorem below, and it is not decoration: at `n = 2`
+`2 < n` is carried explicitly through every theorem below, and it is not decoration: at `n = 2`
 steps 6 and 8 are the width-`0` call `qclaInitP(0, …)`, and the Clifford identity
 `n + (n−1) + (n−1) + (n−2) + (n−2) + (n−1) = 6n − 7` is false under ℕ monus below it. -/
 
 /-! ### §17a `lgM1` — the second log, derived rather than threaded -/
 
-/-- ⌊log(n−1)⌋, written the only way the CIRCUIT index language can write it.  `GExpr` has no
-    `ilog2` (it is a SPEC leaf only) and the `.prog` conditional is parsed at the wrong precedence,
+/-- ⌊log(n−1)⌋, written the only way the circuit index language can write it.  `GExpr` has no
+    `ilog2` (it is a spec leaf only) and the `.prog` conditional is parsed at the wrong precedence,
     so the indicator `[n > 2^lg]` is spelled as a truncated subtraction `d − (d − 1)`. -/
 def lgM1N (n lg : Nat) : Nat := lg - 1 + ((n - 2 ^ lg) - (n - 2 ^ lg - 1))
 
-/-- **THE SIDE CONDITION `qclaInPlace` OWES ITS CARRY TREE, DISCHARGED.**
+/-- **The side condition `qclaInPlace` owes its carry tree, discharged.**
     `2^lg ≤ n < 2·2^lg` and `2 < n` force `2^lgM1 ≤ n−1 < 2·2^lgM1`, so §15's lemmas apply at
-    width `n−1`.  TWO CASES AND BOTH ARE REAL: at `n = 2^lg` the indicator is `0` and `lgM1`
+    width `n−1`.  Two cases and both are real: at `n = 2^lg` the indicator is `0` and `lgM1`
     reads `lg − 1`; everywhere else it reads `lg`.  A proof that handled only one would be a
     proof about half the widths. -/
 theorem lgM1_bounds (n lg : Nat) (hn : 2 < n) (hlo : 2 ^ lg ≤ n) (hhi : n < 2 * 2 ^ lg) :
@@ -166,7 +166,7 @@ theorem qclaPieceAddC_defines :
 
 /-! ### §17c The cost witnesses -/
 
-/-- `mod-2n-sec`'s ten steps: `2(n−1)` init-G Toffolis and TWO `(n−1)`-bit carry trees. -/
+/-- `mod-2n-sec`'s ten steps: `2(n−1)` init-G Toffolis and two `(n−1)`-bit carry trees. -/
 def ipToffN (n lg : Nat) : Nat := 2 * (n - 1) + 2 * carryToffN (n - 1) (lgM1N n lg)
 
 def ipCost (n lg : Nat) : Cost :=
@@ -174,7 +174,7 @@ def ipCost (n lg : Nat) : Cost :=
 
 /-! ### §17d The pricing lemmas
 
-`maxHeartbeats` IS RAISED FOR THIS ONE PROOF AND ONLY THIS ONE.  `qclaInPlace`'s body is EIGHT
+`maxHeartbeats` is raised for this one proof and only this one.  `qclaInPlace`'s body is eight
 calls deep in a right-nested `⨾`, so the `elab_seq` chain alone is seven peels and the final
 `Cost` equation carries eight summands; the default budget is not enough to check the `⨾`-tree by
 `whnf`.  Nothing about the proof changes — no `native_decide`, no `decide`, no extra axiom. -/
@@ -376,7 +376,7 @@ theorem ipCliffD_lookup :
           SExpr.add (SExpr.sub (SExpr.mul (.lit 4) (.var "n")) (.lit 5))
                     (SExpr.sub (SExpr.mul (.lit 2) (.var "n")) (.lit 2))⟩) := rfl
 
-/-- `wgt` AT AN ARBITRARY ARGUMENT — `wgt_value` is the `N := .var "n"` instance, and
+/-- `wgt` at an arbitrary argument — `wgt_value` is the `N := .var "n"` instance, and
     `qclaInPlace`'s line needs `wgt(n − 1)`. -/
 theorem wgt_value_at (F : Nat) (c : Ctx) (N : SExpr) (mv : Nat)
     (hN : SExpr.evalF cxDefs (F + 2) c N = ((mv : ℕ) : ℂ)) :
@@ -389,9 +389,9 @@ theorem wgt_value_at (F : Nat) (c : Ctx) (N : SExpr) (mv : Nat)
         (by rw [evalF_var_any]; simp [Ctx.lookupVar]),
       wgt_eq_binWeight]
 
-/-- **`ipToff(n, lg)` READS AS THE CIRCUIT'S OWN TOFFOLI COUNT.**
+/-- **`ipToff(n, lg)` reads as the circuit's own Toffoli count.**
     `mod-2n-sec`, `log-adder.tex:654`: `10n − 6w(n−1) − 6⌊log(n−1)⌋ − 12`; the circuit runs
-    `2(n−1)` init-G Toffolis and TWO `(n−1)`-bit carry trees.  `⌊log(n−1)⌋` is `lgM1N n lg`
+    `2(n−1)` init-G Toffolis and two `(n−1)`-bit carry trees.  `⌊log(n−1)⌋` is `lgM1N n lg`
     only because `lgM1_bounds` says so — that side condition is discharged, not assumed. -/
 theorem ipToff_value_at (F : Nat) (c : Ctx) (A B : SExpr) (nv lgv : Nat)
     (hA : SExpr.evalF cxDefs (F + 4) c A = ((nv : ℕ) : ℂ))
@@ -425,7 +425,7 @@ theorem ipToff_value_at (F : Nat) (c : Ctx) (A B : SExpr) (nv lgv : Nat)
   first | linear_combination -h2 | linear_combination h2
 
 /-- The `.var "n"` / `.var "lg"` instance — the shape §17f's own line writes.  `qclaRunwayAdd`'s
-    line calls the SAME `define` at `plen`, which is why the general form above exists. -/
+    line calls the same `define` at `plen`, which is why the general form above exists. -/
 theorem ipToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
     (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ)) (hlg : c.lookupVar "lg" = ((lgv : ℕ) : ℂ))
     (hgt : 2 < nv) (hlo : 2 ^ lgv ≤ nv) (hhi : nv < 2 * 2 ^ lgv) :
@@ -502,8 +502,8 @@ theorem qclaPieceAddC_resource_is_the_parse :
       , (ResKey.ops, .add (.app "ipToff" [.var "n", .var "lg"])
           (.app "ipCliffD" [.var "n"])) ] := rfl
 
-/-- THE FOUR IN-PLACE COLUMNS SHARE ONE SPEC HALF — the parsed lines are IDENTICAL, so this is
-    stated once over the block and instantiated four times.  It is NOT one theorem about four
+/-- The four in-place columns share one spec half — the parsed lines are identical, so this is
+    stated once over the block and instantiated four times.  It is not one theorem about four
     blocks: each `*_resource_is_the_parse` is its own `rfl` against its own `qparmspec_def`. -/
 theorem ip_spec_half {B : SpecBlock} (dim n lg : Nat)
     (hB : B.resource =
@@ -585,13 +585,13 @@ theorem qclaInPlaceStd_column_is_satisfiable :
   qclaInPlaceStd_R_count_parsed_holds 64 5 2 [("n", 5), ("lg", 2)] 0
     (.var "n") (.var "lg") MapExpr.idM rfl rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-/-- THE `lgM1` INDICATOR REALLY DOES SWITCH, and both branches are exercised: at `n = 4 = 2^2`
+/-- The `lgM1` indicator really does switch, and both branches are exercised: at `n = 4 = 2^2`
     it reads `1`, at `n = 5` it reads `2`.  A proof that only ever saw one branch would be a proof
     about half the widths. -/
 theorem lgM1_switches : lgM1N 4 2 = 1 ∧ lgM1N 5 2 = 2 ∧ lgM1N 8 3 = 2 ∧ lgM1N 9 3 = 3 :=
   ⟨by decide, by decide, by decide, by decide⟩
 
-/-- …and Draper's `mod-2n-sec` count and the circuit's agree at BOTH branches:
+/-- …and Draper's `mod-2n-sec` count and the circuit's agree at both branches:
     `10·4 − 6·w(3) − 6·⌊log 3⌋ − 12 = 40 − 12 − 6 − 12 = 10` and
     `10·5 − 6·w(4) − 6·⌊log 4⌋ − 12 = 50 − 6 − 12 − 12 = 20`. -/
 theorem ip_toffoli_agrees_at_both_branches :

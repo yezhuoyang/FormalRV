@@ -41,10 +41,10 @@ measurement at one size.
 The argument, in five moves, none of which writes a `2ⁿ`-term sum:
 
   1. `dj_front_vector` — the two `H` bands commute past `X n` / `H n` (disjoint wires), so the
-     target is prepared in `|−⟩` FIRST (`xh_prepares_minus`);
-  2. `minusProj_minusAt` lets the `|−⟩` PROJECTOR be inserted into the operator chain, and
+     target is prepared in `|−⟩` first (`xh_prepares_minus`);
+  2. `minusProj_minusAt` lets the `|−⟩` projector be inserted into the operator chain, and
      `pad_comm_minusProj` slides it past the input band;
-  3. `oracle_eq_zprod` — on that eigenspace the whole oracle IS the `Z`-product (§12.5's
+  3. `oracle_eq_zprod` — on that eigenspace the whole oracle is the `Z`-product (§12.5's
      `cnot_minusProj`, lifted over the width by induction);
   4. `hband_sandwich` — `(∏H)(∏Z^{aᵢ})(∏H) = ∏X^{aᵢ}`, purely by disjoint-pad commutation, and
      `xprod_minusAt` then writes the secret onto the input band;
@@ -58,7 +58,7 @@ witnesses at `n = 1, a = 2`.
 
 /-! ## §1. The left-fold operator product -/
 
-/-- `prodAsc M n = M (n−1) · … · M 0` — the ASCENDING product, in which `M 0` acts FIRST.
+/-- `prodAsc M n = M (n−1) · … · M 0` — the ascending product, in which `M 0` acts first.
     This is the shape `Circ.instantiate`'s `unrollAsc` lowers to. -/
 noncomputable def prodAsc {dim : Nat} (M : Nat → Square dim) : Nat → Square dim
   | 0 => 1
@@ -103,7 +103,7 @@ theorem zMat_comm_hMat (dim a j k : Nat) (h : j ≠ k) :
     zMat dim a j * hMat dim k = hMat dim k * zMat dim a j :=
   (hMat_comm_zMat dim a k j (Ne.symm h)).symm
 
-/-- **ONE WIRE: `H · Z^{aᵢ} · H = X^{aᵢ}`.**  Both arms already exist in `Core/PadAction`. -/
+/-- **One wire: `H · Z^{aᵢ} · H = X^{aᵢ}`.**  Both arms already exist in `Core/PadAction`. -/
 theorem hzh_one (dim a k : Nat) (hk : k < dim) :
     hMat dim k * zMat dim a k * hMat dim k = xMat dim a k := by
   unfold hMat zMat xMat
@@ -113,10 +113,10 @@ theorem hzh_one (dim a k : Nat) (hk : k < dim) :
   · rw [ite_eq_right hb, ite_eq_right hb, Matrix.mul_one]
     exact H_H_eq_one dim k hk
 
-/-- **THE BAND SANDWICH, AT AN ABSTRACT WIDTH.**  `(∏H) · (∏Z^{aᵢ}) · (∏H) = ∏X^{aᵢ}`.
+/-- **The band sandwich, at an abstract width.**  `(∏H) · (∏Z^{aᵢ}) · (∏H) = ∏X^{aᵢ}`.
 
-    This is where "the state is a PRODUCT throughout" becomes a theorem rather than a picture:
-    the argument is entirely a commutation of DISJOINT single-wire pads, and no `2ⁿ`-term sum is
+    This is where "the state is a product throughout" becomes a theorem rather than a picture:
+    the argument is entirely a commutation of disjoint single-wire pads, and no `2ⁿ`-term sum is
     ever written down. -/
 theorem hband_sandwich (dim a : Nat) : ∀ n, n ≤ dim →
     prodAsc (hMat dim) n * prodAsc (zMat dim a) n * prodAsc (hMat dim) n
@@ -160,7 +160,7 @@ theorem hband_sandwich (dim a : Nat) : ∀ n, n ≤ dim →
 noncomputable def oMat (dim a c : Nat) : Nat → Square dim :=
   fun k => if a.testBit k then uc_eval (BaseUCom.CNOT k c : BaseUCom dim) else 1
 
-/-- **THE ORACLE *IS* THE `Z`-PRODUCT, ON THE `|−⟩` EIGENSPACE.**  ∀ width — the induction
+/-- **The oracle *is* the `Z`-product, on the `|−⟩` eigenspace.**  ∀ width — the induction
     never leaves the operator level, which is the whole point. -/
 theorem oracle_eq_zprod (dim a c : Nat) (hc : c < dim) : ∀ n, (∀ k, k < n → k < dim ∧ k ≠ c) →
     prodAsc (oMat dim a c) n * minusProj c dim = prodAsc (zMat dim a) n * minusProj c dim := by
@@ -262,7 +262,7 @@ theorem recBandAssign_unchanged (f : Nat → Bool) (rec : Nat) : ∀ n, n ≤ re
       rw [update_neq _ k j false (by omega), update_neq _ (rec + k) j _ (hji k (by omega))]
       exact ih (by omega) j (by omega) (fun i hi => hji i (by omega))
 
-/-- The input band is RESET — this is `A1`. -/
+/-- The input band is reset — this is `A1`. -/
 theorem recBandAssign_input (f : Nat → Bool) (rec : Nat) : ∀ n, n ≤ rec → ∀ j, j < n →
     recBandAssign f rec n j = false := by
   intro n
@@ -296,7 +296,7 @@ theorem recBandAssign_rec (f : Nat → Bool) (rec : Nat) : ∀ n, n ≤ rec → 
       · rw [update_neq _ (rec + k) (rec + i) _ (by omega)]
         exact ih (by omega) i (by omega)
 
-/-- **THE JOINT READOUT BAND, AT AN ABSTRACT WIDTH.**  ∀ `dim`, ∀ band base, ∀ width. -/
+/-- **The joint readout band, at an abstract width.**  ∀ `dim`, ∀ band base, ∀ width. -/
 theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
     (∀ i, i < n → i < dim ∧ rec + i < dim ∧ i ≠ rec + i ∧ i ≠ c ∧ rec + i ≠ c) →
     ∀ f : Nat → Bool, (∀ i, i < n → f (rec + i) = false) →
@@ -314,7 +314,7 @@ theorem recBand_minusAt (dim c rec : Nat) : ∀ n, n ≤ rec →
         BaseCom.c_eval_useq,
         ih (by omega) (fun i hi => hw i (by omega)) f (fun i hi => hclear i (by omega))]
       show c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k)) _ = _
-      -- THE |0> CONTRACT, DISCHARGED CELL BY CELL.  Slot `rec + k` is still clear when cell `k`
+      -- The |0> contract, discharged cell by cell.  Slot `rec + k` is still clear when cell `k`
       -- runs: the earlier cells wrote slots `rec + j` for `j < k` and cleared qubits `j < k`, and
       -- `rec + k` is neither.  `recBandAssign_unchanged` is exactly that statement, and it already
       -- existed — the record migration is what made it load-bearing.
@@ -347,11 +347,11 @@ theorem c_eval_foldl_conj {dim : Nat} (cell : Nat → BaseCom dim) (mat : Nat �
 
 /-! ### The three elaborated bands, lowered equationally -/
 
-/-- The `H` band, over an **ARBITRARY** gadget environment.
+/-- The `H` band, over an **arbitrary** gadget environment.
 
 `djGenv` was never a real dependency of this proof — an `H` band contains no calls, so nothing
 here can look a gadget up.  It was hardcoded only because this file had one environment.
-`FormalRV/Examples/DJ/DJ.prog` parses to a DIFFERENT `GadgetEnv`, and without this generalisation the
+`FormalRV/Examples/DJ/DJ.prog` parses to a different `GadgetEnv`, and without this generalisation the
 corpus row would have had to copy the proof (`one-canonical-proof-path-no-second-rail`). -/
 theorem hBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : Nat) (nE : GExpr)
     (off : Nat) :
@@ -405,17 +405,17 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
       rw [ite_eq_right (by simp), ite_eq_right hb, FormalRV.QParam.elab_skip]
       rfl) _
 
-/-- The readout band, over an **ARBITRARY** gadget environment AND an arbitrary record-base
+/-- The readout band, over an **arbitrary** gadget environment and an arbitrary record-base
 expression.
 
-`FormalRV/Examples/DJ/DJ.prog` needs BOTH generalisations.  Its header is `program dj[q: n + 1, c: n]`
+`FormalRV/Examples/DJ/DJ.prog` needs both generalisations.  Its header is `program dj[q: n + 1, c: n]`
 where this file's is `program[q: rec + n, c: n]`, and the parser bakes the record base into the
 parsed term — so the corpus program measures into `(n + 1) + i` where this one measures into
-`(rec + n) + i`.  See `CorpusDJ` §2: the two BODIES are character-identical and the two parses are
+`(rec + n) + i`.  See `CorpusDJ` §2: the two bodies are character-identical and the two parses are
 still not the same term.
 
 `hrb` is what the original's closing `rfl` was silently using: the base expression must not
-mention the loop binder.  At `rec + n` and at `n + 1` alike it holds, but it is a REAL side
+mention the loop binder.  At `rec + n` and at `n + 1` alike it holds, but it is a real side
 condition — a base that mentioned `i` would make the record index move with the cell. -/
 theorem recordBand_lower_gen {dim : Nat} (genv : GadgetEnv) (env : VarEnv) (g : Nat) (rb : GExpr)
     (hrb : ∀ m : Nat, rb.eval (("i", m) :: env) [] = rb.eval env []) :
@@ -454,7 +454,7 @@ theorem recordBand_lower_eq {dim : Nat} (env : VarEnv) (g : Nat) :
           (fun acc k => Com.useq acc (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (djRecBase env + k))) Com.cskip) := by
   rw [FormalRV.QParam.elab_forRange]
   rw [lower_unrollAsc_eq (cell := fun k =>
-        -- the QUBIT index carries the offset, the RECORD index does not — that asymmetry is the
+        -- the qubit index carries the offset, the record index does not — that asymmetry is the
         -- lowering's, and writing `0 + …` on the record here would simply not be the emitted term.
         FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim (0 + (0 + k)) (djRecBase env + (0 + k))) (fun k => by
     rw [Circ.mzInto, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
@@ -487,7 +487,7 @@ theorem djOracle_lower_eq0 {dim : Nat} (env : VarEnv) (f : Nat) :
 
 /-! ## §7. The whole program: lowering, channel, and the Born read-off -/
 
-/-- The six components of the lowered Deutsch–Jozsa program, at an ABSTRACT `dim` and `env`. -/
+/-- The six components of the lowered Deutsch–Jozsa program, at an abstract `dim` and `env`. -/
 theorem djProg_lower_eq {dim : Nat} (env : VarEnv) :
     (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0
       = some (Com.useq
@@ -544,12 +544,12 @@ theorem xh_prepares_minus (dim n : Nat) (hn : n < dim) (f : Nat → Bool) (hf : 
   simp only [Bool.not_false, ite_true]
   rfl
 
-/-- **THE FRONT.**  Every `H`, the `X`, and the whole oracle, on `|0…0⟩`, at ABSTRACT `n`
-    and ABSTRACT secret `a` — and the result is a `|−⟩` on the target with the SECRET written on
+/-- **The front.**  Every `H`, the `X`, and the whole oracle, on `|0…0⟩`, at abstract `n`
+    and abstract secret `a` — and the result is a `|−⟩` on the target with the secret written on
     the input band.
 
     No `2ⁿ`-term sum is written anywhere: the oracle is collapsed to the `Z`-product by
-    `oracle_eq_zprod` at the OPERATOR level, and the two `H` bands then meet it as
+    `oracle_eq_zprod` at the operator level, and the two `H` bands then meet it as
     `H · Z^{aᵢ} · H = X^{aᵢ}` per wire. -/
 theorem dj_front_vector (dim n a : Nat) (hn : n < dim) :
     prodAsc (hMat dim) n *
@@ -567,7 +567,7 @@ theorem dj_front_vector (dim n a : Nat) (hn : n < dim) :
   have hBP : prodAsc (hMat dim) n * minusProj n dim
       = minusProj n dim * prodAsc (hMat dim) n :=
     prodAsc_comm _ _ n (fun j hj => pad_comm_minusProj dim j n (by omega) _)
-  -- move the FIRST band out past `X n` and `H n` (disjoint wires)
+  -- move the first band out past `X n` and `H n` (disjoint wires)
   rw [← Matrix.mul_assoc (uc_eval (BaseUCom.X n : BaseUCom dim)), ← hBX, Matrix.mul_assoc,
     ← Matrix.mul_assoc (uc_eval (BaseUCom.H n : BaseUCom dim)), ← hBH, Matrix.mul_assoc,
     xh_prepares_minus dim n hn _ rfl]
@@ -590,22 +590,22 @@ theorem dj_front_vector (dim n a : Nat) (hn : n < dim) :
 /-! ## §8. `S_holds` -/
 
 /-- The final basis assignment: the secret's low `n` bits, moved onto the record band.
-    The band base is `djRecBase env`; `recBandAssign` still takes it as a PARAMETER. -/
+    The band base is `djRecBase env`; `recBandAssign` still takes it as a parameter. -/
 def djFinal (env : VarEnv) : Nat → Bool :=
   recBandAssign (bandAssign (djA env) (fun _ => false) (djN env)) (djRecBase env) (djN env)
 
-/-- **THE WHOLE CHANNEL, OVER THE LOWERED FORM AND AN ARBITRARY RECORD BASE.**
+/-- **The whole channel, over the lowered form and an arbitrary record base.**
 
-`dj_channel` below reads as though it depends on `djGenv`/`djProg`, but the dependency is ONE
+`dj_channel` below reads as though it depends on `djGenv`/`djProg`, but the dependency is one
 rewrite: `djProg_lower_eq` turns `hC` into the explicit six-component `Com`, and every step after
 that is about that `Com` alone.  Stated here over the lowered form directly, so a program that
-lowers to the same shape at a DIFFERENT record base gets the same theorem —
+lowers to the same shape at a different record base gets the same theorem —
 `FormalRV/Examples/DJ/DJ.prog` is exactly that program, with base `n + 1` where this file has `rec + n`
 (`CorpusDJ` §2).
 
-THE HYPOTHESES ARE THE NUMERIC CONTENT OF `dj_W`, nothing more: the band is non-empty, the target
-wire fits, the record band sits STRICTLY above the data band, and it fits.  `djN env < rb` must be
-STRICT — at `rb = djN env` the first record slot IS the `|−⟩` wire and `recBand_minusAt`'s
+The hypotheses are the numeric content of `dj_W`, nothing more: the band is non-empty, the target
+wire fits, the record band sits strictly above the data band, and it fits.  `djN env < rb` must be
+strict — at `rb = djN env` the first record slot is the `|−⟩` wire and `recBand_minusAt`'s
 `rec + i ≠ c` fails at `i = 0`. -/
 theorem dj_channel_lowered (dim : Nat) (env : VarEnv) (rb : Nat)
     (hn : 0 < djN env) (hnd : djN env + 1 ≤ dim)
@@ -649,7 +649,7 @@ theorem dj_channel_lowered (dim : Nat) (env : VarEnv) (rb : Nat)
     · rw [ite_eq_left hb, ite_eq_left hb]; rfl
     · rw [ite_eq_right hb, ite_eq_right hb]; show ρ = _; simp
   simp only [BaseCom.c_eval_useq, BaseCom.c_eval_embedU]
-  -- every rewrite is given its arguments EXPLICITLY: the chain is nested five deep and `rw`
+  -- every rewrite is given its arguments explicitly: the chain is nested five deep and `rw`
   -- otherwise fires outside-in, on the wrong band.
   set v0 := f_to_vec dim (fun _ => false) with hv0
   set B := prodAsc (hMat dim) (djN env) with hB
@@ -665,15 +665,15 @@ theorem dj_channel_lowered (dim : Nat) (env : VarEnv) (rb : Nat)
     hHB ((O * (Hn * (Xn * (B * v0)))) * (O * (Hn * (Xn * (B * v0))))ᴴ),
     conj_outer_product B (O * (Hn * (Xn * (B * v0)))),
     dj_front_vector dim (djN env) (djA env) hnlt]
-  -- THE RECORD BAND IS CLEAR WHEN THE READOUT STARTS, and it has to be SAID.  The state
+  -- The record band is clear when the readout starts, and it has to be said.  The state
   -- reaching the band is `minusAt dim n (bandAssign a (fun _ => false) n)`, and `bandAssign` only
   -- touches wires `< n`; with `n < rb` every slot `rb + i` is still `false`.
   exact recBand_minusAt dim (djN env) rb (djN env) (by omega)
     (fun i hi => ⟨by omega, by omega, by omega, by omega, by omega⟩) _
     (fun i hi => by simp [bandAssign]; omega)
 
-/-- **THE WHOLE CHANNEL, AT ABSTRACT `dim`, `n`, `a`, `rec`** — this file's program, as the
-    lowered-form theorem at its own record base.  `djFinal` IS
+/-- **The whole channel, at abstract `dim`, `n`, `a`, `rec`** — this file's program, as the
+    lowered-form theorem at its own record base.  `djFinal` is
     `recBandAssign (bandAssign …) (djRecBase env) (djN env)` by definition, so nothing adapts. -/
 theorem dj_channel (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom dim)
     (hC : (elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C) :
@@ -701,7 +701,7 @@ theorem djFinal_rec (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (i : Nat) (hi
     simp
   rw [h1, h2, Bool.false_xor]
 
-/-- **DISCHARGED — `DJObligations.S_holds`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted
+/-- **Discharged — `DJObligations.S_holds`.**  ∀ `dim`, ∀ `env`, at every `W`-admitted
     point: the record band reads all-zero with probability `1` when the secret is `0`, and with
     probability `0` otherwise. -/
 theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom dim)
@@ -762,11 +762,11 @@ theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
 /-! ### §12.7 `A_holds`, `N_moves_holds`, and the bundle — eight of nine
 
 Both fall out of `§12.6`'s channel: `A` is three projector facts about `minusAt dim n (djFinal env)`,
-and `N_moves` is `S_holds` INSTANTIATED at the two demo environments plus the `CB ≠ CC` conjunct
+and `N_moves` is `S_holds` instantiated at the two demo environments plus the `CB ≠ CC` conjunct
 (which `S` does not imply, and which is what makes `N` a guard rather than a corollary).
 -/
 
-/-- A `Z`-basis projector ON the `|−⟩` wire keeps HALF the amplitude — it is not the identity. -/
+/-- A `Z`-basis projector on the `|−⟩` wire keeps half the amplitude — it is not the identity. -/
 theorem proj_minusAt_own (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
     BaseUCom.proj c dim false * minusAt dim c f
       = (Real.sqrt 2 / 2 : ℂ) • f_to_vec dim (update f c false) := by
@@ -784,7 +784,7 @@ theorem trace_half (dim : Nat) (g : Nat → Bool) :
       FormalRV.Shor.ProgramAdapters.CircBornRail.trace_pureOf dim g,
     FormalRV.Shor.MeasuredANDUncompute.star_sqrt2_half, mul_one, sqrt2_div2_sq]
 
-/-- **DISCHARGED — `DJObligations.A_holds`.**  All three clauses, ∀ `dim`, ∀ `env`. -/
+/-- **Discharged — `DJObligations.A_holds`.**  All three clauses, ∀ `dim`, ∀ `env`. -/
 theorem dj_A_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) : dj_A dim env := by
   have hw' := hw
   obtain ⟨hn, hnd, hrd, hnr, _ha⟩ := (dj_W_eq dim env).mp hw
@@ -802,7 +802,7 @@ theorem dj_A_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) : dj_A dim env
   · -- A2: the target is in |−⟩
     rw [conj_outer_product (minusProj (djN env) dim) (minusAt dim (djN env) (djFinal env)),
       minusProj_minusAt dim (djN env) hnlt]
-  · -- A3: …and it is NOT in |0⟩
+  · -- A3: …and it is not in |0⟩
     intro heq
     rw [conj_outer_product (BaseUCom.proj (djN env) dim false)
         (minusAt dim (djN env) (djFinal env)),
@@ -811,7 +811,7 @@ theorem dj_A_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) : dj_A dim env
     rw [heq, trace_minusAt dim (djN env) hnlt (djFinal env)] at h2
     norm_num at h2
 
-/-- **DISCHARGED — `DJObligations.N_moves_holds`.** -/
+/-- **Discharged — `DJObligations.N_moves_holds`.** -/
 theorem dj_N_moves_holds : dj_N_moves := by
   refine ⟨_, _, djProg_lower_eq (dim := 10) djEnvBalanced,
     djProg_lower_eq (dim := 10) djEnvConstant, ?_, ?_, ?_⟩
@@ -825,19 +825,19 @@ theorem dj_N_moves_holds : dj_N_moves := by
     rw [dj_S, show djRecBase djEnvConstant = 7 from rfl, show djN djEnvConstant = 3 from rfl,
       show djA djEnvConstant = 0 from rfl] at hS
     simpa using! hS
-  · -- the two demos are DIFFERENT lowered programs: the balanced one carries one more
+  · -- the two demos are different lowered programs: the balanced one carries one more
     -- operation, namely the single oracle `CNOT` that `a = 1` emits and `a = 0` does not
     intro h
     have hc : (21 : Nat) = 20 := congrArg (comOps (dim := 10)) h
     omega
 
-/-- **THE BUNDLE, MODULO ONE FIELD.**  Eight of the nine `DJObligations` are now theorems;
-    `R_depth_holds` is the only hypothesis left, and it is the ASAP-scheduler line — a RESOURCE
+/-- **The bundle, modulo one field.**  Eight of the nine `DJObligations` are now theorems;
+    `R_depth_holds` is the only hypothesis left, and it is the ASAP-scheduler line — a resource
     obligation on the independent path, with no semantic content.
 
     ⇒ `djSpec (djObligations_of_R_depth h)` is a `GadgetSpec` for Deutsch–Jozsa under exactly that
     one assumption, so every §8 payoff theorem (`djSpec_S_on_the_circuit`, `djSpec_R_at_every_env`,
-    `dj_decides_constancy`) now says something about the CIRCUIT and not only about a hypothesis. -/
+    `dj_decides_constancy`) now says something about the circuit and not only about a hypothesis. -/
 def djObligations_of_R_depth (h : dj_R_depth) : DJObligations where
   lowers          := dj_lowers_holds
   loopsLive       := dj_loopsLive_holds
@@ -849,9 +849,9 @@ def djObligations_of_R_depth (h : dj_R_depth) : DJObligations where
   N_moves_holds   := dj_N_moves_holds
   N_refuted       := dj_N_refuted_holds
 
-/-- **THE PAYOFF, NOW ABOUT THE CIRCUIT.**  Under `dj_R_depth` alone: at every `W`-admitted
+/-- **The payoff, now about the circuit.**  Under `dj_R_depth` alone: at every `W`-admitted
     parameter point the elaboration of `FormalRV.QParamSpec.Programs.dj` lowers, does at least one operation,
-    and its record band reads all-zero with probability `1` iff `f_a` is CONSTANT — with ONE oracle
+    and its record band reads all-zero with probability `1` iff `f_a` is constant — with one oracle
     query.  ∀ `dim`, ∀ `n`, ∀ `a`, ∀ `rec`. -/
 theorem dj_decides_constancy_of_R_depth (h : dj_R_depth) (dim : Nat) (env : VarEnv)
     (hw : dj_W dim env) :

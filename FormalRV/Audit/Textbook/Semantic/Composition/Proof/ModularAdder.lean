@@ -146,14 +146,14 @@ not composable (§13) — is §N.22–§N.24. -/
 
 /-! ## the beauregard arithmetic — `cAddModN`'s only real mathematics -/
 
-/-- **THE MODULAR ADDER'S CORRECTNESS, AS PURE ARITHMETIC.**
+/-- **The modular adder's correctness, as pure arithmetic.**
 
 `cAddModN` runs `acc += d*cst`, `flag ^= (acc ≥ N)`, `acc -= N if flag`, `flag ^= d*(acc ≥ cst)`,
-`flag ^= d`.  This says the accumulator ends at `(u + d*cst) % N` AND the flag ends at ZERO —
+`flag ^= d`.  This says the accumulator ends at `(u + d*cst) % N` and the flag ends at zero —
 the second half is the whole point, because a flag left dirty is not an uncompute.
 
 Every hypothesis is load-bearing and each comes from the block's own `requires`/binders:
-`2*N ≤ 2^bits` is what stops the FIRST addition wrapping (`u + d*cst < 2N ≤ 2^bits`), and
+`2*N ≤ 2^bits` is what stops the first addition wrapping (`u + d*cst < 2N ≤ 2^bits`), and
 `cst < N` together with `u < N` is what makes the flag cancel — with `cst ≥ N` the
 `ctrlCompare` step reads the wrong side of the comparison and the flag survives. -/
 theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
@@ -167,7 +167,7 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
               ((u + (if bd then 1 else 0)*C) % 2^bits
                 + (if decide (N ≤ (u + (if bd then 1 else 0)*C) % 2^bits) then 1 else 0)
                   * (2^bits - N)) % 2^bits))) bd = false := by
-  -- the FIRST addition does not wrap
+  -- the first addition does not wrap
   have hsum : u + (if bd then 1 else 0)*C < 2^bits := by
     cases bd
     · simp; omega
@@ -181,7 +181,7 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
     · simp; omega
     · simp; omega
   by_cases hge : N ≤ a
-  · -- the conditional subtraction FIRES
+  · -- the conditional subtraction fires
     rw [ite_eq_left (by simp [hge]), Nat.one_mul,
         show a + (2^bits - N) = (a - N) + 2^bits from by omega,
         Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : a - N < 2^bits)]
@@ -211,9 +211,9 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
 
 /-! ## §N.22 State normalisation — turning readings into a state map
 
-§13 says the composable unit is the basis ACTION, and §N.21 supplies the mathematics; what was
-missing between them is that the prior design gives its results as READINGS (`cuccaro_target_val`,
-`cuccaro_read_val`, the carry) rather than as an equation between STATES.  A composite cannot
+§13 says the composable unit is the basis action, and §N.21 supplies the mathematics; what was
+missing between them is that the prior design gives its results as readings (`cuccaro_target_val`,
+`cuccaro_read_val`, the carry) rather than as an equation between states.  A composite cannot
 consume three numbers — the next statement takes a state.
 
 `prep_normalises` and `adder_normalises` close that gap: each maps one `cuccaro_input_F` to
@@ -221,11 +221,11 @@ another, so a whole `condAdd` chain collapses to an arithmetic step on `(a, b)`.
 by `funext` over `input_F_cases` — every wire is the carry, an odd (`b`) wire, an even (`a`) wire,
 or outside the block, and there is no fifth case.
 
-`prep_normalises` is used TWICE per `condAdd`, in opposite directions: to LOAD (`a: 0 → K`) and
-to CLEAR (`a: K → 0`).  Both are the same lemma because the gate XORs — `K ^^^ K = 0` is the
+`prep_normalises` is used twice per `condAdd`, in opposite directions: to load (`a: 0 → K`) and
+to clear (`a: K → 0`).  Both are the same lemma because the gate XORs — `K ^^^ K = 0` is the
 uncompute. -/
 
-/-- off the block, `cuccaro_input_F` is `false` — for ANY `a`, `b` under `2^bits`. -/
+/-- off the block, `cuccaro_input_F` is `false` — for any `a`, `b` under `2^bits`. -/
 theorem input_F_out (B bits a b q : Nat) (ha : a < 2^bits) (hb : b < 2^bits)
     (hout : q < B ∨ B + 2*bits + 1 ≤ q) :
     cuccaro_input_F B false a b q = false := by
@@ -256,10 +256,10 @@ theorem input_F_cases (B bits q : Nat) :
   · exact Or.inr (Or.inr (Or.inl ⟨(q - B - 1) / 2, by omega, by omega⟩))
   · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨(q - B - 2) / 2, by omega, by omega⟩)))
 
-/-- **THE PREPARE GATE, NORMALISED.**  `cuccaro_prepareConstRead` XORs the constant into the
+/-- **The prepare gate, normalised.**  `cuccaro_prepareConstRead` XORs the constant into the
     `a` register and touches nothing else, so it maps one `cuccaro_input_F` to another.  This is
-    what lets a `condAdd`-shaped chain be read as a STATE MAP rather than a per-cell argument —
-    and it is used twice per `condAdd`: once to LOAD (`a = 0 → K`) and once to CLEAR
+    what lets a `condAdd`-shaped chain be read as a state map rather than a per-cell argument —
+    and it is used twice per `condAdd`: once to load (`a = 0 → K`) and once to clear
     (`a = K → 0`), since `K ^^^ K = 0`. -/
 theorem prep_normalises (bits B K a b : Nat) (hK : K < 2^bits) (ha : a < 2^bits)
     (hb : b < 2^bits) :
@@ -281,9 +281,9 @@ theorem prep_normalises (bits B K a b : Nat) (hK : K < 2^bits) (ha : a < 2^bits)
         input_F_out B bits a b q ha hb (Or.inr h),
         input_F_out B bits (a ^^^ K) b q hxor hb (Or.inr h)]
 
-/-- **THE ADDER, NORMALISED.**  `cuccaro_adder_correct_full` gives three READINGS (target,
-    read register, carry); this turns them into ONE state equation, which is what a composite
-    needs — the next statement consumes a STATE, not three numbers. -/
+/-- **The adder, normalised.**  `cuccaro_adder_correct_full` gives three readings (target,
+    read register, carry); this turns them into one state equation, which is what a composite
+    needs — the next statement consumes a state, not three numbers. -/
 theorem adder_normalises (bits B a b : Nat) (ha : a < 2^bits) (hb : b < 2^bits) :
     Gate.applyNat (cuccaro_n_bit_adder_full bits B) (cuccaro_input_F B false a b)
       = cuccaro_input_F B false a ((a + b) % 2^bits) := by
@@ -312,16 +312,16 @@ theorem adder_normalises (bits B a b : Nat) (ha : a < 2^bits) (hb : b < 2^bits) 
 
 /-! ## the `condAdd` step -/
 
-/-- **`condAdd` AS A STATE MAP** — the template every `cAddModN` statement follows.
+/-- **`condAdd` as a state map** — the template every `cAddModN` statement follows.
 
-**THE CONTROL AND THE SPECTATOR ARE BOTH PARAMETERS, and that is not cosmetic.**  Inside
-`cAddModN` the two off-block wires SWAP ROLES: `condAdd(…, ctrl)` is controlled by `ctrl` with
-`flag` a spectator, and `condSub(…, flag)` is the SAME gadget controlled by `flag` with `ctrl` a
+**The control and the spectator are both parameters, and that is not cosmetic.**  Inside
+`cAddModN` the two off-block wires SWAP roles: `condAdd(…, ctrl)` is controlled by `ctrl` with
+`flag` a spectator, and `condSub(…, flag)` is the same gadget controlled by `flag` with `ctrl` a
 spectator.  A lemma that fixed either wire would serve one statement and not the other.
 
-The spectator can only be pulled out through the two `Gate`s (§12d); it CANNOT be pulled out
-through `pmF`, because `pmF` READS its control wire — that is what `pmF_eq_prep` is for, and it
-must be applied BEFORE any update is moved. -/
+The spectator can only be pulled out through the two `Gate`s (§12d); it cannot be pulled out
+through `pmF`, because `pmF` reads its control wire — that is what `pmF_eq_prep` is for, and it
+must be applied before any update is moved. -/
 theorem condAdd_step (bits B C W1 W2 v : Nat) (b1 b2 : Bool)
     (hC : C < 2^bits) (hv : v < 2^bits)
     (hW1 : W1 < B ∨ B + 2*bits + 1 ≤ W1)
@@ -344,14 +344,14 @@ theorem condAdd_step (bits B C W1 W2 v : Nat) (b1 b2 : Bool)
     prepareConstRead_within B (B + 2*bits + 1) B _ bits (le_refl B) (by omega)
   have hAw : gWithin B (B + 2*bits + 1) (cuccaro_n_bit_adder_full bits B) :=
     cuccaro_adder_within bits B B (B + 2*bits + 1) (le_refl B) (by omega)
-  -- STEP 1 — the controlled prepare LOADS `b1 * C`
+  -- Step 1 — the controlled prepare loads `b1 * C`
   have h1 : pmF B C W1 bits (update (update (cuccaro_input_F B false 0 v) W1 b1) W2 b2)
       = update (update (cuccaro_input_F B false (if b1 then C else 0) v) W1 b1) W2 b2 := by
     rw [pmF_eq_prep B C W1 bits _ hW1b, update_neq _ _ _ _ hne.symm, update_eq,
         applyNat_update_out B (B + 2*bits + 1) _ hPw _ W2 b2 hW2,
         applyNat_update_out B (B + 2*bits + 1) _ hPw _ W1 b1 hW1,
         prep_normalises bits B _ 0 v hKb (Nat.two_pow_pos bits) hv, Nat.zero_xor]
-  -- STEP 2 — the adder, then STEP 3 — the second prepare CLEARS
+  -- Step 2 — the adder, then step 3 — the second prepare clears
   rw [h1, applyNat_update_out B (B + 2*bits + 1) _ hAw _ W2 b2 hW2,
       applyNat_update_out B (B + 2*bits + 1) _ hAw _ W1 b1 hW1,
       adder_normalises bits B _ v hKb hv,
@@ -363,26 +363,26 @@ theorem condAdd_step (bits B C W1 W2 v : Nat) (b1 b2 : Bool)
 /-! ## §N.23 The other four steps — `cAddModN`'s five statements, all as state maps
 
 With §N.22's `condAdd_step` these are the five, and every one has the same shape: the block is
-restored and only the FLAG moves.  `compare_mid` is the part `compareConst` and `ctrlCompare`
-SHARE — it stops one statement short, because the two differ in exactly the closing prepare
-(`compareConst` closes with an UNCONTROLLED `ccPrep`, `ctrlCompare` with a CONTROLLED `pmF`).
+restored and only the flag moves.  `compare_mid` is the part `compareConst` and `ctrlCompare`
+share — it stops one statement short, because the two differ in exactly the closing prepare
+(`compareConst` closes with an uncontrolled `ccPrep`, `ctrlCompare` with a controlled `pmF`).
 
-Splitting there is not tidiness: it is what leaves the control's value as the OUTERMOST update,
+Splitting there is not tidiness: it is what leaves the control's value as the outermost update,
 which is the only reason `pmF_eq_prep` can fire on the closing statement at all.
 
-`rw` picks the FIRST match, and in `ctrlCompare_step` BOTH the inner and the outer `pmF` match
+`rw` picks the first match, and in `ctrlCompare_step` both the inner and the outer `pmF` match
 `pmF_eq_prep`.  Pin the inner one by passing its state explicitly, or the rewrite silently lands on
 the wrong statement.
 
-`ctrlCompare_step` needs NO case split on the control: the `d = 0` branch comes out as
+`ctrlCompare_step` needs no case split on the control: the `d = 0` branch comes out as
 "compare against `2^bits`", which every `v < 2^bits` fails — the same trick as §N.16. -/
 
-/-- the COMPARE shape, up to but NOT including the closing prepare.
+/-- the compare shape, up to but not including the closing prepare.
 
-The two users differ ONLY in that last statement — `compareConst` closes with an UNCONTROLLED
-`ccPrep`, `ctrlCompare` with a CONTROLLED `pmF` — so the shared part has to stop here.  Splitting
+The two users differ only in that last statement — `compareConst` closes with an uncontrolled
+`ccPrep`, `ctrlCompare` with a controlled `pmF` — so the shared part has to stop here.  Splitting
 it at this point is what lets `pmF_eq_prep` fire on the closing statement with the control's value
-still visible as the OUTERMOST update. -/
+still visible as the outermost update. -/
 theorem compare_mid (bits B M FL CT v : Nat) (bf bd : Bool)
     (hM0 : 0 < M) (hMb : M ≤ 2^bits) (hv : v < 2^bits)
     (hFL : FL < B ∨ B + 2*bits + 1 ≤ FL) (hCT : CT < B ∨ B + 2*bits + 1 ≤ CT)
@@ -422,7 +422,7 @@ theorem compare_mid (bits B M FL CT v : Nat) (bf bd : Bool)
               (Gate.applyNat (ccPrep bits B M) (cuccaro_input_F B false 0 v)) from rfl,
       cuccaro_maj_chain_inv_after_chain_eq_id bits B _]
 
-/-- `compareConst`'s step: the block is restored and only the FLAG moves. -/
+/-- `compareConst`'s step: the block is restored and only the flag moves. -/
 theorem compareConst_step (bits B N FL CT v : Nat) (bf bd : Bool)
     (hN0 : 0 < N) (hNb : N ≤ 2^bits) (hv : v < 2^bits)
     (hFL : FL < B ∨ B + 2*bits + 1 ≤ FL) (hCT : CT < B ∨ B + 2*bits + 1 ≤ CT)
@@ -441,8 +441,8 @@ theorem compareConst_step (bits B N FL CT v : Nat) (bf bd : Bool)
       applyNat_update_out B (B + 2*bits + 1) _ hPw _ FL _ hFL,
       prepareConstRead_involutive]
 
-/-- `ctrlCompare`'s step.  Both prepares are CONTROLLED, so `pmF_eq_prep` fires twice — and the
-    SECOND time only works because `compare_mid` leaves the control's value as the OUTERMOST
+/-- `ctrlCompare`'s step.  Both prepares are controlled, so `pmF_eq_prep` fires twice — and the
+    second time only works because `compare_mid` leaves the control's value as the outermost
     update.  The `d = 0` branch comes out as "compare against `2^bits`", which every `v < 2^bits`
     fails, so no case split on the control is needed until the very last step. -/
 theorem ctrlCompare_step (bits B C CT FL v : Nat) (bf bd : Bool)
@@ -500,24 +500,24 @@ theorem cx_step (B FL CT v : Nat) (bf bd : Bool) (hne : CT ≠ FL) :
 
 §N.22 and §N.23 turned each statement into a state map; this chains them and discharges the
 result with §N.21's arithmetic.  The accumulator lands on `(u + d*cst) % N` **and the flag returns
-to ZERO** — both halves fall out of one `cAddModN_arith`.
+to zero** — both halves fall out of one `cAddModN_arith`.
 
-**THE TWO OFF-BLOCK WIRES CHANGE NESTING ORDER BETWEEN STATEMENTS, and that is not avoidable.**
-`condAdd_step` wants its CONTROL as the inner update and its spectator outer.  Statement 1 is
+**The two off-block wires change nesting order between statements, and that is not avoidable.**
+`condAdd_step` wants its control as the inner update and its spectator outer.  Statement 1 is
 controlled by `ctrl`, statement 3 by `flag` — so the state has to be commuted once, between steps 1
-and 2, and NOT again.  Commuting where it is not needed is just as fatal as omitting it: the step
+and 2, and not again.  Commuting where it is not needed is just as fatal as omitting it: the step
 lemma then fails to match and the error points at the wrong statement.
 
-`rw [hval, hflag]` FAILS while `rw [hflag, hval]` succeeds.  The accumulator value occurs INSIDE
+`rw [hval, hflag]` fails while `rw [hflag, hval]` succeeds.  The accumulator value occurs inside
 the flag expression (the final `ctrlCompare` compares against it), so rewriting the accumulator
-first destroys the flag lemma's left-hand side.  Discharge the flag FIRST.
+first destroys the flag lemma's left-hand side.  Discharge the flag first.
 
 `condAdd_step` produces `(K + v) % 2^bits` and the arithmetic is stated as
-`(v + K*1) % 2^bits`; the two differ in argument order AND in whether the `if` carries the constant
+`(v + K*1) % 2^bits`; the two differ in argument order and in whether the `if` carries the constant
 or a `1`.  One `hform` bridges both. -/
 
-/-- **`cAddModN`'s BODY, AS ONE STATE MAP.**  Five steps composed and discharged by
-    §N.21's arithmetic: the accumulator lands on `(u + d*cst) % N` and the flag RETURNS TO ZERO. -/
+/-- **`cAddModN`'s body, as one state map.**  Five steps composed and discharged by
+    §N.21's arithmetic: the accumulator lands on `(u + d*cst) % N` and the flag returns to zero. -/
 theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
     (hN0 : 0 < N) (h2N : 2*N ≤ 2^bits) (hC0 : 0 < C) (hCN : C < N) (hu : u < N)
     (hFL : FL < B ∨ B + 2*bits + 1 ≤ FL) (hCT : CT < B ∨ B + 2*bits + 1 ≤ CT)
@@ -547,7 +547,7 @@ theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
   have hNb : N ≤ 2^bits := by omega
   have hub : u < 2^bits := by omega
   have hKb : (2:Nat)^bits - N < 2^bits := by have := Nat.two_pow_pos bits; omega
-  -- STEP 1 — `condAdd`, controlled by `ctrl`; the flag is the SPECTATOR here
+  -- Step 1 — `condAdd`, controlled by `ctrl`; the flag is the spectator here
   have h1 : pmF B C CT bits (Gate.applyNat (cuccaro_n_bit_adder_full bits B)
         (pmF B C CT bits
           (update (update (cuccaro_input_F B false 0 u) CT bd) FL false)))
@@ -557,17 +557,17 @@ theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
   rw [h1, FormalRV.Framework.update_comm _ CT FL _ _ hne]
   set v1 := ((if bd then C else 0) + u) % 2^bits with hv1
   have hv1b : v1 < 2^bits := Nat.mod_lt _ (Nat.two_pow_pos bits)
-  -- STEP 2 — `compareConst`
+  -- Step 2 — `compareConst`
   rw [compareConst_step bits B N FL CT v1 false bd hN0 hNb hv1b hFL hCT hne]
-  -- STEP 3 — `condSub` = `condAdd` at `2^bits - N`, controlled by the FLAG
+  -- Step 3 — `condSub` = `condAdd` at `2^bits - N`, controlled by the flag
   rw [condAdd_step bits B (2^bits - N) FL CT v1 (xor false (decide (N ≤ v1))) bd
         hKb hv1b hFL hCT hne]
   set v2 := ((if xor false (decide (N ≤ v1)) then 2^bits - N else 0) + v1) % 2^bits with hv2
   have hv2b : v2 < 2^bits := Nat.mod_lt _ (Nat.two_pow_pos bits)
-  -- STEP 4 — `ctrlCompare`
+  -- Step 4 — `ctrlCompare`
   rw [ctrlCompare_step bits B C CT FL v2 (xor false (decide (N ≤ v1))) bd
         hC0 (by omega) hv2b hFL hCT hne]
-  -- STEP 5 — the closing `CX(ctrl, flag)`
+  -- Step 5 — the closing `CX(ctrl, flag)`
   rw [show (fun g => update g FL (xor (g FL) (g CT)))
             (update (update (cuccaro_input_F B false 0 v2) FL
               (xor (xor false (decide (N ≤ v1))) (bd && decide (C ≤ v2)))) CT bd)
@@ -579,7 +579,7 @@ theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
                   (xor (xor false (decide (N ≤ v1))) (bd && decide (C ≤ v2)))) CT bd) CT))
           from rfl,
       cx_step B FL CT v2 _ bd hne]
-  -- the ARITHMETIC closes both halves at once
+  -- the arithmetic closes both halves at once
   obtain ⟨hval, hflag⟩ := cAddModN_arith bits N C u bd hN0 h2N hC0 hCN hu
   have hform : ∀ (c : Bool) (X : Nat),
       ((if c then 2^bits - N else 0) + X) % 2^bits
@@ -630,7 +630,7 @@ theorem cAddModN_ensures : shCAddModNReq.ensures
         (SExpr.add (.var "u") (SExpr.mul (.var "d") (.var "cst"))) (.var "N"))) } := rfl
 
 /-- the `assumes` state.  The flag is `|0⟩` — a `ketConst`, not the `|f⟩` every other row
-    carries — so `condAdd_basisOf` does NOT apply and the bridge is redone for this shape. -/
+    carries — so `condAdd_basisOf` does not apply and the bridge is redone for this shape. -/
 theorem cn_basisOf (F : Nat) (c : Ctx) (B bits FL CT w jd : Nat) (val : SExpr)
     (hb : SExpr.evalF shDefs F c (SExpr.var "base") = (B : ℂ))
     (hn : SExpr.evalF shDefs F c (SExpr.var "bits") = (bits : ℂ))
@@ -780,7 +780,7 @@ theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
   have hdN : jd = (if Nat.testBit jd 0 then 1 else 0) := by interval_cases jd <;> simp
   have hVb : (ju + (if Nat.testBit jd 0 then 1 else 0) * C) % N < 2^bits := by
     have := Nat.mod_lt (ju + (if Nat.testBit jd 0 then 1 else 0) * C) hN0; omega
-  -- the ASSUMES state, and the CHAIN
+  -- the assumes state, and the chain
   have hs0 := cn_basisOf F cc B bits FL CT ju jd (.var "u") (hb _) (hn _)
     (valN_toN (hu _)) (hdv _) (hFLe _) (hCTe _) hjub hFLout
   have hchain := cAddModN_chain bits B N C CT FL ju (Nat.testBit jd 0)
@@ -856,7 +856,7 @@ theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
                     (hpm (2^bits - C) CT hctd hCTb) o) m) l) k)
             (fun k => c_eval_cx_basis dim CT FL hctd hfd hne k) h) g) f) _
 
-/-- **THE TWO HALVES MEET** for `cAddModN`.
+/-- **The two halves meet** for `cAddModN`.
     The `if cst = 0` guard never fires under the block's own `requires` (`0 < cst`), so the
     lowering's branch is discharged by `ite_eq_right` rather than proved twice. -/
 theorem cAddModN_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
@@ -878,8 +878,8 @@ theorem cAddModN_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
   exact cAddModN_correct F c dim bits B N C CT FL hnc hbc hNc hCc hctc hfc
     hN0 h2N hC0 hCN hCTout hFLout hne hdim hctd hfd
 
-/-- ANTI-VACUITY at a real setting, `hC` from the corpus's own lowering.  `bits=3, N=4` makes
-    `2*N ≤ 2^bits` TIGHT (8 ≤ 8), and `ctrl`/`flag` sit ABOVE the block `[0,7)`. -/
+/-- Anti-vacuity at a real setting, `hC` from the corpus's own lowering.  `bits=3, N=4` makes
+    `2*N ≤ 2^bits` tight (8 ≤ 8), and `ctrl`/`flag` sit above the block `[0,7)`. -/
 theorem cAddModN_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "bits" = ((3 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ))
     (hNc : c.lookupVar "N" = ((4 : Nat) : ℂ)) (hCc : c.lookupVar "cst" = ((1 : Nat) : ℂ))
@@ -898,34 +898,34 @@ theorem cAddModN_row_is_satisfiable (F : Nat) (c : Ctx)
 
 /-! ## §N.26 The bridge to `FormalRV/Arithmetic/ModMult/` — a shape identity
 
-**THE PREVIOUS DESIGN ALREADY PROVES THE MODULAR MULTIPLIER.**  `Shor.prog`'s `cAddModN`
-body is a TRANSCRIPTION of `sqir_style_controlledModAddConst_candidate`
+**The previous design already proves the modular multiplier.**  `Shor.prog`'s `cAddModN`
+body is a transcription of `sqir_style_controlledModAddConst_candidate`
 (`Cuccaro/CuccaroSQIRDirtyFlag/CuccaroModularAddDefinitions.lean:61`): five statements, same order,
 same arguments.  The tell was `modMulConst`'s control expression — the `.prog` writes
-`2+(2*bits+1)+w` and `mult_control_idx bits j := 2 + (2*bits+1) + j` is that text CHARACTER FOR
-CHARACTER.  When a corpus expression looks oddly un-simplified, grep `FormalRV/Arithmetic/` for it
-VERBATIM before proving anything.
+`2+(2*bits+1)+w` and `mult_control_idx bits j := 2 + (2*bits+1) + j` is that text character for
+character.  When a corpus expression looks oddly un-simplified, grep `FormalRV/Arithmetic/` for it
+verbatim before proving anything.
 
 I re-derived the accumulator arithmetic from scratch against Mathlib before searching —
 `modmult_acc_spec_from` (`ModMult/Internal/Spec.lean:20`) was already my definition, exactly.  All of
-it was discarded unlanded.  SEARCH FIRST.
+it was discarded unlanded.  Search first.
 
 What this section buys: `c_eval_gateCom` (§12) turns every `Gate.applyNat` theorem in
-`FormalRV/Arithmetic/` into a `c_eval` theorem, so once the corpus's lowered command IS a `gateCom`,
+`FormalRV/Arithmetic/` into a `c_eval` theorem, so once the corpus's lowered command is a `gateCom`,
 the whole `ModMult/` layer applies to the corpus rail — in particular
-`modmult_prefix_state_eq_from` (the loop invariant AT STATE LEVEL) and
-`modmult_acc_spec_from_eq_add_mul_mod` (`= (acc + a*m) % N`), which between them ARE the
+`modmult_prefix_state_eq_from` (the loop invariant at state level) and
+`modmult_acc_spec_from_eq_add_mul_mod` (`= (acc + a*m) % N`), which between them are the
 `modMulConst` row.
 
-`gateCom` distributes over `seq` DEFINITIONALLY, and `gateCom dim Gate.I = Com.cskip`, so three of
+`gateCom` distributes over `seq` definitionally, and `gateCom dim Gate.I = Com.cskip`, so three of
 the four pins below are `rfl` once `caPM` is rewritten.  Only the `prepMasked` fold needs an
 induction: `caPM` is a `List.foldl` over `List.range bits` and `sqir_prepareMaskedConstRead` is a
 structural recursion, so `List.range_succ` + `List.foldl_append` line the two peels up.
 
-`pmCell` takes an `off` and `caPM` passes `0`; `0 + FL` is NOT defeq to `FL` at symbolic `FL`, so
+`pmCell` takes an `off` and `caPM` passes `0`; `0 + FL` is not defeq to `FL` at symbolic `FL`, so
 `Nat.zero_add` has to be in the `simp` set even though the offset is a literal zero. -/
 
-/-- the `prepMasked` FOLD **is** the `sqir` masked-prep GATE, lowered. -/
+/-- the `prepMasked` fold **is** the `sqir` masked-prep gate, lowered. -/
 theorem caPM_eq_gateCom (dim B C FL : Nat) : ∀ bits,
     caPM dim B C FL bits = gateCom dim (sqir_prepareMaskedConstRead bits B C FL) := by
   intro bits
@@ -943,26 +943,26 @@ theorem caPM_eq_gateCom (dim B C FL : Nat) : ∀ bits,
       cases Nat.testBit C n <;> simp only [cond_true, cond_false, ite_true,
         ite_false, Nat.zero_add, Bool.false_eq_true] <;> rfl
 
-/-- `condAdd`'s lowered command IS the `sqir` conditional-add gate. -/
+/-- `condAdd`'s lowered command is the `sqir` conditional-add gate. -/
 theorem cmCondAdd_eq (dim bits B C CT : Nat) :
     cmCondAdd dim bits B C CT = gateCom dim (sqir_conditionalAddConstGate bits B C CT) := by
   show Com.useq (caPM dim B C CT bits) (Com.useq _ (caPM dim B C CT bits)) = _
   rw [caPM_eq_gateCom]; rfl
 
-/-- `compareConst`'s lowered command IS the `sqir` compare candidate — `rfl`, because
+/-- `compareConst`'s lowered command is the `sqir` compare candidate — `rfl`, because
     `ccPrep bits B N` is `cuccaro_prepareConstRead bits B (2^bits - N)` on the nose. -/
 theorem cmCompare_eq (dim bits B N FL : Nat) :
     cmCompare dim bits B N FL = gateCom dim (sqir_style_compareConst_candidate bits B N FL) := rfl
 
-/-- `ctrlCompare`'s lowered command IS the `sqir` controlled-compare gate. -/
+/-- `ctrlCompare`'s lowered command is the `sqir` controlled-compare gate. -/
 theorem cmCtrlCompare_eq (dim bits B C CT FL : Nat) :
     cmCtrlCompare dim bits B C CT FL
       = gateCom dim (sqir_controlledCompareConst bits B C CT FL) := by
   show Com.useq (caPM dim B (2^bits - C) CT bits) _ = _
   rw [caPM_eq_gateCom]; rfl
 
-/-- **THE BRIDGE**: the corpus's five-statement `cAddModN` body, lowered, IS the previous
-    design's `sqir_style_controlledModAddConst_candidate`.  A SHAPE identity — no mathematics. -/
+/-- **The bridge**: the corpus's five-statement `cAddModN` body, lowered, is the previous
+    design's `sqir_style_controlledModAddConst_candidate`.  A shape identity — no mathematics. -/
 theorem cAddModN_com_eq_gateCom (dim bits B N C CT FL : Nat) :
     Com.useq (cmCondAdd dim bits B C CT)
       (Com.useq (cmCompare dim bits B N FL)
@@ -975,19 +975,19 @@ theorem cAddModN_com_eq_gateCom (dim bits B N C CT FL : Nat) :
 
 /-! ## §N.27 The guard and the loop — `cAddModN` and the ascending fold, as gates
 
-§N.26 pinned the five-statement BODY; these two pin the wrappers around it.  The corpus emits
+§N.26 pinned the five-statement body; these two pin the wrappers around it.  The corpus emits
 `Com.cskip` for `cst = 0` and `sqir_style_controlledModAddConst_gate` is `if c = 0 then Gate.I`, and
 `gateCom dim Gate.I = Com.cskip` — so the guard matches on the nose and `cAddModN_lower_gate` needs
 only a `by_cases`.
 
-`modmult_prefix_gate` is `| 0 => Gate.I | k+1 => seq (prefix k) (step k)` — an ASCENDING append,
+`modmult_prefix_gate` is `| 0 => Gate.I | k+1 => seq (prefix k) (step k)` — an ascending append,
 which is exactly the shape §10's `toBaseCom_unrollAsc` produces
 (`(List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip`).  Same induction as
 `caPM_eq_gateCom`: `List.range_succ` + `List.foldl_append` line the two peels up, and the step is
-`rfl`.  This is the EASY loop shape — `unrollAsc` appends at the end and is seed-independent;
-contrast `unrollHead` (prepends and SHIFTS) and `unrollDown` (changes the SEED). -/
+`rfl`.  This is the easy loop shape — `unrollAsc` appends at the end and is seed-independent;
+contrast `unrollHead` (prepends and shifts) and `unrollDown` (changes the seed). -/
 
-/-- the corpus's `cAddModN`, lowered, IS the previous design's TOTAL gate (guard and all). -/
+/-- the corpus's `cAddModN`, lowered, is the previous design's total gate (guard and all). -/
 theorem cAddModN_lower_gate (dim bits B N C CT FL F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt shGadgets [] (F+19) env
         (Circ.call "cAddModN"
@@ -1001,7 +1001,7 @@ theorem cAddModN_lower_gate (dim bits B N C CT FL F : Nat) (env venv : List (Str
   · rw [ite_eq_left h, ite_eq_left h]; rfl
   · rw [ite_eq_right h, ite_eq_right h, cAddModN_com_eq_gateCom]
 
-/-- the ASCENDING loop fold IS `modmult_prefix_gate`, lowered. -/
+/-- the ascending loop fold is `modmult_prefix_gate`, lowered. -/
 theorem prefixFold_eq_gateCom (dim bits N a : Nat) : ∀ n,
     (List.range n).foldl
         (fun acc k => Com.useq acc (gateCom dim (modmult_step_gate bits N a k))) Com.cskip

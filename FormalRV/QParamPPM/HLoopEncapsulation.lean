@@ -53,7 +53,7 @@ open Matrix
 def hCellRec (R : Nat → Nat → Nat) (i : Nat) : List Nat :=
   [R i 0, R i 1, R i 2, R i 3, R i 4, R i 5, R i 6, R i 7, R i 8]
 
-/-- Trip `i`'s PRIVATE non-data wires: three rotation ancillas and nine records, in the order
+/-- Trip `i`'s private non-data wires: three rotation ancillas and nine records, in the order
 `hCell_encapsulates` reads them. -/
 def hCellPriv (A R : Nat → Nat → Nat) (i : Nat) : List Nat :=
   [A i 0, R i 0, R i 1, R i 2, A i 1, R i 3, R i 4, R i 5, A i 2, R i 6, R i 7, R i 8]
@@ -63,7 +63,7 @@ ancilla, then the private twelve. -/
 def hCellWires (Q : Nat → Nat) (M : Nat) (A R : Nat → Nat → Nat) (i : Nat) : List Nat :=
   Q i :: M :: hCellPriv A R i
 
-/-- The wires trip `i` must FIND clean: the shared ancilla and its own records.  Not the
+/-- The wires trip `i` must find clean: the shared ancilla and its own records.  Not the
 rotation ancillas — each is reset by its own `mzInto`. -/
 def hCellClean (M : Nat) (R : Nat → Nat → Nat) (i : Nat) : List Nat :=
   M :: hCellRec R i
@@ -128,7 +128,7 @@ theorem data_misses_priv (H : LoopWires dim n Q M A R) {k j : Nat} (hk : k < n) 
   · subst hkj; exact (head_facts (H.nd k hk)).1 v hv
   · exact H.disj j hj k hk (Ne.symm hkj) (Q j) (by simp) v (List.mem_cons_of_mem _ hv)
 
-/-- Every wire trip `j` must find clean is in range and misses every private wire of a DIFFERENT
+/-- Every wire trip `j` must find clean is in range and misses every private wire of a different
 trip `k`. -/
 theorem clean_misses_priv (H : LoopWires dim n Q M A R) {k j : Nat} (hk : k < n) (hj : j < n)
     (hjk : j ≠ k) : ∀ w ∈ hCellClean M R j, w < dim ∧ ∀ v ∈ hCellPriv A R k, w ≠ v := by
@@ -140,7 +140,7 @@ theorem clean_misses_priv (H : LoopWires dim n Q M A R) {k j : Nat} (hk : k < n)
     exact H.disj j hj k hk hjk w (List.mem_cons_of_mem _ (mem_priv_of_mem_rec h))
       v (List.mem_cons_of_mem _ hv)
 
-/-- Trip `k`'s data wire misses every wire a DIFFERENT trip `j` must find clean. -/
+/-- Trip `k`'s data wire misses every wire a different trip `j` must find clean. -/
 theorem data_misses_clean (H : LoopWires dim n Q M A R) {k j : Nat} (hk : k < n) (hj : j < n)
     (hjk : j ≠ k) : ∀ w ∈ hCellClean M R j, Q k ≠ w := by
   intro w hw
@@ -177,7 +177,7 @@ theorem hCellJ_commutes {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat →
   · exact qrJunk_commutes_onWire hQj hA1 hR3 hR4 hR5 (onWire_H dim (Q j))
   · exact qrJunk_commutes_onWire hQj hA2 hR6 hR7 hR8 (onWire_H dim (Q j))
 
-/-- **(preservation)** Trip `k`, on an input clean on ITS wires, leaves a different trip `j`'s
+/-- **(preservation)** Trip `k`, on an input clean on its wires, leaves a different trip `j`'s
 clean set clean.  This is where the shared `M` is paid for: the trip is rewritten to
 `junk ∘ H_(Q k)` by the leaf — which needs `M` clean on entry — and the junk then provably
 touches only `k`'s own ancillas and records. -/
@@ -205,8 +205,8 @@ theorem hCellF_preserves {dim n : Nat} {Q : Nat → Nat} {M : Nat} {A R : Nat �
 
 /-! ## §4 The loop -/
 
-/-- **`n` COMPILED `H` CELLS LOWER `n` HADAMARDS, UP TO THE FOLDED JUNK, ON INPUTS CLEAN
-ON `M` AND EVERY RECORD.**
+/-- **`n` compiled `H` cells lower `n` Hadamards, up to the folded junk, on inputs clean
+on `M` and every record.**
 
 The trip bodies `F k` are whatever the artifact lowers to, tied to the proved cell only through
 `c_eval`; the wires are any functions satisfying `LoopWires`. -/

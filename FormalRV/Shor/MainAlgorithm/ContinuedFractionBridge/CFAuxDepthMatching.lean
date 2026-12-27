@@ -41,9 +41,9 @@ provided the Euclidean iteration of `(o, m)` produces the right partial
 denominators `b_K, b_{K+1}, ...` of `v0`'s continued fraction, then after
 `n` cf_aux steps the state matches mathlib's `contsAux` at `(K+n, K+n+1)`.
 
-This is the GENERAL form that subsumes the specific-initial-state versions.
+This is the general form that subsumes the specific-initial-state versions.
 The succ case proof uses `contsAux_recurrence` (mathlib) and `cf_aux_succ_pos`
-(local) — they have STRUCTURALLY identical recurrences modulo a Nat ↔ ℝ cast. -/
+(local) — they have structurally identical recurrences modulo a Nat ↔ ℝ cast. -/
 theorem cf_aux_full_general_match
     (n : Nat) (o m : Nat) (h_m_pos : 0 < m)
     (v0 : ℝ) (K : Nat)

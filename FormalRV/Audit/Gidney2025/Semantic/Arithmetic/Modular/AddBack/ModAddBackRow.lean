@@ -102,9 +102,9 @@ theorem gModAddBack_lower (dim BITS P CB F : Nat) (env venv : List (String × Na
 /-! ## §3 The channel — a `J+2`-slot mixture
 
 `gidneyModAddBack` writes `bits+1` record slots: `bits` of them inside `conditionalAddPNC`'s own
-adder, and ONE more for its own release.  So the ledger composes as
+adder, and one more for its own release.  So the ledger composes as
 
-    CX                  PURE          `MxLC_pure_seq`
+    CX                  pure          `MxLC_pure_seq`
     conditionalAddPNC   J+1 slots     `MxLC_condAddPNC`      (`ConstAdders` §13)
     release             1 slot        `MxLC_release` below   split by `MxLC_seq'`
 
@@ -122,7 +122,7 @@ theorem Frames_ncMap (B J : Nat) (h : 3 * J + 9 ≤ B) : Frames B (ncMap J) :=
     (Frames_comp B (vRevSeg J J) vMFirst (Frames_vRevSeg B J (by omega) J)
       (Frames_vMFirst B (by omega)))
 
-/-- §3's data map, NAMED.  A row has to WRITE THE WITNESS DOWN -- `refine ⟨_, …⟩` leaves it as a
+/-- §3's data map, named.  A row has to write the witness down -- `refine ⟨_, …⟩` leaves it as a
 metavariable the later goals cannot solve, so the lambda needs a name. -/
 noncomputable def backMap (J P : Nat) (f : BasisFn) : BasisFn :=
   update
@@ -136,13 +136,13 @@ theorem Frames_updateAt (B w : Nat) (b : Bool) (hw : w < B) :
   intro g s v hs
   exact update_comm g s w v b (by omega)
 
-/-- **THE WHOLE GADGET'S LEDGER.** -/
+/-- **The whole gadget's ledger.** -/
 theorem MxLC_modAddBack (dim J P CB : Nat)
     (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 9 ≤ CB) (hcbd : CB + (J + 2) ≤ dim)
     (hflw : Gate.WellTyped dim (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))) :
     MxLC dim CB (J + 2) (modAddBackCom dim (J + 1) P CB) (backMap J P) := by
   unfold backMap
-  -- UNFOLD THE CIRCUIT FIRST.  Left folded, `MxLC_pure_seq`'s `Com.useq A B` has to be unified
+  -- Unfold the circuit first.  Left folded, `MxLC_pure_seq`'s `Com.useq A B` has to be unified
   --   against `modAddBackCom`, and the elaborator drives `whnf` through `addNoCarryCom`'s fold
   --   until it times out.  Naming the structure up front makes the match syntactic.
   unfold modAddBackCom
@@ -192,14 +192,14 @@ target register, and every step is a citation:
     the CX             writes `bit(b, J+1)` onto the flag, which is `carry_idx (J+2)` and reads
                        `target_idx (J+1)` -- so the input becomes exactly the shape
                        `conditionalAddConstGate_state_eq` takes
-    §9                 the conjugation IS `conditionalAddConstGate`, off the IN-BAND carries
+    §9                 the conjugation is `conditionalAddConstGate`, off the in-band carries
     the shipped lemma  `(x + (if flag then N else 0)) % 2^bits` on the target register
 
-**THIS IS WHY §9 HAD TO EXIST.**  The flag is `carry_idx (J+2)`, so `AddConstIsAddition` §7 --
-which excludes EVERY carry index -- cannot speak about this gadget at all.  §9 excludes only
+**This is why §9 had to exist.**  The flag is `carry_idx (J+2)`, so `AddConstIsAddition` §7 --
+which excludes every carry index -- cannot speak about this gadget at all.  §9 excludes only
 `m < J+2`, and `modAddBack_flag_off_band` is the discharge.
 
-And the flag placement is the one that WORKS: `adder_n_qubits (J+2) = 3*(J+2)+2` IS the flag, so
+And the flag placement is the one that works: `adder_n_qubits (J+2) = 3*(J+2)+2` is the flag, so
 `conditionalAddConstGate_state_eq` applies with equality and none of the off-by-one recorded in
 `AddConstIsAddition` §8 is in play. -/
 
@@ -221,7 +221,7 @@ theorem cx_makes_the_flag (J b : Nat) :
     adder_input_F_target (J + 2) b (J + 1) (by omega)
   rw [hf, ht, Bool.false_xor]
 
-/-- **THE DATA MAP, AT EVERY TARGET WIRE.** -/
+/-- **The data map, at every target wire.** -/
 theorem dataMap_target (J P b j : Nat) (hP : P < 2 ^ (J + 2)) (hb : b < 2 ^ (J + 2))
     (hj : j < J + 2) :
     backMap J P (adder_input_F (J + 2) 0 b) (target_idx j)
@@ -251,7 +251,7 @@ The row's `ensures` names `modAddBackVal(bits, p, b)`, an `SExpr` in `Gidney2025
 `valN_*` descent -- with `gBit_app_value` (already in `Resource/Adders`) for the inner
 `bit(b, bits) = (b >> bits) % 2`.
 
-TWO defines deep, so TWO fuels: `bit` costs one and `modAddBackVal` one. -/
+Two defines deep, so two fuels: `bit` costs one and `modAddBackVal` one. -/
 
 theorem gModAddBackVal_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "modAddBackVal") = some ("modAddBackVal", d)
@@ -305,7 +305,7 @@ theorem gModAddBackVal_value (F : Nat) (c : Ctx) (BE PE VE : SExpr) (J P b : Nat
 /-! ## §6 The assumed state is the adder's input shape
 
 `assumes` prepares `|b⟩` on the stride-3 target band and `|0⟩` on the flag.  `Corpus/Rail`'s
-`strideWires a st n` is LITERALLY what `StridedBand` §1 computes, so `writeBits_stride_at` /
+`strideWires a st n` is literally what `StridedBand` §1 computes, so `writeBits_stride_at` /
 `_off` apply unchanged -- the strided `writeBits` side was already built, only `Band.wires` was
 missing.  What is left is that the resulting `BasisFn` is `adder_input_F (J+2) 0 b`, which is what
 every shipped arithmetic lemma takes. -/
@@ -345,8 +345,8 @@ theorem input_is_adder_input_F (J bv : Nat) :
 
 /-! ## §7 The row.
 
-`specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
-SUPPORT fact, not an equality, and that is exactly what §3's ledger produces.  The rest is
+`specTriple_of_basis_mixture` is the driver a measuring row needs: what a mixture owes is a
+support fact, not an equality, and that is exactly what §3's ledger produces.  The rest is
 `gidneyAddMeasured_correct`'s skeleton with `StridedBand` in place of `Rail` §9b. -/
 
 theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
@@ -479,7 +479,7 @@ theorem gidneyModAddBack_correct (F : Nat) (c : Ctx) (dim J P CB : Nat)
 
 /-! ## §8 The ledger binding
 
-A PROVED ROW IS UNCOUNTED UNLESS ITS OWN FILE BINDS THE BLOCK.  The survey's corpus is one
+A proved row is uncounted unless its own file binds the block.  The survey's corpus is one
 directory plus every file containing a `qparmspec_def`; `gBackReq` lives in `FormalRV/Audit/Gidney2025/Resource/Logical/Gadgets/Adders.lean`,
 so without this the row above would be proved and invisible.  Same lesson as `SegCohTransport`. -/
 

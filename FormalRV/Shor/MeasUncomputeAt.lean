@@ -39,7 +39,7 @@ open FormalRV.Shor.MeasUncomputeValue
     `addrBase + i`) with sub-tree control `ctrl` and covered base index `base`, XOR
     `T[address]` into the `W`-bit word at the positions `pos 0, …, pos (W−1)`
     (instead of the hard-coded `outBase + j`), using ancillas `ancBase + (0..d−1)`
-    cleared by measurement.  ONLY the leaf word-CNOT targets differ from the
+    cleared by measurement.  Only the leaf word-CNOT targets differ from the
     original — the merged-AND tree is identical, so all counts are preserved. -/
 def unaryQROMAt (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (addrBase ancBase : Nat) :
     Nat → Nat → Nat → EGate
@@ -54,8 +54,8 @@ def unaryQROMAt (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (addrBase ancBas
         (EGate.base (Gate.CX ctrl (ancBase + d))))                                   -- restore anc
         (EGate.mz (ancBase + d))                                                     -- measure-uncompute anc
 
-/-- **The layout-CORRECT measured lookup-add**: babbush unary read with the word
-    written DIRECTLY onto the Cuccaro addend (`pos := addendIdx q_start`, i.e.
+/-- **The layout-correct measured lookup-add**: babbush unary read with the word
+    written directly onto the Cuccaro addend (`pos := addendIdx q_start`, i.e.
     `q_start + 2·j + 2`), Cuccaro add, then measure-clear the addend.  This is
     `MeasUncompute.babbushLookupAdd` with the stride-1/stride-2 mismatch repaired —
     same counts, correct value semantics at every `W` (see
@@ -69,7 +69,7 @@ def babbushLookupAddAt (w W : Nat) (T : Nat → Nat) (bits addrBase ancBase q_st
 
 /-! ## §2. Counts: the position map costs nothing — all counts of the original hold. -/
 
-/-- **`unaryQROMAt` has exactly `2^d − 1` Toffolis** (`7·(2^d − 1)` T) for ANY position
+/-- **`unaryQROMAt` has exactly `2^d − 1` Toffolis** (`7·(2^d − 1)` T) for any position
     map — the babbush `L − 1` count, identical to `tcount_unaryQROM`. -/
 theorem tcount_unaryQROMAt (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
     (addrBase ancBase : Nat) :
@@ -104,7 +104,7 @@ theorem toffoli_babbushLookupAddAt (w W : Nat) (T : Nat → Nat)
         nlinarith [this]]
   rw [Nat.mul_div_cancel _ (by norm_num)]
 
-/-- **Counts preserved**: the layout fix is COUNT-FREE — `babbushLookupAddAt` has
+/-- **Counts preserved**: the layout fix is count-free — `babbushLookupAddAt` has
     exactly the Toffoli count of the original `babbushLookupAdd` (for every
     `outBase` the original might have used). -/
 theorem toffoli_babbushLookupAddAt_eq_original (w W : Nat) (T : Nat → Nat)
@@ -113,8 +113,8 @@ theorem toffoli_babbushLookupAddAt_eq_original (w W : Nat) (T : Nat → Nat)
       = EGate.toffoli (babbushLookupAdd w W T bits addrBase ancBase outBase q_start) := by
   rw [toffoli_babbushLookupAddAt, toffoli_babbushLookupAdd]
 
-/-- **The ×2-saving accounting holds for the layout-CORRECT circuit**: the measured
-    `babbushLookupAddAt` saves AT LEAST the full second table read `2·w·2^w` against
+/-- **The ×2-saving accounting holds for the layout-correct circuit**: the measured
+    `babbushLookupAddAt` saves at least the full second table read `2·w·2^w` against
     the Gate-level double-read `lookupAddAt` (`4·w·2^w + 2·bits` Toffolis) — and more,
     since the babbush merged-AND read (`2^w − 1`) is itself cheaper than the flat read
     (`2·w·2^w`); the exact ledger is `measUncomputeAt_read_cost_identity`. -/
@@ -192,7 +192,7 @@ theorem unaryQROMAt_frame (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
 
 /-- **`unaryQROMAt` clears its AND-ancillas.**  Each level's ancilla is measure-reset
 (`EGate.mz`) after its last use, so every `ancBase + i` (`i < d`) reads `false`
-afterwards — for ANY input state. -/
+afterwards — for any input state. -/
 theorem unaryQROMAt_anc_cleared (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
     (addrBase ancBase : Nat) :
     ∀ (d ctrl base : Nat) (f : Nat → Bool) (i : Nat), i < d →
@@ -218,7 +218,7 @@ theorem unaryQROMAt_anc_cleared (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
 /-! ## §5. The selection lemma: `unaryQROMAt` XORs exactly the addressed table row
 into the word at `pos` — at any depth, for any injective position map. -/
 
-/-- **THE `unaryQROMAt` SELECTION LEMMA.**  On a state whose AND-ancillas
+/-- **The `unaryQROMAt` selection lemma.**  On a state whose AND-ancillas
 `ancBase + i` (`i < d`) are clean, with the tree's registers pairwise disjoint from
 the word positions `pos j`, the sub-tree control `ctrl` off the word/ancilla
 registers, and `pos` injective below `W` (the hypothesis that replaces the
@@ -383,7 +383,7 @@ only support at `W = 1`. -/
 
 /-- **The guarded value-spec for the layout-correct measured lookup-add** — the
 `At`-analogue of `MeasUncomputeValue.BabbushLookupAddValueSpecOn` (no `outBase`:
-the word lives ON the addend).  Restricted to a family `P` of well-formed inputs;
+the word lives on the addend).  Restricted to a family `P` of well-formed inputs;
 the unguarded `∀ f` form is uninstantiable for the same reasons as the original
 (all-`false` fixed point, mod-free RHS). -/
 structure BabbushLookupAddAtValueSpecOn (P : (Nat → Bool) → Prop)
@@ -399,7 +399,7 @@ arbitrary word width `W`:
 * ctrl qubit `0` is set (the QROM's always-on root control);
 * the QROM AND-ancillas are clean;
 * the Cuccaro carry-in is clean;
-* the addend register (whose low `W` bits ARE the QROM word) is clean;
+* the addend register (whose low `W` bits are the QROM word) is clean;
 * the looked-up table word fits the word width (`T addr < 2^W` — the honest
   table-width hypothesis: the read transports exactly `W` bits);
 * the mod-free sum does not overflow the `bits`-wide accumulator (the spec's RHS
@@ -414,7 +414,7 @@ def CleanLookupAddAtInput (w W bits addrBase ancBase q_start : Nat) (T : Nat →
   ∧ decodeReg (fun i => q_start + 2 * i + 1) bits f
       + T (decodeReg (fun i => addrBase + i) w f) < 2 ^ bits
 
-/-- **HEADLINE — the guarded value-spec HOLDS at EVERY word width `W ≤ bits`.**
+/-- **Headline — the guarded value-spec holds at every word width `W ≤ bits`.**
 With the QROM address/ancilla registers off the adder block, the layout-correct
 measured lookup-add `babbushLookupAddAt` realises one lookup-add step on every
 clean input, with the honest decoders
@@ -467,7 +467,7 @@ def babbushLookupAddAtValueSpecOn_holds
     intro j hj; simp only [addendIdx]; omega
   have S5 : ∀ i, i < w → (0 : Nat) ≠ ancBase + i := by intro i hi; omega
   have hfr := unaryQROMAt_frame (addendIdx q_start) W T addrBase ancBase w 0 0 f
-  -- the read writes bit `j` of `T addr` onto addend bit `j`, for EVERY `j < W` …
+  -- the read writes bit `j` of `T addr` onto addend bit `j`, for every `j < W` …
   have hread : ∀ j, j < W →
       EGate.applyNat (unaryQROMAt (addendIdx q_start) W T addrBase ancBase w 0 0) f
         (addendIdx q_start j)
@@ -492,7 +492,7 @@ def babbushLookupAddAtValueSpecOn_holds
       hfr (q_start + 2 * i + 1) (fun j hj => by simp only [addendIdx]; omega)
         (fun i' hi' => by have := h_anc_blk i' hi'; omega))
   -- … and leaves the addend register decoding to exactly `T addr` (table-width
-  -- guard: bits `W ≤ i < bits` stay clean AND `T addr` has no bits there).
+  -- guard: bits `W ≤ i < bits` stay clean and `T addr` has no bits there).
   have hTbits : T (decodeReg (fun i => addrBase + i) w f) < 2 ^ bits :=
     lt_of_lt_of_le hTlt (Nat.pow_le_pow_right (by omega) hW)
   have hadd1 : decodeReg (fun i => q_start + 2 * i + 2) bits
@@ -562,7 +562,7 @@ theorem cleanLookupAddAtInput_nonempty
   · rw [haddr0]; exact hT0
   · rw [haddr0, haug0]; omega
 
-/-- **Non-vacuity of the layout hypotheses, at ARBITRARY `W ≤ bits`**: the standard
+/-- **Non-vacuity of the layout hypotheses, at arbitrary `W ≤ bits`**: the standard
 register layout (address register, then AND-ancillas, stacked above the adder
 block) satisfies every side condition of `babbushLookupAddAtValueSpecOn_holds` —
 in particular at `W = bits ≥ 2`, the regime where the original `babbushLookupAdd`

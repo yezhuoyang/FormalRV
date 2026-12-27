@@ -6,7 +6,7 @@ import FormalRV.Shor.Program.Layering
 -- one index space, and the lowering honours `Circ.measure`'s record index, so every index-space
 -- claim has to name which of the two spaces it is about.  §10a-ter-bis and §10b.
 import FormalRV.Shor.Program.Elaborate
--- `outcomeProb` — the shipped single-wire Born read-off; `N` reads ONE target wire, so no band
+-- `outcomeProb` — the shipped single-wire Born read-off; `N` reads one target wire, so no band
 -- generalisation is needed here (contrast `FormalRV/Examples/DJ/GadgetSpec.lean` §3, which had to add one).
 -- Its closure also supplies `CircTwoRailBridge.pureOf`.
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
@@ -52,7 +52,7 @@ open Matrix
 
 /-! ## §1. The program, its environments, and its fuel — the `GadgetSpec` data fields -/
 
-/-- **THE CIRCUIT.**  Not a copy: the canonical term of `lookup` in `FormalRV/QParamSpec/Programs.lean`. -/
+/-- **The circuit.**  Not a copy: the canonical term of `lookup` in `FormalRV/QParamSpec/Programs.lean`. -/
 def lookupProg : Circ := FormalRV.QParamSpec.Programs.lookup
 
 /-- Where its `call`s resolve.  Closure: `unaryQROM → unaryQROMSeg` (self-recursive), both in the
@@ -62,16 +62,16 @@ environment `FormalRV.QParamSpec.GadgetLibrary.fullEnv` would give — without r
 def lookupGenv : GadgetEnv :=
   FormalRV.QParamSpec.Oracles.exerciseGadgets ++ FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets
 
-/-- **THE TABLE, AND THE ZERO-PADDING TRAP MADE EXPLICIT.**
+/-- **The table, and the zero-padding trap made explicit.**
 
-`ArrEnv` is `List (String × (Nat → Nat))` — a TOTAL function, with no length.  A `List Nat` reaches
+`ArrEnv` is `List (String × (Nat → Nat))` — a total function, with no length.  A `List Nat` reaches
 the language only through a padding function, and `List.getD` pads with `0`.  Writing it here rather
 than hiding it is the point: `LookupW.hlen` is what makes the padding unreachable, and §8's
 `short_table_is_indistinguishable` shows that without it the language cannot tell a short table from
 a zero-extended one. -/
 def lookupAenv (tbl : List Nat) : ArrEnv := [("T", fun k => tbl.getD k 0)]
 
-/-- The parameter point, as the program's SEVEN names.
+/-- The parameter point, as the program's seven names.
 
 `cb` is not a parameter.  A program's slot `c[j]` is record wire `qubits + j`, so the record base
 a program hands its callee is its own declared `q:` width: `LookupLegacy.prog` declares
@@ -89,21 +89,21 @@ def lookupEnv (d W addrBase ancBase posBase posStride ctrl : Nat) : VarEnv :=
   [("d", d), ("W", W), ("addrBase", addrBase), ("ancBase", ancBase), ("posBase", posBase),
    ("posStride", posStride), ("ctrl", ctrl)]
 
-/-- Elaboration fuel.  **NOT A CONSTANT, AND IT CANNOT BE.**  `unaryQROMSeg` recurses on `d` via
-`Circ.call`, and `Circ.instantiate`'s fuel bounds CALL depth — so the fuel is linear in `d` where
+/-- Elaboration fuel.  **Not a constant, and it cannot be.**  `unaryQROMSeg` recurses on `d` via
+`Circ.call`, and `Circ.instantiate`'s fuel bounds call depth — so the fuel is linear in `d` where
 DJ's and Grover's are constant.  `6·d + 10` is the threshold at which the elaborate is `isGround`,
-and it is TIGHT at every `d ≥ 1` — §10b's measured minima are `16, 22, 28` at `d = 1, 2, 3`.
+and it is tight at every `d ≥ 1` — §10b's measured minima are `16, 22, 28` at `d = 1, 2, 3`.
 `6·d + 7`, the law of a Z-basis release, is false of this program; the X-basis release is four
 fuel deeper (§10a-bis).  The `isGround` claim is not a `#guard`:
 `FormalRV/Examples/Lookup/Structure.lean`'s `lookupElab_isGround` proves it ∀ `d`, ∀ `W`, ∀ layout,
-∀ table, by INDUCTION on the `unaryQROMSegCoh` recursion — the kernel never has to reduce
+∀ table, by induction on the `unaryQROMSegCoh` recursion — the kernel never has to reduce
 `isGround` on a concrete term.  The law does not depend on `W` or on the layout, and that is
-proved rather than measured.  Fuel is the knob that fails SILENTLY (`elab_fuel_zero`); here it cannot,
-because too little fuel leaves a `.call` and `Circ.toBaseCom` then returns `none` — a FAILED
+proved rather than measured.  Fuel is the knob that fails silently (`elab_fuel_zero`); here it cannot,
+because too little fuel leaves a `.call` and `Circ.toBaseCom` then returns `none` — a failed
 `lookup_W`, not a weaker theorem. -/
 def lookupFuel (d : Nat) : VarEnv → Nat := fun _ => 6 * d + 10
 
-/-- The elaborate at a parameter point — the ONE object every obligation below is stated about. -/
+/-- The elaborate at a parameter point — the one object every obligation below is stated about. -/
 def lookupElab (tbl : List Nat) (d W addrBase ancBase posBase posStride ctrl : Nat) : Circ :=
   elabAt lookupGenv (lookupAenv tbl) (6 * d + 10)
     (lookupEnv d W addrBase ancBase posBase posStride ctrl) lookupProg
@@ -147,18 +147,18 @@ would read `∀ k < 2^d, 0 < 2^W` — true at every table, asserting nothing abo
 `lookup_requires.holds` at the real `aenv` is `Iff.rfl`-equal to
 `… ∧ ∀ k, k < 2^d → tbl.getD k 0 < 2^W`. -/
 
-/-! **`lookup_requires` — THE PARSED `requires` OF `FormalRV/Examples/Lookup/LookupLegacy.prog`**: eight of
-the nine `W` clauses, as DATA.  The `Prop` appears only when `SProp.holds` is applied, in `LookupW`.
+/-! **`lookup_requires` — the parsed `requires` of `FormalRV/Examples/Lookup/LookupLegacy.prog`**: eight of
+the nine `W` clauses, as data.  The `Prop` appears only when `SProp.holds` is applied, in `LookupW`.
 A `spec_def` cannot carry a `/-- … -/` docstring, hence this `/-! … -/`. -/
 spec_def lookup_requires from "FormalRV/Examples/Lookup/LookupLegacy.prog" for "program"
 
-/-- **THE PRECONDITIONS**, on the NUMBERS and on the TABLE.  Nine clauses; sharpenings 1–5 of the
+/-- **The preconditions**, on the numbers and on the table.  Nine clauses; sharpenings 1–5 of the
 module docstring are `hlen`, `hword`, `hstride`, `hd`/`hW` and the four band clauses.
 
-The first conjunct is the PARSE (`hd`, `hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, `hword`,
+The first conjunct is the parse (`hd`, `hW`, `hstride`, `hanc`, `hpos`, `hctrl`, `hdim`, `hword`,
 in that order, the last read against `lookupAenv tbl`); the one that follows is the glue clause the
 language cannot state (see §2's block).
-Every field name survives as a theorem in §2b, at the SAME bare-variable type it had as a
+Every field name survives as a theorem in §2b, at the same bare-variable type it had as a
 `structure` field, so `hw.hdim` still elaborates and no consumer moved. -/
 def LookupW (tbl : List Nat)
     (dim d W addrBase ancBase posBase posStride ctrl : Nat) : Prop :=
@@ -168,14 +168,14 @@ def LookupW (tbl : List Nat)
 
 /-! ### §2b. The pin, and the nine field names the rest of the tree still uses
 
-`LookupW_eq` is `Iff.rfl` — a DEFINITIONAL equality, not an equivalence — so the parsed
-precondition is not merely equivalent to the arithmetic one the proofs use, it IS it.
+`LookupW_eq` is `Iff.rfl` — a definitional equality, not an equivalence — so the parsed
+precondition is not merely equivalent to the arithmetic one the proofs use, it is it.
 
-WHY THE ACCESSORS ARE STATED WITH THEIR ARITHMETIC TYPES AND NOT AS `h.1.1`, `h.1.2.1`, …  An
-`obtain`/`.1` against `LookupW` takes its hypotheses' STATED types from the whnf of the parse,
+Why the accessors are stated with their arithmetic types and not as `h.1.1`, `h.1.2.1`, …  An
+`obtain`/`.1` against `LookupW` takes its hypotheses' stated types from the whnf of the parse,
 which names `GExpr.eval (("dim", dim) :: lookupEnv …) [] …` rather than `d`.  Those are defeq, but
-`omega` matches atoms SYNTACTICALLY, so a projection whose result feeds `omega` must go through
-`(LookupW_eq …).mp` to recover the bare-variable spelling.  Doing it HERE, once, is what lets
+`omega` matches atoms syntactically, so a projection whose result feeds `omega` must go through
+`(LookupW_eq …).mp` to recover the bare-variable spelling.  Doing it here, once, is what lets
 every downstream `hW.hanc`/`hW.hdim` site — including `FormalRV/Examples/Lookup/Structure.lean`'s —
 use the bare-variable spelling.
 
@@ -192,7 +192,7 @@ theorem LookupW_eq (tbl : List Nat)
           ∧ ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W)
         ∧ tbl.length = 2 ^ d) := Iff.rfl
 
-/-- The nine clauses, in FIELD order — the `structure`'s constructor, as a theorem. -/
+/-- The nine clauses, in field order — the `structure`'s constructor, as a theorem. -/
 theorem LookupW.mk {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
     (hd : 1 ≤ d) (hW : 1 ≤ W) (hlen : tbl.length = 2 ^ d)
     (hword : ∀ k, k < 2 ^ d → tbl.getD k 0 < 2 ^ W) (hstride : 1 ≤ posStride)
@@ -202,7 +202,7 @@ theorem LookupW.mk {tbl : List Nat} {dim d W addrBase ancBase posBase posStride 
   (LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mpr
     ⟨⟨hd, hW, hstride, hanc, hpos, hctrl, hdim, hword⟩, hlen⟩
 
-/-- `1 ≤ d` — at `d = 0` there is ONE address, no ancilla and no measurement, so the coherent
+/-- `1 ≤ d` — at `d = 0` there is one address, no ancilla and no measurement, so the coherent
     claim has no cross-branch content (`d_zero_is_a_real_degeneracy`). -/
 theorem LookupW.hd {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
     (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : 1 ≤ d :=
@@ -214,15 +214,15 @@ theorem LookupW.hW {tbl : List Nat} {dim d W addrBase ancBase posBase posStride 
     (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : 1 ≤ W :=
   ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.1
 
-/-- **THE ARITY REFUSAL.**  A table of length `≠ 2^d` is REFUSED, not zero-padded.
-    GLUE — see §2: the grammar declares arrays TOTAL and has no length operator. -/
+/-- **The arity refusal.**  A table of length `≠ 2^d` is refused, not zero-padded.
+    Glue — see §2: the grammar declares arrays total and has no length operator. -/
 theorem LookupW.hlen {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
     (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : tbl.length = 2 ^ d :=
   ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).2
 
-/-- **THE WORD-WIDTH REFUSAL.**  Every entry fits the target band; otherwise `S`'s `y ⊕ T[k]`
+/-- **The word-width refusal.**  Every entry fits the target band; otherwise `S`'s `y ⊕ T[k]`
     would have to read `y ⊕ (T[k] mod 2^W)`.
-    GLUE — see §2: it parses as `∀ k < 2^d . T[k] < 2^W`, and the parser then refuses the array
+    Glue — see §2: it parses as `∀ k < 2^d . T[k] < 2^W`, and the parser then refuses the array
     read with `Err.specArrayRead`. -/
 theorem LookupW.hword {tbl : List Nat} {dim d W addrBase ancBase posBase posStride ctrl : Nat}
     (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) :
@@ -252,7 +252,7 @@ theorem LookupW.hctrl {tbl : List Nat} {dim d W addrBase ancBase posBase posStri
     posBase + posStride * W ≤ ctrl :=
   ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.2.2.2.1
 
-/-- **…and everything — QUBITS *AND* RECORDS — inside `dim`.**
+/-- **…and everything — qubits *and* records — inside `dim`.**
 
     The clause covers the record band, not only `ctrl < dim`.  `Circ` keeps record slots and
     qubit wires in one index space, the program's record base is its own qubit width `ctrl + 1`
@@ -271,7 +271,7 @@ theorem LookupW.hdim {tbl : List Nat} {dim d W addrBase ancBase posBase posStrid
     (h : LookupW tbl dim d W addrBase ancBase posBase posStride ctrl) : ctrl + 2 ^ d ≤ dim :=
   ((LookupW_eq tbl dim d W addrBase ancBase posBase posStride ctrl).mp h).1.2.2.2.2.2.2.1
 
-/-- `W` in the record's shape, at a FIXED address width `d` and table `tbl` (residual (a)).  Off the
+/-- `W` in the record's shape, at a fixed address width `d` and table `tbl` (residual (a)).  Off the
 eight-name shape the predicate is `False`, so no obligation below is ever read at an environment the
 program was not written for. -/
 def lookupW (d : Nat) (tbl : List Nat) (dim : Nat) (env : VarEnv) : Prop :=
@@ -281,7 +281,7 @@ def lookupW (d : Nat) (tbl : List Nat) (dim : Nat) (env : VarEnv) : Prop :=
 
 /-! ## §3. The circuit-free object — the ideal coherent load
 
-`SPEC_NORM.md` rule 2: no spec names a reference CIRCUIT.  Everything below is built from `Nat`
+`SPEC_NORM.md` rule 2: no spec names a reference circuit.  Everything below is built from `Nat`
 bit operations and the shipped `f_to_vec`; not one line mentions a second circuit. -/
 
 /-- The wire carrying word bit `i` of the loaded word. -/
@@ -299,24 +299,24 @@ def xorWord (posBase posStride W x : Nat) (f : Nat → Bool) : Nat → Bool :=
     | some i => xor (f w) (x.testBit i)
     | none   => f w
 
-/-- Write address `k` into the contiguous band `[addrBase, addrBase + d)`, LITTLE-ENDIAN: wire
+/-- Write address `k` into the contiguous band `[addrBase, addrBase + d)`, little-endian: wire
 `addrBase + i` carries bit `i`.  The endianness is not a convention here — it is forced: the
 recursion splits on `addrBase + (d−1)` and adds `2^(d−1)` to the covered constant
 (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`). -/
 def writeAddr (addrBase d k : Nat) (f : Nat → Bool) : Nat → Bool :=
   fun w => if addrBase ≤ w ∧ w < addrBase + d then k.testBit (w - addrBase) else f w
 
-/-- **ONE ADDRESS BRANCH OF THE IDEAL LOAD.**  The address band still reads `k`, the target band
+/-- **One address branch of the ideal load.**  The address band still reads `k`, the target band
 has been XORed with `T[k]`, the ancillas are untouched, and the held control wire is `|1⟩` — which
 it is, because `X(ctrl)` is never undone (sharpening 7). -/
 def loadAt (tbl : List Nat) (d W addrBase posBase posStride ctrl k : Nat) (f : Nat → Bool) :
     Nat → Bool :=
   setBit (xorWord posBase posStride W (tbl.getD k 0) (writeAddr addrBase d k f)) ctrl true
 
-/-- The density operator of a pure state given by an amplitude vector.  NOT a second rail:
-`pureVec_is_pureOf` proves it IS the shipped `CircTwoRailBridge.pureOf` at a basis vector, by
-`rfl`.  It is needed because `pureOf` takes a BASIS STATE, and the whole content of `S` is what
-happens to a SUPERPOSITION. -/
+/-- The density operator of a pure state given by an amplitude vector.  Not a second rail:
+`pureVec_is_pureOf` proves it is the shipped `CircTwoRailBridge.pureOf` at a basis vector, by
+`rfl`.  It is needed because `pureOf` takes a basis state, and the whole content of `S` is what
+happens to a superposition. -/
 noncomputable def pureVec (dim : Nat) (ψ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) : DensityMat dim :=
   ψ * ψᴴ
 
@@ -328,15 +328,15 @@ noncomputable def inVec (dim d addrBase : Nat) (α : Nat → ℂ) (f : Nat → B
     Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   ∑ k ∈ Finset.range (2 ^ d), α k • f_to_vec dim (writeAddr addrBase d k f)
 
-/-- The ideal output: the SAME amplitudes on the loaded branches.  `α` is untouched — that is
+/-- The ideal output: the same amplitudes on the loaded branches.  `α` is untouched — that is
 linearity, and it is the content of the line. -/
 noncomputable def outVec (tbl : List Nat) (dim d W addrBase posBase posStride ctrl : Nat)
     (α : Nat → ℂ) (f : Nat → Bool) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   ∑ k ∈ Finset.range (2 ^ d),
     α k • f_to_vec dim (loadAt tbl d W addrBase posBase posStride ctrl k f)
 
-/-- **THE INPUT-STATE PRECONDITION** (sharpening 6): the `d` unary ancillas, the held control wire
-AND the `2^d − 1` record slots arrive in `|0⟩`.  A hypothesis of `S` and `A` because `GadgetSpec.W`
+/-- **The input-state precondition** (sharpening 6): the `d` unary ancillas, the held control wire
+and the `2^d − 1` record slots arrive in `|0⟩`.  A hypothesis of `S` and `A` because `GadgetSpec.W`
 has no state argument.
 
 The third clause narrows `lookupS`/`lookupS_recorded`/`lookupA` (none of the three is proved),
@@ -377,9 +377,9 @@ and every clean surrounding basis state `f`:
 width and ∀ table.
 
 **Why this shape and not a per-`k` one.**  Taking `α` supported at a single `k` gives exactly the
-prose's per-address statement, which a CLASSICAL loader also satisfies; the content is the
-off-diagonal terms, and they appear here because the equation is between two RANK-ONE operators.
-A channel that maps this family of pure states to those pure states IS the load unitary — the
+prose's per-address statement, which a classical loader also satisfies; the content is the
+off-diagonal terms, and they appear here because the equation is between two rank-one operators.
+A channel that maps this family of pure states to those pure states is the load unitary — the
 statement pins amplitudes, not just probabilities, so a phase-dependent loader does not satisfy it
 either.
 
@@ -419,7 +419,7 @@ over the `2^(2^d−1)` record patterns of the coherent load carrying that patter
 
 The data content is unweakened.  Every summand is a rank-one `pureVec (outVec …)` with the same
 `α` — amplitudes, phases and cross-address coherences intact — and the summands differ only on the
-record band.  That is `RecordedRelease` §4's shape (*"the DATA label `g` is literally the SAME term
+record band.  That is `RecordedRelease` §4's shape (*"the data label `g` is literally the same term
 in both summands — the two branches agree everywhere except the record wire, so there is no data
 decoherence"*) summed over the band instead of over one wire.  A decoherent loader still fails it:
 `oldChannel_is_the_mixture`'s output has two summands differing on the address and target wires,
@@ -453,10 +453,10 @@ def lookupS_recorded (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → Base
                 pureVec dim (outVec tbl dim d W addrBase posBase posStride ctrl α
                   (writeAddr (ctrl + 1) (2 ^ d - 1) r f))
 
-/-- **THE STRICTLY WEAKER PER-ADDRESS READING, STATED SO THAT IT CANNOT BE SUBSTITUTED SILENTLY.**
+/-- **The strictly weaker per-address reading, stated so that it cannot be substituted silently.**
 
 This is what a basis-state proof delivers, and what a classical loader satisfies.  It follows from
-`lookupS` by taking `α` the indicator of `k`.  It is NOT a field of the record and NOT an
+`lookupS` by taking `α` the indicator of `k`.  It is not a field of the record and not an
 alternative `S`; it is here so that a later hand proving it cannot present it as §4. -/
 def lookup_S_classical (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=
   fun dim env C =>
@@ -469,35 +469,35 @@ def lookup_S_classical (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → Ba
 
 /-! ## §5. `A` — ancilla cleanliness.  Its own line, never folded into `S` (`SPEC_NORM.md` §3).
 
-A Z-basis release (`Circ.mz`) would make `A` TRUE precisely BECAUSE of the measurement that makes
-`S` FALSE: a Z-basis reset forces the ancilla to `|0⟩` deterministically.  A gadget can be perfectly
+A Z-basis release (`Circ.mz`) would make `A` true precisely because of the measurement that makes
+`S` false: a Z-basis reset forces the ancilla to `|0⟩` deterministically.  A gadget can be perfectly
 clean and still destroy the interference its caller depends on — which is why `A` is never allowed
-to stand in for `S`.  The X-basis release is clean AND coherent (`demoLab5_released_is_the_load`
+to stand in for `S`.  The X-basis release is clean and coherent (`demoLab5_released_is_the_load`
 gives both at once), so on the shipped program `A` is a consequence of `S` rather than an
 independent guarantee.
 
-BUT THE CONVERSE DOES NOT HOLD HERE, AND THE NORM'S WORDING WOULD MISLEAD.  `S` DOES stand in for
+But the converse does not hold here, and the norm's wording would mislead.  `S` does stand in for
 `A` on this gadget: `lookupS` logically implies all three `A` clauses (see `lookupA`'s docstring for
-the band argument).  `A` is a separate line because of PLACEMENT — no value proof would detect its
-failure IN GENERAL — not because it is independent of the `S` actually written here.  Its content is
+the band argument).  `A` is a separate line because of placement — no value proof would detect its
+failure in general — not because it is independent of the `S` actually written here.  Its content is
 real only because `S` is not yet proved in general. -/
 
-/-- **`A` — THREE CLAUSES, AND THE THIRD IS THE HONESTY.**
+/-- **`A` — three clauses, and the third is the honesty.**
 
-* `A1` — every unary-iteration ancilla `ancBase + i`, `i < d`, is returned to `|0⟩`, for EVERY input
+* `A1` — every unary-iteration ancilla `ancBase + i`, `i < d`, is returned to `|0⟩`, for every input
   of the `S` family (not merely from the all-zero state).
 * `A2` — the borrowed control wire ends in `|1⟩`.
-* `A3` — **AND IT IS NOT `|0⟩`.**  `X(ctrl)` is never undone, so the caller gets the wire back
-  DIRTY.  `SPECS.md` §4's `A` line does not mention this wire at all; `A3` is what makes the
+* `A3` — **and it is not `|0⟩`.**  `X(ctrl)` is never undone, so the caller gets the wire back
+  dirty.  `SPECS.md` §4's `A` line does not mention this wire at all; `A3` is what makes the
   omission refutable rather than rhetorical.  Its hypothesis `∃ k < 2^d, α k ≠ 0` is not decoration:
   at `α = 0` the state is the zero matrix and every support claim holds trivially.
-  **AND `A3` IS NOT AN INDEPENDENT GUARD** — the same honesty `FormalRV/Examples/DJ/GadgetSpec.lean` records
+  **And `A3` is not an independent guard** — the same honesty `FormalRV/Examples/DJ/GadgetSpec.lean` records
   about its own `A3`.  Given `A2` and a non-zero state, `A3` follows (a state cannot be supported in
   both eigenspaces of one wire).  It is kept for its documentary role — deleting it is what a
   "tidying" hand would have to do — and must not be counted as a third independent clause.
 
 Support-in-the-eigenspace rather than a partial trace: a state supported in the range of a rank-one
-`P` on one wire IS that wire's pure state tensored with the rest.
+`P` on one wire is that wire's pure state tensored with the rest.
 
 **The `∃ C` conjunct is not decoration.**  Without it this field is `∀ C, lowering = some C → …`,
 which is true the moment the lowering is `none` — `LoweringCert` D1 (`none = none`) on the `A`
@@ -505,15 +505,15 @@ line.  Inside the record that hole is plugged from outside, by `GadgetSpec.lower
 (§10a) is the object `SPEC_NORM.md` §7 names, and it is stated standalone, so it carries its own
 witness the way `lookup_W` carries its own.
 
-**AND `A` IS NOT LOGICALLY INDEPENDENT OF `S` — THE HEADER'S "NEVER FOLDED INTO `S`" IS ABOUT
-PLACEMENT, NOT ABOUT CONTENT.**  Given `LookupW` (`hanc`, `hpos`, `hctrl`) and `cleanInput`, the
+**And `A` is not logically independent of `S` — the header's "never folded into `S`" is about
+placement, not about content.**  Given `LookupW` (`hanc`, `hpos`, `hctrl`) and `cleanInput`, the
 ideal output `loadAt tbl d W addrBase posBase posStride ctrl k f` is `false` at every `ancBase + i`
-(`i < d`) and `true` at `ctrl`, FOR EVERY `k` — `writeAddr` touches only `[addrBase, addrBase+d)`,
+(`i < d`) and `true` at `ctrl`, for every `k` — `writeAddr` touches only `[addrBase, addrBase+d)`,
 `xorWord` only the strided target band, and `setBit` only `ctrl`, and the layout clauses put those
 three bands strictly below `ancBase`, above `ancBase+d` and at `ctrl` respectively.  So `lookupS`
-IMPLIES `A1`, `A2` and (with a non-zero state) `A3`: a discharge of `S_holds` would give `A_holds`
-for free.  `A` earns its own line here only because `S` is FALSE for this program — which is the
-strongest possible argument for the norm's rule, and the honest way to record it.  Do NOT read the
+implies `A1`, `A2` and (with a non-zero state) `A3`: a discharge of `S_holds` would give `A_holds`
+for free.  `A` earns its own line here only because `S` is false for this program — which is the
+strongest possible argument for the norm's rule, and the honest way to record it.  Do not read the
 three clauses as three independent guarantees. -/
 def lookupA (d : Nat) (tbl : List Nat) (dim : Nat) (env : VarEnv) : Prop :=
   ∀ W addrBase ancBase posBase posStride ctrl : Nat,
@@ -540,8 +540,8 @@ else.
 into a measurement at one `W`.  `lookupRdepth` does go through `elabAt`, because the layer model
 has no symbolic form; see its own docstring. -/
 
-/-- Compile-time-known parameters for costing.  **`d` IS HERE AND `W` IS NOT**, and that split is
-the whole design: `d` is the RECURSION guard (`Norm.lean:168` names this case), `W` is the LOOP
+/-- Compile-time-known parameters for costing.  **`d` is here and `W` is not**, and that split is
+the whole design: `d` is the recursion guard (`Norm.lean:168` names this case), `W` is the loop
 bound.  `rknown_must_carry_d` (§8) compiles the necessity of the first half; the second half is
 visible in `lookupRcount`, which quantifies over `W`. -/
 def lookupRknown (d : Nat) : VarEnv := [("d", d)]
@@ -550,15 +550,15 @@ def lookupRknown (d : Nat) : VarEnv := [("d", d)]
 not.  Same linear law, same reason (the recursion is a `call`). -/
 def lookupRfuel (d : Nat) : Nat := 6 * d + 10
 
-/-- Set bits of `x` BELOW `W` — the leaf's own `CX` count for one table row. -/
+/-- Set bits of `x` below `W` — the leaf's own `CX` count for one table row. -/
 def wordPop (W x : Nat) : Nat := ((List.range W).filter (fun i => x.testBit i)).length
 
-/-- The table's total set-bit count inside the word window — the ONLY place the cost depends on the
+/-- The table's total set-bit count inside the word window — the only place the cost depends on the
 data, and the reason `R` is not table-blind. -/
 def tablePop (d W : Nat) (tbl : List Nat) : Nat :=
   ((List.range (2 ^ d)).map (fun k => wordPop W (tbl.getD k 0))).foldl (· + ·) 0
 
-/-- **THE CLOSED FORM**, in the repo's shipped `Cost` vector, and it is NOT the prose's number
+/-- **The closed form**, in the repo's shipped `Cost` vector, and it is not the prose's number
 (sharpening 8).
 
 The unary tree has `2^d − 1` internal nodes and `2^d` leaves.  Each internal node is one `CCX`
@@ -566,10 +566,10 @@ The unary tree has `2^d − 1` internal nodes and `2^d` leaves.  Each internal n
 Clifford and `1` measurement.  Plus the program's own `X(ctrl)`.  Each leaf emits one `CX` per set
 bit of its row inside the window.
 
-The `2^d − 1` factors are ℕ-truncated ON PURPOSE: at `d = 0` the same expression gives `0`
-Toffoli and `0` measurements, which is exactly the degeneracy `LookupW.hd` excludes — so ONE
-expression covers every `d`.  Pinned in §10b by `#guard` at EIGHT points on `Circ.cost?` of the
-elaborate and FOUR more on the symbolic rail — evaluator-checked, not kernel-checked.  (The
+The `2^d − 1` factors are ℕ-truncated on purpose: at `d = 0` the same expression gives `0`
+Toffoli and `0` measurements, which is exactly the degeneracy `LookupW.hd` excludes — so one
+expression covers every `d`.  Pinned in §10b by `#guard` at eight points on `Circ.cost?` of the
+elaborate and four more on the symbolic rail — evaluator-checked, not kernel-checked.  (The
 earlier text said "twelve points in §8"; §8 contains exactly two cost facts,
 `d_zero_is_a_real_degeneracy` and `W_zero_is_table_blind`.) -/
 def lookupCost (d W : Nat) (tbl : List Nat) : Cost :=
@@ -581,8 +581,8 @@ def lookupCost (d W : Nat) (tbl : List Nat) : Cost :=
 
 /-- `R_count` in the record's shape: the predicate the symbolic cost expression must satisfy.
 
-∀-parametric in the WORD WIDTH — one `CostExpr` covering every `W`, not a measurement at one
-size.  The ∀ over the LAYOUT is a much weaker thing than it looks: `Circ.costN?`/`costSymN` never
+∀-parametric in the word width — one `CostExpr` covering every `W`, not a measurement at one
+size.  The ∀ over the layout is a much weaker thing than it looks: `Circ.costN?`/`costSymN` never
 read a wire index, so no correct `ce` can fail it.  What it buys is a refusal: a `ce` that read
 `posBase` or `ctrl` could not satisfy it.  It is not ∀ in `d`: the environment is `lookupEnv d …`,
 which binds `"d"` to the record's own `d`.  That is not cosmetic — the `CostExpr` produced by
@@ -596,10 +596,10 @@ def lookupRcount (d : Nat) (tbl : List Nat) (ce : CostExpr) : Prop :=
     ce.eval (lookupEnv d W addrBase ancBase posBase posStride ctrl) (lookupAenv tbl)
       = lookupCost d W tbl
 
-/-- **`R` DEPTH IS A PARALLELISM CLAIM**, and here the claim is that there is NONE (sharpening 9):
-the Toffoli depth EQUALS the Toffoli count and no layer ever holds two gates, because every `CCX` of
+/-- **`R` depth is a parallelism claim**, and here the claim is that there is none (sharpening 9):
+the Toffoli depth equals the Toffoli count and no layer ever holds two gates, because every `CCX` of
 the unary tree is controlled by the ancilla its parent just wrote, and the ancilla at level `j` is
-SHARED by every subtree at that level.  Model: `Layering.toffoliDepth` / `maxLayerWidth` (Cliffords
+shared by every subtree at that level.  Model: `Layering.toffoliDepth` / `maxLayerWidth` (Cliffords
 propagate ready-times but occupy no layer) — the same pair as `ExG_NestedShape.nested_R_depth`.
 
 This field goes through `elabAt`.  `lookupElab` is `elabAt`, i.e. `Circ.instantiate`, which
@@ -633,44 +633,44 @@ def lookupRdepth (d : Nat) (tbl : List Nat) : Prop :=
 /-! ## §7. `N` — non-vacuity.  Guards everything above. -/
 
 /-- The demo table: `d = 1`, `W = 1`, `T[0] = 0`, `T[1] = 1`.  The smallest table on which the read
-is address-DEPENDENT — the two rows differ, so a loader that ignored the address cannot pass. -/
+is address-dependent — the two rows differ, so a loader that ignored the address cannot pass. -/
 def demoTbl : List Nat := [0, 1]
 
 /-- The demo layout at `dim = 5`: address `0`, ancilla `1`, target `2`, held control `3`, and the
-RECORD slot `4 = ctrl + 1`, as `LookupW.hdim`'s `ctrl + 2^d ≤ dim` requires; the fifth wire is the
+record slot `4 = ctrl + 1`, as `LookupW.hdim`'s `ctrl + 2^d ≤ dim` requires; the fifth wire is the
 record, not a qubit, and `Circ` keeps both in one index space. -/
 def demoEnv : VarEnv := lookupEnv 1 1 0 1 2 1 3
 
 /-- The demo input at address `k`: everything `|0⟩` except the address band. -/
 def demoIn (k : Nat) : Nat → Bool := writeAddr 0 1 k (fun _ => false)
 
-/-- **A STATE THE GADGET MOVES** — and it is an `∃`, so it asserts the lowering EXISTS, and it
-names TWO inputs, so it cannot be discharged by a claim about a single point.
+/-- **A state the gadget moves** — and it is an `∃`, so it asserts the lowering exists, and it
+names two inputs, so it cannot be discharged by a claim about a single point.
 
 At address `0` the target reads `0` (row `T[0] = 0`); at address `1` it reads `1` (row `T[1] = 1`).
-That is movement AND address dependence in one statement, on the shipped Born read-off. -/
+That is movement and address dependence in one statement, on the shipped Born read-off. -/
 def lookupNmoves : Prop :=
   ∃ C : BaseCom 5,
     lookupLower demoTbl 5 1 1 0 1 2 1 3 = some C
       ∧ outcomeProb 5 (c_eval C (pureOf 5 (demoIn 0))) 2 true = 0
       ∧ outcomeProb 5 (c_eval C (pureOf 5 (demoIn 1))) 2 true = 1
 
-/-- **FIVE NAMED CONFIGURATIONS WHERE THE SPEC WOULD BE CONTENT-FREE**, as a DISJUNCTION — so
+/-- **Five named configurations where the spec would be content-free**, as a disjunction — so
 `N_refuted` must refute all five, not merely the easiest.
 
-1. **THE CALLS MUST BE RESOLVED.**  `comReady` of the UNELABORATED program says `Circ.toBaseCom`
+1. **The calls must be resolved.**  `comReady` of the unelaborated program says `Circ.toBaseCom`
    would accept it.  It is false — `lookupProg` is a `.call` tree — which is what makes
    `lookupFuel` load-bearing rather than decorative.
-2. **THE ARITY TRAP.**  `W` accepting the three-row table `[1,2,3]` at `d = 2`.  It must not:
-   `short_table_is_indistinguishable` shows the language CANNOT tell that table from `[1,2,3,0]`,
+2. **The arity trap.**  `W` accepting the three-row table `[1,2,3]` at `d = 2`.  It must not:
+   `short_table_is_indistinguishable` shows the language cannot tell that table from `[1,2,3,0]`,
    so if `W` admitted it the spec would be provable of the wrong circuit.
-3. **THE STRIDE TRAP.**  `W` accepting `posStride = 0`, where every word bit XORs onto one wire.
-4. **THE WORD TRAP.**  `W` accepting the over-wide row `5` at `W = 2`, whose bit 2 is dropped.
-5. **THE COUNT MUST SEE THE TABLE.**  `lookupCost 1 1 [1,1] = lookupCost 1 1 [0,0]` says the
+3. **The stride trap.**  `W` accepting `posStride = 0`, where every word bit XORs onto one wire.
+4. **The word trap.**  `W` accepting the over-wide row `5` at `W = 2`, whose bit 2 is dropped.
+5. **The count must see the table.**  `lookupCost 1 1 [1,1] = lookupCost 1 1 [0,0]` says the
    resource line is table-blind.  It is false — the two differ by two Cliffords — which is what
    stops `R` from being a claim about the tree alone.
 
-ATTRIBUTABLE: 2, 3 and 4 use ONE configuration each, differing from an admissible one in exactly
+Attributable: 2, 3 and 4 use one configuration each, differing from an admissible one in exactly
 the clause named (`lookupW_refusals_are_attributable`). -/
 def lookupNfalse : Prop :=
   lookupProg.comReady = true

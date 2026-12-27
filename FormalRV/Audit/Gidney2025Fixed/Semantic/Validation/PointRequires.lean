@@ -156,8 +156,8 @@ theorem mtruncVal (F : Nat) :
 
 /-! ## §4 Every conjunct of the parsed `requires` at the paper point -/
 
-/-- **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` OF `spec gidney2025` HOLDS AT THE
-`s = 1` RSA-2048 POINT**, with the certified residue-system tables, at every fuel above `101028`. -/
+/-- **Every conjunct of the actual parsed `requires` of `spec gidney2025` holds at the
+`s = 1` RSA-2048 point**, with the certified residue-system tables, at every fuel above `101028`. -/
 theorem point_satisfies_parsed_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 101028) pctx gAdmTopReq.requires := by
   refine ⟨

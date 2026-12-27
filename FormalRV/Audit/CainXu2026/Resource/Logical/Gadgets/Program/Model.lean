@@ -68,24 +68,24 @@ def cxProgEnv : VarEnv :=
   , ("ancZone", 44), ("addrZone", 200), ("expWire", 300), ("recBase", 310), ("ctrlWire", 320)
   , ("dim", 4096), ("ehL", 0), ("recSlots", 64) ]
 
-/-- THE PROGRAM IS NOT A GADGET.  This is the control that stops a future agent spending a
+/-- The program is not a gadget.  This is the control that stops a future agent spending a
     session looking for `Circ.call "cainxu2026"`: `cxGadgets` does not contain it, and
     `prog_def cxProgC` is the only handle on the program's circuit. -/
 theorem cainxu2026_is_not_a_gadget :
     GadgetEnv.find cxGadgets "cainxu2026" = none := rfl
 
 set_option maxHeartbeats 4000000 in
-/-- **THE WHOLE PROGRAM PRICES.**  Every `.call` in `cxProgC` — through `cxModExp`, the QROM,
+/-- **The whole program prices.**  Every `.call` in `cxProgC` — through `cxModExp`, the QROM,
     the unlookup and the inverse QFT — inlines at 40 peels and the cost walk returns a vector.  This
-    is the evidence that the `cainxu2026` row is REACHABLE; what it is missing is the fourteen
-    SYMBOLIC pricing lemmas §20 names, not a rule and not a circuit. -/
+    is the evidence that the `cainxu2026` row is reachable; what it is missing is the fourteen
+    symbolic pricing lemmas §20 names, not a rule and not a circuit. -/
 theorem cainxu2026_program_prices_at_forty_peels :
     Circ.cost? cxProgEnv []
       (elabAt cxGadgets [] 40 cxProgEnv cxProgC)
       = some { t := 826, toff := 118, cliff := 361, rot := 0, meas := 20 } := rfl
 
 set_option maxHeartbeats 4000000 in
-/-- …AND THE FUEL IS REAL: at 30 peels a `.call` still survives and the walk REFUSES.  A
+/-- …and the fuel is real: at 30 peels a `.call` still survives and the walk refuses.  A
     `∀`-shaped whole-program claim would have been satisfied by this `none`. -/
 theorem cainxu2026_program_at_thirty_peels_refuses :
     Circ.cost? cxProgEnv []
@@ -94,55 +94,55 @@ theorem cainxu2026_program_at_thirty_peels_refuses :
 
 /-! ## §21 The whole-program column — §20's hand computation becomes a theorem
 
-WHAT §20 LEFT OPEN, PRECISELY.  §20a already proves the CIRCUIT half by `rfl`
-(`cainxu2026_program_prices_at_forty_peels`).  What it did **not** have was the SPEC half: the
+What §20 left open, precisely.  §20a already proves the circuit half by `rfl`
+(`cainxu2026_program_prices_at_forty_peels`).  What it did **not** have was the spec half: the
 sentence *"and the `resource` line reads the same five numbers at that point"* was flagged there,
 correctly, as **a hand computation, not a theorem** — `a-tally-is-not-a-text`.  This section
 supplies it, and then welds the two.
 
-AND THE SPEC HALF IS **NOT** PINNED TO THE POINT.  §21d states
-`cainxu2026_R_count_parsed` at ARBITRARY `bits, cm, N, Ninv, gSep, pieceLen, lgPiece, wExp, wMul,
+And the spec half is **not** pinned to the point.  §21d states
+`cainxu2026_R_count_parsed` at arbitrary `bits, cm, N, Ninv, gSep, pieceLen, lgPiece, wExp, wMul,
 W, numMults, numWinMul, tSize, nA` **and at an ARBITRARY lookup table** `T` (no key reads `Tbar`
 since S2) — the
-`aenv = []` reading §20 warned was DEGENERATE is one instantiation of it, not the statement.  Only
-the WELD is at a point, because only there does `Circ.cost?` return a vector.
+`aenv = []` reading §20 warned was degenerate is one instantiation of it, not the statement.  Only
+the weld is at a point, because only there does `Circ.cost?` return a vector.
 
-**SO THE HONEST HEADLINE IS: the whole-program column is CLOSED AT ONE POINT, not for all
+**So the honest headline is: the whole-program column is closed at one point, not for all
 parameters.**  That is strictly weaker than the 31 gadget columns above, every one of which is
 `∀`-quantified in its gadget's own arguments.  The gap is exactly §20's list of fourteen missing
-SYMBOLIC pricing lemmas: nothing here prices `cxModExp`, `cxLaAt`, `cxUnlookup`, … at a symbolic
-`n`, and this section does not pretend to.  What has moved is that the SPEC side of the whole
-program is now general and machine-checked, so the remaining work is entirely on the CIRCUIT side.
+symbolic pricing lemmas: nothing here prices `cxModExp`, `cxLaAt`, `cxUnlookup`, … at a symbolic
+`n`, and this section does not pretend to.  What has moved is that the spec side of the whole
+program is now general and machine-checked, so the remaining work is entirely on the circuit side.
 
-AND THE POINT IS NOT ADMISSIBLE.  §21f measures `cainxu2026`'s own `requires` at `cxProgEnv` and
-finds THREE conjuncts FALSE (`numWinMul·wMul ≥ pieceCount·pieceLen`, the `numWinMul = ceilDiv(…)`
+And the point is not admissible.  §21f measures `cainxu2026`'s own `requires` at `cxProgEnv` and
+finds three conjuncts false (`numWinMul·wMul ≥ pieceCount·pieceLen`, the `numWinMul = ceilDiv(…)`
 equation, and the `recSlots` equation).  `specCostOK` is not conditioned on `requires`, so the
-column is a true and non-trivial claim there — but it is NOT the anti-vacuity certificate the other
+column is a true and non-trivial claim there — but it is not the anti-vacuity certificate the other
 31 columns ship, and it must not be read as one.  §21f states the refutation rather than hiding it.
 
-## WHAT IS REUSED, AND WHAT IS NEW
+## What is reused, and what is new
 
 `QParamEval`'s `evalF_{add,mul,sub,fdiv,mod,sum,pow_two_var,bit,min}_nat` do all the walking
 (`evalF_min_nat` for `tIdealRead`, the file's first `SExpr.min`); §12a/§15f/§18d/§19d's
 `evalF_app{1,2,3,4,5}_unfold` do the peeling.  New here: `evalF_app{6,8,9}_unfold` (the `define`s
-in this chain take up to NINE parameters), `evalF_pow_two_at` (`2^halfLo(w)` — an exponent that is a
-`define` CALL, not a `.var`) and `evalF_idx_nat` (the ARRAY read `T[…]` / `Tbar[…]`).  Those three
-are GENERIC facts about `SExpr.evalF` and belong in `QParamEval.lean`, not in an audit file. -/
+in this chain take up to nine parameters), `evalF_pow_two_at` (`2^halfLo(w)` — an exponent that is a
+`define` call, not a `.var`) and `evalF_idx_nat` (the array read `T[…]` / `Tbar[…]`).  Those three
+are generic facts about `SExpr.evalF` and belong in `QParamEval.lean`, not in an audit file. -/
 
 /-! ### §21a The three generic bridges -/
 
-/-- `2^A` where the exponent is an ARBITRARY sub-expression.  §4's `evalF_pow_two_var` is the
-    `.var` instance; `czUnlookup` writes `2^halfLo(w)`, a `define` CALL in the exponent. -/
+/-- `2^A` where the exponent is an arbitrary sub-expression.  §4's `evalF_pow_two_var` is the
+    `.var` instance; `czUnlookup` writes `2^halfLo(w)`, a `define` call in the exponent. -/
 theorem evalF_pow_two_at (F : Nat) (c : Ctx) (A : SExpr) (e : Nat)
     (hA : SExpr.evalF cxDefs F c A = ((e : ℕ) : ℂ)) :
     SExpr.evalF cxDefs F c (.pow (.lit 2) A) = ((2 ^ e : ℕ) : ℂ) := by
   rw [evalF_pow_any, evalF_lit_any, hA, toI_natCast, zpow_natCast]
   push_cast; ring
 
-/-- **`max(A − 1, 0)` IS ℕ-MONUS — AND THE `max` IS WHAT MAKES IT SO.**  Without the `max` the
+/-- **`max(A − 1, 0)` is ℕ-monus — and the `max` is what makes it so.**  Without the `max` the
     two sides genuinely disagree at `A = 0` (ℂ gives `−1`, ℕ gives `0`), so `evalF_sub_nat` is the
-    WRONG bridge for `rotIdealRead` and would need a `1 ≤ L` side condition the block's `requires`
-    does not supply.  With the `max` they agree at EVERY `A` and nothing is assumed.
+    wrong bridge for `rotIdealRead` and would need a `1 ≤ L` side condition the block's `requires`
+    does not supply.  With the `max` they agree at every `A` and nothing is assumed.
     A restatement at `cxDefs` of `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Summary/ResourceProof.lean` §18a's
     `evalF_max_sub_one`, which is `private` there and stated at `geDefs`.  Both belong in
     `FormalRV/QParamSpec/QParam/QParamEval.lean`; promoting them is owed. -/
@@ -165,8 +165,8 @@ theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
       exact h (by exact_mod_cast this)
     rw [ite_eq_right hr, Nat.cast_sub h1]
 
-/-- **THE ARRAY READ.**  `T[E]` / `Tbar[E]` at a ctx whose `arrs` binds the name to a ℕ-valued
-    table.  This is what makes §21's `clifford` column general in the lookup DATA rather than
+/-- **The array read.**  `T[E]` / `Tbar[E]` at a ctx whose `arrs` binds the name to a ℕ-valued
+    table.  This is what makes §21's `clifford` column general in the lookup data rather than
     true only where the table is all-zero. -/
 theorem evalF_idx_nat (F : Nat) (c : Ctx) (nm : String) (E : SExpr) (f : ℕ → ℕ) (iv : Nat)
     (harr : c.lookupArr nm = fun i => ((f i : ℕ) : ℂ))
@@ -175,7 +175,7 @@ theorem evalF_idx_nat (F : Nat) (c : Ctx) (nm : String) (E : SExpr) (f : ℕ →
   rw [evalF_idx_any, hE, harr]
   simp [toN, toI_natCast]
 
-/-- Look a name up PAST one `Σ` binder. -/
+/-- Look a name up past one `Σ` binder. -/
 theorem look_under (c : Ctx) (v s : String) (w z : ℂ)
     (h : (v == s) = false) (hz : c.lookupVar s = z) :
     (c.withVar v w).lookupVar s = z := by
@@ -231,7 +231,7 @@ theorem evalF_app9_unfold (nm p q r s t u v w x : String) (bd : SExpr)
 
 /-! ### §21b The ℕ model — one `def` per `define`, in the association the parse has
 
-These are not a second semantics: each is the ℕ value a §21c lemma PROVES the parsed `SExpr`
+These are not a second semantics: each is the ℕ value a §21c lemma proves the parsed `SExpr`
 reads to.  They are written left-associated exactly as the parser builds the tree, so the
 `evalF_add_nat` chain lands on them syntactically. -/
 
@@ -311,7 +311,7 @@ def cliffIdealReadN (we na m : Nat) : Nat := we + 2 * ∑ i ∈ Finset.range we,
 /-! ### §21c The `*_lookup` pins — `rfl` against `cxDefs`
 
 One per `define` this section depends on.  `a-pin-on-a-call-cannot-witness-its-callee`: an
-`.app`-HEAD pin would survive a `.prog` edit that changed the body. -/
+`.app`-head pin would survive a `.prog` edit that changed the body. -/
 
 theorem halfLo_lookup :
     cxDefs.find? (fun p => p.1 == "halfLo")
@@ -446,8 +446,8 @@ theorem tIdealRead_lookup :
               (.min (.app "ladderLen" [.var "we", .var "na", .var "m", .var "i"])
                     (.lit 1)))⟩) := rfl
 
-/-- THE `max` IS PART OF THE PIN.  The parsed body is `2*(Σ i < we . max(ladderLen(…) − 1, 0))`;
-    a pin written `.sub` without the `.max` would be a pin on a DIFFERENT `define`. -/
+/-- The `max` is part of the pin.  The parsed body is `2*(Σ i < we . max(ladderLen(…) − 1, 0))`;
+    a pin written `.sub` without the `.max` would be a pin on a different `define`. -/
 theorem rotIdealRead_lookup :
     cxDefs.find? (fun p => p.1 == "rotIdealRead")
       = some ("rotIdealRead", ⟨["we", "na", "m"], [], SExpr.mul (.lit 2)
@@ -466,8 +466,8 @@ theorem cliffIdealRead_lookup :
 
 /-! ### §21d The `define` values — one lemma per `define`, at arbitrary arguments
 
-THE FUEL OFFSET IS THE `define`'s CALL DEPTH, and it is not decoration: `evalF`'s `.app` arm
-spends exactly one unit, so a lemma stated one short is FALSE, not merely weaker. -/
+The fuel offset is the `define`'s call depth, and it is not decoration: `evalF`'s `.app` arm
+spends exactly one unit, so a lemma stated one short is false, not merely weaker. -/
 
 theorem evalF_sum_finset (F : Nat) (c : Ctx) (v : String) (bd bo : SExpr) (n : Nat)
     (g : Nat → Nat) (hn : toN (SExpr.evalF cxDefs F c bd) = n)
@@ -497,7 +497,7 @@ theorem halfHi_value_at (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
     (evalF_fdiv_nat cxDefs F c1 _ _ wv 2 (by rw [evalF_var_any]; exact l1)
       (evalF_lit_any cxDefs F c1 2))
 
-/-- BOTH ℕ subtractions in `2^k − k − 1` are guarded by `Nat.lt_two_pow_self` (`k + 1 ≤ 2^k`); in ℂ they are not
+/-- Both ℕ subtractions in `2^k − k − 1` are guarded by `Nat.lt_two_pow_self` (`k + 1 ≤ 2^k`); in ℂ they are not
     subtractions of the same thing at all. -/
 theorem toffPP_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
     (hA : SExpr.evalF cxDefs F c A = ((kv : ℕ) : ℂ)) :
@@ -551,7 +551,7 @@ theorem measPPRelease_value_at (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
   have l1 : c1.lookupVar "k" = ((kv : ℕ) : ℂ) := by simp [hc1, Ctx.lookupVar]
   exact toffPP_value_at F c1 (.var "k") kv (by rw [evalF_var_any]; exact l1)
 
-/-- ONE PROOF, TWO `define`s: `toffQROM` and `measQROM` have the SAME body `2^d − 1` — the
+/-- One proof, two `define`s: `toffQROM` and `measQROM` have the same body `2^d − 1` — the
     decoded lookup's level `j` emits `2^j` Toffolis and its unlevel measures `2^j` flags, `j < d`. -/
 theorem qromLike_value_at (nm : String) (F : Nat) (c : Ctx) (A : SExpr) (dv : Nat)
     (hlk : cxDefs.find? (fun q => q.1 == nm)

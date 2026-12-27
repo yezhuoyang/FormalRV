@@ -155,13 +155,13 @@ noncomputable def tanfAt (i r : Nat) : Nat :=
   else if 29568 ≤ r ∧ r < 29824 then anfTab 5 34 (f4 i ((r - 29568) / 32)) ((r - 29568) % 32)
   else 0
 
-/-- THE POINT'S `Tanf`: entry `x` is offset `x % 32768` of prime `x / 32768`'s stride. -/
+/-- The point's `Tanf`: entry `x` is offset `x % 32768` of prime `x / 32768`'s stride. -/
 noncomputable def tanfR (x : Nat) : Nat := tanfAt (x / 32768) (x % 32768)
 
 /-- the split width of a phase block: `w4 // 2 = 2` for the loop-4 bases, `w3 = 3` otherwise -/
 def hOfR (base : Nat) : Nat := if 29568 ≤ base % 32768 then 2 else 3
 
-/-- THE POINT'S `Tbar`: the transposed phase table over `tanfR`. -/
+/-- The point's `Tbar`: the transposed phase table over `tanfR`. -/
 noncomputable def tbarR : Nat → Nat := tbarOf hOfR 8 tanfR
 
 /-- offset `r` of prime `i`'s stride, as an entry of `tanfR` -/
@@ -236,7 +236,7 @@ theorem hOfR_lo (base : Nat) (h : base % 32768 < 29568) : 2 ^ hOfR base = 8 := b
 theorem hOfR_hi (base : Nat) (h : 29568 ≤ base % 32768) : 2 ^ hOfR base = 4 := by
   unfold hOfR; rw [ite_eq_left h]; rfl
 
-/-- THE POINT'S CONTEXT: the point's variables, the constructed tables, the instance arrays,
+/-- The point's context: the point's variables, the constructed tables, the instance arrays,
 and the record base at the program's declared width `q: top = 1686`. -/
 noncomputable def pctx : Ctx := pointCtx params tanfR tbarR TR 1686
 

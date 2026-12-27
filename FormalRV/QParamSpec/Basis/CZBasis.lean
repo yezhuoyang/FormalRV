@@ -47,7 +47,7 @@ theorem exp_half_pi : Complex.exp (((-(-(Real.pi) / 2) : ℝ) : ℂ) * Complex.I
   rw [zero_add, one_mul]
 
 set_option maxHeartbeats 1000000 in
-/-- **THE SIGN.**  Read the five factors in order: the first `Rz` sees `a`, the middle
+/-- **The sign.**  Read the five factors in order: the first `Rz` sees `a`, the middle
 `Rz` sees `a ⊕ b` (the first `CNOT` put it there), the last sees `b` again (the second `CNOT` put
 it back).  `(-i)^a · i^(a⊕b) · (-i)^b` is `-1` exactly when both bits are set. -/
 theorem f_to_vec_cz (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hne : a ≠ b) (f : BasisFn) :
@@ -62,7 +62,7 @@ theorem f_to_vec_cz (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hne : a ≠ b
     · rw [hw, update_eq]
       cases f b <;> cases f a <;> simp
     · rw [update_neq _ _ _ _ hw, update_neq _ _ _ _ hw]
-  -- `uc_eval (seq c₁ c₂) = uc_eval c₂ * uc_eval c₁`, so the five factors come out LEFT-
+  -- `uc_eval (seq c₁ c₂) = uc_eval c₂ * uc_eval c₁`, so the five factors come out left-
   --   associated; the lemmas below want them applied to the vector one at a time.
   have hE : uc_eval (czUCom dim a b) * f_to_vec dim f
       = uc_eval (BaseUCom.Rz (-(Real.pi) / 2) b : BaseUCom dim)
@@ -89,9 +89,9 @@ theorem f_to_vec_cz (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hne : a ≠ b
 
 /-! ## §2 The masked cell — a `CZ` that is present only if a classical table bit is set
 
-The mask is resolved at ELABORATION time (`Circ.ite` on a `GPred`, `Elab.elab_ite`), so the
+The mask is resolved at elaboration time (`Circ.ite` on a `GPred`, `Elab.elab_ite`), so the
 absent case is a genuinely empty `Com.cskip` and not a controlled anything.  That is what keeps the
-gadget UNITARY and so keeps its headline sign provable at all. -/
+gadget unitary and so keeps its headline sign provable at all. -/
 
 noncomputable def czCom (dim a b : Nat) : BaseCom dim := Com.embedU (czUCom dim a b)
 
@@ -127,7 +127,7 @@ theorem czCellMat_on_basis (dim : Nat) (m : Bool) (a b : Nat)
 
 /-! ## §2b The lowering of one `CZ`
 
-`Circ.CZ a b` is stored as `.ctrl a (.Rz b 0)`, so this is the shape that ACTUALLY appears after
+`Circ.CZ a b` is stored as `.ctrl a (.Rz b 0)`, so this is the shape that actually appears after
 elaboration; nothing in the corpus ever sees a `CZ` constructor. -/
 
 theorem toBaseCom_cz (dim a b : Nat) (aenv : ArrEnv) (venv : VarEnv) :
@@ -154,7 +154,7 @@ theorem toBaseCom_czCell (dim : Nat) (m : Bool) (a b : Nat) (aenv : ArrEnv) (ven
 
 /-! ## §3 The sign bookkeeping -/
 
-/-- a product of `±1`s is `(-1)` to the COUNT of the minus signs. -/
+/-- a product of `±1`s is `(-1)` to the count of the minus signs. -/
 theorem prod_ite_neg_one (P : Nat → Bool) : ∀ n : Nat,
     (∏ k ∈ Finset.range n, (if P k then (-1 : ℂ) else 1))
       = (-1 : ℂ) ^ (∑ k ∈ Finset.range n, (if P k then 1 else 0 : Nat)) := by
@@ -165,7 +165,7 @@ theorem prod_ite_neg_one (P : Nat → Bool) : ∀ n : Nat,
       rw [Finset.prod_range_succ, ih, Finset.sum_range_succ, pow_add]
       cases P m <;> simp
 
-/-- …and a product of signs is the sign of the SUM of the exponents. -/
+/-- …and a product of signs is the sign of the sum of the exponents. -/
 theorem prod_pow_neg_one (a : Nat → Nat) : ∀ n : Nat,
     (∏ k ∈ Finset.range n, ((-1 : ℂ) ^ a k))
       = (-1 : ℂ) ^ (∑ k ∈ Finset.range n, a k) := by
@@ -176,7 +176,7 @@ theorem prod_pow_neg_one (a : Nat → Nat) : ∀ n : Nat,
 
 /-! ## §4 The grid — `for mL: for mH: if mask: CZ(lo mL, hi mH)`
 
-TWO LOOPS, ONE RULE.  Both levels are `BasisAsc.ascCom`; the outer loop's cell IS an inner
+Two loops, one rule.  Both levels are `BasisAsc.ascCom`; the outer loop's cell is an inner
 loop, which is why the recursion had to be stated over an arbitrary cell rather than over `CZ`. -/
 
 noncomputable def czRowCom (dim : Nat) (msk : Nat → Bool) (a : Nat) (hi : Nat → Nat)
@@ -217,8 +217,8 @@ theorem czRowMat_on_basis (dim : Nat) (msk : Nat → Bool) (a : Nat) (hi : Nat �
       f nH (fun j hj => czCellMat_on_basis dim (msk j) a (hi j) ha (hhi j hj) (hne j hj) f),
     prod_ite_neg_one]
 
-/-- **THE GRID'S SIGN.**  Every cell is diagonal on `f`, so nothing moves and the whole
-    layer is `(-1)` to the number of `(mL, mH)` at which the mask AND both wires are set. -/
+/-- **The grid's sign.**  Every cell is diagonal on `f`, so nothing moves and the whole
+    layer is `(-1)` to the number of `(mL, mH)` at which the mask and both wires are set. -/
 theorem czGridMat_on_basis (dim : Nat) (msk : Nat → Nat → Bool) (lo hi : Nat → Nat)
     (nL nH : Nat)
     (hlo : ∀ i, i < nL → lo i < dim) (hhi : ∀ j, j < nH → hi j < dim)

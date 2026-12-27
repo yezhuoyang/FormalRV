@@ -71,7 +71,7 @@ open HoareTailWindow (copy_family)
 /-! ## §0 Family congruences (local copies of `HoareQftMeasureSteps`', whose module sits above
 the tail row and so cannot be imported here) -/
 
-/-- a record-controlled DIAGONAL command on a family whose record is deterministic: the
+/-- a record-controlled diagonal command on a family whose record is deterministic: the
 labels stay, the branch amplitude picks up the body's phase when the record is set -/
 theorem cif_phase_superOf {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)
     (F : ι → Nat → Bool) (n : Nat) (hn : n < dim) (T : BaseCom dim) (ω : (Nat → Bool) → ℂ)
@@ -118,7 +118,7 @@ theorem xConj_finset_sum {κ : Type} (dim w : Nat) (s : Finset κ) (f : κ → D
   unfold xConj
   rw [Finset.mul_sum, Finset.sum_mul]
 
-/-- THE BRANCHES OF A CLEAN RECORD BAND SUM TO ITS MIXTURE: when the family's labels agree
+/-- The branches of a clean record band sum to its mixture: when the family's labels agree
 off the band and the band starts clean, summing the label over every word on the band is
 `mix` over the band's wires -/
 theorem sum_branch_mix {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ) (F : ι → Nat → Bool)
@@ -797,7 +797,7 @@ theorem phase_eq (G : Geo v) (hj : j < v "W1") :
   refine Finset.prod_congr rfl (fun k hk ↦ ?_)
   rw [g4_rail0 v tanf sp x0 y j G hj k (Finset.mem_range.mp hk)]
 
-/-- THE VENT CANCELS THE READOUT'S PHASE, branch by branch -/
+/-- The vent cancels the readout's phase, branch by branch -/
 theorem phase_cancel (G : Geo v) (hj : j < v "W1") :
     phase (v "dlogBase") 3 (v "D") m (g4 v tanf sp x0 y j) *
       ∏ b ∈ Finset.range (v "D"),
@@ -974,7 +974,7 @@ theorem vent_fold (G : Geo v) (j : Nat) (hj : j < v "W1") (m : Nat) (β : ι →
     dsimp only
     rw [Finset.prod_range_succ, mul_assoc]
 
-/-- THE VENT: on branch `m` it multiplies the readout's phase away and leaves the label -/
+/-- The vent: on branch `m` it multiplies the readout's phase away and leaves the label -/
 theorem vent_step (G : Geo v) (j : Nat) (hj : j < v "W1") (m : Nat) :
     c_eval (ventCommand v j aenv)
         (superOf (v "dim") S

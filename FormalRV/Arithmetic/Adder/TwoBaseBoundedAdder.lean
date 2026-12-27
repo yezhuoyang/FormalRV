@@ -83,7 +83,7 @@ structure TwoBaseBoundedAdder where
       the indices in use (`i, j < n`), in any valid layout. -/
   acc_add_disjoint : ∀ n accBase addBase i j, valid n accBase addBase → i < n → j < n →
       accIdx n accBase i ≠ addIdx n addBase j
-  /-- `ancClean` looks only at IN-FOOTPRINT non-data positions. -/
+  /-- `ancClean` looks only at in-footprint non-data positions. -/
   ancClean_ext : ∀ n accBase addBase f g, valid n accBase addBase →
       (∀ p, inBlock accBase (span n accBase addBase) p →
         (∀ i, i < n → p ≠ accIdx n accBase i ∧ p ≠ addIdx n addBase i) → f p = g p) →
@@ -91,9 +91,9 @@ structure TwoBaseBoundedAdder where
 
 /-- **Every single-base `Adder` is a (degenerate) two-base adder** with the two
     bases coinciding (`valid := addBase = accBase`).  The interleaved Cuccaro/Gidney
-    layout is NOT a contiguous two-base layout (its addend `q+2i+2` is not `addBase+i`
+    layout is not a contiguous two-base layout (its addend `q+2i+2` is not `addBase+i`
     for any fixed `addBase`), so this records the honest fact that old `Adder`s only
-    support the FIXED RELATIVE single-base layout — exposed here as the diagonal
+    support the fixed relative single-base layout — exposed here as the diagonal
     `accBase = addBase`, with the original (single-base) index functions. -/
 def Adder.toTwoBaseBounded (A : Adder) : TwoBaseBoundedAdder where
   span     := fun n _ _ => A.span n

@@ -38,7 +38,7 @@ open FormalRV.Framework.BaseCom
 /-! ## §1 The three lowerings, at `cxGadgets` -/
 
 set_option maxHeartbeats 1000000 in
-/-- the Hadamard layer, reached through a CALL.  `Ex1.hBandCom` is the CONTIGUOUS band, and
+/-- the Hadamard layer, reached through a call.  `Ex1.hBandCom` is the contiguous band, and
 `hBandCom_eq_hBandComW` is what lets §14d′'s family-indexed bridge lower it. -/
 theorem hadamards_lower (dim regBase cm F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F + 3) env
@@ -86,7 +86,7 @@ theorem addConstInto_lower (dim bits cst accBase addBase F : Nat)
       (cPrepConst_lower dim addBase cst bits (F + 5) env venv))
 
 set_option maxHeartbeats 4000000 in
-/-- **`cosetPrepFromZero`'s PARSE IS `cosetCom`.** -/
+/-- **`cosetPrepFromZero`'s parse is `cosetCom`.** -/
 theorem cosetPrepFromZero_lower (dim bits cm N Ninv kOff regBase accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F + 20) env

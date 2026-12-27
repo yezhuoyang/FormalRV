@@ -48,9 +48,9 @@ open FormalRV.Audit.Gidney2025.Unloop2StepRow
 
 /-! ## §1 The step, lowered
 
-`gLoop2Step` had this (`ConstAdders.gLoop2Step_lower`); `gUnloop2Step` did NOT, so the inverse
+`gLoop2Step` had this (`ConstAdders.gLoop2Step_lower`); `gUnloop2Step` did not, so the inverse
 lane could not reach the artifact at all.  Same two callees, in the other order, with the other
-constants — `conditionalAddPNC` FIRST here, at the wider `n`. -/
+constants — `conditionalAddPNC` first here, at the wider `n`. -/
 
 theorem gUnloop2Step_lower (dim m cl modulus dlogBase cb F : Nat)
     (env venv : List (String × Nat)) :
@@ -105,20 +105,20 @@ theorem gUnloop2Step_lower (dim m cl modulus dlogBase cb F : Nat)
 
 Trip `u` runs at `n = cl+u`, i.e. at `m = cl+u-2`, owning `2m+3 = 2*(cl+u)-1` slots.
 
-NO TRUNCATION ANYWHERE, because `cl ≥ 2` makes `2*(u2M cl u)+3` the honest width at every `u`.
+No truncation anywhere, because `cl ≥ 2` makes `2*(u2M cl u)+3` the honest width at every `u`.
 That is why every statement below is unconditional in `k`, unlike `gLoop2`'s. -/
 
 def u2M (cl : Nat) : Nat → Nat := fun u => cl + u - 2
 def u2W (cl : Nat) : Nat → Nat := fun u => 2 * (u2M cl u) + 3
 
-/-- `omega` treats `u2M cl k` as an ATOM, so every arithmetic side goal must unfold it first.
+/-- `omega` treats `u2M cl k` as an atom, so every arithmetic side goal must unfold it first.
 Named rather than inlined because `MxLC_gUnloop2Step` takes the `m` explicitly. -/
 @[simp] theorem u2M_eq (cl u : Nat) : u2M cl u = cl + u - 2 := rfl
 
-/-- **THE TRIP WIDTHS SUM TO THE ARTIFACT'S OWN OFFSET.**  `bandOffset` of the first `k` trips is
+/-- **The trip widths sum to the artifact's own offset.**  `bandOffset` of the first `k` trips is
 `k*(2cl+k-2)`, which is the `.prog`'s `u*(2*cl+u-2)` verbatim.
 
-UNCONDITIONAL IN `k` — contrast `Loop2Row.bandOffset_is_the_prog_layout`, which is FALSE past
+Unconditional in `k` — contrast `Loop2Row.bandOffset_is_the_prog_layout`, which is false past
 `k = D-2`.  The difference is the direction: these widths grow. -/
 theorem u2_bandOffset_is_the_prog_layout (cl : Nat) (hcl : 2 ≤ cl) :
     ∀ k, bandOffset (u2W cl) k = k * (2 * cl + k - 2) := by
@@ -135,7 +135,7 @@ theorem u2_bandOffset_is_the_prog_layout (cl : Nat) (hcl : 2 ≤ cl) :
       rw [e1, e2, e3]
       ring
 
-/-- at the artifact's own trip count the offset IS the block's declared record width. -/
+/-- at the artifact's own trip count the offset is the block's declared record width. -/
 theorem u2_full_band_is_the_prog_record_width (D cl : Nat) (hcl : 2 ≤ cl) (hclD : cl ≤ D) :
     bandOffset (u2W cl) (D - cl) = (D - cl) * (D + cl - 2) := by
   rw [u2_bandOffset_is_the_prog_layout cl hcl]
@@ -151,7 +151,7 @@ noncomputable def u2Cell (dim cl modulus dlogBase cb : Nat) (u : Nat) : BaseCom 
   Com.useq (u2sCom1 dim dlogBase (u2M cl u) cl modulus (cb + bandOffset (u2W cl) u))
            (u2sCom2 dim dlogBase (u2M cl u) cl modulus (cb + bandOffset (u2W cl) u))
 
-/-- **`gUnloop2`'s FIRST `n` TRIPS ARE A MIXTURE LEDGER.** -/
+/-- **`gUnloop2`'s first `n` trips are a mixture ledger.** -/
 theorem MxLC_gUnloop2 (dim D cl modulus dlogBase cb : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D)
     (hsep : dlogBase + 3 * (D + 2) ≤ cb)
@@ -170,8 +170,8 @@ theorem MxLC_gUnloop2 (dim D cl modulus dlogBase cb : Nat)
     intro k hk
     rw [u2_bandOffset_is_the_prog_layout cl hcl]
     simp only [u2M_eq]
-    -- stated on the NUMBERS, not through `bandOffset`: `rw` with the ∀-layout lemma fires at
-    --   ONE instantiation only, which left `bandOffset (u2W cl) k` unrewritten and `omega` stuck.
+    -- stated on the numbers, not through `bandOffset`: `rw` with the ∀-layout lemma fires at
+    --   One instantiation only, which left `bandOffset (u2W cl) k` unrewritten and `omega` stuck.
     have hk1 : (k + 1) * (2 * cl + (k + 1) - 2) ≤ (D - cl) * (2 * cl + (D - cl) - 2) :=
       Nat.mul_le_mul (by omega) (by omega)
     have hexp : (k + 1) * (2 * cl + (k + 1) - 2)
@@ -197,7 +197,7 @@ theorem MxLC_gUnloop2 (dim D cl modulus dlogBase cb : Nat)
     exact MxLC_gUnloop2Step dim (u2M cl k) cl modulus dlogBase
       (cb + bandOffset (u2W cl) k) (by have := hsepk k hk; omega) (hfit k hk)
 
-/-- **…on the block's OWN declared record band.** -/
+/-- **…on the block's own declared record band.** -/
 theorem MxLC_gUnloop2_full (dim D cl modulus dlogBase cb : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D)
     (hsep : dlogBase + 3 * (D + 2) ≤ cb)
@@ -210,7 +210,7 @@ theorem MxLC_gUnloop2_full (dim D cl modulus dlogBase cb : Nat)
 
 /-! ## §4 The loop, lowered -/
 
-/-- **ONE TRIP OF `gUnloop2` LOWERS TO THE STEP'S OWN `Com`.** -/
+/-- **One trip of `gUnloop2` lowers to the step's own `Com`.** -/
 theorem u2Trip_lower (dim m cl modulus dlogBase cb F : Nat)
     (env venv : List (String × Nat))
     (nE clE mdE dbE cbE : GExpr)
@@ -227,7 +227,7 @@ theorem u2Trip_lower (dim m cl modulus dlogBase cb F : Nat)
   simp only [List.map_cons, List.map_nil, hnE, hclE, hmdE, hdbE, hcbE]
   exact gUnloop2Step_lower dim m cl modulus dlogBase cb F env venv
 
-/-- **`gUnloop2`'s CALL LOWERS TO THE CHAIN OF ITS OWN TRIPS.** -/
+/-- **`gUnloop2`'s call lowers to the chain of its own trips.** -/
 theorem gUnloop2_lower (dim D cl modulus dlogBase cb F : Nat)
     (hcl : 2 ≤ cl) (_hclD : cl ≤ D)
     (env venv : List (String × Nat)) :

@@ -330,7 +330,7 @@ theorem chain_requires_of (F : Nat) (c : Ctx) {dim n accBase addBase : Nat}
       (valN_var _ _ _ _ _ h.add) (valN_var _ _ _ _ _ h.n)) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ h.dim) L.fits⟩
 
-/-- **`relocUmaChainRev` FROM THE UMA ROW.** -/
+/-- **`relocUmaChainRev` from the UMA row.** -/
 theorem uchain_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
     (hc : ChainCtx c dim n accBase addBase) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

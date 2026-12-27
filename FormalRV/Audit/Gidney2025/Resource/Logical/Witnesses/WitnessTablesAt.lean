@@ -158,13 +158,13 @@ noncomputable def tanfAt (i r : Nat) : Nat :=
   else if 7168 ≤ r ∧ r < 7240 then anfTab 2 25 (f4 i ((r - 7168) / 4)) ((r - 7168) % 4)
   else 0
 
-/-- THE WITNESS `Tanf`: entry `x` is offset `x % 8192` of prime `x / 8192`'s stride. -/
+/-- The witness `Tanf`: entry `x` is offset `x % 8192` of prime `x / 8192`'s stride. -/
 noncomputable def tanfW (x : Nat) : Nat := tanfAt (x / 8192) (x % 8192)
 
 /-- the split width of a phase block: `w4 // 2 = 1` for the loop-4 bases, `w3 = 2` otherwise -/
 def hOfW (base : Nat) : Nat := if 7168 ≤ base % 8192 then 1 else 2
 
-/-- THE WITNESS `Tbar`: the transposed phase table over `tanfW`. -/
+/-- The witness `Tbar`: the transposed phase table over `tanfW`. -/
 noncomputable def tbarW : Nat → Nat := tbarOf hOfW 4 tanfW
 
 theorem tanfW_at (i r : Nat) (hr : r < 8192) : tanfW (i * 8192 + r) = tanfAt i r := by
@@ -1021,7 +1021,7 @@ theorem cL3bK2_holds (F i u2 : Nat) (hu2 : u2 < 7) :
 
 /-! ## §6  The two leaves -/
 
-/-- **LEAF 57 HOLDS AT THE WITNESS**: every per-prime table law of the parsed top `requires`
+/-- **Leaf 57 holds at the witness**: every per-prime table law of the parsed top `requires`
 (loop-1, loop-3 forward/negated/coherent-pair, loop-4 blocks, and the transposed phase tables),
 for all six primes, at every fuel above `400`. -/
 theorem leaf57_holds (F : Nat) :
@@ -1034,7 +1034,7 @@ theorem leaf57_holds (F : Nat) :
       (holds_and (cT3c_holds F i) (holds_allLt _ _ _ _ _ _ 7 (by ev)
         (fun u2 hu2 => holds_and (cL3bK_holds F i u2 hu2) (cL3bK2_holds F i u2 hu2)))))))
 
-/-- **LEAF 58 HOLDS AT THE WITNESS**: the top table (`i := P = 6`) reads back
+/-- **Leaf 58 holds at the witness**: the top table (`i := P = 6`) reads back
 `lookup1(P, mx, D, w1, P, j, addr)`. -/
 theorem leaf58_holds (F : Nat) :
     SProp'.holds WitnessPoint.gAdmDefs (F + 400) (WitnessPoint.admCtx tanfW tbarW)

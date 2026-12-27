@@ -57,7 +57,7 @@ qparmspec_def cxRunwayAddReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
                       runBase + count*pieceLen + p*(pieceLen + 1),
                       ancBase + p*(2*pieceLen + 1))
 
-THREE DIFFERENT BLOCK WIDTHS IN ONE LOOP, and that is the whole difference from `qclaRunwayAdd`:
+Three different block widths in one loop, and that is the whole difference from `qclaRunwayAdd`:
 the accumulators are packed at stride `L`, the addends at stride `L + 1` (each carries a runway
 bit), and the ancillas at stride `2L + 1`.  `regWidth = cnt*(2L+1)` is exactly
 `cnt*L + cnt*(L+1)` — the two data regions back to back — which is what puts every data wire below

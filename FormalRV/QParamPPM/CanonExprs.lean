@@ -93,7 +93,7 @@ def QppmFile.mapExprs (f : GExpr → GExpr) (file : QppmFile) : QppmFile :=
     gadgets := file.gadgets.map (PPMGadget.mapExprs f)
     prog := file.prog.mapExprs f }
 
-/-- THE PASS: the file with every index expression in the shared canonical spelling. -/
+/-- The pass: the file with every index expression in the shared canonical spelling. -/
 def QppmFile.canonExprs (file : QppmFile) : QppmFile :=
   file.mapExprs GExpr.canonOrSelf
 

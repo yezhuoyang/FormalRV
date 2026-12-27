@@ -70,13 +70,13 @@ theorem zeroAt_smul {d q : Nat} (k : ℂ) (ρ : DensityMat d) (h : ZeroAt d q ρ
     ZeroAt d q (k • ρ) := by
   unfold ZeroAt at h ⊢; rw [Matrix.mul_smul, h]
 
-/-- …hence under arbitrary FINITE sums. -/
+/-- …hence under arbitrary finite sums. -/
 theorem zeroAt_finset_sum {d q : Nat} {ι : Type*} (s : Finset ι) (g : ι → DensityMat d)
     (h : ∀ i ∈ s, ZeroAt d q (g i)) : ZeroAt d q (∑ i ∈ s, g i) :=
   Finset.sum_induction g (ZeroAt d q) (fun a b => zeroAt_add d q a b) (zeroAt_zero d q) h
 
-/-- **THE ONE-SIDEDNESS.**  An OFF-DIAGONAL outer product `|u⟩⟨v|` is `ZeroAt q` as soon as
-    the LEFT label `u` has wire `q` at `0`.  **Nothing is assumed about `v`.**  This is the whole
+/-- **The one-sidedness.**  An off-diagonal outer product `|u⟩⟨v|` is `ZeroAt q` as soon as
+    the left label `u` has wire `q` at `0`.  **Nothing is assumed about `v`.**  This is the whole
     reason the cross terms of the `nparH` superposition cost nothing. -/
 theorem zeroAt_outer (dim q : Nat) (hq : q < dim) (u v : Nat → Bool) (hu : u q = false) :
     ZeroAt dim q (f_to_vec dim u * (f_to_vec dim v)ᴴ) := by
@@ -86,11 +86,11 @@ theorem zeroAt_outer (dim q : Nat) (hq : q < dim) (u v : Nat → Bool) (hu : u q
 
 /-! # §2  The lift — the lemma the gap asked for
 
-If a channel `C` sends every basis PAIR drawn from a finite support to a `ZeroAt q` operator, then
-it sends the WHOLE pure superposition over that support to a `ZeroAt q` operator.  Superoperator
+If a channel `C` sends every basis pair drawn from a finite support to a `ZeroAt q` operator, then
+it sends the whole pure superposition over that support to a `ZeroAt q` operator.  Superoperator
 linearity only; no positivity, no normalisation, arbitrary complex amplitudes `α`. -/
 
-/-- the MIXED form: any operator written on the support's basis pairs — no purity, no
+/-- the mixed form: any operator written on the support's basis pairs — no purity, no
     normalisation, arbitrary coefficient matrix `c`. -/
 theorem zeroAt_c_eval_of_support_mix {dim q : Nat} {ι : Type*}
     (C : BaseCom dim) (s : Finset ι) (c : ι → ι → ℂ) (F : ι → (Nat → Bool))
@@ -105,7 +105,7 @@ theorem zeroAt_c_eval_of_support_mix {dim q : Nat} {ι : Type*}
   rw [c_eval_smul]
   exact zeroAt_smul _ _ (h i hi j hj)
 
-/-- …and the PURE form, which is the one the `nparH` prefix hands over. -/
+/-- …and the pure form, which is the one the `nparH` prefix hands over. -/
 theorem zeroAt_c_eval_of_pair_support {dim q : Nat} {ι : Type*}
     (C : BaseCom dim) (s : Finset ι) (α : ι → ℂ) (F : ι → (Nat → Bool))
     (h : ∀ i ∈ s, ∀ j ∈ s,
@@ -117,8 +117,8 @@ theorem zeroAt_c_eval_of_pair_support {dim q : Nat} {ι : Type*}
 
 /-! # §3  `OuterRelabel` — the off-diagonal companion of `c_eval_gateCom`
 
-`c_eval_gateCom` (`Corpus/Rail.lean:2199`) is DIAGONAL: it only speaks about `pureOf dim f`.  The
-Σ lift needs the pairs, so this is the predicate that composes.  It is NOT new mathematics — the
+`c_eval_gateCom` (`Corpus/Rail.lean:2199`) is diagonal: it only speaks about `pureOf dim f`.  The
+Σ lift needs the pairs, so this is the predicate that composes.  It is not new mathematics — the
 leaf is `MeasuredStageCoherence.embedU_toUCom_outer`, which already existed; what was missing is
 that it was never lifted to `gateCom` / `Com.useq`, i.e. never made composable. -/
 
@@ -138,7 +138,7 @@ theorem outerRelabel_embedU_gate {dim : Nat} (g : Gate) (hwt : Gate.WellTyped di
     OuterRelabel dim (Com.embedU (Gate.toUCom dim g)) (Gate.applyNat g) :=
   fun f f' => FormalRV.Shor.MeasuredStageCoherence.embedU_toUCom_outer dim g hwt f f'
 
-/-- the three leaf shapes of `gateCom` are DEFEQ to `Com.embedU (Gate.toUCom …)`. -/
+/-- the three leaf shapes of `gateCom` are defeq to `Com.embedU (Gate.toUCom …)`. -/
 theorem gateCom_X_eq (dim q : Nat) :
     gateCom dim (Gate.X q) = Com.embedU (Gate.toUCom dim (Gate.X q)) := rfl
 theorem gateCom_CX_eq (dim c t : Nat) :
@@ -146,9 +146,9 @@ theorem gateCom_CX_eq (dim c t : Nat) :
 theorem gateCom_CCX_eq (dim a b c : Nat) :
     gateCom dim (Gate.CCX a b c) = Com.embedU (Gate.toUCom dim (Gate.CCX a b c)) := rfl
 
-/-- **A WELL-TYPED `Gate` TREE RELABELS THE OFF-DIAGONALS TOO.**  The exact off-diagonal
+/-- **A well-typed `Gate` tree relabels the off-diagonals too.**  The exact off-diagonal
     twin of `BasisRail.c_eval_gateCom`, by the same four-leaf induction.  ⇒ every
-    `Gate.applyNat` theorem in `FormalRV/Arithmetic/` is now a statement about basis PAIRS, which
+    `Gate.applyNat` theorem in `FormalRV/Arithmetic/` is now a statement about basis pairs, which
     is what a superposition needs. -/
 theorem outerRelabel_gateCom {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g →
     OuterRelabel dim (gateCom dim g) (Gate.applyNat g) := by
@@ -168,11 +168,11 @@ theorem outerRelabel_gateCom {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g 
 
 `ProgramRow` §13c records (G2-3) as *"`pureOf`-strength does not reach the `nparH`
 superposition … a new lemma is needed"*, and estimates it needs a projector strictly stronger than
-`ZeroAt`.  **That estimate was about the `ZeroAt` route.**  `OuterRelabel` is stated on ALL PAIRS
+`ZeroAt`.  **That estimate was about the `ZeroAt` route.**  `OuterRelabel` is stated on all pairs
 `|f⟩⟨f'|`, not just the diagonal, and `c_eval` is linear — so a superposition crosses a relabel by
 bilinearity alone, with no new invariant and no projector calculus.
 
-This is the general statement §4's `zeroAt_of_prefix_super_perm` only ever used one CONSEQUENCE
+This is the general statement §4's `zeroAt_of_prefix_super_perm` only ever used one consequence
 of (that one wire reads `false`).  Here the whole output state is named, which is what a `outcomes`
 Born read needs and what a `ZeroAt` cannot give. -/
 
@@ -190,7 +190,7 @@ theorem outerRelabel_carries_a_superposition {dim : Nat} {ι : Type*}
   refine Finset.sum_congr rfl (fun j _ => ?_)
   rw [c_eval_smul, h (F i) (F j)]
 
-/-- **AND IT COMPOSES ALONG THE LOOP.**  `outerRelabel_useq` chains the per-trip relabels, so
+/-- **And it composes along the loop.**  `outerRelabel_useq` chains the per-trip relabels, so
     the whole controlled-modexp loop carries the `nparH` superposition in one step — the trip count
     stays symbolic and no unrolling happens. -/
 theorem outerRelabel_carries_a_superposition_useq {dim : Nat} {ι : Type*}
@@ -206,8 +206,8 @@ theorem outerRelabel_carries_a_superposition_useq {dim : Nat} {ι : Type*}
 
 /-! # §4  The collapse -/
 
-/-- the general form: a prefix `C1` that MAKES the superposition, a body `C2` that is required only
-    to be `ZeroAt q` on each basis PAIR of the support. -/
+/-- the general form: a prefix `C1` that makes the superposition, a body `C2` that is required only
+    to be `ZeroAt q` on each basis pair of the support. -/
 theorem zeroAt_of_prefix_super {dim q : Nat} {ι : Type*}
     (C1 C2 : BaseCom dim) (ρ0 : DensityMat dim) (s : Finset ι) (α : ι → ℂ)
     (F : ι → (Nat → Bool))
@@ -219,8 +219,8 @@ theorem zeroAt_of_prefix_super {dim q : Nat} {ι : Type*}
   rw [c_eval_useq, hpre]
   exact zeroAt_c_eval_of_pair_support C2 s α F hpair
 
-/-- **THE STATEMENT THAT KILLS THE OBSTRUCTION.**  The body's obligation is now
-    `∀ i ∈ s, g (F i) q = false` — a claim about ONE basis state at a time.  `Σ_x` has vanished
+/-- **The statement that kills the obstruction.**  The body's obligation is now
+    `∀ i ∈ s, g (F i) q = false` — a claim about one basis state at a time.  `Σ_x` has vanished
     from the hypothesis list. -/
 theorem zeroAt_of_prefix_super_perm {dim q : Nat} {ι : Type*} (hq : q < dim)
     (C1 C2 : BaseCom dim) (ρ0 : DensityMat dim) (s : Finset ι) (α : ι → ℂ)
@@ -233,7 +233,7 @@ theorem zeroAt_of_prefix_super_perm {dim q : Nat} {ι : Type*} (hq : q < dim)
   zeroAt_of_prefix_super C1 C2 ρ0 s α F hpre
     (fun i hi j _ => by rw [hrel]; exact zeroAt_outer dim q hq _ _ (hg i hi))
 
-/-- …and the same with the body given as a WELL-TYPED `Gate` (the shape every `FormalRV/Arithmetic/`
+/-- …and the same with the body given as a well-typed `Gate` (the shape every `FormalRV/Arithmetic/`
     correctness theorem produces). -/
 theorem zeroAt_of_prefix_super_gate {dim q : Nat} {ι : Type*} (hq : q < dim)
     (C1 : BaseCom dim) (ρ0 : DensityMat dim) (s : Finset ι) (α : ι → ℂ)
@@ -247,8 +247,8 @@ theorem zeroAt_of_prefix_super_gate {dim q : Nat} {ι : Type*} (hq : q < dim)
 
 /-! # §5  The three-stage form — `prefix ⨾ body ⨾ tail`
 
-`shProgTerm` is `nparH ⨾ (loop ⨾ (qftInv ⨾ measurePhase))`, RIGHT-associated.  The tail
-(`qftInv ⨾ measurePhase`) never touches the work band, so it only has to PRESERVE `ZeroAt` — which
+`shProgTerm` is `nparH ⨾ (loop ⨾ (qftInv ⨾ measurePhase))`, right-associated.  The tail
+(`qftInv ⨾ measurePhase`) never touches the work band, so it only has to preserve `ZeroAt` — which
 is exactly what the row's existing `KZ` calculus (`kz_qftInv_call`, `kz_measurePhase_call`)
 delivers.  the tail hypothesis is deliberately the `∀ ρ` preservation form, because that is the
 shape `KZ` unfolds to. -/
@@ -268,8 +268,8 @@ theorem zeroAt_useq3_of_prefix_super_perm {dim q : Nat} {ι : Type*} (hq : q < d
 /-! # §6  Anti-vacuity — the rule fires at a genuine two-element support
 
 `dim = 2`, `q = 1`, support `{F 0, F 1}` with `F 0 ≠ F 1` (they differ at wire `0`), amplitudes
-`α` LEFT UNIVERSALLY QUANTIFIED (so the instance is not secretly the `α = 0` one), and a body that
-is a REAL relabel: `X 1` flips wire `1` from `true` to `false` on BOTH support states.  The
+`α` left universally quantified (so the instance is not secretly the `α = 0` one), and a body that
+is a real relabel: `X 1` flips wire `1` from `true` to `false` on both support states.  The
 off-diagonal pairs `|G 0⟩⟨G 1|`, `|G 1⟩⟨G 0|` are genuinely present in the density and genuinely
 covered — that is what §1's one-sidedness buys. -/
 
@@ -287,11 +287,11 @@ theorem av_gate_clears (i : Fin 2) : Gate.applyNat (Gate.X 1) (avF i) 1 = false 
   rw [avF_wire1 i]
   simp [update]
 
-/-- **THE MIXED-STATE / PERMUTATION FORM, VERBATIM AS `ProgramRow.lean` §13c (G2-3) ASKS FOR IT.**
-    That section says: *"a new lemma is needed: `ZeroAt` is preserved by a basis PERMUTATION `π`
+/-- **The mixed-state / permutation form, verbatim as `ProgramRow.lean` §13c (G2-3) asks for it.**
+    That section says: *"a new lemma is needed: `ZeroAt` is preserved by a basis permutation `π`
     provided `π f q = false` for every `f` in the support of `ρ`"*.  This is it, with "the support
     of `ρ`" spelled as an explicit basis-pair decomposition rather than as a projector — which is
-    strictly easier to supply, because a superposition IS its own support witness. -/
+    strictly easier to supply, because a superposition is its own support witness. -/
 theorem zeroAt_of_perm_on_support {dim q : Nat} {ι : Type*} (hq : q < dim)
     (C : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool)) (hrel : OuterRelabel dim C g)
     (s : Finset ι) (c : ι → ι → ℂ) (F : ι → (Nat → Bool))
@@ -311,11 +311,11 @@ theorem antivacuity (α : Fin 2 → ℂ) :
 
 /-! # §6b  The control — `hg` is load-bearing, and the rule is not vacuously true
 
-A rule that concluded `ZeroAt` from the other hypotheses ALONE would be worthless.  Below: a setting
-where EVERY hypothesis of `zeroAt_of_prefix_super_perm` holds EXCEPT `hg`, and the conclusion is
-**FALSE**.  ⇒ the per-basis-state obligation (R2) is doing all the work, exactly as claimed. -/
+A rule that concluded `ZeroAt` from the other hypotheses alone would be worthless.  Below: a setting
+where every hypothesis of `zeroAt_of_prefix_super_perm` holds except `hg`, and the conclusion is
+**false**.  ⇒ the per-basis-state obligation (R2) is doing all the work, exactly as claimed. -/
 
-/-- `ZeroAt` genuinely FAILS on a basis state whose wire `q` is `1`. -/
+/-- `ZeroAt` genuinely fails on a basis state whose wire `q` is `1`. -/
 theorem not_zeroAt_outer_of_true (dim q : Nat) (hq : q < dim) (u : Nat → Bool) (hu : u q = true) :
     ¬ ZeroAt dim q (f_to_vec dim u * (f_to_vec dim u)ᴴ) := by
   intro h
@@ -324,13 +324,13 @@ theorem not_zeroAt_outer_of_true (dim q : Nat) (hq : q < dim) (u : Nat → Bool)
       Matrix.zero_mul] at h
   exact FormalRV.QParamPPM.QuarterRotPin.f_to_vec_outer_ne_zero dim u h.symm
 
-/-- the control's one-element support: a single basis state with wire `1` SET. -/
+/-- the control's one-element support: a single basis state with wire `1` set. -/
 def ctlF : Fin 1 → (Nat → Bool) := fun _ k => decide (k = 1)
 
 theorem ctlF_wire1 (i : Fin 1) : ctlF i 1 = true := by simp [ctlF]
 
-/-- **THE CONTROL.**  `hpre` holds (by a real `Finset` computation), `hrel` holds (`Com.cskip`
-    relabels by `id`), the wire is in range — and the conclusion is FALSE, because `hg` fails:
+/-- **The control.**  `hpre` holds (by a real `Finset` computation), `hrel` holds (`Com.cskip`
+    relabels by `id`), the wire is in range — and the conclusion is false, because `hg` fails:
     `id (ctlF 0) 1 = true`. -/
 theorem hg_is_load_bearing (dim : Nat) (hq : 1 < dim) :
     (c_eval Com.cskip (f_to_vec dim (ctlF 0) * (f_to_vec dim (ctlF 0))ᴴ)
@@ -352,19 +352,19 @@ theorem hg_is_load_bearing (dim : Nat) (hq : 1 < dim) :
 
 /-! # §7  The residual goal, named
 
-What §4 leaves for the `shor` row is these two, and NOTHING else about superpositions:
+What §4 leaves for the `shor` row is these two, and nothing else about superpositions:
 
-  (R1) `ShorPrefixSuper` — `nparH`'s channel on the row's OWN input basis state is the explicit
-       `Σ_{x < 2^m}` outer product.  A statement about `Circ.H` only; it does NOT mention
+  (R1) `ShorPrefixSuper` — `nparH`'s channel on the row's own input basis state is the explicit
+       `Σ_{x < 2^m}` outer product.  A statement about `Circ.H` only; it does not mention
        `modMulMCP`, `cAddModN`, `N`, or `u < N`.
 
-  (R2) `ShorBodyClears` — for EACH `x < 2^m` separately, the controlled-modmult loop's basis action
+  (R2) `ShorBodyClears` — for each `x < 2^m` separately, the controlled-modmult loop's basis action
        leaves wire `q` of the work band at `0`.  This is where `u_j = a^(x mod 2^(j+1)) mod N < N`
-       is proved — by induction on `j`, at a FIXED `x`.  `modMulMCP_correct` /
+       is proved — by induction on `j`, at a fixed `x`.  `modMulMCP_correct` /
        `modmult_MCP_gate_apply_encode` are already per-`x` statements, so they apply verbatim.
 
 ⇒ the recorded obstruction ("nothing composes `modMulMCP_channel` over a superposition") is
-DISCHARGED as a compositional obligation; what remains is (R1), which is `nparH` bookkeeping, and
+discharged as a compositional obligation; what remains is (R1), which is `nparH` bookkeeping, and
 (R2), which is the ordinary per-basis-state modexp induction. -/
 
 /-- (R1) -/
@@ -379,7 +379,7 @@ def ShorBodyClears (m bits q : Nat) (g : (Nat → Bool) → (Nat → Bool))
     (F : Nat → (Nat → Bool)) : Prop :=
   ∀ x ∈ Finset.range (2 ^ m), g (F x) q = false
 
-/-- **THE ROW'S BAND-2 GOAL, REDUCED TO (R1) + (R2) + the tail's `KZ`.**  This is the
+/-- **The row's band-2 goal, reduced to (R1) + (R2) + the tail's `KZ`.**  This is the
     `ShorWorkClean`-shaped conclusion, at one wire, with no Σ anywhere in the hypotheses. -/
 theorem shorWorkClean_at_wire_of_R1_R2
     (dim m bits q : Nat) (hq : q < dim)
@@ -396,16 +396,16 @@ theorem shorWorkClean_at_wire_of_R1_R2
 /-! # §9  (R1) discharged — the `nparH` prefix really does produce the Σ
 
 `Ex1_ParallelH.lean` already proves `bandMat dim base n * zeroKet dim = uniformBand dim base n`
-(`bandMat_on_zeros`), i.e. `H^{⊗n}|0…0⟩ = 2^{-n/2} Σ_x |x⟩`.  **THAT IS NOT `shor`'s INPUT.**
+(`bandMat_on_zeros`), i.e. `H^{⊗n}|0…0⟩ = 2^{-n/2} Σ_x |x⟩`.  **That is not `shor`'s input.**
 `shor`'s `assumes` puts `|rev(bits,1)⟩` on `q[m, m+bits)`, so the state the `nparH` band sees is a
-basis state that is `|0⟩` ON THE BAND and ARBITRARY above it.  §9a generalises the existing
-induction off `zeroKet` by carrying a BACKGROUND assignment `bg`; the peel is identical
+basis state that is `|0⟩` on the band and arbitrary above it.  §9a generalises the existing
+induction off `zeroKet` by carrying a background assignment `bg`; the peel is identical
 (`f_to_vec_H_proved` + the `snoc` bookkeeping), and the only new hypothesis is the one that was
 implicit before: `bg` is `false` on the band.
 
-⇒ combined with §4, the `shor` row's band-2 goal is reduced to (R2) ALONE. -/
+⇒ combined with §4, the `shor` row's band-2 goal is reduced to (R2) alone. -/
 
-/-- the band `[base, base+n)` carrying the index `x`, over an arbitrary BACKGROUND `bg` elsewhere.
+/-- the band `[base, base+n)` carrying the index `x`, over an arbitrary background `bg` elsewhere.
     At `bg = fun _ => false` this is `Ex1.bandAssign` (`bandOver_false`). -/
 def bandOver (bg : Nat → Bool) (base n x : Nat) : Nat → Bool :=
   fun j => if base ≤ j ∧ j < base + n then Nat.testBit x (j - base) else bg j
@@ -420,7 +420,7 @@ theorem bandOver_at_top (bg : Nat → Bool) (base n x : Nat) :
     bandOver bg base n x (base + n) = bg (base + n) := by
   simp only [bandOver]; rw [ite_eq_right]; omega
 
-/-- **`bandOver` IS THE CONTIGUOUS INSTANCE OF `Ex1W.bandOverW`** — the same bridge
+/-- **`bandOver` is the contiguous instance of `Ex1W.bandOverW`** — the same bridge
     `Ex1.bandAssign_eq_bandAssignW` draws for the zero-background pair, so the generic Hadamard
     theorem `Ex1.hBandCom_makes_uniform_over` reaches this lane's state shape.
     `bandOver` is generic and arguably belongs beside `bandAssign` in `Ex1_ParallelH`; it is left
@@ -447,7 +447,7 @@ theorem bandOver_eq_bandOverW (bg : Nat → Bool) (base : Nat) :
         · rw [ite_eq_left (by omega), ite_eq_left hin]
         · rw [ite_eq_right (by omega), ite_eq_right hin]
 
-/-- OFF the band, `bandOver` IS the background — this is what carries `shor`'s data band through. -/
+/-- Off the band, `bandOver` is the background — this is what carries `shor`'s data band through. -/
 theorem bandOver_off (bg : Nat → Bool) (base n x j : Nat) (h : ¬ (base ≤ j ∧ j < base + n)) :
     bandOver bg base n x j = bg j := by
   simp only [bandOver]; rw [ite_eq_right h]
@@ -484,8 +484,8 @@ theorem bandOver_snoc_true (bg : Nat → Bool) (base n x : Nat) (hx : x < 2 ^ n)
         Nat.testBit_two_pow_add_gt (by omega : j - base < n)]
     · rw [ite_eq_right hb, ite_eq_right (by omega)]
 
-/-- **`H^{⊗n}` ON A BASIS STATE THAT IS `|0⟩` ON THE BAND.**  The generalisation of
-    `Ex1.bandMat_on_zeros` off `zeroKet`.  ABSTRACT `dim`, `base`, `n`, and ABSTRACT background. -/
+/-- **`H^{⊗n}` on a basis state that is `|0⟩` on the band.**  The generalisation of
+    `Ex1.bandMat_on_zeros` off `zeroKet`.  Abstract `dim`, `base`, `n`, and abstract background. -/
 theorem bandMat_on_bg (dim base : Nat) (bg : Nat → Bool) :
     ∀ n, base + n ≤ dim → (∀ j, base ≤ j → j < base + n → bg j = false) →
       bandMat dim base n * f_to_vec dim bg
@@ -516,7 +516,7 @@ theorem bandMat_on_bg (dim base : Nat) (bg : Nat → Bool) :
         ← smul_add, smul_smul, ← pow_succ]
       rw [show (2 : Nat) ^ (n + 1) = 2 ^ n + 2 ^ n by ring, Finset.sum_range_add]
 
-/-- the SHAPE §4 consumes: a per-index amplitude family (here CONSTANT `(√2/2)^n`). -/
+/-- the shape §4 consumes: a per-index amplitude family (here constant `(√2/2)^n`). -/
 theorem hBandCom_super (dim base n : Nat) (bg : Nat → Bool)
     (hfit : base + n ≤ dim) (hbg : ∀ j, base ≤ j → j < base + n → bg j = false) :
     c_eval (hBandCom dim base n) (f_to_vec dim bg * (f_to_vec dim bg)ᴴ)
@@ -540,7 +540,7 @@ theorem zeroAt_after_hBand_of_perBasis (dim m q : Nat) (bg : Nat → Bool)
     (hBandCom_super dim 0 m bg (by omega) (fun j _ h2 => hbg j (by omega)))
     hrel hR2
 
-/-- …and with the TAIL (`qftInv ⨾ measurePhase`) folded in, which only has to PRESERVE `ZeroAt` —
+/-- …and with the tail (`qftInv ⨾ measurePhase`) folded in, which only has to preserve `ZeroAt` —
     i.e. exactly what the row's `KZ` calculus already gives at a work-band wire. -/
 theorem zeroAt_after_hBand_three_stage (dim m q : Nat) (bg : Nat → Bool)
     (hfit : m ≤ dim) (hq : q < dim) (hbg : ∀ j, j < m → bg j = false)
@@ -555,16 +555,16 @@ theorem zeroAt_after_hBand_three_stage (dim m q : Nat) (bg : Nat → Bool)
     (hBandCom_super dim 0 m bg (by omega) (fun j _ h2 => hbg j (by omega)))
     hrel hR2 htail
 
-/-- the `shor` INPUT satisfies the background hypothesis: `Ex1.bandAssign m bits R` is `false`
+/-- the `shor` input satisfies the background hypothesis: `Ex1.bandAssign m bits R` is `false`
     on `[0, m)`.  (This is the row's own `assumes`, read as a basis function.) -/
 theorem shor_input_clean_below_m (m bits R : Nat) : ∀ j, j < m → bandAssign m bits R j = false := by
   intro j hj
   simp only [bandAssign]
   rw [ite_eq_right (by omega)]
 
-/-- **THE `shor` BAND-2 GOAL, AT THE ROW'S OWN INPUT STATE.**  `pureOf dim (bandAssign …)`
+/-- **The `shor` band-2 goal, at the row's own input state.**  `pureOf dim (bandAssign …)`
     is the `ShorWorkClean` input verbatim (both `pureOf`s in the tree are
-    `f_to_vec dim f * (f_to_vec dim f)ᴴ`).  ⇒ (R1) is GONE; only (R2) and the tail's `KZ` remain. -/
+    `f_to_vec dim f * (f_to_vec dim f)ᴴ`).  ⇒ (R1) is gone; only (R2) and the tail's `KZ` remain. -/
 theorem shorWorkClean_wire_of_R2 (dim m bits R q : Nat)
     (hfit : m ≤ dim) (hq : q < dim)
     (C2 C3 : BaseCom dim) (g : (Nat → Bool) → (Nat → Bool)) (hrel : OuterRelabel dim C2 g)
@@ -576,7 +576,7 @@ theorem shorWorkClean_wire_of_R2 (dim m bits R q : Nat)
   zeroAt_after_hBand_three_stage dim m q (bandAssign m bits R) hfit hq
     (shor_input_clean_below_m m bits R) C2 C3 g hrel hR2 htail
 
-/-- **AND THE POST-`nparH` BASIS STATES ARE THE RIGHT ONES** — `bandOver (bandAssign m bits R)
+/-- **And the post-`nparH` basis states are the right ones** — `bandOver (bandAssign m bits R)
     0 m x` holds `x` on `[0, m)`, STILL holds `rev(bits,1)` on `[m, m+bits)`, and is `false`
     on the work band `[m+bits, …)`.  That is the state (R2)'s modexp induction starts from. -/
 theorem bandOver_shor_input_data (m bits R x j : Nat) (h1 : m ≤ j) :
@@ -595,10 +595,10 @@ theorem bandOver_shor_input_work (m bits R x j : Nat) (h : m + bits ≤ j) :
 
 /-! # §10  The last link — `nparH(m, 0)` as a call lowers to `hBandCom dim 0 m`
 
-`Ex1.hLayer_lowers` is stated for the gadget BODY read through an environment (`(GExpr.var bv).eval
+`Ex1.hLayer_lowers` is stated for the gadget body read through an environment (`(GExpr.var bv).eval
 env aenv = base`).  A CALL does not arrive that way: `Elab.elab_call_idM` substitutes the arguments
 as `GExpr.lit`s, so the body reaching `elabAt` is
-`forRange "i" 0 (lit n) (H (lit base + var "i"))` — LITERALS, not variables, and `hLayer_lowers`
+`forRange "i" 0 (lit n) (H (lit base + var "i"))` — literals, not variables, and `hLayer_lowers`
 does not apply to it.  §10 is that one missing step, by the same two rewrites `elab_hLayer` uses.
 
 generic in `genv`: nothing here mentions `shGadgets`, so it is not a `shor` lemma. -/
@@ -617,7 +617,7 @@ theorem elab_hLayer_lit (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarE
   show (GExpr.add (.lit base) (.var "i")).eval (("i", 0 + k) :: env) aenv = _
   simp [nexpr_eval]
 
-/-- **THE CALL-SHAPED BODY LOWERS TO THE HADAMARD BAND.** -/
+/-- **The call-shaped body lowers to the Hadamard band.** -/
 theorem hLayer_lit_lowers (genv : GadgetEnv) (aenv : ArrEnv) (dim f : Nat) (env venv : VarEnv)
     (base n : Nat) :
     Circ.toBaseCom aenv dim
@@ -687,8 +687,8 @@ open FormalRV.QParamSpec.CorpusShor
 
 /- the corpus's `nparH` gadget, at the parse, is `CorpusShorRow.nparH_defines`. -/
 
-/-- `Ex1.hLayer_lowers` does NOT apply to a CALL: `elab_call_idM` substitutes the arguments as
-    `GExpr.lit`s, so the body reaching `elabAt` has LITERALS where `hLayer` has variables.  This is
+/-- `Ex1.hLayer_lowers` does not apply to a call: `elab_call_idM` substitutes the arguments as
+    `GExpr.lit`s, so the body reaching `elabAt` has literals where `hLayer` has variables.  This is
     the same two-rewrite proof at the literal shape. -/
 theorem elab_hLayer_lit (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (base n : Nat) :
@@ -704,7 +704,7 @@ theorem elab_hLayer_lit (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarE
   show (GExpr.add (.lit base) (.var "i")).eval (("i", 0 + k) :: env) aenv = _
   simp [nexpr_eval]
 
-/-- **THE CORPUS'S `nparH` CALL LOWERS TO `hBandCom`.**  ∀ `dim`, ∀ fuel `≥ 3`,
+/-- **The corpus's `nparH` call lowers to `hBandCom`.**  ∀ `dim`, ∀ fuel `≥ 3`,
     ∀ argument expressions, ∀ environments.  ⇒ `hBandCom dim 0 m` (`FormalRV/QParam/Ex1_ParallelH.lean`)
     is the `shor` program's first statement, not a stand-in for it. -/
 theorem nparH_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
@@ -722,7 +722,7 @@ theorem nparH_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
   rw [elab_hLayer_lit shGadgets [] fu env (bE.eval env []) (nE.eval env []),
       toBaseCom_unrollAsc_H [] dim (bE.eval env []) venv 0 (nE.eval env []), Nat.zero_add]
 
-/-- the `shor` program's OWN call site: `nparH(m, 0)` under `shorEnv`-style bindings. -/
+/-- the `shor` program's own call site: `nparH(m, 0)` under `shorEnv`-style bindings. -/
 theorem nparH_call_lowers_at_shor (dim fu m : Nat) (env venv : VarEnv)
     (hm : (GExpr.var "m").eval env [] = m) :
     Circ.toBaseCom [] dim

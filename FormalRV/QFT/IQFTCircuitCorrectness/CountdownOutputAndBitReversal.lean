@@ -54,7 +54,7 @@ theorem countdown_output_succ (n k : Nat) (f : Nat → Bool) :
             + ((if f k then -(Real.sqrt 2 / 2 : ℂ) else (Real.sqrt 2 / 2 : ℂ))
                 • countdown_output n k (update f k true))) := rfl
 
-/-- **HEADLINE: Countdown action on `f_to_vec`.** Applying `countdown n k`
+/-- **Headline: Countdown action on `f_to_vec`.** Applying `countdown n k`
 to a basis vector `f_to_vec n f` produces `countdown_output n k f`,
 the recursively-defined expected output. Proof by induction on k,
 using `countdown_succ_acts` and the explicit ladder action. -/
@@ -195,9 +195,9 @@ theorem countdownColumn_eq_IQFT_column_two (x : Fin (2^2)) :
   qubit when going from `(n+1)`-qubit to `n`-qubit systems.
 - For `k ≤ n`, `countdown_output (n+1) k f` processes ladders for
   targets `0..k-1`. Qubit `n` is never a target (never Hadamard'd),
-  but is a CONTROL for every target `< n`, contributing extra phase
+  but is a control for every target `< n`, contributing extra phase
   factors.
-- The split is therefore NOT a clean tensor product — there's an
+- The split is therefore not a clean tensor product — there's an
   extra phase from qubit `n`'s controlling role. -/
 
 /-- **`f_to_vec` dimension split.** `f_to_vec (n+1) f` factors as the
@@ -293,7 +293,7 @@ theorem cumulative_extra_phase_update_branch
   rw [extra_bit_update_lt n k hk f b]
   rw [show update f k b t = f t from by unfold update; rw [ite_eq_right htk]]
 
-/-- **HEADLINE: Countdown output dimension split.** For `k ≤ n`, the
+/-- **Headline: Countdown output dimension split.** For `k ≤ n`, the
 `(n+1)`-qubit countdown output factors as a cumulative-extra-phase
 scalar times the n-qubit countdown output embedded with the
 extra-bit `f n`. Proof by induction on k: base via

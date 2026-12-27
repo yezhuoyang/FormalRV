@@ -449,7 +449,7 @@ def laxDefs : List String :=
 
 /-! ### The parsed call and its row -/
 
-/-- **`cxLaRunwayAt`, THE PARSED CALL AND ITS ROW**, from its three calls' rows only: the
+/-- **`cxLaRunwayAt`, the parsed call and its row**, from its three calls' rows only: the
 decoded lookup's, the runway adder's and the unlookup's. -/
 theorem lax_parsedCall
     (F G dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Nat)

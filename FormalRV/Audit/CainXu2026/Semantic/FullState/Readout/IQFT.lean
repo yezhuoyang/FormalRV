@@ -36,7 +36,7 @@ def cxIQRDef : GadgetDef :=
   (GadgetEnv.find FormalRV.Audit.CainXu2026.SemanticProof.cxGadgets "cxIQFTRead").getD
     ⟨"", [], .skip, ""⟩
 
-/-- **`cxIQFTRead` UNDER ITS FULL-STATE ROW.** -/
+/-- **`cxIQFTRead` under its full-state row.** -/
 theorem cxIQR_parsedCall (F G dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (aenv : ArrEnv) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -89,7 +89,7 @@ def callIQFT (w E nE nA bits gSep L wMul nWM anz addrZ : Nat) : Circ :=
     GExpr.lit gSep, GExpr.lit L, GExpr.lit wMul, GExpr.lit nWM, GExpr.lit anz, GExpr.lit addrZ]
     MapExpr.idM
 
-/-- **`cxIQFT` FROM ITS `cxIQFTRead` ROWS**, one per exponent bit. -/
+/-- **`cxIQFT` from its `cxIQFTRead` rows**, one per exponent bit. -/
 theorem cxIQFT_parsedCall (F G dim w E nE nA bits gSep L wMul nWM anz addrZ : Nat) (c : Ctx)
     (h : IQFTParS c E nE nA) (hd : c.lookupVar "dim" = (dim : ℂ)) (aenv : ArrEnv)
     (env venv : VarEnv) :

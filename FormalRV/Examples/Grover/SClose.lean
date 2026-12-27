@@ -3,9 +3,9 @@ import FormalRV.Examples.Grover.Bridge
 import FormalRV.Examples.Grover.BandSpan
 import FormalRV.Examples.Grover.Ancilla
 import FormalRV.Examples.Grover.Depth
--- §8 below reuses `FormalRV.Examples.DJ.Spec`'s TWO generic `Cost`-fold lemmas (`foldl_const_cliff`,
+-- §8 below reuses `FormalRV.Examples.DJ.Spec`'s two generic `Cost`-fold lemmas (`foldl_const_cliff`,
 -- `foldl_guard_cost`) rather than re-deriving them; `FormalRV/Examples/MeasAdder/Resource.lean`
--- consumes the same pair for the same purpose.  ONE cost calculus, three lanes.
+-- consumes the same pair for the same purpose.  One cost calculus, three lanes.
 import FormalRV.Examples.DJ.GadgetSpec
 import FormalRV.Verifier.ProofGate
 
@@ -236,7 +236,7 @@ theorem grover_S_holds : FormalRV.Examples.Grover.Spec.grover_S :=
 
 /-! ## §6. The slot pin — five of six supplied by name, as a type
 
-`groverSpec` applied with `hW`, `hS`, `hA`, `hRd`, `hN` ALL SUPPLIED BY NAME.  If any of the five
+`groverSpec` applied with `hW`, `hS`, `hA`, `hRd`, `hN` all supplied by name.  If any of the five
 were a weakened restatement this would be a type error.
 
 The sixth, `hRsym : grover_R_count_symbolic`, holds: §8 of this file proves `grover_R_holds :
@@ -255,7 +255,7 @@ noncomputable def groverSpec_modulo_R_symbolic
     FormalRV.Examples.Grover.Spec.grover_R_depth_holds
     FormalRV.Examples.Grover.Spec.grover_N_holds
 
-/-- …and the record carries THE program, not a lookalike. -/
+/-- …and the record carries the program, not a lookalike. -/
 theorem groverSpec_modulo_R_symbolic_prog
     (hRsym : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic) :
     (groverSpec_modulo_R_symbolic hRsym).prog = FormalRV.QParamSpec.Programs.grover := rfl
@@ -267,14 +267,14 @@ theorem groverSpec_modulo_R_symbolic_S_is_holds
 
 /-! ## §7. Controls -/
 
-/-- CONTROL 1 — `grover_S_holds` IS the shipped `def`, not a restatement. -/
+/-- Control 1 — `grover_S_holds` is the shipped `def`, not a restatement. -/
 theorem control_S_is_the_shipped_def : FormalRV.Examples.Grover.Spec.grover_S := grover_S_holds
 
-/- CONTROL 2 — the trip body's `∀ C, … = some C → …` premise is REALLY met: at every `W`
+/- Control 2 — the trip body's `∀ C, … = some C → …` premise is really met: at every `W`
     admitted point the trip body lowers (`Init.control_trip_body_lowers`), so
     `grover_tripBody_holds` is not refusal-satisfiable. -/
 
-/-- CONTROL 3 — **`GroverW` supplies the strict bound `anc + n < dim`.**
+/-- Control 3 — **`GroverW` supplies the strict bound `anc + n < dim`.**
 
     The record band is `[rec+n, rec+2n)`, so `GroverW.hdim` is `rec + n + n ≤ dim`; together with
     `hrec : anc + (n−2) ≤ rec` and `hn : 2 ≤ n` it forces `anc + 3n − 2 ≤ dim`, hence
@@ -301,9 +301,9 @@ theorem groverW_beats_the_strict_bound_by_two (dim n k s anc rec : Nat)
   have hdim := hW.hdim
   omega
 
-/-- CONTROL 4 — `grover_S` at the `n = 2` corner, on real numbers.
+/-- Control 4 — `grover_S` at the `n = 2` corner, on real numbers.
 
-    By CONTROL 3 `W` admits no corner the strict bound excludes, so the claim is stated at
+    By control 3 `W` admits no corner the strict bound excludes, so the claim is stated at
     the sharp `n = 2` point `W` actually admits — `dim = 6, anc = 2, rec = 2`, which is
     `FormalRV.Examples.Grover.Spec.grover_W_is_inhabited`'s own configuration.  The band it reads is `[rec+n, rec+2n)`
     = `[4,6)`, so `readsProb`'s base is `4`, not `rec`. -/
@@ -316,10 +316,10 @@ theorem control_S_at_the_sharp_two_qubit_point (k s : Nat) (hs : s < 4) (C : Bas
     GroverW.mk (by norm_num) (by simpa using! hs) (by norm_num) (by norm_num) (by norm_num)
   exact grover_S_holds 6 (groverEnv 2 k s 2 2) ⟨2, k, s, 2, 2, rfl, hW⟩ C hC 2 k s 2 2 rfl hW
 
-/-- CONTROL 5 — **THE CLAIM HAS A VALUE, AND IT IS NOT REFUSAL-SATISFIABLE.**  At the
+/-- Control 5 — **the claim has a value, and it is not refusal-satisfiable.**  At the
     `grover_W_is_inhabited` point (`dim = 6`, `n = 2`, `k = 1`, `s = 3`, `anc = 2`, `rec = 2`) the
-    program's OWN lowering EXISTS (from `grover_W_holds`, not assumed) and the record band reads
-    the marked string `3` with probability EXACTLY `1`.  No hypothesis, no `∀ C … → …` escape.
+    program's own lowering exists (from `grover_W_holds`, not assumed) and the record band reads
+    the marked string `3` with probability exactly `1`.  No hypothesis, no `∀ C … → …` escape.
 
     `rec = 2` is `grover_W_is_inhabited`'s own configuration; the read base `4` is
     `rec + n = 2 + 2`. -/
@@ -351,21 +351,21 @@ same two imported fold lemmas.
 
   1. `grover_costSym_eq` — the shipped walk `Circ.costSym` on the shipped object
      `Circ.pevalAt groverGenv [] [] 64 groverProg`, written out and pinned by `rfl`.  It is the
-     auditable record of what the `R`-side object IS: three `sum`s over `n` per diffusion, one
+     auditable record of what the `R`-side object is: three `sum`s over `n` per diffusion, one
      `sum` over `k`, two `iteE (nonzero (n−2))` (the oracle's `mcz` and the diffusion's), two
      `iteE (testBit s i)` X-masks, four `sum "j" 1 (n−2)` AND-chain legs and two `crzAt 0`.
-     Delete `Circ.costSym` and the term below means nothing — it is an OUTPUT, not a model.
+     Delete `Circ.costSym` and the term below means nothing — it is an output, not a model.
   2. `mczCE_eval` — one closed form covers both branches of the compile-time `ite`.  At
      `n ≥ 3` the chain, the phase kick and the reversed uncompute are all live and cost
      `14(n−2)` T / `2(n−2)` Toffoli / `3` Clifford; at `n = 2` the `iteE` takes the chain-free
-     `CZ` branch and `14·0 = 0` by the SAME ℕ-truncation.  That the two meet is the theorem —
+     `CZ` branch and `14·0 = 0` by the same ℕ-truncation.  That the two meet is the theorem —
      the `CostExpr` mirror of `mcz_cost` (`FormalRV/Examples/Grover/GadgetSpec/ReadOffAndCost.lean` §13).
   3. `hBandCE_eval` / `recCE_eval` / `xMaskCE_eval` — the constant-body and masked-body folds, via
-     `FormalRV.Examples.DJ.Spec.foldl_const_cliff` and `FormalRV.Examples.DJ.Spec.foldl_guard_cost`.  The mask's `filter` length is LITERALLY
+     `FormalRV.Examples.DJ.Spec.foldl_const_cliff` and `FormalRV.Examples.DJ.Spec.foldl_guard_cost`.  The mask's `filter` length is literally
      `FormalRV.Examples.Grover.Spec.zeroBits`, which is why `R` is not blind to the marked string.
-  4. `iterCE_eval` — the `k`-loop body is INDEX-INDEPENDENT, so the outer `sum "t"` is a constant
+  4. `iterCE_eval` — the `k`-loop body is index-independent, so the outer `sum "t"` is a constant
      fold.  The body is evaluated at `("t", 0+j) :: groverEnv …` while the bounds are read at the
-     OUTER environment: the same two-environment split `costN_env_irrel`
+     outer environment: the same two-environment split `costN_env_irrel`
      (`FormalRV/Examples/Grover/GadgetSpec/ReadOffAndCost.lean` §13) handles, and here it is discharged by `rfl` because the binder `"t"` is not `"n"`, `"k"` or
      `"s"`.
 
@@ -391,7 +391,7 @@ private def xMaskCE : CostExpr :=
 /-- An `H` band (or an `X` band) over the input register. -/
 private def hBandCE : CostExpr := .sum "i" (.lit 0) (.var "n") (.lit { cliff := 1 })
 
-/-- The record band: `Circ.mzInto` per released qubit — ONE measurement and ONE Clifford. -/
+/-- The record band: `Circ.mzInto` per released qubit — one measurement and one Clifford. -/
 private def recCE : CostExpr :=
   .sum "i" (.lit 0) (.var "n") (.add (.lit { meas := 1 }) (.lit { cliff := 1 }))
 
@@ -406,12 +406,12 @@ private def iterCE : CostExpr :=
 private def groverCE : CostExpr :=
   .add hBandCE (.add (.sum "t" (.lit 0) (.var "k") iterCE) recCE)
 
-/-- **THE SYMBOLIC COST EXPRESSION, PINNED BY `rfl`.**  Not a second cost model: the OUTPUT of
+/-- **The symbolic cost expression, pinned by `rfl`.**  Not a second cost model: the output of
     the shipped `Circ.costSym` on the shipped `Circ.pevalAt … 64 groverProg`, at `rknown := []`. -/
 theorem grover_costSym_eq :
     Circ.costSym (Circ.pevalAt groverGenv [] [] 64 groverProg) = some groverCE := rfl
 
-/-- **`mcz`'s TWO BRANCHES MEET.**  `14(n−2)` T, `2(n−2)` Toffoli, `3` Clifford — at `n = 2`
+/-- **`mcz`'s two branches meet.**  `14(n−2)` T, `2(n−2)` Toffoli, `3` Clifford — at `n = 2`
     the compile-time `iteE` erases the AND chain entirely and the same formula gives `0`. -/
 private theorem mczCE_eval (E : VarEnv) (m : Nat)
     (h : GExpr.eval E [] (GExpr.sub (GExpr.var "n") (GExpr.lit 2)) = m) :
@@ -448,7 +448,7 @@ private theorem recCE_eval (E : VarEnv) (n : Nat)
   simp only [FormalRV.Examples.DJ.Spec.foldl_const_cliff, List.length_range]
   simp [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
 
-/-- **THE X-MASK IS `zeroBits`, ON THE NOSE** — the masked fold's `filter` length is literally
+/-- **The X-mask is `zeroBits`, on the nose** — the masked fold's `filter` length is literally
     `FormalRV.Examples.Grover.Spec.zeroBits s n`, which is what makes `R` read the marked string. -/
 private theorem xMaskCE_eval (E : VarEnv) (n s : Nat)
     (h : GExpr.eval E [] (GExpr.var "n") = n)
@@ -468,7 +468,7 @@ private theorem xMaskCE_eval (E : VarEnv) (n s : Nat)
   simp only [FormalRV.Examples.Grover.Spec.zeroBits]
   simp
 
-/-- **ONE ITERATION**, at abstract `n = m + 2` and abstract `s`: `28(n−2)` T, `4(n−2)` Toffoli,
+/-- **One iteration**, at abstract `n = m + 2` and abstract `s`: `28(n−2)` T, `4(n−2)` Toffoli,
     `4n + 2·zeroBits(s,n) + 6` Clifford.  Both `mcz`s, both X-masks, four bands. -/
 private theorem iterCE_eval (E : VarEnv) (m s : Nat)
     (hn : GExpr.eval E [] (GExpr.var "n") = m + 2)
@@ -488,20 +488,20 @@ private theorem iterCE_eval (E : VarEnv) (m s : Nat)
   simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> first | trivial | omega
 
-/-- **DISCHARGED — `groverSpec`'s LAST HYPOTHESIS.**  The symbolic cost of the
-    loops-symbolic object EXISTS at `rknown := []`, and the ONE `CostExpr` it produces evaluates
-    to `groverCost n k s` at EVERY parameter point with `2 ≤ n`, for every `k` (including `k = 0`),
+/-- **Discharged — `groverSpec`'s last hypothesis.**  The symbolic cost of the
+    loops-symbolic object exists at `rknown := []`, and the one `CostExpr` it produces evaluates
+    to `groverCost n k s` at every parameter point with `2 ≤ n`, for every `k` (including `k = 0`),
     every marked string `s`, and every ancilla / record base.
 
-    **THE STATEMENT IS THE SHIPPED `def`, UNEDITED.**  `grover_R_count_symbolic` and the
+    **The statement is the shipped `def`, unedited.**  `grover_R_count_symbolic` and the
     `groverRcount` inside it are those of `FormalRV/Examples/Grover/GadgetSpec.lean`, at Grover's own `rknown := []` and `rfuel := 64`;
     the `∀ n k s anc rec, 2 ≤ n` is intact.  Nothing is pinned, nothing is sliced, and the `n = 2`
     corner — where `mcz`'s compile-time branch erases the AND chain and `groverCost`'s `4k(n−2)`
-    vanishes with it — is PROVED, not excluded (`mczCE_eval`, `zero` case).
+    vanishes with it — is proved, not excluded (`mczCE_eval`, `zero` case).
 
-    It is also NOT the same theorem as `FormalRV.Examples.Grover.Spec.grover_R_count_holds`: that one walks
-    `Circ.costN?` over the ELABORATE (loops unrolled at a concrete `env`); this one walks
-    `Circ.costSym` over `Circ.pevalAt` (loops kept SYMBOLIC) and produces a single expression.
+    It is also not the same theorem as `FormalRV.Examples.Grover.Spec.grover_R_count_holds`: that one walks
+    `Circ.costN?` over the elaborate (loops unrolled at a concrete `env`); this one walks
+    `Circ.costSym` over `Circ.pevalAt` (loops kept symbolic) and produces a single expression.
     Two objects, two walks — and they agree, which is the point. -/
 theorem grover_R_holds : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic := by
   refine ⟨groverCE, grover_costSym_eq, ?_⟩
@@ -510,8 +510,8 @@ theorem grover_R_holds : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic :
   have hn' : GExpr.eval (groverEnv (m + 2) k s anc rec) [] (GExpr.var "n") = m + 2 := rfl
   have hk : GExpr.eval (groverEnv (m + 2) k s anc rec) [] (GExpr.var "k") = k := rfl
   have hl0 : GExpr.eval (groverEnv (m + 2) k s anc rec) [] (GExpr.lit 0) = 0 := rfl
-  -- THE `k`-LOOP BODY DOES NOT READ ITS OWN INDEX: the binder is `"t"`, the body reads
-  --   `"n"`, `"k"`, `"s"` only, so the outer `sum` is a CONSTANT fold.
+  -- The `k`-loop body does not read its own index: the binder is `"t"`, the body reads
+  --   `"n"`, `"k"`, `"s"` only, so the outer `sum` is a constant fold.
   have hbody : ∀ j : Nat,
       iterCE.eval (("t", 0 + j) :: groverEnv (m + 2) k s anc rec) []
         = { t := 28 * m, toff := 4 * m,
@@ -532,26 +532,26 @@ theorem grover_R_holds : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic :
 /-! ## §9. The record is inhabited — `groverSpec` with zero hypotheses.
 
 Six of six.  `groverSpecFull` is a `GadgetSpec` `def`, not a function: every field is a discharged
-theorem, and if any one of the six were a weakened restatement this would be a TYPE ERROR. -/
+theorem, and if any one of the six were a weakened restatement this would be a type error. -/
 
-/-- **`GadgetSpec` FOR GROVER, FULLY INHABITED.**  No hypotheses, no `sorry`, no axiom
+/-- **`GadgetSpec` for Grover, fully inhabited.**  No hypotheses, no `sorry`, no axiom
     beyond Lean's three. -/
 noncomputable def groverSpecFull : FormalRV.QParamSpec.GadgetSpec :=
   groverSpec_modulo_R_symbolic grover_R_holds
 
-/-- …and it carries THE program, not a lookalike. -/
+/-- …and it carries the program, not a lookalike. -/
 theorem groverSpecFull_prog : groverSpecFull.prog = FormalRV.QParamSpec.Programs.grover := rfl
 
 /-- …and its `R_holds` slot really is the theorem above, at `rknown := []`. -/
 theorem groverSpecFull_R_is_holds : groverSpecFull.R_holds = grover_R_holds := rfl
 
-/-- …and its `rknown` is still EMPTY — the honest point, not a pinned loop bound. -/
+/-- …and its `rknown` is still empty — the honest point, not a pinned loop bound. -/
 theorem groverSpecFull_rknown_is_empty : groverSpecFull.rknown = [] := rfl
 
 /-- …and its `S_holds` slot is the discharged `grover_S`. -/
 theorem groverSpecFull_S_is_holds : groverSpecFull.S_holds = grover_S_holds := rfl
 
-/-- TYPE-LEVEL PIN: `grover_R_holds` inhabits EXACTLY `groverSpec`'s `hRsym` slot. -/
+/-- Type-level pin: `grover_R_holds` inhabits exactly `groverSpec`'s `hRsym` slot. -/
 theorem hRsym_discharged : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic := grover_R_holds
 
 #print axioms mcz_gadget_basisAct_le
@@ -572,7 +572,7 @@ end FormalRV.Examples.Grover.SClose
 #verify_clean FormalRV.Examples.Grover.SClose.iterate_lowering_is_the_L1_matrix_product_le
 #verify_clean FormalRV.Examples.Grover.SClose.iterate_lowering_obeys_l1Update
 #verify_clean FormalRV.Examples.Grover.SClose.grover_tripBody_holds
--- the headline: the type of this one IS the shipped `FormalRV.Examples.Grover.Spec.grover_S`.
+-- the headline: the type of this one is the shipped `FormalRV.Examples.Grover.Spec.grover_S`.
 #verify_clean FormalRV.Examples.Grover.SClose.grover_S_holds
 -- the slot pin: five of six `groverSpec` hypotheses supplied by name.
 #verify_clean FormalRV.Examples.Grover.SClose.groverSpec_modulo_R_symbolic
@@ -583,12 +583,12 @@ end FormalRV.Examples.Grover.SClose
 #verify_clean FormalRV.Examples.Grover.SClose.groverW_beats_the_strict_bound_by_two
 #verify_clean FormalRV.Examples.Grover.SClose.control_S_at_the_sharp_two_qubit_point
 #verify_clean FormalRV.Examples.Grover.SClose.control_grover_finds_the_marked_string_with_certainty
--- §8 — the LAST obligation.  `grover_costSym_eq` is the shipped walk's output pinned by
+-- §8 — the last obligation.  `grover_costSym_eq` is the shipped walk's output pinned by
 -- `rfl`; `grover_R_holds` is `FormalRV.Examples.Grover.Spec.grover_R_count_symbolic`, the shipped `def`, unedited.
 #verify_clean FormalRV.Examples.Grover.SClose.grover_costSym_eq
 #verify_clean FormalRV.Examples.Grover.SClose.grover_R_holds
 #verify_clean FormalRV.Examples.Grover.SClose.hRsym_discharged
--- §9 — the record, INHABITED WITH ZERO HYPOTHESES.
+-- §9 — the record, inhabited with zero hypotheses.
 #verify_clean FormalRV.Examples.Grover.SClose.groverSpecFull
 #verify_clean FormalRV.Examples.Grover.SClose.groverSpecFull_prog
 #verify_clean FormalRV.Examples.Grover.SClose.groverSpecFull_R_is_holds

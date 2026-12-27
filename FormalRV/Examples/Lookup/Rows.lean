@@ -62,7 +62,7 @@ open FormalRV.Framework
 
 /-! ## §0 The ledger binding
 
-These three lines bind this file to the `.prog` itself.  The `rfl` pins are the point: they prove the locally bound `Req`s ARE the ones `FormalRV/Examples/Lookup/Proof.lean` binds. -/
+These three lines bind this file to the `.prog` itself.  The `rfl` pins are the point: they prove the locally bound `Req`s are the ones `FormalRV/Examples/Lookup/Proof.lean` binds. -/
 
 qparmspec_def lkSegReqRow from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQROMSegCoh"
 qparmspec_def lkCohReqRow from "FormalRV/Examples/Lookup/Lookup.prog" for "unaryQROMCoh"
@@ -74,9 +74,9 @@ theorem lkLookupReqRow_is_the_corpus_req : lkLookupReqRow = lkLookupReq := rfl
 
 /-! ## §1 The three rows -/
 
-/-- **THE `unaryQROMCoh` ROW.**  Its body is one call to `unaryQROMSegCoh` at `u = 1`, so
+/-- **The `unaryQROMCoh` row.**  Its body is one call to `unaryQROMSegCoh` at `u = 1`, so
     `SegToCoh.lkCoh_row_of_lkSeg_row_generic` — generic in `c` and mentioning no band — carries the
-    segment row across with no further circuit work, at the SAME arbitrary offsets. -/
+    segment row across with no further circuit work, at the same arbitrary offsets. -/
 theorem unaryQROMCoh_correct
     (c : Ctx) (extra : VarEnv)
     (d W addrB ancB posB posS sl ss ct base tOff cb dim : Nat) (tv : ℕ → ℕ) (tf : ℕ → ℂ)

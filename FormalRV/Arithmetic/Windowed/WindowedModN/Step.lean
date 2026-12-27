@@ -23,7 +23,7 @@ to `q_start + 2·bits`); `y`-register at `yBase = q_start + 2·bits + 1`;
 the comparison flag at `flagPos = yBase + numWin·w` (one fresh qubit above
 the `y`-register — clean in `mulInputOf`). -/
 
-/-- One mod-N lookup-ADD: `acc ← (acc + T[v]) mod N` for the table row
+/-- One mod-N lookup-add: `acc ← (acc + T[v]) mod N` for the table row
     selected by the address register (Gidney l.296 with per-window
     reduction).  The Cuccaro comparator borrows the addend register for its
     two's-complement constant, so the QROM word is cleared before the

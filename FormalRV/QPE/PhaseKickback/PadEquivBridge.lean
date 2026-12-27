@@ -310,7 +310,7 @@ theorem pad_ctrl_shifted_kron_basis_control_vec {m anc a b : Nat}
   rw [← kron_vec_add_right]
   rw [Matrix.add_mul, Matrix.mul_assoc]
 
-/-- **CIRCUIT-LEVEL shifted factorization.** For any well-typed
+/-- **Circuit-level shifted factorization.** For any well-typed
 `BaseUCom anc` circuit `c`, the shifted lift `map_qubits (· + m) c`
 acts on `kron_vec (basis_vector x) ψ` by leaving the control-side
 basis state intact and applying the local `uc_eval c` to the data

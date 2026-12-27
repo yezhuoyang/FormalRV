@@ -39,8 +39,8 @@ open FormalRV.QEC.Semantics.LPSuite (lpX0 lpX0_verifies lpBatch2 lpBatch2_verifi
 target `i`. -/
 abbrev DecodeRecipe := List BoolVec
 
-/-- **THE RECIPE IS CORRECT** when, for every target, the selected merged checks multiply to
-exactly that target (lifted over the ancilla).  This is the WITNESS of `measuresOK`'s membership
+/-- **The recipe is correct** when, for every target, the selected merged checks multiply to
+exactly that target (lifted over the ancilla).  This is the witness of `measuresOK`'s membership
 claim, and it is what makes the outcome readable. -/
 def recipeOK (g : SympGadget) (rec : DecodeRecipe) : Bool :=
   decide (rec.length = g.targets.length)
@@ -48,7 +48,7 @@ def recipeOK (g : SympGadget) (rec : DecodeRecipe) : Bool :=
          decide (row_combination (rec.getD i []) g.mergedS
                    = g.lift (g.targets.getD i [])))
 
-/-- **THE DECODED OUTCOME**: the XOR of the outcomes of the selected merged checks. -/
+/-- **The decoded outcome**: the XOR of the outcomes of the selected merged checks. -/
 def outcomeOf (sel : BoolVec) (outs : List Bool) : Bool :=
   ((sel.zip outs).filter (fun p => p.1)).foldl (fun acc p => xor acc p.2) false
 
@@ -58,7 +58,7 @@ def logicalOutcome (rec : DecodeRecipe) (outs : List Bool) (i : Nat) : Bool :=
 
 /-! ## §2. What a correct recipe entails. -/
 
-/-- **EVERY TARGET IS THE PRODUCT OF ITS SELECTED CHECKS.**  So `logicalOutcome i` is the
+/-- **Every target is the product of its selected checks.**  So `logicalOutcome i` is the
 outcome of exactly target `i` — the operator the program declared, not some other element of the
 merged group. -/
 theorem recipe_reconstructs_each_target (g : SympGadget) (rec : DecodeRecipe)
@@ -79,15 +79,15 @@ theorem recipe_covers_every_target (g : SympGadget) (rec : DecodeRecipe)
 /-! ## §3. The `lp15` recipe. -/
 
 /-- `lpX0`'s merged X-checks `X₂Xₐ` (row 6) and `X₃Xₐ` (row 7) multiply to `X₂X₃` — the ancilla
-cancels.  That product IS the target, so the logical outcome is the XOR of those two checks. -/
+cancels.  That product is the target, so the logical outcome is the XOR of those two checks. -/
 def lpX0Recipe : DecodeRecipe :=
   [ [false, false, false, false, false, false, true, true,
      false, false, false, false, false, false] ]
 
-/-- **THE RECIPE VERIFIES ON THE REAL CODE.** -/
+/-- **The recipe verifies on the real code.** -/
 theorem lpX0Recipe_ok : recipeOK lpX0 lpX0Recipe = true := by decide
 
-/-- **AND THE GADGET IT DECODES IS ITSELF VERIFIED** — the two obligations compose: the merge
+/-- **And the gadget it decodes is itself verified** — the two obligations compose: the merge
 measures `X̄₀`, and this is how its outcome is read. -/
 theorem lpX0_verified_and_decodable :
     lpX0.verify = true ∧ recipeOK lpX0 lpX0Recipe = true :=
@@ -101,7 +101,7 @@ def lpBatch2Recipe : DecodeRecipe :=
   , [false, false, false, false, false, false, false, false, true, true,
      false, false, false, false, false, false] ]
 
-/-- **A `t = 2` BATCH IS DECODABLE — TWO OUTCOMES FROM ONE MERGE.**  This is what high-rate
+/-- **A `t = 2` batch is decodable — two outcomes from one merge.**  This is what high-rate
 surgery has to deliver, and it is now checked rather than assumed. -/
 theorem lpBatch2Recipe_ok : recipeOK lpBatch2 lpBatch2Recipe = true := by decide
 
@@ -111,37 +111,37 @@ theorem lpBatch2_verified_and_decodable :
 
 /-! ## §4. Wrong recipes are rejected. -/
 
-/-- **A RECIPE THAT DECODES TO A DIFFERENT OPERATOR IS REJECTED.**  Selecting merged X-checks
-`{0,7,12}` and `{1,8,13}` yields `X₀X₁X₇X₈X₁₂X₁₃` — a genuine element of the merged group, and NOT
+/-- **A recipe that decodes to a different operator is rejected.**  Selecting merged X-checks
+`{0,7,12}` and `{1,8,13}` yields `X₀X₁X₇X₈X₁₂X₁₃` — a genuine element of the merged group, and not
 the declared target.  A verifier that checked only "the selection is some valid combination" would
 accept it; this one compares against the target. -/
 theorem wrong_operator_recipe_rejected :
     recipeOK lpX0 [ [true, true, false, false, false, false, false, false,
                      false, false, false, false, false, false] ] = false := by decide
 
-/-- **AN EMPTY SELECTION IS REJECTED** — it decodes to the identity, which reads nothing. -/
+/-- **An empty selection is rejected** — it decodes to the identity, which reads nothing. -/
 theorem empty_recipe_rejected :
     recipeOK lpX0 [ List.replicate 14 false ] = false := by decide
 
-/-- **A RECIPE MISSING A TARGET IS REJECTED** — a `t = 2` merge with one selection leaves an
+/-- **A recipe missing a target is rejected** — a `t = 2` merge with one selection leaves an
 outcome unreadable, so the batch does not deliver two answers. -/
 theorem short_recipe_rejected :
     recipeOK lpBatch2 [ lpBatch2Recipe.getD 0 [] ] = false := by decide
 
-/-- **AND SWAPPING THE TWO SELECTIONS IS REJECTED** — the recipe must say WHICH outcome belongs
+/-- **And swapping the two selections is rejected** — the recipe must say which outcome belongs
 to which target, not merely that both are decodable. -/
 theorem swapped_recipe_rejected :
     recipeOK lpBatch2 [ lpBatch2Recipe.getD 1 [], lpBatch2Recipe.getD 0 [] ] = false := by decide
 
 /-! ## §5. The limit, as a theorem. -/
 
-/-- **THE RECIPE IS COMBINATORIAL, NOT PROBABILISTIC.**  `recipeOK` fixes WHICH checks to XOR;
-it says nothing about the outcome DISTRIBUTION.  Exhibited: the same verified recipe returns
+/-- **The recipe is combinatorial, not probabilistic.**  `recipeOK` fixes which checks to XOR;
+it says nothing about the outcome distribution.  Exhibited: the same verified recipe returns
 different logical outcomes on different syndrome traces — as it must, since the outcome is random —
 so `recipeOK = true` is a statement about the decoder, never about the state.
 
 Closing this needs measurement semantics the PPM layer does not carry: `PPMStmt` has outcome slots,
-but `apply_PPM_pos`/`apply_PPM_neg` are branch SELECTORS, not a probability model. -/
+but `apply_PPM_pos`/`apply_PPM_neg` are branch selectors, not a probability model. -/
 theorem recipe_is_not_a_distribution :
     logicalOutcome lpX0Recipe (List.replicate 14 false) 0 = false
     ∧ logicalOutcome lpX0Recipe
@@ -149,7 +149,7 @@ theorem recipe_is_not_a_distribution :
          false, false, false, false, false, false] 0 = true := by
   refine ⟨by decide, by decide⟩
 
-/-- **AND THE DECODE IS LINEAR IN THE SYNDROME** — flipping one selected check's outcome flips the
+/-- **And the decode is linear in the syndrome** — flipping one selected check's outcome flips the
 logical outcome, which is the sense in which the recipe is a parity check on the syndrome. -/
 theorem decode_flips_with_a_selected_check :
     logicalOutcome lpX0Recipe
@@ -159,7 +159,7 @@ theorem decode_flips_with_a_selected_check :
         [false, false, false, false, false, false, true, true,
          false, false, false, false, false, false] 0 := by decide
 
-/-- ...and an UNSELECTED check's outcome does not affect it — the recipe reads only its own
+/-- ...and an unselected check's outcome does not affect it — the recipe reads only its own
 checks. -/
 theorem decode_ignores_unselected_checks :
     logicalOutcome lpX0Recipe

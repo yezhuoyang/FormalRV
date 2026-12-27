@@ -24,9 +24,9 @@ the claim is exact) and `[]` is the list of classical conjuncts (no record is na
 
 namespace FormalRV.Examples.PauliCall
 
--- `constLoad_row` IS PauliCond'S.  `PauliCall`'s `loadConst` gadget loads the same
+-- `constLoad_row` is PauliCond'S.  `PauliCall`'s `loadConst` gadget loads the same
 --   constant the conditional program does, so the row that proves one proves the other;
---   it is IMPORTED rather than restated, and this `open` is what makes the citation work.
+--   it is imported rather than restated, and this `open` is what makes the citation work.
 open FormalRV.Examples.PauliCond (constLoad_row)
 
 open FormalRV.QParamSpec.QParamSpec
@@ -45,7 +45,7 @@ qparmspec_def loadConstReq from "FormalRV/Examples/PauliCall/PauliCall.prog" for
 qparmspec_def callProgReq from "FormalRV/Examples/PauliCall/PauliCall.prog" for "program"
 
 
--- `call_bit_lookup` / `call_xorN_lookup` DELETED: with the `⊕` spelling nothing resolves a
+-- `call_bit_lookup` / `call_xorN_lookup` deleted: with the `⊕` spelling nothing resolves a
 --   `define` any more, so both had zero consumers.  Deleted by consumer count, per the repo rule;
 --   they are in git if the `xorN` route is ever revived.
 
@@ -73,7 +73,7 @@ theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
       ((List.range W).foldl
         (fun acc i => Com.useq acc
           (if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) :=
-  -- CITES THE CONTRACT.  Nothing about what a constant-load MEANS is re-derived here;
+  -- Cites the contract.  Nothing about what a constant-load means is re-derived here;
   --   only this block's own two value facts are supplied.
   constLoad_row _ callDefs F c dim W K "v" "w" "k"
     lc_binders lc_assumes lc_ensures
@@ -104,7 +104,7 @@ theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
       ((List.range N).foldl
         (fun acc i => Com.useq acc
           (if Nat.testBit CST i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) :=
-  -- CITES THE CONTRACT.  Nothing about what a constant-load MEANS is re-derived here;
+  -- Cites the contract.  Nothing about what a constant-load means is re-derived here;
   --   only this block's own two value facts are supplied.
   constLoad_row _ callDefs F c dim N CST "v" "n" "cst"
     cp_binders cp_assumes cp_ensures
@@ -118,8 +118,8 @@ theorem cp_requires :
           (SProp'.and (.cmp .le (.var "n") (.var "dim"))
             (.cmp .lt (.var "cst") ((SExpr.lit 2).pow (.var "n")))) := rfl
 
-/-- **ANTI-VACUITY FOR RUNG 5 — and it must be witnessed at the CALLER's names.**  The same
-`n = 2, cst = 2` point as rung 4 (bit 0 clear, bit 1 set, so BOTH arms of the callee's conditional
+/-- **Anti-vacuity for rung 5 — and it must be witnessed at the CALLER's names.**  The same
+`n = 2, cst = 2` point as rung 4 (bit 0 clear, bit 1 set, so both arms of the callee's conditional
 fire).  Without this, `call_qppm_spec_holds` could be green on an unsatisfiable `requires` and say
 nothing — exactly the pattern `unsatisfiable-hypothesis-passes-every-gate` records. -/
 

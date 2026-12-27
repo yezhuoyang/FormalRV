@@ -1,8 +1,8 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
--- for `kb_measureBandAt` / `BitAt` — the BIT-GENERAL transport `readout` needs.
+-- for `kb_measureBandAt` / `BitAt` — the bit-general transport `readout` needs.
 import FormalRV.Examples.Grover.Readout
--- for `specTriple_of_expMeasure` — `gExpAllMeasure` is BYTE-IDENTICAL to
--- `CainXu2026.prog`'s `cxExpMeasure`, so the row is an INSTANTIATION of the shared
+-- for `specTriple_of_expMeasure` — `gExpAllMeasure` is byte-identical to
+-- `CainXu2026.prog`'s `cxExpMeasure`, so the row is an instantiation of the shared
 -- driver, not a second proof.
 import FormalRV.QParamSpec.Basis.MeasBasis
 
@@ -84,7 +84,7 @@ is the rule that file's header states: a pin more than one row needs belongs wit
 They are rewritten into the evaluations below exactly as before. -/
 
 /-! `readout_is_satisfiable` (the anti-vacuity witness at `bits=1, gSep=1, pieceLen=1`,
-`numMults=1`) instantiated the OLD row and moved with it — see `ReadoutOutcomes.lean`. -/
+`numMults=1`) instantiated the old row and moved with it — see `ReadoutOutcomes.lean`. -/
 
 /-! GE2021's `gExpAllMeasure` measures each exponent bit into its record and resets it;
 CainXu2026's `cxExpMeasure` also copies it to a register. -/

@@ -1,6 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCcx
 -- §12–§12e, shared with `GE2021.prog`.  It in turn quotes `RelocatedTransport` (the
---   SEPARATED-band adder) and `BabbushLookupAddValue` (the register decode) — both
+--   Separated-band adder) and `BabbushLookupAddValue` (the register decode) — both
 --   `#verify_clean` where they live, so neither is re-proved anywhere.
 import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 
@@ -35,10 +35,10 @@ qparmspec_def cxRelocAdderReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" f
 
 /-! ### §12c″ The lowerings, at `cxGadgets`
 
-A lowering is the ONE thing that cannot be shared: `elabAt cxGadgets … (Circ.call "cuccaroMAJ" …)`
-reduces only because `cxGadgets.find` computes, and that is a fact about THIS `.prog`'s gadget
+A lowering is the one thing that cannot be shared: `elabAt cxGadgets … (Circ.call "cuccaroMAJ" …)`
+reduces only because `cxGadgets.find` computes, and that is a fact about this `.prog`'s gadget
 table.  Each `rfl` below is therefore a check that `CainXu2026.prog` really does define these
-five gadgets with these bodies — if a gadget were renamed or its body edited, THIS is what would go
+five gadgets with these bodies — if a gadget were renamed or its body edited, this is what would go
 red, which is exactly where the failure belongs. -/
 
 theorem relocMajChain_lower (dim n accBase addBase F : Nat) (env venv : List (String × Nat)) :
@@ -49,7 +49,7 @@ theorem relocMajChain_lower (dim n accBase addBase F : Nat) (env venv : List (St
   relocMajChain_lower_gen cxGadgets dim n accBase addBase F env venv rfl rfl (fun _ => rfl)
 
 /-- the UMA half.  Its predicate is `n - 1 - k = 0`, not `k = 0` — the `.prog` fires the
-BOUNDARY cell on the LAST trip, because the reversed chain's index is `n-1-k`. -/
+boundary cell on the last trip, because the reversed chain's index is `n-1-k`. -/
 theorem relocUmaChainRev_lower (dim n accBase addBase F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F+7) env
         (Circ.call "relocUmaChainRev" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
@@ -58,7 +58,7 @@ theorem relocUmaChainRev_lower (dim n accBase addBase F : Nat) (env venv : List 
   relocUmaChainRev_lower_gen cxGadgets dim n accBase addBase F env venv rfl
     (fun _ => rfl) (fun _ => rfl)
 
-/-- **THE WHOLE `relocAdder`, LOWERED** — obligation 1 of `TRANSPLANT.md`, both halves. -/
+/-- **The whole `relocAdder`, lowered** — obligation 1 of `TRANSPLANT.md`, both halves. -/
 theorem relocAdder_lower (dim n accBase addBase F : Nat) (env venv : List (String × Nat)) :
     (elabAt cxGadgets [] (F+9) env
         (Circ.call "relocAdder" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]

@@ -29,7 +29,7 @@ open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le 
 /-! ### §21h The weld — `cainxu2026`'s column, at §20's point
 
 `SpecCost.intro` of §20a's `rfl` (the circuit prices) and §21g (the line reads the same five
-numbers).  THE `∃` IS LOAD-BEARING and is doing work here: `cainxu2026_program_at_thirty_peels_refuses`
+numbers).  The `∃` is load-bearing and is doing work here: `cainxu2026_program_at_thirty_peels_refuses`
 shows the same subject at 30 peels is `none`, so a `∀`-shaped wrapper would have been satisfied by a
 program that refuses to price. -/
 
@@ -40,14 +40,14 @@ theorem cxTopCost_at_the_point :
       = { t := 826, toff := 118, cliff := 361, rot := 0, meas := 20 } := by decide
 
 set_option maxHeartbeats 4000000 in
-/-- **THE `cainxu2026` COLUMN, WELDED.**  The subject is `prog_def cxProgC` — the whole
+/-- **The `cainxu2026` column, welded.**  The subject is `prog_def cxProgC` — the whole
     program's own circuit, elaborated against `cxGadgets` — and the obligation is the artifact's own
     `resource` block, read off disk by `qparmspec_def`.
 
-AT ONE POINT, AND SAYING SO IS THE POINT.  The 31 gadget columns above are `∀`-quantified in
+At one point, and saying so is the point.  The 31 gadget columns above are `∀`-quantified in
 their gadget's arguments; this one is not, because `Circ.cost?` only returns a vector once every
 `.call` has been peeled, and peeling them symbolically is §20's fourteen missing pricing lemmas.
-What §21g adds is that the SPEC side is general — §21e is stated at an arbitrary lookup table —
+What §21g adds is that the spec side is general — §21e is stated at an arbitrary lookup table —
 so the residue is entirely on the circuit side. -/
 theorem cainxu2026_R_count_parsed_holds :
     SpecCost cxProgEnv [] (elabAt cxGadgets [] 40 cxProgEnv cxProgC) cxTopReq cxDefs 64
@@ -60,10 +60,10 @@ theorem cainxu2026_R_count_parsed_holds :
 
 /-! ### §21i The controls — including the one that refutes the point
 
-These are not decoration.  The first two show the column is not vacuous in the lookup DATA; the
+These are not decoration.  The first two show the column is not vacuous in the lookup data; the
 third shows that §21h is not an anti-vacuity certificate. -/
 
-/-- THE LOOKUP TABLE IS LOAD-BEARING.  A `T ≡ 1` table adds one Clifford per address per output
+/-- The lookup table is load-bearing.  A `T ≡ 1` table adds one Clifford per address per output
     bit — `2^d · ww` of them — so the QROM column is genuinely a function of the data.
     The table's contribution is the invariant here (`+4` for this lookup, `+8` for the two
     of the whole program); the base is `29 = 9·3 + 2` with the decoded lookup. -/
@@ -71,9 +71,9 @@ theorem cliffDecQROM_sees_the_table :
     cliffDecQROMN (fun _ => 0) 2 1 0 0 = 29 ∧ cliffDecQROMN (fun _ => 1) 2 1 0 0 = 33 :=
   ⟨by decide, by decide⟩
 
-/-- …and it moves the WHOLE-PROGRAM Clifford column: the chain runs two lookup-additions at this
+/-- …and it moves the whole-program Clifford column: the chain runs two lookup-additions at this
     point, so a `T ≡ 1` table costs `2 · 4 = 8` Cliffords more.  §20 warns that its
-    `aenv = []` reading is DEGENERATE; this is the measurement that says how.
+    `aenv = []` reading is degenerate; this is the measurement that says how.
     (The base is `345` with the phase grid charged at every table, and `361` with
     the decoded lookup.) -/
 theorem cxTopCost_sees_the_table :
@@ -81,8 +81,8 @@ theorem cxTopCost_sees_the_table :
       ∧ (cxTopCost (fun _ => 1) 3 2 3 3 4 5 2 1 1 1 1 1 2 1 0).cliff = 369 :=
   ⟨by decide, by decide⟩
 
-/-- **THE POINT §21h WELDS AT DOES NOT SATISFY `cainxu2026`'s OWN `requires`.**  Three
-    conjuncts of the parsed `requires` are FALSE there, and they are stated rather than hidden:
+/-- **The point §21h welds at does not satisfy `cainxu2026`'s own `requires`.**  Three
+    conjuncts of the parsed `requires` are false there, and they are stated rather than hidden:
 
 * `numWinMul·wMul ≥ pieceCount(bits, gSep)·pieceLen` — `1 · 1 = 1` but `1 · 5 = 5`;
 * `numWinMul = ceilDiv(pieceCount(bits, gSep)·pieceLen, wMul)` — the line demands `5`, the point
@@ -127,7 +127,7 @@ The parsed `requires` asks for `N = p·q` with distinct primes, a generator whos
 `2^nA + ehD·(2^ehL − 1)`, and `N·2^cm ≤ 2^bits` with `2^cm` above the padding budget, so its
 smallest points have `bits ≥ 15`; `Program/AdmissiblePoint.lean` prices the program at one. -/
 
-/-- `N = 3` CANNOT BE MADE ADMISSIBLE.  `ehRootEq(p,d,N) ∧ 1 < ehFactorLow(d,N)` says `N` has
+/-- `N = 3` cannot be made admissible.  `ehRootEq(p,d,N) ∧ 1 < ehFactorLow(d,N)` says `N` has
     two factors both `> 1`; `3` has none.  The sqrt-valued `ehFactorLow` is not reduced here —
     `decide` gets stuck on `Nat.sqrt` — so this states the arithmetic core only. -/
 theorem three_has_no_nontrivial_factor_pair :

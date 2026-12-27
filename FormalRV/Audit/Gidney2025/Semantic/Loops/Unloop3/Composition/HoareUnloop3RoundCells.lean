@@ -74,7 +74,7 @@ theorem satCells_proj_conj {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (b : B
         rw [hc, hcT]; simp only [Matrix.mul_assoc]
     _ = BaseUCom.proj n dim b * ρ * (BaseUCom.proj n dim b)ᴴ := by rw [h]
 
-/-- a basis measurement of ANY wire, with branches that keep the cells, keeps the cells -/
+/-- a basis measurement of any wire, with branches that keep the cells, keeps the cells -/
 theorem satCells_meas_frame {dim : Nat} (L : List (Nat × Bool)) (n : Nat) (c₁ c₂ : BaseCom dim)
     (h₁ : Triple (satCells dim L) c₁ (satCells dim L))
     (h₂ : Triple (satCells dim L) c₂ (satCells dim L)) :
@@ -104,7 +104,7 @@ theorem vent_frame (dim mB st tB tS N : Nat) (L : List (Nat × Bool))
   intro p hp
   exact .embedU _ (havoid p hp k hk)
 
-/-! ## §3 The row's geometry and the two HALVES' trip facts -/
+/-! ## §3 The row's geometry and the two halves' trip facts -/
 
 /-- HalfB's record base above a round's base `cbE` -/
 def cbB (cbE : SExpr) : SExpr := cbE.add ((SExpr.var "W3b").mul widthE)

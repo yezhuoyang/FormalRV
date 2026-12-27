@@ -48,7 +48,7 @@ theorem mathlib_OF_post_step_nat_eq_OF_post_step_at_n
     mathlib_OF_post_step_nat n o m = OF_post_step n o m := by
   cases n with
   | zero =>
-    -- n = 0: h_not_term IS ¬ TerminatedAt 0.
+    -- n = 0: h_not_term is ¬ TerminatedAt 0.
     have h_mod : o % (2^m) ≠ 0 := nondiv_of_not_terminated_zero o (2^m) h_not_term
     have h_spec := mathlib_OF_post_step_spec 0 o m
     rw [GenContFract.zeroth_den_eq_one] at h_spec
@@ -56,7 +56,7 @@ theorem mathlib_OF_post_step_nat_eq_OF_post_step_at_n
     unfold mathlib_OF_post_step_nat
     rw [h_int, OF_post_step_zero]; rfl
   | succ k =>
-    -- n = k+1. h_not_term IS ¬ TerminatedAt (k+1). Apply strong at n' = k.
+    -- n = k+1. h_not_term is ¬ TerminatedAt (k+1). Apply strong at n' = k.
     have h_2pm : 0 < (2^m : Nat) := Nat.two_pow_pos m
     have h_strong := cf_aux_full_matches_mathlib_strong o (2^m) h_2pm k h_not_term
     have h_rhs : OF_post_step (k+1) o m = (cf_aux_full (k+2) o (2^m) 0 1 1 0).2.2.2 := by

@@ -9,16 +9,16 @@ import FormalRV.QParamSpec.Basis.MinusKickback
 import FormalRV.Shor.MeasuredANDUncompute
 -- for `unrollAsc` / `elab_forRange`, which §10 lowers.
 import FormalRV.QParam.Elab
--- for `comUnitary` / `c_eval_of_comUnitary` — §14's CASCADE arm.  This module is the CANONICAL
+-- for `comUnitary` / `c_eval_of_comUnitary` — §14's cascade arm.  This module is the canonical
 -- re-export location; `SignedBasis` owns the constant and there is no second one.
 import FormalRV.QParam.Unitary
 -- for `uniformBand` / `bandAssign` / `bandMat_on_zeros_norm` — §14d's Σ arm.  Its whole import
 -- list (`QParam.Elab`, `GateLangLower`, `Core.DensitySem`) is already in this file's closure.
 import FormalRV.QParam.Ex1_ParallelH
--- for `underBinders_mp1`, the ONLY existing way to reason under a block's `∀` prefix.
+-- for `underBinders_mp1`, the only existing way to reason under a block's `∀` prefix.
 import FormalRV.QParamSpec.QParam.QParamCompose
--- §8b′ ONLY: `Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits`, which IS Draper's `wn-eqn`
---   (`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`) at `p = 2`.  Checked BEFORE writing an induction: Mathlib has
+-- §8b′ only: `Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits`, which is Draper's `wn-eqn`
+--   (`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`) at `p = 2`.  Checked before writing an induction: Mathlib has
 --   the arithmetic, so §8b′ builds only the stationary-bound generalisation and the transport.
 import Mathlib.Data.Nat.Digits.Lemmas
 
@@ -47,14 +47,14 @@ open Matrix FormalRV.Arithmetic
 
 Everything a basis-writer row needs from the density semantics. -/
 
-/-- **A UNITARY WITH A KNOWN BASIS ACTION RELABELS A PURE BASIS OUTER PRODUCT.**
+/-- **A unitary with a known basis action relabels a pure basis outer product.**
 
 This is the whole of step 4 for a basis row.  `c_eval` of an `embedU` is `U ρ Uᴴ`; when `ρ` is
 `|f⟩⟨f|` and `U|f⟩ = |f'⟩`, the result is `|f'⟩⟨f'|` — no superposition is ever created, so no
 amplitude bookkeeping is needed anywhere downstream.
 
 Every gate below is a corollary.  Adding a new gate to the rail means supplying its
-`gate_*_acts_on_basis` and NOTHING else. -/
+`gate_*_acts_on_basis` and nothing else. -/
 theorem c_eval_pure_of_basis_action {dim : Nat} (U : BaseUCom dim) (f f' : BasisFn)
     (h : uc_eval U * f_to_vec dim f = f_to_vec dim f') :
     c_eval (Com.embedU U) (f_to_vec dim f * (f_to_vec dim f)ᴴ)
@@ -63,7 +63,7 @@ theorem c_eval_pure_of_basis_action {dim : Nat} (U : BaseUCom dim) (f f' : Basis
 
 /-! ## §2 The gates — each a two-line instance of §1
 
-These are the ONLY place `Gate.toUCom_*` is unfolded on the corpus rail.  A row that reaches for
+These are the only place `Gate.toUCom_*` is unfolded on the corpus rail.  A row that reaches for
 `gate_cx_acts_on_basis` directly is building a second rail. -/
 
 /-- CNOT: XOR the control into the target. -/
@@ -146,9 +146,9 @@ noncomputable def pureOf (dim : Nat) (f : BasisFn) : DensityMat dim :=
 
 /-! ### The three gate corollaries at the `pureOf` spelling
 
-§1/§2 state `c_eval_x_basis` / `_cx_` / `_ccx_` at the UNFOLDED `f_to_vec dim f * (…)ᴴ`,
-because `pureOf` is defined HERE and they come earlier in the file.  The two are DEFEQ but `rw`
-matches SYNTACTICALLY, so every row that works at `pureOf` — which is every row, since §4's driver
+§1/§2 state `c_eval_x_basis` / `_cx_` / `_ccx_` at the unfolded `f_to_vec dim f * (…)ᴴ`,
+because `pureOf` is defined here and they come earlier in the file.  The two are defeq but `rw`
+matches syntactically, so every row that works at `pureOf` — which is every row, since §4's driver
 and §5's loop rule both speak `pureOf` — has to cross the gap.  Crossing it once, here, is the
 alternative to each lane keeping its own three-line restatement (two already had). -/
 
@@ -168,7 +168,7 @@ theorem c_eval_ccx_pure (dim a b cw : Nat) (ha : a < dim) (hb : b < dim) (hc : c
       = pureOf dim (update f cw (xor (f cw) (f a && f b))) :=
   c_eval_ccx_basis dim a b cw ha hb hc hab hac hbc f
 
-/-- the (wire, bit) CELLS a basis writer names. -/
+/-- the (wire, bit) cells a basis writer names. -/
 noncomputable def writerCells (de : DefEnv) (fuel : Nat) (c : Ctx) :
     Writer → List (Nat × Bool)
   | .ketE e b       => (b.wires de fuel c).zipIdx.map
@@ -189,7 +189,7 @@ theorem pad_u_pureOf (dim q : Nat) (b : Bool) (f : BasisFn) (hq : q < dim) (hf :
   rw [h1]
   rfl
 
-/-- a BASIS writer's projector SUPPORTS any assignment agreeing with its cells. -/
+/-- a basis writer's projector supports any assignment agreeing with its cells. -/
 theorem writer_proj_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
     ∀ (w : Writer), isBasisWriter w = true → ∀ (f : BasisFn),
       (∀ p ∈ writerCells de fuel c w, p.1 < dim ∧ f p.1 = p.2) →
@@ -222,7 +222,7 @@ theorem writer_proj_support (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
   | ketPlus b => intro hb _ _; simp [isBasisWriter] at hb
   | ketMinus b => intro hb _ _; simp [isBasisWriter] at hb
 
-/-- **THE DRIVER.**  A row whose `assumes` and `ensures` are BASIS writers reduces to ONE
+/-- **The driver.**  A row whose `assumes` and `ensures` are basis writers reduces to one
     claim about basis assignments: the channel relabels `assumes`' assignment to `act`, and `act`
     agrees with `ensures`' cells.  No matrix algebra survives into the row. -/
 theorem specTriple_of_basis_relabel
@@ -248,10 +248,10 @@ theorem specTriple_of_basis_relabel
   exact satisfiesWriter_of_support _ _ _ _ _ _ (outer_conjTranspose _)
     (writer_proj_support de fuel c' dim post hpost (act c') hc'.1)
 
-/-- **THE ANTI-VACUITY WITNESS.**  `hrun`'s first conjunct is an AGREEMENT condition, and an
-    `ensures` whose bands overlap with contradictory bits would make it UNSATISFIABLE — at which
+/-- **The anti-vacuity witness.**  `hrun`'s first conjunct is an agreement condition, and an
+    `ensures` whose bands overlap with contradictory bits would make it unsatisfiable — at which
     point the driver proves nothing and still goes green (`unsatisfiable-hypothesis-passes-every-gate`).
-    This witness shows the condition IS inhabited. -/
+    This witness shows the condition is inhabited. -/
 theorem writerCells_agreement_is_satisfiable :
     ∀ p ∈ writerCells [] 0 default (Writer.ketConst false (Band.one Space.q (SExpr.lit 0))),
       p.1 < 1 ∧ (fun _ => false : BasisFn) p.1 = p.2 := by
@@ -262,9 +262,9 @@ theorem writerCells_agreement_is_satisfiable :
   subst hp
   exact ⟨by omega, rfl⟩
 
-/-- **TWO BANDS THAT DEMAND OPPOSITE BITS AT THE SAME WIRE MAKE THE PROJECTOR ZERO.**
+/-- **Two bands that demand opposite bits at the same wire make the projector zero.**
 
-`Writer.proj` of a `.tensor` is the PRODUCT of the two projectors, and each band's is a product of
+`Writer.proj` of a `.tensor` is the product of the two projectors, and each band's is a product of
 per-wire `BaseUCom.proj`s — so a shared wire carrying opposite bits contributes
 `proj w b * proj w (!b) = 0` and annihilates the whole thing. -/
 theorem writer_proj_zero_of_wire_collision (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
@@ -280,13 +280,13 @@ theorem writer_proj_zero_of_wire_collision (de : DefEnv) (fuel : Nat) (c : Ctx) 
   rw [Matrix.one_mul, Matrix.one_mul,
     BaseUCom.proj_mul_proj_ne w dim b (!b) (by cases b <;> simp)]
 
-/-- **AN OVERLAPPING `ensures` IS UNSATISFIABLE, NOT MERELY UNPROVABLE.**  With a zero
-projector `satisfiesWriter` reads `0 = ρ`, so the ONLY state meeting such an `ensures` is the zero
+/-- **An overlapping `ensures` is unsatisfiable, not merely unprovable.**  With a zero
+projector `satisfiesWriter` reads `0 = ρ`, so the only state meeting such an `ensures` is the zero
 matrix — which `c_eval` of a channel on a pure state never returns.
 
-**THIS IS WHY A `requires` COLUMN MUST SEPARATE EVERY PAIR OF WIRES ITS WRITERS NAME**, and not
+**This is why a `requires` column must separate every pair of wires its writers name**, and not
 merely the pairs whose values happen to differ in the instance the author had in mind.  A band
-separation stated one wire short does not weaken the row — it makes the row FALSE on the
+separation stated one wire short does not weaken the row — it makes the row false on the
 configurations it lets through, while the block still parses and still reads as a contract. -/
 theorem satisfiesWriter_wire_collision_forces_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (bl br : Band) (b : Bool) (w : Nat)
@@ -304,25 +304,25 @@ theorem satisfiesWriter_wire_collision_forces_zero (de : DefEnv) (fuel : Nat) (c
 
 Every remaining chain row in the corpus (`majChain`, `umaChainRev`, `majChainInv`, `revRegSwap`,
 `prepConst`, `finalCxCascade`, the Gidney cascades) is a `for` over a cell.  Without this they
-would each carry their own induction; with it they carry an ARITHMETIC fold and nothing else.
+would each carry their own induction; with it they carry an arithmetic fold and nothing else.
 
-The invariant travels with the ACCUMULATOR — at each step the circuit built so far carries the
+The invariant travels with the accumulator — at each step the circuit built so far carries the
 initial assignment `f0` to the current `f`.  That is what makes the induction go through; the
 naive form (invariant on the cell alone) does not, because the accumulator is not the identity
 after the first trip.
 
-`elab_forRange_peel` (`FormalRV/QParam/Elab.lean`) is the ELABORATION-side counterpart —
+`elab_forRange_peel` (`FormalRV/QParam/Elab.lean`) is the elaboration-side counterpart —
 one more trip appends one more cell.  The two together are what a "for all widths" row needs.
 
-**THE CELL HYPOTHESIS IS BOUNDED, AND THAT IS NOT A CONVENIENCE.**  A parametric cell's WIRES
+**The cell hypothesis is bounded, and that is not a convenience.**  A parametric cell's wires
 grow with the trip index — `finalCxCascade`'s trip `k` drives `CX(3*k, 3*k+1)` — so
 `c_eval_cx_basis`'s `t < dim` is available only for the trips the loop actually makes.  Stated at
 `∀ k` this rule would be unusable by every row it was written for: no `dim` bounds a cell at an
 arbitrary `k`, and `c_eval` of an out-of-range `embedU` is not a relabelling.  The membership form
 costs one `List.mem_range.mp` at the use site and nothing else. -/
 
-/-- **THE LOOP RULE.**  If every cell the loop RUNS relabels a basis assignment, the whole
-    loop relabels by the corresponding FOLD.  The invariant travels with the ACCUMULATOR, which is
+/-- **The loop rule.**  If every cell the loop runs relabels a basis assignment, the whole
+    loop relabels by the corresponding fold.  The invariant travels with the accumulator, which is
     what makes the induction go through: at each step the circuit built so far carries `f0` to the
     current `f`. -/
 theorem c_eval_foldl_basis {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat → BasisFn → BasisFn) :
@@ -342,7 +342,7 @@ theorem c_eval_foldl_basis {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat �
       show c_eval (cell k) (c_eval C0 (pureOf dim f0)) = _
       rw [h, hcell k (by simp) f]
 
-/-- the identity accumulator every loop starts from — `cskip` IS `fun ρ => ρ`. -/
+/-- the identity accumulator every loop starts from — `cskip` is `fun ρ => ρ`. -/
 theorem c_eval_cskip_pure {dim : Nat} (f : BasisFn) :
     c_eval (Com.cskip : BaseCom dim) (pureOf dim f) = pureOf dim f := rfl
 
@@ -355,8 +355,8 @@ theorem c_eval_loop_basis {dim : Nat} (cell : Nat → BaseCom dim) (act : Nat �
       = pureOf dim (L.foldl (fun g k => act k g) f) :=
   c_eval_foldl_basis cell act L hcell Com.cskip f f rfl
 
-/-- **ANTI-VACUITY FOR THE BOUND.**  The bounded hypothesis would be pointless if it were only
-    ever met at `∀ k` anyway.  This witness has a cell whose WIRE IS THE TRIP INDEX, so `k < dim`
+/-- **Anti-vacuity for the bound.**  The bounded hypothesis would be pointless if it were only
+    ever met at `∀ k` anyway.  This witness has a cell whose wire is the trip index, so `k < dim`
     is exactly what membership supplies and the `∀ k` form could not have been used. -/
 theorem c_eval_loop_basis_bound_is_satisfiable (dim : Nat) (h2 : 2 ≤ dim) (f : BasisFn) :
     c_eval ((List.range 2).foldl
@@ -368,15 +368,15 @@ theorem c_eval_loop_basis_bound_is_satisfiable (dim : Nat) (h2 : 2 ≤ dim) (f :
 
 /-! ## §6 Reading a value out of a band write
 
-Every row so far used SINGLE-wire bands (`.one`).  Every remaining row uses RANGES — `q[0, 3*n)`,
+Every row so far used single-wire bands (`.one`).  Every remaining row uses ranges — `q[0, 3*n)`,
 `q[base+2, base+2*bits+1 : 2)` — so `basisOf` becomes a `writeBits` over a list and a proof must be
-able to READ a wire out of it.  Nothing in the tree could.
+able to read a wire out of it.  Nothing in the tree could.
 
 The agreement formulation avoids `Nodup` entirely: if every write to `w` agrees on `b`, the result
 at `w` is `b`, whatever the order.  That is strictly weaker than requiring distinct wires and it is
 what the corpus's strided bands actually satisfy. -/
 
-/-- a wire NO write in the list touches keeps its old value. -/
+/-- a wire no write in the list touches keeps its old value. -/
 theorem foldl_setAt_notMem :
     ∀ (ps : List (Nat × Bool)) (f : BasisFn) (w : Nat),
       (∀ q ∈ ps, q.1 ≠ w) →
@@ -391,11 +391,11 @@ theorem foldl_setAt_notMem :
       have hne : w ≠ p.1 := fun hh => (h p (by simp)) hh.symm
       simp [setAt, hne]
 
-/-- the SAME two facts for the FIXED-BIT fold over a bare wire list — the shape `basisOf`'s
+/-- the same two facts for the fixed-bit fold over a bare wire list — the shape `basisOf`'s
 `ketConst` arm actually produces (`(b.wires …).foldl (fun g w => setAt g w bit) f`), as opposed to
 the `List (Nat × Bool)` fold `writeBits` produces.
 
-`Corpus/MeasAdder/Proof.lean:5300` carries a LOCAL copy of the `notMem` half.  It predates this
+`Corpus/MeasAdder/Proof.lean:5300` carries a local copy of the `notMem` half.  It predates this
 one and should be deleted in favour of it; it is left alone here only because that file is another
 lane's and a rename mid-session is how a `check_*` script silently stops running. -/
 theorem foldl_setAtBit_notMem (bit : Bool) :
@@ -429,7 +429,7 @@ theorem foldl_setAtBit_mem (bit : Bool) :
           · exact absurd h hlater
         simp [setAt, hx]
 
-/-- **READING A VALUE OUT OF A BAND WRITE.**  If every write to `w` agrees on `b`, the
+/-- **Reading a value out of a band write.**  If every write to `w` agrees on `b`, the
     result at `w` is `b` — no `Nodup`, no ordering argument, because agreement is what matters. -/
 theorem foldl_setAt_eq :
     ∀ (ps : List (Nat × Bool)) (f : BasisFn) (w : Nat) (b : Bool),
@@ -458,7 +458,7 @@ theorem foldl_setAt_eq :
 
 /-! ## §7 The integer model is the bit model — `flip` is xor
 
-`MeasAdder.prog` specifies its gadgets by an INTEGER-level model of what the gates do:
+`MeasAdder.prog` specifies its gadgets by an integer-level model of what the gates do:
 
 ```
 define flip(x, k)       = if bit(x, k) = 1 then x - 2^k else x + 2^k
@@ -467,8 +467,8 @@ define cxV(u, w, x)     = xorInto(x, w, bit(x, u))          -- CX u → w, on th
 define vFirst(x)        = cxV(2, 4, cxV(2, 3, ccxV(0, 1, 2, x)))
 ```
 
-`vFirst` IS the body of `gidneyFirst` (`CCX(0,1,2); CX(2,3); CX(2,4)`), written arithmetically.  So
-every MeasAdder row reduces to ONE bridge: the corpus's ARITHMETIC flip is the semantics' BITWISE
+`vFirst` is the body of `gidneyFirst` (`CCX(0,1,2); CX(2,3); CX(2,4)`), written arithmetically.  So
+every MeasAdder row reduces to one bridge: the corpus's arithmetic flip is the semantics' bitwise
 flip.  Without it a `basisOf` computation and a `define` value cannot be compared at all.
 
 The `false` branch is the real content — adding `2^k` when bit `k` is clear cannot carry past it,
@@ -518,7 +518,7 @@ theorem add_two_pow_eq_xor (x k : Nat) (h : Nat.testBit x k = false) :
     have : ¬ (k = j) := by omega
     simp [this]
 
-/-- **`flip` IS XOR — both branches.**  The corpus writes a bit-flip as ARITHMETIC
+/-- **`flip` is XOR — both branches.**  The corpus writes a bit-flip as arithmetic
     (`if bit(x,k)=1 then x - 2^k else x + 2^k`); every MeasAdder row needs it as `x ^^^ 2^k`.
     The `true` branch needs no separate `2^k ≤ x` argument: set `y := x ^^^ 2^k`, note its bit `k`
     is clear, and the `false` branch gives `y + 2^k = x` — from which `x - 2^k = y` is arithmetic. -/
@@ -551,7 +551,7 @@ theorem div_mod_two_eq_bit (a k : Nat) :
   · simp [hh]
   · simp [hh]; omega
 
-/-- a SET bit bounds the number below — this is what discharges `valN_sub`'s `y ≤ x` on the
+/-- a set bit bounds the number below — this is what discharges `valN_sub`'s `y ≤ x` on the
     `true` branch of `flip`, where the corpus writes `x - 2^k`. -/
 theorem two_pow_le_of_testBit (x k : Nat) (h : Nat.testBit x k = true) : 2 ^ k ≤ x := by
   by_contra hc

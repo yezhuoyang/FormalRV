@@ -354,9 +354,9 @@ theorem controlled_step4_true
   have h_flag_ge : adder_n_qubits (bits + 1) ≤ flagIdx := by omega
   have h_ctrl_ne_flag : controlIdx ≠ flagIdx := by omega
   have h_flag_ne_ctrl : flagIdx ≠ controlIdx := h_ctrl_ne_flag.symm
-  -- Swap update order: flagIdx OUTER, controlIdx INNER → controlIdx OUTER, flagIdx INNER
+  -- Swap update order: flagIdx outer, controlIdx inner → controlIdx outer, flagIdx inner
   rw [update_comm _ controlIdx flagIdx true (decide ((x + c) < N)) h_ctrl_ne_flag]
-  -- Now: update (update ad-inp-F flagIdx flag) controlIdx true. flagIdx INNER, controlIdx OUTER.
+  -- Now: update (update ad-inp-F flagIdx flag) controlIdx true. flagIdx inner, controlIdx outer.
   rw [conditionalAddConstGate_state_eq_with_outer (bits + 1) N flagIdx controlIdx
         (subConstPow2WideSpec bits N (x + c)) (decide ((x + c) < N)) true
         hbits' hN_succ h_y_lt h_flag_ge hcontrolIdx h_ctrl_ne_flag]
@@ -368,7 +368,7 @@ theorem controlled_step4_true
     unfold modAddConstArithmeticSpec at h_arith_eq
     exact h_arith_eq
   rw [h_bridge]
-  -- Swap back: controlIdx OUTER, flagIdx INNER → flagIdx OUTER, controlIdx INNER
+  -- Swap back: controlIdx outer, flagIdx inner → flagIdx outer, controlIdx inner
   rw [update_comm _ flagIdx controlIdx (decide ((x + c) < N)) true h_flag_ne_ctrl]
 
 

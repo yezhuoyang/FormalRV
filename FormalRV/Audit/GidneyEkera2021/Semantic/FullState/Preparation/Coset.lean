@@ -170,7 +170,7 @@ theorem coset_Qw (F : Nat) (c : Ctx) {dim bits cm N Ninv k reg acc add : Nat}
   fullKet2_wires newDefs (F + 5) dim _ "j" _ _ _ cm (by decide) ((hc.amp g).get "dim" dim)
     (valN_var _ _ _ _ _ (((hc.amp g).word (by simp) g 0).get "cm" cm))
 
-/-- **`cosetPrepFromZero` FROM ITS THREE CALLS' ROWS.** -/
+/-- **`cosetPrepFromZero` from its three calls' rows.** -/
 theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     (hc : Binds c (cosetBinds dim bits cm N Ninv k reg acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

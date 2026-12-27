@@ -27,7 +27,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open SemanticProof HoareCascadeContract
 
-/-- the Dirac context of the OLD two-band shape, kept for the shared swap rail
+/-- the Dirac context of the old two-band shape, kept for the shared swap rail
 (`Audit/HoareSwapCells`), whose rows still have that shape. -/
 def basisCtx (c : Ctx) (v : String → Nat) (x y : Nat) : Ctx :=
   { c with amps := ("α", fun z ↦ if z = x + 2 ^ v "n" * y then 1 else 0) :: c.amps }
@@ -94,7 +94,7 @@ theorem packed_values (n x y : Nat) (hx : x < 2 ^ n) :
   · simp [Nat.shiftRight_eq_div_pow, Nat.add_div, Nat.div_eq_of_lt hx,
       Nat.mod_lt _ (Nat.two_pow_pos n)]
 
-/-- a basis input carrying `x`/`y` on the bands IS the family member at its own spectator
+/-- a basis input carrying `x`/`y` on the bands is the family member at its own spectator
 word. -/
 theorem label_of_cells (v : String → Nat) (h : Geometry v) (f : Nat → Bool) (x y : Nat)
     (hx : x < 2 ^ v "n") (hf : ∀ p ∈ cells v x y, f p.1 = p.2) :

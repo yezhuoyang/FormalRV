@@ -79,7 +79,7 @@ theorem toyWindow2SelectedAddGate_qstart_preserves_data_at_disjoint
   exact h_at_q
 
 /-- **Corollary: data-position preservation at non-window positions.**
-For data positions `q < bits` that fall OUTSIDE the active window
+For data positions `q < bits` that fall outside the active window
 (`q < gidneyB1Idx bits k ∨ q > gidneyB0Idx bits k`), the gate
 preserves the value. Useful when iterating over multi-window
 products. -/
@@ -110,26 +110,26 @@ preservation theorem for the controlled mod-add gate
 `sqir_style_controlledModAddConst_gate bits q_start N c controlIdx
 flagPos`.
 
-**Scope**: positions OUTSIDE the gate's working set are proven
+**Scope**: positions outside the gate's working set are proven
 preserved (a strict subset of "full no-op when control is false";
-the workspace/control/flagPos preservation requires the FULL
+the workspace/control/flagPos preservation requires the full
 clean theorem at q_start).
 
-**Why the FULL state preservation is not proved in this section**:
+**Why the full state preservation is not proved in this section**:
 - The q_start = 2 clean theorem
   (`sqir_style_controlledModAddConst_gate_clean`) bakes in
-  q_start = 2 AND flagPos = 1 throughout its multi-stage proof
+  q_start = 2 and flagPos = 1 throughout its multi-stage proof
   (stages A through G, each ~50-200 lines, in
   `CuccaroSQIRDirtyFlag.lean`).
 - The `ControlledModAdd.clean_*` projections used by
   `mod_add_state_eq_when_control_false_on_Case3Input` extract from
-  the q_start = 2 clean bundle; they do NOT generalize to q_start =
+  the q_start = 2 clean bundle; they do not generalize to q_start =
   bits without a parallel clean theorem.
 - Porting clean to parametric q_start requires touching the entire
   `sqir_style_controlledModAddConst_gate_clean` proof chain,
   redoing each stage.
 
-**What this section gives**: the FRAME-based preservation,
+**What this section gives**: the frame-based preservation,
 "the gate preserves any state at positions outside the workspace
 and outside control/flag positions". It does not depend on a
 q_start-parametric clean theorem. -/
@@ -236,7 +236,7 @@ is parametric in q_start + flagPos
 
 This section specializes that theorem to Architecture D
 (q_start = bits, flagPos = gidneyFlagPos bits). The specialization
-is the FIRST architectural-correctness theorem for the Gidney-style
+is the first architectural-correctness theorem for the Gidney-style
 layout: it shows that when the control bit is false, the mod-add
 gate's target decode equals the original `x`. -/
 

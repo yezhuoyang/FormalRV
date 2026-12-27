@@ -35,7 +35,7 @@ open FormalRV.QParamSpec.CorpusShor (shShorReq)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gBit_app_value)
 
-/-- **GIDNEY 2025's DECLARED BOUND IS `1/8`** — `rfl` against the parse. -/
+/-- **Gidney 2025's declared bound is `1/8`** — `rfl` against the parse. -/
 theorem g25_bound_is_one_eighth :
     ∃ (pr : SProp'),
       gTopReq.outcomes = Outcomes.prPred pr CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8)) :=
@@ -46,9 +46,9 @@ theorem g25_bound_is_one_eighth :
 The parsed numerical bound is now in the statement.  `hMeasuredOutcomesRow` is the artifact's own `outcomes` row; everything
 else is `rfl` off the parse. -/
 
-/-- **GIDNEY 2025 SUCCEEDS WITH PROBABILITY AT LEAST `1/8`.**
+/-- **Gidney 2025 succeeds with probability at least `1/8`.**
 
-Given the artifact's `outcomes` row, the LOWERED program's output state assigns Born probability at
+Given the artifact's `outcomes` row, the lowered program's output state assigns Born probability at
 least `1/8` to the event `Gidney2025.prog` itself names — the Ekerå–Håstad good pair with
 nonzero first word. -/
 theorem gidney2025_succeeds_with_probability_at_least_one_eighth
@@ -110,7 +110,7 @@ three theorems below are `rfl` against the parse: Gidney 2025's event carries th
 and the other two events are the recoverable test, which excludes a zero first word.  If either
 were changed, this file would stop compiling. -/
 
-/-- **GIDNEY 2025's EVENT CARRIES THE `≠ 0` CONJUNCT.** -/
+/-- **Gidney 2025's event carries the `≠ 0` conjunct.** -/
 theorem g25_event_excludes_zero_first_word :
     ∃ (l : SProp') (e : SExpr) (bnd : SExpr),
       gTopReq.outcomes
@@ -122,7 +122,7 @@ theorem ge2021_event_is_the_recoverable_test :
     ∃ bnd : SExpr, geTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge bnd :=
   ⟨_, FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.outcomes_shapeRec⟩
 
-/-- **AND CAIN–XU 2026's.** -/
+/-- **And Cain–Xu 2026's.** -/
 theorem cx_event_is_the_recoverable_test :
     ∃ bnd : SExpr, cxTopReq.outcomes = Outcomes.prPred eventRec CmpOp.ge bnd :=
   ⟨_, FormalRV.Audit.CainXu2026.HoareReadoutEvent.outcomes_shape⟩
@@ -160,7 +160,7 @@ theorem gWordRev_lookup :
             ((SExpr.lit 2).pow (((SExpr.var "n").sub (SExpr.lit 1)).sub (SExpr.var "i")))) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **AND `wordRev` OF A ZERO WORD IS `0`.**
+/-- **And `wordRev` of a zero word is `0`.**
 
 `wordRev(n, x) = Σ i < n . bit(x,i) * 2^(n-1-i)`, and at `x = 0` every `bit` vanishes. -/
 theorem wordRev_of_zero (F : Nat) (c : Ctx) (N X : SExpr) (nv : Nat)
@@ -186,7 +186,7 @@ theorem wordRev_of_zero (F : Nat) (c : Ctx) (N X : SExpr) (nv : Nat)
   rw [gBit_app_value F _ _ _ 0 a hx hi]
   simp
 
-/-- **THE ARTIFACT'S FIRST WORD IS A BAND READ** — `rfl` against the parse, so the composite
+/-- **The artifact's first word is a band read** — `rfl` against the parse, so the composite
 below is about the predicate `gTopReq` actually carries: the record word as recorded, with no
 `wordRev` applied to it (finding S14). -/
 theorem g25_first_word_is_a_band_read :
@@ -203,8 +203,8 @@ CainXu2026 carry Ekerå's recoverable bound and the short logarithm of his offse
 `d = (p − 1)/2 + (q − 1)/2 − 2^m`, so `p + q = 2(d + 2^m + 1)`. These are conditional conversions
 only.
 
-WHAT IS ASSUMED, NAMED: `hEH` is Ekerå–Håstad lattice recovery, stated AGAINST THE ARTIFACT'S OWN
-PREDICATE — every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short
+What is assumed, named: `hEH` is Ekerå–Håstad lattice recovery, stated against the artifact's own
+predicate — every measured record satisfying the `.prog`'s `outcomes` predicate recovers the short
 discrete logarithm `d`.  That is classical post-processing the papers cite rather than prove, and
 it is assumed here exactly as they assume it.
 
@@ -244,7 +244,7 @@ theorem ge2021_factors_N_of_outcomes_row_and_recovery
 #verify_clean ge2021_outcomes_row_implies_recoverable_bound
 #verify_clean ge2021_factors_N_of_outcomes_row_and_recovery
 
-/-- **CAIN–XU 2026 FACTORS `N`, WITH PROBABILITY AT LEAST `1 - ehTail - 1/2^B`** — GIVEN
+/-- **Cain–Xu 2026 factors `N`, with probability at least `1 - ehTail - 1/2^B`** — given
 its outcome row and a recovery map; neither is proved here. -/
 theorem cainxu2026_factors_N_of_outcomes_row_and_recovery
     (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim) (m ℓ A r B : Nat) (h5 : 5 ≤ ℓ + m)

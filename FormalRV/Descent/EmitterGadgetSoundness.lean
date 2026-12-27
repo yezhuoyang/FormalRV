@@ -65,20 +65,20 @@ theorem progDenote_record (d : Nat) (ω : Nat → Bool) (outs : List Bool)
 
 /-! ## §2. The split correction is the xor correction.
 
-THE LOAD-BEARING FACT IS `P · P = 1`.  On the branch where both outcomes are `1` the XOR parity
-is `0`, so `lowerRotN` applies NOTHING — while the emitter applies `P` twice.  These agree only
+The load-bearing fact is `P · P = 1`.  On the branch where both outcomes are `1` the XOR parity
+is `0`, so `lowerRotN` applies nothing — while the emitter applies `P` twice.  These agree only
 because a Pauli product is an involution.  Without that the two lowerings would differ on a quarter
 of the branches, which is exactly the kind of defect a spot check at one outcome misses. -/
 
-/-- **THE CORE IDENTITY.**  Two single-outcome corrections by `P` compose to the ONE
-XOR-parity correction by `P`.  THE LOAD-BEARING FACT IS `P · P = 1`: on the branch where both
-outcomes are `1` the XOR parity is `0`, so the combined form applies NOTHING while the split form
+/-- **The core identity.**  Two single-outcome corrections by `P` compose to the one
+XOR-parity correction by `P`.  The load-bearing fact is `P · P = 1`: on the branch where both
+outcomes are `1` the XOR parity is `0`, so the combined form applies nothing while the split form
 applies `P` twice.  They agree only because a Pauli product is an involution. -/
 theorem stmtDenote_correct_split (d : Nat) (outs : List Bool) (b : Bool)
     (c c' : Nat) (P : PauliProduct) :
     stmtDenote d outs b (.correct [c'] P []) * stmtDenote d outs b (.correct [c] P [])
       = stmtDenote d outs b (.correct [c, c'] P []) := by
-  -- `axisMat d [] = 1` holds by DEFEQ through `kindFn [] = fun _ => .I`; this is the idiom
+  -- `axisMat d [] = 1` holds by defeq through `kindFn [] = fun _ => .I`; this is the idiom
   --   `mulVec_axis_tensorHigh'` in `FormalRV/PauliRotation/Compiler/ToPPM/Embed.lean` and `mulVec_axis_tensorHigh` in `FormalRV/PauliRotation/Compiler/ToPPM/TensorHigh.lean` already use, not a second proof of it.
   have hnil : axisMat d ([] : PauliProduct) = 1 := opsMat_one d
   have hx : xorParity outs [c, c'] = (xorParity outs [c] ^^ xorParity outs [c']) := by
@@ -105,7 +105,7 @@ theorem progDenote_cons_congr (d : Nat) (ω : Nat → Bool) (st : PPMStmt) (p q 
 /-! ## §3. The emitter's π/4 block is `lowerRotN`'s. -/
 
 /-- The block `rotToPPM`'s depth-2 arm produces, once `events` and `alloc` have grounded it: the
-same two measurements, each followed by its record export, then the correction SPLIT across the two
+same two measurements, each followed by its record export, then the correction split across the two
 outcomes, then the sign frame. -/
 def quarterBlockEmitted (a c r₀ r₁ : Nat) (P : PauliProduct) (neg : Bool) : PPMProg :=
   [.measure c (P ++ [⟨a, .z⟩]), .record r₀ c,
@@ -113,7 +113,7 @@ def quarterBlockEmitted (a c r₀ r₁ : Nat) (P : PauliProduct) (neg : Bool) : 
    .correct [c] P [], .correct [c + 1] P []]
   ++ (if neg then [PPMStmt.frame P] else [])
 
-/-- **THE LOCAL RULE, VERIFIED.**  What the emitter produces for a π/4 rotation denotes
+/-- **The local rule, verified.**  What the emitter produces for a π/4 rotation denotes
 exactly what the proved ground lowering does — so `lowerRotN_denote_deep` and everything above it
 now say something about the compiler's own output. -/
 theorem quarterBlock_denote (d : Nat) (ω : Nat → Bool) (outs : List Bool)
@@ -135,13 +135,13 @@ theorem quarterBlock_denote (d : Nat) (ω : Nat → Bool) (outs : List Bool)
 
 /-! ## §4. The pin — `quarterBlockEmitted` is what `lower` produces.
 
-Without this §3 is a theorem about a hand-written list.  `Rz q 1` is `rzRotSym q 1`, a NEGATIVE
+Without this §3 is a theorem about a hand-written list.  `Rz q 1` is `rzRotSym q 1`, a negative
 rotation at depth `1 + 1 = 2`, so it takes the `neg` arm. -/
 
 #guard (FormalRV.QParamPPM.lower [] [] 1 (Circ.Rz (.lit 0) (.lit 1))).getD []
         == quarterBlockEmitted 2 0 0 1 [⟨0, .z⟩] true
 
--- AND THE PIN IS DISCRIMINATING: the POSITIVE block is a different program, so §4 is not
+-- And the pin is discriminating: the positive block is a different program, so §4 is not
 --   satisfied by any block whatever.
 #guard quarterBlockEmitted 2 0 0 1 [⟨0, .z⟩] true
         != quarterBlockEmitted 2 0 0 1 [⟨0, .z⟩] false
@@ -154,17 +154,17 @@ If they were equal as lists, §3 would be `rfl` and would have proved nothing ab
         != lowerRotN 2 0 (⟨true, ⟨2⟩, [⟨0, .z⟩]⟩ : RotN)
 
 -- and the difference is exactly the two things §1 and §2 are about: the emitter's block is
---   LONGER (two records) and its corrections are SPLIT.
+--   Longer (two records) and its corrections are split.
 #guard (quarterBlockEmitted 2 0 0 1 [⟨0, .z⟩] true).length
         > (lowerRotN 2 0 (⟨true, ⟨2⟩, [⟨0, .z⟩]⟩ : RotN)).length
 
 /-! ## §6. The two Clifford-free rules — depth 0 and depth 1.
 
 `rotToPPM` sends depth 0 to `.nop` and depth 1 to `.frameP`.  `lowerRotN` sends them to `[]` and
-`[.frame axis]`.  These agree on the nose, and the point of proving it is that the AGREEMENT is what
+`[.frame axis]`.  These agree on the nose, and the point of proving it is that the agreement is what
 transfers the ground theorems — not that either side is individually obvious.
 
-DEPTH 0 DROPS A GLOBAL PHASE ON BOTH SIDES.  `exp(∓iπP) = −I`, and neither lowering emits
+Depth 0 drops a global phase on both sides.  `exp(∓iπP) = −I`, and neither lowering emits
 anything for it.  That is a real (if harmless) loss, and what matters here is that the two lowerings
 lose exactly the same thing — a compiler that dropped it on one rail and kept it on the other would
 disagree by a sign. -/
@@ -173,19 +173,19 @@ theorem depthZero_denote (d : Nat) (ω : Nat → Bool) (outs : List Bool)
     (a c : Nat) (P : PauliProduct) (neg : Bool) :
     progDenote d ω outs (lowerRotN a c ⟨neg, ⟨0⟩, P⟩) = 1 := rfl
 
-/-- The emitter's depth-1 block IS `lowerRotN`'s — the same single frame update. -/
+/-- The emitter's depth-1 block is `lowerRotN`'s — the same single frame update. -/
 theorem depthOne_denote (d : Nat) (ω : Nat → Bool) (outs : List Bool)
     (a c : Nat) (P : PauliProduct) (neg : Bool) :
     progDenote d ω outs [PPMStmt.frame P]
       = progDenote d ω outs (lowerRotN a c ⟨neg, ⟨1⟩, P⟩) := rfl
 
--- THE PIN: `Rz q 0` is `rzRotSym q 0`, depth `0 + 1 = 1`, so this is the depth-1 rule and the
+-- The pin: `Rz q 0` is `rzRotSym q 0`, depth `0 + 1 = 1`, so this is the depth-1 rule and the
 --   emitter really does compile it to one frame update and nothing else.
 #guard (FormalRV.QParamPPM.lower [] [] 1 (Circ.Rz (.lit 0) (.lit 0))).getD []
         == [PPMStmt.frame [⟨0, .z⟩]]
 
--- AND THE SIGN IS DROPPED AT DEPTH 1, ON BOTH RAILS.  `frameP` carries no sign field, so the
---   positive and negative depth-1 rotations compile to the SAME program.  Recorded rather than
+-- And the sign is dropped at depth 1, on both rails.  `frameP` carries no sign field, so the
+--   positive and negative depth-1 rotations compile to the same program.  Recorded rather than
 --   hidden: it is a ±i global phase, and `lowerRotN` drops it too (`depthOne_denote` holds for
 --   every `neg`), so the two lowerings still agree — which is all this file claims.
 #guard lowerRotN 2 0 (⟨true, ⟨1⟩, [⟨0, .z⟩]⟩ : RotN)
@@ -212,8 +212,8 @@ quantifies over all inputs, cannot state it; it needs the `stateOver`/`ancAmps` 
 
 /-! ## §8. The gating lemmas — what a `cond`-wrapped gadget becomes on the ground rail.
 
-`alloc` renders `cond m (…)` by GATING each inner statement: a measurement becomes a `measureSel`
-selecting between the real axis and the FLAG wire, and a correction becomes a `correctQ` whose
+`alloc` renders `cond m (…)` by gating each inner statement: a measurement becomes a `measureSel`
+selecting between the real axis and the flag wire, and a correction becomes a `correctQ` whose
 monomial is the gate ANDed with the original outcome.  These four lemmas say what those denote, and
 they are unconditional — no state hypothesis, no branch assumption. -/
 
@@ -227,7 +227,7 @@ theorem stmtDenote_measureSel_neg (d : Nat) (outs : List Bool) (b : Bool)
     stmtDenote d outs b (.measureSel sel dst Pt Pe) = stmtDenote d outs b (.measure dst Pe) := by
   simp [stmtDenote, h]
 
-/-- **A GATED CORRECTION, WITH THE GATE ON.**  `alloc` turns `cond g (cond m (frame P))` into
+/-- **A gated correction, with the gate on.**  `alloc` turns `cond g (cond m (frame P))` into
 `correctQ [[g, m]] P []`, whose monomial is the AND.  With `g` true that is exactly the plain
 single-outcome correction — which is what lets §2's split identity apply to a gated block. -/
 theorem stmtDenote_correctQ_gate_on (d : Nat) (outs : List Bool) (b : Bool)
@@ -238,7 +238,7 @@ theorem stmtDenote_correctQ_gate_on (d : Nat) (outs : List Bool) (b : Bool)
   have h' : outs[g]?.getD false = true := by simpa [List.getD] using! h
   simp [stmtDenote, qParity, andParity, xorParity, h', List.all_cons, List.all_nil]
 
-/-- **AND WITH THE GATE OFF IT IS THE IDENTITY.**  Nothing is corrected, because nothing ran. -/
+/-- **And with the gate off it is the identity.**  Nothing is corrected, because nothing ran. -/
 theorem stmtDenote_correctQ_gate_off (d : Nat) (outs : List Bool) (b : Bool)
     (g c : Nat) (P : PauliProduct) (h : outs.getD g false = false) :
     stmtDenote d outs b (.correctQ [[g, c]] P []) = 1 := by
@@ -258,12 +258,12 @@ def quarterBlockGated (g a c r₀ r₁ flag : Nat) (P : PauliProduct) : PPMProg 
    .measureSel [g] (c + 1) [⟨a, .x⟩] [⟨flag, .z⟩],  .record r₁ (c + 1),
    .correctQ [[g, c]] P [], .correctQ [[g, c + 1]] P []]
 
-/-- With the gate ON at every point the block reads it, the gated block denotes the UNGATED
+/-- With the gate on at every point the block reads it, the gated block denotes the ungated
 one — and §3 already identified that with `lowerRotN`'s.
 
-`hg` IS STATED OVER EVERY EXTENSION OF THE TRACE, not just `outs`, because the block BINDS TWO
-SLOTS as it runs: statements after the first measurement read a longer trace.  The hypothesis is
-what a caller has anyway — the gate is a slot bound EARLIER, so extending the trace cannot change
+`hg` is stated over every extension of the trace, not just `outs`, because the block binds two
+slots as it runs: statements after the first measurement read a longer trace.  The hypothesis is
+what a caller has anyway — the gate is a slot bound earlier, so extending the trace cannot change
 it — but stating it this way keeps the proof free of list-index arithmetic. -/
 theorem quarterBlockGated_denote_on (d : Nat) (ω : Nat → Bool) (outs : List Bool)
     (g a c r₀ r₁ flag : Nat) (P : PauliProduct)
@@ -288,11 +288,11 @@ theorem quarterBlockGated_denote_on (d : Nat) (ω : Nat → Bool) (outs : List B
 /-! ## §10. The π/8 rule — why the emitter's extra gadget is necessary, and why it works.
 
 `CoherentPPM`'s `injectTRot` cannot measure the twisted basis `lowerRot` uses: the parametric AST
-has `cond` but no NEGATED `cond`, so it cannot select between two axes.  It measures `X` on both
+has `cond` but no negated `cond`, so it cannot select between two axes.  It measures `X` on both
 branches instead and repairs the difference with a gated `quarterRot`.
 
 `TBlock`'s two new branch lemmas say what measuring `X` on the `a = 1` branch actually gives —
-`rotOf (−π/8)`, the rotation with the WRONG SIGN — and §10a is the repair:
+`rotOf (−π/8)`, the rotation with the wrong sign — and §10a is the repair:
 
     rotOf (π/4) P · rotOf (−π/8) P = rotOf (π/8) P
 
@@ -300,7 +300,7 @@ So the `a = 0` branch (`tBlock_branch_00`, `rotOf (π/8)`) and the `a = 1` branc
 the gated π/4) **land on the same rotation**.  That is the content of the π/8 local rule, and it is
 now a theorem rather than a numeric observation. -/
 
-/-- **THE SIGN REPAIR.**  A π/4 rotation about the same axis turns the `a = 1` branch's
+/-- **The sign repair.**  A π/4 rotation about the same axis turns the `a = 1` branch's
 `rotOf (−π/8)` into the `rotOf (π/8)` the `a = 0` branch already has.  `hM` — the axis is an
 involution — is the same hypothesis §2's split correction needs; a Pauli product satisfies it by
 `axisMat_mul_self`. -/
@@ -310,7 +310,7 @@ theorem eighth_sign_repair {N : Nat} {M : Matrix (Fin N) (Fin N) ℂ} (hM : M * 
   norm_num
   ring_nf
 
-/-- **THE TWO BRANCHES AGREE.**  Stated over an arbitrary Pauli axis, so it is the rule and
+/-- **The two branches agree.**  Stated over an arbitrary Pauli axis, so it is the rule and
 not an instance: whatever the first outcome was, the emitter's block performs `exp(−i(π/8)P)`. -/
 theorem eighth_branches_agree (n : Nat) (P : PauliProduct) (ψ : Fin (2 ^ n) → ℂ) :
     (rotOf (Real.pi / 4) (axisMat n P)).mulVec
@@ -320,7 +320,7 @@ theorem eighth_branches_agree (n : Nat) (P : PauliProduct) (ψ : Fin (2 ^ n) →
 
 /-! ### §10a. Anti-vacuity — the repair is not the identity, and the sign really is inverted. -/
 
-/-- THE REPAIR IS NOT A NO-OP, AND IT ADDS EXACTLY THE RIGHT ANGLE.  If the `a = 1` branch's
+/-- The repair is not a no-op, and it adds exactly the right angle.  If the `a = 1` branch's
 angle already equalled the `a = 0` branch's, the gated gadget would be dead weight — it does not,
 and the π/4 the gadget contributes is precisely the difference. -/
 theorem eighth_repair_moves_the_angle :
@@ -332,7 +332,7 @@ theorem eighth_repair_moves_the_angle :
 
 /-! ## §11. The π/8 base injection, end to end.
 
-§10 identified the pieces; this composes the FIRST of them into a single statement about the block
+§10 identified the pieces; this composes the first of them into a single statement about the block
 the emitter actually emits, on the state it is entitled to assume: data tensored with `|T⟩`.
 
 The four branches are §`TBlock`'s four lemmas — two of which (`_10_X`, `_11_X`) had to be proved
@@ -341,7 +341,7 @@ because the emitter measures `X` where `lowerRot` measures the twisted `Y`.  The
 that work — the same involution §2 needed. -/
 
 /-- The angle the base injection lands on: the intended `π/8` when the joint outcome is `0`, and the
-INVERTED `−π/8` when it is `1`.  §10's gated `quarterRot` repairs the second. -/
+inverted `−π/8` when it is `1`.  §10's gated `quarterRot` repairs the second. -/
 noncomputable def eighthAngle (o₀ : Bool) : ℝ := if o₀ then -(Real.pi / 8) else Real.pi / 8
 
 /-- The branch scalar the base injection carries. -/
@@ -358,7 +358,7 @@ def eighthBaseEmitted (a c r₀ r₁ : Nat) (P : PauliProduct) : PPMProg :=
    .measure (c + 1) [⟨a, .x⟩],  .record r₁ (c + 1),
    .correct [c + 1] P []]
 
-/-- **THE BASE INJECTION IS EXACTLY A ±π/8 ROTATION, ON EVERY BRANCH.**  The sign depends on
+/-- **The base injection is exactly a ±π/8 rotation, on every branch.**  The sign depends on
 the joint outcome — which is the whole reason the emitter carries a gated repair gadget. -/
 theorem eighthBase_denote (n : Nat) (P : PauliProduct)
     (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ n)
@@ -373,7 +373,7 @@ theorem eighthBase_denote (n : Nat) (P : PauliProduct)
   simp only [eighthBaseEmitted, eighthScalar, eighthAncOut, eighthAngle, progDenote,
     PPMStmt.binds, List.replicate_zero, List.replicate_one, List.append_nil, stmtDenote,
     Matrix.one_mul, Matrix.mul_one]
-  -- the traces the later statements read must be normalised BEFORE the branch lemmas can fire:
+  -- the traces the later statements read must be normalised before the branch lemmas can fire:
   --   `(outs ++ [x]).length` is `outs.length + 1`, and the parity is over a two-element extension.
   simp only [List.length_append, List.length_cons, List.length_nil]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, xorParity_single, getD_two_snd]
@@ -389,12 +389,12 @@ theorem eighthBase_denote (n : Nat) (P : PauliProduct)
         mulVec_axis_tensorHigh' n P hs hw,
         Matrix.mulVec_mulVec, axisMat_mul_self, Matrix.one_mulVec]
 
-/-- **THE π/8 LOCAL RULE, IN ONE LINE.**  The base injection lands on `eighthAngle o₀` —
-`π/8` when the joint outcome is `0`, the INVERTED `−π/8` when it is `1`.  The emitter's gadget
+/-- **The π/8 local rule, in one line.**  The base injection lands on `eighthAngle o₀` —
+`π/8` when the joint outcome is `0`, the inverted `−π/8` when it is `1`.  The emitter's gadget
 applies a `π/4` rotation exactly on the second branch (that is what the `cond` gates), and the two
 branches then agree: the block performs `exp(−i(π/8)P)` whatever was measured.
 
-THIS IS WHY THE GATE IS A GATE.  Applying the repair unconditionally would over-rotate the `o₀ = 0`
+This is why the gate is a gate.  Applying the repair unconditionally would over-rotate the `o₀ = 0`
 branch by `π/4`; not applying it would leave the `o₀ = 1` branch at the wrong sign.  The conditional
 is load-bearing, and `rotOf 0 = 1` is the whole content of the `else`. -/
 theorem eighth_rule (o₀ : Bool) (n : Nat) (P : PauliProduct) (ψ : Fin (2 ^ n) → ℂ) :
@@ -405,7 +405,7 @@ theorem eighth_rule (o₀ : Bool) (n : Nat) (P : PauliProduct) (ψ : Fin (2 ^ n)
   | false => simp [eighthAngle]
   | true  => simpa [eighthAngle] using! eighth_branches_agree n P ψ
 
-/-- ANTI-VACUITY — the gate really does distinguish the branches.  If the repair were applied on
+/-- Anti-vacuity — the gate really does distinguish the branches.  If the repair were applied on
 the `o₀ = 0` branch too, that branch would land on `3π/8`, not `π/8`. -/
 theorem eighth_rule_gate_is_load_bearing :
     Real.pi / 4 + (Real.pi / 8) ≠ Real.pi / 8 := by

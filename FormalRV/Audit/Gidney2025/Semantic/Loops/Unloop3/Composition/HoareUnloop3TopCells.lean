@@ -5,13 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareMzCells
 /-! # `gUnloop3`: the row, on the cells rail
 
 The unit's `requires` discharges every round's geometry (§1 — the chain's arithmetic: windows fit
-their registers, every slot lies above every band), so the rounds are their parsed ROW
+their registers, every slot lies above every band), so the rounds are their parsed row
 (`HoareUnloop3RoundsCells.rounds_cells`); the dlog word rides through the rounds by a
 control-preserving frame of the cascade row (§2 — a cascade never changes its controls) and by
-avoidance elsewhere; the tail's ten statements are the Z-readout ROW (`mz_support`, at every
-accumulator value by basis support), the X-readout ROW (`mx_support`), the copy ROW (the cascade
+avoidance elsewhere; the tail's ten statements are the Z-readout row (`mz_support`, at every
+accumulator value by basis support), the X-readout row (`mx_support`), the copy row (the cascade
 row read at the dlog word), GE2021's power-product cells, the closing vent (diagonal), the release
-cells and the uncopy ROW, each framed by `ComAvoids`. -/
+cells and the uncopy row, each framed by `ComAvoids`. -/
 
 set_option autoImplicit false
 set_option maxRecDepth 16000
@@ -148,7 +148,7 @@ theorem step_facts (v : String → Nat) (u2 : Nat) (hu2 : u2 < v "W3a" - 2)
 theorem bandWidth_halfB (w : String → Nat) : bandWidth (halfBValues w) = bandWidth w := rfl
 theorem bandWidth_withCb (w : String → Nat) (c : Nat) : bandWidth (withCb w c) = bandWidth w := rfl
 
-/-- THE CHAIN'S ARITHMETIC: every trip of HalfA of every round satisfies the step's `requires`,
+/-- The chain's arithmetic: every trip of HalfA of every round satisfies the step's `requires`,
 from the unit's own conjuncts -/
 theorem step_req_of_top_A (v : String → Nat) (h : TopLayout v) (u2 : Nat)
     (hu2 : u2 < v "W3a" - 2) (k2 : Nat) (hk2 : k2 < v "W3b") :
@@ -483,7 +483,7 @@ theorem mz_avoids (v : String → Nat) (q : Nat)
   exact .useq (ComAvoids.writeCell q _ _ (hq k hk).1 (hq k hk).2)
     (ComAvoids.writeCell q _ _ (hq k hk).2 (hq k hk).1)
 
-/-- 2. the helper's Z readout: the readout ROW at every accumulator value (basis support) -/
+/-- 2. the helper's Z readout: the readout row at every accumulator value (basis support) -/
 theorem t2 (v : String → Nat) (h : TopLayout v) (L : List (Nat × Bool))
     (hL : ∀ p ∈ L, p.1 < v "dim")
     (hoff : ∀ p ∈ L, ∀ k, k < v "ell" + 1 → p.1 ≠ v "helpBase" + 1 + 3 * k ∧ p.1 ≠ base v + k) :
@@ -568,7 +568,7 @@ theorem mx_geometry (v : String → Nat) (h : TopLayout v) :
     change i < v "ell" + 1 at hi; change j < v "ell" + 1 at hj
     omega
 
-/-- 3. the residue rail's X readout: the readout ROW -/
+/-- 3. the residue rail's X readout: the readout row -/
 theorem t3 (c : Ctx) (v : String → Nat) (h : TopLayout v) (L : List (Nat × Bool))
     (hL : ∀ p ∈ L, p.1 < v "dim")
     (hoff : ∀ p ∈ L, ∀ k, k < v "ell" + 1 →
@@ -603,7 +603,7 @@ theorem copy_geometry (v : String → Nat) (h : TopLayout v) :
     show v "dlogBase" + 1 + 3 * i ≠ v "addrBase" + 1 * j
     omega
 
-/-- the copy ROW at the dlog word: the address goes from `y` to `y ⊕ a` -/
+/-- the copy row at the dlog word: the address goes from `y` to `y ⊕ a` -/
 theorem copy_row (c : Ctx) (v : String → Nat) (h : TopLayout v) (dlog y : Nat)
     (hy : y < 2 ^ (2 * v "w3")) :
     Triple (satCells (v "dim") (dlogWin v dlog ++ addrC v y)) (cxCmd v)

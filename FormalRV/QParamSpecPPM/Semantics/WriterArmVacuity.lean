@@ -51,7 +51,7 @@ open Matrix
 
 /-! ## §1 An out-of-range measurement is the zero channel
 
-BOTH BRANCHES DIE, not one.  `Com.meas` weights its two continuations by `proj k dim true` and
+Both branches die, not one.  `Com.meas` weights its two continuations by `proj k dim true` and
 `proj k dim false`; at `dim ≤ k` **both** are `pad_u … = 0`, so the sum is `c_eval a 0 + c_eval b 0`
 and `c_eval_zero` finishes it.  A reader expecting "the outcome-1 branch is dropped" would get the
 wrong picture: nothing survives. -/
@@ -69,7 +69,7 @@ that is identically zero makes the composite identically zero whatever `a` did. 
 theorem useq_zero_right {dim : Nat} (a b : BaseCom dim) (hb : ∀ ρ, c_eval b ρ = 0) (ρ : DensityMat dim) :
     c_eval (Com.useq a b) ρ = 0 := hb _
 
-/-- THE PACKAGED FORM: a program whose LAST component measures out of range is the zero channel,
+/-- The packaged form: a program whose last component measures out of range is the zero channel,
 whatever precedes it.  This is the shape a readout loop has — the `when c[k]:` is the final
 statement of the final trip — which is why it is stated rather than left to the reader. -/
 theorem useq_meas_out_of_range_is_zero {dim k : Nat} (h : dim ≤ k)
@@ -88,8 +88,8 @@ theorem satisfiesWriter_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (w
 
 /-! ### §2b And the other arm does not have this hole
 
-`satisfiesKetStab` is an EQUALITY between two forgotten states, so `0` on the left refutes it
-against any non-zero target.  That is the whole reason this file names the WRITER arm rather than
+`satisfiesKetStab` is an equality between two forgotten states, so `0` on the left refutes it
+against any non-zero target.  That is the whole reason this file names the writer arm rather than
 `specTriple`: the two arms behave differently, and a warning that did not distinguish them would be
 half wrong. -/
 
@@ -105,11 +105,11 @@ theorem satisfiesKetStab_zero_is_false (de : DefEnv) (fuel : Nat) (c : Ctx) (dim
 `satisfiesKetStab_zero_is_false` needs `restWires … = []`.  A Σ-row whose `ensures` names only a
 band (`nparH`: `Σ x . |x⟩_q[base, base+n)`) forgets the other wires, and `forgetRest` of `0` is `0`
 while `forgetRest` of a genuine state is not — but saying so needs one fact about `forgetRest`:
-it is a `resetChain` over ON-DEVICE wires, hence a well-formed program, hence TRACE-PRESERVING.
-That fact is GENERAL and lives in the rail (`QParamSpec/Basis/ForgetBasis` §3c,
+it is a `resetChain` over on-device wires, hence a well-formed program, hence trace-preserving.
+That fact is general and lives in the rail (`QParamSpec/Basis/ForgetBasis` §3c,
 `trace_forgetRest` / `trace_forgetRest_restWires`, via `BaseComCPTP.c_eval_trace_preserving`);
 only the `satisfiesKetStab` consequence is here.  So two states satisfying the same ket, one of
-them `0`, force the other to have trace `0`.  No ket is ever evaluated: a row that KNOWS a
+them `0`, force the other to have trace `0`.  No ket is ever evaluated: a row that knows a
 satisfying state of non-zero trace (e.g. from its `.prog` row) refutes the zero channel without
 opening the `ensures`. -/
 
@@ -129,7 +129,7 @@ theorem forgetRest_eq_zero_of_satisfiesKetStab_zero (de : DefEnv) (fuel : Nat) (
   rw [h', ← h0']
   exact c_eval_zero _
 
-/-- **THE ZERO STATE SATISFIES NO KET THAT A STATE OF NON-ZERO TRACE SATISFIES** — for ANY
+/-- **The zero state satisfies no ket that a state of non-zero trace satisfies** — for any
 ket, whatever wires it leaves unnamed.  The general form of `satisfiesKetStab_zero_is_false`. -/
 theorem satisfiesKetStab_zero_false_of_trace_ne_zero (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (kt : Ket) (ρ : DensityMat dim)
@@ -143,8 +143,8 @@ theorem satisfiesKetStab_zero_false_of_trace_ne_zero (de : DefEnv) (fuel : Nat) 
 
 /-! ## §3 The punchline — a green writer-arm row over an annihilating program
 
-READ THE HYPOTHESES.  This says nothing about any particular program being wrong.  It says the
-OBLIGATION cannot tell the difference: given only that the channel is zero and the `ensures` is a
+Read the hypotheses.  This says nothing about any particular program being wrong.  It says the
+obligation cannot tell the difference: given only that the channel is zero and the `ensures` is a
 bare writer, the triple holds. -/
 
 theorem specTriple_holds_of_zero_channel

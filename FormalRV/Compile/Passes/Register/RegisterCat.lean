@@ -6,7 +6,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Registers of blocks of different codes: concatenation
 
-`BlockRegister` lays out `count` blocks of ONE code, block `i` on bits `[n·i, n·(i+1))`.  A
+`BlockRegister` lays out `count` blocks of one code, block `i` on bits `[n·i, n·(i+1))`.  A
 layout with several families needs the blocks of several codes next to each other.  Two
 registers concatenate by `paddingIndex` (the first one on the low bits): `opCat A B` is
 `A ⊗ B` as an operator on `n₁ + n₂` bits, `catCert` the tensor product of two block

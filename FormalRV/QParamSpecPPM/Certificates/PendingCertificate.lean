@@ -303,7 +303,7 @@ inductive Certificate (dim : Nat) (aenv : ArrEnv) : Stage → VarEnv → Nat →
           (fun acc k => Com.useq acc (S k)) Com.cskip)
         (junkFoldL Jf (List.range (hi.eval env aenv)).reverse id) 0
 
-/-- Every certificate describes the ACTUAL compiler, including its two loop passes. -/
+/-- Every certificate describes the actual compiler, including its two loop passes. -/
 theorem Certificate.graph {dim aenv stage env off c t W Cp Cs J ε}
     (h : Certificate dim aenv stage env off c t W Cp Cs J ε) : Graph stage c t := by
   induction h with
@@ -354,7 +354,7 @@ theorem Certificate.graph {dim aenv stage env off c t W Cp Cs J ε}
       exact .forRangeDown count footprint layout hp
 
 /-- Gate-by-gate and single-rotation proofs encapsulate through arbitrary finite nested
-compiler structure. In particular this theorem takes NO whole-program lowering premise. -/
+compiler structure. In particular this theorem takes no whole-program lowering premise. -/
 theorem Certificate.sound {dim aenv stage env off c t W Cp Cs J ε}
     (h : Certificate dim aenv stage env off c t W Cp Cs J ε) :
     Bound dim env aenv off stage W Cp Cs J ε := by

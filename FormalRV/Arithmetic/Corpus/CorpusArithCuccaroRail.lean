@@ -35,7 +35,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 The corpus's `majChain` recursion is `cuccaro_maj_chain`'s and its `umaChainRev` recursion is
 `cuccaro_uma_chain_reverse`'s; the `q ↦ q+2` shift of the head peel is `k ↦ k+1` of the trip index. -/
 
-/-- **THE CORPUS'S `majChain` RECURSION *IS* `cuccaro_maj_chain`'s** — the `q ↦ q+2` shift
+/-- **The corpus's `majChain` recursion *is* `cuccaro_maj_chain`'s** — the `q ↦ q+2` shift
     of the head peel is `k ↦ k+1` of the trip index. -/
 theorem cuccaro_maj_chain_eq_headGate :
     ∀ (n q : Nat),
@@ -57,7 +57,7 @@ theorem cuccaro_maj_chain_eq_headGate :
       rw [hfun, ← ih (q+2)]
       norm_num
 
-/-- **THE CORPUS'S `umaChainRev` RECURSION *IS* `cuccaro_uma_chain_reverse`'s.** -/
+/-- **The corpus's `umaChainRev` recursion *is* `cuccaro_uma_chain_reverse`'s.** -/
 theorem cuccaro_uma_chain_reverse_eq_downGate :
     ∀ (n q : Nat),
       cuccaro_uma_chain_reverse n q
@@ -91,7 +91,7 @@ The carry wire, the odd band `|v⟩_q[base+1, base+2n : 2)` and the even band
 `|u⟩_q[base+2, base+2n+1 : 2)` as wire lists, and the assignment they make, which is Cuccaro's input
 encoding `cuccaro_input_F`. -/
 
-/-- the carry wire.  Since §9e's `wires_one_q` this is a COROLLARY, not a second derivation. -/
+/-- the carry wire.  Since §9e's `wires_one_q` this is a corollary, not a second derivation. -/
 theorem wires_carry (de : DefEnv) (F : Nat) (c : Ctx) (B : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ)) :
     Band.wires de F c (Band.one Space.q (SExpr.var "base")) = [B] :=
@@ -175,7 +175,7 @@ theorem adder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (B N u v : Nat)
           writeBits_stride_off (B+1) 2 v N _ w (fun i _ => by omega)]
     · rw [ite_eq_right hi0]
       by_cases hpar : (w - B) % 2 = 1
-      · -- ODD offset: the `v` band, if in range
+      · -- Odd offset: the `v` band, if in range
         rw [ite_eq_left hpar]
         rw [writeBits_stride_off (B+2) 2 u N _ w (fun i _ => by omega)]
         by_cases hrange : (w - B - 1)/2 < N
@@ -186,7 +186,7 @@ theorem adder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (B N u v : Nat)
         · rw [writeBits_stride_off (B+1) 2 v N _ w (fun i hi => by omega),
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hvl (Nat.pow_le_pow_right (by omega)
                 (by omega)))]
-      · -- EVEN offset: the `u` band, if in range
+      · -- Even offset: the `u` band, if in range
         rw [ite_eq_right hpar]
         by_cases hrange : (w - B - 2)/2 < N
         · have hw : w = (B+2) + 2 * ((w - B - 2)/2) := by omega
@@ -202,7 +202,7 @@ theorem adder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (B N u v : Nat)
 
 def maj3N (u v w : Nat) : Nat := Nat.xor w ((Nat.xor u w) * (Nat.xor v w))
 
-/-- the corpus's ARITHMETIC majority IS `Boolean.majority` on bits. -/
+/-- the corpus's arithmetic majority is `Boolean.majority` on bits. -/
 theorem maj3N_eq_majority (a b cc : Bool) :
     maj3N (if a then 1 else 0) (if b then 1 else 0) (if cc then 1 else 0)
       = if Boolean.majority a b cc then 1 else 0 := by
@@ -231,11 +231,11 @@ the fold of the cell is `cuccaro_prepareConstRead`, lowered. -/
 noncomputable def pcCell (dim off B C : Nat) (k : Nat) : BaseCom dim :=
   if Nat.testBit C k then Com.embedU (BaseUCom.X (off + (B + 2*k + 2))) else Com.cskip
 
-/-- the corpus's `pcCell` FOLD **is** `cuccaro_prepareConstRead`, lowered.  This is
-    obligation 1 of `TRANSPLANT.md` for the whole loop, and once it holds the loop's SEMANTICS is
+/-- the corpus's `pcCell` fold **is** `cuccaro_prepareConstRead`, lowered.  This is
+    obligation 1 of `TRANSPLANT.md` for the whole loop, and once it holds the loop's semantics is
     §12's `c_eval_gateCom` and nothing else — no `pcAct`, no per-cell basis lemma, no induction on
     the partial value.
-    `cond` is a `match`, not an `if`: `rw [hb]` on the SCRUTINEE; `ite_eq_left` does not fire. -/
+    `cond` is a `match`, not an `if`: `rw [hb]` on the scrutinee; `ite_eq_left` does not fire. -/
 theorem pcFold_eq_gateCom (dim B C : Nat) : ∀ bits : Nat,
     (List.range bits).foldl (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip
       = gateCom dim (cuccaro_prepareConstRead bits B C) := by
@@ -291,7 +291,7 @@ abbrev pmBodyL (B C FL : Nat) : Circ :=
 
 /-! ## A contiguous band at two endpoint expressions -/
 
-/-- a CONTIGUOUS band, at any two endpoint expressions. -/
+/-- a contiguous band, at any two endpoint expressions. -/
 theorem wires_range2 (de : DefEnv) (F : Nat) (c : Ctx) (lo hi : SExpr) (o n : Nat)
     (hlo : SExpr.evalF de F c lo = (o : ℂ))
     (hhi : SExpr.evalF de F c hi = ((o + n : Nat) : ℂ)) :

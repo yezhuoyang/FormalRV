@@ -56,13 +56,13 @@ open Matrix
 
 /-! # §1 The parse — the program half of `Shor.prog`, bound
 
-`FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` has `prog_env shGadgets` but NO `prog_def`,
+`FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` has `prog_env shGadgets` but no `prog_def`,
 and `GadgetEnv.find shGadgets "shor" = none` — `shor` is a `program` block, not a gadget.  This is
 the missing line. -/
 
 prog_def shProgC from "FormalRV/Examples/Shor/Shor.prog"
 
-/-- the CONTROLLED-MODMULT LOOP, named — it is the one statement this file does not discharge. -/
+/-- the controlled-modmult loop, named — it is the one statement this file does not discharge. -/
 def shModLoop : Circ :=
   Circ.forRange "j" (GExpr.lit 0) (GExpr.var "m")
     (Circ.ctrl (GExpr.var "j")
@@ -83,10 +83,10 @@ def shProgTerm : Circ :=
         [GExpr.var "m", GExpr.lit 0, GExpr.var "rec", (GExpr.var "rec").add (GExpr.var "m")]
         (MapExpr.gen (GExpr.var "#i"))
 
-/-- **THE BODY PIN.**  Note the FOURTH argument of the `measurePhase` call: the `.prog` text
-writes `measurePhase(m, 0, rec, 0)` and the PARSE produces `cb = rec + m` — the reader adds the
+/-- **The body pin.**  Note the fourth argument of the `measurePhase` call: the `.prog` text
+writes `measurePhase(m, 0, rec, 0)` and the parse produces `cb = rec + m` — the reader adds the
 program's own `q:` width to a record base.  That is what makes `measurePhase`'s own
-`requires rec + n ≤ cb` satisfiable (and TIGHT) at the program's call site; at the WRITTEN `0` it
+`requires rec + n ≤ cb` satisfiable (and tight) at the program's call site; at the written `0` it
 would read `rec + m ≤ 0` and the gadget row could not be composed at all. -/
 theorem shProgC_eq : shProgC = shProgTerm := rfl
 
@@ -98,7 +98,7 @@ def shorEnv (m bits N a ainv rec : Nat) : VarEnv :=
 
 The `ensures`'s third factor is capped at the program's own `q:` width `rec + m`, so it does not
 swallow the record band `[rec+m, rec+2m)` (a factor running to `dim` would assert the measured
-phase bits are `|0⟩`).  `dim` occurs ZERO times in it, while the `assumes` deliberately names
+phase bits are `|0⟩`).  `dim` occurs zero times in it, while the `assumes` deliberately names
 `dim` (records start clean). -/
 
 def shAssW : Writer :=
@@ -142,8 +142,8 @@ theorem sh_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
 
 /-! # §4 The three bands, as one-sided support -/
 
-/-- folding `setAt _ false` over wires that are ALREADY `false` changes nothing.
-    the companion of `FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_forall`, which needs the WHOLE assignment false. -/
+/-- folding `setAt _ false` over wires that are already `false` changes nothing.
+    the companion of `FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_forall`, which needs the whole assignment false. -/
 theorem foldl_setAt_false_off : ∀ (ws : List Nat) (f : BasisFn), (∀ w ∈ ws, f w = false) →
     ws.foldl (fun g w => setAt g w false) f = f
   | [],     _, _  => rfl
@@ -158,7 +158,7 @@ theorem foldl_setAt_false_off : ∀ (ws : List Nat) (f : BasisFn), (∀ w ∈ ws
       rw [hset]
       exact foldl_setAt_false_off t f (fun x hx => hf x (by simp [hx]))
 
-/-- a `ketConst false` band ONE-SIDEDLY SUPPORTS a state that is zero at each of its wires. -/
+/-- a `ketConst false` band one-sidedly supports a state that is zero at each of its wires. -/
 theorem band_support_of_zeroAt (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
     (band : Band) (σ : DensityMat dim)
     (h : ∀ q ∈ band.wires de F c, ZeroAt dim q σ) :
@@ -168,7 +168,7 @@ theorem band_support_of_zeroAt (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
   have hmap : (band.wires de F c).zipIdx.map Prod.fst = band.wires de F c := by simp
   exact h p.1 (by rw [← hmap]; exact List.mem_map_of_mem hp)
 
-/-- …and `⊗` is `*`, so the WHOLE three-band `ensures` writer supports. -/
+/-- …and `⊗` is `*`, so the whole three-band `ensures` writer supports. -/
 theorem shEnsW_support (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (σ : DensityMat dim)
     (h1 : ∀ q ∈ Band.wires de F c (Band.range Space.q (SExpr.lit 0) (SExpr.var "m")),
       ZeroAt dim q σ)
@@ -420,7 +420,7 @@ theorem kz_qftInv_call {dim q : Nat} (env envL : VarEnv) (fu : Nat) (nE bE : GEx
       rw [heq] at hh
       simpa [nexpr_eval] using! hh
 
-/-- the readout PRESERVES every wire off its data band and off its record band. -/
+/-- the readout preserves every wire off its data band and off its record band. -/
 theorem kz_measurePhase_call {dim q : Nat} (env envL : VarEnv) (fu : Nat)
     (nE bE recE cbE : GExpr)
     (h : ∀ w : Nat, w < nE.eval env [] → q ≠ bE.eval env [] + w)
@@ -453,7 +453,7 @@ theorem kz_measurePhase_call {dim q : Nat} (env envL : VarEnv) (fu : Nat)
   · show q ≠ 0 + (GExpr.add (.lit (bE.eval env [])) (.var "i")).eval (("i", _) :: env) []
     simpa [nexpr_eval] using! (by omega : q ≠ bE.eval env [] + (0 + i))
 
-/-- …and the readout RELEASES wire `base + i` from the clean slot `cb + i`. -/
+/-- …and the readout releases wire `base + i` from the clean slot `cb + i`. -/
 theorem ez_measurePhase_call {dim : Nat} (env envL : VarEnv) (fu : Nat)
     (nE bE recE cbE : GExpr)
     (hband : ∀ a b : Nat, a < nE.eval env [] → b < nE.eval env [] →
@@ -483,17 +483,17 @@ theorem ez_measurePhase_call {dim : Nat} (env envL : VarEnv) (fu : Nat)
 
 /-! # §8 Bands 1 and 3 of the `ensures`, proved (modulo the loop)
 
-The ONE thing not discharged here is `hloop`: the controlled-modmult loop keeps a wire at or above
-`m + 4·bits + 3` clean.  It is true for a SYNTACTIC reason — `@shift(m): modMulMCP(bits, …)`
+The one thing not discharged here is `hloop`: the controlled-modmult loop keeps a wire at or above
+`m + 4·bits + 3` clean.  It is true for a syntactic reason — `@shift(m): modMulMCP(bits, …)`
 occupies exactly `[m, m + 4·bits + 3)` and the control is `j < m`.
 
-✅ **`hloop` IS PROVED IN §12g.**  The reason this section originally gave for leaving it open —
+✅ **`hloop` is proved in §12g.**  The reason this section originally gave for leaving it open —
 "the tree has no `toBaseCom`-at-nonzero-offset transport for `modMulMCP`; every `_lower_G` lemma is
-pinned at offset `0`" — is NOT why it was hard, and is left here only so the wrong diagnosis is on
+pinned at offset `0`" — is not why it was hard, and is left here only so the wrong diagnosis is on
 the record next to its refutation.  No transport is needed: `FreshC` is syntactic and `toBaseCom`
 threads `off` itself. -/
 
-/-- BAND 3 `q[m + 4·bits + 3, rec + m)` — NEVER TOUCHED, and the record slots with it. -/
+/-- Band 3 `q[m + 4·bits + 3, rec + m)` — never touched, and the record slots with it. -/
 theorem kz_shProgC {dim q : Nat} (m bits N aa ainv rec G : Nat)
     (hqm : m ≤ q) (hqrec : ∀ w : Nat, w < m → q ≠ rec + m + w)
     (hloop : KZ dim q [] (shorEnv m bits N aa ainv rec) 0
@@ -521,7 +521,7 @@ theorem kz_shProgC {dim q : Nat} (m bits N aa ainv rec G : Nat)
     have hne := hqrec w hwm
     simpa [nexpr_eval, shorEnv] using! hne
 
-/-- BAND 1 `q[0, m)` — RELEASED BY THE READOUT: wire `i` from the record slot `rec + m + i`. -/
+/-- Band 1 `q[0, m)` — released by the readout: wire `i` from the record slot `rec + m + i`. -/
 theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
     (hloop : KZ dim (rec + m + i) [] (shorEnv m bits N aa ainv rec) 0
       (elabAt shGadgets [] (G + 10) (shorEnv m bits N aa ainv rec) shModLoop)) :
@@ -560,9 +560,9 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
 
 /-! # §9 The row, reduced to exactly two goals -/
 
-/-- **GOAL 1 — ✅ DISCHARGED IN §12g (`shorLoopClean`), at `G = F + 20`.**  The modmult loop
-    preserves cleanliness at every wire at or above `m+4·bits+3`.  A FRESHNESS fact: nothing in the
-    loop touches those wires.  The `KF`/`FreshC` walk through `modMulMCP` at offset `m` is ONE
+/-- **Goal 1 — ✅ discharged in §12g (`shorLoopClean`), at `G = F + 20`.**  The modmult loop
+    preserves cleanliness at every wire at or above `m+4·bits+3`.  A freshness fact: nothing in the
+    loop touches those wires.  The `KF`/`FreshC` walk through `modMulMCP` at offset `m` is one
     induction (`kf_of_straightLine`), because an `off` is a number in a side condition, not a
     transport. -/
 def ShorLoopClean (dim m bits N aa ainv rec G : Nat) : Prop :=
@@ -570,9 +570,9 @@ def ShorLoopClean (dim m bits N aa ainv rec G : Nat) : Prop :=
     KZ dim q [] (shorEnv m bits N aa ainv rec) 0
       (elabAt shGadgets [] (G + 10) (shorEnv m bits N aa ainv rec) shModLoop)
 
-/-- **GOAL 2** — the modmult work register `q[m+bits, m+4·bits+3)` comes back to `|0⟩`.
-    NOT a freshness fact: `cAddModN`'s flag returns to `|0⟩` only when its accumulator is `< N`,
-    so this needs the modular-exponentiation invariant carried over the WHOLE `nparH`
+/-- **Goal 2** — the modmult work register `q[m+bits, m+4·bits+3)` comes back to `|0⟩`.
+    Not a freshness fact: `cAddModN`'s flag returns to `|0⟩` only when its accumulator is `< N`,
+    so this needs the modular-exponentiation invariant carried over the whole `nparH`
     superposition — the genuinely open half of the row. -/
 def ShorWorkClean (dim m bits R : Nat) (C : BaseCom dim) : Prop :=
   ∀ q : Nat, m + bits ≤ q → q < m + 4 * bits + 3 →
@@ -617,11 +617,11 @@ theorem shor_row_reduced (de : DefEnv) (F : Nat) (c : Ctx)
 
 /-! # §10 Anti-vacuity — the lowering exists at the smallest `requires`-legal setting
 
-`m = 4, bits = 3, N = 3, a = 2, ainv = 2, rec = 19, dim = 27` is FORCED by the block's own
+`m = 4, bits = 3, N = 3, a = 2, ainv = 2, rec = 19, dim = 27` is forced by the block's own
 `requires`: `N² < 2^m ≤ 2N²` gives `9 < 16 ≤ 18`, `2N ≤ 2^bits` gives `6 ≤ 8`, `0 < a < N` with
 `a % N ≠ 1` gives `a = 2`, `(a·ainv) % N = 1` gives `ainv = 2`, `Order(2, 2, 3)` holds,
 `m + 4·bits + 3 = 19` forces `rec ≥ 19`, and `rec + 2m ≤ dim` forces `dim ≥ 27`.
-A row met by REFUSAL would fail here. -/
+A row met by refusal would fail here. -/
 
 theorem sh_lowers_at_the_smallest_legal_setting :
     ∃ C : BaseCom 27,
@@ -660,16 +660,16 @@ The `define`s are macro-expanded by the reader, not stored: `shDefs.find? "Order
 
 /-- The witness setting: `N = 3`, `a = ainv = 2` (`2·2 = 4 ≡ 1 mod 3`), `m = 4` (`9 < 16 ≤ 18`),
     `bits = 3` (`3 < 8` and `6 ≤ 8`), `rec = 19` (`4 + 12 + 3`), `dim = 27` (`19 + 4 + 4`).
-    This is the SAME setting `sh_lowers_at_the_smallest_legal_setting` lowers the program at, so
-    the precondition and the lowering are witnessed at ONE point, not at two convenient ones. -/
+    This is the same setting `sh_lowers_at_the_smallest_legal_setting` lowers the program at, so
+    the precondition and the lowering are witnessed at one point, not at two convenient ones. -/
 abbrev shPreWitCtx : Ctx :=
   { vars := [("m", ((4:Nat):ℂ)), ("bits", ((3:Nat):ℂ)), ("N", ((3:Nat):ℂ)),
              ("a", ((2:Nat):ℂ)), ("ainv", ((2:Nat):ℂ)), ("rec", ((19:Nat):ℂ)),
              ("dim", ((27:Nat):ℂ))] }
 
-/-- **THE REPAIRED `requires` IS SATISFIABLE — the anti-vacuity witness the old shape could
+/-- **The repaired `requires` is satisfiable — the anti-vacuity witness the old shape could
     not have.**  This is the theorem that must exist for `specSat shShorReq` to mean anything:
-    an unsatisfiable hypothesis passes every gate.  Note it holds for EVERY `de` and `F`, because
+    an unsatisfiable hypothesis passes every gate.  Note it holds for every `de` and `F`, because
     the consequent contains no `define` call — only the antecedent did. -/
 theorem sh_pre_is_satisfiable (de : DefEnv) (F : Nat) :
     shShorReq.pre de F shPreWitCtx := by
@@ -699,7 +699,7 @@ theorem sh_pre_is_satisfiable (de : DefEnv) (F : Nat) :
             (valN_mod _ _ _ _ _ 2 3 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) (by omega))
             (evalF_lit_any _ _ _ _) (by omega)⟩
 
-/-- **AND THE ANTECEDENT IS NOT VACUOUS EITHER — `r = 2` REALLY IS THE ORDER OF `2` MOD `3`.**
+/-- **And the antecedent is not vacuous either — `r = 2` really is the order of `2` mod `3`.**
     Without this, `sh_pre_is_satisfiable` could be true only because `BasicSetting` is unmeetable,
     which would move the vacuity rather than remove it.  `2^2 = 4 ≡ 1 (mod 3)` and `2^1 = 2 ≢ 1`. -/
 theorem sh_antecedent_is_met_at_r_eq_2 :
@@ -710,15 +710,15 @@ theorem sh_antecedent_is_met_at_r_eq_2 :
 
 /-! # §12 Goal 1, discharged — the `ShorLoopClean` freshness calculus
 
-**§8's DIAGNOSIS WAS WRONG.**  It said the loop row was blocked because "the tree has no
+**§8's diagnosis was wrong.**  It said the loop row was blocked because "the tree has no
 `toBaseCom`-at-nonzero-offset transport for `modMulMCP`; every `_lower_G`/`_lower_gate` lemma is
 pinned at offset `0`".  Nothing below transports a lowering.  `FreshC` (`GroverAncilla` §2.3) is a
-SYNTACTIC predicate on the lowered term, and `Circ.toBaseCom` threads `off` itself — so an offset
-is not an obstacle, it is a NUMBER in a side condition.  What was actually missing was ONE rule.
+syntactic predicate on the lowered term, and `Circ.toBaseCom` threads `off` itself — so an offset
+is not an obstacle, it is a number in a side condition.  What was actually missing was one rule.
 
-**THE ONE RULE IS `kf_of_straightLine` (§12c)** — the cheaper of the two routes.  Instead of
+**The one rule is `kf_of_straightLine` (§12c)** — the cheaper of the two routes.  Instead of
 ~21 hand-written `kf_<gadget>_call` lemmas (one per gadget under `modMulMCP`), a single induction
-over `CircBaseComGateFragment.straightLine` promotes the ALREADY-PROVED `Gate`-level facts
+over `CircBaseComGateFragment.straightLine` promotes the already-proved `Gate`-level facts
 
   * `encodeAdapter_straightLine` + `encodeAdapter_toGate` + `encode_to_mult_adapter_wellTyped_tight`
   * `modMulInPlace_straightLine` + `modMulInPlace_toGate` + `modmult_inplace_candidate_wellTyped_tight`
@@ -727,10 +727,10 @@ to `KF`.  The reading is the physical one: *a straight-line block is fresh at ev
 `off + W`, for any width `W` its `Gate` is well-typed in.*  `Gate.WellTyped W g` already says "every
 wire of `g` is `< W`"; all of §12a–c is carrying that through `Circ`'s three loop forms.
 
-The loop cells are quantified over `k ∈ ks`, NOT over all `k`: `cellG k` is unconstrained off the
-range, so the unrestricted form is UNPROVABLE, not merely inconvenient.
+The loop cells are quantified over `k ∈ ks`, not over all `k`: `cellG k` is unconstrained off the
+range, so the unrestricted form is unprovable, not merely inconvenient.
 
-**NO `dim` HYPOTHESIS ANYWHERE IN §12** — freshness needs no `q < dim`, no `0 < dim` and no
+**No `dim` hypothesis anywhere in §12** — freshness needs no `q < dim`, no `0 < dim` and no
 well-typedness of the ambient register.  The only arithmetic hypothesis is `1 ≤ bits`, which is
 `modMulMCP`'s own `requires`. -/
 
@@ -955,13 +955,13 @@ theorem kf_of_straightLine {dim q W : Nat} (aenv : ArrEnv) :
 
 /-! ## §12d  The general `.ctrl` arm, packaged
 
-`FormalRV.Examples.Grover.Ancilla.kf_ctrl_general` is stated POINTWISE (body command in, compiled command out), because
-`Circ.toBaseCom` special-cases `.ctrl _ (.Rz _ _)` BEFORE its general arm, so a `KF`-to-`KF` form
+`FormalRV.Examples.Grover.Ancilla.kf_ctrl_general` is stated pointwise (body command in, compiled command out), because
+`Circ.toBaseCom` special-cases `.ctrl _ (.Rz _ _)` before its general arm, so a `KF`-to-`KF` form
 cannot be written for an arbitrary body without splitting on that match.  At an `.embed` body — the
 only shape the `shor` loop uses — the constructor heads differ, the general arm applies
 definitionally, and the packaged rule is six lines.
 
-This is where `@ shift(m)` is consumed: `kf_embed` turns the placement into `off + m`, the ONLY
+This is where `@ shift(m)` is consumed: `kf_embed` turns the placement into `off + m`, the only
 place `m` enters the body's side condition. -/
 
 theorem kf_ctrl_embed {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
@@ -982,11 +982,11 @@ theorem kf_ctrl_embed {dim q : Nat} {aenv : ArrEnv} {envL : VarEnv} {off : Nat}
 /-! ## §12e  `modMulMCP` is fresh above its own declared width `4·bits+3`
 
 Three statements: two `encodeAdapter`s at the block's base and one `modMulInPlace` under
-`@ shift(bits)`.  `straightLine` EXCLUDES `.embed`, so the middle one cannot go to §12c whole —
-`kf_embed` peels the shift first, and then each of the three IS straight-line.
+`@ shift(bits)`.  `straightLine` excludes `.embed`, so the middle one cannot go to §12c whole —
+`kf_embed` peels the shift first, and then each of the three is straight-line.
 
-The widths are the corpus's own and they are TIGHT, not slack: the adapter reaches wire
-`4·bits+2`, and `modMulInPlace` reaches `3·bits+2` at ITS base, i.e. `bits + (3·bits+3) = 4·bits+3`
+The widths are the corpus's own and they are tight, not slack: the adapter reaches wire
+`4·bits+2`, and `modMulInPlace` reaches `3·bits+2` at its base, i.e. `bits + (3·bits+3) = 4·bits+3`
 from the block's base.  That is exactly the `q: 4*bits + 3` the `.prog` block declares. -/
 
 theorem mcp_split (bits N a ainv F : Nat) (env : VarEnv) :
@@ -1027,10 +1027,10 @@ theorem kf_modMulMCP_call {dim q : Nat} (env envL : VarEnv) (F bits N a ainv off
 
 /-! ## §12f  The call site — the program writes `@ id()` and symbolic arguments
 
-`MapExpr.idM` IS `MapExpr.gen (GExpr.var "#i")` (`GateLang.lean:328`, `idxVar = "#i"`), and `elabAt`
+`MapExpr.idM` is `MapExpr.gen (GExpr.var "#i")` (`GateLang.lean:328`, `idxVar = "#i"`), and `elabAt`
 literalises a call's arguments in the CALLER's environment before substituting.  So the program's
 `modMulMCP(bits, N, a^(2^(m-1-j)) % N, …) @ id()` and the `lit`-argument form of §12e elaborate to
-the SAME term — one `rfl`.  Only `bits` then has to be named, because it is the only argument the
+the same term — one `rfl`.  Only `bits` then has to be named, because it is the only argument the
 width bound mentions. -/
 
 theorem mcp_call_lits (env : VarEnv) (F : Nat) (e1 e2 e3 e4 : GExpr) :
@@ -1052,14 +1052,14 @@ theorem kf_modMulMCP_gen {dim q : Nat} (env envL : VarEnv) (F : Nat) (e1 e2 e3 e
 
 /-! ## §12g Goal 1 — `ShorLoopClean`, proved
 
-The fuel is `F + 20` and that is FORCED, not chosen: `elabAt` spends one unit at the `forRange`, one
+The fuel is `F + 20` and that is forced, not chosen: `elabAt` spends one unit at the `forRange`, one
 at the `ctrl` and one at the `embed`, so the `modMulMCP` call sits at `(F+20+10) - 3 = F+27`, which
 is the fuel every `Gate`-arrow lemma in `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` is stated at.
 
 The two side conditions are the whole content, and both are about `m` alone:
-  * the CONTROL is wire `j < m`, and `q ≥ m + 4·bits + 3 > m > j`;
-  * the BODY sits at offset `0 + m` and is fresh above `m + (4·bits+3)`.
-`N`, `a`, `ainv`, `rec`, `dim` and the STATE do not enter — which is what "freshness only" means. -/
+  * the control is wire `j < m`, and `q ≥ m + 4·bits + 3 > m > j`;
+  * the body sits at offset `0 + m` and is fresh above `m + (4·bits+3)`.
+`N`, `a`, `ainv`, `rec`, `dim` and the state do not enter — which is what "freshness only" means. -/
 
 theorem shorLoopClean (dim m bits N aa ainv rec F : Nat) (hb1 : 1 ≤ bits) :
     ShorLoopClean dim m bits N aa ainv rec (F + 20) := by
@@ -1083,7 +1083,7 @@ theorem shorLoopClean (dim m bits N aa ainv rec F : Nat) (hb1 : 1 ≤ bits) :
 
 /-! ## §12h The row, now from exactly one hypothesis
 
-`ShorWorkClean` (GOAL 2) is all that is left, and it is NOT a freshness fact — see its docstring in
+`ShorWorkClean` (goal 2) is all that is left, and it is not a freshness fact — see its docstring in
 §9: `cAddModN`'s flag returns to `|0⟩` only under the modular-exponentiation `< N` invariant, so no
 per-wire `∀ρ` claim can carry it. -/
 
@@ -1110,8 +1110,8 @@ theorem shor_row_one_goal (de : DefEnv) (Fs : Nat) (c : Ctx)
 
 /-! ## §12i Anti-vacuity for the new column
 
-`KZ`/`KF` both read `∀ C, lowering = some C → …`, so a term that REFUSES to lower satisfies them
-VACUOUSLY — and `Circ.toBaseCom` refuses a `.ctrl` whose body does not lower, or whose control wire
+`KZ`/`KF` both read `∀ C, lowering = some C → …`, so a term that refuses to lower satisfies them
+vacuously — and `Circ.toBaseCom` refuses a `.ctrl` whose body does not lower, or whose control wire
 sits inside its own body's footprint.  So the column needs a witness that the loop really lowers,
 at a setting the block's own `requires` admits.  `28 = 8 + 20` is the fuel §10 already uses. -/
 
@@ -1125,7 +1125,7 @@ theorem sh_loop_lowers_at_the_smallest_legal_setting :
       ∧ 0 < FormalRV.QParamSpec.comOps C :=
   ⟨_, rfl, by decide⟩
 
-/-- …and `shor_row_one_goal`'s OWN `hC` shape (fuel `F + 20 + 12`, not §10's `28 + 12`) is
+/-- …and `shor_row_one_goal`'s own `hC` shape (fuel `F + 20 + 12`, not §10's `28 + 12`) is
     inhabited at the same setting, with `F = 8`.  Without this the row's fuel arithmetic could be
     off by a unit and every hypothesis would still typecheck. -/
 theorem sh_rowC_at_the_smallest_legal_setting :
@@ -1139,89 +1139,89 @@ end FreshnessCalculus
 
 /-! # §13 Goal 2 (`ShorWorkClean`), scoped — and it is not `shor`-local
 
-NOT ATTEMPTED here, deliberately.  What follows is the survey, with every claim checked against the
+Not attempted here, deliberately.  What follows is the survey, with every claim checked against the
 tree rather than recalled.
 
-## §13a  WHY NO PER-WIRE `∀ρ` RULE CAN DO IT (the §9 docstring, confirmed)
+## §13a  why no per-wire `∀ρ` rule can do it (the §9 docstring, confirmed)
 
 `KZ dim q … c` reads `∀ ρ, ZeroAt q ρ → ZeroAt q (c_eval C ρ)`.  At `q` in the work band that
-statement is **FALSE**, not merely unproved: take `ρ = pureOf dim f` with `f` clean at `q` but with
+statement is **false**, not merely unproved: take `ρ = pureOf dim f` with `f` clean at `q` but with
 the data band holding some `x ≥ N`; `cAddModN`'s flag then ends at `1`.  So §12's whole calculus is
-inapplicable by construction, and the obligation has to be carried at the SPECIFIC input state —
+inapplicable by construction, and the obligation has to be carried at the specific input state —
 which is why `ShorWorkClean` (§9) is stated on `c_eval C (pureOf dim (bandAssign m bits R))` and not
 as a `KZ`.
 
-## §13b  WHAT IS ALREADY THERE, AND EXACTLY HOW FAR IT REACHES
+## §13b  what is already there, and exactly how far it reaches
 
   * `modmult_MCP_gate_apply_encode` (`Arithmetic/…/CleanBundleAndAdapter.lean:438`) —
     `applyNat (modmult_MCP_gate bits N a ainv) (encodeDataZeroAnc bits anc x)
        = encodeDataZeroAnc bits anc ((a*x) % N)`, hypotheses `1 ≤ bits`, `0 < N`, `N ≤ 2^bits`,
-    `2N ≤ 2^bits`, `ainv ≤ N`, **`x < N`**, `(a·ainv) % N = 1`.  THE `< N` GUARD IS ALREADY IN THE
-    STATEMENT — the invariant is not missing mathematics, it is a hypothesis that must be THREADED.
+    `2N ≤ 2^bits`, `ainv ≤ N`, **`x < N`**, `(a·ainv) % N = 1`.  The `< N` guard is already in the
+    statement — the invariant is not missing mathematics, it is a hypothesis that must be threaded.
   * `mcpEnc_off bits anc x q (hq : bits ≤ q) (h0 : 0 < anc)` (`Audit/Textbook/Proof.lean:7786`) —
-    the encoding is `false` at every wire at or above `bits`.  ⇒ once a cell's OUTPUT is known to be
+    the encoding is `false` at every wire at or above `bits`.  ⇒ once a cell's output is known to be
     `encodeDataZeroAnc`, "the work band is `|0⟩`" is one rewrite.  `mcpEnc_at` is its data-band twin
     (`= Nat.testBit x (bits-1-q)`, i.e. the corpus's `rev`).
-  * `modMulMCP_channel` (`Proof.lean:7697`) — the CHANNEL, `c_eval Cm (pureOf dim f)
+  * `modMulMCP_channel` (`Proof.lean:7697`) — the channel, `c_eval Cm (pureOf dim f)
     = pureOf dim (applyNat (modmult_MCP_gate …) f)` … **at offset `0`, uncontrolled, and only on a
     `pureOf`**.
-  * `modMulMCP_correct` (`Proof.lean:7943`) — the gadget ROW, already a `specTriple` over the binder
-    `∀ u < N`.  So the per-branch statement WITH its `< N` guard is a theorem; it is the plumbing
+  * `modMulMCP_correct` (`Proof.lean:7943`) — the gadget row, already a `specTriple` over the binder
+    `∀ u < N`.  So the per-branch statement with its `< N` guard is a theorem; it is the plumbing
     around it that is missing.
 
-## §13c  THE FOUR GAPS, IN DEPENDENCY ORDER
+## §13c  the four gaps, in dependency order
 
-**(G2-1) `Com.control?` HAS NO SEMANTICS.**  This is the load-bearing one and it is a REPO-WIDE
+**(G2-1) `Com.control?` has no semantics.**  This is the load-bearing one and it is a repo-wide
 open obligation, already named twice: `Core/ControlCompile.lean:246-249` ("no theorem anywhere says
-the term `Com.control? c C` MEANS the controlled channel of `C`.  Do not cite this compile as
+the term `Com.control? c C` means the controlled channel of `C`.  Do not cite this compile as
 adequate"), and `FormalRV/Examples/Shor/R.lean` lists it as an open item.
-The LEAF half is done: `SQIRPort.control_compile_adequate` (`QPE/ControlCompileAdequacy.lean:73`)
+The leaf half is done: `SQIRPort.control_compile_adequate` (`QPE/ControlCompileAdequacy.lean:73`)
 gives `uc_eval (control q u) = pad_u q proj0 + pad_u q proj1 * uc_eval u` under `q < dim`,
-`q ∉ u.support`, `UCom.WellTyped dim u`.  The missing step is the `useq` LIFT — that
+`q ∉ u.support`, `UCom.WellTyped dim u`.  The missing step is the `useq` lift — that
 `(P₀+P₁A)(P₀+P₁B) = P₀+P₁(AB)` when the control wire is outside both footprints, which needs
 `P₀P₁ = 0`, `Pᵢ² = Pᵢ` and that `A`, `B` commute with `Pᵢ`.  `Com.control?_useq` /
-`Com.control?_useq_inv` (`ControlCompile.lean:305`, `:313`) already give the SYNTACTIC half, and
+`Com.control?_useq_inv` (`ControlCompile.lean:305`, `:313`) already give the syntactic half, and
 `Com.leafWires` (`:254`) is the footprint the hypothesis should be phrased on.
-⇒ **Until (G2-1) lands, NOTHING can be said about a single loop cell's channel**, and Goal 2 is
+⇒ **Until (G2-1) lands, nothing can be said about a single loop cell's channel**, and Goal 2 is
 unreachable regardless of the arithmetic.
 
-**(G2-2) THE OUTER `@ shift(m)` HAS NO `c_eval` TRANSPORT.**  `embed_c_eval_pureOf`
+**(G2-2) the outer `@ shift(m)` has no `c_eval` transport.**  `embed_c_eval_pureOf`
 (`Semantics/Gate/CircTwoRailBridge.lean:644`) is exactly the right shape but demands
-`straightLine b`, and `modMulMCP`'s elaboration is NOT straight-line — `straightLine` rejects
+`straightLine b`, and `modMulMCP`'s elaboration is not straight-line — `straightLine` rejects
 `.embed` through its `| _ => false` catch-all (`CircBaseComGateFragment.lean:178`), and the block
 contains its own `@ shift(bits)`.
-THIS is where the prior agent's "no `toBaseCom`-at-nonzero-offset transport" was a REAL gap — for
-the CHANNEL.  It was never a gap for freshness (§12).  Cheapest repair: generalise
-`straightLine_c_eval_pureOf` (`CircTwoRailBridge.lean:88`) from `straightLine` to a fragment CLOSED
-UNDER `.embed`, exactly as §12c did for `KF` via `kf_embed` — the `Gate` side already commutes
+This is where the prior agent's "no `toBaseCom`-at-nonzero-offset transport" was a real gap — for
+the channel.  It was never a gap for freshness (§12).  Cheapest repair: generalise
+`straightLine_c_eval_pureOf` (`CircTwoRailBridge.lean:88`) from `straightLine` to a fragment closed
+under `.embed`, exactly as §12c did for `KF` via `kf_embed` — the `Gate` side already commutes
 (`toGate?_embed`, `Proof.lean:7623`, applies `gateShift` at its own `.embed` arm), so this is
 plumbing, not mathematics.
 
-**(G2-3) `pureOf`-STRENGTH DOES NOT REACH THE `nparH` SUPERPOSITION.**  After `nparH(m,0)` the state
+**(G2-3) `pureOf`-strength does not reach the `nparH` superposition.**  After `nparH(m,0)` the state
 is not a `pureOf`; every `_channel` lemma above is basis-state strength.  The vehicle exists —
 `comUnitary` + `c_eval_of_comUnitary` + `zeroAt_conj` (`GroverAncilla` §1) — but the ready-made rule
 `zeroAt_of_basisAct_id` (`FormalRV.Examples.Grover.Ancilla.lean:130`) requires `BasisAct dim (uc_eval u) φ id`, i.e. the
-unitary must FIX every basis label.  The modmult PERMUTES labels, so a new lemma is needed:
-`ZeroAt` is preserved by a basis PERMUTATION `π` provided `π f q = false` for every `f` in the
+unitary must fix every basis label.  The modmult permutes labels, so a new lemma is needed:
+`ZeroAt` is preserved by a basis permutation `π` provided `π f q = false` for every `f` in the
 support of `ρ`.  And "every `f` in the support" is not implied by `ZeroAt q ρ` — which is the
-formal content of §13a.  ⇒ the invariant must be a PROJECTOR strictly stronger than `ZeroAt`:
+formal content of §13a.  ⇒ the invariant must be a projector strictly stronger than `ZeroAt`:
 "work band `|0⟩` **and** data band `< N`".  The band-projector calculus for the first conjunct exists
 (`padBand_support`, used by §4's `band_support_of_zeroAt`); the `< N` conjunct is a projector onto a
-SUBSET of a band's basis states and has no existing constructor.
+subset of a band's basis states and has no existing constructor.
 
-**(G2-4) THE LOOP INDUCTION, once (G2-1)–(G2-3) exist.**  Induction on the `unrollAsc` bound with
-`unrollAsc_succ` (TAIL peel).  Invariant, per branch `j` of the control register: *the data band
+**(G2-4) the loop induction, once (G2-1)–(G2-3) exist.**  Induction on the `unrollAsc` bound with
+`unrollAsc_succ` (tail peel).  Invariant, per branch `j` of the control register: *the data band
 holds `a^(j mod 2^k) mod N`, which is `< N`, and the work band is `|0⟩`.*  Base: `R = rev(bits,1)`
 gives `x = 1`, and `1 < N` follows from the block's own `requires` (`0 < a`, `a < N`,
 `a % N ≠ 1` ⇒ `2 ≤ a < N`).  Step: cell `k` is either
 the identity (control bit 0) or `x ↦ (a^(2^(m-1-k))·x) % N` (control bit 1) by
 `modmult_MCP_gate_apply_encode`, and `Nat.mod_lt` re-establishes `< N` in both cases.
-`ez_unrollAsc_release` (`FormalRV.Examples.Grover.Ancilla.lean:258`) is NOT the rule for this: it is the
-one-establishes/others-preserve shape, and here EVERY cell must maintain the same invariant.  The
+`ez_unrollAsc_release` (`FormalRV.Examples.Grover.Ancilla.lean:258`) is not the rule for this: it is the
+one-establishes/others-preserve shape, and here every cell must maintain the same invariant.  The
 right rule is a plain `unrollAsc` induction carrying a state predicate — which the tree does not
 have as a meta-rule yet, and which would be reusable (`Grover`'s iterate row wants it too).
 
-## §13d  ONE-LINE VERDICT
+## §13d  one-line verdict
 
 Goal 2 is **not** blocked on Shor's mathematics — that is `modmult_MCP_gate_apply_encode` and it is
 proved, `< N` guard included.  It is blocked on **(G2-1)**, a named repo-wide semantic hole in the

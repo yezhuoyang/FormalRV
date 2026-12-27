@@ -17,7 +17,7 @@ import FormalRV.QParamSpecPPM.Surface.TraceNormSurface
 * `x_formals`, `x_plan` — the artifact's gadgets (name, formals) and the alignment of its blocks with
   the source's (`SpecText.planOf`, the program's budget the left summand of its bound).
 
-The reader REFUSES an artifact row that mentions a `define` name the table does not bind (it would
+The reader refuses an artifact row that mentions a `define` name the table does not bind (it would
 denote `0`), in its clauses or in its bound: the scope check of `SpecParse`, extended to the bound
 and the `given` clause.  The trust boundary is the parsers and the `ToExpr` reflection, as for
 `spec_transport_def`; every relation between the constants is checked by the kernel.

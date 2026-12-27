@@ -30,13 +30,13 @@ open FormalRV.Audit.Gidney2025.Compilation
 
 /-- **Every gadget row of `Gidney2025.qppm` meets its printed located row, conditional on its
 source row.**  For every gadget row `d` of the artifact (`g25Rows`, `g25_names`), at every parameter
-point where the gadget's SOURCE row holds of its elaborated call in the source's `define` table
+point where the gadget's source row holds of its elaborated call in the source's `define` table
 (`hsrc`), the call meets the paper's admission contract `Admission.K Q D` (`hpre`, `Q ≤ D`), the
 outcome records are data, the context agrees with the call's environment on the count tables and
 holds the Clifford+T step tables, the row is read at a fuel at which the call instantiates, and —
 for the rows printed with a synthesis budget only (`g25_budgeted`) — the call's synthesis error is
 at most that budget: the call's footprint is computed, and at every fitting fuel every located
-realisation with at most `V` idle locations meets the artifact's PARSED row for `d`, read in the
+realisation with at most `V` idle locations meets the artifact's parsed row for `d`, read in the
 artifact's table `xG25_defs`. -/
 theorem gidney2025_gadget_rows
     {d : GRow} (hd : d ∈ g25Rows) {dim : Nat} {ae : ArrEnv} {env : VarEnv} {c : Ctx}

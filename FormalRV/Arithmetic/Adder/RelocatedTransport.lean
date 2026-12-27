@@ -188,10 +188,10 @@ theorem relocated_frame (n accBase addBase : Nat) (f : Nat → Bool) (p : Nat)
   rw [hrel]
 
 /-- **Gap-frame (the load-bearing preservation fact).**  The gap `[accBase+n, addBase)`
-    — which for the faithful pass-2 layout IS register `b`, used as the multiplicand —
-    is left UNTOUCHED by the relocated adder, even though it lies INSIDE the coarse
+    — which for the faithful pass-2 layout is register `b`, used as the multiplicand —
+    is left untouched by the relocated adder, even though it lies inside the coarse
     bounding frame.  Proof: a gap position `p` is `relocate (p+n+1)`, and `p+n+1` lies
-    in the fill domain ABOVE the Cuccaro support, so Cuccaro's frame-above applies. -/
+    in the fill domain above the Cuccaro support, so Cuccaro's frame-above applies. -/
 theorem relocated_gap_frame (n accBase addBase : Nat) (f : Nat → Bool) (p : Nat)
     (hv : accBase + n ≤ addBase) (h1 : accBase + n ≤ p) (h2 : p < addBase) :
     Gate.applyNat (relocatedAdderCircuit accBase addBase n) f p = f p := by
@@ -276,7 +276,7 @@ theorem relocated_pass2_valid (w bits : Nat) :
   show (1 + 2 * w) + bits ≤ (1 + 2 * w + 2 * bits); omega
 
 /-- **Block disjointness for both passes** (carry, acc block, addend block pairwise
-    distinct for the in-use indices).  The disjointness of ALL source/intermediate
+    distinct for the in-use indices).  The disjointness of all source/intermediate
     Cuccaro indices under the relabel is exactly `relocate_injective`. -/
 theorem relocated_faithful_blocks_disjoint (w bits i j : Nat)
     (hi : i < bits) (hj : j < bits) :
@@ -287,7 +287,7 @@ theorem relocated_faithful_blocks_disjoint (w bits i j : Nat)
   refine ⟨by omega, by omega, by omega⟩
 
 /-- **Pass-1 multiplicand preserved.**  In pass 1 the multiplicand `a` lives at
-    `[1+2w, 1+2w+bits)`, BELOW the accumulator base `bReg = 1+2w+bits`, so the adder
+    `[1+2w, 1+2w+bits)`, below the accumulator base `bReg = 1+2w+bits`, so the adder
     (which acts on `[bReg, …)`) leaves it untouched (the below-footprint frame). -/
 theorem relocated_pass1_multiplicand_preserved (w bits : Nat) (f : Nat → Bool)
     (i : Nat) (hi : i < bits) :
@@ -297,9 +297,9 @@ theorem relocated_pass1_multiplicand_preserved (w bits : Nat) (f : Nat → Bool)
     (by omega) (by unfold inBlock; omega)
 
 /-- **Pass-2 multiplicand preserved — the crucial gap fact.**  In pass 2 the
-    multiplicand `b` lives at `[1+2w+bits, 1+2w+2bits)`, which is exactly the GAP of
+    multiplicand `b` lives at `[1+2w+bits, 1+2w+2bits)`, which is exactly the gap of
     the adder (accumulator base `aReg = 1+2w`, addend base `1+2w+2bits`).  Although
-    `b` lies INSIDE the coarse bounding frame, `relocated_gap_frame` proves the adder
+    `b` lies inside the coarse bounding frame, `relocated_gap_frame` proves the adder
     leaves it untouched — so `b` is preserved while being read as the multiplicand. -/
 theorem relocated_pass2_multiplicand_preserved (w bits : Nat) (f : Nat → Bool)
     (i : Nat) (hi : i < bits) :

@@ -145,8 +145,8 @@ theorem sh_carryAt_unfold (F : Nat) (c : Ctx) (K U V C : SExpr) :
   rw [carryAt_lookup]
   rfl
 
-/-- `carryAt` AS A VALUE.  Fuel `F + (2*k+1)`: the recursive call sits INSIDE a `maj3`
-    call, so each level costs TWO (unlike `xorN`, whose recursion is at the same depth as its
+/-- `carryAt` as a value.  Fuel `F + (2*k+1)`: the recursive call sits inside a `maj3`
+    call, so each level costs two (unlike `xorN`, whose recursion is at the same depth as its
     `bit`s). -/
 theorem sh_carryAt_value (u v cin : Nat) :
     ∀ (k F : Nat) (c : Ctx) (Ke Ue Ve Ce : SExpr),
@@ -279,9 +279,9 @@ theorem sh_majWord_unfold (F : Nat) (c : Ctx) (Ne Ue Ve Ce : SExpr) :
   rw [majWord_lookup]
   rfl
 
-/-- `majWord` AS A VALUE.  Fuel `F + (2*n+1)`: the Σ body calls `carryAt i` for `i < n`, and
-    the WORST of those needs `2*(n-1)+1 = 2*n-1`, so the body's `F + 2*n` covers every trip.
-    This is exactly why §8b's `hbo` had to be BOUNDED — at `k ≥ n` the fuel does not suffice and
+/-- `majWord` as a value.  Fuel `F + (2*n+1)`: the Σ body calls `carryAt i` for `i < n`, and
+    the worst of those needs `2*(n-1)+1 = 2*n-1`, so the body's `F + 2*n` covers every trip.
+    This is exactly why §8b's `hbo` had to be bounded — at `k ≥ n` the fuel does not suffice and
     the equation is false. -/
 theorem sh_majWord_value (u v cin : Nat) (n F : Nat) (c : Ctx) (Ne Ue Ve Ce : SExpr)
     (hN : ∀ f, SExpr.evalF shDefs f c Ne = (n : ℂ))
@@ -345,7 +345,7 @@ theorem majWordN_lt (n u v : Nat) : majWordN n u v 0 < 2^n := by
       have := Nat.mul_le_mul_right (2^m) hb
       omega
 
-/-- **`majWord n u v 0` IS THE CARRY-XOR-`a` WORD** — bit `j` is
+/-- **`majWord n u v 0` is the carry-XOR-`a` word** — bit `j` is
     `c_j ⊕ a_j`, which is exactly what `cuccaro_maj_chain_at_carry_a` says the even wires hold. -/
 theorem testBit_majWordN (B u v : Nat) :
     ∀ (n j : Nat), j < n →
@@ -375,12 +375,12 @@ theorem testBit_majWordN (B u v : Nat) :
 
 /-! ## §N.7 The `majChain` row — every part off the shelf
 
-    ✅ CIRCUIT    majChain_lower                       the parse IS `cuccaro_maj_chain`
-    ✅ SEMANTICS  c_eval_gateCom (§12)
-    ✅ ASSUMES    adder_basisOf                        its writer IS `adder`'s, VERBATIM
-    ✅ EVEN band  testBit_majWordN  ↔ cuccaro_maj_chain_at_carry_a
-    ✅ ODD  band  testBit_xorNN     ↔ cuccaro_maj_chain_at_b_xor
-    ✅ TOP  wire  carryAtN_eq_cuccaro_carry ↔ cuccaro_maj_chain_at_top_carry
+    ✅ circuit    majChain_lower                       the parse is `cuccaro_maj_chain`
+    ✅ semantics  c_eval_gateCom (§12)
+    ✅ assumes    adder_basisOf                        its writer is `adder`'s, verbatim
+    ✅ even band  testBit_majWordN  ↔ cuccaro_maj_chain_at_carry_a
+    ✅ odd  band  testBit_xorNN     ↔ cuccaro_maj_chain_at_b_xor
+    ✅ top  wire  carryAtN_eq_cuccaro_carry ↔ cuccaro_maj_chain_at_top_carry
 
 `majChain_assumes : shMajChainReq.assumes = shAdderReq.assumes := rfl` — the two blocks share a
 writer, so the `adder` row's hardest lemma is reused with no restatement.
@@ -389,10 +389,10 @@ The `b`-band matches only up to `Bool.xor_comm`: the corpus writes `xorN(n, u, v
 `u_j ⊕ v_j`) and `cuccaro_maj_chain_at_b_xor` gives `b_j ⊕ a_j` = `v_j ⊕ u_j`.  Same value, opposite
 argument order — worth checking rather than assuming, since a genuine swap would be a real defect.
 
-Do NOT `set` the post-state: folding `Gate.applyNat (cuccaro_maj_chain N B) f0` into a local
+Do not `set` the post-state: folding `Gate.applyNat (cuccaro_maj_chain N B) f0` into a local
 blocks the `cuccaro_maj_chain_at_*` rewrites, which are stated on the unfolded application. -/
 
-/-- the even band `q[base, base+2n : 2)` — the CARRY wires. -/
+/-- the even band `q[base, base+2n : 2)` — the carry wires. -/
 theorem wires_carryband (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
     (hb : SExpr.evalF de F c (SExpr.var "base") = (B : ℂ))
     (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ)) :
@@ -491,7 +491,7 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     exact hjv
   have hin := adder_basisOf shDefs (F + (2*N+1)) cc B N ju jv hb hn (hu _) (hv _) hjuN hjvN
   set f0 := cuccaro_input_F B false ju jv with hf0
-  -- the three ensures VALUES
+  -- the three ensures values
   have hMW : toN (SExpr.evalF shDefs (F + (2*N+1)) cc
       (SExpr.app "majWord" [.var "n", .var "u", .var "v", .lit 0])) = majWordN N ju jv 0 :=
     valN_toN (sh_majWord_value ju jv 0 N F cc _ _ _ _ hnA (hu) (hv) (fun f => evalF_lit_any _ _ _ _))
@@ -512,7 +512,7 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
                hMW, hXN, hCA, List.mem_append] at hp
     simp only [hin]
     rcases hp with (hp | hp) | hp
-    · -- the CARRY band (even wires) — `majWord`
+    · -- the carry band (even wires) — `majWord`
       simp only [List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem B 2 N q hq
@@ -531,7 +531,7 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
           cuccaro_maj_chain_at_b_xor N B f0 q.2 hlt, hf0,
           cuccaro_input_F_at_a, cuccaro_input_F_at_b]
       exact Bool.xor_comm _ _
-    · -- the TOP wire — `carryAt`
+    · -- the top wire — `carryAt`
       simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
       subst hp
       refine ⟨by omega, ?_⟩
@@ -540,7 +540,7 @@ theorem majChain_correct (F : Nat) (c : Ctx) (dim N B : Nat)
           cuccaro_maj_chain_at_top_carry N B f0]
   · exact c_eval_gateCom _ hwt _
 
-/-- **THE TWO HALVES MEET** for `majChain`. -/
+/-- **The two halves meet** for `majChain`. -/
 theorem majChain_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hdim : B + 2*N + 1 ≤ dim) (C : BaseCom dim)
@@ -552,7 +552,7 @@ theorem majChain_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
   cases hC
   exact majChain_correct F c dim N B hnc hbc hdim
 
-/-- ANTI-VACUITY: `B + 2*N + 1 ≤ dim` and `hC` discharged together at the smallest legal
+/-- Anti-vacuity: `B + 2*N + 1 ≤ dim` and `hC` discharged together at the smallest legal
     setting (`n = 1`, `base = 0`, `dim = 3`), `hC` from the corpus's own lowering. -/
 theorem majChain_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
@@ -561,35 +561,35 @@ theorem majChain_row_is_satisfiable (F : Nat) (c : Ctx)
 
 /-! ## §N.8 The `umaChainRev` row — three `rfl` pins do most of the work
 
-THE CORPUS LINES ITS OWN BLOCKS UP, and three `rfl`s say so:
+The corpus lines its own blocks up, and three `rfl`s say so:
     `shUmaChainRevReq.assumes = shMajChainReq.ensures`   — the unzip starts where the zip ended
     `shUmaChainRevReq.ensures = shAdderReq.ensures`      — and finishes where the adder does
     `shUmaChainRevReq.binders = shAdderReq.binders`
-So the `ensures` half is `adder_correct`'s cell argument REUSED VERBATIM, and the only new work is
+So the `ensures` half is `adder_correct`'s cell argument reused verbatim, and the only new work is
 the `assumes`: `majChain_post_basisOf`.
 
-AND THE COMPOSITE IS DEFINITIONAL: `cuccaro_n_bit_adder_full = seq maj uma` and
+And the composite is definitional: `cuccaro_n_bit_adder_full = seq maj uma` and
 `Gate.applyNat (seq a b) f = applyNat b (applyNat a f)`, so
 `applyNat uma (applyNat maj f0) = applyNat adder f0` by `rfl` — which is what lets
-`cuccaro_adder_correct_full` discharge this row's `ensures` even though the row is only the SECOND
+`cuccaro_adder_correct_full` discharge this row's `ensures` even though the row is only the second
 half of the adder.
 
-`majChain_post_basisOf` needs the FRAME lemmas (`cuccaro_maj_chain_frame_below` / `_above`),
-because the two sides must agree OFF the band too: below `base` and above `base + 2n` the corpus
+`majChain_post_basisOf` needs the frame lemmas (`cuccaro_maj_chain_frame_below` / `_above`),
+because the two sides must agree off the band too: below `base` and above `base + 2n` the corpus
 writes `false` while the Cuccaro side is `f0` untouched — and `f0` is only `false` there because
 `u, v < 2^n`.  The binder bounds are load-bearing again.
 
-The three bands EXACTLY tile `[base, base+2n]`: even offsets `0..2n-2`, odd `1..2n-1`, and the
+The three bands exactly tile `[base, base+2n]`: even offsets `0..2n-2`, odd `1..2n-1`, and the
 top wire `2n`.  If they did not, the `funext` would have an uncovered case and the lemma would be
 false, not merely hard. -/
 
-/-! THE TWO PINS THAT MAKE THIS CHEAP -/
+/-! The two pins that make this cheap -/
 
 theorem umaChainRev_assumes : shUmaChainRevReq.assumes = shMajChainReq.ensures := rfl
 theorem umaChainRev_ensures : shUmaChainRevReq.ensures = shAdderReq.ensures := rfl
 theorem umaChainRev_binders : shUmaChainRevReq.binders = shAdderReq.binders := rfl
 
-/-! the MID state: `majChain`'s `ensures` assignment IS `applyNat cuccaro_maj_chain` -/
+/-! the mid state: `majChain`'s `ensures` assignment is `applyNat cuccaro_maj_chain` -/
 
 theorem majChain_post_basisOf (F : Nat) (cc : Ctx) (B N ju jv : Nat)
     (hb : SExpr.evalF shDefs F cc (SExpr.var "base") = (B : ℂ))
@@ -657,7 +657,7 @@ theorem majChain_post_basisOf (F : Nat) (cc : Ctx) (B N ju jv : Nat)
                   (Nat.pow_le_pow_right (by omega) (by omega)))]
       · -- inside the band, and not the top wire
         by_cases hpar : (w - B) % 2 = 1
-        · -- the ODD band
+        · -- the odd band
           have hj : (w - B - 1)/2 < N := by omega
           have hw : w = (B+1) + 2 * ((w - B - 1)/2) := by omega
           rw [hw, writeBits_stride_at (B+1) 2 _ (by omega) N _ ((w - B - 1)/2) hj,
@@ -666,7 +666,7 @@ theorem majChain_post_basisOf (F : Nat) (cc : Ctx) (B N ju jv : Nat)
               cuccaro_maj_chain_at_b_xor N B f0 ((w - B - 1)/2) hj, hf0,
               cuccaro_input_F_at_a, cuccaro_input_F_at_b]
           exact Bool.xor_comm _ _
-        · -- the EVEN band
+        · -- the even band
           have hj : (w - B)/2 < N := by omega
           have hw : w = B + 2 * ((w - B)/2) := by omega
           rw [hw, writeBits_stride_off (B+1) 2 _ N _ (B + 2*((w-B)/2)) (fun i _ => by omega),
@@ -734,7 +734,7 @@ theorem umaChainRev_correct (F : Nat) (c : Ctx) (dim N B : Nat)
   have hmid := majChain_post_basisOf (F + (2*N+1)) cc B N ju jv hb (hnA _) hMW hXN hCA hjuN hjvN
   have hfull := cuccaro_adder_correct_full N B ju jv hjuN hjvN
   set f0 := cuccaro_input_F B false ju jv with hf0
-  -- the composite IS the full adder, definitionally
+  -- the composite is the full adder, definitionally
   have hcomp : Gate.applyNat (cuccaro_uma_chain_reverse N B)
       (Gate.applyNat (cuccaro_maj_chain N B) f0)
       = Gate.applyNat (cuccaro_n_bit_adder_full N B) f0 := rfl
@@ -785,7 +785,7 @@ theorem umaChainRev_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
   cases hC
   exact umaChainRev_correct F c dim N B hnc hbc hdim
 
-/-- ANTI-VACUITY at the smallest legal setting, `hC` from the corpus's own lowering. -/
+/-- Anti-vacuity at the smallest legal setting, `hC` from the corpus's own lowering. -/
 theorem umaChainRev_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
     specTriple shUmaChainRevReq shDefs (F + (2*1+1)) c 3
@@ -796,26 +796,26 @@ theorem umaChainRev_row_is_satisfiable (F : Nat) (c : Ctx)
 
 Three more `rfl` pins:
     `shMajChainInvReq.assumes = shMajChainReq.ensures`   — it starts where `majChain` ended
-    `shMajChainInvReq.ensures = shAdderReq.assumes`      — and lands back on the INPUT encoding
+    `shMajChainInvReq.ensures = shAdderReq.assumes`      — and lands back on the input encoding
     `shMajChainInvReq.binders = shAdderReq.binders`
 So this block says "the inverse chain undoes the chain", and
 `cuccaro_maj_chain_inv_after_chain_eq_id` says exactly that, already proved.  The `ensures` cells
 are then just `cuccaro_input_F_at_c_in` / `_at_b` / `_at_a` — the register read-backs.
 
-THE SHAPE IS `umaChainRev`'s, REUSED: `cuccaro_maj_chain_inv (n+1) q = seq (inv n (q+2)) (MAJ_inv q …)`
+The shape is `umaChainRev`'s, reused: `cuccaro_maj_chain_inv (n+1) q = seq (inv n (q+2)) (MAJ_inv q …)`
 peels the same end as `cuccaro_uma_chain_reverse`, so §12b's `downGate` / `toBaseCom_downFrom_gate`
 / `downGate_succ_outer` apply unchanged.  `MAJinv`'s `.prog` body is `cuccaro_MAJ_inv` verbatim.
 
-`cuccaro_maj_chain_inv` lives in `CuccaroSQIRStyle.lean`, NOT `CuccaroFull.lean` — the forward
+`cuccaro_maj_chain_inv` lives in `CuccaroSQIRStyle.lean`, not `CuccaroFull.lean` — the forward
 chain and its inverse are in different files, which is why the first search for it came up empty. -/
 
-/-! THE PINS — the corpus lines these up too -/
+/-! The pins — the corpus lines these up too -/
 
 theorem majChainInv_assumes : shMajChainInvReq.assumes = shMajChainReq.ensures := rfl
 theorem majChainInv_ensures : shMajChainInvReq.ensures = shAdderReq.assumes := rfl
 theorem majChainInv_binders : shMajChainInvReq.binders = shAdderReq.binders := rfl
 
-/-! the SHAPE — `unrollDown` again, and `cuccaro_maj_chain_inv` peels the same way -/
+/-! the shape — `unrollDown` again, and `cuccaro_maj_chain_inv` peels the same way -/
 
 theorem cuccaro_maj_chain_inv_eq_downGate :
     ∀ (n q : Nat),
@@ -943,7 +943,7 @@ theorem majChainInv_correct (F : Nat) (c : Ctx) (dim N B : Nat)
       (SExpr.app "carryAt" [.var "n", .var "u", .var "v", .lit 0])) = carryAtN N ju jv 0 :=
     valN_toN (sh_carryAt_value ju jv 0 N F cc _ _ _ _ hnA hu hv (fun f => evalF_lit_any _ _ _ _))
   have hmid := majChain_post_basisOf (F + (2*N+1)) cc B N ju jv hb (hnA _) hMW hXN hCA hjuN hjvN
-  -- the inverse UNDOES the chain: the whole channel is the IDENTITY on the input encoding
+  -- the inverse undoes the chain: the whole channel is the identity on the input encoding
   have hid : Gate.applyNat (cuccaro_maj_chain_inv N B)
       (Gate.applyNat (cuccaro_maj_chain N B) (cuccaro_input_F B false ju jv))
       = cuccaro_input_F B false ju jv :=
@@ -984,7 +984,7 @@ theorem majChainInv_meets_its_spec (F : Nat) (c : Ctx) (dim N B : Nat)
   cases hC
   exact majChainInv_correct F c dim N B hnc hbc hdim
 
-/-- ANTI-VACUITY at the smallest legal setting, `hC` from the corpus's own lowering. -/
+/-- Anti-vacuity at the smallest legal setting, `hC` from the corpus's own lowering. -/
 theorem majChainInv_row_is_satisfiable (F : Nat) (c : Ctx)
     (hnc : c.lookupVar "n" = ((1 : Nat) : ℂ)) (hbc : c.lookupVar "base" = ((0 : Nat) : ℂ)) :
     specTriple shMajChainInvReq shDefs (F + (2*1+1)) c 3

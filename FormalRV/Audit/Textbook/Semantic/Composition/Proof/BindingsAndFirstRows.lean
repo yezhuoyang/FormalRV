@@ -1,17 +1,17 @@
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
--- THE RELEASE CALCULUS.  `measurePhase` (§17) is a measure-and-fix-up band, which is exactly
---    what `FormalRV.Examples.Grover.Readout.ez_recordBandAt` is about.  Do NOT re-derive it here — the same import
+-- The release calculus.  `measurePhase` (§17) is a measure-and-fix-up band, which is exactly
+--    what `FormalRV.Examples.Grover.Readout.ez_recordBandAt` is about.  Do not re-derive it here — the same import
 --    is what `Corpus/MeasAdder/Proof.lean` and `Corpus/Primer/Proof.lean` already do.
 import FormalRV.Examples.Grover.Readout
--- THE PREVIOUS DESIGN'S VERIFIED ARITHMETIC.  `Shor.prog`'s `MAJ`/`majChain`/
---    `umaChainRev`/`adder` ARE the Cuccaro tree; reuse it, never re-derive it.
+-- The previous design's verified arithmetic.  `Shor.prog`'s `MAJ`/`majChain`/
+--    `umaChainRev`/`adder` are the Cuccaro tree; reuse it, never re-derive it.
 import FormalRV.Arithmetic.Cuccaro.CuccaroAdderCorrectness
--- for `cuccaro_target_val_testBit` / `cuccaro_read_val_testBit`: the BITWISE form
+-- for `cuccaro_target_val_testBit` / `cuccaro_read_val_testBit`: the bitwise form
 -- the corpus's `ensures` cells are written in.
 import FormalRV.Arithmetic.Adder.Cuccaro
--- for `cuccaro_maj_chain_inv` and `_after_chain_eq_id` — the INVERSE chain lives here,
+-- for `cuccaro_maj_chain_inv` and `_after_chain_eq_id` — the inverse chain lives here,
 -- not in `CuccaroFull.lean` alongside the forward one.
 import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRStyle
 import FormalRV.Arithmetic.Cuccaro.CuccaroCompare
@@ -47,9 +47,9 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The program and spec halves, from the file
 
-REBUILD MARKER: a `.prog` edit does NOT invalidate this olean — the file is not a Lean
-dependency. After editing `Shor.prog`, change THIS file (not just `touch` it: lake hashes
-content) or the constants below silently keep the OLD parse. -/
+Rebuild marker: a `.prog` edit does not invalidate this olean — the file is not a Lean
+dependency. After editing `Shor.prog`, change this file (not just `touch` it: lake hashes
+content) or the constants below silently keep the old parse. -/
 
 prog_env shGadgets from "FormalRV/Examples/Shor/Shor.prog"
 qparmspec_defs shDefs from "FormalRV/Examples/Shor/Shor.prog"
@@ -118,14 +118,14 @@ theorem shMAJinvReq_present : (shMAJinvReq.assumes.isSome && shMAJinvReq.ensures
 
 Three cells, all `basis → basis`, all through `BasisRail.specTriple_of_basis_relabel`.
 `swapW` and `qubitSwap` are the same three-CNOT cell under two names; `MAJ` is the primer's cell
-with `cw` for `cin` and its `define` table taken from THIS file (`shDefs`).
+with `cw` for `cin` and its `define` table taken from this file (`shDefs`).
 
 These rows are the reason `Shor.prog`'s seventeen bad wire references were found: the
 lowering pins below do not hold against the old bodies.  `MAJ` lowered to `CCX (off+A) (off+B) 0`
 — carry wire pinned to qubit 0 — and `shMaj_lower` is what refused it.
 
-AND A BUILD TRAP: a `.prog` edit does NOT invalidate this module's olean, and `lake` hashes
-CONTENT so a bare `touch` does not either.  The pins passed against a STALE parse until this file
+And a build trap: a `.prog` edit does not invalidate this module's olean, and `lake` hashes
+content so a bare `touch` does not either.  The pins passed against a stale parse until this file
 itself was changed. -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
@@ -424,7 +424,7 @@ theorem shMaj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
   rw [writer_tensor_is_mul, writer_tensor_is_mul,
       writer_ketE_is_padBand, writer_ketE_is_padBand, writer_ketE_is_padBand, hwa, hwb, hwc]
   simp only [padBand, List.zipIdx, List.foldl, one_mul]
-  -- the three ensures bits ARE the three evolved wires
+  -- the three ensures bits are the three evolved wires
   have ea : Nat.testBit (toN (SExpr.evalF shDefs (F+1) cc
       ((SExpr.var "u").xor (SExpr.var "w")))) 0 = f3 A := by
     rw [hf3A]
@@ -461,10 +461,10 @@ theorem shMaj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
 /-! ## §5 `UMA` and `MAJinv` — the adder's other two cells
 
 Same three-gate shape as `MAJ`, and neither needs a `define`: their `ensures` is written in `⊕`
-and `*` directly.  `val_xor` / `val_mul_var` / `val_var` below reduce ANY such expression to a `Nat`
+and `*` directly.  `val_xor` / `val_mul_var` / `val_var` below reduce any such expression to a `Nat`
 one, and are reusable across the whole corpus — every `⊕`/`*` `ensures` goes through them.
 
-`u * v` is AND only because the binders bound `u`,`v` below 2.  The proof does not assume it: the
+`u * v` is and only because the binders bound `u`,`v` below 2.  The proof does not assume it: the
 eight-way `rcases` on `u,v,w ∈ {0,1}` is what discharges it, so a binder that ever widened would
 break this and not silently mean something else. -/
 
@@ -560,7 +560,7 @@ theorem uma_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
   have hu := val_var de fuel cc "u" ju hlu
   have hv := val_var de fuel cc "v" jv hlv
   have hw := val_var de fuel cc "w" jw hlw
-  -- the three ensures VALUES
+  -- the three ensures values
   have vC : toN (SExpr.evalF de fuel cc eC) = Nat.xor jw (ju * jv) := by
     rw [val_xor, hw, val_mul_var de fuel cc ju jv hlu hlv]
   have vA : toN (SExpr.evalF de fuel cc eA) = Nat.xor ju (Nat.xor jw (ju * jv)) := by
@@ -651,7 +651,7 @@ theorem majinv_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
   have hu := val_var de fuel cc "u" ju hlu
   have hv := val_var de fuel cc "v" jv hlv
   have hw := val_var de fuel cc "w" jw hlw
-  -- the three ensures VALUES
+  -- the three ensures values
   have vC : toN (SExpr.evalF de fuel cc eC) = Nat.xor jw (ju * jv) := by
     rw [val_xor, hw, val_mul_var de fuel cc ju jv hlu hlv]
   have vA : toN (SExpr.evalF de fuel cc eA) = Nat.xor ju (Nat.xor jw (ju * jv)) := by

@@ -105,7 +105,7 @@ The boundary case was proof-engineering debt without conceptual content. For
 `r_found_1`'s use, the non-boundary hypothesis is always satisfied (via
 N_step + dens_eq_r_at_convs_eq_kr arguments).
 
-Hypothesis `¬ TerminatedAt (n+1)` IMPLIES:
+Hypothesis `¬ TerminatedAt (n+1)` implies:
 - `¬ TerminatedAt 0` (by terminated_stable contrapositive),
 - hence `o % (2^m) ≠ 0` (non-divisibility, via nondiv_of_not_terminated_zero),
 - and `¬ TerminatedAt n` (also by contrapositive), letting us apply strong. -/

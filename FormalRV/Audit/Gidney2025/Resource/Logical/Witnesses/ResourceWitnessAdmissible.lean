@@ -128,7 +128,7 @@ theorem gidney2025_requires_names_the_prime_arrays :
       ∧ pMentions "Pm1" gAdmTopReq.requires = true
       ∧ pMentions "pAt" gAdmTopReq.requires = true := ⟨rfl, rfl, rfl⟩
 
-/-- …and the CONTROL that says the detector has teeth.  Without this the theorem above is
+/-- …and the control that says the detector has teeth.  Without this the theorem above is
     satisfied just as well by a `pMentions` that returns `false` for everything. -/
 theorem gidney2025_mentions_detector_has_teeth :
     pMentions "cl" gAdmTopReq.requires = true
@@ -144,10 +144,10 @@ theorem gidney2025_mentions_detector_has_teeth :
 functions the table laws name, and `tbarW` its bit transposition, so the two table conjuncts hold
 for every index at once (`leaf57_holds`, `leaf58_holds`); nothing is enumerated. -/
 
-/-- THE ADMISSIBLE CONTEXT: the witness point with its constructed tables. -/
+/-- The admissible context: the witness point with its constructed tables. -/
 noncomputable def gAdmCtx : Ctx := admCtx tanfW tbarW
 
-/-- **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` HOLDS AT THE WITNESS**, at every fuel
+/-- **Every conjunct of the actual parsed `requires` holds at the witness**, at every fuel
 above 400 (the table laws' `lookupVal` needs `anfFuel 4 17 16 + 2 = 311`). -/
 theorem gidney2025_admissible_point_satisfies_its_parsed_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 400) gAdmCtx gAdmTopReq.requires :=
@@ -187,7 +187,7 @@ theorem gidney2025_column_is_satisfiable_at_the_admissible_point :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num)
 
-/-- **THE ADMISSIBILITY POINT IS THE COLUMN'S POINT.**  `gAdmCtx`'s variables are the column
+/-- **The admissibility point is the column's point.**  `gAdmCtx`'s variables are the column
 context's, verbatim, with the thirteen layout names and the four instance parameters appended,
 and its arrays are the column context's arrays with the two instance arrays appended. -/
 theorem gAdmCtx_extends_the_column_context :
@@ -202,8 +202,8 @@ theorem gAdmCtx_extends_the_column_context :
 (`Pmod = pAtN`, `Gpr = gpAtN`, `DLW = dwW`). -/
 theorem gAdmCtx_tables : admTables.At gAdmCtx := adm_tables tanfW tbarW
 
-/-- THE THREE HYPOTHESES `gidney2025_R_count_parsed_holds` NEEDS AND THIS BLOCK DOES NOT STATE,
-    HOLDING AT THE WITNESS: `pAt(i) − 1 < 2^cl` over the prime table, and the `Pmod`/`Pm1` array
+/-- The three hypotheses `gidney2025_R_count_parsed_holds` needs and this block does not state,
+    holding at the witness: `pAt(i) − 1 < 2^cl` over the prime table, and the `Pmod`/`Pm1` array
     channel the elaborated program reads. -/
 theorem gidney2025_three_absent_callee_preconditions_hold_at_the_witness :
     65171 ≤ 2 ^ 18

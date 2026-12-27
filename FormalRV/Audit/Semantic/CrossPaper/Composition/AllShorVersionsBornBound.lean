@@ -67,7 +67,7 @@ theorem gidney2025_parse_shape :
   ⟨_, _, _, rfl, rfl, rfl⟩
 
 open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq) in
-/-- **GIDNEY 2025's ROW IS A BORN BOUND ON ITS LOWERED PROGRAM.** -/
+/-- **Gidney 2025's row is a born bound on its lowered program.** -/
 theorem gidney2025_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -89,7 +89,7 @@ theorem ge2021_parse_shape :
   ⟨_, _, _, rfl, rfl, rfl⟩
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq) in
-/-- **GIDNEY–EKERÅ 2021's ROW IS A BORN BOUND ON ITS LOWERED PROGRAM.** -/
+/-- **Gidney–Ekerå 2021's row is a born bound on its lowered program.** -/
 theorem ge2021_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)
@@ -111,7 +111,7 @@ theorem cainxu2026_parse_shape :
   ⟨_, _, _, rfl, rfl, rfl⟩
 
 open FormalRV.Audit.CainXu2026.ProgramProof (cxTopReq) in
-/-- **CAIN–XU 2026's ROW IS A BORN BOUND ON ITS LOWERED PROGRAM.** -/
+/-- **Cain–Xu 2026's row is a born bound on its lowered program.** -/
 theorem cainxu2026_row_is_a_born_bound
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)
     (pre : Assertion) (pr : SProp') (bound : SExpr)

@@ -205,7 +205,7 @@ theorem emx_lower (dim G wE xw rb nM cb : Nat) (aenv : ArrEnv) (eenv venv : VarE
     (by simp [emNEg, nexpr_eval]) (fun _ ↦ by simp [nexpr_eval]) (fun _ ↦ by simp [nexpr_eval])
     (fun _ ↦ by simp [nexpr_eval]) venv aenv
 
-/-- **`cxExpMeasure`, THE PARSED CALL AND ITS ROW** -/
+/-- **`cxExpMeasure`, the parsed call and its row** -/
 theorem emx_parsedCall (F G dim wE xw rb nM cb : Nat) (c : Ctx)
     (hc : Binds c (emBinds dim wE xw rb nM cb)) (hG : EMGeom dim wE xw rb nM cb)
     (aenv : ArrEnv) (eenv venv : VarEnv) :

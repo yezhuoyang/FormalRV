@@ -225,14 +225,14 @@ theorem QPE_MMI_correct_relaxed
 
 `Shor_correct_var_relaxed` below concludes about `probability_of_success`, which is hard-wired to
 `prob_partial_meas … (Shor_final_state …)`.  Its ~90-line body touches that concrete object in only
-FOUR places — the integrand, its non-negativity, the per-term peak bound, and the final `unfold`.
+four places — the integrand, its non-negativity, the per-term peak bound, and the final `unfold`.
 Everything else (the `s_closest` subset/injectivity step, the totient count, the Euler bound) is
 object-independent.
 
-So the assembly is stated ONCE, over an abstract per-outcome probability `P`, and
+So the assembly is stated once, over an abstract per-outcome probability `P`, and
 `Shor_correct_var_relaxed` becomes a one-line instance.  A second lane that computes its own
 per-outcome probability — e.g. the `.prog` `outcomes` column, whose record-band Born read is
-`(1/r)·Σ_s qpe_prob` by `OutcomesOrbit.shorBandRead_eq_avg_qpe_prob` — instantiates THIS rather
+`(1/r)·Σ_s qpe_prob` by `OutcomesOrbit.shorBandRead_eq_avg_qpe_prob` — instantiates this rather
 than re-deriving the totient argument. -/
 theorem shor_bound_of_peak
     (a r N m n : Nat) (P : Nat → ℝ)
@@ -335,7 +335,7 @@ theorem shor_bound_of_peak
           Finset.sum_le_sum h_step2
     _ ≤ ∑ x ∈ Finset.range (2^m), f x := h_step1
 
-/-- `Shor_correct_var_relaxed` is now the `P := prob_partial_meas …` INSTANCE of the generic
+/-- `Shor_correct_var_relaxed` is now the `P := prob_partial_meas …` instance of the generic
 assembly — same statement, one line, no second copy of the totient argument. -/
 theorem Shor_correct_var_relaxed
     (a r N m n anc : Nat) (u : Nat → FormalRV.SQIRPort.BaseUCom (n + anc))

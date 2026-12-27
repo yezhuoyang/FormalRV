@@ -40,7 +40,7 @@ theorem N_gt_one : 1 < FormalRV.Shor.Witness.RSA2048.N :=
 
 /-! ## §1  The context of a point -/
 
-/-- THE CONTEXT OF A POINT: its variables `params`, the constructed tables `Tanf`/`Tbar`, the
+/-- The context of a point: its variables `params`, the constructed tables `Tanf`/`Tbar`, the
 instance arrays of `TB` (`Pmod = TB.pr`, `Pm1 = TB.pr - 1`, `Gpr = TB.gr`, `DLW = TB.dw`), and the
 record base `rb` at the program's declared width. -/
 noncomputable def pointCtx (params : List (String × Nat)) (tanf tbar : Nat → Nat) (TB : Tables)

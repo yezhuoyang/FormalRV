@@ -23,16 +23,16 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 /-! ## §13 `rzLadder` — a relative phase on a superposition input
 
-**THE `assumes` IS A SUPERPOSITION ON PURPOSE, AND THAT IS WHAT GIVES THE ROW CONTENT.**
-`ExB_HPhase.lean`'s defect list records it as **D6**: on a BASIS input an `Rz` ladder's phase is
+**The `assumes` is a superposition on purpose, and that is what gives the row content.**
+`ExB_HPhase.lean`'s defect list records it as **D6**: on a basis input an `Rz` ladder's phase is
 global, the density does not see it, and a verification stated that way is content-free.  (That is
 `BasisRail.toVec_outer_phase_blind`, found independently on this rail.)  `|0⟩ + |1⟩` is exactly
 the case where the phase survives, and `ExB.rzChainU_relative_phase` is the theorem for it.
 
-THE ANGLE CONVENTION, CHECKED RATHER THAN ASSUMED.  `Circ.Rz q k` lowers to
+The angle convention, checked rather than assumed.  `Circ.Rz q k` lowers to
 `BaseUCom.Rz (-(π / 2^k)) q` (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so `n` copies accumulate `-nπ/2^j`;
 and the spec's `ω(-n, 2^(j+1))` is `exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  They agree — but the
-SIGN is the part that had to be looked up, not guessed. -/
+sign is the part that had to be looked up, not guessed. -/
 
 qparmspec_def rzLadderReq from "FormalRV/Examples/Primer/primer.prog" for "rzLadder"
 
@@ -53,12 +53,12 @@ theorem rzLadder_ensures : rzLadderReq.ensures
         (.smul (.omega (.neg (.var "n")) ((SExpr.lit 2).pow ((SExpr.var "j").add (SExpr.lit 1))))
           (.w (.ketConst true (.one .q (.var "q0")))))) } := rfl
 
-/-- **THE CORPUS'S `rzLadder` IS `ExB.rzLadder`** — the same term, by `rfl`. -/
+/-- **The corpus's `rzLadder` is `ExB.rzLadder`** — the same term, by `rfl`. -/
 theorem rzLadder_body_is_ExB :
     (primerGadgets.find? (fun d => d.name == "rzLadder")).map GadgetDef.body
       = some (FormalRV.QParam.ExB.rzLadder "q0" "n" "i" (.var "j")) := rfl
 
-/-- …and it lowers to the shipped phase chain, at a CONSTANT angle: the index expression is
+/-- …and it lowers to the shipped phase chain, at a constant angle: the index expression is
     `j`, which the loop binder `i` does not touch. -/
 theorem rzLadder_lower (dim : Nat) (env : VarEnv) (f Q N J : Nat)
     (hq : (GExpr.var "q0").eval env [] = Q) (hn : (GExpr.var "n").eval env [] = N)
@@ -76,17 +76,17 @@ theorem rzLadder_lower (dim : Nat) (env : VarEnv) (f Q N J : Nat)
         (by decide) Q N hq hn, hth]
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
-/-- **`rzLadder` MEETS ITS SPEC**, ∀ `dim`, ∀ `n`, ∀ `q0 < dim`, ∀ rotation index `j`.
+/-- **`rzLadder` meets its spec**, ∀ `dim`, ∀ `n`, ∀ `q0 < dim`, ∀ rotation index `j`.
 
 `n` `Rz`s on one wire multiply the `|1⟩` branch by `exp(i·Σθ)` and leave `|0⟩` alone — that is
 `ExB.rzChainU_relative_phase`, and this row is the join of it to the parse.
 
-THE ANGLE CONVENTION IS THE WHOLE ARITHMETIC CONTENT.  `Circ.Rz q j` lowers to angle
+The angle convention is the whole arithmetic content.  `Circ.Rz q j` lowers to angle
 `-(π/2^j)`, so `n` copies give `-nπ/2^j`; the spec's `ω(-n, 2^(j+1))` is
 `exp(2πi·(-n)/2^(j+1)) = exp(-iπn/2^j)`.  Equal — checked against `Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`, not
 assumed.
 
-The `assumes` is a SUPERPOSITION, which is what gives the row content: on a basis input this
+The `assumes` is a superposition, which is what gives the row content: on a basis input this
 ladder's phase would be global and the density would not see it (`ExB`'s defect D6, and
 `BasisRail.toVec_outer_phase_blind`). -/
 theorem rzLadder_correct (F : Nat) (c : Ctx) (dim Q N J : Nat) (hQ : Q < dim) (hd : 0 < dim)
@@ -159,11 +159,11 @@ theorem rzLadder_correct (F : Nat) (c : Ctx) (dim Q N J : Nat) (hQ : Q < dim) (h
   field_simp
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
-/-- **THE ANTI-VACUITY WITNESS**, at `q0 = 0`, `n = 1`, `j = 0`, `dim = 1`.
+/-- **The anti-vacuity witness**, at `q0 = 0`, `n = 1`, `j = 0`, `dim = 1`.
 
 `n = 1` and `j = 0`, not `n = 0`: at `n = 0` the chain is `cskip` and the row holds for the
 trivial reason.  At `j = 0` the angle is `-π` — the gate is `Z` — and `ω(-1, 2) = exp(-iπ) = -1`,
-so the instance really says `|0⟩ + |1⟩ ↦ |0⟩ − |1⟩`.  That is the phase SURVIVING, which is the
+so the instance really says `|0⟩ + |1⟩ ↦ |0⟩ − |1⟩`.  That is the phase surviving, which is the
 whole point of stating this row on a superposition. -/
 theorem rzLadder_row_is_satisfiable (F : Nat) :
     specTriple rzLadderReq primerDefs F
@@ -174,11 +174,11 @@ theorem rzLadder_row_is_satisfiable (F : Nat) :
 
 /-! ## §14 `rungCell` — a controlled phase, and a global one
 
-Both `assumes` and `ensures` name the SAME basis state, differing by a scalar, so this is §14's
+Both `assumes` and `ensures` name the same basis state, differing by a scalar, so this is §14's
 `specTriple_of_phase_eigen` shape exactly — the `embedU` arm, which needs no `0 < dim`.
 
-`Circ.ctrl q (.Rz t k)` HAS ITS OWN LOWERING ARM (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), ahead of the
-general `.ctrl` arm, and the emitted term is DEFINITIONALLY `BaseUCom.controlled_Rz` — so
+`Circ.ctrl q (.Rz t k)` has its own lowering arm (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), ahead of the
+general `.ctrl` arm, and the emitted term is definitionally `BaseUCom.controlled_Rz` — so
 `QPE.controlled_Rz_acts_on_basis_correct` is the eigenvector fact, already proved. -/
 
 qparmspec_def rungCellReq from "FormalRV/Examples/Primer/primer.prog" for "rungCell"
@@ -204,7 +204,7 @@ theorem rungCell_ensures : rungCellReq.ensures
           (.ketE (.var "u") (.one .q (((SExpr.var "base").add (.lit 1)).add (.var "k"))))
           (.ketE (.var "v") (.one .q (.var "base")))))) } := rfl
 
-/-- **…AND IT LOWERS TO `controlled_Rz`** — the dedicated arm's emitted term IS that
+/-- **…and it lowers to `controlled_Rz`** — the dedicated arm's emitted term is that
     constant, so this is `rfl` once the `0 +` offsets are normalised. -/
 theorem rungCell_lower (dim : Nat) (env : VarEnv) (B K : Nat)
     (hb : (GExpr.var "base").eval env [] = B) (hk : (GExpr.var "k").eval env [] = K) :
@@ -225,18 +225,18 @@ theorem rungCell_lower (dim : Nat) (env : VarEnv) (B K : Nat)
   rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
-/-- **`rungCell` MEETS ITS SPEC**, ∀ `dim`, ∀ `base`, ∀ `k`, ∀ `u v < 2`.
+/-- **`rungCell` meets its spec**, ∀ `dim`, ∀ `base`, ∀ `k`, ∀ `u v < 2`.
 
-A controlled `Rz` is DIAGONAL: it multiplies the basis state by `exp(iλ)` exactly when both wires
+A controlled `Rz` is diagonal: it multiplies the basis state by `exp(iλ)` exactly when both wires
 carry `1`, and by `1` otherwise.  That is `SQIRPort.controlled_Rz_acts_on_basis_correct`, and the
 row is the join of it to the parse.
 
-THE ANGLE AGAIN, CHECKED: `Circ.Rz t (k+1)` contributes `λ = -(π/2^(k+1))`, and the spec's
+The angle again, checked: `Circ.Rz t (k+1)` contributes `λ = -(π/2^(k+1))`, and the spec's
 `ω(-(u·v), 2^(k+2))` is `exp(-2πi·uv/2^(k+2)) = exp(-iπ·uv/2^(k+1))`.  At `u = v = 1` that is
 `exp(iλ)`; otherwise `uv = 0` and both sides are `1`.
 
-THIS IS A GLOBAL PHASE, so `specTriple` cannot see it
-(`BasisRail.toVec_outer_phase_blind`) — which is why the driver takes the EIGENVECTOR equation
+This is a global phase, so `specTriple` cannot see it
+(`BasisRail.toVec_outer_phase_blind`) — which is why the driver takes the eigenvector equation
 and this row really does pin the parsed scalar. -/
 theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < dim)
     (hb : ∀ (z w : ℂ), SExpr.evalF primerDefs F ((c.withVar "u" z).withVar "v" w)
@@ -286,7 +286,7 @@ theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < 
       FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim (B + 1 + K) B
         (by omega) (by omega) (by omega) _ g, hgq, hgt]
   congr 1
-  -- the parsed `ω` IS that eigenvalue
+  -- the parsed `ω` is that eigenvalue
   have h2 : ((2 : ℂ)) ^ ((K : Nat) + 2) ≠ 0 := pow_ne_zero _ (by norm_num)
   have homega : SExpr.evalF primerDefs F cc
         (SExpr.omega (SExpr.neg ((SExpr.var "u").mul (SExpr.var "v")))
@@ -335,7 +335,7 @@ theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < 
       ring
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
-/-- **THE ANTI-VACUITY WITNESS**, at `base = 0`, `k = 0`, `dim = 2`.
+/-- **The anti-vacuity witness**, at `base = 0`, `k = 0`, `dim = 2`.
 
 At `k = 0` the angle is `-π/2` — the gate is a controlled-`S` — and `ω(-1, 4) = exp(-iπ/2) = -i`,
 so the `u = v = 1` branch really multiplies by `-i`.  A witness at a `k` where the phase collapsed
@@ -350,12 +350,12 @@ theorem rungCell_row_is_satisfiable (F : Nat) :
 
 /-! ## §15 `mz` — the corpus's first release row, and its first measuring one
 
-Every row above this one is a UNITARY conjugation.  `mz` measures, and the point of the gadget is
+Every row above this one is a unitary conjugation.  `mz` measures, and the point of the gadget is
 that the measured wire comes back to `|0⟩` *whatever amplitudes it carried* — which is why the
 `ensures` is proved below without ever evaluating `cos(theta)`, `sin(theta)` or
 `ω(phaseNum, phaseDen)`.  The release calculus already had this; the row is the weld.
 
-**`gadget mz`'s BODY *IS* `Circ.mzInto`.**  `measure q0 ↦ c[cb]` + `when c[cb]: X(q0)` parses to
+**`gadget mz`'s body *is* `Circ.mzInto`.**  `measure q0 ↦ c[cb]` + `when c[cb]: X(q0)` parses to
 `Circ.measure (.var "q0") (.var "cb") ⨾ Circ.cif (.var "cb") (.X (.var "q0"))` (`#eval`'d, not
 guessed), which is `Circ.mzInto` unfolded, and `zeroAt_mzInto_cell` is stated at exactly that pair
 of `Com.meas`es.  So the whole mathematical content is borrowed and the row is the
@@ -384,11 +384,11 @@ qparmspec_def mzReq from "FormalRV/Examples/Primer/primer.prog" for "mz"
 
 theorem mz_binders : mzReq.binders = [] := rfl
 
-/-- The `ensures` is a bare WRITER, so `specTriple` takes its `satisfiesWriter` branch. -/
+/-- The `ensures` is a bare writer, so `specTriple` takes its `satisfiesWriter` branch. -/
 theorem mz_ensures : mzReq.ensures
     = some { ket := .w (.ketConst false (.one .q (.var "q0"))) } := rfl
 
-/-- **AND THE `assumes` IS NOT** — a two-term superposition with a root-of-unity phase on the
+/-- **And the `assumes` is not** — a two-term superposition with a root-of-unity phase on the
     `|1⟩` leg.  Pinned because the proof below deliberately never evaluates any of it. -/
 theorem mz_assumes : mzReq.assumes
     = some { ket := (Ket.smul (SExpr.cos (SExpr.var "theta"))
@@ -397,9 +397,9 @@ theorem mz_assumes : mzReq.assumes
                                 (SExpr.sin (.var "theta")))
                         (.w (.ketConst true (.one .q (.var "q0"))))) } := rfl
 
-/-- **`mz` LOWERS TO THE TWO `Com.meas`es `zeroAt_mzInto_cell` IS ABOUT.**
-    Note the asymmetry, which is `toBaseCom`'s and not a typo: the QUBIT index carries `off`, the
-    RECORD index does not (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  It is the arm-for-arm image of `Circ.runAt`
+/-- **`mz` lowers to the two `Com.meas`es `zeroAt_mzInto_cell` is about.**
+    Note the asymmetry, which is `toBaseCom`'s and not a typo: the qubit index carries `off`, the
+    record index does not (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).  It is the arm-for-arm image of `Circ.runAt`
     and is pinned by `EmbedIsAMap`'s `RecordFree`; it holds for programs and gadgets alike.
     The record index is the caller-supplied `CB`, so the asymmetry is visible in the statement. -/
 theorem mz_lower (dim Q CB off : Nat) :
@@ -412,23 +412,23 @@ theorem mz_lower (dim Q CB off : Nat) :
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix in
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt) in
 open FormalRV.Examples.MeasAdder.Ancilla (zeroAt_mzInto_cell) in
-/-- **`mz` MEETS ITS `ensures` — THE MEASURED WIRE IS RELEASED TO `|0⟩`**, ∀ `dim`, ∀ `q0`,
-and at EVERY amplitude the `assumes` can carry.
+/-- **`mz` meets its `ensures` — the measured wire is released to `|0⟩`**, ∀ `dim`, ∀ `q0`,
+and at every amplitude the `assumes` can carry.
 
 The three steps, all borrowed: the input is `|0⟩` at the record wire (wire `CB` lies outside the
 band `q[q0] = [Q]` because `Q + 1 ≤ CB`, and `Ket.toVec`'s ambient assignment is `fun _ => false`),
 `zeroAt_mzInto_cell` runs the release, and `satisfiesWriter_ketConst_of_support` turns the one-sided
 support into the writer.  `outer_conjTranspose` discharges the Hermiticity side condition.
 
-**THE `theta`/`phaseNum`/`phaseDen` PARAMETERS ARE NEVER EVALUATED, ON PURPOSE.**  `hv` pushes the
-projector through `toVec_add` and both `toVec_smul`s and lands on the two BASIS legs; the scalars
+**The `theta`/`phaseNum`/`phaseDen` parameters are never evaluated, on purpose.**  `hv` pushes the
+projector through `toVec_add` and both `toVec_smul`s and lands on the two basis legs; the scalars
 ride along untouched.  A proof that needed their values would be claiming something the gadget does
 not do — and would not survive the `assumes` being reparameterised.
 
-**THE TWO ARITHMETIC HYPOTHESES ARE THE BLOCK'S OWN `requires`, CONJUNCT FOR CONJUNCT**:
+**The two arithmetic hypotheses are the block's own `requires`, conjunct for conjunct**:
 `hCBd` is `cb + 1 ≤ dim` and `hQCB` is `q0 + 1 ≤ cb`.  The remaining two conjuncts are not needed
-and are not assumed — `q0 < dim` FOLLOWS from these two, and `0 < phaseDen` guards an amplitude
-this proof never looks at.  There is deliberately NO hypothesis about `cb`'s *value* in `c`:
+and are not assumed — `q0 < dim` follows from these two, and `0 < phaseDen` guards an amplitude
+this proof never looks at.  There is deliberately no hypothesis about `cb`'s *value* in `c`:
 `assumes` and `ensures` name `Space.q` only, so `CB` enters through the `Com` and nowhere else. -/
 theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
     (hQ : toN (SExpr.evalF de fuel c (SExpr.var "q0")) = Q)
@@ -446,7 +446,7 @@ theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
   have hQne : Q ≠ CB := by omega
   have hw : Band.wires de fuel c (Band.one Space.q (SExpr.var "q0")) = [Q] := by
     simp [Band.wires, hQ]
-  -- BOTH basis legs read `false` at the record wire `CB`: `ketConst` writes only its own band, and
+  -- Both basis legs read `false` at the record wire `CB`: `ketConst` writes only its own band, and
   -- that band is `[Q]` with `Q ≠ CB`.
   have hb : ∀ bit : Bool,
       basisOf de fuel c (Writer.ketConst bit (Band.one Space.q (SExpr.var "q0")))
@@ -467,7 +467,7 @@ theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
     rw [← Matrix.mul_assoc, hv]
   unfold specTriple
   rw [mz_binders]
-  -- the residual `underBinders … []` is DEFINITIONALLY the body but `rw` cannot see through it.
+  -- the residual `underBinders … []` is definitionally the body but `rw` cannot see through it.
   show satisfiesWriter de fuel c dim
       (Writer.ketConst false (Band.one Space.q (SExpr.var "q0")))
       (c_eval _ (Ket.toVec de fuel c dim KA * (Ket.toVec de fuel c dim KA)ᴴ))
@@ -479,11 +479,11 @@ theorem mz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim Q CB : Nat)
   subst hqQ
   exact zeroAt_mzInto_cell dim q CB hQne _ hz
 
-/-- **THE ANTI-VACUITY WITNESS**, at `q0 = 1`, `cb = 2`, `dim = 4` — and the lowering is SUPPLIED
+/-- **The anti-vacuity witness**, at `q0 = 1`, `cb = 2`, `dim = 4` — and the lowering is supplied
     by `mz_lower` rather than assumed, so the row is a theorem about the circuit the file really
     parses to, not about a hand-built `Com`.
 
-    **NOT SAMPLED AT A DEGENERATE POINT.**  `q0 = 1` rather than `0`, so the measured wire is not
+    **Not sampled at a degenerate point.**  `q0 = 1` rather than `0`, so the measured wire is not
     the ambient `0`; `cb = 2 ≠ q0`, so the record slot is a genuinely different wire and the `cif`
     can fire; and `dim = 4 > cb + 1`, so the projector is not at the last wire.  The second of
     these is a conjunct of `requires`, and `mz_correct` demands it. -/
@@ -502,12 +502,12 @@ theorem mz_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
 /-! ## §Z  `gadgetPaper` — the last corpus block that could not be *stated*.
 
 `specTriple <Req> …` needs a `Req`, and this block had no `qparmspec_def`.  It does now, so the
-row is STATABLE.  It is not yet PROVABLE: `gp_none_arm` records that its `ensures` is a genuine
+row is statable.  It is not yet provable: `gp_none_arm` records that its `ensures` is a genuine
 superposition (`Σ x < 2^n . α(x) · (…)`), so `Assertion.asWriter` is `none` and `specTriple`
-dispatches to the FULL-`dim` density equality — which is false for this block, because it MEASURES
+dispatches to the full-`dim` density equality — which is false for this block, because it measures
 and leaves its record wire in a `[0.5, 0.5]` mixture while the data marginal is exact.
 A `Writer` cannot express a superposition, so the sound `some w` arm is unreachable for this
-block BY CONSTRUCTION and no `.prog` rewrite can move it there — unlike `groverProgram`/`shor`,
+block by construction and no `.prog` rewrite can move it there — unlike `groverProgram`/`shor`,
 whose `ensures` could be (and were) repaired as writers.  The `none` arm itself has to be
 corrected; that is what `QParamMeaning.lean`'s own §1c docstring prescribes and what its dangling
 pointer to the never-written `specTripleStabilises` was for. -/
@@ -517,12 +517,12 @@ qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/primer.prog" for "ga
 /-- the `∀α` binder, and nothing else. -/
 theorem gadgetPaper_binders : gadgetPaperReq.binders.map Prod.fst = ["α"] := rfl
 
-/-- THE ARM.  `false` = the known-wrong full-`dim` density equality. -/
+/-- The arm.  `false` = the known-wrong full-`dim` density equality. -/
 theorem gadgetPaper_is_on_the_none_arm :
     (gadgetPaperReq.ensures.bind Assertion.asWriter).isSome = false := rfl
 
-/-- **THE BLOCK CLAIMS TO RESTORE ITS INPUT EXACTLY** — `assumes` IS `ensures`, by `rfl`.
-    That is what makes it a measurement-based kickback CANCELLATION and not a state map. -/
+/-- **The block claims to restore its input exactly** — `assumes` is `ensures`, by `rfl`.
+    That is what makes it a measurement-based kickback cancellation and not a state map. -/
 theorem gadgetPaper_assumes_eq_ensures : gadgetPaperReq.assumes = gadgetPaperReq.ensures := rfl
 
 theorem gadgetPaper_present :

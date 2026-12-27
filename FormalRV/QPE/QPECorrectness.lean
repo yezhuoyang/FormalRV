@@ -41,9 +41,9 @@ theorem real_QFTinv_layer_lifted_on_kron
         (wellTyped_real_QFTinv_layer m hm) ψc ψd]
   rw [uc_eval_real_QFTinv_layer_eq_IQFT_matrix m hm]
 
-/-- **HEADLINE: Lifted real-IQFT-layer on Fourier-weighted state.**
+/-- **Headline: Lifted real-IQFT-layer on Fourier-weighted state.**
 The arbitrary-n analogue of `real_QFTinv_on_fourier_weighted_kron_state_from_matrix_correct`,
-NOW UNCONDITIONAL: the `h_IQFT` hypothesis is discharged by
+now unconditional: the `h_IQFT` hypothesis is discharged by
 `uc_eval_real_QFTinv_layer_eq_IQFT_matrix`. -/
 theorem real_QFTinv_layer_on_fourier_weighted_kron_state
     {m anc : Nat} (hm : 0 < m) (θ : ℝ)
@@ -61,13 +61,13 @@ theorem real_QFTinv_layer_on_fourier_weighted_kron_state
   rw [real_QFTinv_layer_lifted_on_kron hm _ ψ]
   rw [IQFT_matrix_on_fourier_weighted_state m θ]
 
-/-- **HEADLINE: Unconditional real-QPE-layer single-eigenstate theorem.**
+/-- **Headline: Unconditional real-QPE-layer single-eigenstate theorem.**
 Given a data-register `ψ` that is a QPE eigenstate (i.e., each oracle
 `f i` acts on `ψ` as `qpeEigenvalue m i θ`), the `real_QPE_layer m anc f`
 applied to `|0^m⟩ ⊗ ψ` produces `kron_vec (qpe_phase_state m θ) ψ`.
 
-UNLIKE `real_QPE_on_eigenstate_from_IQFT_correct`, this theorem has
-NO `h_IQFT` hypothesis — the matrix correctness is now built into
+Unlike `real_QPE_on_eigenstate_from_IQFT_correct`, this theorem has
+no `h_IQFT` hypothesis — the matrix correctness is now built into
 `real_QFTinv_layer`'s definition via
 `uc_eval_real_QFTinv_layer_eq_IQFT_matrix`. -/
 theorem real_QPE_layer_on_eigenstate
@@ -93,7 +93,7 @@ These are the final wrappers: directly stated about the framework
 the polymorphic-lift bridge + the SQIRPort vs Framework bridge +
 the existing `real_QFTinv_layer_on_fourier_weighted_kron_state`. -/
 
-/-- **HEADLINE: Framework `QFTinv` (lifted) on Fourier-weighted kron state.**
+/-- **Headline: Framework `QFTinv` (lifted) on Fourier-weighted kron state.**
 Direct analogue of `real_QFTinv_layer_on_fourier_weighted_kron_state`,
 stated for the framework `QFTinv m : BaseUCom (m + anc)` (rather than
 the SQIRPort-lifted version). Proof: unfold `QFTinv`; apply the
@@ -121,7 +121,7 @@ theorem QFTinv_on_fourier_weighted_kron_state
         (real_QFTinv_layer_bridge m).symm]
   exact real_QFTinv_layer_on_fourier_weighted_kron_state hm θ ψ
 
-/-- **HEADLINE: `QPE_var` on QPE eigenstate (real IQFT).** The first
+/-- **Headline: `QPE_var` on QPE eigenstate (real IQFT).** The first
 fully-unconditional QPE eigenstate theorem for the framework
 `QPE_var` (which underlies `Shor_final_state`). Given a data-register
 eigenstate `ψ` with the standard QPE eigenvalue data on each oracle,
@@ -181,7 +181,7 @@ theorem qpeEigenvalue_reverse_index_eq_lsb
   push_cast
   ring
 
-/-- **HEADLINE: LSB-compatible QPE eigenstate theorem.** The natural
+/-- **Headline: LSB-compatible QPE eigenstate theorem.** The natural
 LSB-first analogue of `QPE_var_on_eigenstate_from_real_QFTinv`. Given a
 data-register eigenstate `ψ` with LSB-first eigenvalue weights
 (`uc_eval (f i) * ψ = exp(2π·I · 2^i · θ) • ψ` for each oracle index `i`),
@@ -223,11 +223,11 @@ theorem QPE_var_lsb_on_eigenstate_from_real_QFTinv
     ring
 /-! ## Clean headline aliases (the QPE correctness to audit). -/
 
-/-- **QPE — eigenstate correctness (THE headline, LSB-first).**  Running the
+/-- **QPE — eigenstate correctness (the headline, LSB-first).**  Running the
 QPE circuit `QPE_var_lsb m anc f` on `|0^m⟩ ⊗ ψ`, where `ψ` is a common
 eigenstate of the abstract oracle family with LSB-first eigenvalues
 `exp(2πi · 2^i · θ)`, produces exactly `qpe_phase_state m θ ⊗ ψ` — the ideal
-phase-register state.  The oracle `f` is a BLACK BOX (any `WellTyped` family
+phase-register state.  The oracle `f` is a black box (any `WellTyped` family
 with the eigenvalue property); modular exponentiation is just one instance. -/
 theorem qpe_on_eigenstate_correct
     {m anc : Nat} (hmanc : 0 < m + anc) (hm : 0 < m)

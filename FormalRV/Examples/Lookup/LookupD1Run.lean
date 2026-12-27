@@ -41,8 +41,8 @@ open Matrix
 
 /-! ## §A The net data unitary — `t1 ^= ct∧ad`, `t2 ^= ct∧¬ad`
 
-This is where `lookup` differs from `unaryQROMSegCoh` at a CONSTANT table: the two branches of
-the unary recursion write to two DIFFERENT position wires, so what survives the measure-uncompute
+This is where `lookup` differs from `unaryQROMSegCoh` at a constant table: the two branches of
+the unary recursion write to two different position wires, so what survives the measure-uncompute
 is a pair of Toffolis, not a `CNOT`. -/
 
 /-- the assignment the data half of one `d = 1` lookup block performs. -/
@@ -357,10 +357,10 @@ noncomputable def lkupCom : BaseCom 6 :=
           (Com.useq (Com.useq (Com.useq Com.cskip Com.cskip) (Com.embedU (BaseUCom.CNOT 1 2)))
             (Com.useq (Com.embedU (BaseUCom.CNOT 4 1)) (SegCohGeneric.blockComg 6 1 4 0 5))))))
 
-/-- **THE LOWERING IS THIS TERM** — `rfl` against `lkupC`. -/
+/-- **The lowering is this term** — `rfl` against `lkupC`. -/
 theorem lkupCom_pin : lkupC = lkupCom := rfl
 
-/-- **THE RUN OF THE WHOLE PROGRAM** — two equal-weight branches over the ONE record
+/-- **The run of the whole program** — two equal-weight branches over the one record
     wire `5`, over the common core `wD ∘ X(ctlW)`. -/
 theorem lkup_run (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
     (hv1 : BaseUCom.proj 1 6 false * v = v) (hv5 : BaseUCom.proj 5 6 false * v = v) :
@@ -401,7 +401,7 @@ theorem lkup_run (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
 
 /-! ## §J The spec — the two writers, off the parse -/
 
-/-- the `assumes` and the `ensures` differ in TWO places — the pos value AND the ctl bit
+/-- the `assumes` and the `ensures` differ in two places — the pos value and the ctl bit
     (`|0⟩` vs `|1⟩`, the program's leading `X(ctlW)`).  Both are parameters here. -/
 noncomputable def wrapWL (e : SExpr) (b : Bool) : Writer :=
   Writer.tensor
@@ -459,8 +459,8 @@ theorem outVecL_nf (jy : Nat) (g : ℕ → ℂ) :
 
 /-! ### the basis functions -/
 
-/-- **THE BASIS ASSIGNMENT A `wrapWL e b` WRITES, WIRE BY WIRE.**  The pos value stays an
-    UNEVALUATED `e` and the ctl bit an unevaluated `b`, so this one lemma serves both sides. -/
+/-- **The basis assignment a `wrapWL e b` writes, wire by wire.**  The pos value stays an
+    unevaluated `e` and the ctl bit an unevaluated `b`, so this one lemma serves both sides. -/
 theorem wrapWL_at (e : SExpr) (b : Bool) (jy : Nat) (g : ℕ → ℂ) (j : Nat) (i : Nat) :
     basisOf lkDefs 64 (cKL jy g j) (wrapWL e b) (fun _ => false) i
       = (if i = 0 then Nat.testBit j 0
@@ -481,8 +481,8 @@ theorem wrapWL_at (e : SExpr) (b : Bool) (jy : Nat) (g : ℕ → ℂ) (j : Nat) 
     have e4 : ¬ (i = 4) := by omega
     simp [e0, e1, e2, e3, e4]
 
-/-- **`xorLow(W, y, T[k])` AT `d = 1, W = 2` IS THE NAT XOR `y ^^^ T[k]`**, evaluated off
-    the parse (`find_xorLow`, `find_bit`), at every admitted `(y, k)`.  `T` is NON-constant here
+/-- **`xorLow(W, y, T[k])` at `d = 1, W = 2` is the NAT XOR `y ^^^ T[k]`**, evaluated off
+    the parse (`find_xorLow`, `find_bit`), at every admitted `(y, k)`.  `T` is non-constant here
     (`T[k] = k+1`), so the two leaves really are different circuits.
     the two `show ((2:ℂ) - 1) = 1` rewrites are what make the recursion terminate under `simp`:
     without them the `xorLow` unfolding never decides `2 - 1 - 1 = 0` and the goal grows a 64-deep
@@ -497,8 +497,8 @@ theorem xorValL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j < 
     norm_num [Int.emod_def, show Nat.xor 0 0 = 0 from rfl, show Nat.xor 0 1 = 1 from rfl,
       show Nat.xor 1 0 = 1 from rfl, show Nat.xor 1 1 = 0 from rfl] <;> rfl
 
-/-- **AND ON THE TWO POS WIRES IT IS THE ADDRESS-DEPENDENT WRITE** — wire `posBase`
-    flips on `¬k`, wire `posBase+1` on `k`.  That asymmetry IS the lookup. -/
+/-- **And on the two pos wires it is the address-dependent write** — wire `posBase`
+    flips on `¬k`, wire `posBase+1` on `k`.  That asymmetry is the lookup. -/
 theorem posOutL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j < 2) :
     Nat.testBit (toN (SExpr.evalF lkDefs 64 (cKL jy g j) xorEL)) 0
         = xor (Nat.testBit jy 0) (!(Nat.testBit j 0))
@@ -511,8 +511,8 @@ theorem yValL (jy : Nat) (g : ℕ → ℂ) (j : Nat) :
     toN (SExpr.evalF lkDefs 64 (cKL jy g j) (SExpr.var "y")) = jy := by
   simp [cKL, ctxAtL, ctxL, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
 
-/-- **THE `ensures` BASIS ASSIGNMENT IS THE `assumes` ONE WITH `X(ctlW)` THEN `wD`
-    APPLIED** — the exact composite the program lowers to. -/
+/-- **The `ensures` basis assignment is the `assumes` one with `X(ctlW)` then `wD`
+    applied** — the exact composite the program lowers to. -/
 theorem basis_relL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j < 2) (i : Nat) :
     basisOf lkDefs 64 (cKL jy g j) postWL (fun _ => false) i
       = dataF 4 0 3 2
@@ -529,7 +529,7 @@ theorem basis_relL (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) (j : Nat) (hj : j
     have e4 : ¬ (i = 4) := by omega
     simp [e0, e1, e2, e3, e4]
 
-/-- **THE `ensures` STATE IS THE PROGRAM'S DATA UNITARY APPLIED TO THE `assumes` STATE.** -/
+/-- **The `ensures` state is the program's data unitary applied to the `assumes` state.** -/
 theorem outVecL_is_wD (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) :
     outVecL jy g
       = wD 6 4 0 3 2 * (uc_eval (BaseUCom.X 4 : BaseUCom 6) * inVecL jy g) := by
@@ -550,7 +550,7 @@ theorem preAtL_false (jy : Nat) (g : ℕ → ℂ) (j w : Nat)
   rw [preWL, wrapWL_at]
   simp [h0, h2, h3]
 
-/-- **THE `assumes` STATE IS CLEAN ON THE ANCILLA AND THE RECORD WIRE** — the hypothesis
+/-- **The `assumes` state is clean on the ancilla and the record wire** — the hypothesis
     `lkup_run` needs, at both wires it needs it. -/
 theorem inVecL_supp (jy : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 6)
     (h0 : w ≠ 0) (h2 : w ≠ 2) (h3 : w ≠ 3) :
@@ -569,12 +569,12 @@ theorem lookupResidual_holds : lookupResidual := by
       (inVecL_supp jy g 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)),
     outVecL_is_wD jy hjy g]
 
-/-- **THE `lookup` ROW AT `d = 1`.**  `specTriple` at the program's own `Req`, the file's
+/-- **The `lookup` row at `d = 1`.**  `specTriple` at the program's own `Req`, the file's
     own `DefEnv`, the separated `d = 1` point (`LookupD1.lkup_requires_holds_at_the_point`), and
-    the REAL lowering `lkupC` — with NO hypothesis.
+    the real lowering `lkupC` — with no hypothesis.
 
-    **DELIBERATELY *NOT* `lookup_correct`.**  `ctxL` pins `d = 1`, `W = 2`, `dim = 6` and the
-    table `T[k] = k+1`.  Every `<block>_correct` in this corpus is GENERIC over `c : Ctx`, `dim`
+    **Deliberately *not* `lookup_correct`.**  `ctxL` pins `d = 1`, `W = 2`, `dim = 6` and the
+    table `T[k] = k+1`.  Every `<block>_correct` in this corpus is generic over `c : Ctx`, `dim`
     and the block's parameters, and this point is not; the row is `lookup_correct` only once it is
     generic in `d`, `W` and `T`. -/
 theorem lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6 lkupC :=
@@ -582,12 +582,12 @@ theorem lookup_row_at_d1 : specTriple lkLookupReq lkDefs 64 ctxL 6 lkupC :=
 
 /-! ## §L Controls — the row is not about a trivial channel
 
-`lookupResidual_holds` is an EQUATION that is proved, not a hypothesis, so it cannot be vacuous
+`lookupResidual_holds` is an equation that is proved, not a hypothesis, so it cannot be vacuous
 in the `unsatisfiable-hypothesis-passes-every-gate` sense.  The risk that remains is that the row
 is about a channel that does nothing.  Both halves of "it does something" are below. -/
 
-/-- **THE WRITE IS ADDRESS-DEPENDENT.**  With the control at `|1⟩`: address `0` flips pos wire
-    `posBase = 2` and leaves `3`; address `1` does the opposite.  A CONSTANT table cannot do this,
+/-- **The write is address-dependent.**  With the control at `|1⟩`: address `0` flips pos wire
+    `posBase = 2` and leaves `3`; address `1` does the opposite.  A constant table cannot do this,
     and it is exactly what `SegCohD2Run` (which runs at `T ≡ 1`) never exercises. -/
 theorem lkup_write_is_address_dependent :
     (dataF 4 0 3 2 (fun w => w == 4) 2 = true ∧ dataF 4 0 3 2 (fun w => w == 4) 3 = false)
@@ -623,7 +623,7 @@ theorem projFT (n w : Nat) : BaseUCom.proj w n false * BaseUCom.proj w n true = 
   show pad_u n w (proj0 * proj1) = 0
   rw [proj0_mul_proj1, pad_u_zero]
 
-/-- **THE PROGRAM'S LEADING `X(ctlW)` IS OBSERVABLE** — the `ensures` state is NOT the
+/-- **The program's leading `X(ctlW)` is observable** — the `ensures` state is not the
     `assumes` state, so `lookup_row_at_d1` is not a theorem about the identity channel. -/
 theorem lkup_flips_the_control (g : ℕ → ℂ) (hg : g 0 ≠ 0) : outVecL 0 g ≠ inVecL 0 g := by
   intro hcon
@@ -643,11 +643,11 @@ theorem lkup_flips_the_control_witness : outVecL 0 (fun _ => 1) ≠ inVecL 0 (fu
 
 /-! ## §M What generalising costs — measured, not guessed
 
-**THE LAYOUT HALF IS ALREADY GENERIC.**  Read the statements of §A–§H: `dataF`, `wD`, `wD_basis`,
+**The layout half is already generic.**  Read the statements of §A–§H: `dataF`, `wD`, `wD_basis`,
 `vU2`, `vU2_basis`, `branch0`, `branch1`, `recC1`–`recC4` and `block_run`, with the record step
 `SegCohGeneric.bodyMg`, `SegCohGeneric.bodyMg_basis`, `SegCohGeneric.bodyComg`,
 `SegCohGeneric.blockComg` and `SegCohGeneric.recC5g` (`Proof.lean`), are universally quantified
-over the width `n` AND over the six wire indices `an, ct, ad, t1, t2, r`, with side conditions that
+over the width `n` and over the six wire indices `an, ct, ad, t1, t2, r`, with side conditions that
 are only `< n` and pairwise distinctness — exactly what `lookup`'s own `requires` supplies
 (`addrBase + d ≤ ancBase`, `ancBase + d ≤ posBase`, `posBase + posStride*W ≤ ctlW`, `ctlW < dim`,
 `ctlW + 2^d ≤ dim`).
@@ -655,20 +655,20 @@ are only `< n` and pairwise distinctness — exactly what `lookup`'s own `requir
 nothing to generalise; `block_run_at_another_layout` below fires the same lemma at `dim = 12` and
 a disjoint wire assignment, so this is a checked claim and not a reading of the source.
 
-⇒ **THE THREE THINGS THAT ARE NOT GENERIC, IN INCREASING COST:**
+⇒ **the three things that are not generic, in increasing cost:**
 
-1. **`d`** — at `d = 1` the recursion is ONE block; at depth `d` it is a `2^d − 1`-node binary
+1. **`d`** — at `d = 1` the recursion is one block; at depth `d` it is a `2^d − 1`-node binary
    tree of them and the record band is `2^d − 1` wires wide, so `allMasks` has `2^(2^d−1)`
-   branches.  MEASURED on `lkProgC` itself at the non-constant table `T[k] = k+1`
+   branches.  Measured on `lkProgC` itself at the non-constant table `T[k] = k+1`
    (`lkup_fuel_and_band_grow_with_d`, plus `#eval` at `d = 3`):
    record band `[5]` / `[7,8,9]` / `[9,10,11,12,13,14,15]` at `d = 1,2,3`.
    `SegCohD2Run` already shows the shape of the answer: instantiate `block_run` once
    per node and fold with `branchSum_allMasks_cons`.  That is bookkeeping, not new mathematics —
-   but it is bookkeeping that must be done by INDUCTION on `d`, and see (3).
+   but it is bookkeeping that must be done by induction on `d`, and see (3).
 
-2. **`W` and the TABLE `T`** — the recursion's base case is
+2. **`W` and the table `T`** — the recursion's base case is
    `for 0 ≤ j < W: if (T[tOff+base] >> W−1−j) % 2 = 1: CX(ctlW, …)`.
-   The `if` is a `GPred` on the BITS of the table entry, so **the circuit's SHAPE is a function of
+   The `if` is a `GPred` on the bits of the table entry, so **the circuit's shape is a function of
    `T`**, and `elabAt` cannot produce a ground term at a symbolic `T` at all.  Generic `W`/`T`
    therefore does not mean "a harder proof of the same lemma": `wD` stops being a fixed
    three-gate product and becomes a `wordPop(W, T[k])`-long fold, and `wD_basis` becomes an
@@ -676,25 +676,25 @@ a disjoint wire assignment, so this is a checked claim and not a reading of the 
    the `W = 2` instance of exactly that induction, done by `interval_cases`).
    **This is the real blocker, and it is structural, not effort.**
 
-3. **THE FUEL** — `lkupC` is `((elabAt lkGadgets aenvL 16 envL lkProgC).toBaseCom …).get h` with
-   `h` a `rfl`-proof of `isSome`.  `16` is a NUMERAL (`elabat-fuel-must-be-a-numeral`); the ground
-   fuel is MEASURED to be exactly `6d + 10` — 16 / 22 / 28 at `d = 1,2,3` — so at symbolic `d`
-   `elabAt` does not reduce and even STATING the generic row needs (i) a fuel-monotonicity step
+3. **The fuel** — `lkupC` is `((elabAt lkGadgets aenvL 16 envL lkProgC).toBaseCom …).get h` with
+   `h` a `rfl`-proof of `isSome`.  `16` is a numeral (`elabat-fuel-must-be-a-numeral`); the ground
+   fuel is measured to be exactly `6d + 10` — 16 / 22 / 28 at `d = 1,2,3` — so at symbolic `d`
+   `elabAt` does not reduce and even stating the generic row needs (i) a fuel-monotonicity step
    and (ii) totality of `toBaseCom` proved by induction rather than by `rfl`.  `Elab.lean` §7b has
    the monotonicity; the totality induction does not exist.
 
-⇒ the cheapest genuine strengthening from here is **`d = 1`, `W = 2`, `T = [1,2]`, LAYOUT
-GENERIC** — a new `lookupResidual`-shaped `Prop` over a symbolic `envL`/`ctxL` pair.  §A–§H are
-already the whole proof of it; only §I–§K would be re-run.  It would still NOT be
+⇒ the cheapest genuine strengthening from here is **`d = 1`, `W = 2`, `T = [1,2]`, layout
+generic** — a new `lookupResidual`-shaped `Prop` over a symbolic `envL`/`ctxL` pair.  §A–§H are
+already the whole proof of it; only §I–§K would be re-run.  It would still not be
 `lookup_correct`, because `d` is what the ledger keys on. -/
 
-/-- the `d = 2` layout of the same PROGRAM (`ctlW = 6`, `dim = 10`, records `[7,8,9]`). -/
+/-- the `d = 2` layout of the same program (`ctlW = 6`, `dim = 10`, records `[7,8,9]`). -/
 def envL2 : VarEnv :=
   [("d", 2), ("W", 2), ("addrBase", 0), ("ancBase", 2), ("posBase", 4), ("posStride", 1),
    ("ctlW", 6)]
 
-/-- **THE FUEL AND THE RECORD BAND BOTH GROW WITH `d`, MEASURED ON `lkProgC` ITSELF** at the
-    NON-constant table.  Ground fuel `6d + 10` (16 at `d = 1` by `LookupD1.lkup_ground_fuel`,
+/-- **The fuel and the record band both grow with `d`, measured on `lkProgC` itself** at the
+    non-constant table.  Ground fuel `6d + 10` (16 at `d = 1` by `LookupD1.lkup_ground_fuel`,
     22 here, 28 at `d = 3` by `#eval`); record band `2^d − 1` wires (`[5]` / `[7,8,9]` /
     `[9,…,15]`).  This is the arithmetic behind blockers (1) and (3) above. -/
 theorem lkup_fuel_and_band_grow_with_d :
@@ -703,7 +703,7 @@ theorem lkup_fuel_and_band_grow_with_d :
       ∧ ListDriverLane.recLits (elabAt lkGadgets aenvL 22 envL2 lkProgC) = [7, 8, 9] :=
   ⟨⟨rfl, rfl⟩, by decide⟩
 
-/-- **THE BLOCK MACHINERY IS LAYOUT-GENERIC — DEMONSTRATED, NOT ASSERTED.**  The same
+/-- **The block machinery is layout-generic — demonstrated, not asserted.**  The same
     `block_run` at `dim = 12`, `an = 7`, `ct = 9`, `ad = 3`, targets `5` and `2`, record `11`. -/
 theorem block_run_at_another_layout (v : Matrix (Fin (2 ^ 12)) (Fin 1) ℂ)
     (hva : BaseUCom.proj 7 12 false * v = v) (hvr : BaseUCom.proj 11 12 false * v = v) :

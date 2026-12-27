@@ -153,7 +153,7 @@ theorem bit_reversal_loop_acts_on_f_to_vec_aux
       rw [uc_eval_ID_eq_one hn]
       exact Matrix.one_mul _
 
-/-- **HEADLINE: Bit-reversal SWAPs basis action.** The full bit-reversal
+/-- **Headline: Bit-reversal SWAPs basis action.** The full bit-reversal
 cascade maps `f_to_vec n f` to `f_to_vec n (applySwapsFrom n 0 f)`. -/
 theorem bit_reversal_swaps_acts_on_f_to_vec (n : Nat) (hn : 0 < n) (f : Nat → Bool) :
     FormalRV.Framework.uc_eval (bit_reversal_swaps n : FormalRV.Framework.BaseUCom n)
@@ -236,7 +236,7 @@ theorem ladder_loop_acts_on_f_to_vec_aux
     rw [smul_smul]
     rw [← inverse_qft_ladder_phase_from_succ n_arg target f k hk_lt]
 
-/-- **HEADLINE: Ladder action on basis state.** The full
+/-- **Headline: Ladder action on basis state.** The full
 `inverse_qft_phase_ladder n target` applied to a basis state
 `f_to_vec n f` equals `(ladder phase) • (H_target · f_to_vec n f)`,
 where the ladder phase is the product of controlled-Rz contributions
@@ -258,7 +258,7 @@ theorem inverse_qft_phase_ladder_acts_on_f_to_vec
   exact ladder_loop_acts_on_f_to_vec_aux n target h_target f
     (n - (target + 1)) (target + 1) (by omega) rfl (by omega)
 
-/-- **HEADLINE: Successor entry decomposition for `IQFT_matrix`.**
+/-- **Headline: Successor entry decomposition for `IQFT_matrix`.**
 
 For `n ≥ 1`, the `(y, x)` entry of `IQFT_matrix (n+1)` decomposes as
 
@@ -339,7 +339,7 @@ theorem IQFT_matrix_succ_entry_decomp
   rw [h_exp_eq]
   ring
 
-/-- **HEADLINE: Full real-QPE eigenstate theorem assuming IQFT correctness.**
+/-- **Headline: Full real-QPE eigenstate theorem assuming IQFT correctness.**
 Given `h_IQFT : uc_eval (real_QFTinv_on m) = IQFT_matrix m`, the
 real-QPE circuit applied to `|0^m⟩ ⊗ ψ` (where `ψ` is a QPE eigenstate
 with phase θ) yields `kron_vec (qpe_phase_state m θ) ψ`. This is the

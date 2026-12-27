@@ -32,27 +32,27 @@ open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le 
 /-! ## §18 The runway adders — `qclaRunwayAdd` and `qclaRunwayAddC`, the substitution
 itself
 
-`qclaRunwayAddC` IS THE ONE `GadgetDef` App. F REPLACES.  GE2021's `gRunwayAdd` is a `for` over
-`pieceCount(bits, gSep)` trips of the RIPPLE-CARRY `relocAdder`; Cain–Xu's is the same loop over
-`qclaPieceAddC → qclaInPlace`, the verified QCLA.  Both are a `for` over a CONSTANT cell, so the
+`qclaRunwayAddC` is the one `GadgetDef` App. F replaces.  GE2021's `gRunwayAdd` is a `for` over
+`pieceCount(bits, gSep)` trips of the ripple-carry `relocAdder`; Cain–Xu's is the same loop over
+`qclaPieceAddC → qclaInPlace`, the verified QCLA.  Both are a `for` over a constant cell, so the
 circuit half is `Grover.cost_call_forRange_const` at a cell that is itself **a call with a proved
 cost lemma** (§17d's `qclaPieceAdd_elab_cost` / `qclaPieceAddC_elab_cost`).  Nothing is unrolled and
 no cost induction is written.
 
-NO `costN?_env_congr` / `CostCallLoop` TRANSPORT IS NEEDED HERE, and that is worth recording
+No `costN?_env_congr` / `CostCallLoop` transport is needed here, and that is worth recording
 because the rail note calls that lemma "the hole under every loop whose cell is a call".  It is —
-for a `<g>_cost` lemma stated with ONE environment in both positions.  **Every `*_elab_cost` in this
+for a `<g>_cost` lemma stated with one environment in both positions.  **Every `*_elab_cost` in this
 file takes `(eenv lenv : VarEnv) SEPARATELY`**, so `hcell`'s `elabAt … ((v, lo + k) :: eenv) … |>.costN?
 0 lenv` instantiates verbatim.  That is the reason to keep the two-environment statement, and a
-future consolidation that collapses `eenv`/`lenv` into one would BREAK these two columns.
+future consolidation that collapses `eenv`/`lenv` into one would break these two columns.
 
-THE DIVISION RUNS ON TWO RAILS, AND §18d IS WHERE THEY MEET.  The circuit's trip count is
-`(bits + gSep − 1) / gSep` in ℕ — the `.prog` spells the `ceilDiv` out INLINE, because a `define`
+The division runs on two rails, and §18d is where they meet.  The circuit's trip count is
+`(bits + gSep − 1) / gSep` in ℕ — the `.prog` spells the `ceilDiv` out inline, because a `define`
 call is refused inside a gadget body — while the `resource` line writes `pieceCount(bits, gSep)`,
 which unfolds through `ceilDiv` to `SExpr.fdiv` in ℂ.  `QParamEval.evalF_fdiv_nat` is the bridge.
-`hbs : 1 ≤ bits + gSep` IS LOAD-BEARING: `ceilDiv`'s body subtracts `1`, `evalF` subtracts in ℂ
+`hbs : 1 ≤ bits + gSep` is load-bearing: `ceilDiv`'s body subtracts `1`, `evalF` subtracts in ℂ
 and ℕ truncates, so the ℕ subtraction has to be exact.  Both gadgets' own `requires` assert
-`0 < bits ∧ 0 < gSep`, strictly stronger, so this is the precondition CARRIED — not a new one. -/
+`0 < bits ∧ 0 < gSep`, strictly stronger, so this is the precondition carried — not a new one. -/
 
 /-! ### §18a The `*_defines` pins — `rfl` against `cxGadgets`
 (`qclaRunwayAddC`'s addend argument repeats the whole `ceilDiv` sub-tree inline, because the
@@ -99,16 +99,16 @@ theorem qclaRunwayAddC_defines :
 
 /-! ### §18b The cost witness
 
-SPELLED `pc * (7 * ipToffN pl lg)` AND NOT `7 * (pc * ipToffN pl lg)` ON PURPOSE: it is literally
+Spelled `pc * (7 * ipToffN pl lg)` and not `7 * (pc * ipToffN pl lg)` on purpose: it is literally
 what `cost_call_forRange_const` returns (`nv * c.t`), so §18c's last step is structural.  Written
-the other way the goal would be a NONLINEAR ℕ identity in two unknowns and `omega` refuses those. -/
+the other way the goal would be a nonlinear ℕ identity in two unknowns and `omega` refuses those. -/
 
 def runwayQCost (pc pl lg : Nat) : Cost :=
   { t := pc * (7 * ipToffN pl lg), toff := pc * ipToffN pl lg, cliff := pc * (6 * pl - 7) }
 
 /-! ### §18c The pricing lemmas — the loop rule at a call cell -/
 
-/-- **`qclaRunwayAdd`'s ELABORATED CALL COSTS `pieceCount · qclaInPlace(pieceLen)`.**
+/-- **`qclaRunwayAdd`'s elaborated call costs `pieceCount · qclaInPlace(pieceLen)`.**
     `hpc` is the CIRCUIT's own ℕ division, handed in by the caller; nothing here assumes
     `gSep ∣ bits` or `0 < gSep`. -/
 theorem qclaRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -151,8 +151,8 @@ theorem qclaRunwayAdd_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simp only [Option.some_inj, runwayQCost, ipCost, Cost.mk.injEq]
   and_intros <;> trivial
 
-/-- **`qclaRunwayAddC` COSTS THE SAME**, on GE2021's CONTIGUOUS runway geometry.
-    Same `resource` line, DIFFERENT wires — the substitution changes where each piece sits, not
+/-- **`qclaRunwayAddC` costs the same**, on GE2021's contiguous runway geometry.
+    Same `resource` line, different wires — the substitution changes where each piece sits, not
     what it costs, which is exactly the claim App. F makes. -/
 theorem qclaRunwayAddC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE gSepE pieceLenE lgE runBaseE ancBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -204,7 +204,7 @@ theorem qclaRunwayAddC_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §18d The spec half — `pieceCount` through `ceilDiv` through `SExpr.fdiv` -/
 
-/-- `QParamEval.evalF_app_any` at a THREE-parameter `define`; §12a/§15f have the one- and
+/-- `QParamEval.evalF_app_any` at a three-parameter `define`; §12a/§15f have the one- and
     two-parameter companions.  None of them is a second unfolding rule. -/
 theorem evalF_app3_unfold (nm p q r : String) (bd : SExpr)
     (hlk : cxDefs.find? (fun s => s.1 == nm) = some (nm, { params := [p, q, r], body := bd }))
@@ -216,7 +216,7 @@ theorem evalF_app3_unfold (nm p q r : String) (bd : SExpr)
                         :: (r, SExpr.evalF cxDefs F c C) :: c.vars } bd := by
   rw [evalF_app_any cxDefs F c nm nm [A, B, C] _ hlk]; rfl
 
-/-- …and at a FOUR-parameter one.  `toffRunwayQ(b, sep, plen, lg)` is the file's first. -/
+/-- …and at a four-parameter one.  `toffRunwayQ(b, sep, plen, lg)` is the file's first. -/
 theorem evalF_app4_unfold (nm p q r s : String) (bd : SExpr)
     (hlk : cxDefs.find? (fun u => u.1 == nm) = some (nm, { params := [p, q, r, s], body := bd }))
     (F : Nat) (c : Ctx) (A B C D : SExpr) :
@@ -249,7 +249,7 @@ theorem cliffRunwayQ_lookup :
           SExpr.mul (.app "pieceCount" [.var "b", .var "sep"])
                     (.app "ipCliffD" [.var "plen"])⟩) := rfl
 
-/-- **`pieceCount(A, B)` READS AS `⌈b/sep⌉`, AT ARBITRARY ARGUMENTS.**
+/-- **`pieceCount(A, B)` reads as `⌈b/sep⌉`, at arbitrary arguments.**
     `hbs` is the exactness of the ℕ subtraction inside `ceilDiv`, not a divisibility assumption:
     `evalF_fdiv_nat` needs no `0 < sep` because both rails return `0` on a zero divisor. -/
 theorem pieceCount_value_at (F : Nat) (c : Ctx) (A B : SExpr) (bv sv : Nat)
@@ -277,7 +277,7 @@ theorem pieceCount_value_at (F : Nat) (c : Ctx) (A B : SExpr) (bv sv : Nat)
       (evalF_lit_any cxDefs F c3 1))
     (by rw [evalF_var_any]; exact n2)
 
-/-- Bound to `bits`, `gSep`, `pieceLen` AND `lg` — the four names the runway lines mention. -/
+/-- Bound to `bits`, `gSep`, `pieceLen` and `lg` — the four names the runway lines mention. -/
 noncomputable def cxCtxRW (dim b g p lg : Nat) : Ctx :=
   ctxOf cxTopReq dim [("bits", b), ("gSep", g), ("pieceLen", p), ("lg", lg)]
 
@@ -302,9 +302,9 @@ theorem look_lgRW (dim b g p lg : Nat) :
     (cxCtxRW dim b g p lg).lookupVar "lg" = ((lg : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, cxCtxRW_vars]
 
-/-- **`toffRunwayQ(bits, gSep, pieceLen, lg)` READS AS `⌈bits/gSep⌉ · ipToffN(pieceLen, lg)`**
-    — a `.app` inside a `.app` inside a `.app`, over BOTH the division bridge and the `wgt`/`ilog2`
-    descent §17e opened.  `hgt`/`hlo`/`hhi` are `ipToff`'s side conditions AT THE PIECE WIDTH, not
+/-- **`toffRunwayQ(bits, gSep, pieceLen, lg)` reads as `⌈bits/gSep⌉ · ipToffN(pieceLen, lg)`**
+    — a `.app` inside a `.app` inside a `.app`, over both the division bridge and the `wgt`/`ilog2`
+    descent §17e opened.  `hgt`/`hlo`/`hhi` are `ipToff`'s side conditions at the piece width, not
     at `bits`: the runway's carry trees are `pieceLen` wide. -/
 theorem toffRunwayQ_at_ctx (dim b g p lg : Nat) (hbs : 1 ≤ b + g)
     (hgt : 2 < p) (hlo : 2 ^ lg ≤ p) (hhi : p < 2 * 2 ^ lg) :
@@ -375,7 +375,7 @@ theorem qclaRunwayAddC_resource_is_the_parse :
           (.app "toffRunwayQ" [.var "bits", .var "gSep", .var "pieceLen", .var "lg"])
           (.app "cliffRunwayQ" [.var "bits", .var "gSep", .var "pieceLen"])) ] := rfl
 
-/-- THE TWO RUNWAY COLUMNS SHARE ONE SPEC HALF — the parsed lines are IDENTICAL.  It is NOT one
+/-- The two runway columns share one spec half — the parsed lines are identical.  It is not one
     theorem about two blocks: each `*_resource_is_the_parse` is its own `rfl` against its own
     `qparmspec_def`, so a divergence between the two artifacts' lines would be caught there. -/
 theorem runway_spec_half {B : SpecBlock} (dim b g p lg : Nat)
@@ -444,7 +444,7 @@ pieceLen < 2·2^lg ∧ qbase + regWidth(bits,gSep,pieceLen) ≤ ancBase ∧
 ancBase + regWidth(bits,gSep,pieceLen) ≤ dim`.  At `bits = 8, gSep = 4, pieceLen = 5, lg = 2,
 qbase = 0, ancBase = 22, dim = 64`: `0 < 8` ✓, `0 < 4` ✓, `2 < 5` ✓, `4 ≤ 5` ✓, `5 < 8` ✓,
 `pieceCount = ⌈8/4⌉ = 2` so `regWidth = 2·(2·5+1) = 22`, `0 + 22 ≤ 22` ✓, `22 + 22 = 44 ≤ 64` ✓.
-EVERY conjunct checked numerically at a NON-DEGENERATE point (two pieces, not one). -/
+Every conjunct checked numerically at a non-degenerate point (two pieces, not one). -/
 
 theorem qclaRunwayAdd_column_is_satisfiable :
     SpecCost [("bits", 8), ("gSep", 4), ("pieceLen", 5), ("lg", 2)] []
@@ -468,7 +468,7 @@ theorem qclaRunwayAddC_column_is_satisfiable :
     (.var "bits") (.var "gSep") (.var "pieceLen") (.var "lg") (.lit 0) (.lit 22) MapExpr.idM
     rfl rfl rfl rfl rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-- THE NEGATIVE CONTROLS — an un-elaborated call refuses to price, so §18f's `∃` is evidence
+/-- The negative controls — an un-elaborated call refuses to price, so §18f's `∃` is evidence
     that no `.call` survived the elaboration. -/
 theorem qclaRunwayAdd_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env []
@@ -484,10 +484,10 @@ theorem qclaRunwayAddC_unelaborated_call_refuses_to_price (env : VarEnv) :
           [.lit 8, .lit 4, .lit 5, .lit 2, .lit 0, .lit 22] MapExpr.idM))
       = none := rfl
 
-/-- …AND THE FUEL IS REAL.  MEASURED, not guessed: at 20
-    peels the inner `qclaPieceAdd → qclaInPlace` chain is still un-inlined and the walk REFUSES; at
-    21 it reads TWO pieces of `qclaInPlace(5, 2)` — `2 · {t := 140, toff := 20, cliff := 23}`.
-    `f + 24` in §18c is therefore a SUFFICIENT fuel, three peels of slack over the threshold at
+/-- …and the fuel is real.  Measured, not guessed: at 20
+    peels the inner `qclaPieceAdd → qclaInPlace` chain is still un-inlined and the walk refuses; at
+    21 it reads two pieces of `qclaInPlace(5, 2)` — `2 · {t := 140, toff := 20, cliff := 23}`.
+    `f + 24` in §18c is therefore a sufficient fuel, three peels of slack over the threshold at
     this width; the columns are stated at the polymorphic fuel, not at this numeral. -/
 theorem qclaRunwayAdd_at_twenty_peels_refuses :
     Circ.cost? [] []
@@ -512,8 +512,8 @@ theorem qclaRunwayAddC_at_twentytwo_peels_reads_two_pieces :
           [.lit 8, .lit 4, .lit 5, .lit 2, .lit 0, .lit 22] MapExpr.idM))
       = some { t := 280, toff := 40, cliff := 46 } := rfl
 
-/-- …and the two runway variants price IDENTICALLY on the same parameters while sitting on
-    DIFFERENT wires — which is exactly the claim App. F's substitution makes.  `runwayQCost 2 5 2`
+/-- …and the two runway variants price identically on the same parameters while sitting on
+    different wires — which is exactly the claim App. F's substitution makes.  `runwayQCost 2 5 2`
     is `{ t := 2·(7·20), toff := 2·20, cliff := 2·(6·5 − 7) }` = the vector both read. -/
 theorem the_two_runways_agree_numerically :
     runwayQCost 2 5 2 = { t := 280, toff := 40, cliff := 46 } := by

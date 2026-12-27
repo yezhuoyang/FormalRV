@@ -30,19 +30,19 @@ open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le 
 
 /-! ## §16 Draper's out-of-place adder — four more columns on top of the carry tree
 
-`qclaCompute`, `qclaComputeInv`, `qclaOutOfPlace`, `qclaOutOfPlaceStd`.  EVERY ONE IS A `⨾` OF
-CALLS whose pieces are already priced — §6's `qclaInitG` / `qclaInitP`, §7's `qclaSumOut`, §15's
+`qclaCompute`, `qclaComputeInv`, `qclaOutOfPlace`, `qclaOutOfPlaceStd`.  Every one is a `⨾` of
+calls whose pieces are already priced — §6's `qclaInitG` / `qclaInitP`, §7's `qclaSumOut`, §15's
 `qclaCarry` / `qclaCarryInv` — so the circuit half is `Grover.cost_seq` and nothing else.  What is
-new is the SPEC half: two more `define`s (`oopToff`, `oopCliffD`) whose closed forms have to be
+new is the spec half: two more `define`s (`oopToff`, `oopCliffD`) whose closed forms have to be
 shown equal to what the circuit counts.
 
-**`oopToff` IS THE FIRST LINE WHERE THE PAPER'S ALGEBRA AND THE CIRCUIT'S ALGEBRA ARE
-DIFFERENT EXPRESSIONS OF THE SAME NUMBER.**  Draper writes `5n − 3w(n) − 3⌊log n⌋ − 1`
+**`oopToff` is the first line where the paper's algebra and the circuit's algebra are
+different expressions of the same number.**  Draper writes `5n − 3w(n) − 3⌊log n⌋ − 1`
 (`oop-qcla-sec`, `log-adder.tex:521-523`); the circuit computes `n` init-G Toffolis plus
-`2·P + G + C`.  `oopToff_value` closes the gap with §15b's three ADDITIVE round identities and one
+`2·P + G + C`.  `oopToff_value` closes the gap with §15b's three additive round identities and one
 `omega` — no ML monus anywhere, which is the whole reason those identities are stated additively.
 
-**THE CLIFFORD COLUMNS NEED `1 ≤ n`, AND SAYING SO IS NOT BOOKKEEPING.**  The parsed lines are
+**The Clifford columns need `1 ≤ n`, and saying so is not bookkeeping.**  The parsed lines are
 `n − 1` and `3n − 1`, read through `evalF` into ℂ where subtraction is total; the circuit's counts
 are `(n−1) + n + 1 + (n−1)` under ℕ monus.  The two agree only above zero, and the hypothesis is
 carried explicitly rather than hidden — `qclaOutOfPlace`'s own `requires 1 < n` supplies it.
@@ -122,7 +122,7 @@ theorem qclaOutOfPlaceStd_defines :
 def computeCost (n lg : Nat) : Cost :=
   { t := 7 * n + 7 * carryToffN n lg, toff := n + carryToffN n lg, cliff := n - 1 }
 
-/-- …plus step 4 (`qclaSumOut`, `n` CNOTs), step 5 (`CX(qa, qz)`, ONE) and step 6 (init-P again,
+/-- …plus step 4 (`qclaSumOut`, `n` CNOTs), step 5 (`CX(qa, qz)`, one) and step 6 (init-P again,
     `n − 1`): `3n − 1` Cliffords, which is Draper's `oop-qcla-sec` count exactly. -/
 def oopCost (n lg : Nat) : Cost :=
   { t := 7 * n + 7 * carryToffN n lg, toff := n + carryToffN n lg, cliff := 3 * n - 1 }
@@ -309,9 +309,9 @@ private theorem look_n2' (c : Ctx) (v w : ℂ) :
     ({ c with vars := ("n", v) :: ("lg", w) :: c.vars } : Ctx).lookupVar "n" = v := by
   simp [Ctx.lookupVar]
 
-/-- **`oopToff(n, lg)` READS AS `n + carryToff(n, lg)`.**  Draper's `5n − 3w(n) − 3⌊log n⌋
+/-- **`oopToff(n, lg)` reads as `n + carryToff(n, lg)`.**  Draper's `5n − 3w(n) − 3⌊log n⌋
     − 1` (`oop-qcla-sec`, `log-adder.tex:521-523`) and the circuit's `n` init-G Toffolis plus its
-    carry tree are the SAME NUMBER — and that they are is exactly §15b's three additive round
+    carry tree are the same number — and that they are is exactly §15b's three additive round
     identities plus `omega`, with no ℕ monus anywhere. -/
 theorem oopToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
     (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ)) (hlg : c.lookupVar "lg" = ((lgv : ℕ) : ℂ))
@@ -334,7 +334,7 @@ theorem oopToff_value (F : Nat) (c : Ctx) (nv lgv : Nat)
   push_cast at h2 ⊢
   first | linear_combination -h2 | linear_combination h2
 
-/-- **`oopCliffD(n) = 3n − 1` READS AS THE CIRCUIT'S OWN CLIFFORD COUNT.**  Needs `1 ≤ n`:
+/-- **`oopCliffD(n) = 3n − 1` reads as the circuit's own Clifford count.**  Needs `1 ≤ n`:
     the ℂ-valued line is `3n − 1` outright while the circuit's is `(n−1) + n + 1 + (n−1)` under ℕ
     monus, and the two agree only above zero.  The gadget's `requires 1 < n` supplies it. -/
 theorem oopCliffD_value (F : Nat) (c : Ctx) (nv : Nat) (hn : c.lookupVar "n" = ((nv : ℕ) : ℂ))
@@ -557,7 +557,7 @@ theorem qclaOutOfPlaceStd_column_is_satisfiable :
   qclaOutOfPlaceStd_R_count_parsed_holds 64 5 2 [("n", 5), ("lg", 2)] 0
     (.var "n") (.var "lg") MapExpr.idM rfl rfl rfl (by norm_num) (by norm_num) (by norm_num)
 
-/-- THE TWO SIDES REALLY ARE THE SAME NUMBER AT A NON-DEGENERATE WIDTH: Draper's
+/-- The two sides really are the same number at a non-degenerate width: Draper's
     `5·5 − 3·w(5) − 3·⌊log 5⌋ − 1 = 25 − 6 − 6 − 1 = 12` and the circuit's `5 + 7 = 12`. -/
 theorem oop_toffoli_agrees_at_five_two :
     5 + carryToffN 5 2 = 12 ∧ 5 * 5 - 3 * binWeight 5 - 3 * 2 - 1 = 12 ∧ binWeight 5 = 2 :=

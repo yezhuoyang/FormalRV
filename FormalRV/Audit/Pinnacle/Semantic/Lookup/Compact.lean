@@ -11,7 +11,7 @@ import FormalRV.Shor.ProgramAdapters.BaseComFold
 
 The circuit below is projected from the actual shared `pplCompactLookup` source.
 Its release channel preserves arbitrary complex coherences, spectator wires and old
-records. The hypothesis that the selected stack cell holds its parents' AND is a
+records. The hypothesis that the selected stack cell holds its parents' and is a
 local input invariant; the complete mask traversal must establish it at every release.
 This file does not assume or assert correctness of the complete compact lookup.
 -/

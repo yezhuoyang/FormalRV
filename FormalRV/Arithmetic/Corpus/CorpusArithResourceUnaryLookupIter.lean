@@ -41,16 +41,16 @@ open FormalRV.QParamSpec.CorpusArithResourceCuccaro (popcBody popc_value_gen)
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN popcN_succ sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
 /-! ## §1 The zero-bit sum, and `popcN ≤ m` — without a new induction
 
-`Grover.sum_bitmask` counts SET bits.  `ulAddrFlips` counts CLEAR ones.  Rather than write a
+`Grover.sum_bitmask` counts set bits.  `ulAddrFlips` counts clear ones.  Rather than write a
 second bitmask induction beside it, pair the two summands: `(if b then 0 else 1) + (if b then 1
 else 0) = 1` pointwise, so the two sums add to `m` by `Finset.sum_add_distrib` and nothing else.
 
-`popcN_le` IS NOT A CONVENIENCE — IT IS THE SIDE CONDITION THAT MAKES THE ROW TRUE.  The
-`resource` line is `w − popc(w, v)` and `SExpr.sub` is TRUE subtraction over ℂ while `Cost.cliff`
-is ℕ-monus.  They agree only under `popc(w, v) ≤ w`.  Without it the row would be FALSE past the
+`popcN_le` is not a convenience — it is the side condition that makes the row true.  The
+`resource` line is `w − popc(w, v)` and `SExpr.sub` is true subtraction over ℂ while `Cost.cliff`
+is ℕ-monus.  They agree only under `popc(w, v) ≤ w`.  Without it the row would be false past the
 crossing, not merely unprovable — and there is no crossing precisely because of this lemma. -/
 
-/-- **THE COMPLEMENT OF `sum_bitmask`.**  Three lines, no induction. -/
+/-- **The complement of `sum_bitmask`.**  Three lines, no induction. -/
 theorem sum_bitmask_zeros (C m : Nat) :
     (∑ k ∈ Finset.range m, (if Nat.testBit C k then 0 else 1)) + popcN C m = m := by
   rw [popcN, ← Finset.sum_add_distrib]
@@ -60,11 +60,11 @@ theorem sum_bitmask_zeros (C m : Nat) :
       fun k _ => by by_cases h : Nat.testBit C k <;> simp [h])]
   simp
 
-/-- **A POPCOUNT NEVER EXCEEDS THE WIDTH.**  Falls straight out of the pairing above. -/
+/-- **A popcount never exceeds the width.**  Falls straight out of the pairing above. -/
 theorem popcN_le (C m : Nat) : popcN C m ≤ m := by
   have := sum_bitmask_zeros C m; omega
 
-/-- ANTI-VACUITY.  Both bounds are ATTAINED, so `popcN_le` is not a statement about an empty
+/-- Anti-vacuity.  Both bounds are attained, so `popcN_le` is not a statement about an empty
     range and `sum_bitmask_zeros` is not counting the same thing twice. -/
 theorem the_complement_is_tight :
     popcN 15 4 = 4 ∧ popcN 0 4 = 0
@@ -79,7 +79,7 @@ theorem the_complement_is_tight :
 
 `popc` and `bit` reach this file through `unarylookup.prog`'s `use ../Cuccaro/cuccaro.prog`, so
 the `DefEnv`-general chain in `CorpusArithResourceCuccaro` §1 applies unchanged — these two `rfl`s
-are all that is needed to instantiate it.  That the lookups succeed AT ALL is the check that the
+are all that is needed to instantiate it.  That the lookups succeed at all is the check that the
 `use` really spliced the defines; a `.prog` that lost the edge would break here, loudly. -/
 
 theorem ul_popc_lookup : ulD.find? (fun p => p.1 == "popc")
@@ -94,8 +94,8 @@ theorem ul_bit_lookup : ulD.find? (fun p => p.1 == "bit")
 
 qparmspec_def rAF from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulAddrFlips"
 
-/-- THE CELL, READ OUT OF THE PARSE.  Note the branch order: the `.prog` guard is `= 0`, and the
-    parser encodes it as `testBit` with `skip` on the TRUE branch. -/
+/-- The cell, read out of the parse.  Note the branch order: the `.prog` guard is `= 0`, and the
+    parser encodes it as `testBit` with `skip` on the true branch. -/
 abbrev afCell (W V : Nat) : Circ :=
   Circ.ite (GPred.testBit (GExpr.lit V)
       (GExpr.sub (GExpr.sub (GExpr.lit W) (GExpr.lit 1)) (GExpr.var "k")))
@@ -104,7 +104,7 @@ abbrev afCell (W V : Nat) : Circ :=
       (GExpr.mul (GExpr.lit 2)
         (GExpr.sub (GExpr.sub (GExpr.lit W) (GExpr.lit 1)) (GExpr.var "k")))))
 
-/-- the cell, priced BY ITS INDEX — and the index it reads is `W − 1 − k`, not `k`. -/
+/-- the cell, priced by its index — and the index it reads is `W − 1 − k`, not `k`. -/
 theorem afCell_cost (F W V : Nat) (env : VarEnv) (aenv : ArrEnv) : ∀ k,
     Circ.cost? env aenv (elabAt ulG aenv (F+2) (("k", 0+k) :: env) (afCell W V))
       = some ({ cliff := if Nat.testBit V (W - 1 - k) then 0 else 1 } : Cost) := by
@@ -138,7 +138,7 @@ theorem ulAddrFlips_resource_is_the_parse :
 theorem ulAddrFlips_resource_is_not_empty : rAF.resource ≠ [] := by
   rw [ulAddrFlips_resource_is_the_parse]; simp
 
-/-- **THE PRICED PARSE.**  `cost_unrollAsc_sum` for the componentwise answer,
+/-- **The priced parse.**  `cost_unrollAsc_sum` for the componentwise answer,
     `Finset.sum_range_reflect` to undo the reversal, `sum_bitmask_zeros` to name the number. -/
 theorem ulAddrFlips_cost_G (F : Nat) (env : VarEnv) (aenv : ArrEnv) (wE vE : GExpr) :
     Circ.cost? env aenv (elabAt ulG aenv (F+4) env
@@ -166,7 +166,7 @@ theorem ulAddrFlips_cost (F W V : Nat) (env : VarEnv) (aenv : ArrEnv) :
       = some { t := 0, toff := 0, cliff := W - popcN V W, rot := 0, meas := 0 } :=
   ulAddrFlips_cost_G F env aenv (GExpr.lit W) (GExpr.lit V)
 
-/-- the `clifford` line as a VALUE.  `popcN_le` is what lets `valN_sub` fire — see §1. -/
+/-- the `clifford` line as a value.  `popcN_le` is what lets `valN_sub` fire — see §1. -/
 theorem v_af_gen (de : DefEnv)
     (hlkP : de.find? (fun q => q.1 == "popc")
       = some ("popc", { params := ["n","x"], body := popcBody }))
@@ -204,10 +204,10 @@ theorem ulAddrFlips_specCostOK (F : Nat) (c : Ctx) (W V : Nat)
   · exact toI_of_natCast_eq (m := W - popcN V W) (v_af F c W V hw hv)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
-/-- THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- The negative control, at an arbitrary `Cost`. -/
 theorem ulAddrFlips_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W V : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hv : c.lookupVar "v" = ((V : ℕ) : ℂ))
     (k : Cost) (hk : k.cliff ≠ W - popcN V W) :
@@ -222,7 +222,7 @@ theorem ulAddrFlips_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W V : Nat)
   rw [← toI_of_natCast_eq (m := W - popcN V W) (v_af F c W V hw hv)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at `w = 4`, `v = 5`: the true `clifford` is `4 − 2 = 2`. -/
+/-- Inhabited at `w = 4`, `v = 5`: the true `clifford` is `4 − 2 = 2`. -/
 theorem ulAddrFlips_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hw : c.lookupVar "w" = ((4 : ℕ) : ℂ)) (hv : c.lookupVar "v" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rAF ulD (F+2) c { cliff := 5 } :=
@@ -235,20 +235,20 @@ theorem ulAddrFlips_refutes_five_at_four_five (F : Nat) (c : Ctx)
 
 /-! ## §4 `ulWordCnots` — the same loop over an array-valued mask
 
-THIS IS THE FIRST ARITHMETIC ROW WHOSE MASK IS NOT A PARAMETER.  The guard tests a bit of
+This is the first arithmetic row whose mask is not a parameter.  The guard tests a bit of
 `T[tOff + v]`, so the circuit side reads an `ArrEnv` and the spec side reads `Ctx.lookupArr`.
 `hTc` below is what ties the two together; without it the two halves would be about different
 tables and the row would be a well-typed claim about nothing. -/
 
 qparmspec_def rWC from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulWordCnots"
 
-/-- THE MASK STAYS AN EXPRESSION.  The obvious move — rewrite the array read to
-    `GExpr.lit TV` and reuse §3's shape — is IMPOSSIBLE: `GExpr.idx` and `GExpr.lit` are different
-    constructors and no `rfl` relates them, only their VALUES agree.  So the cell is parameterised
+/-- The mask stays an expression.  The obvious move — rewrite the array read to
+    `GExpr.lit TV` and reuse §3's shape — is impossible: `GExpr.idx` and `GExpr.lit` are different
+    constructors and no `rfl` relates them, only their values agree.  So the cell is parameterised
     by the mask `GExpr` and the value arrives as a hypothesis.
 
-    AND GENERAL IN THE CONTROL.  A cell's cost is one Clifford whatever the control wire is, so
-    pinning it at `2·w` was an unneeded specialisation — and `ulGrayWalk`'s LEAF is this very cell
+    And general in the control.  A cell's cost is one Clifford whatever the control wire is, so
+    pinning it at `2·w` was an unneeded specialisation — and `ulGrayWalk`'s leaf is this very cell
     with `parent` as control.  Generalising removes a specialisation rather than adding a rail. -/
 abbrev wcCell (ctrl : GExpr) (WD PB PS : Nat) (mask : GExpr) : Circ :=
   Circ.ite (GPred.testBit mask
@@ -259,7 +259,7 @@ abbrev wcCell (ctrl : GExpr) (WD PB PS : Nat) (mask : GExpr) : Circ :=
           (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k")))))
     Circ.skip
 
-/-- `hm` is quantified over the ENVIRONMENT because the loop binder extends it at every trip.
+/-- `hm` is quantified over the environment because the loop binder extends it at every trip.
     That is not a strengthening in practice: the mask this row is used at is
     `T[tOff + v]` with both indices already literalised, so its value never reads a `VarEnv` and
     a caller discharges `∀ e` by handing over the same proof. -/
@@ -307,8 +307,8 @@ theorem ulWordCnots_resource_is_the_parse :
 theorem ulWordCnots_resource_is_not_empty : rWC.resource ≠ [] := by
   rw [ulWordCnots_resource_is_the_parse]; simp
 
-/-- **THE PRICED PARSE.**  `hTa` is the CIRCUIT-side table read: it says what the elaborated
-    guard is testing.  Stated as a hypothesis rather than computed, so the lemma holds at ANY
+/-- **The priced parse.**  `hTa` is the circuit-side table read: it says what the elaborated
+    guard is testing.  Stated as a hypothesis rather than computed, so the lemma holds at any
     `ArrEnv` and the caller supplies the table. -/
 theorem ulWordCnots_cost_G (F : Nat) (env : VarEnv) (aenv : ArrEnv)
     (wE wdE pbE psE toE vE : GExpr) (TV : Nat)
@@ -337,7 +337,7 @@ theorem ulWordCnots_cost_G (F : Nat) (env : VarEnv) (aenv : ArrEnv)
     (fun j => if Nat.testBit TV j then 1 else 0) (wdE.eval env aenv)]
   rfl
 
-/-- the `clifford` line as a VALUE.  `hTc` is the SPEC-side table read and it is a SEPARATE
+/-- the `clifford` line as a value.  `hTc` is the spec-side table read and it is a separate
     hypothesis from `hTa`: one is `ArrEnv`, the other is `Ctx.lookupArr`.  A row that assumed they
     agreed would be assuming exactly what the obligation is supposed to check. -/
 theorem v_wc_gen (de : DefEnv)
@@ -406,7 +406,7 @@ theorem ulWordCnots_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (WD TO V TV : N
   rw [← toI_of_natCast_eq (m := popcN TV WD) (v_wc F c WD TO V TV hwd hto hv hTc)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at `W = 4`, `T[tOff+v] = 5`: the true `clifford` is `popc(4, 5) = 2`. -/
+/-- Inhabited at `W = 4`, `T[tOff+v] = 5`: the true `clifford` is `popc(4, 5) = 2`. -/
 theorem ulWordCnots_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
     (hwd : c.lookupVar "W" = ((4 : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
     (hv : c.lookupVar "v" = ((V : ℕ) : ℂ))
@@ -422,13 +422,13 @@ theorem ulWordCnots_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
 /-! ## §5 `ulIteration` — five calls, and the ladder pays the Toffolis
 
 `ulAddrFlips ⨾ ulPrefixCascade ⨾ ulWordCnots ⨾ ulPrefixUncompute ⨾ ulAddrFlips`.  The two
-ladder legs contribute all `2w` Toffolis and NO Cliffords; the two flip legs contribute
+ladder legs contribute all `2w` Toffolis and no Cliffords; the two flip legs contribute
 `2(w − popc(w,v))` Cliffords and no Toffolis; the word leg contributes `popc(W, T[tOff+v])`.  Every
 one of the five is cited from a lemma — nothing is unrolled and no induction is written.
 
-THE FUEL, ONCE.  `elab_call_idM` spends one unit entering the call and `elab_seq` one per
+The fuel, once.  `elab_call_idM` spends one unit entering the call and `elab_seq` one per
 nesting level of the right-nested body, so from an outer `F+9` the five statements land at
-`F+7, F+6, F+5, F+4, F+4` — the last TWO share a level, which is what a right-nested chain does. -/
+`F+7, F+6, F+5, F+4, F+4` — the last two share a level, which is what a right-nested chain does. -/
 
 qparmspec_def rIT from "FormalRV/Arithmetic/UnaryLookup/unarylookup.prog" for "ulIteration"
 
@@ -511,7 +511,7 @@ theorem ulIteration_cost (F W WD PB PS TO V TV : Nat) (env : VarEnv) (aenv : Arr
                rot := 0, meas := 0 } :=
   ulIteration_cost_G F W WD PB PS TO TV (GExpr.lit V) env aenv hTa
 
-/-- the `clifford` line as a VALUE — `2·(w − popc(w,v)) + popc(W, T[tOff+v])`, i.e. §3's and
+/-- the `clifford` line as a value — `2·(w − popc(w,v)) + popc(W, T[tOff+v])`, i.e. §3's and
     §4's values combined and nothing new. -/
 theorem v_it_gen (de : DefEnv)
     (hlkP : de.find? (fun q => q.1 == "popc")
@@ -595,7 +595,7 @@ theorem ulIteration_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD TO V TV :
         (v_it F c W WD TO V TV hw hwd hto hv hTc)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at `w = 2`, `W = 4`, `v = 1`, `T[tOff+1] = 3`: the true `clifford` is
+/-- Inhabited at `w = 2`, `W = 4`, `v = 1`, `T[tOff+1] = 3`: the true `clifford` is
     `2·(2 − 1) + popc(4,3) = 2 + 2 = 4`, which is what `Circ.cost?` reports. -/
 theorem ulIteration_refutes_five_at_the_measured_point (F : Nat) (c : Ctx) (TO : Nat)
     (hw : c.lookupVar "w" = ((2 : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((4 : ℕ) : ℂ))
@@ -612,24 +612,24 @@ theorem ulIteration_refutes_five_at_the_measured_point (F : Nat) (c : Ctx) (TO :
 
 /-! ## §5b `ulMultiIteration` — the Σ row, and it is the one windowed depends on
 
-`for 0 ≤ k < 2^w: ulIteration(…, (2^w − 1) − k)`.  The cell is a CALL whose cost VARIES with `k`
+`for 0 ≤ k < 2^w: ulIteration(…, (2^w − 1) − k)`.  The cell is a call whose cost varies with `k`
 (through both `popc(w, v)` and the table entry `T[tOff+v]`), so this is
-`CostCallLoop.cost_call_forRange_sum_env` — the Σ form — and NOT the constant-cell one the ladder
+`CostCallLoop.cost_call_forRange_sum_env` — the Σ form — and not the constant-cell one the ladder
 rows use.  `Finset.sum_range_reflect` then turns the reversed index back into the `.prog`'s own
 `Σ v < 2^w`.
 
-**THE FUEL IS FORCED BY `hga`, NOT BY THE COST CHAIN.**  `groundAfter` recurses on fuel and its
-certificate must be a NUMERAL, so `fc` has to exceed the CELL'S CALL DEPTH — through `ulIteration`,
+**The fuel is forced by `hga`, not by the cost chain.**  `groundAfter` recurses on fuel and its
+certificate must be a numeral, so `fc` has to exceed the cell's call depth — through `ulIteration`,
 into each of its five callees, down to the primitive.  `fc = 12` does it, and `hfc : 12 ≤ F + 12`
 is `omega`; the row therefore states at `F + 14`, not the `F + 11` the cost chain alone would want.
 `hga` itself is `rfl`: the certificate never evaluates an index or a bound, so it closes through
 the call at symbolic `w`/`W`/`posBase`/`posStride`/`tOff`.
 
-THE TABLE IS A FUNCTION NOW.  Each trip reads a DIFFERENT row (`T[tOff + (2^w−1−k)]`), so the
+The table is a function now.  Each trip reads a different row (`T[tOff + (2^w−1−k)]`), so the
 hypothesis is `TV : Nat → Nat` rather than one value — which is exactly why the Σ cannot collapse
 to a constant-cell rule. -/
 
-/-- `ulIteration`'s cost, NORMALISED.  Same theorem, arithmetic tidied, so the Σ below sums a
+/-- `ulIteration`'s cost, normalised.  Same theorem, arithmetic tidied, so the Σ below sums a
     readable summand rather than `W*7 + W*7`. -/
 theorem ulIteration_cost2 (F W WD PB PS TO TV : Nat) (vE : GExpr)
     (env : VarEnv) (aenv : ArrEnv)
@@ -679,7 +679,7 @@ theorem ulMultiIteration_resource_is_the_parse :
 theorem ulMultiIteration_resource_is_not_empty : rMI.resource ≠ [] := by
   rw [ulMultiIteration_resource_is_the_parse]; simp
 
-/-- **THE PRICED PARSE.**  `TV` is a FUNCTION — every trip reads a different table row. -/
+/-- **The priced parse.**  `TV` is a function — every trip reads a different table row. -/
 theorem ulMultiIteration_cost (F W WD PB PS TO : Nat) (env : VarEnv) (aenv : ArrEnv)
     (TV : Nat → Nat)
     (hTa : ∀ (v : Nat) (e : VarEnv),
@@ -718,11 +718,11 @@ theorem ulMultiIteration_cost (F W WD PB PS TO : Nat) (env : VarEnv) (aenv : Arr
   exact Finset.sum_range_reflect
     (fun v => 2*(W - popcN v W) + popcN (TV v) WD) (2^W)
 
-/-- the `clifford` line as a VALUE — the `.prog`'s own `Σ v < 2^w`, through `evalF_sum_nat`.
+/-- the `clifford` line as a value — the `.prog`'s own `Σ v < 2^w`, through `evalF_sum_nat`.
 
-    THE SUMMAND CARRIES BOTH A `SExpr.sub` AND A `SExpr.idx` UNDER THE BINDER, which is what
+    The summand carries both a `SExpr.sub` and a `SExpr.idx` under the binder, which is what
     made this row look harder than it is.  Neither needs anything new: `popcN_le` discharges the
-    `sub` (§1) and `evalF_idx_any` the `idx` (§4), both at the EXTENDED context — and `withVar "v"`
+    `sub` (§1) and `evalF_idx_any` the `idx` (§4), both at the extended context — and `withVar "v"`
     shadows nothing the summand reads except `v` itself. -/
 theorem v_mi_gen (de : DefEnv)
     (hlkP : de.find? (fun q => q.1 == "popc")
@@ -810,7 +810,7 @@ theorem ulMultiIteration_specCostOK (F : Nat) (c : Ctx) (W WD TO : Nat) (TV : Na
       (v_mi F c W WD TO TV hw hwd hto hTc)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops` is NOT a `specCostOK` key
+  · trivial   -- `ops` is not a `specCostOK` key
 
 theorem ulMultiIteration_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD TO : Nat)
     (TV : Nat → Nat)
@@ -841,7 +841,7 @@ theorem ulMultiIteration_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD TO :
         (v_mi F c W WD TO TV hw hwd hto hTc)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at `w = 2`, `W = 4`, table `[5,3,9,14]`: the Σ is `6+4+4+3 = 17`, which is exactly
+/-- Inhabited at `w = 2`, `W = 4`, table `[5,3,9,14]`: the Σ is `6+4+4+3 = 17`, which is exactly
     what `Circ.cost?` reports for the whole loop.  A claimed `5` really is refused. -/
 theorem ulMultiIteration_refutes_five_at_the_measured_point (F : Nat) (c : Ctx) (TO : Nat)
     (hw : c.lookupVar "w" = ((2 : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((4 : ℕ) : ℂ))
@@ -851,8 +851,8 @@ theorem ulMultiIteration_refutes_five_at_the_measured_point (F : Nat) (c : Ctx) 
   ulMultiIteration_refutes_a_wrong_clifford F c 2 4 TO (fun j => [5,3,9,14].getD j 0)
     hw hwd hto hTc { cliff := 5 } (by decide)
 
-/-- AND THE Σ REALLY IS `17` AT THAT POINT — the number `Circ.cost?` printed, pinned as a
-    theorem so the refutation above is about a MEASURED value and not a placeholder. -/
+/-- And the Σ really is `17` at that point — the number `Circ.cost?` printed, pinned as a
+    theorem so the refutation above is about a measured value and not a placeholder. -/
 theorem the_measured_multi_iteration_sum :
     (∑ v ∈ Finset.range (2^2),
       (2*(2 - popcN v 2) + popcN ([5,3,9,14].getD v 0) 4)) = 17 := by decide
@@ -866,9 +866,9 @@ theorem the_measured_multi_iteration_sum :
 /-! ## §6 Anti-vacuity — the parametric theorems reproduce the measured walk
 
 These instantiate the lemmas above at the points `#eval Circ.cost? …` was run at, and pin the
-numbers it printed.  THE POPCOUNTS DIFFER ON PURPOSE, and for `ulAddrFlips` they include BOTH
-EXTREMES — `popc(4,15) = 4` (every bit set, so ZERO flips) and `popc(4,0) = 0` (no bit set, so
-FOUR flips).  A row that had the complement backwards passes at neither. -/
+numbers it printed.  The popcounts differ on purpose, and for `ulAddrFlips` they include both
+extremes — `popc(4,15) = 4` (every bit set, so zero flips) and `popc(4,0) = 0` (no bit set, so
+four flips).  A row that had the complement backwards passes at neither. -/
 
 theorem the_measured_addrflips :
     4 - popcN 5 4 = 2 ∧ 4 - popcN 15 4 = 0 ∧ 4 - popcN 0 4 = 4 ∧ 5 - popcN 9 5 = 3 := by decide
@@ -880,13 +880,13 @@ example (aenv : ArrEnv) : Circ.cost? [] aenv (elabAt ulG aenv 24 []
       = some { t := 0, toff := 0, cliff := 4 - popcN 5 4, rot := 0, meas := 0 } :=
   ulAddrFlips_cost 20 4 5 [] aenv
 
-/-- EVERY BIT SET — the loop fires ZERO times.  This is the point a backwards complement fails. -/
+/-- Every bit set — the loop fires zero times.  This is the point a backwards complement fails. -/
 example (aenv : ArrEnv) : Circ.cost? [] aenv (elabAt ulG aenv 24 []
     (Circ.call "ulAddrFlips" [GExpr.lit 4, GExpr.lit 15] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := 4 - popcN 15 4, rot := 0, meas := 0 } :=
   ulAddrFlips_cost 20 4 15 [] aenv
 
-/-- NO BIT SET — the loop fires `w` times. -/
+/-- No bit set — the loop fires `w` times. -/
 example (aenv : ArrEnv) : Circ.cost? [] aenv (elabAt ulG aenv 24 []
     (Circ.call "ulAddrFlips" [GExpr.lit 4, GExpr.lit 0] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := 4 - popcN 0 4, rot := 0, meas := 0 } :=

@@ -31,7 +31,7 @@ open Matrix
 
 /-! ## §1. The H-layer block. -/
 
-/-- The UNNORMALIZED Hadamard at wire `q` (`Z_q + X_q`); the `√2/2` and the
+/-- The unnormalized Hadamard at wire `q` (`Z_q + X_q`); the `√2/2` and the
 `−i` live in the phases, keeping every block matrix scalar-free. -/
 noncomputable def hadSum (n q : Nat) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   axisMat n [⟨q, .z⟩] + axisMat n [⟨q, .x⟩]
@@ -169,10 +169,10 @@ theorem aqft2_denote (n k : Nat) (hk : k + 1 ≤ n) :
 
 /-! ## §5. The composed Shor/QPE statement. -/
 
-/-- **END-TO-END SEMANTICS OF THE COMPILED SHOR/QPE CIRCUIT SHAPE**: the
+/-- **End-to-end semantics of the compiled Shor/QPE circuit shape**: the
 full rotation sequence — H-layer, then any Gate-IR modular-exponentiation
 oracle, then the banded inverse QFT — denotes the product of the three
-blocks' closed operator forms, with ONE explicit global phase. -/
+blocks' closed operator forms, with one explicit global phase. -/
 theorem shorQPE_rots_denote (n k : Nat) (oracleG : FormalRV.Framework.Gate)
     (hops : opsOK oracleG = true) (hw : FormalRV.Resource.width oracleG ≤ n)
     (hk : k + 1 ≤ n) :
@@ -188,7 +188,7 @@ theorem shorQPE_rots_denote (n k : Nat) (oracleG : FormalRV.Framework.Gate)
   congr 1
   ring
 
-/-- **…and through the verified parallelizer**: the SCHEDULED program means
+/-- **…and through the verified parallelizer**: the scheduled program means
 the same thing (side condition decidable per instance). -/
 theorem shorQPE_schedule_denote (n k : Nat) (oracleG : FormalRV.Framework.Gate)
     (hops : opsOK oracleG = true) (hw : FormalRV.Resource.width oracleG ≤ n)

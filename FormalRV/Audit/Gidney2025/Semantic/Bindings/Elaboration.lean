@@ -16,11 +16,11 @@ namespace FormalRV.Audit.Gidney2025.ResourceProof
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
 
-/-- **AN ARGUMENT LIST MAY BE REPLACED BY ITS OWN LITERALISATION.**  `Circ.instantiate`'s
+/-- **An argument list may be replaced by its own literalisation.**  `Circ.instantiate`'s
     `.call` arm reads `args` only through `args.map (fun e => .lit (e.eval env aenv))`, so a call
     whose arguments are `.var`s elaborates to the same term as the call whose arguments are the
-    `.lit`s of their values.  THE `find` HYPOTHESIS IS LOAD-BEARING: on the `none` branch the
-    arm hands the call BACK unchanged, arguments and all, and the two sides differ. -/
+    `.lit`s of their values.  The `find` hypothesis is load-bearing: on the `none` branch the
+    arm hands the call back unchanged, arguments and all, and the two sides differ. -/
 theorem elab_call_lit_args {n : String} {d : GadgetDef} {aenv : ArrEnv} {f : Nat} {env : VarEnv}
     (h : GadgetEnv.find gGadgets n = some d) (args : List GExpr) {m : MapExpr}
     (hm : m.isId = true) (hr : isRev n = false := by rfl) :

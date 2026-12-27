@@ -166,7 +166,7 @@ theorem measUnlookup_lookup :
                           (.add (.var "W") (.app "measPPRelease" [.app "halfLo" [.var "w"]]))
                           (.app "measPPRelease" [.app "halfHi" [.var "w"]]) }) := rfl
 
-/-- `2 ^ A` at an ARBITRARY exponent expression — `evalF_pow_two_var` only sees a `.var`, and
+/-- `2 ^ A` at an arbitrary exponent expression — `evalF_pow_two_var` only sees a `.var`, and
     `czUnlookup` raises `2` to an `.app`. -/
 private theorem evalF_pow_two_gen (F : Nat) (c : Ctx) (A : SExpr) (e : Nat)
     (hA : SExpr.evalF geDefs F c A = ((e : ℕ) : ℂ)) :
@@ -194,7 +194,7 @@ theorem halfHi_value (F : Nat) (c : Ctx) (A : SExpr) (wv : Nat)
     (evalF_fdiv_nat geDefs F c1 _ _ wv 2 (by rw [evalF_var_any]; exact l1)
       (evalF_lit_any geDefs F c1 2))
 
-/-- §12's `toffPP_value`, `Ctx`-GENERAL and at an arbitrary argument.  Carries NO hypothesis on
+/-- §12's `toffPP_value`, `Ctx`-general and at an arbitrary argument.  Carries no hypothesis on
 `kv`: `kv + 1 ≤ 2 ^ kv` holds at `0` too. -/
 theorem toffPP_value_gen (F : Nat) (c : Ctx) (A : SExpr) (kv : Nat)
     (hA : SExpr.evalF geDefs F c A = ((kv : ℕ) : ℂ)) :
@@ -333,15 +333,15 @@ theorem cliffUnlookup_value (F : Nat) (c : Ctx) (WE WW TO : SExpr) (Wv wv : Nat)
 
 /-! ### §19c The two new circuits — `powerProductRelease` and `ge2021UnlookPhaseup`
 
-NEITHER HAS A `spec` BLOCK.  They are internal to `ge2021Unlookup`; there is no column here and
-none is claimed.  `CZ a b` IS `.ctrl a (.Rz b (.lit 0))` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) and a
+Neither has a `spec` block.  They are internal to `ge2021Unlookup`; there is no column here and
+none is claimed.  `CZ a b` is `.ctrl a (.Rz b (.lit 0))` (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) and a
 `.ctrl` costs its body at one more control, so the frozen price is `crzCost 0 = { cliff := 3 }` —
 the same leaf §13 spends. -/
 
 /-- the `2^(k−1−i)` half-stride, as the artifact spells it. -/
 abbrev pprStride (K I : GExpr) : GExpr := .pow (.lit 2) (.sub (.sub K (.lit 1)) I)
 
-/-- the wire the trip measures.  `.var "S"` is the INNER binder, not a parameter. -/
+/-- the wire the trip measures.  `.var "S"` is the inner binder, not a parameter. -/
 abbrev pprWire (P K I : GExpr) : GExpr := .add (.add P (.var "S")) (pprStride K I)
 
 /-- the record slot, in the ℕ-monus-hostile spelling the `.prog` documents. -/
@@ -381,7 +381,7 @@ theorem sum_two_pow_sub_one' (m : Nat) :
       rw [Finset.sum_range_succ, ih, show (2 : Nat) ^ (p + 1) = 2 * 2 ^ p by ring]
       omega
 
-/-- …and the CIRCUIT indexes its inner bound by `k − 1 − i`, so the reconciliation is
+/-- …and the circuit indexes its inner bound by `k − 1 − i`, so the reconciliation is
 `Finset.sum_range_reflect` and nothing else. -/
 theorem sum_two_pow_rev_sub_one (kv : Nat) :
     ∑ i ∈ Finset.range kv, (2 ^ (kv - 1 - i) - 1) = 2 ^ kv - kv - 1 := by
@@ -392,7 +392,7 @@ def ppReleaseCost (kv : Nat) : Cost :=
   { cliff := 5 * (2 ^ kv - kv - 1) + kv + 1, meas := 2 ^ kv - kv - 1 }
 
 set_option maxHeartbeats 1000000 in
-/-- **`powerProductRelease` PRICES TO `cliffPPRelease` / `measPPRelease`.**  No hypothesis on
+/-- **`powerProductRelease` prices to `cliffPPRelease` / `measPPRelease`.**  No hypothesis on
 `kv`: at `kv = 0` both loops are empty and the circuit is the single `X`, which is exactly
 `5·(2^0 − 0 − 1) + 0 + 1 = 1`.  (Contrast `powerProduct`, which genuinely needs `1 ≤ k`.) -/
 theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -417,7 +417,7 @@ theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
     (x := ({ cliff := 5 * (2 ^ kv - kv - 1), meas := 2 ^ kv - kv - 1 } : Cost))
     (y := ({ cliff := kv + 1 } : Cost)) ?hA ?hB) ?_
   case hA =>
-    -- the RELEASE loop: `Σ_{i<k} (2^(k−1−i) − 1)` trips of `{ cliff := 5, meas := 1 }`
+    -- the release loop: `Σ_{i<k} (2^(k−1−i) − 1)` trips of `{ cliff := 5, meas := 1 }`
     rw [show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_forRange]
     refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_sum lenv aenv 0
       (fun i => ({ cliff := 5 * (2 ^ (kv - 1 - i) - 1),
@@ -437,7 +437,7 @@ theorem powerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : 
     simp only [Option.some_inj, Cost.mk.injEq]
     refine ⟨by simp, by simp, hs5, by simp, hs⟩
   case hB =>
-    -- the UNCOMPUTE cascade and the seed `X`
+    -- the uncompute cascade and the seed `X`
     rw [show f + 8 = f + 7 + 1 from rfl, FormalRV.QParam.elab_seq,
         show f + 7 = f + 6 + 1 from rfl, FormalRV.QParam.elab_forRange]
     refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
@@ -554,7 +554,7 @@ def unlookCost (Wv wv : Nat) : Cost :=
     cliff := cliffUnlookN Wv wv, meas := measUnlookN Wv wv }
 
 set_option maxHeartbeats 1000000 in
-/-- **THE FIVE-WAY `.seq`, PRICED.**  `hw2 : 2 ≤ wv` is the CIRCUIT half's hypothesis
+/-- **The five-way `.seq`, priced.**  `hw2 : 2 ≤ wv` is the circuit half's hypothesis
 only — see §19's header. -/
 theorem ge2021Unlookup_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (WE pbE psE slE ssE wE abE plE phE toE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -615,8 +615,8 @@ theorem ge2021Unlookup_resource_is_the_parse :
       , (ResKey.rot, .lit 0)
       , (ResKey.meas, .app "measUnlookup" [.var "W", .var "w"]) ] := rfl
 
-/-- **`ge2021Unlookup`'s `resource` COLUMN HOLDS.**  All FIVE declared keys are `specCostOK`
-keys, so nothing here reads as `True`.  NO hypothesis on `wv` — the SPEC half is true at every
+/-- **`ge2021Unlookup`'s `resource` column holds.**  All five declared keys are `specCostOK`
+keys, so nothing here reads as `True`.  No hypothesis on `wv` — the spec half is true at every
 width, including the `wv = 1` the circuit half cannot price. -/
 theorem ge2021Unlookup_R_count_parsed (dim Wv wv tOffv : Nat) :
     specCostOK geUnlookReq geDefs 64 (geCtxU dim Wv wv tOffv)
@@ -650,7 +650,7 @@ theorem ge2021Unlookup_R_count_parsed (dim Wv wv tOffv : Nat) :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := measUnlookN Wv wv) hmeas
 
-/-- **THE COLUMN, WELDED.** -/
+/-- **The column, welded.** -/
 theorem ge2021Unlookup_R_count_parsed_holds (dim Wv wv tOffv : Nat) (tb : Nat → Nat)
     (hw2 : 2 ≤ wv) (env : VarEnv) (off : Nat)
     (WE pbE psE slE ssE wE abE plE phE toE cbE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -681,7 +681,7 @@ theorem ge2021Unlookup_circuit_costs_twentysix_clifford :
            .lit 0] MapExpr.idM))
       = some { cliff := 26, meas := 3 } := rfl
 
-/-- THE SECOND WIDTH — `w = 4, W = 5, tOff = 1`, where the Toffoli and `t` keys are NONZERO too
+/-- The second width — `w = 4, W = 5, tOff = 1`, where the Toffoli and `t` keys are nonzero too
 (`halfLo 4 = halfHi 4 = 2`, `toffPP 2 = 1`). -/
 theorem ge2021Unlookup_circuit_costs_two_toffoli_at_width_four :
     Circ.cost? [] [("Tbar", fun j => (7 * j + 3) % 8)]
@@ -704,8 +704,8 @@ theorem ge2021Unlookup_column_is_satisfiable :
 
 /-! ### §19g The negative controls -/
 
-/-- **AT ZERO FUEL THE CALL SURVIVES AND `Circ.cost?` REFUSES** — which is what makes the `∃`
-inside `SpecCost` load-bearing on THIS unit's own subject term. -/
+/-- **At zero fuel the call survives and `Circ.cost?` refuses** — which is what makes the `∃`
+inside `SpecCost` load-bearing on this unit's own subject term. -/
 theorem ge2021Unlookup_unelaborated_call_refuses_to_price (env : VarEnv) :
     Circ.cost? env [("Tbar", fun j => (7 * j + 3) % 8)]
       (elabAt geGadgets [("Tbar", fun j => (7 * j + 3) % 8)] 0 env
@@ -716,7 +716,7 @@ theorem ge2021Unlookup_unelaborated_call_refuses_to_price (env : VarEnv) :
 
 /-- …and a cost that gets the `meas` key wrong by the two `powerProductRelease` bands is refuted
 too.  `measUnlookup` is `W + measPPRelease(halfLo) + measPPRelease(halfHi)`, and the second and
-third summands are exactly what the `.prog`'s own §RECORD note says had to be added to every
+third summands are exactly what the `.prog`'s own §record note says had to be added to every
 stride. -/
 theorem ge2021Unlookup_refutes_a_release_blind_meas (dim Wv wv tOffv : Nat)
     (hnz : (2 ^ (wv / 2) - wv / 2 - 1) + (2 ^ (wv - wv / 2) - (wv - wv / 2) - 1) ≠ 0) :
@@ -762,7 +762,7 @@ theorem ge2021Unlookup_refutes_a_release_blind_meas (dim Wv wv tOffv : Nat)
 
 /-! ### §20a The `Ctx`-general value lemmas §15 and §11 could not supply -/
 
-/-- …and at a SIX-parameter `define`.  `cliffLookupAdd` is this file's first. -/
+/-- …and at a six-parameter `define`.  `cliffLookupAdd` is this file's first. -/
 theorem evalF_app6_unfold (nm p1 p2 p3 p4 p5 p6 : String) (bd : SExpr)
     (hlk : geDefs.find? (fun q => q.1 == nm)
       = some (nm, { params := [p1, p2, p3, p4, p5, p6], body := bd }))
@@ -797,7 +797,7 @@ theorem measQROM_value_gen (F : Nat) (c : Ctx) (D : SExpr) (dv : Nat)
     (evalF_pow_two_var geDefs F c1 "d" dv l1) (evalF_lit_any geDefs F c1 1)
 
 set_option maxHeartbeats 1000000 in
-/-- **§15's `cliffQROM_value`, AT AN ARBITRARY `Ctx` AND ARBITRARY ARGUMENTS.**  The `base`
+/-- **§15's `cliffQROM_value`, at an arbitrary `Ctx` and arbitrary arguments.**  The `base`
 argument is a literal `0` at every call site inside `gLaRunwayAt`, which a `geCtxQ`-pinned lemma
 cannot express. -/
 theorem cliffQROM_value_gen (F : Nat) (c : Ctx) (D WE BE TOE : SExpr)
@@ -894,7 +894,7 @@ theorem cliffQROM_value_gen (F : Nat) (c : Ctx) (D WE BE TOE : SExpr)
     (qromLeafSum Wv tOffv tb base dv) hleft hright
 
 set_option maxHeartbeats 1000000 in
-/-- **§11's `runwayAdd_value`, `Ctx`-GENERAL.**  Same "one proof, two keys" parametricity in
+/-- **§11's `runwayAdd_value`, `Ctx`-general.**  Same "one proof, two keys" parametricity in
 `(nm, rn, coef)` — `toffRunwayAdd` at `coef = 2`, `cliffRunwayAdd` at `coef = 4`. -/
 theorem runwayAdd_value_gen (F : Nat) (c : Ctx) (BE GE PE : SExpr) (b g p : Nat)
     (hbg : 1 ≤ b + g) (nm rn : String) (coef : Nat)
@@ -1096,8 +1096,8 @@ def laRunwayCost (wv Wv b g p tOffv : Nat) (tT : Nat → Nat) : Cost :=
     cliff := cliffLookupAddN wv Wv b g p tOffv tT, meas := measLookupAddN wv Wv }
 
 set_option maxHeartbeats 1000000 in
-/-- **THE THREE-WAY `.seq`, PRICED.**  `hw2 : 2 ≤ wv` is inherited from §19's circuit
-half; the SPEC half below carries no width hypothesis. -/
+/-- **The three-way `.seq`, priced.**  `hw2 : 2 ≤ wv` is inherited from §19's circuit
+half; the spec half below carries no width hypothesis. -/
 theorem gLaRunwayAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (wE WE bE gE pE abE nbE plE phE rbE obE ctE toE cbE : GExpr)
     (m : MapExpr) (hm : m.isId = true)
@@ -1160,7 +1160,7 @@ theorem gLaRunwayAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         = f + 6 * (wE.eval eenv aenv) + 17 by ring] at hr
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hq
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq hr hu)) ?_
-  -- THE ONE NONLINEAR IDENTITY, handed to `omega` as an atom relation rather than left to it.
+  -- The one nonlinear identity, handed to `omega` as an atom relation rather than left to it.
   have hmul : (bE.eval eenv aenv + gE.eval eenv aenv - 1) / gE.eval eenv aenv
         * (14 * pE.eval eenv aenv)
       = 7 * ((bE.eval eenv aenv + gE.eval eenv aenv - 1) / gE.eval eenv aenv
@@ -1172,7 +1172,7 @@ theorem gLaRunwayAt_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §20d The context, the parse pin and the column -/
 
-/-- SIX names AND **TWO** tables.  `ctxOf` alone would read both `Σ`s as `0`. -/
+/-- Six names and **two** tables.  `ctxOf` alone would read both `Σ`s as `0`. -/
 noncomputable def geCtxL (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat) : Ctx :=
   { ctxOf geTopReq dim [("w", wv), ("W", Wv), ("bits", b), ("gSep", g), ("pieceLen", p),
                         ("tOff", tOffv)] with
@@ -1205,9 +1205,9 @@ theorem gLaRunwayAt_resource_is_the_parse :
       , (ResKey.meas, .app "measLookupAdd" [.var "w", .var "W"]) ] := rfl
 
 set_option maxHeartbeats 1000000 in
-/-- **`gLaRunwayAt`'s `resource` COLUMN HOLDS.**  All five declared keys are `specCostOK` keys.
+/-- **`gLaRunwayAt`'s `resource` column holds.**  All five declared keys are `specCostOK` keys.
 `hbg : 1 ≤ bits + gSep` is `ceilDiv`'s ℕ-subtraction precondition, and the block's own
-`requires 0 < gSep` is strictly stronger — it is CARRIED, not added. -/
+`requires 0 < gSep` is strictly stronger — it is carried, not added. -/
 theorem gLaRunwayAt_R_count_parsed (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat)
     (hbg : 1 ≤ b + g) :
     specCostOK geLaRunwayReq geDefs 64 (geCtxL dim wv Wv b g p tOffv tT tB)
@@ -1257,7 +1257,7 @@ theorem gLaRunwayAt_R_count_parsed (dim wv Wv b g p tOffv : Nat) (tT tB : Nat �
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · exact toI_of_natCast_eq (m := measLookupAddN wv Wv) hmeas
 
-/-- **THE COLUMN, WELDED.** -/
+/-- **The column, welded.** -/
 theorem gLaRunwayAt_R_count_parsed_holds (dim wv Wv b g p tOffv : Nat) (tT tB : Nat → Nat)
     (hbg : 1 ≤ b + g) (hw2 : 2 ≤ wv) (env : VarEnv) (off : Nat)
     (wE WE bE gE pE abE nbE plE phE rbE obE ctE toE cbE : GExpr)
@@ -1320,7 +1320,7 @@ theorem gLaRunwayAt_unelaborated_call_refuses_to_price (env : VarEnv) :
            .lit 4, .lit 18, .lit 0, .lit 0] MapExpr.idM))
       = none := rfl
 
-/-- **A `T`-BLIND `clifford` IS REFUTED** — the `cliffQROM` half of the key. -/
+/-- **A `T`-blind `clifford` is refuted** — the `cliffQROM` half of the key. -/
 theorem gLaRunwayAt_refutes_a_qrom_table_blind_cost (dim wv Wv b g p tOffv : Nat)
     (tT tB : Nat → Nat) (hbg : 1 ≤ b + g) (hnz : qromLeafSum Wv tOffv tT 0 wv ≠ 0) :
     ¬ specCostOK geLaRunwayReq geDefs 64 (geCtxL dim wv Wv b g p tOffv tT tB)
@@ -1392,24 +1392,24 @@ theorem gLaRwAtLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
 
 Body is `for 0 ≤ k < numWinMul: gLaRwAtLoaded(…, tOff := ((2·m + pass)·numWinMul + k)·tSize, …)`.
 The `clifford` line is literally a `.sum`, so the two halves meet as **`Grover.cost_call_forRange_sum`
-on the circuit and `evalF_sum_nat` on the spec** — the SAME shape as §19's `czUnlookup`, and the
+on the circuit and `evalF_sum_nat` on the spec** — the same shape as §19's `czUnlookup`, and the
 third and last application of the one technique §10′ named.
 
-THE OTHER FOUR KEYS ARE CONSTANT CELLS and fold by `Finset.sum_const`.  `costN?_env_congr` is
-NOT on this path: `gLaRwAtLoaded_elab_cost` is already stated at an arbitrary `eenv`, so the loop's
+The other four keys are constant cells and fold by `Finset.sum_const`.  `costN?_env_congr` is
+not on this path: `gLaRwAtLoaded_elab_cost` is already stated at an arbitrary `eenv`, so the loop's
 cell environment is just another instance.
 
-**THE `t` KEY IS NONLINEAR AGAIN.**  The circuit folds to `numWinMul · (7 · X)` and the artifact
+**The `t` key is nonlinear again.**  The circuit folds to `numWinMul · (7 · X)` and the artifact
 writes `(7 · numWinMul) · X`; `omega` refuses that, so the identity is `ring`-proved and rewritten
 at the ℕ level inside the cast rather than left to the arithmetic tactic.
 
-**MEASURED INSIDE THE `requires`, AND THE FIRST POINT WAS OUTSIDE IT.**  This block requires
+**Measured inside the `requires`, and the first point was outside it.**  This block requires
 `numWinMul = ceilDiv(pieceCount(bits,gSep)·pieceLen, wMul)`, which at `bits=4, gSep=2, pieceLen=2,
 wMul=1` is `ceilDiv(4,1) = 4` — the probe's first reading used `numWinMul = 1` and was therefore a
 confident number about a point the block excludes.  ℕ-monus clamps silently; the witness below is
 the repaired one. -/
 
-/-- the per-trip record stride, spelled INLINE as a `.prog` body must (§9.3): it is
+/-- the per-trip record stride, spelled inline as a `.prog` body must (§9.3): it is
 `measLookupAdd(wExp+wMul, W)` written out. -/
 abbrev maStride (WE WM WW : GExpr) : GExpr :=
   .add (.add (.add (.sub (.pow (.lit 2) (.add WE WM)) (.lit 1)) WW)
@@ -1454,7 +1454,7 @@ theorem gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
 
 /-! ### §23a The two missing `.app` arities — seven and nine -/
 
-/-- `toffLaChain` is this file's first SEVEN-parameter `define`. -/
+/-- `toffLaChain` is this file's first seven-parameter `define`. -/
 theorem evalF_app7_unfold (nm p1 p2 p3 p4 p5 p6 p7 : String) (bd : SExpr)
     (hlk : geDefs.find? (fun q => q.1 == nm)
       = some (nm, { params := [p1, p2, p3, p4, p5, p6, p7], body := bd }))
@@ -1471,7 +1471,7 @@ theorem evalF_app7_unfold (nm p1 p2 p3 p4 p5 p6 p7 : String) (bd : SExpr)
   conv_lhs => rw [SExpr.evalF]
   rw [hlk]; rfl
 
-/-- …and `cliffLaChain` is its first NINE-parameter one. -/
+/-- …and `cliffLaChain` is its first nine-parameter one. -/
 theorem evalF_app9_unfold (nm p1 p2 p3 p4 p5 p6 p7 p8 p9 : String) (bd : SExpr)
     (hlk : geDefs.find? (fun q => q.1 == nm)
       = some (nm, { params := [p1, p2, p3, p4, p5, p6, p7, p8, p9], body := bd }))
@@ -1497,7 +1497,7 @@ theorem geSumF (f : Nat) (c : Ctx) (v : String) (bd bo : SExpr) (n : Nat) (g : N
     SExpr.evalF geDefs f c (.sum v bd bo) = ((∑ j ∈ Finset.range n, g j : ℕ) : ℂ) := by
   rw [evalF_sum_nat geDefs f c v bd bo n g hn hpt, list_map_sum_range]
 
-/-- A `Σ` BINDER DOES NOT DISTURB A NAME IT DOES NOT SHADOW — stated at an ARBITRARY fuel so it
+/-- A `Σ` binder does not disturb a name it does not shadow — stated at an arbitrary fuel so it
     can be spent under the next binder down (the structural lesson §19b/§20a paid for). -/
 theorem geUnder (c : Ctx) (v s : String) (w : ℂ) (x : Nat) (h : (v == s) = false)
     (hz : ∀ f, SExpr.evalF geDefs f c (.var s) = ((x : ℕ) : ℂ)) :
@@ -1513,7 +1513,7 @@ theorem geSelfV (c : Ctx) (v : String) (x : Nat) :
     ∀ f, SExpr.evalF geDefs f (c.withVar v ((x : ℕ) : ℂ)) (.var v) = ((x : ℕ) : ℂ) := by
   intro f; rw [evalF_var_any]; simp [Ctx.withVar, Ctx.lookupVar]
 
-/-- `withVar` touches `vars` ONLY, so a TABLE binding survives every `Σ` binder — `rfl`, and
+/-- `withVar` touches `vars` only, so a table binding survives every `Σ` binder — `rfl`, and
     that is why the two tables are carried as one hypothesis on the outermost context. -/
 theorem geArrUnder (c : Ctx) (v nm : String) (w : ℂ) (t : Nat → Nat)
     (h : ∀ j, c.lookupArr nm j = ((t j : ℕ) : ℂ)) :
@@ -1521,7 +1521,7 @@ theorem geArrUnder (c : Ctx) (v nm : String) (w : ℂ) (t : Nat → Nat)
 
 /-! ### §23b The `*_defines` pins — `rfl` against `geGadgets`
 
-TWO of them, and the inner one is the load-bearing one: a pin on `gModExpIdealLoaded`'s call
+Two of them, and the inner one is the load-bearing one: a pin on `gModExpIdealLoaded`'s call
 cannot witness `gMultiplicationRwLoaded`'s body (the `*_lookup`/callee-pin trap). -/
 
 abbrev mrwBody (WE WM WW BITS GS PL PB WB OB AZ EB EW M NW NWM TSZ CT CB : GExpr) : Circ :=
@@ -1546,8 +1546,8 @@ theorem gMultiplicationRwLoaded_defines :
                    (.var "tSize") (.var "ctrl") (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- `m` is the LOOP BINDER here, not a parameter, so it survives `substE` as a `.var`.  It is
-    passed TWICE — once as `eWin` and once as `m` — which is why the two `.var "m"`s below are not
+/-- `m` is the loop binder here, not a parameter, so it survives `substE` as a `.var`.  It is
+    passed twice — once as `eWin` and once as `m` — which is why the two `.var "m"`s below are not
     a transcription slip. -/
 abbrev meBody (WE WM WW BITS GS PL PB WB OB AZ XW NM NW NWM TSZ CT CB : GExpr) : Circ :=
   Circ.forRange "m" (.lit 0) NM
@@ -1573,13 +1573,13 @@ theorem gModExpIdealLoaded_defines :
 def toffLaChainN (weV wmV b g p nm nwm : Nat) : Nat :=
   2 * nm * nwm * toffLookupAddN (weV + wmV) b g p
 
-/-- the THREE-level `Σ` `cliffLaChain` writes, verbatim. -/
+/-- the three-level `Σ` `cliffLaChain` writes, verbatim. -/
 def modExpCliffN (weV wmV Wv b g p nm nwm tsz : Nat) (tT : Nat → Nat) : Nat :=
   ∑ m ∈ Finset.range nm, ∑ pp ∈ Finset.range 2, ∑ k ∈ Finset.range nwm,
     (2 * weV + 2 * wmV
       + cliffLookupAddN (weV + wmV) Wv b g p (((2 * m + pp) * nwm + k) * tsz) tT)
 
-/-- the two passes of ONE multiplication — §22 at `pass = 0` and `pass = 1`. -/
+/-- the two passes of one multiplication — §22 at `pass = 0` and `pass = 1`. -/
 def mulRwCliffN (weV wmV Wv b g p mv nwm tsz : Nat) (tT : Nat → Nat) : Nat :=
   mulAddCliffN weV wmV Wv b g p mv 0 nwm tsz tT
     + mulAddCliffN weV wmV Wv b g p mv 1 nwm tsz tT
@@ -1596,8 +1596,8 @@ def modExpCost (weV wmV Wv b g p nm nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
     cliff := modExpCliffN weV wmV Wv b g p nm nwm tsz tT,
     meas := measLaChainN weV wmV Wv nm nwm }
 
-/-- THE BRIDGE: the artifact's `Σ p < 2` IS the circuit's two passes.  `Finset.sum_range_succ`
-    twice; stated as an EQUATION so the negative control below can be refuted by `omega`. -/
+/-- The bridge: the artifact's `Σ p < 2` is the circuit's two passes.  `Finset.sum_range_succ`
+    twice; stated as an equation so the negative control below can be refuted by `omega`. -/
 theorem modExpCliffN_as_two_passes (weV wmV Wv b g p nm nwm tsz : Nat) (tT : Nat → Nat) :
     modExpCliffN weV wmV Wv b g p nm nwm tsz tT
       = ∑ m ∈ Finset.range nm, mulRwCliffN weV wmV Wv b g p m nwm tsz tT := by
@@ -1652,7 +1652,7 @@ theorem measLaChain_value (F : Nat) (c : Ctx) (A B C D E : SExpr) (weV wmV Wv nm
 
 /-! ### §23f The context, the parse pin and the column -/
 
-/-- NINE names AND **TWO** tables.  `ctxOf` alone would read the whole `cliffLaChain` `Σ` as
+/-- Nine names and **two** tables.  `ctxOf` alone would read the whole `cliffLaChain` `Σ` as
 `0` — the `specFreeName` vacuity that has cost this tree a column before. -/
 noncomputable def geCtxME (dim weV wmV Wv b g p nm nwm tsz : Nat) (tT tB : Nat → Nat) : Ctx :=
   { ctxOf geTopReq dim [("wExp", weV), ("wMul", wmV), ("W", Wv), ("bits", b), ("gSep", g),
@@ -1705,7 +1705,7 @@ theorem gModExpIdealLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
            .lit 52, .lit 1, .lit 1, .lit 4, .lit 8, .lit 54, .lit 0, .lit 1] MapExpr.idM))
       = none := rfl
 
-/-- …and the TABLE is load-bearing on this column too: the two `Σ`s over `T`/`Tbar` are inside
+/-- …and the table is load-bearing on this column too: the two `Σ`s over `T`/`Tbar` are inside
 `cliffLookupAdd`, so a different table is a different Clifford count. -/
 theorem gModExpIdealLoaded_sees_the_table :
     modExpCliffN 1 1 3 4 2 2 1 4 8 (fun j => (7 * j + 3) % 8) = 568

@@ -273,7 +273,7 @@ theorem sqir_style_compareConst_candidate_flag_xor_sqir_layout
 
 /-! ## Arithmetic identity for flag uncomputation. -/
 
-/-- **HEADLINE — arithmetic identity for clean candidate.**  For
+/-- **Headline — arithmetic identity for clean candidate.**  For
 `0 < c`, `x < N`, `c < N`, the comparator's result on the reduced
 target `(x+c) % N` is precisely the negation of the dirty flag. -/
 theorem decide_c_le_xc_mod_N_eq_not_decide_N_le_xc
@@ -288,10 +288,10 @@ theorem decide_c_le_xc_mod_N_eq_not_decide_N_le_xc
       rw [Nat.mod_eq_sub_mod h]
       exact Nat.mod_eq_of_lt h_xc_lt_2N
     rw [h_mod]
-    -- c ≤ x+c-N iff N ≤ x.  But x < N, so c ≤ x+c-N is FALSE.
+    -- c ≤ x+c-N iff N ≤ x.  But x < N, so c ≤ x+c-N is false.
     have h_xc_sub_lt_c : x + c - N < c := by omega
     simp [h, Nat.not_le.mpr h_xc_sub_lt_c]
-  · -- Case x + c < N: (x+c) % N = x + c, and c ≤ x+c is TRUE.
+  · -- Case x + c < N: (x+c) % N = x + c, and c ≤ x+c is true.
     push_neg at h
     have h_mod : (x + c) % N = x + c := Nat.mod_eq_of_lt h
     rw [h_mod]

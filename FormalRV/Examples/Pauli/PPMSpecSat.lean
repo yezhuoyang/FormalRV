@@ -49,11 +49,11 @@ qppm_source_row_def pauliSpec from "FormalRV/Examples/Pauli/Pauli.qppm"
 
 /-! ## §2 The `.qppm` spec is the `.prog` spec — mechanised, per column
 
-`scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as TEXT, over all 394 corpus units.  Text
+`scripts/lean_checks/CheckQppmClauseTransfer.lean` checks this as text, over all 394 corpus units.  Text
 agreement is necessary and is not sufficient: two texts can parse to different terms.  These are
-`rfl` against the two PARSES, so they hold at the level the obligation is actually read.
+`rfl` against the two parses, so they hold at the level the obligation is actually read.
 
-THE BLOCKS ARE NOT EQUAL, AND MUST NOT BE ASSERTED TO BE.  `SpecParse` drops the `.qppm`
+The blocks are not equal, and must not be asserted to be.  `SpecParse` drops the `.qppm`
 `resource` line (its vocabulary — `meas`/`frame`/`magicT`/`synthEps`/`bound` — is not `ResKey`'s),
 so `*Spec.resource = []` while the `.prog` block carries nine circuit keys.  What transports is the
 four columns `specTriple` and `SpecBlock.pre` actually read. -/
@@ -65,10 +65,10 @@ theorem pauli_columns :
 
 /-! ## §4 Rung 1 — `Pauli`, the leaf
 
-The compiled program is NOT the source program.  `X(0)` came back as `skip ; X(0 + 0)`, so the
+The compiled program is not the source program.  `X(0)` came back as `skip ; X(0 + 0)`, so the
 lowering below lands on `Com.useq Com.cskip (embedU (X 0))` and the transport is at the channel. -/
 
-/-- **WHAT `Pauli.qppm` LOWERS TO**, at every dimension, every environment, and every choice of
+/-- **What `Pauli.qppm` lowers to**, at every dimension, every environment, and every choice of
 the three band bases. -/
 theorem pauli_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExpr) :
     ppmDenote [] 8 aenv dim ab mb ma env pauliQppm.prog
@@ -78,7 +78,7 @@ theorem pauli_lowers (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (ab mb ma : GExp
         = some (Circ.seq Circ.skip (Circ.X (GExpr.add (GExpr.lit 0) (GExpr.lit 0)))) from rfl]
   rfl
 
-/-- **`Pauli` SATISFIES ITS `.qppm` SPEC.**  The first `ppmSpecSat` in the tree. -/
+/-- **`Pauli` satisfies its `.qppm` spec.**  The first `ppmSpecSat` in the tree. -/
 theorem pauli_ppmSpecSat (de : DefEnv) (fuel : Nat) (aenv : ArrEnv) (ab mb ma : GExpr) :
     ppmSpecSat pauliSpec de fuel [] 8 aenv ab mb ma pauliQppm.prog := by
   refine ppmSpecSat_of_denote_cEquiv (fun dim env hpre => ?_)
@@ -95,9 +95,9 @@ all five would be vacuously true and would look exactly as green as they do.  Th
 that defect before — a `∀ k` cell hypothesis no `k` satisfied, and a `requires` whose bound names
 were free and so read as `0 = 0`.
 
-SO EACH IS PAIRED WITH A WITNESS, and the witnesses are NOT all the same point: `91` needs
-`1 < n`, which `n = 1` fails, and `93`/`94` are witnessed at `cst = 2`, where bit 0 is CLEAR and
-bit 1 is SET so BOTH arms of the conditional fire.  A witness at `cst = 3` would take the `then`
+So each is paired with a witness, and the witnesses are not all the same point: `91` needs
+`1 < n`, which `n = 1` fails, and `93`/`94` are witnessed at `cst = 2`, where bit 0 is clear and
+bit 1 is set so both arms of the conditional fire.  A witness at `cst = 3` would take the `then`
 arm twice and say nothing about the `else`. -/
 
 theorem pauli_is_satisfiable (de : DefEnv) (fuel : Nat) :
@@ -113,9 +113,9 @@ transferred spec would sail through every one of them.  Each example's
 `ArtifactIsTheCompilation.lean` states this equation for its own unit; the `9x` ladder was not
 covered when that sweep was written.  It is now — each rung pins its own, below.
 
-AND A CHECK THAT CANNOT FAIL IS NOT A CHECK.  The corpus ships five DELIBERATELY WRONG artifacts
+And a check that cannot fail is not a check.  The corpus ships five deliberately wrong artifacts
 — wrong Pauli, wrong wire, wrong loop bound, wrong conditional polarity, wrong call argument.  Each
-one PARSES, each carries the same `spec` text as the file it corrupts, and `decide` REFUTES each.
+one parses, each carries the same `spec` text as the file it corrupts, and `decide` refutes each.
 Without the refutations, the five equations above would be evidence of nothing but that `decide`
 terminates. -/
 
@@ -124,7 +124,7 @@ prog_def pauliProgC from "FormalRV/Examples/Pauli/Pauli.prog"
 theorem pauli_artifact_is_the_compilation :
     (compilePPM pauliProgC).map railNorm = some pauliQppm.prog := by decide
 
--- THE WRONG ONES ARE BOUND EXACTLY LIKE THE RIGHT ONES, so nothing about the binding
+-- The wrong ones are bound exactly like the right ones, so nothing about the binding
 --   distinguishes them — only the theorems do.
 qppm_file_def badAxisQppm  from "FormalRV/Examples/Pauli/PauliBadAxis.qppm"
 

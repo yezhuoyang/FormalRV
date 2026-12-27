@@ -21,10 +21,10 @@ open FormalRV.Framework.BaseCom
 
 `toBaseCom`'s `forRange` arm folds in the `Option`, so a loop's lowering is an `Option`-valued
 fold and the `.prog`-side theorems are stated about a plain one.  §3 is the whole reconciliation:
-one lemma to strip the `Option` when every trip lowers, one to move a per-trip CHANNEL equality
+one lemma to strip the `Option` when every trip lowers, one to move a per-trip channel equality
 through the fold. -/
 
-/-- **AN `Option`-ACCUMULATING FOLD WHOSE BODY ALWAYS SUCCEEDS IS `some` OF THE PLAIN FOLD.** -/
+/-- **An `Option`-accumulating fold whose body always succeeds is `some` of the plain fold.** -/
 theorem foldl_option_some {dim : Nat} (F : Nat → BaseCom dim) :
     ∀ (l : List Nat) (A : BaseCom dim),
       l.foldl (fun acc k =>
@@ -35,7 +35,7 @@ theorem foldl_option_some {dim : Nat} (F : Nat → BaseCom dim) :
   | [],     _ => rfl
   | a :: t, A => by simpa using! foldl_option_some F t (Com.useq A (F a))
 
-/-- **A PER-TRIP CHANNEL EQUALITY LIFTS TO THE WHOLE FOLD.**  The accumulator is generalised —
+/-- **A per-trip channel equality lifts to the whole fold.**  The accumulator is generalised —
 the induction is false with it fixed, because each step changes it. -/
 theorem c_equiv_foldl {dim : Nat} (F G : Nat → BaseCom dim) (h : ∀ k, c_equiv (F k) (G k)) :
     ∀ (l : List Nat) (A B : BaseCom dim), c_equiv A B →

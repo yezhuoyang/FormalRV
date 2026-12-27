@@ -52,7 +52,7 @@ theorem lowRepl_lowRepl (M y v w : Nat) (hv : v < M) :
   show (y - y % M + v - v) + w = _
   rw [Nat.add_sub_cancel]
 
-/-- **THE BIT AT THE MODULUS IS UNTOUCHED** — what lets `u2borrow`'s guard see exactly what
+/-- **The bit at the modulus is untouched** — what lets `u2borrow`'s guard see exactly what
 `l2fix`'s guard saw. -/
 theorem lowRepl_testBit (n y v : Nat) (hv : v < 2 ^ n) :
     Nat.testBit (lowRepl (2 ^ n) y v) n = Nat.testBit y n := by
@@ -122,7 +122,7 @@ theorem u2add_lowRepl (cl md y n : Nat) :
 
 /-! ## §4 The two halves, inverted -/
 
-/-- **`u2borrow` UNDOES `l2fix`.**  NO hypotheses: not `thr < 2^n`, not a bound on `y`. -/
+/-- **`u2borrow` undoes `l2fix`.**  No hypotheses: not `thr < 2^n`, not a bound on `y`. -/
 theorem u2borrow_inverts_l2fix (cl md y n : Nat) :
     u2borrowNat cl md (l2fixNat cl md y n) n = y := by
   have hpos : 0 < 2 ^ n := Nat.two_pow_pos n
@@ -139,7 +139,7 @@ theorem u2borrow_inverts_l2fix (cl md y n : Nat) :
         add_sub_mod (2 ^ n) (y % 2 ^ n) (l2thrNat cl md n) hpos (Nat.mod_lt _ hpos),
         lowRepl_self]
 
-/-- **`u2add` UNDOES `l2sub`.**  Same, at the wider modulus and with no guard. -/
+/-- **`u2add` undoes `l2sub`.**  Same, at the wider modulus and with no guard. -/
 theorem u2add_inverts_l2sub (cl md x n : Nat) :
     u2addNat cl md (l2subNat cl md x n) n = x := by
   have hpos : 0 < 2 ^ (n + 1) := Nat.two_pow_pos (n + 1)
@@ -153,7 +153,7 @@ theorem u2add_inverts_l2sub (cl md x n : Nat) :
 
 /-! ## §5 The step inverse -/
 
-/-- **`unloop2Step` INVERTS `loop2Step`, AT EVERY `x` AND EVERY `modulus`.**
+/-- **`unloop2Step` inverts `loop2Step`, at every `x` and every `modulus`.**
 
 `unloop2Step = u2add ∘ u2borrow` and `loop2Step = l2fix ∘ l2sub`, so the composite peels from the
 middle: `u2borrow` undoes `l2fix`, then `u2add` undoes `l2sub`. -/
@@ -165,18 +165,18 @@ theorem unloop2Step_inverts_loop2Step (cl md x n : Nat) :
 
 /-! ## §6 The whole loop inverts the whole loop
 
-THE TWO FOLDS RUN THEIR INDICES IN OPPOSITE ORDERS, AND THAT IS THE POINT.  `pyLoop2` applies
+The two folds run their indices in opposite orders, and that is the point.  `pyLoop2` applies
 `loop2Step` at `D-1, D-2, …, cl`; `pyUnloop2` applies `unloop2Step` at `cl, cl+1, …, D-1`.  So the
-composite is perfectly nested, and the pair that cancels FIRST is the loop's LAST trip against the
-unloop's FIRST — both at index `cl`.
+composite is perfectly nested, and the pair that cancels first is the loop's last trip against the
+unloop's first — both at index `cl`.
 
-THAT is why the induction peels the forward fold at its TAIL and the inverse fold at its HEAD.
+That is why the induction peels the forward fold at its tail and the inverse fold at its head.
 Peeling both at the same end would never bring a cancelling pair together. -/
 
-/-- **`unloop2Step`'s ASCENDING FOLD INVERTS `loop2Step`'s DESCENDING FOLD.**
+/-- **`unloop2Step`'s ascending fold inverts `loop2Step`'s descending fold.**
 
 Stated over an arbitrary window `[a, a+n)` because that is what the induction needs: stripping one
-trip from each end leaves the SAME statement one index further in. -/
+trip from each end leaves the same statement one index further in. -/
 theorem useq_inverts_lseq (cl md : Nat) :
     ∀ (n a x : Nat),
       (List.range n).foldl (fun y t => unloop2StepNat cl md y (a + t))
@@ -195,7 +195,7 @@ theorem useq_inverts_lseq (cl md : Nat) :
       have hg : (fun (y : Nat) (t : Nat) => unloop2StepNat cl md y (a + (t + 1)))
               = (fun y t => unloop2StepNat cl md y ((a + 1) + t)) := by
         funext y t; congr 1; omega
-      -- the two folds are BOTH over `List.range (n+1)`, so one `rw [List.range_succ]` peels both
+      -- the two folds are both over `List.range (n+1)`, so one `rw [List.range_succ]` peels both
       -- -- and the inverse one at the wrong end.  Each peel is isolated in its own `have`.
       have hfwd : (List.range (n + 1)).foldl
             (fun y t => loop2StepNat cl md y (a + (n + 1) - 1 - t)) x
@@ -215,7 +215,7 @@ theorem useq_inverts_lseq (cl md : Nat) :
       rw [hfwd, hinv, unloop2Step_inverts_loop2Step]
       exact ih (a + 1) x
 
-/-- **`pyUnloop2` INVERTS `pyLoop2`** — the artifact's own trip counts and indices.
+/-- **`pyUnloop2` inverts `pyLoop2`** — the artifact's own trip counts and indices.
 
 This is the arithmetic `gUnloop2`'s row rests on: its `assumes` is the forward fold and its
 `ensures` is the input, so without this the block says nothing recoverable. -/
@@ -230,19 +230,19 @@ theorem pyUnloop2_inverts_pyLoop2 (D cl md x0 : Nat) (hclD : cl ≤ D) :
 
 /-! ## §V Anti-vacuity
 
-The theorem above has NO hypotheses, so the usual "is the bundle satisfiable" check is empty.
-What is worth pinning instead is that it is not vacuous in the OTHER direction — that `loop2Step`
+The theorem above has no hypotheses, so the usual "is the bundle satisfiable" check is empty.
+What is worth pinning instead is that it is not vacuous in the other direction — that `loop2Step`
 is not the identity, so "inverts" is a claim about a map that actually moves. -/
 
-/-- CONTROL — **`loop2Step` IS NOT THE IDENTITY.**  At `cl=2, modulus=3, n=3`, `0 ↦ 8`. -/
+/-- Control — **`loop2Step` is not the identity.**  At `cl=2, modulus=3, n=3`, `0 ↦ 8`. -/
 theorem loop2Step_moves : loop2StepNat 2 3 0 3 = 8 := by decide
 
-/-- CONTROL — …and the inverse really returns it. -/
+/-- Control — …and the inverse really returns it. -/
 theorem inverse_returns_it : unloop2StepNat 2 3 (loop2StepNat 2 3 0 3) 3 = 0 :=
   unloop2Step_inverts_loop2Step 2 3 0 3
 
-/-- CONTROL — **THE FORWARD LANE'S THRESHOLD HYPOTHESIS IS GENUINELY SPARE HERE.**  At
-`cl=2, modulus=7, n=3` the forward `modulus * 2^(n-cl) < 2^n` is FALSE (`14 ≥ 8`), and the inverse
+/-- Control — **the forward lane's threshold hypothesis is genuinely spare here.**  At
+`cl=2, modulus=7, n=3` the forward `modulus * 2^(n-cl) < 2^n` is false (`14 ≥ 8`), and the inverse
 still holds.  So this is not the forward lemma in disguise. -/
 theorem inverse_holds_where_the_forward_threshold_fails :
     ¬ (l2thrNat 2 7 3 < 2 ^ 3) ∧ unloop2StepNat 2 7 (loop2StepNat 2 7 5 3) 3 = 5 :=

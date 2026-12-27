@@ -15,7 +15,7 @@ preservation of the machine's run (`hT`).  This module shows both are available 
 * `progOKB`: the program is built of leaves, `nop`, sequence, `when` and placement only, and its
   allocated circuit passes `circOKB`.  `leafOKB` is the same for one leaf.
 * `idealAs_of_allocated`: an allocated program that passes is an `IdealAs`.
-* `LocatedAs.trace_eq`: EVERY located realisation of a program that passes preserves trace — so
+* `LocatedAs.trace_eq`: every located realisation of a program that passes preserves trace — so
   `hT` follows from the model.  `locatedRow_of_checked` is `locatedRow_of` without `hT`.
 * `locatedGround_ideal`: the ideal run is a located realisation with no idle location, and
   preserves trace.

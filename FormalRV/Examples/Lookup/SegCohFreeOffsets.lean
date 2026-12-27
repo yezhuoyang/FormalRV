@@ -57,16 +57,16 @@ open FormalRV.Framework
 
 /-! ## §1 The two gadget rows at arbitrary offsets and an arbitrary positive stride -/
 
-/-- **`unaryQROMSegCoh`'s AND `unaryQROMCoh`'s ROWS, GENERIC IN THE FOUR BAND BASES, THE
-    POSITION STRIDE, BOTH SEGMENT SLACK PARAMETERS, THE CONTROL WIRE, THE RECORD BASE, BOTH
-    TABLE OFFSETS, THE DIMENSION, THE DEPTH, THE WORD WIDTH AND THE TABLE.**
+/-- **`unaryQROMSegCoh`'s and `unaryQROMCoh`'s rows, generic in the four band bases, the
+    position stride, both segment slack parameters, the control wire, the record base, both
+    table offsets, the dimension, the depth, the word width and the table.**
 
     This is the union of what `SegCohStride.all_three_rows_at_an_arbitrary_positive_stride`
     (arbitrary `posStride`, `base = tOff = 0`) and
     `SegCohGenLayout.row_at_a_gapped_layout_and_a_nonconstant_table` (arbitrary offsets,
     `posStride = 1`) each had separately.
 
-    The `lookup` row is deliberately ABSENT: it is the one row that genuinely needs
+    The `lookup` row is deliberately absent: it is the one row that genuinely needs
     `base = tOff = 0`, because `SegToCoh.lookup_row_of_lkSeg_row_generic` reads those two scalars
     off the caller's `Ctx`.  It stays at `SegCohStride.lookup_row_at_an_arbitrary_positive_stride`.
 
@@ -97,8 +97,8 @@ theorem segcoh_rows_at_arbitrary_offsets
 
 /-! ## §2 ...with the `∃ C` discharged, so the `hC` hypothesis is visibly satisfiable
 
-`segChanG_is_the_lowering_at_generic` carries NO hypothesis and is already generic in all
-thirteen parameters, so the `= some C` premise of §1 is met at EVERY point of the parameter
+`segChanG_is_the_lowering_at_generic` carries no hypothesis and is already generic in all
+thirteen parameters, so the `= some C` premise of §1 is met at every point of the parameter
 space, not only at the ones exhibited below. -/
 
 theorem segcoh_rows_at_arbitrary_offsets_exists
@@ -126,8 +126,8 @@ theorem segcoh_rows_at_arbitrary_offsets_exists
 
 `unaryQROMSegCoh`'s `requires` is the only one in the lane that calls a `define` from inside a
 comparison: `posSeg(posBase, segStride, posStride, segLen, m) = posAt(posBase, posStride, m)`.
-`SExpr.evalF`'s `.app` arm is the ONLY fuel-consuming one, so each call costs one unit of fuel
-and its arguments are read at the REMAINING fuel -- that is what the `f + 1` / `f` split below
+`SExpr.evalF`'s `.app` arm is the only fuel-consuming one, so each call costs one unit of fuel
+and its arguments are read at the remaining fuel -- that is what the `f + 1` / `f` split below
 records. -/
 
 /-- `posAt(b, s, m) = b + s * m`, as the parser stored it. -/
@@ -149,7 +149,7 @@ theorem lkDefs_posAt :
 theorem lkDefs_posSeg :
     lkDefs.find? (fun p => p.1 == "posSeg") = some ("posSeg", dPosSeg) := rfl
 
-/-- a product with a zero LEFT factor is `0` WITHOUT evaluating the right one -- which is what
+/-- a product with a zero left factor is `0` without evaluating the right one -- which is what
     lets `posSeg` be read at `segStride = 0` without a `//` value lemma. -/
 theorem valN_mul_zero (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr)
     (ha : SExpr.evalF de f c a = ((0 : Nat) : ℂ)) :
@@ -188,12 +188,12 @@ theorem valN_posSeg_zero_segStride (f : Nat) (c : Ctx) (b ss ps sl m : SExpr) (x
 `d = 1`, `W = 3`, `addrBase = 0`, `ancBase = 2`, `posBase = 5`, **`posStride = 3`**, `segLen = 3`,
 `segStride = 0`, `ctlW = 15`, **`base = 2`**, **`tOff = 3`**, `cb = 17`, `dim = 19`, `T = tvNC`.
 
-* the position band is `strideWires 5 3 3 = [5, 8, 11]` -- wires `6`, `7`, `9`, `10` are GAPS
+* the position band is `strideWires 5 3 3 = [5, 8, 11]` -- wires `6`, `7`, `9`, `10` are gaps
   *inside* it, where the contiguous band `bandOf 5 3` is `[5, 6, 7]`;
 * every band is separated by a further gap (`1`; `3, 4`; `12 … 14`; `16`);
-* `base` and `tOff` are both NON-ZERO and UNEQUAL, so the read window is `T[5], T[6]`, not
+* `base` and `tOff` are both non-zero and unequal, so the read window is `T[5], T[6]`, not
   `T[0], T[1]`;
-* `tvNC 5 = 6 < 2^3` and `tvNC 6 = 7 < 2^3`, so the block's own table clause HOLDS -- and the two
+* `tvNC 5 = 6 < 2^3` and `tvNC 6 = 7 < 2^3`, so the block's own table clause holds -- and the two
   rows still differ, inside the three-bit word window.
 
 `specTriple` never consumes `requires` (`SpecBlock.pre` is a separate column), so without this
@@ -202,7 +202,7 @@ section §5 would be a theorem about a point the block may never be run at. -/
 /-- the witness context. -/
 noncomputable def cFO : Ctx := segCtxGen 1 3 0 2 5 3 3 0 15 2 3 17 19 tfNC
 
-/-- **ALL THIRTEEN `unaryQROMSegCoh` `requires` CONJUNCTS HOLD AT THE POINT**, under the
+/-- **All thirteen `unaryQROMSegCoh` `requires` conjuncts hold at the point**, under the
     block's own `∀ y < 2^W . ∀ u < 2 . ∀α .` prefix.  First proof of
     `SProp'.holds … lkSegReq.requires` anywhere in the lane. -/
 theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkDefs 64 cFO := by
@@ -211,7 +211,7 @@ theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkD
   · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
   · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
   · exact holds_le lkDefs 64 _ _ _ 1 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl) (by omega)
-  · -- THE TABLE CLAUSE, AT THE SHIFTED WINDOW: `T[tOff + base + k] = T[5 + k] = k + 6 < 8`.
+  · -- The table clause, at the shifted window: `T[tOff + base + k] = T[5 + k] = k + 6 < 8`.
     intro k hk
     rw [valN_toN (valN_pow lkDefs 64 _ _ _ 2 1 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))] at hk
     refine holds_lt lkDefs 64 _ _ _ ((5 + k) + 1) 8 ?_ ?_ (by omega)
@@ -221,7 +221,7 @@ theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkD
           (valN_var _ _ _ _ _ rfl))]
       rfl
     · exact valN_pow lkDefs 64 _ _ _ 2 3 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl)
-  · -- THE `define` CLAUSE: `posSeg(5, 0, 3, 3, m) = 5 + 3*(m % 3) = 5 + 3*m = posAt(5, 3, m)`.
+  · -- The `define` clause: `posSeg(5, 0, 3, 3, m) = 5 + 3*(m % 3) = 5 + 3*m = posAt(5, 3, m)`.
     intro m hm
     rw [valN_toN (valN_var lkDefs 64 _ "W" 3 rfl)] at hm
     refine holds_eq lkDefs 64 _ _ _ (5 + 3 * (m % 3)) (5 + 3 * m) ?_ ?_ ?_
@@ -240,7 +240,7 @@ theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkD
   · exact holds_le lkDefs 64 _ _ _ 3 15
       (evalF_add_nat lkDefs 64 _ _ _ 2 1 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
       (valN_var _ _ _ _ _ rfl) (by omega)
-  · -- the control wire misses EVERY strided position cell: `15 ∉ {5, 8, 11}`.
+  · -- the control wire misses every strided position cell: `15 ∉ {5, 8, 11}`.
     intro m hm
     rw [valN_toN (valN_var lkDefs 64 _ "W" 3 rfl)] at hm
     exact holds_ne lkDefs 64 _ _ _ 15 (5 + 3 * m) (valN_var _ _ _ _ _ rfl)
@@ -262,7 +262,7 @@ theorem seg_requires_holds_at_the_free_offset_point : SpecBlock.pre lkSegReq lkD
         (evalF_lit_any _ _ _ _) (by omega))
       (valN_var _ _ _ _ _ rfl) (by omega)
 
-/-- **AND ALL TEN `unaryQROMCoh` `requires` CONJUNCTS TOO**, under its own
+/-- **And all ten `unaryQROMCoh` `requires` conjuncts too**, under its own
     `∀ y < 2^W . ∀α .` prefix.  The coherent block's extra demand over the segment block's is
     `posBase + posStride * W ≤ ctlW` -- `5 + 3*3 = 14 ≤ 15`, which is why `ctlW` is `15` and not
     `14` at this point. -/
@@ -302,12 +302,12 @@ theorem coh_requires_holds_at_the_free_offset_point : SpecBlock.pre lkCohReq lkD
         (evalF_lit_any _ _ _ _) (by omega))
       (valN_var _ _ _ _ _ rfl) (by omega)
 
-/-- **AND THE FINDING, AS A THEOREM RATHER THAN A REMARK.**  At the layout BOTH shipped
+/-- **And the finding, as a theorem rather than a remark.**  At the layout both shipped
     non-zero-offset witnesses use -- `base = tOff = 3`, `W = 2`, `d = 1`, `T = tvNC` -- the
-    segment block's table clause `∀ k < 2^d . T[tOff + base + k] < 2^W` is FALSE: the window is
+    segment block's table clause `∀ k < 2^d . T[tOff + base + k] < 2^W` is false: the window is
     `T[6] = 7`, `T[7] = 8` and the bound is `2^2 = 4`.  So
     `SegCohGenLayout.row_at_a_gapped_layout_and_a_nonconstant_table` and
-    `StrideAssembly.lkSeg_row_at_posStride_two_and_nonzero_offsets_unconditional` are TRUE but
+    `StrideAssembly.lkSeg_row_at_posStride_two_and_nonzero_offsets_unconditional` are true but
     are about a point the block's own `requires` excludes.  (`specTriple` never consumes
     `requires`, so nothing above or below them is unsound -- only weaker than it reads.) -/
 theorem the_shipped_nonzero_offset_witnesses_break_the_table_clause :
@@ -318,8 +318,8 @@ theorem the_shipped_nonzero_offset_witnesses_break_the_table_clause :
 
 /-! ## §5 Anti-vacuity, part 2 -- the union fires at that legal point -/
 
-/-- **THE TWO ROWS AT `posStride = 3`, `base = 2`, `tOff = 3`, A GAPPED LAYOUT AND A
-    NON-CONSTANT TABLE -- UNCONDITIONALLY, AND AT A POINT BOTH BLOCKS' `requires` ADMIT.** -/
+/-- **The two rows at `posStride = 3`, `base = 2`, `tOff = 3`, A gapped layout and a
+    non-constant table -- unconditionally, and at a point both blocks' `requires` admit.** -/
 theorem segcoh_rows_at_the_free_offset_point :
     ∃ C : BaseCom 19,
       (elabAt lkGadgets (aenvOf tvNC) (6 * 1 + 7)
@@ -332,15 +332,15 @@ theorem segcoh_rows_at_the_free_offset_point :
     (by norm_num) (by norm_num) (StrideAssembly.htgt_at_segLen_W 5 3 3)
 
 /-- ...and the same union at exactly the `posStride = 2` layout the stride lane already uses,
-    with `base = tOff = 3`.  The SEGMENT half of this is
-    `StrideAssembly.lkSeg_row_at_posStride_two_and_nonzero_offsets_unconditional`; the COHERENT
+    with `base = tOff = 3`.  The segment half of this is
+    `StrideAssembly.lkSeg_row_at_posStride_two_and_nonzero_offsets_unconditional`; the coherent
     half is new -- `SegCohStride` could only reach `lkCohReq` through
     `all_three_rows_at_an_arbitrary_positive_stride`, which pins `base = tOff = 0`.
 
-    THIS POINT IS *NOT* LEGAL, and neither is the shipped segment row at it: at `W = 2` the
+    This point is *not* legal, and neither is the shipped segment row at it: at `W = 2` the
     table clause `∀ k < 2^d . T[tOff + base + k] < 2^W` reads `tvNC 6 = 7` and `tvNC 7 = 8`
     against `2^W = 4`.  It is kept only to show the coherent row lands at the stride lane's own
-    layout; the LEGAL witness is `segcoh_rows_at_the_free_offset_point`. -/
+    layout; the legal witness is `segcoh_rows_at_the_free_offset_point`. -/
 theorem segcoh_rows_at_posStride_two_and_nonzero_offsets :
     ∃ C : BaseCom 16,
       (elabAt lkGadgets (aenvOf tvNC) (6 * 1 + 7)
@@ -360,7 +360,7 @@ abbrev Point := Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × N
 /-- the point §5 fires at. -/
 def freeOffsetPoint : Point := (1, 3, 0, 2, 5, 3, 3, 0, 15, 2, 3, 17, 19)
 
-/-- every CONCRETE point at which a `lkSegReq`/`lkCohReq` row is already shipped in this lane:
+/-- every concrete point at which a `lkSegReq`/`lkCohReq` row is already shipped in this lane:
     the three packed instances (`ListDriver.env1`/`env2`/`env3`, via `segCtxGen_is_segCtxG`),
     `SegCohGenLayout.row_at_a_gapped_layout_and_a_nonconstant_table`,
     `StrideAssembly.all_three_rows_at_posStride_two_unconditional` and
@@ -373,10 +373,10 @@ def shippedPoints : List Point :=
     (1, 2, 0, 2, 5, 2, 2, 0, 12, 0, 0, 14, 16),
     (1, 2, 0, 2, 5, 2, 2, 0, 12, 3, 3, 14, 16) ]
 
-/-- the point is new as a POINT. -/
+/-- the point is new as a point. -/
 theorem the_free_offset_point_is_new : freeOffsetPoint ∉ shippedPoints := by decide
 
-/-- ...and it is new in each of the two directions separately: the offsets are non-zero AND
+/-- ...and it is new in each of the two directions separately: the offsets are non-zero and
     unequal (so it is off `SegCohStride` §8/§10b's `0, 0` pin and off the `3, 3` gapped points),
     and the stride is neither `1` nor `2`. -/
 theorem the_free_offset_point_is_off_both_pins :
@@ -392,15 +392,15 @@ theorem the_free_offset_band_is_strided :
       ∧ (9 : Nat) ∉ strideWires 5 3 3 ∧ (10 : Nat) ∉ strideWires 5 3 3 :=
   ⟨rfl, rfl, by decide, by decide, by decide, by decide⟩
 
-/-- ...and the LOWERING targets those cells: trips `0, 1, 2` write wires `5, 8, 11`.
+/-- ...and the lowering targets those cells: trips `0, 1, 2` write wires `5, 8, 11`.
     At `posStride = 1` they would be `5, 6, 7`. -/
 theorem the_free_offset_lowering_targets_the_strided_cells :
     leafTgt 5 3 3 0 0 = 5 ∧ leafTgt 5 3 3 0 1 = 8 ∧ leafTgt 5 3 3 0 2 = 11
       ∧ leafTgt 5 1 3 0 1 = 6 ∧ leafTgt 5 1 3 0 2 = 7 := ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- the table rows the block actually reads are `T[tOff + base + k]` for `k ∈ {0, 1}`, i.e.
-    `T[5] = 6` and `T[6] = 7` -- NOT `T[0], T[1]`; both are `< 2^W = 8` (so the table clause
-    holds) and they differ INSIDE the three-bit window, so the two address branches write
+    `T[5] = 6` and `T[6] = 7` -- not `T[0], T[1]`; both are `< 2^W = 8` (so the table clause
+    holds) and they differ inside the three-bit window, so the two address branches write
     different cells. -/
 theorem the_free_offset_point_reads_a_shifted_nonconstant_slice :
     tvNC (3 + 2 + 0) = 6 ∧ tvNC (3 + 2 + 1) = 7
@@ -410,11 +410,11 @@ theorem the_free_offset_point_reads_a_shifted_nonconstant_slice :
       ∧ Nat.testBit (tvNC 5) 0 ≠ Nat.testBit (tvNC 6) 0 :=
   ⟨rfl, rfl, by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **BOTH GENERALISATIONS MOVE THE CIRCUIT.**  At the SAME layout, the
+/-- **Both generalisations move the circuit.**  At the same layout, the
     `base = 2, tOff = 3` elaborate is not the `base = tOff = 0` one -- it reads `T[5] = 6`
     (bits `1, 2` set → cells `1, 2` → wires `8` and `11`) and `T[6] = 7` (bits `0, 1, 2` set →
     wires `5`, `8` and `11`), where the zero-offset elaborate reads `T[0] = 1` and `T[1] = 2`.
-    And it is not the `posStride = 1` elaborate at the same offsets either.  It is GROUND and it
+    And it is not the `posStride = 1` elaborate at the same offsets either.  It is ground and it
     records from `cb = 17`, so the `∃ C` of §5 is not met by a `cskip`. -/
 theorem the_free_offset_elaboration_is_neither_shipped_one :
     elabAt lkGadgets (aenvOf tvNC) (6*1+7) (segEnv [] 1 3 0 2 5 3 3 0 15 2 3 17) lkSegBody
@@ -427,11 +427,11 @@ theorem the_free_offset_elaboration_is_neither_shipped_one :
           (segEnv [] 1 3 0 2 5 3 3 0 15 2 3 17) lkSegBody) = [17] :=
   ⟨by decide, by decide, rfl, rfl⟩
 
-/-- **AND THE OFFSETS MOVE THE `ensures`, NOT ONLY THE CIRCUIT.**  `s_postBasis_eq` reads
+/-- **And the offsets move the `ensures`, not only the circuit.**  `s_postBasis_eq` reads
     the `ensures` basis as `sBasisAt … (xorLowN W y (u·T[tOff+base+k])) u`.  At the free-offset
     point that is `xorLowN 3 0 (1·tvNC 5) = 6`; at `base = tOff = 0` it is
     `xorLowN 3 0 (1·tvNC 0) = 1`.  The two disagree on position wire `5` (cell `0`), so the
-    generalisation is a statement about a DIFFERENT post-state, not a re-parametrisation of the
+    generalisation is a statement about a different post-state, not a re-parametrisation of the
     same one. -/
 theorem the_offsets_move_the_ensures :
     basisOf lkDefs 64 (sCK 1 3 0 2 5 3 3 0 15 2 3 17 19 tfNC 0 1 (fun _ => (0 : ℂ)) 0)

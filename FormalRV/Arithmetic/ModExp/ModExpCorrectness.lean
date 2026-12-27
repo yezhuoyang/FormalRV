@@ -88,7 +88,7 @@ theorem our_modmult_family_ModMulImpl
     h_const_pos_a_iter h_const_pos_inv_iter
 
 
-/-- **HEADLINE: Shor's success-probability bound for our concrete
+/-- **Headline: Shor's success-probability bound for our concrete
 in-place modular multiplier family.**  Direct application of
 `Shor_correct_var` with `u := our_modmult_family bits N a ainv
 multBits`, using `our_modmult_family_uc_well_typed` and
@@ -201,12 +201,12 @@ theorem mul_pow_mod_one (a ainv N k : Nat) (hN : 1 < N) (h_inv : a * ainv % N = 
   simp [Nat.mod_eq_of_lt hN]
 
 
-/-- **HEADLINE: Shor success-probability bound from minimal
+/-- **Headline: Shor success-probability bound from minimal
 coprimality hypotheses.**  Bundles `Shor_correct_with_our_family`
 with the derivations from `1 < N`, `Nat.Coprime a N`, `Nat.Coprime 2 N`
 (N odd), and `a * ainv % N = 1`.
 
-This is the SIMPLEST user-facing Shor success-probability theorem for
+This is the simplest user-facing Shor success-probability theorem for
 our concrete in-place modular multiplier construction. -/
 theorem Shor_correct_with_our_family_coprime
     (bits N a ainv multBits m r : Nat)
@@ -252,7 +252,7 @@ theorem Shor_correct_with_our_family_coprime
     · exact h_cop_two.pow_left _
 
 
-/-- **HEADLINE: Shor success-probability bound at canonical Shor
+/-- **Headline: Shor success-probability bound at canonical Shor
 parameters.**  Specializes `Shor_correct_with_our_family_coprime` at
 `multBits := Nat.log2 (2 * N)` and `m := Nat.log2 (2 * N^2)` (the
 canonical Shor sizing), automatically deriving the `BasicSetting` log2
@@ -485,8 +485,8 @@ theorem our_modmult_family_dim_strictly_exceeds_sqir (n : Nat) :
 
 /-- **No `BaseUCom` of one dimension can inhabit another.**  Type
 nonequality at the dimension level: `BaseUCom (3n + 1)` and `BaseUCom
-(4n + 6)` are DIFFERENT TYPES.  This is the formal obstacle that
-PREVENTS pointing `f_modmult_circuit` (return type `BaseUCom (n +
+(4n + 6)` are different types.  This is the formal obstacle that
+prevents pointing `f_modmult_circuit` (return type `BaseUCom (n +
 modmult_rev_anc n) = BaseUCom (3n + 1)`) at our gate (return type
 `BaseUCom (n + (adder_n_qubits (n + 1) + 1)) = BaseUCom (4n + 6)`). -/
 theorem sqir_anc_ne_our_anc (n : Nat) (h_n_pos : 0 < n) :
@@ -526,7 +526,7 @@ theorem sqir_axiom_closure_obstruction
 /-! ## ModExp reuses any verified modmult (the modularized-design point).
 
     The generic construction below is parametric over the modmult gate; both
-    `modMultInPlaceShor` (Gidney/Shor layout, via `our_modmult_family`) AND
+    `modMultInPlaceShor` (Gidney/Shor layout, via `our_modmult_family`) and
     `modmult_MCP_gate` (SQIR layout, via `modexpFamilyMCP`) instantiate it. The
     ancilla counts differ (`adder_n_qubits (bits+1)+1` vs `sqir_modmult_rev_anc bits`)
     but `ModMulImpl` / `Shor_correct_var` are parametric over `anc`, so — exactly as
@@ -534,7 +534,7 @@ theorem sqir_axiom_closure_obstruction
 
 /-- **Generic: any verified per-constant modmult yields a `ModMulImpl`.** If each
 iterate's gate satisfies `MultiplyCircuitProperty` for the reduced constant
-`a^(2^i) mod N`, the squared-power family is a valid Shor modexp oracle, at ANY
+`a^(2^i) mod N`, the squared-power family is a valid Shor modexp oracle, at any
 ancilla count `anc`. -/
 theorem modexpOracleFamily_ModMulImpl (n anc N a ainv : Nat) (gate : Nat → Nat → Gate)
     (h : ∀ i, FormalRV.SQIRPort.MultiplyCircuitProperty (a ^ (2 ^ i) % N) N n anc
@@ -543,7 +543,7 @@ theorem modexpOracleFamily_ModMulImpl (n anc N a ainv : Nat) (gate : Nat → Nat
   fun i => MultiplyCircuitProperty_mod_invariance (a ^ (2 ^ i)) N n anc _ (h i)
 
 /-- **`modmult_MCP_gate` is a valid modexp oracle.** The SQIR-layout ModMult gadget
-plugs into the SAME generic modexp (ancilla `sqir_modmult_rev_anc bits`); its
+plugs into the same generic modexp (ancilla `sqir_modmult_rev_anc bits`); its
 per-iterate `MultiplyCircuitProperty` comes straight from `modmult_correct`. -/
 theorem modexpFamilyMCP_ModMulImpl (bits N a ainv : Nat)
     (hbits : 1 ≤ bits) (hN_pos : 0 < N) (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits)

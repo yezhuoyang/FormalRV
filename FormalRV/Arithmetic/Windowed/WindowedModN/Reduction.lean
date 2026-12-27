@@ -41,7 +41,7 @@ def modNReduceFlag (bits q_start N flagPos : Nat) : Gate :=
   Gate.seq (sqir_style_compareConst_candidate bits q_start N flagPos)
            (sqir_conditionalSubConstGate bits q_start N flagPos)
 
-/-- **HEADLINE general-state bundle for the mod-N reduction.**  On any state
+/-- **Headline general-state bundle for the mod-N reduction.**  On any state
     with clear carry-in / read register / flag and accumulator `x < 2N`:
     accumulator becomes `x mod N`, read and carry stay clear, the flag holds
     `[N ≤ x]`, and everything outside workspace ∪ {flag} is untouched. -/

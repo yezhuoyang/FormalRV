@@ -41,12 +41,12 @@ namespace FormalRV.Examples.Grover.Bridge
 
 /-! ## §1. `LowersTo` — the packaged bridge fact -/
 
-/-- The composite matrix of a LEFT-NESTED band of `n` cells (cell `k` runs `k`-th). -/
+/-- The composite matrix of a left-nested band of `n` cells (cell `k` runs `k`-th). -/
 noncomputable def UBand {dim : Nat} (M : Nat → Square dim) : Nat → Square dim
   | 0 => 1
   | k + 1 => M k * UBand M k
 
-/-- "`c` lowers, measurement-free, and the SHIPPED `comUnitary` extracts a unitary whose
+/-- "`c` lowers, measurement-free, and the shipped `comUnitary` extracts a unitary whose
     `uc_eval` is the matrix `A`."  Nothing new: `toBaseCom` and `comUnitary` are both shipped. -/
 def LowersTo {dim : Nat} (aenv : ArrEnv) (envL : VarEnv) (off : Nat) (c : Circ)
     (A : Square dim) : Prop :=
@@ -253,19 +253,19 @@ theorem lowersTo_groverDiffusion {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env
 
 /-! ## §6. One Grover iterate: the program's lowering is the L1 matrix product
 
-§6.1 is the BRIDGE and it is UNCONDITIONAL — no `BandSpan`, no `hD`, no `hDmid` hypothesis:
+§6.1 is the bridge and it is unconditional — no `BandSpan`, no `hD`, no `hDmid` hypothesis:
 every matrix in the product is extracted from `Circ.toBaseCom`'s own output by the shipped
-`comUnitary`.  §6.2 is the L1 CONSEQUENCE and inherits L1's one residual, `BandSpan`. -/
+`comUnitary`.  §6.2 is the L1 consequence and inherits L1's one residual, `BandSpan`. -/
 
-/-- **§6.1 — the program's lowering is these matrices.**  This says exactly that, with NO
+/-- **§6.1 — the program's lowering is these matrices.**  This says exactly that, with no
     hypothesis about the matrices:
 
-    * the program's OWN loop body `groverOracle ⨾ groverDiffusion` lowers to a measurement-free
+    * the program's own loop body `groverOracle ⨾ groverDiffusion` lowers to a measurement-free
       `BaseCom C`, and the shipped `comUnitary` extracts `U` from it;
     * `uc_eval U` **is** L1's product `(bandMat · (X-mask · Dmcz · X-mask) · bandMat) ·
       (X-mask_s · Dorc · X-mask_s)`, where `Dorc` and `Dmcz` are the `mcz` gadget's own
       extracted unitaries;
-    * `Dorc` is L1's `hD` (a diagonal sign flip whose mark is the SINGLETON `s`) and the masked
+    * `Dorc` is L1's `hD` (a diagonal sign flip whose mark is the singleton `s`) and the masked
       `Dmcz` is L1's `hDmid` (`MidSpecOffBandZero`).
 
     ∀ `dim`, ∀ `aenv`/`env`/`envL`, ∀ fuel offset, ∀ `base`, ∀ `n ≥ 2`, ∀ `s < 2^n`, ∀ `anc ≥ n`. -/
@@ -277,7 +277,7 @@ theorem grover_iterate_lowering_is_the_L1_matrix_product
     (hanc : (GExpr.var "anc").eval env aenv = anc)
     (h2 : 2 ≤ n) (hna : n ≤ anc) (hdim : base + anc + n < dim) (hsn : s < 2 ^ n) :
     ∃ (C : BaseCom dim) (U : BaseUCom dim) (Dorc Dmcz : Square dim),
-      -- (1) the ITERATE — the program's own loop body — lowers, measurement-free
+      -- (1) the iterate — the program's own loop body — lowers, measurement-free
       (elabAt groverGenv aenv (fu + 14) env
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
             ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
@@ -288,7 +288,7 @@ theorem grover_iterate_lowering_is_the_L1_matrix_product
               (mark (maskPerm base (Nat.testBit s) n (bandAssign base n x)) = true ↔ x = s))
       ∧ MidSpecOffBandZero dim base n
           (maskMat dim base (fun _ => false) n * Dmcz * maskMat dim base (fun _ => false) n)
-      -- (3) THE BRIDGE: the lowering's composite unitary IS L1's matrix product
+      -- (3) the bridge: the lowering's composite unitary is L1's matrix product
       ∧ uc_eval U
           = (bandMat dim base n
               * (maskMat dim base (fun _ => false) n * Dmcz
@@ -333,7 +333,7 @@ theorem grover_iterate_lowering_is_the_L1_matrix_product
     mcz_masked_marks_exactly_one (base := base) (anc := anc) (n := n) h2 hna
       (fun g hg => hmarko g hg) s x hsn hx⟩, hspec, hUval⟩
 
-/-- **§6.2 — AND THEREFORE THE PROGRAM'S OWN CHANNEL OBEYS L1's AMPLITUDE LAW.**
+/-- **§6.2 — and therefore the program's own channel obeys L1's amplitude law.**
     Conditional on `BandSpan` — L1's residual #1, unchanged and not touched here. -/
 theorem grover_iterate_lowering_is_the_L1_product
     (hBS : BandSpan) {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL : VarEnv)
@@ -344,7 +344,7 @@ theorem grover_iterate_lowering_is_the_L1_product
     (h2 : 2 ≤ n) (hna : n ≤ anc) (hdim : base + anc + n < dim) (hsn : s < 2 ^ n)
     (α : Nat → ℂ) :
     ∃ (C : BaseCom dim) (U : BaseUCom dim) (Dorc Dmcz : Square dim),
-      -- (1) the ITERATE — the program's own loop body — lowers, measurement-free
+      -- (1) the iterate — the program's own loop body — lowers, measurement-free
       (elabAt groverGenv aenv (fu + 14) env
           (Circ.call "groverOracle" [.var "n", .var "s", .var "anc"] MapExpr.idM
             ⨾ FormalRV.QParamSpec.Programs.groverDiffusion)).toBaseCom aenv dim envL base = some C
@@ -356,7 +356,7 @@ theorem grover_iterate_lowering_is_the_L1_product
               (mark (maskPerm base (Nat.testBit s) n (bandAssign base n x)) = true ↔ x = s))
       ∧ MidSpecOffBandZero dim base n
           (maskMat dim base (fun _ => false) n * Dmcz * maskMat dim base (fun _ => false) n)
-      -- (3) THE BRIDGE: the lowering's composite unitary IS L1's matrix product
+      -- (3) the bridge: the lowering's composite unitary is L1's matrix product
       ∧ uc_eval U
           = (bandMat dim base n
               * (maskMat dim base (fun _ => false) n * Dmcz
@@ -396,16 +396,16 @@ theorem grover_iterate_lowering_is_the_L1_product
 
 /-! ## §7. Controls -/
 
-/-- CONTROL 1 — **THE OBJECT IS THE PROGRAM'S OWN LOOP BODY.**  `rfl` against the PARSED
+/-- Control 1 — **the object is the program's own loop body.**  `rfl` against the parsed
     `FormalRV.QParamSpec.Programs.grover`, so the term §6 is about is not a lookalike written here.
 
-    **THE READOUT CELL IS `Circ.mzInto`, NOT `Circ.mzRecord`, AND ITS SLOT IS `(rec+n)+i`.**
+    **The readout cell is `Circ.mzInto`, not `Circ.mzRecord`, and its slot is `(rec+n)+i`.**
     The tail band is `Circ.mzInto i ((rec+n)+i)` = `measure i ((rec+n)+i) ⨾ cif ((rec+n)+i) (X i)`
-    — the measurement writes the RECORD slot directly, so the `CX` copy `Circ.mzRecord` needed is
+    — the measurement writes the record slot directly, so the `CX` copy `Circ.mzRecord` needed is
     gone; and the slot is `(rec+n)+i` because under the 0-based private-record convention a
     program's surface slot `c[j]` is record wire `qubits + j`, with `grover` declaring `q: rec+n`.
     This control is `rfl`, so it is exactly what changed on the `.prog` side; §6 is untouched by
-    either change because §6 is about the ITERATE (`groverOracle ⨾ groverDiffusion`), which
+    either change because §6 is about the iterate (`groverOracle ⨾ groverDiffusion`), which
     contains no measurement and is therefore the same term before and after. -/
 theorem control_iterate_is_the_program_loop_body :
     FormalRV.QParamSpec.Programs.grover
@@ -417,8 +417,8 @@ theorem control_iterate_is_the_program_loop_body :
               (Circ.mzInto (.var "i")
                 (((GExpr.var "rec").add (.var "n")).add (.var "i")))) := rfl
 
-/-- CONTROL 2 — **NOT REFUSAL-SATISFIABLE, AND NOT ONLY AT `n = 2`.**  `dim = 20`, `base = 0`,
-    `n = 6`, `anc = 7`, `s = 5`: the `mcz` takes its AND-CHAIN arm with `m = 3` genuine trips, the
+/-- Control 2 — **not refusal-satisfiable, and not only at `n = 2`.**  `dim = 20`, `base = 0`,
+    `n = 6`, `anc = 7`, `s = 5`: the `mcz` takes its AND-chain arm with `m = 3` genuine trips, the
     iterate really lowers, and the amplitude law is the conclusion. -/
 theorem control_iterate_at_a_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
     ∃ C : BaseCom 20,

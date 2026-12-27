@@ -34,7 +34,7 @@ theorem adder_assumes : newAdder.assumes = some { ket := fullKet chainP } := rfl
 theorem adder_ensures : newAdder.ensures = some { ket := fullKet addQ } := rfl
 theorem adder_requires : newAdder.requires = newChain.requires := rfl
 
-/-- **`relocAdder` FROM THE TWO CHAIN ROWS.** Each half is used only through its parsed call
+/-- **`relocAdder` from the two chain rows.** Each half is used only through its parsed call
 theorem; the MAJ row's output word is the UMA row's input word, so the rows compose as stated. -/
 theorem adder_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
     (hc : ChainCtx c dim n accBase addBase) (aenv : ArrEnv) (env venv : List (String × Nat)) :

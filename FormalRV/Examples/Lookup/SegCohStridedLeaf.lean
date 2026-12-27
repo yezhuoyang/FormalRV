@@ -44,9 +44,9 @@ open Matrix
 /-! ## §0 The strided support set
 
 `FormalRV/QParamSpec/Basis/Rail/BandsAndLoops.lean` already ships `strideWires a st n = (List.range n).map (a + st * ·)`
-and its two reads.  `hitFromS` is the *predicate* form of a SUFFIX of that list — "wire `w` is
+and its two reads.  `hitFromS` is the *predicate* form of a suffix of that list — "wire `w` is
 cell `m` of the strided band for some `m` in `[lo, W)` whose table bit is set" — which is exactly
-the condition the PARTIAL fold `leafMatG … n` (trips `k < n`, i.e. cells `m ≥ W - n`) flips. -/
+the condition the partial fold `leafMatG … n` (trips `k < n`, i.e. cells `m ≥ W - n`) flips. -/
 
 /-- `w` is a set-bit cell of the strided band at some index in `[lo, W)`. -/
 def hitFromS (posB posS W lo z w : Nat) : Bool :=
@@ -78,12 +78,12 @@ theorem hitFromS_false_of (posB posS W lo z w : Nat)
   obtain ⟨m, hm, hlo, hw, -⟩ := (hitFromS_eq_true_iff posB posS W lo z w).mp hc
   exact h m hm hlo hw
 
-/-- the EMPTY suffix — the state before any trip of the loop. -/
+/-- the empty suffix — the state before any trip of the loop. -/
 theorem hitFromS_top (posB posS W z w : Nat) : hitFromS posB posS W W z w = false :=
   hitFromS_false_of posB posS W W z w (fun m hm hlo => absurd hm (by omega))
 
-/-- **ONE TRIP OF THE LOOP** — the suffix `[L, W)` is the suffix `[L+1, W)` plus cell `L`.
-    NO injectivity here: this is a statement about INDICES, not about wires. -/
+/-- **One trip of the loop** — the suffix `[L, W)` is the suffix `[L+1, W)` plus cell `L`.
+    No injectivity here: this is a statement about indices, not about wires. -/
 theorem hitFromS_step (posB posS W L z w : Nat) (hL : L < W) :
     hitFromS posB posS W L z w
       = (hitFromS posB posS W (L + 1) z w
@@ -99,7 +99,7 @@ theorem hitFromS_step (posB posS W L z w : Nat) (hL : L < W) :
     · exact ⟨m, hm, by omega, hw, hb⟩
     · exact ⟨L, hL, le_rfl, hw, hb⟩
 
-/-- the band the predicate describes IS `FormalRV/QParamSpec/Basis/Rail.lean`'s `strideWires`. -/
+/-- the band the predicate describes is `FormalRV/QParamSpec/Basis/Rail.lean`'s `strideWires`. -/
 theorem hitS_mem_strideWires (posB posS W z w : Nat) (hz : ∀ m, m < W → Nat.testBit z m = true) :
     hitS posB posS W z w = true ↔ w ∈ FormalRV.QParamSpec.BasisRail.strideWires posB posS W := by
   rw [hitFromS_eq_true_iff]
@@ -109,7 +109,7 @@ theorem hitS_mem_strideWires (posB posS W z w : Nat) (hz : ∀ m, m < W → Nat.
   · rintro ⟨m, hm, hw⟩; exact ⟨m, hm, Nat.zero_le _, hw.symm, hz m hm⟩
 
 /-- `posStride = 1` collapses the strided predicate to `xorBand`'s contiguous one, so nothing
-    below is a SECOND rail beside the shipped one — it is a generalisation of it. -/
+    below is a second rail beside the shipped one — it is a generalisation of it. -/
 theorem hitS_one (posB W z w : Nat) :
     hitS posB 1 W z w = decide ((posB ≤ w ∧ w < posB + W) ∧ Nat.testBit z (w - posB) = true) := by
   rw [Bool.eq_iff_iff]
@@ -122,13 +122,13 @@ theorem hitS_one (posB W z w : Nat) :
 
 /-! ## §1 `leafMatG_basis` at an arbitrary `posStride`
 
-WHAT CHANGED, HYPOTHESIS BY HYPOTHESIS, against `SegCohAssemble.leafMatG_basis`:
+What changed, hypothesis by hypothesis, against `SegCohAssemble.leafMatG_basis`:
 * `hpos : posB + W ≤ dim`                 ⟶  `hdim : ∀ m < W . posB + posS*m < dim`
 * `hne  : ¬(posB ≤ ctl ∧ ctl < posB + W)` ⟶  `hctlOff : ∀ m < W . ctl ≠ posB + posS*m`
 * `htgt : … = posB + m`                   ⟶  `htgt : … = posB + posS*m`
-* **NEW** `hposS : 0 < posS`.  It is used in EXACTLY ONE PLACE — `hgtgt`, the fact that trip `k`'s
-  target has not ALREADY been flipped by an earlier trip.  At `posS = 0` every trip targets the
-  same wire and that fact is FALSE; §7 turns that into a refutation. -/
+* **new** `hposS : 0 < posS`.  It is used in exactly one place — `hgtgt`, the fact that trip `k`'s
+  target has not already been flipped by an earlier trip.  At `posS = 0` every trip targets the
+  same wire and that fact is false; §7 turns that into a refutation. -/
 
 theorem leafMatG_basis_stride (dim W posB posS segL segS ctl z : Nat)
     (hctl : ctl < dim) (hposS : 0 < posS)
@@ -183,8 +183,8 @@ theorem leafMatG_basis_stride (dim W posB posS segL segS ctl z : Nat)
 
 /-! ## §2 `XCov_leafComG` at an arbitrary `posStride`
 
-NO `0 < posS` here.  `XCov` only ever needs "wire `w` is none of the wires the fold touches",
-and that is the STRIDED-SET-COMPLEMENT hypothesis `hS`; it never has to distinguish the cells
+No `0 < posS` here.  `XCov` only ever needs "wire `w` is none of the wires the fold touches",
+and that is the strided-set-complement hypothesis `hS`; it never has to distinguish the cells
 from each other.  (Compare `FormalRV/QParamSpec/Basis/Rail.lean`'s `writeBits_stride_off`, which is likewise free of
 `0 < st` where `writeBits_stride_at` is not.) -/
 
@@ -214,11 +214,11 @@ theorem XCov_leafComG_stride (dim W posB posS segL segS : Nat)
 
 /-! ## §3 The strided data map — `xorBand`'s twin
 
-`RealiserGeneric.xorBand posB W z` is the CONTIGUOUS QROM write.  `xorStride` is the same write
+`RealiserGeneric.xorBand posB W z` is the contiguous QROM write.  `xorStride` is the same write
 onto the strided cells.  `hitS` does not mention `f` at all, so `LocalMap` and `Blind` are as
 cheap here as they were there — the stride costs nothing on this rail. -/
 
-/-- the QROM write of the Nat table entry `z` onto the STRIDED position band. -/
+/-- the QROM write of the Nat table entry `z` onto the strided position band. -/
 def xorStride (posB posS W z : Nat) (f : BasisFn) : BasisFn :=
   fun w => if hitS posB posS W z w then !f w else f w
 
@@ -252,7 +252,7 @@ theorem Blind_tableWordS (posB posS W : Nat) (T : Nat → Nat) :
     ∀ wb w, (∀ m, m < W → w ≠ posB + posS * m) → Blind (tableWordS posB posS W T wb) w :=
   fun wb w hw => Blind_xorStride posB posS W (T wb) w hw
 
-/-- **`posStride = 1` IS THE SHIPPED MAP.**  So §3–§6 do not fork the rail. -/
+/-- **`posStride = 1` is the shipped map.**  So §3–§6 do not fork the rail. -/
 theorem xorStride_one_is_xorBand (posB W z : Nat) :
     xorStride posB 1 W z = xorBand posB W z := by
   funext f w
@@ -327,7 +327,7 @@ theorem hQopS_holds (dim W posB posS segL segS addrB : Nat) (T : Nat → Nat)
     (wordMap_local dim addrB (tableWordS posB posS W T)
       (fun wb => LocalMap_xorStride dim posB posS W (T wb)) e wb' (fun j hj => haddr j (by omega)))
 
-/-- `QopS` at `posStride = 1` IS the shipped `QopG`. -/
+/-- `QopS` at `posStride = 1` is the shipped `QopG`. -/
 theorem QopS_one_is_QopG (dim W posB segL segS addrB : Nat) (T : Nat → Nat) :
     QopS dim W posB 1 segL segS addrB T = QopG dim W posB 1 segL segS addrB T := by
   funext e ct' wb'
@@ -339,13 +339,13 @@ theorem QopS_one_is_QopG (dim W posB segL segS addrB : Nat) (T : Nat → Nat) :
 
 /-! ## §6 The depth-`d` run at a strided separated layout
 
-THE HYPOTHESES ARE THE BLOCK'S OWN `requires`, VERBATIM
+The hypotheses are the block's own `requires`, verbatim
 (`FormalRV/Examples/Lookup/Lookup.prog:29-38`):
   conjunct 3  `1 ≤ posStride`                    ⟶ `hposS`
   conjunct 5  `addrBase + d ≤ ancBase`           ⟶ `haa`
   conjunct 6  `ancBase + d ≤ posBase`            ⟶ `hap`
   conjunct 7  `posBase + posStride * W ≤ ctlW`   ⟶ `hpc`
-`hpc` is where the stride finally pays: the whole strided SPAN, not the cell count, has to sit
+`hpc` is where the stride finally pays: the whole strided span, not the cell count, has to sit
 below the control wire.  At `posStride = 1` it is the shipped `posB + W ≤ ct`. -/
 
 theorem segChanG_run_at_a_strided_layout
@@ -363,7 +363,7 @@ theorem segChanG_run_at_a_strided_layout
             ((QopS dim W posB posS sl ss addrB T d ct wb * v)
               * (QopS dim W posB posS sl ss addrB T d ct wb * v)ᴴ)) := by
   have hp : 1 ≤ 2 ^ d := Nat.one_le_pow d 2 (by norm_num)
-  -- THE ONE ARITHMETIC FACT THE STRIDE NEEDS: every cell is below the control wire.
+  -- The one arithmetic fact the stride needs: every cell is below the control wire.
   have hcell : ∀ m, m < W → posB + posS * m < ct := by
     intro m hm
     have h1 : posS * (m + 1) ≤ posS * W := Nat.mul_le_mul (le_refl posS) hm
@@ -404,12 +404,12 @@ theorem segChanG_run_at_a_strided_layout
 
 /-! ## §7 `1 ≤ posStride` is a real hypothesis, not a convenience
 
-The question the task asked: is `hposS` needed, or is it an artefact of the proof?  It is NEEDED.
-At `posStride = 0` every trip of the table loop targets the SAME wire `posBase`, so a row with
-TWO set bits emits `CX(ctl, posB) ; CX(ctl, posB)` — the IDENTITY — while the strided basis law
-claims the wire is flipped ONCE.  §7 turns that into a refutation at `W = 2`, `z = 3`.
+The question the task asked: is `hposS` needed, or is it an artefact of the proof?  It is needed.
+At `posStride = 0` every trip of the table loop targets the same wire `posBase`, so a row with
+two set bits emits `CX(ctl, posB) ; CX(ctl, posB)` — the identity — while the strided basis law
+claims the wire is flipped once.  §7 turns that into a refutation at `W = 2`, `z = 3`.
 
-EVERY OTHER HYPOTHESIS OF `leafMatG_basis_stride` HOLDS AT THE REFUTING POINT
+Every other hypothesis of `leafMatG_basis_stride` holds at the refuting point
 (`the_stride_zero_point_satisfies_every_other_hypothesis`), so the refutation is attributable to
 `hposS` alone. -/
 
@@ -442,7 +442,7 @@ theorem f_to_vec_ne_of_code_ne (dim : Nat) (f g : BasisFn)
 /-- the refuting basis state: wire 0 clear, wire 1 (the control) set. -/
 def fZ : BasisFn := fun w => decide (w = 1)
 
-/-- AT `posStride = 0` BOTH TRIPS TARGET WIRE `0`. -/
+/-- At `posStride = 0` both trips target wire `0`. -/
 theorem leafMatG_at_stride_zero_is_two_cnots :
     leafMatG 2 2 0 0 1 0 1 3 2
       = uc_eval (BaseUCom.CNOT 1 0 : BaseUCom 2)
@@ -461,7 +461,7 @@ theorem leafMatG_at_stride_zero_is_two_cnots :
     show leafTgt 0 0 1 0 (2 - 1 - 1) = 0 from rfl,
     show leafTgt 0 0 1 0 (2 - 1 - 0) = 0 from rfl]
 
-/-- …so the leaf is the IDENTITY on the refuting state, not a flip. -/
+/-- …so the leaf is the identity on the refuting state, not a flip. -/
 theorem leafMatG_at_stride_zero_fixes_fZ :
     leafMatG 2 2 0 0 1 0 1 3 2 * f_to_vec 2 fZ = f_to_vec 2 fZ := by
   rw [leafMatG_at_stride_zero_is_two_cnots, Matrix.mul_one, Matrix.mul_assoc,
@@ -479,7 +479,7 @@ theorem the_stride_zero_point_satisfies_every_other_hypothesis :
   show 0 + 0 * (m / 1) + 0 * (m % 1) = 0 + 0 * m
   omega
 
-/-- **THE STRIDED BASIS LAW IS FALSE AT `posStride = 0`.** -/
+/-- **The strided basis law is false at `posStride = 0`.** -/
 theorem strideBasisClaim_fails_at_posStride_zero : ¬ StrideBasisClaim 2 2 0 0 1 0 1 3 := by
   intro h
   have hcl := h 2 le_rfl fZ
@@ -491,7 +491,7 @@ theorem strideBasisClaim_fails_at_posStride_zero : ¬ StrideBasisClaim 2 2 0 0 1
 Everything below runs against `lkGadgets`, the `prog_env` read out of
 `FormalRV/Examples/Lookup/Lookup.prog` — not against a hand-built circuit. -/
 
-/-- a table that is NOT constant: `T[k] = k + 1`. -/
+/-- a table that is not constant: `T[k] = k + 1`. -/
 def aenvNC : ArrEnv := [("T", fun k => k + 1)]
 
 theorem aenvNC_is_not_constant : ¬ ∃ t0, ∀ k, k < 8 → arrAt aenvNC "T" k = t0 := by
@@ -503,7 +503,7 @@ theorem aenvNC_is_not_constant : ¬ ∃ t0, ∀ k, k < 8 → arrAt aenvNC "T" k 
 /-- the block's `htgt` conjunct, at `posBase = 4`, `posStride = 2`, `segLen = W = 3`. -/
 theorem stride_two_htgt : ∀ m, m < 3 → leafTgt 4 2 3 0 m = 4 + 2 * m := by decide
 
-/-- the REAL elaboration of the leaf at stride 2 — `SegCohAssemble.segLeaf_elab_gen`
+/-- the real elaboration of the leaf at stride 2 — `SegCohAssemble.segLeaf_elab_gen`
     instantiated, so the fold below is the one the `.prog` actually emits. -/
 theorem stride_two_leaf_elaborates_to_the_strided_fold :
     elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 6 0)
@@ -513,18 +513,18 @@ theorem stride_two_leaf_elaborates_to_the_strided_fold :
           else Circ.skip) 3 :=
   segLeaf_elab_gen lkGadgets 3 4 2 3 0 10 6 0 [] aenvNC 0
 
-/-- **THE EMITTED TARGETS ARE GENUINELY `{4, 6, 8}`** — the strided set, MSB-first.
+/-- **The emitted targets are genuinely `{4, 6, 8}`** — the strided set, MSB-first.
     `T[6] = 7`, so all three bits fire. -/
 theorem stride_two_leaf_lits :
     cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 6 0))
       = [(10, 8), (10, 6), (10, 4)] := by decide
 
-/-- …and that target list IS `FormalRV/QParamSpec/Basis/Rail.lean`'s `strideWires 4 2 3`, reversed (MSB-first). -/
+/-- …and that target list is `FormalRV/QParamSpec/Basis/Rail.lean`'s `strideWires 4 2 3`, reversed (MSB-first). -/
 theorem stride_two_targets_are_strideWires :
     (cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 6 0))).map Prod.snd
       = (FormalRV.QParamSpec.BasisRail.strideWires 4 2 3).reverse := by decide
 
-/-- **AND IT IS NOT THE CONTIGUOUS LEAF** — same everything, `posStride = 1`, gives `{4,5,6}`. -/
+/-- **And it is not the contiguous leaf** — same everything, `posStride = 1`, gives `{4,5,6}`. -/
 theorem stride_two_leaf_is_not_the_contiguous_leaf :
     cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 6 0))
       ≠ cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 1 3 0 10 6 0)) := by decide
@@ -533,7 +533,7 @@ theorem the_contiguous_leaf_lits :
     cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 1 3 0 10 6 0))
       = [(10, 6), (10, 5), (10, 4)] := by decide
 
-/-- **AND THE TABLE IS REALLY READ** — a different row gives a different leaf. -/
+/-- **And the table is really read** — a different row gives a different leaf. -/
 theorem the_strided_leaf_depends_on_the_table_row :
     cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 6 0))
       ≠ cxLits (elabAt lkGadgets aenvNC 3 [] (segLeaf 3 4 2 3 0 10 5 0)) := by decide

@@ -434,7 +434,7 @@ theorem mix_sum (hcbd : cb + N ≤ dim) :
     rw [ex, ey, recS_update cb x s _ _ n hoff, recS_update cb y s _ _ n hoff]
 
 include hinj hsep in
-/-- **THE PHASE FIXUP'S BODY ON A BASIS PAIR.** Reads, then a word-map row `PP`, then a
+/-- **The phase fixup's body on a basis pair.** Reads, then a word-map row `PP`, then a
 command `Q` that signs every pair whose records agree, then the corrections. On admitted inputs
 this is GE2021's release-loop form. -/
 theorem pf_pair (hpos : ∀ i, i < N → pos i < dim) (hcbd : cb + N ≤ dim)
@@ -633,7 +633,7 @@ theorem uppOmega_wprod {kL kH pl ph tv : Nat} {tb : Nat → Nat} (hcbd : cb + W 
   rw [← finset_range_sum_eq_list, ← finset_range_sum_eq_list]
   exact key _ _ (hr a ha) (hr b hb) W le_rfl
 
-/-- **`cxPhaseFixup`'s MEASURING ROW, FROM ITS CALLS' ROWS.** -/
+/-- **`cxPhaseFixup`'s measuring row, from its calls' rows.** -/
 theorem pf_margAction (G : PFGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat → Nat}
     (hT : UNLTable W kL kH tOff T tb) (C1 C2 : BaseCom dim)
     (h1 : PairAction C1 (ppPreN pl kL) (fun z ↦ word dim (ppPostN ab pl kL z)))
@@ -1181,7 +1181,7 @@ theorem pf_closed : DefClosedOn GEFullStatePilot.newDefs pfDefs := by
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl <;> (conv at hd => lhs; whnf) <;> cases hd <;> simp [SExpr.appsOf, pfDefs]
 
-/-- **`cxPhaseFixup`, THE PARSED CALL AND ITS ROW**, from its calls' rows only. -/
+/-- **`cxPhaseFixup`, the parsed call and its row**, from its calls' rows only. -/
 theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat → Nat)
     (c : Ctx) (hc : Binds c (unlBinds dim W pb ps sl ss w ab pl ph tv cb)) (aenv : ArrEnv)
     (htb : aenv.find? (fun p => p.1 == "Tbar") = some ("Tbar", tb))

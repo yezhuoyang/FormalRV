@@ -1,5 +1,5 @@
 import FormalRV.Audit.Textbook.Semantic.Composition.WorkBandLinearity
--- for `Shor.ProgramAdapters.CircPairRail.cifSem`, the ONE spelling of the controlled relabel (was duplicated here)
+-- for `Shor.ProgramAdapters.CircPairRail.cifSem`, the one spelling of the controlled relabel (was duplicated here)
 import FormalRV.Audit.Textbook.Semantic.Composition.ControlLift
 import FormalRV.Arithmetic.ModMult.Internal.AccumulatorRange.CleanBundleAndAdapter
 
@@ -119,7 +119,7 @@ theorem mcpState_restrict (m bits x u : Nat) :
       = encodeDataZeroAnc bits (sqir_modmult_rev_anc bits) u :=
   funext (mcpState_above m bits x u)
 
-/-- **THE WORK BAND IS `|0⟩` AT EVERY ACCUMULATOR VALUE** — `encodeDataZeroAnc` is `false`
+/-- **The work band is `|0⟩` at every accumulator value** — `encodeDataZeroAnc` is `false`
     above the data register, whatever `u` is.  This is the half that needs no invariant. -/
 theorem mcpState_work (m bits x u q : Nat) (hq : m + bits ≤ q) :
     mcpState m bits x u q = false := by
@@ -130,9 +130,9 @@ theorem mcpState_work (m bits x u q : Nat) (hq : m + bits ≤ q) :
 
 /-! # §3  One trip — the `< N` guard is consumed here and nowhere else -/
 
-/-- **ONE `@ shift(m): modMulMCP(bits, N, cst, cstinv)` MOVES THE ACCUMULATOR AND
-    RESTORES THE ANCILLAS.**  `hu : u < N` is `modmult_MCP_gate_apply_encode`'s own guard; at
-    `u ≥ N` the theorem below is FALSE (the `cAddModN` flag does not cancel). -/
+/-- **One `@ shift(m): modMulMCP(bits, N, cst, cstinv)` moves the accumulator and
+    restores the ancillas.**  `hu : u < N` is `modmult_MCP_gate_apply_encode`'s own guard; at
+    `u ≥ N` the theorem below is false (the `cAddModN` flag does not cancel). -/
 theorem trip_mcpState (m bits N cst cstinv x u : Nat)
     (hbits : 1 ≤ bits) (hN0 : 0 < N) (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits)
     (hle : cstinv ≤ N) (hu : u < N) (hinv : (cst * cstinv) % N = 1) :
@@ -154,7 +154,7 @@ theorem trip_mcpState (m bits N cst cstinv x u : Nat)
 def mcpCst (m N a j : Nat) : Nat := a ^ (2 ^ (m - 1 - j)) % N
 
 /-- `(a^e % N) · (ainv^e % N) ≡ 1` follows from `(a·ainv) % N = 1` — the per-trip inverse the
-    `.prog` writes as a second literal argument really IS the trip constant's inverse. -/
+    `.prog` writes as a second literal argument really is the trip constant's inverse. -/
 theorem mcpCst_inv (m N a ainv j : Nat) (hN : 1 < N) (hinv : (a * ainv) % N = 1) :
     (mcpCst m N a j * mcpCst m N ainv j) % N = 1 := by
   show (a ^ (2 ^ (m - 1 - j)) % N * (ainv ^ (2 ^ (m - 1 - j)) % N)) % N = 1
@@ -163,16 +163,16 @@ theorem mcpCst_inv (m N a ainv j : Nat) (hN : 1 < N) (hinv : (a * ainv) % N = 1)
 theorem mcpCst_le (m N a j : Nat) (hN0 : 0 < N) : mcpCst m N a j ≤ N :=
   Nat.le_of_lt (Nat.mod_lt _ hN0)
 
-/-- **THE CARRIED VALUE.**  `u_0 = 1` (the row's `assumes` writes `rev(bits,1)`), and trip `k`
+/-- **The carried value.**  `u_0 = 1` (the row's `assumes` writes `rev(bits,1)`), and trip `k`
     multiplies by `a^(2^(m-1-k)) % N` exactly when the exponent wire `k` is set. -/
 def modexpAcc (m N a : Nat) : Nat → Nat → Nat
   | 0,     _ => 1
   | k + 1, x => if Nat.testBit x k then (mcpCst m N a k * modexpAcc m N a k x) % N
                 else modexpAcc m N a k x
 
-/-- **THE CARRIED PREDICATE — `u_k < N` ALONG THE WHOLE TRAJECTORY.**
-    Base: `u_0 = 1 < N`.  Step: `(c·u) % N < N`.  This is the ONLY thing that makes
-    `trip_mcpState` applicable at every trip, and the corpus's own input is what makes it TRUE
+/-- **The carried predicate — `u_k < N` along the whole trajectory.**
+    Base: `u_0 = 1 < N`.  Step: `(c·u) % N < N`.  This is the only thing that makes
+    `trip_mcpState` applicable at every trip, and the corpus's own input is what makes it true
     (`assumes` writes `rev(bits,1)`, so `u_0 = 1`). -/
 theorem modexpAcc_lt (m N a : Nat) (hN : 1 < N) (x : Nat) : ∀ k, modexpAcc m N a k x < N := by
   intro k
@@ -189,7 +189,7 @@ theorem modexpAcc_lt (m N a : Nat) (hN : 1 < N) (x : Nat) : ∀ k, modexpAcc m N
 def mcpTripG (m bits N a ainv j : Nat) : Gate :=
   Gate.shift m (modmult_MCP_gate bits N (mcpCst m N a j) (mcpCst m N ainv j))
 
-/-- the SAME gate through the program-layer spelling of the shift.  (`gateShift` and
+/-- the same gate through the program-layer spelling of the shift.  (`gateShift` and
     `Gate.shift` are separate defs; `FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` is the induction that joins them.) -/
 theorem mcpTripG_gateShift (m bits N a ainv j : Nat) :
     FormalRV.Shor.Program.GateLang.gateShift m
@@ -197,7 +197,7 @@ theorem mcpTripG_gateShift (m bits N a ainv j : Nat) :
       = mcpTripG m bits N a ainv j :=
   FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift m _
 
-/-- **THE LOOP'S BASIS ACTION** after `k` trips, left-associated exactly as `unrollAsc` lowers
+/-- **The loop's basis action** after `k` trips, left-associated exactly as `unrollAsc` lowers
     `for 0 ≤ j < m`. -/
 noncomputable def modexpLoop (m bits N a ainv : Nat) : Nat → (Nat → Bool) → (Nat → Bool)
   | 0,     f => f
@@ -211,7 +211,7 @@ theorem modexpLoop_succ (m bits N a ainv k : Nat) (f : Nat → Bool) :
 
 /-! # §5  The induction -/
 
-/-- **THE PER-`x` MODEXP INDUCTION.**  At a FIXED `x`, after `k ≤ m` trips the state is
+/-- **The per-`x` modexp induction.**  At a fixed `x`, after `k ≤ m` trips the state is
     `mcpState m bits x (modexpAcc m N a k x)` — data band moved, work band restored.  The `< N`
     invariant (`modexpAcc_lt`) is consumed at the `hu` slot of `trip_mcpState`, once per trip. -/
 theorem modexpLoop_mcpState (m bits N a ainv x : Nat)
@@ -243,7 +243,7 @@ theorem modexpLoop_mcpState (m bits N a ainv x : Nat)
             = mcpState m bits x (if Nat.testBit x k then _ else _)
         rw [ite_eq_right hb]
 
-/-- **THE WORK BAND COMES BACK CLEAN, AT EVERY `x`.** -/
+/-- **The work band comes back clean, at every `x`.** -/
 theorem modexpLoop_clears_work_band (m bits N a ainv x q : Nat)
     (hbits : 1 ≤ bits) (hN : 1 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hinv : (a * ainv) % N = 1)
     (hq : m + bits ≤ q) :
@@ -253,7 +253,7 @@ theorem modexpLoop_clears_work_band (m bits N a ainv x q : Nat)
 
 /-! # §6  The row's own input state is `mcpState … 1` -/
 
-/-- `bandOver (bandAssign m bits (rev(bits,u))) 0 m x` IS `mcpState m bits x u`.  The corpus's
+/-- `bandOver (bandAssign m bits (rev(bits,u))) 0 m x` is `mcpState m bits x u`.  The corpus's
     big-endian `|rev(bits,u)⟩_q[m, m+bits)` and the arithmetic layer's `encodeDataZeroAnc` are the
     same Boolean function — `testBit_revN` and `mcpEnc_at` are both `testBit u (bits-1-j)`. -/
 theorem bandOver_eq_mcpState (m bits R u x : Nat) (hR : R = revN bits u) :
@@ -271,7 +271,7 @@ theorem bandOver_eq_mcpState (m bits R u x : Nat) (hR : R = revN bits u) :
     · rw [bandOver_shor_input_work m bits R x j (by omega),
           mcpState_work m bits x u j (by omega)]
 
-/-- **AND `R = revN bits 1` IS THE ROW'S OWN `R`, NOT A CONVENIENT CHOICE.**
+/-- **And `R = revN bits 1` is the row's own `R`, not a convenient choice.**
     `ProgramRow.shor_row_reduced` binds `R` by
     `hR : ∀ z, toN (evalF de F (c.withVar "r" z) (rev [bits, 1])) = R`; this is that value.
     ⇒ the `hR` hypothesis of §7 is discharged by the row's own binder, not assumed. -/
@@ -304,9 +304,9 @@ theorem shor_hR2 (m bits N a ainv R q : Nat)
   rw [bandOver_eq_mcpState m bits R 1 x hR]
   exact modexpLoop_clears_work_band m bits N a ainv x q hbits hN hN2 hinv hq
 
-/-- **THE ROW'S BAND-2 GOAL AT ONE WORK WIRE, WITH (R2) DISCHARGED.**
-    `hrel` — `OuterRelabel dim C2 (modexpLoop …)` for the REAL loop — is still a HYPOTHESIS.
-    That is the `Com.control?` / `.embed` transport, NOT mathematics; §8 factors it into one
+/-- **The row's band-2 goal at one work wire, with (R2) discharged.**
+    `hrel` — `OuterRelabel dim C2 (modexpLoop …)` for the real loop — is still a hypothesis.
+    That is the `Com.control?` / `.embed` transport, not mathematics; §8 factors it into one
     obligation per trip. -/
 theorem shorWorkClean_wire_of_modexp (dim m bits N a ainv R q : Nat)
     (hfit : m ≤ dim) (hq : q < dim) (hqw : m + bits ≤ q)
@@ -323,11 +323,11 @@ theorem shorWorkClean_wire_of_modexp (dim m bits N a ainv R q : Nat)
 
 /-! # §8  The composite `g` is built by `outerRelabel_useq` — one obligation per trip
 
-`unrollAsc` lowers `for 0 ≤ j < m` to a LEFT-associated chain `((cskip ⨾ cell₀) ⨾ cell₁) ⨾ …`, and
+`unrollAsc` lowers `for 0 ≤ j < m` to a left-associated chain `((cskip ⨾ cell₀) ⨾ cell₁) ⨾ …`, and
 `outerRelabel_useq` composes relabels in exactly that order.  So `hrel` above is not a monolith:
 it follows from one `OuterRelabel dim (cell j) (Shor.ProgramAdapters.CircPairRail.cifSem j (Gate.applyNat (mcpTripG … j)))` per
 trip — which is what `ControlLift.outerRelabel_control?` (the control, fed through
-`relabels_gateCom`; NOT `outerRelabel_control?_gate`, which routes through `Gate.ctrlBy` and
+`relabels_gateCom`; not `outerRelabel_control?_gate`, which routes through `Gate.ctrlBy` and
 `Gate.ctrlBy` answers `none` on every `.CCX`) and `EmbedOuterRelabel` (the `@ shift(m)`) supply. -/
 
 /-- the left-associated `useq` chain of the first `k` cells. -/
@@ -335,8 +335,8 @@ def loopCom {dim : Nat} (cell : Nat → BaseCom dim) : Nat → BaseCom dim
   | 0     => Com.cskip
   | k + 1 => Com.useq (loopCom cell k) (cell k)
 
-/-- **`hrel` FACTORS THROUGH THE TRIPS.**
-    the cell hypothesis is **BOUNDED** (`∀ j < k`), not `∀ j`.  An unbounded cell hypothesis in
+/-- **`hrel` factors through the trips.**
+    the cell hypothesis is **bounded** (`∀ j < k`), not `∀ j`.  An unbounded cell hypothesis in
     a loop rule of this tree has already been unsatisfiable once; a caller only ever compiles the
     `m` cells the `for 0 ≤ j < m` actually emits. -/
 theorem outerRelabel_modexpLoop {dim : Nat} (m bits N a ainv : Nat) (cell : Nat → BaseCom dim) :
@@ -355,8 +355,8 @@ theorem outerRelabel_modexpLoop {dim : Nat} (m bits N a ainv : Nat) (cell : Nat 
       exact h f f'
 
 open Matrix in
-/-- **(G2-4) — THE WHOLE CONTROLLED-MODEXP LOOP, AT THE CHANNEL, ON THE `nparH`
-    SUPERPOSITION, WITH THE TRIP COUNT SYMBOLIC.**
+/-- **(G2-4) — the whole controlled-modexp loop, at the channel, on the `nparH`
+    superposition, with the trip count symbolic.**
 
     This is the step `ProgramRow` §13c lists as the last one: *"the loop induction, once
     (G2-1)–(G2-3) exist"*.  It needs no unrolling and no per-trip case split at the channel level —
@@ -365,7 +365,7 @@ open Matrix in
     * `outerRelabel_modexpLoop` composes the per-trip relabels along the `useq` chain (bounded
       cell hypothesis, `∀ j < m`);
     * `outerRelabel_carries_a_superposition` crosses the superposition by bilinearity —
-      (G2-3), which costs nothing because `OuterRelabel` is stated on ALL PAIRS `|f⟩⟨f'|`;
+      (G2-3), which costs nothing because `OuterRelabel` is stated on all pairs `|f⟩⟨f'|`;
     * `modexpLoop_mcpState` is the per-`x` arithmetic, carrying the `< N` invariant.
 
     ⇒ the output is the pre-QFT Shor state: branch `x` of the control register paired with
@@ -393,11 +393,11 @@ theorem shorLoop_carries_the_nparH_superposition {dim : Nat}
     modexpLoop_mcpState m bits N aa ainv x hbits hN hN2 hinv m (le_refl m)
   simp only [hstep]
 
-/-- **THE BOUNDED CELL HYPOTHESIS IS SATISFIABLE** — and by a CONCRETE object, not a `∀ C`.
+/-- **The bounded cell hypothesis is satisfiable** — and by a concrete object, not a `∀ C`.
     At `k = 1` and `m = 0` the single cell's relabel is `Shor.ProgramAdapters.CircPairRail.cifSem 0 (Gate.applyNat G)` for
     `G = mcpTripG 0 bits N a ainv 0`; taking the trip gate to be `Gate.I` (`bits`-independent
     degenerate arm of `Gate.shift`) makes `Com.cskip` a witness.  ⇒ the rule is not vacuous by
-    an unsatisfiable premise; the REAL cells come from `ControlLift.outerRelabel_control?`. -/
+    an unsatisfiable premise; the real cells come from `ControlLift.outerRelabel_control?`. -/
 theorem ctrlRelabel_I_is_id (c : Nat) : Shor.ProgramAdapters.CircPairRail.cifSem c (Gate.applyNat Gate.I) = id := by
   funext f
   simp only [Shor.ProgramAdapters.CircPairRail.cifSem, Gate.applyNat_I, id]
@@ -410,10 +410,10 @@ theorem outerRelabel_cell_shape_is_inhabited {dim : Nat} (c : Nat) :
 
 /-! # §9  Anti-vacuity
 
-**THE WHOLE HYPOTHESIS SET IS SATISFIED BY A CONCRETE OBJECT** — the smallest `requires`-legal
+**The whole hypothesis set is satisfied by a concrete object** — the smallest `requires`-legal
 setting of the row (`m = 4, bits = 3, N = 3, a = 2, ainv = 2, rec = 19, dim = 27`, forced by
 `N² < 2^m ≤ 2N²`, `2N ≤ 2^bits`, `0 < a < N`, `a % N ≠ 1`, `(a·ainv) % N = 1`).  Not one conjunct
-— ALL of them, at the row's own `R = rev(bits, 1)`. -/
+— all of them, at the row's own `R = rev(bits, 1)`. -/
 
 theorem shor_hR2_hypotheses_are_satisfiable :
     (1 : Nat) ≤ 3 ∧ (1 : Nat) < 3 ∧ 2 * 3 ≤ 2 ^ 3 ∧ (2 * 2) % 3 = 1
@@ -421,15 +421,15 @@ theorem shor_hR2_hypotheses_are_satisfiable :
   refine ⟨by omega, by omega, by omega, by norm_num, ?_, by omega⟩
   rfl
 
-/-- …and (R2) FIRES there: the whole `∀ x < 2^4` obligation, at the first work wire. -/
+/-- …and (R2) fires there: the whole `∀ x < 2^4` obligation, at the first work wire. -/
 theorem shor_hR2_at_the_smallest_legal_setting :
     ∀ x ∈ Finset.range (2 ^ 4),
       modexpLoop 4 3 3 2 2 4 (bandOver (bandAssign 4 3 (revN 3 1)) 0 4 x) 7 = false :=
   shor_hR2 4 3 3 2 2 (revN 3 1) 7 (by omega) (by omega) (by omega) (by norm_num) rfl (by omega)
 
-/-- **THE LOOP IS NOT THE IDENTITY THERE** — so (R2) is not a statement about a channel that
+/-- **The loop is not the identity there** — so (R2) is not a statement about a channel that
     does nothing.  At `x = 8` the exponent wire `3` is set, the trip-3 constant is
-    `2^(2^0) % 3 = 2`, and the accumulator ends at `2 ≠ 1`; the two states DIFFER at data wire
+    `2^(2^0) % 3 = 2`, and the accumulator ends at `2 ≠ 1`; the two states differ at data wire
     `m + bits - 1 = 6`. -/
 theorem modexpLoop_moves_the_state :
     modexpAcc 4 3 2 4 8 = 2
@@ -441,11 +441,11 @@ theorem modexpLoop_moves_the_state :
     (le_refl 4)]
   decide
 
-/-- **THE `< N` INVARIANT IS LOAD-BEARING, NOT DECORATION.**  Drop `hu : u < N` from
+/-- **The `< N` invariant is load-bearing, not decoration.**  Drop `hu : u < N` from
     `trip_mcpState` and the conclusion is not provable from the rest: `modmult_MCP_gate_apply_encode`
-    is the ONLY route to it and its `hx : x < N` is in its statement.  What IS provable without the
+    is the only route to it and its `hx : x < N` is in its statement.  What is provable without the
     invariant is only the trivial half — that `encodeDataZeroAnc` is `0` above the data band, at
-    EVERY value.  This records the split: `mcpState_work` needs no invariant, `trip_mcpState`
+    every value.  This records the split: `mcpState_work` needs no invariant, `trip_mcpState`
     does. -/
 theorem work_band_clean_needs_no_invariant (m bits x u q : Nat) (hq : m + bits ≤ q) :
     mcpState m bits x u q = false := mcpState_work m bits x u q hq

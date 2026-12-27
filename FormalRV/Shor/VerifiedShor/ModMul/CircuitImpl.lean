@@ -30,7 +30,7 @@ where `modmult_rev_anc n = 2 * n + 1`, giving total dim `3 * n + 1`.
 
 Our verified MCP gate has total dim `(n + 1) + sqir_modmult_rev_anc (n + 1) = 4 * n + 15`
 because:
-1. `BasicSetting` only guarantees `2^n ≤ 2 * N`, NOT `2 * N ≤ 2^n`.  The
+1. `BasicSetting` only guarantees `2^n ≤ 2 * N`, not `2 * N ≤ 2^n`.  The
    `BasicSetting_twoN_le_pow_succ` lemma gives `2 * N ≤ 2 ^ (n + 1)`, so
    we instantiate at `bits = n + 1`.
 2. The SQIR-faithful workspace requires `3 * (n + 1) + 11 = 3 * n + 14`

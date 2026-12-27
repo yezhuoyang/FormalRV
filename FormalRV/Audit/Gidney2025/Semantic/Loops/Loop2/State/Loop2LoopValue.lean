@@ -58,8 +58,8 @@ theorem pyLoop2_trip_is_loop2StepNat (cl md x n : Nat) :
 
 /-! ## §2 The parse of `pyLoop2At`, pinned
 
-READ OFF THE PARSE, NOT THE `.prog` TEXT.  The source writes TWO equations (`pyLoop2At(0, …)`
-and `pyLoop2At(k+1, …)`); the parser folds them into ONE body guarded by `iteCmp .eq k 0`, with the
+Read off the parse, not the `.prog` text.  The source writes two equations (`pyLoop2At(0, …)`
+and `pyLoop2At(k+1, …)`); the parser folds them into one body guarded by `iteCmp .eq k 0`, with the
 recursive argument spelled `k - 1` and the index `(DW - 1) - (k - 1)`.  A proof written against the
 source's two-equation shape would be about a definition that does not exist. -/
 
@@ -86,20 +86,20 @@ theorem gPyLoop2_lookup :
 
 /-! ## §3 The recursion, evaluated -/
 
-/-- **`pyLoop2At(k, D, cl, md, x0)` IS THE `k`-PREFIX OF THE `loop2StepNat` FOLD.**
+/-- **`pyLoop2At(k, D, cl, md, x0)` is the `k`-prefix of the `loop2StepNat` fold.**
 
-Induction on `k`, peeling the OUTERMOST application — the one the parser's `iteCmp` guard selects,
+Induction on `k`, peeling the outermost application — the one the parser's `iteCmp` guard selects,
 so the base case is the `then` branch and needs no arithmetic at all.
 
-THE FUEL `2*k + F + 5` IS EXACT, AND EVERY PART OF IT IS LOAD-BEARING: `+1` for the
+The fuel `2*k + F + 5` is exact, and every part of it is load-bearing: `+1` for the
 `.app "pyLoop2At"`, `+4` for the `loop2Step` chain under it (`gLoop2Step_value`'s own budget), and
-`2` more per level because the recursive call sits INSIDE that `loop2Step`'s argument list.  State
+`2` more per level because the recursive call sits inside that `loop2Step`'s argument list.  State
 it at a numeral and the clause silently reads `= 0` past the bound.
 
 `clv + kv ≤ Dv` is what the ℂ arithmetic needs.  `SExpr.sub` is genuine subtraction, not `Nat`
 monus, so `(DW-1)-(k-1)` is `Dv - kv` only while `kv ≤ Dv`; and `gLoop2Step_value`'s own `cl ≤ n`
 becomes `clv ≤ Dv - 1 - j` at every level.  At the artifact's own trip count `kv = D - cl` the
-hypothesis is TIGHT — it reads `cl ≤ cl`. -/
+hypothesis is tight — it reads `cl ≤ cl`. -/
 theorem gPyLoop2At_value :
     ∀ (kv F : Nat) (c : Ctx) (K DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat),
       SExpr.evalF gDefs (2 * kv + F + 4) c K = ((kv : Nat) : ℂ) →
@@ -127,7 +127,7 @@ theorem gPyLoop2At_value :
         (fun h => absurd rfl h)
   | succ k ih =>
       intro F c K DW CL MD X0 Dv clv mdv x0v hK hDW hCL hMD hX0 hle
-      -- normalise every fuel to `2*k + F + <numeral>`: `2*(k+1)+F+n` is NOT defeq to it,
+      -- normalise every fuel to `2*k + F + <numeral>`: `2*(k+1)+F+n` is not defeq to it,
       -- because `F` sits between the two numerals.
       have e6 : 2 * (k + 1) + F + 4 = 2 * k + F + 6 := by omega
       have e7 : 2 * (k + 1) + F + 5 = 2 * k + F + 7 := by omega
@@ -184,10 +184,10 @@ theorem gPyLoop2At_value :
 
 /-! ## §4 `pyLoop2` — what `gLoop2`'s `ensures` actually cites -/
 
-/-- **`pyLoop2(D, cl, md, x0)` IS THE FULL `D-cl`-TRIP FOLD.**
+/-- **`pyLoop2(D, cl, md, x0)` is the full `D-cl`-trip fold.**
 
 The trip count is the artifact's own `DW - clW`, and the fold is over `loop2StepNat` at index
-`D-1-t` on trip `t` — which is EXACTLY the order and the index `FormalRV/Audit/Gidney2025/Semantic/Loops/Loop2/Composition/Loop2Row.lean`'s state
+`D-1-t` on trip `t` — which is exactly the order and the index `FormalRV/Audit/Gidney2025/Semantic/Loops/Loop2/Composition/Loop2Row.lean`'s state
 column runs (`l2F`'s trip `u` is at `m = D-3-u`, i.e. `n = m+2 = D-1-u`).  The value column and the
 state column therefore meet without any re-indexing. -/
 theorem gPyLoop2_value (F : Nat) (c : Ctx) (DW CL MD X0 : SExpr) (Dv clv mdv x0v : Nat)
@@ -223,25 +223,25 @@ theorem gPyLoop2_value (F : Nat) (c : Ctx) (DW CL MD X0 : SExpr) (Dv clv mdv x0v
 
 /-! ## §5 Controls -/
 
-/-- CONTROL — **PAST THE FUEL THE CLAUSE READS `0`, IT DOES NOT FAIL.**  `evalF`'s `.app` arm at
+/-- Control — **past the fuel the clause reads `0`, it does not fail.**  `evalF`'s `.app` arm at
 zero fuel returns `0`, so an `ensures` citing a recursive define at insufficient fuel is not an
-error — it is a DIFFERENT, silently satisfiable clause.  That is why §3/§4 carry `2*k + F + …` and
+error — it is a different, silently satisfiable clause.  That is why §3/§4 carry `2*k + F + …` and
 never a numeral. -/
 theorem pyLoop2At_at_zero_fuel_reads_zero (c : Ctx) (args : List SExpr) :
     SExpr.evalF gDefs 0 c (SExpr.app "pyLoop2At" args) = 0 := by
   simp only [SExpr.evalF]
 
-/-- CONTROL — **THE TRIP-COUNT HYPOTHESIS IS TIGHT AT THE ARTIFACT'S OWN TRIP COUNT.**  §3 needs
+/-- Control — **the trip-count hypothesis is tight at the artifact's own trip count.**  §3 needs
 `clv + kv ≤ Dv`; at `kv = D - cl` that is `cl ≤ cl`, with nothing to spare.  So the lemma could not
 have been proved for even one more trip, and `gLoop2`'s loop bound is the largest it admits. -/
 theorem trip_count_hypothesis_is_tight (Dv clv : Nat) (hcl : clv ≤ Dv) :
     clv + (Dv - clv) ≤ Dv ∧ ¬ (clv + (Dv - clv + 1) ≤ Dv) := by
   refine ⟨by omega, by omega⟩
 
-/-- ANTI-VACUITY — **THE `.prog`'s OWN LOOP BOUND MEETS §3's HYPOTHESIS.**  `gLoop2`'s `requires`
+/-- Anti-vacuity — **the `.prog`'s own loop bound meets §3's hypothesis.**  `gLoop2`'s `requires`
 gives `2 ≤ cl ∧ cl ≤ D`, and its `for` runs `D - cl` trips; that is exactly the admissible count.
 
-AND ONLY THE SECOND CONJUNCT IS SPENT HERE: `cl ≤ D` alone makes the trip count admissible, so
+And only the second conjunct is spent here: `cl ≤ D` alone makes the trip count admissible, so
 `2 ≤ cl` is doing its work elsewhere (the state column's band arithmetic, `l2_band_mono`), not in
 the value column.  The binder is kept for faithfulness to the block and marked unused. -/
 theorem gLoop2_trip_count_is_admissible (D cl : Nat) (_hcl : 2 ≤ cl) (hclD : cl ≤ D) :

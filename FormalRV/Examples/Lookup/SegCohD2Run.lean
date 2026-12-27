@@ -402,7 +402,7 @@ noncomputable def segCom : BaseCom 10 :=
         (Com.useq (innerCom 8)
           (Com.useq (Com.embedU (BaseUCom.CNOT 6 3)) (SegCohGeneric.blockComg 10 3 6 1 9)))))
 
-/-- **THE LOWERING IS THIS TERM** — `rfl` against `lkSegC`. -/
+/-- **The lowering is this term** — `rfl` against `lkSegC`. -/
 theorem segCom_pin : lkSegC = segCom := rfl
 
 theorem innerCom_pure (r : Nat) (x : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ) :
@@ -424,7 +424,7 @@ theorem innerCom_pure (r : Nat) (x : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ) :
   rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure,
     c_eval_embedU_pure, hv]
 
-/-- **ONE RECURSIVE LEVEL** — the net data unitary is `CX(3,4)`. -/
+/-- **One recursive level** — the net data unitary is `CX(3,4)`. -/
 theorem inner_run (r : Nat) (hr : r < 10) (hra : r ≠ 2) (hrc : r ≠ 3) (hrd : r ≠ 0) (hrt : r ≠ 4)
     (y : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
     (hy2 : BaseUCom.proj 2 10 false * y = y)
@@ -612,7 +612,7 @@ theorem wrapW_at (e : SExpr) (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) (i : Nat)
     have e6 : ¬ (i = 6) := by omega
     simp [e0, e1, e2, e3, e4, e5, e6]
 
-/-- **`xorLow(W, y, u·T[…])` AT `d = 2` IS THE NAT XOR `y ^^^ u`** — evaluated off the
+/-- **`xorLow(W, y, u·T[…])` at `d = 2` is the NAT XOR `y ^^^ u`** — evaluated off the
     parse (`find_xorLow`, `find_bit`), at every admitted `(y, u)`. -/
 theorem xorVal (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) (j : Nat) :
     toN (SExpr.evalF lkDefs 64 (cK jy ju g j) xorE) = jy ^^^ ju := by
@@ -624,8 +624,8 @@ theorem xorVal (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) (j 
     norm_num [Int.emod_def, show Nat.xor 0 0 = 0 from rfl, show Nat.xor 0 1 = 1 from rfl,
       show Nat.xor 1 0 = 1 from rfl, show Nat.xor 1 1 = 0 from rfl] <;> rfl
 
-/-- **AND ON THE TWO POS WIRES IT IS `y XOR u` / `y` — bit 1 of `u` IS INVISIBLE.**
-    That is exactly why the row is FALSE at `u = 2` (`lkSeg_outVec_differs_u0_u2`) and TRUE on the
+/-- **And on the two pos wires it is `y XOR u` / `y` — bit 1 of `u` is invisible.**
+    That is exactly why the row is false at `u = 2` (`lkSeg_outVec_differs_u0_u2`) and true on the
     binder range `u < 2`. -/
 theorem posOut (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) (j : Nat) :
     Nat.testBit (toN (SExpr.evalF lkDefs 64 (cK jy ju g j) xorE)) 0
@@ -641,7 +641,7 @@ theorem yVal (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) :
     toN (SExpr.evalF lkDefs 64 (cK jy ju g j) (SExpr.var "y")) = jy := by
   simp [cK, ctxAt, ctx2, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
 
-/-- **THE `ensures` BASIS ASSIGNMENT IS THE `assumes` ONE WITH `CX(6,4)` APPLIED.** -/
+/-- **The `ensures` basis assignment is the `assumes` one with `CX(6,4)` applied.** -/
 theorem basis_rel (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) (j i : Nat) :
     basisOf lkDefs 64 (cK jy ju g j) postW (fun _ => false) i
       = update (basisOf lkDefs 64 (cK jy ju g j) preW (fun _ => false)) 4
@@ -658,7 +658,7 @@ theorem basis_rel (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) 
     have e6 : ¬ (i = 6) := by omega
     simp [e0, e1, e4, e5, e6]
 
-/-- **THE `ensures` STATE IS `CX(ctlW, posBase)` APPLIED TO THE `assumes` STATE.** -/
+/-- **The `ensures` state is `CX(ctlW, posBase)` applied to the `assumes` state.** -/
 theorem outVec_is_cnot (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) :
     outVec jy ju g = uc_eval (BaseUCom.CNOT 6 4 : BaseUCom 10) * inVec jy ju g := by
   rw [inVec_nf, outVec_nf, mul_map_sum]
@@ -675,7 +675,7 @@ theorem preAt_false (jy ju : Nat) (g : ℕ → ℂ) (j w : Nat)
   rw [preW, wrapW_at]
   simp [h0, h1, h4, h5, h6]
 
-/-- **THE `assumes` STATE IS CLEAN ON THE ANCILLA AND RECORD BANDS** — the hypothesis
+/-- **The `assumes` state is clean on the ancilla and record bands** — the hypothesis
     `seg_run` needs, at every wire it needs it. -/
 theorem inVec_supp (jy ju : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 10)
     (h0 : w ≠ 0) (h1 : w ≠ 1) (h4 : w ≠ 4) (h5 : w ≠ 5) (h6 : w ≠ 6) :
@@ -683,7 +683,7 @@ theorem inVec_supp (jy ju : Nat) (g : ℕ → ℂ) (w : Nat) (hw : w < 10)
   rw [inVec_nf]
   exact proj_false_map 10 w hw _ _ _ (fun j _ => preAt_false jy ju g j w h0 h1 h4 h5 h6)
 
-/-- **THE RESIDUAL IS DISCHARGED.** -/
+/-- **The residual is discharged.** -/
 theorem lkSegResidual_holds : lkSegResidual := by
   unfold lkSegResidual
   intro jy hjy ju hju g
@@ -701,8 +701,8 @@ theorem lkSegResidual_holds : lkSegResidual := by
         (by norm_num) (by norm_num)),
     outVec_is_cnot jy ju hjy hju g]
 
-/-- **THE ROW.**  `specTriple` at the block's own `Req`, the file's own `DefEnv`, the
-    separated `d = 2` point, and the REAL lowering `lkSegC` — with NO hypothesis. -/
+/-- **The row.**  `specTriple` at the block's own `Req`, the file's own `DefEnv`, the
+    separated `d = 2` point, and the real lowering `lkSegC` — with no hypothesis. -/
 theorem unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC :=
   lkSeg_row_at_d2_of_residual lkSegResidual_holds
 
@@ -744,7 +744,7 @@ theorem unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC
 
 `unaryQROMCoh`'s gadget body is a single call to `unaryQROMSegCoh` at `u = 1`, so
 `CohD2.lkCohResidual_of_lkSegResidual` turns the residual just discharged into that row's own.
-Same naming discipline as above: `ctx2` pins `d = 2`, so this is `_row_at_d2`, NOT `_correct`. -/
+Same naming discipline as above: `ctx2` pins `d = 2`, so this is `_row_at_d2`, not `_correct`. -/
 
 theorem unaryQROMCoh_row_at_d2 :
     specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC :=

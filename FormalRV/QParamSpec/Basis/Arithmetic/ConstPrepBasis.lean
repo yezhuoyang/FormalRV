@@ -24,10 +24,10 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 The two fold identities -/
 
-/-- **`m` TRIPS OF A CONSTANT-MASKED FLIP XOR IN THE MASK'S LOW `m` BITS.**
+/-- **`m` trips of a constant-masked flip XOR in the mask's low `m` bits.**
 
-`notB_fold_eq` is the `cst = 2^n - 1` case of this, but NOT an instance of it: there the cell is
-an unconditional `update` and here it is an `if`, so the two `act` functions differ as TERMS and
+`notB_fold_eq` is the `cst = 2^n - 1` case of this, but not an instance of it: there the cell is
+an unconditional `update` and here it is an `if`, so the two `act` functions differ as terms and
 `c_eval_loop_basis` needs the one the circuit actually produces.  Kept apart deliberately. -/
 theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
     ∀ m, m ≤ n →
@@ -43,7 +43,7 @@ theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
   | succ M ih =>
       intro hM
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      -- the two masks differ ONLY at bit `M`, and the cell fires exactly when `cst` has it set.
+      -- the two masks differ only at bit `M`, and the cell fires exactly when `cst` has it set.
       have hb : ∀ i, i ≠ M → Nat.testBit (cst % 2^(M+1)) i = Nat.testBit (cst % 2^M) i := by
         intro i hi
         simp only [Nat.testBit_mod_two_pow]
@@ -78,12 +78,12 @@ theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
         intro j hj
         rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor]
         by_cases hjM : j = M
-        · -- `rw [hjM]`, NOT `subst`: `subst` eliminates `M` in favour of `j`, and then every
+        · -- `rw [hjM]`, not `subst`: `subst` eliminates `M` in favour of `j`, and then every
           --   `hbM`/`hbM'` in scope is about an eliminated name.
           rw [hjM, hbM', hbM, (by simpa using! hc : Nat.testBit cst M = false)]
         · rw [hb j hjM]
 
-/-- **`m` TRIPS OF A CONTROL-GATED, CONSTANT-MASKED FLIP.**  The band ends up xored with
+/-- **`m` trips of a control-gated, constant-masked flip.**  The band ends up xored with
 `(if d then cst else 0)`'s low `m` bits — the control multiplies the whole mask, which is exactly
 what the `.prog`'s `f*cst` says. -/
 theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a + 1 * i)
@@ -103,7 +103,7 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
   | succ M ih =>
       intro hM
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih (by omega)]
-      -- the CONTROL survives the band write, on every trip — this is what `hctl` buys.
+      -- the control survives the band write, on every trip — this is what `hctl` buys.
       have hctlv : ∀ V : Nat, writeBits (strideWires a 1 n) V
             (update (fun _ => false) ctl d) ctl = d := by
         intro V
@@ -149,8 +149,8 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
 
 /-! ## §2 The lowerings
 
-The CELL lowering mentions no gadget table — the cell is an `ite` over two leaves — so it is
-stated once, unconditionally.  The LOOP lowering does need one `rfl` about a particular table (that
+The cell lowering mentions no gadget table — the cell is an `ite` over two leaves — so it is
+stated once, unconditionally.  The loop lowering does need one `rfl` about a particular table (that
 `genv` really defines this gadget with this body), and that is its `hcall` hypothesis. -/
 
 theorem cPrepConst_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim addBase cst k F : Nat)
@@ -192,7 +192,7 @@ theorem cPrepMasked_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlI
     rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
-/-- the constant-mask prep, lowered.  FUEL `F+4`: `.call` (1) + `elab_forRange` (1) + the
+/-- the constant-mask prep, lowered.  Fuel `F+4`: `.call` (1) + `elab_forRange` (1) + the
 `ite` (1) + the leaf (1).  The conditional is a term the elaborator must step through. -/
 theorem cPrepConst_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim addBase cst n F : Nat)
     (env venv : List (String × Nat))

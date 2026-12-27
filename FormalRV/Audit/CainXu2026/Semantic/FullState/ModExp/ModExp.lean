@@ -644,7 +644,7 @@ theorem mex_values (F : Nat) (c : Ctx)
 /-! ### The parsed call and its row -/
 
 set_option maxHeartbeats 4000000 in
-/-- **`cxModExp`, THE PARSED CALL AND ITS ROW**, from its multiplications' rows only. -/
+/-- **`cxModExp`, the parsed call and its row**, from its multiplications' rows only. -/
 theorem mex_parsedCall
     (F G dim wE wM W bits g L lg pb wb anz az xw nM nW tSize ctrl cb : Nat)
     (T tb : Nat → Nat) (c : Ctx)

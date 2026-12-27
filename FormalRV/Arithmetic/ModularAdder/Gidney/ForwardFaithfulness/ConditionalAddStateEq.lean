@@ -209,8 +209,8 @@ theorem controlledModAddConstGate_wellTyped
 /-! ### `conditionalAddConstGate` full state-eq
 
 The key reusable building block for `controlledModAddConstGate`
-correctness: a STRONG (extensional) state-eq for `conditionalAddConstGate`
-covering BOTH branches of the flag uniformly.  When `flag = false` the
+correctness: a strong (extensional) state-eq for `conditionalAddConstGate`
+covering both branches of the flag uniformly.  When `flag = false` the
 gate is identity on the canonical input form; when `flag = true` it
 adds `N` mod `2^bits`. -/
 

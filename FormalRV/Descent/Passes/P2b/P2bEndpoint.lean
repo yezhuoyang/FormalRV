@@ -5,12 +5,12 @@ import FormalRV.Descent.Passes.SynthWitness
 # P2b in front of the chain's endpoint
 
 `ground_endpoint_truncate` is a statement about a source unit the chain compiles.  After P2b that
-unit is the control-ELIMINATED one, so composing gives: an artifact pinned by `compileWithCtrl`
+unit is the control-eliminated one, so composing gives: an artifact pinned by `compileWithCtrl`
 means the control-eliminated unit — its library with the `!ctl!` twins, its program with the
 copies — at every parameter point where that unit is admitted.
 
 The step from the control-eliminated unit back to the unit as written (`ctrl q: b`) is P2b's own
-semantic contract.  It is NOT proved here and is not in `ctrlElim_iff`, which is syntactic.
+semantic contract.  It is not proved here and is not in `ctrlElim_iff`, which is syntactic.
 -/
 
 set_option autoImplicit false

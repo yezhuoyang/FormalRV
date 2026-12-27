@@ -110,7 +110,7 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
         have hjW : j < W := by omega
         have h1 : posStride * j < posStride * W := Nat.mul_lt_mul_of_pos_left hjW hstride
         omega
-      -- a TARGETED equation, not `unfold`: unfolding `tblInner` rewrites it INSIDE the
+      -- a targeted equation, not `unfold`: unfolding `tblInner` rewrites it inside the
       --   `List.foldl` lambda too, and then `hT`/`hR` no longer match.
       have hIf : ∀ (i : Nat) (g' : BasisFn),
           tblInner tanf tOff ppBase posBase posStride S i g'
@@ -152,8 +152,8 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
 
 /-! ## §3.  The outer fold — the loop accumulates.
 
-Across `S` every trip writes the SAME output band, so unlike the inner loop this one genuinely
-reads what earlier trips wrote.  What it does NOT disturb is the power-product register: the
+Across `S` every trip writes the same output band, so unlike the inner loop this one genuinely
+reads what earlier trips wrote.  What it does not disturb is the power-product register: the
 `requires` puts the whole output band strictly below `ppBase`, so `g (ppBase + S)` is the same at
 every trip — which is what makes the accumulation a clean XOR fold. -/
 
@@ -225,7 +225,7 @@ theorem tblBit_eq_testBit (tanf : Nat → Nat) (tOff S j : Nat) :
   unfold tblBit bitN
   by_cases h : Nat.testBit (tanf (tOff + S)) j <;> simp [h]
 
-/-- **THE LOOP'S ACCUMULATOR IS BIT `j` OF THE ANF FOLD.** -/
+/-- **The loop's accumulator is bit `j` of the ANF fold.** -/
 theorem tblAcc_eq_anfFold_bit (tanf : Nat → Nat) (a W tOff addr : Nat) (sel : Nat → Bool)
     (hsel : ∀ S, FormalRV.Audit.Gidney2025.SubmaskPP.subProd addr S a
               = if sel S then 1 else 0)
@@ -257,28 +257,28 @@ theorem tblAcc_eq_anfFold_bit (tanf : Nat → Nat) (a W tOff addr : Nat) (sel : 
 
 /-! ## §5.  Where `lookupPP` stands after this file.
 
-DONE — the whole value side and both unitary stages of the body:
+Done — the whole value side and both unitary stages of the body:
   * `powerProduct` — reused from GE2021's lane (`SemanticProof.ppWhole_basis`, `ppFold_bands`,
     `pp_lower`); the gadget is declared byte-for-byte identically in the two `.prog`s.
-  * the `isSubmask` ↔ `ppProd` bridge, arithmetic AND `evalF`
+  * the `isSubmask` ↔ `ppProd` bridge, arithmetic and `evalF`
     (`SubmaskIsPowerProduct.isSubmask_is_the_power_product`).
   * `bitXor` / `anfFold` / `lookupVal` as numbers (`AnfFoldValue`).
-  * THIS FILE: the ANF table loop as a `BasisFn` map, and its accumulator identified with bit `j`
+  * This file: the ANF table loop as a `BasisFn` map, and its accumulator identified with bit `j`
     of the ANF fold.
 
-REMAINING:
-  1. **`powerProductRelease` — the MEASURING half, and the real remaining cost.**  Per cell it is
-     `H ; measure ↦ c[…] ; when c[…] : CZ, X`, so the row's output is a MIXTURE, its driver is
-     `specTriple_of_basis_mixture`, and its ledger is an `MxLC`.  GE2021 has NO row for it
+Remaining:
+  1. **`powerProductRelease` — the measuring half, and the real remaining cost.**  Per cell it is
+     `H ; measure ↦ c[…] ; when c[…] : CZ, X`, so the row's output is a mixture, its driver is
+     `specTriple_of_basis_mixture`, and its ledger is an `MxLC`.  GE2021 has no row for it
      either — `GE2021.prog` declares the gadget with no `spec` block — so nothing transports and
-     it is new in BOTH lanes.  On the `gLoop2` calibration this is the ~1,400-line "new shape".
-  2. the LOWERING of `lookupPP`'s own body (`elab_call_idM` → `elab_forRange_at` twice → the
+     it is new in both lanes.  On the `gLoop2` calibration this is the ~1,400-line "new shape".
+  2. the lowering of `lookupPP`'s own body (`elab_call_idM` → `elab_forRange_at` twice → the
      `Circ.ite` on a `GPred`), joining the three stages.
   3. assembly through `SpecTriple.seqWriter` — its `hpres` is probed
      (`Audit/CompositionRuleHasTeeth.seqWriter_hpres_has_teeth`) and the `⊗` split is available
      (`satisfiesWriter_tensor`).
 
-AND THE CONSUMPTION CONSTRAINT STANDS: `AnfFoldValue` §3 shows `lookupVal` needs fuel
+And the consumption constraint stands: `AnfFoldValue` §3 shows `lookupVal` needs fuel
 `F + 2^a*(W+2) + a + 3`, exponential in the window size.  A consumer at a numeral fuel gets the
 true value only for very small `a`. -/
 

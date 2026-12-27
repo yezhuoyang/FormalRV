@@ -27,7 +27,7 @@ open FormalRV.Audit.CainXu2026.QclaTreeWords (bitBody)
 
 /-! ## §1 Lean mirrors -/
 
-/-- the carry INTO position `k` of `x + y` (carry-in `0`) -/
+/-- the carry into position `k` of `x + y` (carry-in `0`) -/
 def carryB (k x y : Nat) : Bool := decide (2 ^ k ≤ x % 2 ^ k + y % 2 ^ k)
 
 /-- the addend band after the MAJ half: bit `j` is `carry(j+1) ⊕ y(j+1)` -/

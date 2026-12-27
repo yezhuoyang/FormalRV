@@ -44,7 +44,7 @@ theorem newIQFT_facts {fu : Nat} {cc : Ctx} {E nE nA dim : Nat} (h : IQFTParS cc
   obtain ⟨c1, c2, c3, c4⟩ := hr
   exact iqfs_decode h hd c1 c2 c3 c4
 
-/-- **`gIdealIQFT` FROM ITS `gIdealIQFTRead` ROWS**, one per exponent bit. -/
+/-- **`gIdealIQFT` from its `gIdealIQFTRead` rows**, one per exponent bit. -/
 theorem iqft_parsedCall (F G dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,

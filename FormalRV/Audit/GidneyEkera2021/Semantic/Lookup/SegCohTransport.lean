@@ -28,24 +28,24 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt isGround elab_ge_of_ground)
 open FormalRV.Examples.Lookup (lkGadgets lkSegBody lkSegReq lkDefs)
 
-/-- GE2021's `unaryQROMSegCoh` body, READ OFF ITS PARSE.  Not a Lean restatement of the gadget:
+/-- GE2021's `unaryQROMSegCoh` body, read off its parse.  Not a Lean restatement of the gadget:
     the only thing named here is `geGadgets`, which is `prog_env`'s reading of the `.prog` file. -/
 def geSegBody : Circ :=
   ((geGadgets.find? (fun g => g.name == "unaryQROMSegCoh")).map (·.body)).getD Circ.skip
 
 /-- the twelve-parameter substitution `elab_call_idM` builds at a call — GE2021's parameter list,
-    which differs from `Lookup.prog`'s in the ninth name ONLY (`ctrl` for `ctlW`). -/
+    which differs from `Lookup.prog`'s in the ninth name only (`ctrl` for `ctlW`). -/
 def geSigma (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) : List (String × GExpr) :=
   [("d", .lit d), ("W", .lit W), ("addrBase", .lit addrB), ("ancBase", .lit ancB),
    ("posBase", .lit posB), ("posStride", .lit posS), ("segLen", .lit segL),
    ("segStride", .lit segS), ("ctrl", .lit ctl), ("base", .lit base), ("tOff", .lit tOff),
    ("cb", .lit cb)]
 
-/-- **THE TERM GE2021's ELABORATOR RECURSES ON** — its body with every parameter a literal. -/
+/-- **The term GE2021's elaborator recurses on** — its body with every parameter a literal. -/
 def geSegB (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat) : Circ :=
   geSegBody.substE (geSigma d W addrB ancB posB posS segL segS ctl base tOff cb)
 
-/-- `geSegB` IS what a call elaborates to — the pin that stops it being a lookalike. -/
+/-- `geSegB` is what a call elaborates to — the pin that stops it being a lookalike. -/
 theorem geSegB_is_the_call_body (f : Nat)
     (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat)
     (env : VarEnv) (aenv : ArrEnv) :
@@ -56,10 +56,10 @@ theorem geSegB_is_the_call_body (f : Nat)
       = elabAt geGadgets aenv f env
           (geSegB d W addrB ancB posB posS segL segS ctl base tOff cb) := rfl
 
-/-- **ONE LEVEL OF GE2021's RECURSION IS `Lookup.prog`'s `segElabStep`, VERBATIM.**
+/-- **One level of GE2021's recursion is `Lookup.prog`'s `segElabStep`, verbatim.**
 
 Same shape, same wires, same record slots, same two sub-calls at the same two fuels — and the
-`segElabStep` cited is `Corpus/Lookup/SegCohLowering`'s own, not a copy.  At a SYMBOLIC `d`. -/
+`segElabStep` cited is `Corpus/Lookup/SegCohLowering`'s own, not a copy.  At a symbolic `d`. -/
 theorem geSegB_succ_elab (f : Nat)
     (d W addrB ancB posB posS segL segS ctl base tOff cb : Nat)
     (env : VarEnv) (aenv : ArrEnv) :
@@ -72,7 +72,7 @@ theorem geSegB_succ_elab (f : Nat)
             (geSegB d W addrB ancB posB posS segL segS (ancB + d) base tOff
               (cb + 2 ^ d - 1))) := rfl
 
-/-- **AND GE2021's `d = 0` BRANCH IS `Lookup.prog`'s OWN `segLeaf`.**  The table read,
+/-- **And GE2021's `d = 0` branch is `Lookup.prog`'s own `segLeaf`.**  The table read,
     the segment arithmetic and the control wire all coincide once the parameters are literals. -/
 theorem geSegB_zero_elab (f : Nat)
     (W addrB ancB posB posS segL segS ctl base tOff cb : Nat)
@@ -86,9 +86,9 @@ theorem geSegB_zero_elab (f : Nat)
 
 §4 gives the two facts a depth induction needs (the step and the leaf).  This runs it.
 
-**THE TWO ENVIRONMENTS ARE INDEPENDENT, AND THEY HAVE TO BE.**  `geSegBody` reads its parameters
+**The two environments are independent, and they have to be.**  `geSegBody` reads its parameters
 from a `VarEnv` binding `ctrl`; `lkSegBody` reads them from one binding `ctlW`.  Those two `VarEnv`s
-are not equal and cannot be made equal, so the induction below quantifies them SEPARATELY.  It costs
+are not equal and cannot be made equal, so the induction below quantifies them separately.  It costs
 nothing — after substitution the only free name left is the leaf's loop variable, which the
 `forRange` binds itself — and it is exactly what the composition needs. -/
 

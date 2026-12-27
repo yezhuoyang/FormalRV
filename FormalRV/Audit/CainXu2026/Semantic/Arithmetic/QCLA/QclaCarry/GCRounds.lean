@@ -37,7 +37,7 @@ abbrev qcCallGLevel (n qb st qz qx s : Nat) : Circ := Circ.call "qclaGLevel"
   [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx, GExpr.lit s]
   (MapExpr.gen (GExpr.var "#i"))
 
-/-- level `1`: control the `qz` band's ODD wire, read `p` from `qb`, write the EVEN wire above. -/
+/-- level `1`: control the `qz` band's odd wire, read `p` from `qb`, write the even wire above. -/
 theorem qclaGLevel_lower_one (dim n qb st qz qx F : Nat) (env venv : VarEnv) :
     (elabAt cxGadgets [] (F + 4) env (qcCallGLevel n qb st qz qx 1)).toBaseCom [] dim venv 0
       = some (gateCom dim
@@ -58,8 +58,8 @@ theorem qclaGLevel_lower_one (dim n qb st qz qx F : Nat) (env venv : VarEnv) :
   rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
   rfl
 
-/-- level `t + 2`: control the `qz` wire one HALF-BLOCK down, read the propagate the P tree left in
-`qx`, write the wire a FULL block up. -/
+/-- level `t + 2`: control the `qz` wire one half-block down, read the propagate the P tree left in
+`qx`, write the wire a full block up. -/
 theorem qclaGLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
     (elabAt cxGadgets [] (F + 4) env (qcCallGLevel n qb st qz qx (t + 2))).toBaseCom
         [] dim venv 0
@@ -92,10 +92,10 @@ theorem qclaGLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
 
 /-! ## §9 What one G level computes
 
-⭐ §9's `up` arm is `gSpan_G_step` VERBATIM — the merge, the operand order and the widths all come
-from `CarryTreeBasis`, and everything here is about WHICH WIRE holds what. -/
+⭐ §9's `up` arm is `gSpan_G_step` verbatim — the merge, the operand order and the widths all come
+from `CarryTreeBasis`, and everything here is about which wire holds what. -/
 
-/-- **LEVEL 1 MERGES ADJACENT BITS.**  The `qz` band starts holding `|2g⟩`, so wire `j` holds
+/-- **Level 1 merges adjacent bits.**  The `qz` band starts holding `|2g⟩`, so wire `j` holds
 `g_(j−1)` = `gSpan p g (j−1) 1`; level 1 turns each even wire into a width-2 generate. -/
 theorem gLevel_one_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
     (hzg : ∀ j, 1 ≤ j → j ≤ n → f (qz + j) = Nat.testBit g (j - 1))
@@ -123,15 +123,15 @@ theorem gLevel_one_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
     gSpan_split p g (2 * k) 1 1, gSpan_one, gSpan_one, pSpan_one,
     show 2 * k + 1 - 1 = 2 * k from by omega, show 2 * k + 2 - 1 = 2 * k + 1 from by omega]
   -- `ccxLevel_at` returns `target ^^ (control₁ && control₂)` in the CIRCUIT's order; §2 states
-  --   the law with the PROPAGATE first.  Same value, and this is the one `Bool` step that says so.
+  --   the law with the propagate first.  Same value, and this is the one `Bool` step that says so.
   cases Nat.testBit g (2 * k + 1) <;> cases Nat.testBit g (2 * k) <;>
     cases Nat.testBit p (2 * k + 1) <;> rfl
 
-/-- **LEVEL `t+2` IS `gSpan_G_step`.**  The target holds the UPPER half's generate, the
-`qz` control the LOWER half's, and the `qx` control the upper half's propagate.
+/-- **Level `t+2` is `gSpan_G_step`.**  The target holds the upper half's generate, the
+`qz` control the lower half's, and the `qx` control the upper half's propagate.
 
 Every bound here is staged through `Nat.mul_le_mul_left` / `Nat.div_mul_le_self` before `omega`
-sees it: omega cannot divide by a SYMBOLIC `2^(t+1)`, nor multiply two atoms, so asking it to do
+sees it: omega cannot divide by a symbolic `2^(t+1)`, nor multiply two atoms, so asking it to do
 either directly fails with a counterexample that looks like a real gap and is not one. -/
 theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
     (hzprev : ∀ u, 1 ≤ u → 2 ^ (t + 1) * u ≤ n →
@@ -148,7 +148,7 @@ theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
   have hpow : (2 : Nat) ^ (t + 2) = 2 ^ (t + 1) * 2 := by ring
   have hhalf : n / 2 ^ (t + 2) = n / 2 ^ (t + 1) / 2 := by
     rw [show t + 2 = (t + 1) + 1 from by omega, pow_succ, Nat.div_div_eq_div_mul]
-  -- the block index bound, in the ONE form omega can chain
+  -- the block index bound, in the one form omega can chain
   have hA2 : 2 * (k + 1) ≤ n / 2 ^ (t + 1) := by
     have h1 : k + 1 ≤ n / 2 ^ (t + 2) := hk
     rw [hhalf] at h1
@@ -174,8 +174,8 @@ theorem gLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
   rw [ccxLevel_at (qz + 2 ^ (t + 1)) (2 ^ (t + 2)) (qx + pBase n t + 1) 2
       (qz + 2 ^ (t + 2)) (2 ^ (t + 2)) (by omega) f (n / 2 ^ (t + 2))
       (fun i _ j _ => by
-        -- NOT `omega` on `he` directly: after `hpow` the equation contains `2^(t+1) * 2 * i`,
-        --   an atom times a VARIABLE, which omega cannot see through.  Re-associating BOTH sides
+        -- Not `omega` on `he` directly: after `hpow` the equation contains `2^(t+1) * 2 * i`,
+        --   an atom times a variable, which omega cannot see through.  Re-associating both sides
         --   into `2^(t+1) * _` first turns it into one cancellation.
         intro he
         have e1 : qz + 2 ^ (t + 1) + 2 ^ (t + 2) * i = qz + 2 ^ (t + 1) * (2 * i + 1) := by
@@ -257,12 +257,12 @@ theorem qclaGRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
 
 /-! ## §11 What the G rounds compute
 
-**THE INVARIANT IS SIMPLER THAN THE FULL STATE.**  The state after level `s` is
-`Z[j] = gSpan p g (j − 2^e) (2^e)` with `e = min(ν j, s)` — indexed by the 2-ADIC VALUATION of the
-wire.  But the only clause the NEXT level ever reads is the one at
+**The invariant is simpler than the full state.**  The state after level `s` is
+`Z[j] = gSpan p g (j − 2^e) (2^e)` with `e = min(ν j, s)` — indexed by the 2-adic valuation of the
+wire.  But the only clause the next level ever reads is the one at
 `ν j ≥ s`, so the inductive statement can be just
 
-    after `m` levels, EVERY MULTIPLE OF `2^m` holds its width-`2^m` generate.
+    after `m` levels, every multiple of `2^m` holds its width-`2^m` generate.
 
 That is exactly `gLevel_up_value`'s `hzprev`, and it is exactly what level `m` re-establishes at
 `m + 1` — the wires with `ν j < m` are along for the ride and never consulted.  Carrying `ν`
@@ -296,10 +296,10 @@ theorem gRounds_off (n qb st qz qx : Nat) (f : BasisFn) (w : Nat) :
 
 /-! ## §12 One C level, lowered
 
-THE THIRD SET OF INDEX CONVENTIONS IN ONE GADGET.  `qclaCLevel`'s `if` tests `s = 0` (not
+The third set of index conventions in one gadget.  `qclaCLevel`'s `if` tests `s = 0` (not
 `s − 1 = 0` as the P and G levels do), its loop starts at `r = 1`, and its trip count is
-`(n/2^s + 1)/2 − 1` — a CEILING half, not a floor.  Level `s` targets `qz + 2^s (2r+1)`: the wires
-whose 2-adic valuation is EXACTLY `s`, which is precisely the set the G rounds left half-finished.
+`(n/2^s + 1)/2 − 1` — a ceiling half, not a floor.  Level `s` targets `qz + 2^s (2r+1)`: the wires
+whose 2-adic valuation is exactly `s`, which is precisely the set the G rounds left half-finished.
 
 Both branches are `F + 4` again, and both were read off a concrete elaboration first
 (`s = 0, 1, 2` at `n = 8`; at `s = 2` the trip count is already `0` and the level is `skip`). -/
@@ -308,7 +308,7 @@ abbrev qcCallCLevel (n qb st qz qx s : Nat) : Circ := Circ.call "qclaCLevel"
   [GExpr.lit n, GExpr.lit qb, GExpr.lit st, GExpr.lit qz, GExpr.lit qx, GExpr.lit s]
   (MapExpr.gen (GExpr.var "#i"))
 
-/-- level `0`: the finished EVEN wire and `p` itself decide the ODD wire above it. -/
+/-- level `0`: the finished even wire and `p` itself decide the odd wire above it. -/
 theorem qclaCLevel_lower_zero (dim n qb st qz qx F : Nat) (env venv : VarEnv) :
     (elabAt cxGadgets [] (F + 4) env (qcCallCLevel n qb st qz qx 0)).toBaseCom [] dim venv 0
       = some (gateCom dim
@@ -330,7 +330,7 @@ theorem qclaCLevel_lower_zero (dim n qb st qz qx F : Nat) (env venv : VarEnv) :
   rw [Nat.zero_add, Nat.zero_add, Nat.zero_add]
   rfl
 
-/-- level `t + 1`: the finished wire a FULL block down, and the P tree's block, decide the wire at
+/-- level `t + 1`: the finished wire a full block down, and the P tree's block, decide the wire at
 valuation exactly `t + 1`. -/
 theorem qclaCLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
     (elabAt cxGadgets [] (F + 4) env (qcCallCLevel n qb st qz qx (t + 1))).toBaseCom
@@ -362,10 +362,10 @@ theorem qclaCLevel_lower_up (dim n qb st qz qx t F : Nat) (env venv : VarEnv) :
 
 /-! ## §13 What one C level computes — both arms are `gSpan_C_step`
 
-A C level merges a FINISHED PREFIX `[0, 2^(s+1) r)` with the block `[2^(s+1) r, 2^s(2r+1))` its
+A C level merges a finished prefix `[0, 2^(s+1) r)` with the block `[2^(s+1) r, 2^s(2r+1))` its
 target already holds.  That is §3's third step, and both arms cite it unchanged. -/
 
-/-- **LEVEL 0.**  The `qb` band supplies the one-bit propagate; the even wire below supplies
+/-- **Level 0.**  The `qb` band supplies the one-bit propagate; the even wire below supplies
 the finished carry. -/
 theorem cLevel_zero_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
     (hzodd : ∀ r, 1 ≤ r → 2 * r + 1 ≤ n → f (qz + (2 * r + 1)) = gSpan p g (2 * r) 1)
@@ -391,10 +391,10 @@ theorem cLevel_zero_value (n qb st qz p g : Nat) (hst : 0 < st) (f : BasisFn)
     hbits (2 * (1 + k)) (by omega), Bool.and_comm]
   exact gSpan_C_step p g 0 (1 + k)
 
-/-- **LEVEL `t+1` IS `gSpan_C_step`.**  Same three reads, one block up.
+/-- **Level `t+1` is `gSpan_C_step`.**  Same three reads, one block up.
 
-Every cell is fitted from its OWN index (`hfitc`).  An earlier draft bounded cell `j`'s wire by
-cell `k`'s — but `j` and `k` are INDEPENDENT indices of the same level and there is no `j ≤ k`.
+Every cell is fitted from its own index (`hfitc`).  An earlier draft bounded cell `j`'s wire by
+cell `k`'s — but `j` and `k` are independent indices of the same level and there is no `j ≤ k`.
 `omega` refused it, and it was right to. -/
 theorem cLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
     (hztgt : ∀ r, 1 ≤ r → 2 ^ (t + 1) * (2 * r + 1) ≤ n →
@@ -464,13 +464,13 @@ theorem cLevel_up_value (n qx qz p g t : Nat) (f : BasisFn)
 
 /-! ## §15 The C rounds, lowered — the first descending loop in this file
 
-`qclaCRounds` is `for lg > s ≥ 0`, which elaborates through `unrollDown`, NOT `unrollAsc`.  The
-tree it builds is `downGate`, whose recursion changes the **SEED** rather than the tail
-(`Rail` §12b: *"a THIRD distinct induction … `Elab.lean` says outright that the descending shape
+`qclaCRounds` is `for lg > s ≥ 0`, which elaborates through `unrollDown`, not `unrollAsc`.  The
+tree it builds is `downGate`, whose recursion changes the **seed** rather than the tail
+(`Rail` §12b: *"a third distinct induction … `Elab.lean` says outright that the descending shape
 has no seed-independent peel rule"*).  So §6/§10 are not the template here, and the seed has to be
 generalised — `toBaseCom_downFrom_gate` already does that, which is why this section is short.
 
-The binder carries NO `lo` offset: `forRangeDown` binds `("s", k)` directly, where the ascending
+The binder carries no `lo` offset: `forRangeDown` binds `("s", k)` directly, where the ascending
 loops bind `("s", lo + k)`.  Cell `k` is therefore level `s = k` exactly, and `cLevelGate`'s arms
 are indexed `0` and `t + 1` to match the artifact's own `if s = 0`. -/
 
@@ -508,8 +508,8 @@ theorem qclaCRounds_lower (dim n lg qb st qz qx F : Nat) (env venv : VarEnv) :
   exact toBaseCom_downFrom_gate [] venv 0 _ (cLevelGate n qb st qz qx) hcell lg
     Circ.skip Gate.I rfl
 
-/-- the descending tree, peeled at the OUTSIDE: level `0` runs LAST.  This is the recursion the
-C-rounds induction will run on — `downGate_succ_outer` shifts the FAMILY, not the trip count, so
+/-- the descending tree, peeled at the outside: level `0` runs last.  This is the recursion the
+C-rounds induction will run on — `downGate_succ_outer` shifts the family, not the trip count, so
 the invariant has to be stated over an arbitrary starting level. -/
 theorem applyNat_cRun_succ (n qb st qz qx : Nat) (f : BasisFn) (s d : Nat) :
     Gate.applyNat (downGate (fun k => cLevelGate n qb st qz qx (k + s)) Gate.I (d + 1)) f
@@ -526,21 +526,21 @@ theorem applyNat_cRun_succ (n qb st qz qx : Nat) (f : BasisFn) (s d : Nat) :
 
 /-! ## §16 What the C rounds compute
 
-THE INVARIANT: after the levels `s+d−1 … s` have run, EVERY MULTIPLE OF `2^s` holds `cPG`.
+The invariant: after the levels `s+d−1 … s` have run, every multiple of `2^s` holds `cPG`.
 
 Three cases at the step, and only one of them is the circuit doing work:
-  - `u` EVEN — the wire is a multiple of `2^(s+1)`, level `s` never targets it, and the IH has it;
-  - `u = 1` — never targeted either (the loop starts at `r = 1`), and it is ALREADY `cPG` because
+  - `u` even — the wire is a multiple of `2^(s+1)`, level `s` never targets it, and the IH has it;
+  - `u = 1` — never targeted either (the loop starts at `r = 1`), and it is already `cPG` because
     the G rounds left `gSpan p g (2^s − 2^s) (2^s) = gSpan p g 0 (2^s)` there;
   - `u = 2r+1`, `r ≥ 1` — level `s`'s own cell, which is §13.
 
-THE `u = 1` CASE IS WHY `qclaCLevel` CAN START ITS LOOP AT `r = 1`: the tree's leftmost wire at
+The `u = 1` case is why `qclaCLevel` can start its loop at `r = 1`: the tree's leftmost wire at
 every level is already finished the moment the G rounds end.  A reader who assumed the loop was
 `0`-based would be looking for a gate that does not exist. -/
 
-/-- one C level touches only the ODD multiples of `2^e` strictly above `2^e` itself.
+/-- one C level touches only the odd multiples of `2^e` strictly above `2^e` itself.
 
-THE `≤ n` CLAUSE IS CARRIED, not dropped: the transports below need it (`hqbz`/`hqxz` are stated
+The `≤ n` clause is carried, not dropped: the transports below need it (`hqbz`/`hqxz` are stated
 for wire indices inside the register), and it is available because a cell's index is bounded by the
 level's own trip count. -/
 theorem cLevelGate_off (n qb st qz qx e : Nat) (f : BasisFn) (w : Nat)

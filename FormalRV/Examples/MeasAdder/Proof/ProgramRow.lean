@@ -29,7 +29,7 @@ open Matrix
 
 prog_def maProgC from "FormalRV/Examples/MeasAdder/MeasAdder.prog"
 
-/-- **THE PROGRAM'S RECORD BASE IS ALREADY PHYSICAL.**  The surface `gidneyAddMeasured(n, 0)`
+/-- **The program's record base is already physical.**  The surface `gidneyAddMeasured(n, 0)`
     arrives here as `cb := 3*n` — `Circ.rebaseRecArgs` substituted the program's declared `q:`
     width for the surface `0`.  ⇒ the record band is `[3n, 4n)` and `requires 4*n ≤ dim` is exactly
     what contains it. -/
@@ -257,7 +257,7 @@ theorem measAdder_correct (F : Nat) (c : Ctx) (dim J : Nat)
         (Writer.ketConst false (maBand 2))) (fun _ => false)
       = maG0 (J+2) av bv := by
     simp only [basisOf, hw0, hw1, hw2, valN_toN (hva F), valN_toN (hvb F), maG0]
-  -- the CLASSICAL content, from `MeasAdderClassical`
+  -- the classical content, from `MeasAdderClassical`
   obtain ⟨htgtv, hreadv, _⟩ :=
     measAdder_classical_S_holds J av bv (maG0 (J+2) av bv) hav2 hbv2
       (fun i hi => maG0_read (J+2) av bv i hi)
@@ -307,8 +307,8 @@ theorem measAdder_meets_its_spec (F : Nat) (c : Ctx) (dim J : Nat)
   cases hC
   exact measAdder_correct F c dim J hNc hdim
 
-/-- **ANTI-VACUITY**: `2 ≤ n`, `3*n ≤ dim`, `4*n ≤ dim` and `hC` discharged together at the
-    smallest admitted point `n = 2`, `dim = 8`, with the circuit SUPPLIED by the corpus's own
+/-- **Anti-vacuity**: `2 ≤ n`, `3*n ≤ dim`, `4*n ≤ dim` and `hC` discharged together at the
+    smallest admitted point `n = 2`, `dim = 8`, with the circuit supplied by the corpus's own
     `prog_def` lowering. -/
 theorem measAdder_row_is_satisfiable (F : Nat) :
     ∃ C : BaseCom 8,

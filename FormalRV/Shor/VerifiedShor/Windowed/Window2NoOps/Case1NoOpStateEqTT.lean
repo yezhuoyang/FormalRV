@@ -77,7 +77,7 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
     rw [ite_eq_left h_flag_lo]
-  -- For (T, T), the inner CCX1 XOR computes false XOR (true AND false) = false.
+  -- For (T, T), the inner CCX1 XOR computes false XOR (true and false) = false.
   -- This means the C1 update at flagIdx is a no-op (value already false).
   -- After update_idem on b1Idx layers and reordering, the M's input is
   -- (update F b0Idx true) (b1Idx false) since the flagIdx update collapses.
@@ -175,7 +175,7 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
   by_cases hq_flag : q = flagIdx
   · rw [hq_flag]
     -- Output flagIdx = false (input value).
-    -- For (T, T), C1's XOR = F XOR (T AND F) = F. So flagIdx updates are no-ops.
+    -- For (T, T), C1's XOR = F XOR (T and F) = F. So flagIdx updates are no-ops.
     unfold toyWindow2Case1Gate toyWindow2Case3Input
     change Gate.applyNat (Gate.seq (Gate.X b1Idx)
             (Gate.seq (Gate.CCX b0Idx b1Idx flagIdx)

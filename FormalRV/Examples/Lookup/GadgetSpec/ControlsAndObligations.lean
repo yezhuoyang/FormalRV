@@ -36,12 +36,12 @@ Every one is a fact the statements above depend on, compiled so that the resourc
 fuel law, the three truncation traps, the two degeneracies and the two residuals cannot drift into
 prose.
 
-The two censuses below are `Nat`-valued SYNTACTIC walks used ONLY by the `#guard`s and by
+The two censuses below are `Nat`-valued syntactic walks used only by the `#guard`s and by
 `lookup_release_measures_the_address`.  They appear in no obligation, define no semantics and no
-cost model, and evaluate index expressions with EMPTY environments — sound because they are only
-ever applied to a GROUND elaborate (`lookup_fuel_threshold`). -/
+cost model, and evaluate index expressions with empty environments — sound because they are only
+ever applied to a ground elaborate (`lookup_fuel_threshold`). -/
 
-/-- Which wires does a ground program MEASURE (computational basis)? -/
+/-- Which wires does a ground program measure (computational basis)? -/
 def measuredWires : Circ → List Nat
   | .measure q _ => [q.eval [] []]
   | .seq a b     => measuredWires a ++ measuredWires b
@@ -50,7 +50,7 @@ def measuredWires : Circ → List Nat
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => measuredWires b
   | _            => []
 
-/-- The control PAIR of every `CCX` whose target is wire `w`, in a ground program. -/
+/-- The control pair of every `CCX` whose target is wire `w`, in a ground program. -/
 def ccxControlsOn (w : Nat) : Circ → List (Nat × Nat)
   | .CCX a b c   => if c.eval [] [] == w then [(a.eval [] [], b.eval [] [])] else []
   | .seq a b     => ccxControlsOn w a ++ ccxControlsOn w b
@@ -59,14 +59,14 @@ def ccxControlsOn (w : Nat) : Circ → List (Nat × Nat)
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => ccxControlsOn w b
   | _            => []
 
-/-- **PROVED — `pureVec` IS THE SHIPPED `pureOf`, NOT A SECOND RAIL.**  By `rfl`. -/
+/-- **Proved — `pureVec` is the shipped `pureOf`, not a second rail.**  By `rfl`. -/
 theorem pureVec_is_pureOf (dim : Nat) (f : Nat → Bool) :
     pureVec dim (f_to_vec dim f) = pureOf dim f := rfl
 
-/-- **PROVED — THE UNELABORATED PROGRAM IS NOT `comReady`** (disjunct 1 of `lookupNfalse`). -/
+/-- **Proved — the unelaborated program is not `comReady`** (disjunct 1 of `lookupNfalse`). -/
 theorem lookupProg_is_not_comReady : lookupProg.comReady = false := by rfl
 
-/-- **PROVED — `W` IS SATISFIABLE, AND AT THE POINT `N` USES.**  `LoweringCert`'s lesson: a
+/-- **Proved — `W` is satisfiable, and at the point `N` uses.**  `LoweringCert`'s lesson: a
 precondition nothing can meet blocks every defect by blocking everything.  This is exactly
 `lookupNmoves`'s configuration. -/
 theorem lookupW_is_inhabited :
@@ -77,8 +77,8 @@ theorem lookupW_is_inhabited :
       (by omega) (by omega) (by omega) (by omega) (by norm_num)
   ⟨h, ⟨1, 0, 1, 2, 1, 3, rfl, h⟩⟩
 
-/-- **PROVED — AND THE THREE REFUSALS ARE ATTRIBUTABLE.**  Each configuration differs from an
-admissible one in exactly ONE clause, so `lookupNfalse`'s disjuncts 2–4 are caused by the clause
+/-- **Proved — and the three refusals are attributable.**  Each configuration differs from an
+admissible one in exactly one clause, so `lookupNfalse`'s disjuncts 2–4 are caused by the clause
 named and not by a pile-up.  (`negative-control-must-be-attributable`.) -/
 theorem lookupW_refusals_are_attributable :
     ¬ LookupW [1, 2, 3] 10 2 2 0 2 4 1 6
@@ -93,14 +93,14 @@ theorem lookupW_refusals_are_attributable :
             (by intro k hk; interval_cases k <;> norm_num)
             (by omega) (by omega) (by omega) (by omega) (by norm_num)
 
-/-- **PROVED — THE COUNT SEES THE TABLE** (disjunct 5 of `lookupNfalse`).  Two one-bit tables at
+/-- **Proved — the count sees the table** (disjunct 5 of `lookupNfalse`).  Two one-bit tables at
 `d = 1, W = 1` differ by two Cliffords, so no table-blind cost expression can satisfy
 `lookupRcount`. -/
 theorem lookupCost_sees_the_table :
     (lookupCost 1 1 [1, 1]).cliff = 10 ∧ (lookupCost 1 1 [0, 0]).cliff = 8 := by
   constructor <;> rfl
 
-/-- **PROVED — `N_refuted`.  All five named configurations are false, so this is not an
+/-- **Proved — `N_refuted`.  All five named configurations are false, so this is not an
 obligation.**
 
 `lookupSpec` supplies `N_refuted` itself from this theorem, so `LookupObligations` has seven
@@ -117,7 +117,7 @@ The five disjuncts are discharged one theorem each, and this assembles them.
   table-blind cost expression can satisfy `lookupRcount`.
 
 Note (5) is discharged through `congrArg Cost.cliff`: the disjunct is an equation between `Cost`
-RECORDS and the control gives one FIELD, so the step that refutes it is projection — not `decide` on
+records and the control gives one field, so the step that refutes it is projection — not `decide` on
 a structure, which is what a `Cost`-level equality invites. -/
 theorem lookup_N_refuted : ¬ lookupNfalse := by
   rintro (h | h | h | h | h)
@@ -129,7 +129,7 @@ theorem lookup_N_refuted : ¬ lookupNfalse := by
     rw [lookupCost_sees_the_table.1, lookupCost_sees_the_table.2] at hc
     omega
 
-/-- **PROVED — THE RELEASE MEASURES THE ADDRESS.**  On OUR elaborate, at `d = 1`:
+/-- **Proved — the release measures the address.**  On our elaborate, at `d = 1`:
 
 * the program measures exactly one wire, `1` — which is `ancBase`;
 * the only `CCX` writing wire `1` has controls `(3, 0)` — which are `ctrl` and `addrBase`;
@@ -144,16 +144,16 @@ theorem lookup_release_measures_the_address :
       ∧ ccxControlsOn 1 (lookupElab demoTbl 1 1 0 1 2 1 3) = [(3, 0)] := by
   constructor <;> rfl
 
-/-- **PROVED — RESIDUAL (b): `GadgetSpec.loopsLive` IS VACUOUS, ON THE ELABORATE *AND* ON THE
-SOURCE.**  A third instance of `SPECS.md` (D3).
+/-- **Proved — residual (b): `GadgetSpec.loopsLive` is vacuous, on the elaborate *and* on the
+source.**  A third instance of `SPECS.md` (D3).
 
-**THE TWO CONJUNCTS HAVE DIFFERENT CAUSES, AND ONLY ONE OF THEM IS ABOUT `lookup`.**
-* Conjuncts 1–2 (SOURCE, at `d = 0` and at `W = 0`): `lookup`'s only loop is inside a gadget BODY,
+**The two conjuncts have different causes, and only one of them is about `lookup`.**
+* Conjuncts 1–2 (source, at `d = 0` and at `W = 0`): `lookup`'s only loop is inside a gadget body,
   and `loopsRun`'s catch-all returns `true` on `.call` — so the source-level repair DJ and Shor use
-  cannot see either degenerate point HERE.  This one is lookup-specific.
-* Conjunct 3 (ELABORATE): **this is not about `lookup` at all.**  `Circ.instantiate` unrolls
+  cannot see either degenerate point here.  This one is lookup-specific.
+* Conjunct 3 (elaborate): **this is not about `lookup` at all.**  `Circ.instantiate` unrolls
   every loop into a `seq` chain, so a fully-fuelled elaborate has no loop node and
-  `loopsRun … (elabAt …)` is `true` for EVERY program — `GadgetSpec.loopsLive` as written can never
+  `loopsRun … (elabAt …)` is `true` for every program — `GadgetSpec.loopsLive` as written can never
   fail for any lane.  Stating it as a lookup finding would be a category error.
 
 The guard that bites here is `W` (`hd`, `hW`). -/
@@ -164,20 +164,20 @@ theorem lookup_loopsLive_is_vacuous :
           (lookupElab demoTbl 2 0 0 2 4 1 6) = true := by
   refine ⟨by rfl, by rfl, by rfl⟩
 
-/-- **PROVED — `d = 0` IS A REAL DEGENERACY, NOT AN ASSUMED ONE.**  The elaborate has ZERO
-Toffoli and ZERO measurements: no unary tree, no ancilla, no release.  There is ONE address, so `S`
+/-- **Proved — `d = 0` is a real degeneracy, not an assumed one.**  The elaborate has zero
+Toffoli and zero measurements: no unary tree, no ancilla, no release.  There is one address, so `S`
 is a claim about a single branch and its coherence content is empty.  This is why `LookupW.hd` is
-a clause and not a convenience — the standing rule that a zero-trip witness must be SHOWN to
+a clause and not a convenience — the standing rule that a zero-trip witness must be shown to
 degenerate. -/
 theorem d_zero_is_a_real_degeneracy :
     (Circ.cost? (lookupEnv 0 2 0 0 0 1 2) (lookupAenv demoTbl)
         (lookupElab demoTbl 0 2 0 0 0 1 2)).map (fun c => (c.toff, c.meas)) = some (0, 0) := by
   rfl
 
-/-- **PROVED — `W = 0` IS A REAL DEGENERACY TOO.**  At `W = 0` the elaborate is the SAME TERM for
+/-- **Proved — `W = 0` is a real degeneracy too.**  At `W = 0` the elaborate is the same term for
 two tables with nothing in common, and the cost agrees: the read writes nothing, so every `S` would
 hold of a circuit that never touched the data.  At `W = 1` the same two tables already cost
-DIFFERENTLY (`24` vs `22` Cliffords), so the degeneracy is exactly at `W = 0` and not a general
+differently (`24` vs `22` Cliffords), so the degeneracy is exactly at `W = 0` and not a general
 insensitivity.  Hence `LookupW.hW`. -/
 theorem W_zero_is_table_blind :
     lookupElab [1, 2, 3, 0] 2 0 0 2 4 1 6 = lookupElab [0, 0, 0, 0] 2 0 0 2 4 1 6
@@ -186,19 +186,19 @@ theorem W_zero_is_table_blind :
       ∧ (lookupCost 2 1 [0, 0, 0, 0]).cliff = 22 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **PROVED — SHARPENING 1: THE LANGUAGE CANNOT SEE A SHORT TABLE.**  `[1,2,3]` and
-`[1,2,3,0]` elaborate to the SAME TERM at `d = 2`, because `List.getD` pads with `0`.  So
+/-- **Proved — sharpening 1: the language cannot see a short table.**  `[1,2,3]` and
+`[1,2,3,0]` elaborate to the same term at `d = 2`, because `List.getD` pads with `0`.  So
 `LookupW.hlen` is refusing something that is genuinely invisible downstream — the arity-truncation
 class, on this program. -/
 theorem short_table_is_indistinguishable :
     lookupElab [1, 2, 3] 2 2 0 2 4 1 6 = lookupElab [1, 2, 3, 0] 2 2 0 2 4 1 6 := by rfl
 
-/-- **PROVED — SHARPENING 2: THE SECOND TRUNCATION TRAP.**  `T[0] = 5` and `T[0] = 1` elaborate
-to the SAME TERM at `W = 2`: bit 2 of `5` is silently dropped.  Hence `LookupW.hword`. -/
+/-- **Proved — sharpening 2: the second truncation trap.**  `T[0] = 5` and `T[0] = 1` elaborate
+to the same term at `W = 2`: bit 2 of `5` is silently dropped.  Hence `LookupW.hword`. -/
 theorem overwide_word_is_indistinguishable :
     lookupElab [5, 2, 3, 0] 2 2 0 2 4 1 6 = lookupElab [1, 2, 3, 0] 2 2 0 2 4 1 6 := by rfl
 
-/-- **PROVED — SHARPENING 3: `posStride = 0` COLLAPSES THE TARGET BAND.**  At stride `0` the wire
+/-- **Proved — sharpening 3: `posStride = 0` collapses the target band.**  At stride `0` the wire
 `posBase + 1` is never touched, so both word bits land on `posBase` and cancel.  Hence
 `LookupW.hstride`. -/
 theorem stride_zero_collides :
@@ -208,11 +208,11 @@ theorem stride_zero_collides :
           (lookupElab [3, 3, 3, 3] 2 2 0 2 4 1 6)).contains 5 = true) := by
   refine ⟨by rfl, by rfl⟩
 
-/-- **PROVED — THE FUEL IS NOT ARBITRARY, AND IT IS LINEAR IN `d`.**
+/-- **Proved — the fuel is not arbitrary, and it is linear in `d`.**
 
 The threshold `Circ.toBaseCom` actually needs is `comReady` (no `.call`, no `.inv`, no `.prim` —
 `Circ.comReady` in `FormalRV/Shor/Program/GateLangLower.lean`); the elaborate at `6d + 10` is additionally `isGround`, and that stronger
-margin is what `lookupFuel` takes.  Below: at `6d + 3` the program is NOT `comReady` — an
+margin is what `lookupFuel` takes.  Below: at `6d + 3` the program is not `comReady` — an
 under-fuelled elaboration would make `lookup_W` FAIL, not weaken it.
 
 What this theorem does not say.  It brackets the `comReady` threshold between `6d + 3`
@@ -230,12 +230,12 @@ theorem lookup_fuel_threshold :
       ∧ (lookupElab demoTbl 1 1 0 1 2 1 3).comReady = true := by
   refine ⟨by rfl, by rfl, by rfl, by rfl⟩
 
-/-- **PROVED — RESIDUAL (a): `rknown` MUST CARRY `d`, AND `W` MUST NOT BE IN IT.**
+/-- **Proved — residual (a): `rknown` must carry `d`, and `W` must not be in it.**
 
 * With `rknown = []` the partial evaluation still contains a `.call` (the recursion cannot unfold)
   and `Circ.costSym` is therefore `none` — `R_holds` would be unsatisfiable.
-* With `rknown = [("d", d)]` it is call-free and the symbolic cost EXISTS.
-* And the resulting `CostExpr` is NOT `d`-independent: evaluated at an environment binding a
+* With `rknown = [("d", d)]` it is call-free and the symbolic cost exists.
+* And the resulting `CostExpr` is not `d`-independent: evaluated at an environment binding a
   different `d` it gives a different number.  That is why `lookupRcount` fixes the environment's
   `"d"` instead of quantifying over it. -/
 theorem rknown_must_carry_d :
@@ -255,21 +255,21 @@ It is not applied: `S_holds` is the record-sliced load ∀ `dim`, ∀ layout, �
 is proved.  `lookupS` itself is unsatisfiable by any recording release, and `lookupS_recorded`
 (§4-bis) is the line a proof should aim at. -/
 
-/-- **THE OBLIGATION BUNDLE** — the honest ledger of what is NOT proved.  One field per PROOF field
-of `GadgetSpec`, and nothing else.  There is deliberately NO `loopsLiveSource` field: DJ and Shor
+/-- **The obligation bundle** — the honest ledger of what is not proved.  One field per proof field
+of `GadgetSpec`, and nothing else.  There is deliberately no `loopsLiveSource` field: DJ and Shor
 add one because their source-level guard bites, and §8 proves that here it does not. -/
 structure LookupObligations (d : Nat) (tbl : List Nat) : Prop where
-  /-- `GadgetSpec.lowers` — the program LOWERS at every `W`-admitted point, and does ≥ 1 operation. -/
+  /-- `GadgetSpec.lowers` — the program lowers at every `W`-admitted point, and does ≥ 1 operation. -/
   lowers : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env →
     ∃ C : BaseCom dim,
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
         (lookupAenv tbl) dim env 0 = some C ∧ 0 < comOps C
-  /-- `GadgetSpec.loopsLive`.  VACUOUS — `lookup_loopsLive_is_vacuous`. -/
+  /-- `GadgetSpec.loopsLive`.  Vacuous — `lookup_loopsLive_is_vacuous`. -/
   loopsLive : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env →
     loopsRun (lookupAenv tbl) env
       (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg) = true
-  /-- `GadgetSpec.S_holds` — §4-bis's RECORD-SLICED coherent load.  OPEN, and NOT PROVED AT ANY
-      POINT.
+  /-- `GadgetSpec.S_holds` — §4-bis's record-sliced coherent load.  Open, and not proved at any
+      point.
 
       The field is `lookupS_recorded`, not `lookupS`.  `lookupS_fails_at_the_shipped_lowering` and
       `lookupS_holds_is_refuted_at_demoTbl` (`Examples/Lookup/Structure.lean`) prove `lookupS`
@@ -286,7 +286,7 @@ structure LookupObligations (d : Nat) (tbl : List Nat) : Prop where
   /-- `GadgetSpec.A_holds` — §5, all three clauses including the not-clean one. -/
   A_holds : ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → lookupA d tbl dim env
   /-- `GadgetSpec.R_holds` — the symbolic cost exists and is §6's closed form.  Unlike Grover and
-      Shor, this one is SATISFIABLE: `rknown_must_carry_d` shows the walk succeeds. -/
+      Shor, this one is satisfiable: `rknown_must_carry_d` shows the walk succeeds. -/
   R_holds : ∃ ce : CostExpr,
     Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv tbl) (lookupRknown d) (lookupRfuel d)
       lookupProg) = some ce ∧ lookupRcount d tbl ce
@@ -305,8 +305,8 @@ structure LookupObligations (d : Nat) (tbl : List Nat) : Prop where
   N_moves_holds : lookupNmoves
 
 /-- **The lookup specification** as an inhabitant of the spec record —
-modulo exactly the obligations above, and nothing else.  A FAMILY indexed by the address width and
-the table (residual (a)); every one of the five categories is a FIELD. -/
+modulo exactly the obligations above, and nothing else.  A family indexed by the address width and
+the table (residual (a)); every one of the five categories is a field. -/
 noncomputable def lookupSpec (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
     GadgetSpec where
   name          := "lookup"
@@ -334,11 +334,11 @@ noncomputable def lookupSpec (d : Nat) (tbl : List Nat) (h : LookupObligations d
   N_false_at    := lookupNfalse
   N_refuted     := lookup_N_refuted
 
-/-- **PROVED — THE SPEC CARRIES *THIS* CIRCUIT.**  By `rfl`, so no restatement can drift. -/
+/-- **Proved — the spec carries *this* circuit.**  By `rfl`, so no restatement can drift. -/
 theorem lookupSpec_prog (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
     (lookupSpec d tbl h).prog = FormalRV.QParamSpec.Programs.lookup := rfl
 
-/-- **PROVED — AND *THIS* TABLE.**  `aenv` is a field, so the table is part of the spec rather than
+/-- **Proved — and *this* table.**  `aenv` is a field, so the table is part of the spec rather than
 an assumption about an unnamed environment — the field `CircuitCert` has and `LoweringCert` needed
 (`loopsRun_of_isGround` in `FormalRV/QParamSpec/LoweringDomain.lean`). -/
 theorem lookupSpec_aenv (d : Nat) (tbl : List Nat) (h : LookupObligations d tbl) :
@@ -363,10 +363,10 @@ theorem lookupSpec_S_on_the_circuit (d : Nat) (tbl : List Nat) (h : LookupObliga
 
 /-! ## §10. The ∀-`d` reading, and the `#guard` sanity checks
 
-`#guard` at small scale is the sanity check the spec is NOT stated as (`SPEC_NORM.md` rule 1); the
+`#guard` at small scale is the sanity check the spec is not stated as (`SPEC_NORM.md` rule 1); the
 `def`s of §2–§7 are the claim. -/
 
-/-- **THE ∀-`d` RESOURCE READING, RECOVERED BY QUANTIFYING OVER THE FAMILY.**  Residual (a) fixes
+/-- **The ∀-`d` resource reading, recovered by quantifying over the family.**  Residual (a) fixes
 `d` inside one record; this states what the family says.  Its hypothesis is the whole family of
 `R_holds`, so it is not free — it is the shape a ∀-`d` proof must deliver.
 
@@ -395,8 +395,8 @@ def lookup_W (d : Nat) (tbl : List Nat) : Prop :=
       ∧ loopsRun (lookupAenv tbl) env
           (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg) = true
 
-/-- **`lookup_S`** — the RECORD-SLICED coherent load, on the program's own lowering.  OPEN AT
-EVERY POINT.
+/-- **`lookup_S`** — the record-sliced coherent load, on the program's own lowering.  Open at
+every point.
 
 It targets `lookupS_recorded` (§4-bis), not `lookupS`.  `lookupS` is refuted at `(1, demoTbl)` on
 the shipped lowering (`LookupStructure.lookupS_fails_at_the_shipped_lowering`) and on the
@@ -410,7 +410,7 @@ def lookup_S (d : Nat) (tbl : List Nat) : Prop :=
     (elabAt lookupGenv (lookupAenv tbl) (lookupFuel d env) env lookupProg).toBaseCom
       (lookupAenv tbl) dim env 0 = some C → lookupS_recorded d tbl dim env C
 
-/-- **`lookup_A`** — the unary ancillas are clean, and the held control wire is honestly NOT. -/
+/-- **`lookup_A`** — the unary ancillas are clean, and the held control wire is honestly not. -/
 def lookup_A (d : Nat) (tbl : List Nat) : Prop :=
   ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → lookupA d tbl dim env
 
@@ -429,17 +429,17 @@ def lookup_R_count (d : Nat) (tbl : List Nat) : Prop :=
 /-- **`lookup_R_depth`** — depth equals the Toffoli count; no layer holds two gates. -/
 def lookup_R_depth (d : Nat) (tbl : List Nat) : Prop := lookupRdepth d tbl
 
-/-- **`lookup_N`** — a state the gadget moves, AND all five named configurations are false. -/
+/-- **`lookup_N`** — a state the gadget moves, and all five named configurations are false. -/
 def lookup_N : Prop := lookupNmoves ∧ ¬ lookupNfalse
 
-/-- **PROVED — HALF OF `lookup_N` IS CLOSED, AND THE OTHER HALF IS NAMED.**
+/-- **Proved — half of `lookup_N` is closed, and the other half is named.**
 
 `lookup_N` is a conjunction and exactly one conjunct is still owed.  Stating that as an `Iff` rather
 than leaving it to be re-derived is what stops the `N` line from reading as one undifferentiated
 obligation: `lookup_N_refuted` (§8) discharges the whole `N_false_at` half outright, so `lookup_N` is
 `lookupNmoves` and nothing else.
 
-This does NOT make `N` cheap.  `lookupNmoves` is the semantic half — it asserts an `outcomeProb` of
+This does not make `N` cheap.  `lookupNmoves` is the semantic half — it asserts an `outcomeProb` of
 `0` on one input and `1` on another, on the real lowering — and it is the half that needs `c_eval`.
 The point of the `Iff` is that the two halves have completely different costs and the conjunction hid
 that. -/

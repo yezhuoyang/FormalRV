@@ -72,14 +72,14 @@ def ctlAncParam : String := "__anc"
 
 /-! ## §2. The slot table.
 
-**IT CANNOT BE A FORMULA OFF THE DECLARED WIDTHS.**  A `.prog`'s `[q: …]` is a conservative
+**It cannot be a formula off the declared widths.**  A `.prog`'s `[q: …]` is a conservative
 bound, and the bounds do not nest: `modMulInPlace[q: 4*bits + 3]` (`Shor.prog:124`) is placed
-at `@ shift(bits)` INSIDE `modMulMCP[q: 4*bits + 3]` (`:105, :107`), and
+at `@ shift(bits)` inside `modMulMCP[q: 4*bits + 3]` (`:105, :107`), and
 `bits + (4*bits+3) > 4*bits+3`.  So a slot must be chosen per gadget against the band that gadget's
 own `assumes`/`ensures` actually names, and checked by measurement. -/
 
 /-- Where a gadget's controlled twin keeps its control copy and its scratch wire — both in the
-    CALLEE's OWN local frame. -/
+    CALLEE's own local frame. -/
 structure CtlSlots where
   cw : GExpr
   anc : GExpr
@@ -94,9 +94,9 @@ CCX→three-Toffolis-through-`anc`, and the same structural congruences.  Only t
 
 /-! ### §3a. Controlled Hadamard — the gate spellings it needs.
 
-**`Circ.Rz q k` IS THE *NEGATIVE* STANDARD ROTATION.**  Its docstring (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`)
+**`Circ.Rz q k` is the *negative* standard rotation.**  Its docstring (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`)
 says it puts `exp(-i·π/2^k)` on `|1⟩`, so `Rz q k ∝ Rz_std(-π/2^k)`: `Rz q 0` is `Z`, `Rz q 1` is
-`S†`, `Rz q 2` is `T†`.  The POSITIVE gates are composites, and getting this backwards silently
+`S†`, `Rz q 2` is `T†`.  The positive gates are composites, and getting this backwards silently
 conjugates by `Ry(-π/4)` instead of `Ry(π/4)` — which is still unitary, still type-checks, and
 produces `(Z-X)/√2` instead of `H`. -/
 
@@ -114,18 +114,18 @@ def ryPosC (q : GExpr) : Circ :=
 def ryNegC (q : GExpr) : Circ :=
   .seq (.seq (.seq (.seq (.Rz q (.lit 1)) (.H q)) (.Rz q (.lit 2))) (.H q)) (sGateC q)
 
-/-- **CONTROLLED HADAMARD.**  `CH = (I⊗U)·CZ·(I⊗U†)` with `U ∝ Ry(π/4)`, since
+/-- **Controlled Hadamard.**  `CH = (I⊗U)·CZ·(I⊗U†)` with `U ∝ Ry(π/4)`, since
 `Ry(π/4)·Z·Ry(−π/4) = (Z+X)/√2 = H`.  The middle factor `CZ = ctrl a (Rz b 0)` is a controlled
-PHASE, which the emitter already takes natively — so a controlled Hadamard costs no ancilla and no
+phase, which the emitter already takes natively — so a controlled Hadamard costs no ancilla and no
 Toffoli, only the two `T`-type rotations inside the two `Ry`s.
 
-`Circ.applyNat` CANNOT SEE THIS.  It maps both `H` and `Rz` to the identity
-(`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so §4's sweep is blind here and would pass for ANY emission.  §6
+`Circ.applyNat` cannot see this.  It maps both `H` and `Rz` to the identity
+(`Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so §4's sweep is blind here and would pass for any emission.  §6
 validates it against the 2×2 matrices instead. -/
 def ctrlH (cw q : GExpr) : Circ :=
   .seq (.seq (ryNegC q) (.ctrl cw (.Rz q (.lit 0)))) (ryPosC q)
 
-/-- The offset a shift map contributes, if it is one.  THE ARM ORDER IS `eventsIn`'s
+/-- The offset a shift map contributes, if it is one.  The arm order is `eventsIn`'s
 (`CoherentPPM.lean`): `#i + e` is tried before `e + #i`, so a map that mentions `#i` on both sides
 resolves the same way in both places. -/
 def shiftOffsetOf : MapExpr → Option GExpr
@@ -136,7 +136,7 @@ def shiftOffsetOf : MapExpr → Option GExpr
   | .gen (.add e (.var v)) => if v == idxVar then some e else none
   | _ => none
 
-/-- **CONTROL ELIMINATION, ONE LAYER, THROUGH A GADGET CALL.** -/
+/-- **Control elimination, one layer, through a gadget call.** -/
 def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   | .skip      => some .skip
   | .X q       => some (.CX cw q)
@@ -153,18 +153,18 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
   | .forRange v lo hi b  => (ctrlOneG slots anc cw b).map (Circ.forRange v lo hi)
   | .forRangeH v lo hi b => (ctrlOneG slots anc cw b).map (Circ.forRangeH v lo hi)
   | .forRangeDown v hi b => (ctrlOneG slots anc cw b).map (Circ.forRangeDown v hi)
-  -- NEW ARM 1 — CITE THE TWIN.  `cw`/`anc` are appended as WIRE arguments in the CALLEE's own
-  --   frame, so the placement must be the identity: `expand1` substitutes the arguments and THEN
+  -- New arm 1 — cite the twin.  `cw`/`anc` are appended as wire arguments in the CALLEE's own
+  --   frame, so the placement must be the identity: `expand1` substitutes the arguments and then
   --   places the whole body (`Circ.expand1` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), so a non-identity map would shift them
   --   along with everything else and the control would land somewhere else entirely.
   | .call n args m =>
       if m.isId then some (.call (ctlName n) (args ++ [cw, anc]) m)
       else
-        -- A CALL PLACED BY `@ shift(o)` IS ARM 2's SITUATION WITH THE WINDOW WRITTEN POSTFIX.
+        -- A call placed by `@ shift(o)` is arm 2's situation with the window written postfix.
         --   `GRAMMAR.md:645` makes `@` a postfix on the call — `f(a) @ shift(o)` — so the
         --   placement arrives as the call's own map rather than as an enclosing `.embed`, and the
         --   `isId` refusal above rejected the entire corpus form.  The treatment is identical:
-        --   `s.cw`/`s.anc` are LOCAL to the window, the control is CNOT-copied to the OUTER
+        --   `s.cw`/`s.anc` are local to the window, the control is CNOT-copied to the outer
         --   absolute address `o + s.cw`, and the map places the twin's arguments along with its
         --   body — which is exactly what makes local slots the right thing to pass.
         match shiftOffsetOf m with
@@ -174,8 +174,8 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
                              (.call (ctlName n) (args ++ [s.cw, s.anc]) m))
                        (.CX cw (.add o s.cw)))
         | none => none
-  -- NEW ARM 2 — COPY THE CONTROL ACROSS THE WINDOW.  `s.cw`/`s.anc` are LOCAL to the window;
-  --   the copy is written at the OUTER absolute address `o + s.cw`.  No `GExpr.sub` is formed.
+  -- New arm 2 — copy the control across the window.  `s.cw`/`s.anc` are local to the window;
+  --   the copy is written at the outer absolute address `o + s.cw`.  No `GExpr.sub` is formed.
   | .embed o (.call n args m) =>
       if m.isId then
         let s := slots n
@@ -183,17 +183,17 @@ def ctrlOneG (slots : SlotTable) (anc cw : GExpr) : Circ → Option Circ
                          (.embed o (.call (ctlName n) (args ++ [s.cw, s.anc]) m)))
                    (.CX cw (.add o s.cw)))
       else none
-  -- NEW ARM 3 — A CONTROLLED PHASE IS ALREADY A PPM PRIMITIVE.  It is NOT eliminated: the
+  -- New arm 3 — A controlled phase is already A PPM primitive.  It is not eliminated: the
   --   emitter takes `ctrl _ (Rz _ _)` natively as `cpRungSym`, three Z-rotations, no ancilla and
   --   no Toffoli.  This is why the output invariant is `ctrlPPMReady` and not `ctrlFree`.
   | .Rz q k => some (.ctrl cw (.Rz q k))
-  -- NEW ARM 4 — CONTROLLED HADAMARD, via the conjugation that turns it into a controlled PHASE.
+  -- New arm 4 — controlled Hadamard, via the conjugation that turns it into a controlled phase.
   --   See §6: `CH = (I⊗U) · CZ · (I⊗U†)` with `U ∝ Ry(π/4)`, because `Ry(π/4)·Z·Ry(−π/4) = H`.
   | .H q => some (ctrlH cw q)
-  -- ANYTHING UNDER A QUANTUM CONTROL MUST BE UNITARY, so `measure` and `cif` stay refused —
-  --   there is no classical register inside a coherent branch.  Checked against the corpus: NO
+  -- Anything under a quantum control must be unitary, so `measure` and `cif` stay refused —
+  --   there is no classical register inside a coherent branch.  Checked against the corpus: no
   --   `.prog` in this repo puts a measurement under a `ctrl`.  (`measuredsqrt.prog:73` mentions
-  --   `(-1)^(ctrl AND F(addr))`, which is a controlled PHASE, not a controlled measurement.)
+  --   `(-1)^(ctrl AND F(addr))`, which is a controlled phase, not a controlled measurement.)
   --   `prim` stays refused because it is opaque, and `ctrl` because `elimCtrlG` peels nesting
   --   bottom-up before this function ever sees it.
   | .measure _ _ | .cif _ _ | .prim _ _ | .ctrl _ _ | .embed _ _ | .cifPar _ _ _ _ _ => none
@@ -214,8 +214,8 @@ def twin (slots : SlotTable) (d : GadgetDef) : Option GadgetDef :=
 
 /-- Close a gadget environment under twinning, following calls.
 
-FUEL EXHAUSTION IS A REFUSAL, NOT A TRUNCATION.  A gadget that (transitively) calls itself under
-a control has no finite twin closure, and returning a PARTIAL environment would emit calls to
+Fuel exhaustion is a refusal, not a truncation.  A gadget that (transitively) calls itself under
+a control has no finite twin closure, and returning a partial environment would emit calls to
 twins that do not exist. -/
 def ctlClose (slots : SlotTable) : GadgetEnv → Nat → List String → Option GadgetEnv
   | genv, _, [] => some genv
@@ -226,27 +226,27 @@ def ctlClose (slots : SlotTable) : GadgetEnv → Nat → List String → Option 
         | none => none
         | some d => match twin slots d with
             | none => none
-            -- **`d.body`, NOT `t.body`.**  `twin` builds `t` by rewriting every `.call n` in
-            --   `d.body` to `.call (ctlName n)`, so `calledNames t.body` is a list of ALREADY
-            --   PREFIXED names; recursing on it asks for the twin of `!ctl!leaf`, looks up
+            -- **`d.body`, not `t.body`.**  `twin` builds `t` by rewriting every `.call n` in
+            --   `d.body` to `.call (ctlName n)`, so `calledNames t.body` is a list of already
+            --   Prefixed names; recursing on it asks for the twin of `!ctl!leaf`, looks up
             --   `!ctl!!ctl!leaf` and `!ctl!leaf`, finds neither, and returns `none` at the arm
-            --   above.  The closure must walk the ORIGINAL callees.  This one token is why
+            --   above.  The closure must walk the original callees.  This one token is why
             --   `elimCtrlG` could never build Shor's twin set.
             | some t => ctlClose slots (t :: genv) f (calledNames d.body ++ ns)
 
 /-! ## §4. Numeric validation — every input assignment, and every way of being wrong.
 
-The reference is ALWAYS `Circ.applyNat env <source>`: its `.ctrl` arm (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) IS the
-definition of control and its `.embed` arm (`:550-552`) IS the definition of the window.
+The reference is always `Circ.applyNat env <source>`: its `.ctrl` arm (`FormalRV/QParam/GateLang/CircAndGadgets.lean`) is the
+definition of control and its `.embed` arm (`:550-552`) is the definition of the window.
 
-NEVER route a comparison through `Circ.toGate` — its `.ctrl` arm is `| .ctrl _ b => b.toGate env`
-(`Circ.toGate` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), i.e. the control is ERASED, and every guard below would pass. -/
+Never route a comparison through `Circ.toGate` — its `.ctrl` arm is `| .ctrl _ b => b.toGate env`
+(`Circ.toGate` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`), i.e. the control is erased, and every guard below would pass. -/
 
 private def bitsOfN (n : Nat) : Nat → Bool := fun i => n.testBit i
 
-/-- Sweep every state on wires `< s` — so every wire `≥ s` starts CLEAN — and compare the compiled
+/-- Sweep every state on wires `< s` — so every wire `≥ s` starts clean — and compare the compiled
     program against the SOURCE's own `applyNat` on wires `< w`.  Taking `w > s` makes one guard
-    check BOTH the action and the restoration of the scratch wires. -/
+    check both the action and the restoration of the scratch wires. -/
 private def sweepG (g g' : GadgetEnv) (fuel : Nat) (env : VarEnv) (s w : Nat)
     (src out : Circ) : Bool :=
   (List.range (2 ^ s)).all fun n =>
@@ -269,7 +269,7 @@ def cLeaf : Circ := (ctrlOneG noSlots (.lit 4) (.lit 3) gLeaf).getD .skip
 -- N1 — the action matches `if f 3 then gLeaf else id`, and wire 4 comes back clean.
 #guard sweepG [] [] 0 [] 4 5 (.ctrl (.lit 3) gLeaf) cLeaf = true
 
--- N1′ — AND IT IS NOT VACUOUS.  The mutant drops the control on the `X` leaf only.
+-- N1′ — and it is not vacuous.  The mutant drops the control on the `X` leaf only.
 def cLeafMut : Circ :=
   .seq (.seq (.X (.lit 0)) (.CCX (.lit 3) (.lit 0) (.lit 1)))
        (.seq (.seq (.CCX (.lit 3) (.lit 0) (.lit 4)) (.CCX (.lit 4) (.lit 1) (.lit 2)))
@@ -293,8 +293,8 @@ def srcCall : Circ := .ctrl (.lit 3) (.call "toff" [.lit 0, .lit 1, .lit 2] MapE
 def outCall : Circ :=
   (ctrlOneG slots0 (.lit 4) (.lit 3) (.call "toff" [.lit 0, .lit 1, .lit 2] MapExpr.idM)).getD .skip
 
--- N0 — RUN THIS FIRST.  `applyNat` reads a `.call` as the IDENTITY (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so
---   without expansion every guard below compares identity with identity and passes for ANY
+-- N0 — run this first.  `applyNat` reads a `.call` as the identity (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so
+--   without expansion every guard below compares identity with identity and passes for any
 --   emission.  This is the guard that the battery is about something.
 #guard (Circ.expand tenv 8 srcCall).hasCall = false
 #guard (Circ.expand tenv' 8 outCall).hasCall = false
@@ -302,14 +302,14 @@ def outCall : Circ :=
 -- N2 — the twin really is the callee's body, controlled.
 #guard sweepG tenv tenv' 8 [] 4 5 srcCall outCall = true
 
--- N2′ — and the ARGUMENT ORDER matters: swapping `cw` and `anc` is caught.
+-- N2′ — and the argument order matters: swapping `cw` and `anc` is caught.
 def outCallMut : Circ := .call (ctlName "toff") [.lit 0, .lit 1, .lit 2, .lit 4, .lit 3] MapExpr.idM
 #guard sweepG tenv tenv' 8 [] 4 5 srcCall outCallMut = false
 
 /-! ### §4c. A controlled call across a window — arm 2.  This is the `Shor` shape.
 
 Window at 1, so the callee's local wires 0,1,2 are absolute 1,2,3.  Its local `cw = 3`/`anc = 4`
-are absolute 4,5.  The OUTER control is wire 0 — BELOW the window, exactly as Shor's `j < m`. -/
+are absolute 4,5.  The outer control is wire 0 — below the window, exactly as Shor's `j < m`. -/
 
 def srcEmbed : Circ :=
   .ctrl (.lit 0) (.embed (.lit 1) (.call "toff" [.lit 0, .lit 1, .lit 2] MapExpr.idM))
@@ -323,24 +323,24 @@ def outEmbed : Circ :=
 -- N3 — the copy/uncopy pair carries the control into the window and leaves nothing behind.
 #guard sweepG tenv tenv' 8 [] 4 6 srcEmbed outEmbed = true
 
--- N3a — **§0's INDEX UNDERFLOW, MADE NUMERIC.**  The mutant does what subtracting would do:
+-- N3a — **§0's index underflow, made numeric.**  The mutant does what subtracting would do:
 --   at `cw = 0`, `o = 1`, ℕ-truncation gives `0 - 1 = 0`, so the control aliases onto the
---   window's local wire 0 — absolute wire 1, which is DATA.
+--   window's local wire 0 — absolute wire 1, which is data.
 def outEmbedMutSub : Circ :=
   .embed (.lit 1) (.call (ctlName "toff")
     [.lit 0, .lit 1, .lit 2, GExpr.sub (.lit 0) (.lit 1), GExpr.sub (.lit 7) (.lit 1)] MapExpr.idM)
 #guard sweepG tenv tenv' 8 [] 4 6 srcEmbed outEmbedMutSub = false
 
--- N3b — DROPPING THE UNCOPY is invisible on the data wires and caught only by `w > s`.
+-- N3b — dropping the uncopy is invisible on the data wires and caught only by `w > s`.
 def outEmbedMutNoUncopy : Circ :=
   .seq (.CX (.lit 0) (.add (.lit 1) (.lit 3)))
        (.embed (.lit 1) (.call (ctlName "toff") [.lit 0, .lit 1, .lit 2, .lit 3, .lit 4] MapExpr.idM))
 #guard sweepG tenv tenv' 8 [] 4 4 srcEmbed outEmbedMutNoUncopy = true   -- data wires agree…
 #guard sweepG tenv tenv' 8 [] 4 6 srcEmbed outEmbedMutNoUncopy = false  -- …the scratch does not
 
--- N3c — **THE DEGENERATE COPY.**  If a slot is chosen so that the copy address equals the
+-- N3c — **the degenerate copy.**  If a slot is chosen so that the copy address equals the
 --   outer control, the emitted instruction is `CX q q`, and `applyNat`'s CX writes
---   `f t := f t ⊕ f a` — so a self-CX CLEARS the wire and silently zeroes the control.
+--   `f t := f t ⊕ f a` — so a self-CX clears the wire and silently zeroes the control.
 def outEmbedMutSelf : Circ :=
   .seq (.seq (.CX (.lit 4) (.add (.lit 1) (.lit 3)))
              (.embed (.lit 1) (.call (ctlName "toff")
@@ -352,7 +352,7 @@ def outEmbedMutSelf : Circ :=
 
 /-! ### §4d. The refusals — and the anti-vacuity control that they are not refusing everything. -/
 
--- `.H` AND `.Rz` ARE NOT REFUSED — see §6.  A controlled phase IS a PPM primitive, and a
+-- `.H` and `.Rz` are not refused — see §6.  A controlled phase is a PPM primitive, and a
 --   controlled Hadamard decomposes into one.  Both emit; the pins are in §6.
 #guard (ctrlOneG noSlots (.lit 5) (.lit 4) (.H (.lit 0))).isSome = true
 #guard (ctrlOneG noSlots (.lit 5) (.lit 4) (.Rz (.lit 0) (.lit 1))).isSome = true
@@ -360,13 +360,13 @@ def outEmbedMutSelf : Circ :=
 #guard ctrlOneG noSlots (.lit 5) (.lit 4) (.cif (.lit 0) (.X (.lit 1))) = none
 #guard ctrlOneG noSlots (.lit 5) (.lit 4) (.prim "QFTinv" []) = none
 #guard ctrlOneG noSlots (.lit 5) (.lit 4) (.ctrl (.lit 0) (.X (.lit 1))) = none
--- A NON-IDENTITY MAP IS REFUSED: `expand1` places the body AFTER substituting the arguments,
+-- A non-identity map is refused: `expand1` places the body after substituting the arguments,
 --   so `cw`/`anc` would be shifted along with the callee's own wires.
 #guard ctrlOneG slots0 (.lit 5) (.lit 4) (.call "toff" [] (MapExpr.gen (.lit 3))) = none
--- AND AN `embed` OVER ANYTHING BUT AN `@id()` CALL: arm 2's copy address is only defined
+-- And an `embed` over anything but an `@id()` call: arm 2's copy address is only defined
 --   against a named callee's slot.
 #guard ctrlOneG slots0 (.lit 5) (.lit 4) (.embed (.lit 1) (.CCX (.lit 0) (.lit 1) (.lit 2))) = none
--- THE ANTI-VACUITY CONTROL — without it, "refuses the bad shapes" is indistinguishable from
+-- The anti-vacuity control — without it, "refuses the bad shapes" is indistinguishable from
 --   "refuses everything".
 #guard (ctrlOneG noSlots (.lit 5) (.lit 4) (.seq gLeaf gLeaf)).isSome = true
 #guard (ctrlOneG slots0 (.lit 5) (.lit 4)
@@ -377,8 +377,8 @@ def outEmbedMutSelf : Circ :=
 def selfDef : GadgetDef :=
   { name := "selfCall", params := ["a"], body := .call "selfCall" [.var "a"] MapExpr.idM }
 
-/-! **THIS PIN READ `= none` AND WAS PINNING A BUG.**  A self-recursive gadget's twin closure is
-FINITE — one twin, whose body calls itself — and the closure now finds it: the first visit builds
+/-! **This pin read `= none` and was pinning a bug.**  A self-recursive gadget's twin closure is
+finite — one twin, whose body calls itself — and the closure now finds it: the first visit builds
 `!ctl!selfCall` and registers it, the second sees `(genv.find (ctlName n)).isSome` and stops.  It
 returned `none` only because `ctlClose` recursed on `calledNames t.body` (already `!ctl!`-prefixed)
 and then hunted for `!ctl!!ctl!selfCall`.  The old value was the prefix defect, read back. -/
@@ -399,11 +399,11 @@ def chainEnv : GadgetEnv := [chainA, chainB, chainC]
 
 /-! ## §5. The whole-program pass, and its output invariant.
 
-**THE INVARIANT IS `ctrlPPMReady`, NOT `ctrlFree`, AND THAT IS THE POINT.**  `Circ.elimCtrl`
+**The invariant is `ctrlPPMReady`, not `ctrlFree`, and that is the point.**  `Circ.elimCtrl`
 promises `ctrlFree` (`CtrlElim.lean:1001`), and `ShorCapstone.lean:199` depends on it — so the
-`ctrl _ (Rz _ _)` pass-through could NOT be added there without falsifying a shipped theorem.
+`ctrl _ (Rz _ _)` pass-through could not be added there without falsifying a shipped theorem.
 It is added here instead, under the weaker invariant that is exactly `toQParamPPMAST`'s domain
-with respect to controls: a controlled PHASE is compiled natively as `cpRungSym`
+with respect to controls: a controlled phase is compiled natively as `cpRungSym`
 (`CoherentPPM.lean`), so removing it would be work done to no purpose — and `qftInv`'s body
 (`Shor.prog:361-365`) is precisely that shape. -/
 
@@ -424,16 +424,16 @@ def hasCtrl : Circ → Bool
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => hasCtrl b
   | _ => false
 
-/-- **REMOVE EXACTLY THE CONTROLS THE PPM EMITTER REFUSES, AND NOTHING ELSE.**
+/-- **Remove exactly the controls the PPM emitter refuses, and nothing else.**
 
-`anc` IS ONE WIRE, not a supply `sup : Nat → GExpr` indexed by nesting depth with the rule "the
-supply must DECREASE with depth" (which bottom-up elimination of nested `ctrl`s would need, the
+`anc` is one wire, not a supply `sup : Nat → GExpr` indexed by nesting depth with the rule "the
+supply must decrease with depth" (which bottom-up elimination of nested `ctrl`s would need, the
 inner layer having written `sup (d+1)`).  With nesting refused (§7) there is only ever one layer
 to serve, so a depth-indexed family would carry generality nothing exercises. -/
 def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
-  -- PASS THROUGH — the controlled-phase rung is compiled natively downstream.
+  -- Pass through — the controlled-phase rung is compiled natively downstream.
   | .ctrl c (.Rz q k) => some (.ctrl c (.Rz q k))
-  -- **NESTED CONTROL IS REFUSED, BY DECISION** — see §7.  It is refused HERE, on the
+  -- **Nested control is refused, by decision** — see §7.  It is refused here, on the
   --   source, rather than falling out of some arm's absence: a refusal that happens by accident is
   --   one nobody can rely on, and this one has to be legible at the `.prog` layer.
   | .ctrl cw b =>
@@ -466,7 +466,7 @@ def elimCtrlG (slots : SlotTable) (anc : GExpr) : Circ → Option Circ
 
 which is arm 2 verbatim, wrapped in a loop.  The QPE tail adds a controlled `Rz`. -/
 
-/-- ONE scratch wire, not a supply indexed by nesting depth: with nesting refused,
+/-- One scratch wire, not a supply indexed by nesting depth: with nesting refused,
 there is only ever one layer to serve. -/
 def ancDemo : GExpr := .lit 9
 
@@ -479,59 +479,59 @@ def toyShor : Circ :=
 
 def toyShorOut : Circ := (elimCtrlG slots0 ancDemo toyShor).getD .skip
 
--- THE PASS ACCEPTS THE SHOR SHAPE.
+-- The pass accepts the Shor shape.
 #guard (elimCtrlG slots0 ancDemo toyShor).isSome = true
 -- …its output is in the emitter's domain with respect to controls…
 #guard ctrlPPMReady toyShorOut = true
--- …AND NOTHING WAS INLINED.  This is the anti-vacuity guard for the whole route: the
+-- …and nothing was inlined.  This is the anti-vacuity guard for the whole route: the
 --   shipped alternative reaches the same place by `expand`ing every gadget away, and a pass that
 --   had quietly done so would satisfy every other guard here.
 #guard toyShorOut.hasCall = true
--- THE LOOP IS STILL A LOOP — structure preserved, not unrolled.
+-- The loop is still a loop — structure preserved, not unrolled.
 #guard (match toyShorOut with
         | .seq (.seq _ (.forRange _ _ _ _)) _ => true | _ => false)
--- AND THE CONTROLLED PHASE SURVIVED, un-eliminated, because the emitter takes it natively.
+-- And the controlled phase survived, un-eliminated, because the emitter takes it natively.
 #guard (match toyShorOut with
         | .seq _ (.ctrl _ (.Rz _ _)) => true | _ => false)
 
 /-! ### §5b. The refusals of the whole-program pass. -/
 
--- A control over a body the rules cannot take is refused by the WHOLE pass, not silently
---   passed through.  THE BODY MUST BE UNITARY: a measurement under a coherent branch has no
+-- A control over a body the rules cannot take is refused by the whole pass, not silently
+--   passed through.  The body must be unitary: a measurement under a coherent branch has no
 --   meaning, and the refusal propagates out of an enclosing `seq` rather than being swallowed.
 #guard elimCtrlG slots0 ancDemo (.ctrl (.lit 0) (.measure (.lit 1) (.lit 2))) = none
 #guard elimCtrlG slots0 ancDemo (.ctrl (.lit 0) (.cif (.lit 1) (.X (.lit 2)))) = none
 #guard elimCtrlG slots0 ancDemo
         (.seq (.call "nparH" [.lit 2] MapExpr.idM)
               (.ctrl (.lit 0) (.measure (.lit 1) (.lit 2)))) = none
--- …and a controlled HADAMARD is NOT among them any more: it decomposes into a controlled phase.
+-- …and a controlled Hadamard is not among them any more: it decomposes into a controlled phase.
 #guard (elimCtrlG slots0 ancDemo (.ctrl (.lit 0) (.H (.lit 1)))).isSome = true
 -- …and the pass-through arm really is a pass-through, not an elimination.
 #guard elimCtrlG slots0 ancDemo (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
         = some (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2)))
--- ANTI-VACUITY: a `ctrlPPMReady` program is not simply everything.
+-- Anti-vacuity: a `ctrlPPMReady` program is not simply everything.
 #guard ctrlPPMReady (.ctrl (.lit 0) (.X (.lit 1))) = false
 #guard ctrlPPMReady (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2))) = true
 
 
 /-! ## §6. Controlled Hadamard, validated against the 2×2 matrices.
 
-**§4'S SWEEP IS BLIND HERE AND WOULD PASS FOR ANY EMISSION.**  `Circ.applyNat` maps `H` to the
-identity ("NOT diagonal: no bit-value meaning") and `Rz` to the identity ("diagonal: genuinely the
+**§4'S sweep is blind here and would pass for any emission.**  `Circ.applyNat` maps `H` to the
+identity ("not diagonal: no bit-value meaning") and `Rz` to the identity ("diagonal: genuinely the
 identity on bit values") — `Circ.applyNat` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`.  So the bit-value column cannot see a
 controlled Hadamard at all, and a numeric guard written in that column would be a tautology.
 
-THE CHECK REDUCES TO TWO 2×2 FACTS.  `ctrlH` emits `(I⊗U†) · CZ · (I⊗U)` — as a matrix,
+The check reduces to two 2×2 facts.  `ctrlH` emits `(I⊗U†) · CZ · (I⊗U)` — as a matrix,
 `onB(U) · CZ · onB(U†)`, whose blocks are `|0><0|⊗(U·U†)` and `|1><1|⊗(U·Z·U†)`.  So it is `CH`
 exactly when
 
-    U · U†  = I        (no leftover global phase — which would become OBSERVABLE under a control)
+    U · U†  = I        (no leftover global phase — which would become observable under a control)
     U · Z · U† = H     (the conjugation identity, `Ry(π/4)·Z·Ry(−π/4) = (Z+X)/√2`)
 
 and the 4×4 control structure is inherited from `ctrl _ (Rz _ 0)`, which §7b of `CoherentPPM`
 already pins against `cpRungRots`.
 
-THE MATRICES ARE READ OFF THE EMITTED TERM, not transcribed.  `m2of` interprets the actual
+The matrices are read off the emitted term, not transcribed.  `m2of` interprets the actual
 `ryPosC`/`ryNegC` circuits, so a change to the gate spelling cannot drift away from what is
 checked here. -/
 
@@ -561,7 +561,7 @@ private def rzM (k : Nat) : M2 :=
    (Float.cos (piF2 / 2.0 ^ k.toFloat), -(Float.sin (piF2 / 2.0 ^ k.toFloat)))⟩
 private def zM : M2 := rzM 0
 
-/-- **READ A SINGLE-WIRE `Rz`/`H` CIRCUIT AS ITS MATRIX.**  `a ⨾ b` runs `a` FIRST, so the
+/-- **Read a single-wire `Rz`/`H` circuit as its matrix.**  `a ⨾ b` runs `a` first, so the
 matrix is `b · a`. -/
 private def m2of : Circ → Option M2
   | .skip => some idM2
@@ -588,23 +588,23 @@ private def udgM : M2 := (m2of (ryNegC (.lit 0))).getD idM2
 
 /-! ### §6b. The two facts that make `ctrlH` correct. -/
 
--- `U` and `U†` are EXACT adjoints.  This is not pedantry: `Rz` carries a global phase, and a
---   residual one here would be invisible in isolation but RELATIVE once `ctrlH` sits under a
+-- `U` and `U†` are exact adjoints.  This is not pedantry: `Rz` carries a global phase, and a
+--   residual one here would be invisible in isolation but relative once `ctrlH` sits under a
 --   further control.
 #guard closeM (mmul uM udgM) idM2
 
--- `U · Z · U† = H` — the conjugation that turns a controlled PHASE into a controlled
---   HADAMARD.
+-- `U · Z · U† = H` — the conjugation that turns a controlled phase into a controlled
+--   Hadamard.
 #guard closeM (mmul (mmul uM zM) udgM) hM
 
 /-! ### §6c. The negative controls.  Without these, §6b passes for a `U` that is not `Ry(π/4)`. -/
 
--- CONJUGATING THE OTHER WAY gives `(Z−X)/√2`, not `H`.  This is the guard that catches getting
---   `Rz`'s sign convention backwards — `Circ.Rz q k` is the NEGATIVE standard rotation, so the
---   POSITIVE quarter turn is the composite, and swapping them is silent and still unitary.
+-- Conjugating the other way gives `(Z−X)/√2`, not `H`.  This is the guard that catches getting
+--   `Rz`'s sign convention backwards — `Circ.Rz q k` is the negative standard rotation, so the
+--   Positive quarter turn is the composite, and swapping them is silent and still unitary.
 #guard !(closeM (mmul (mmul udgM zM) uM) hM)
 
--- AND THE ANGLE MUST BE π/4.  At depth 3 the conjugation is by `Ry(π/8)` and misses.
+-- And the angle must be π/4.  At depth 3 the conjugation is by `Ry(π/8)` and misses.
 private def uDepth3 : M2 :=
   (m2of (.seq (.seq (.seq (.seq (.Rz (.lit 0) (.lit 1)) (.H (.lit 0)))
                           (.seq (.seq (.Rz (.lit 0) (.lit 0)) (.Rz (.lit 0) (.lit 1)))
@@ -614,12 +614,12 @@ private def uDepth3 : M2 :=
 
 /-! ### §6d. And the emitted term really has that shape — the link between §6 and `ctrlOneG`. -/
 
--- `ctrlH` is `U† ⨾ CZ ⨾ U`, and the middle factor is a CONTROLLED PHASE, which is why a
+-- `ctrlH` is `U† ⨾ CZ ⨾ U`, and the middle factor is a controlled phase, which is why a
 --   controlled Hadamard needs no ancilla and no Toffoli.
 #guard (match ctrlH (.lit 0) (.lit 1) with
         | .seq (.seq _ (.ctrl _ (.Rz _ _))) _ => true | _ => false)
 -- …so the whole thing stays inside `ctrlPPMReady`.
---   The two guards that the PPM EMITTER takes it, and that it costs exactly two `T`, live in
+--   The two guards that the PPM emitter takes it, and that it costs exactly two `T`, live in
 --   `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean` — this module is a `Circ`-level pass and must not
 --   import the PPM compiler.
 #guard ctrlPPMReady (ctrlH (.lit 0) (.lit 1)) = true
@@ -628,41 +628,41 @@ private def uDepth3 : M2 :=
 
 /-! ## §7. Nested (multi-) control is refused — by decision, not by omission.
 
-**THE CORPUS DOES NOT USE IT, AND SUPPORTING IT WOULD BE UNTESTED GENERALITY.**  Counted, not
-assumed: there are exactly SEVEN `ctrl` statements in every `.prog` in the tree, and every one is
+**The corpus does not use it, and supporting it would be untested generality.**  Counted, not
+assumed: there are exactly seven `ctrl` statements in every `.prog` in the tree, and every one is
 single-level —
 
   * `FormalRV/Audit/Gidney2025/Gidney2025.prog` — **zero** `ctrl` statements
   * `FormalRV/Audit/CainXu2026/CainXu2026.prog`, `FormalRV/Audit/SharedGadgets/GE2021.shared.prog`
-    — one each, the QFT rung `ctrl w: Rz(...)`, a controlled PHASE
+    — one each, the QFT rung `ctrl w: Rz(...)`, a controlled phase
   * `FormalRV/Examples/Shor/Shor.prog`, `FormalRV/Examples/Shor/ShorLegacy.prog` — two each: the
     same rung, and `ctrl j: @ shift(m): call`
   * `FormalRV/Examples/Primer/primer.prog` — one, a controlled `Rz` rung
   * the whole `Arithmetic/` lane — **zero**
 
-GREP FOR `^\s*ctrl\s+[^:]+:`.  A plain `grep ctrl` returns 43 hits in `CainXu2026.prog` and
-one real one: the rest are `ctrlCliff`/`ctrlOps`, RESOURCE-FORMULA NAMES.
+Grep for `^\s*ctrl\s+[^:]+:`.  A plain `grep ctrl` returns 43 hits in `CainXu2026.prog` and
+one real one: the rest are `ctrlCliff`/`ctrlOps`, resource-formula names.
 
-WHAT REFUSING NESTING COSTS.  The pass does not lower `ctrl (ctrl (X …))` → `CCX`,
+What refusing nesting costs.  The pass does not lower `ctrl (ctrl (X …))` → `CCX`,
 `ctrl (ctrl (CX …))` → three Toffolis, or `ctrl (ctrl (Rz …))` by a `ccPhase` gadget (the textbook
-`CCU`-from-`C√U`; for a PHASE the square root is just the next depth, so it needs no ancilla).
+`CCU`-from-`C√U`; for a phase the square root is just the next depth, so it needs no ancilla).
 The identities, for a program that needs them:
 
     CC-Rz(k)(a,b,t) = CPh(a,t,θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,−θ/2) ⨾ CX(a,b) ⨾ CPh(b,t,θ/2)
 
     and `Rz(j)† = ∏_{i≤j} Rz(i)`, because `Σ_{i≤j} 2^(-i) = 2 − 2^(-j)` and the `2` is a full turn.
 
-AND THE SUPPLY IS ONE WIRE, not a `sup : Nat → GExpr` indexed by nesting depth with the rule
-"the supply must DECREASE".  With nesting refused there is only ever one layer, so a depth-indexed
+And the supply is one wire, not a `sup : Nat → GExpr` indexed by nesting depth with the rule
+"the supply must decrease".  With nesting refused there is only ever one layer, so a depth-indexed
 family would be exactly the unused generality this decision is about. -/
 
--- THE REFUSAL, at each of the four nested shapes.
+-- The refusal, at each of the four nested shapes.
 #guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.X (.lit 2)))) = none
 #guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.CX (.lit 2) (.lit 3)))) = none
 #guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.Rz (.lit 2) (.lit 1)))) = none
 #guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.ctrl (.lit 1) (.H (.lit 2)))) = none
 
--- IT LOOKS THROUGH STRUCTURE.  A nested control buried under a loop, a window or a `seq` is
+-- It looks through structure.  A nested control buried under a loop, a window or a `seq` is
 --   still a nested control, and refusing only the immediate shape would let those through.
 #guard elimCtrlG noSlots ancDemo
         (.ctrl (.lit 0) (.forRange "i" (.lit 0) (.lit 2) (.ctrl (.lit 1) (.X (.lit 2))))) = none
@@ -671,7 +671,7 @@ family would be exactly the unused generality this decision is about. -/
 #guard elimCtrlG noSlots ancDemo
         (.ctrl (.lit 0) (.embed (.lit 1) (.ctrl (.lit 1) (.X (.lit 2))))) = none
 
--- ANTI-VACUITY: single-level control is untouched, so this is a refusal of NESTING and not of
+-- Anti-vacuity: single-level control is untouched, so this is a refusal of nesting and not of
 --   control.  All four leaf shapes still pass.
 #guard (elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.X (.lit 2)))).isSome = true
 #guard (elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.CX (.lit 1) (.lit 2)))).isSome = true
@@ -679,7 +679,7 @@ family would be exactly the unused generality this decision is about. -/
 #guard elimCtrlG noSlots ancDemo (.ctrl (.lit 0) (.Rz (.lit 2) (.lit 1)))
         = some (.ctrl (.lit 0) (.Rz (.lit 2) (.lit 1)))
 
--- AND `hasCtrl` ITSELF IS NOT SIMPLY TRUE — otherwise every control would refuse.
+-- And `hasCtrl` itself is not simply true — otherwise every control would refuse.
 #guard hasCtrl (.ctrl (.lit 0) (.X (.lit 1))) = true
 #guard hasCtrl (.seq (.X (.lit 0)) (.CX (.lit 1) (.lit 2))) = false
 #guard hasCtrl (.forRange "i" (.lit 0) (.lit 2) (.X (.lit 0))) = false

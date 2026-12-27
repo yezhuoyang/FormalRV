@@ -103,7 +103,7 @@ theorem modmult_combined_action_as_orbit_sum
   congr 2
   exact (a_pow_mod_periodic_in_n a N r (2^i + j.val) h_arN).symm
 
-/-- **HEADLINE: Modmult eigenstate eigenvalue theorem (LSB form)**. The
+/-- **Headline: Modmult eigenstate eigenvalue theorem (LSB form)**. The
 combined-register modular-multiplier eigenstate `ψ_k^combined` is an
 eigenstate of each `f i = U^{a^{2^i}}` (from `ModMulImpl`) with
 eigenvalue `exp(2π·I · 2^i · k / r)` — the standard LSB-first
@@ -156,7 +156,7 @@ theorem modmult_eigenstate_combined_eigen_lsb
       congr 2
       exact (a_pow_mod_periodic_in_n a N r (2^i + j.val) h_arN).symm)
 
-/-- **HEADLINE: Per-orbit QPE action on the modmult eigenstate.**
+/-- **Headline: Per-orbit QPE action on the modmult eigenstate.**
 Applying `QPE_var_lsb m (n+anc) f` to `|0⟩_m ⊗ ψ_k^combined` yields
 `qpe_phase_state m (k.val / r) ⊗ ψ_k^combined`. Direct application of
 `QPE_var_lsb_on_eigenstate_from_real_QFTinv` with the LSB eigenvalue

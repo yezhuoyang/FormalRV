@@ -153,7 +153,7 @@ theorem bx_of_holds (de : DefEnv) (fuel : Nat) (c : Ctx) (n qb st qx : Nat)
 
 /-! ### Consuming the P-level row -/
 
-/-- **THE ONLY USE OF A P-LEVEL CALL.**  Its parsed row, under the caller's facts, is the pair
+/-- **The only use of A P-level call.**  Its parsed row, under the caller's facts, is the pair
 action of its word. -/
 theorem pLevel_use {F dim n qb st qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 : 1 ≤ s)
     (hd : cc.lookupVar "dim" = (dim : ℂ)) (hn : cc.lookupVar "n" = (n : ℂ))
@@ -355,7 +355,7 @@ def callPRoundsInv (n lg qb st qx : Nat) : Circ := Circ.call "qclaPRoundsInv"
 def levelCtx (c : Ctx) (dim n qb st qx s : Nat) : Ctx :=
   bindCtx c [("dim", dim), ("n", n), ("qb", qb), ("st", st), ("qx", qx), ("s", s)]
 
-/-- **`qclaPRounds` FROM THE P-LEVEL ROW.**  Each trip's command is known only as the lowering
+/-- **`qclaPRounds` from the P-level row.**  Each trip's command is known only as the lowering
 of its `qclaPLevel` call that meets the parsed `qclaPLevel` row. -/
 theorem pRounds_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
     (h : RoundsLk c dim n lg qb st qx) (env venv : VarEnv) :
@@ -414,7 +414,7 @@ def pInvCell (G n lg qb st qx : Nat) (env : VarEnv) (k : Nat) : Circ :=
     (qcCallPLevel n qb st qx k)
   else Circ.skip
 
-/-- **`qclaPRoundsInv` FROM THE P-LEVEL ROW.** -/
+/-- **`qclaPRoundsInv` from the P-level row.** -/
 theorem pRoundsInv_parsedCall (F G dim n lg qb st qx : Nat) (c : Ctx)
     (h : RoundsLk c dim n lg qb st qx) (env venv : VarEnv) :
     ∃ C : BaseCom dim,
@@ -889,7 +889,7 @@ theorem TreeFacts.bounds {dim n qb st qz qx : Nat} (T : TreeFacts dim n qb st qz
   ⟨stride_fit T.st0 T.fb, fun j hj ↦ by have := T.fz; omega,
     fun w hw ↦ by have := T.fx; omega⟩
 
-/-- **THE ONLY USE OF A G-LEVEL CALL.** -/
+/-- **The only use of A G-level call.** -/
 theorem gLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h1 : 1 ≤ s)
     (h : LevelLk cc dim n qb st qz qx s) (T : TreeFacts dim n qb st qz qx)
     (hrow : Block sGLevel cxNewDefs (F + 3) cc dim C) :
@@ -906,7 +906,7 @@ theorem gLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim} (h
     exact ⟨holds_le _ _ _ _ _ 1 s (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ ha.s) h1,
       T.stateHolds ha.dim ha.n ha.qb ha.st ha.qz ha.qx⟩
 
-/-- **THE ONLY USE OF A C-LEVEL CALL.** -/
+/-- **The only use of A C-level call.** -/
 theorem cLevel_use {F dim n qb st qz qx s : Nat} {cc : Ctx} {C : BaseCom dim}
     (h : LevelLk cc dim n qb st qz qx s) (T : TreeFacts dim n qb st qz qx)
     (hrow : Block sCLevel cxNewDefs (F + 3) cc dim C) :

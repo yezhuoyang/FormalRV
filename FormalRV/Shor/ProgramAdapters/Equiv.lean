@@ -28,7 +28,7 @@ small sizes.
 namespace FormalRV.Shor.ProgramAdapters.Equiv
 
 
--- These modules previously LIVED in `FormalRV.Shor.Program`, so the frozen layer's names
+-- These modules previously lived in `FormalRV.Shor.Program`, so the frozen layer's names
 -- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
 -- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
 open FormalRV.Shor.Program
@@ -64,12 +64,12 @@ theorem represents_seq {env c₁ c₂ g₁ g₂}
 
 /-! ## The loop rule.
 
-`forRange` folds LEFT over `List.range n`, i.e. it applies index `0` first — matching the repo's
+`forRange` folds left over `List.range n`, i.e. it applies index `0` first — matching the repo's
 head-first chain recursion `chain (n+1) q = cell q ; chain n (q+2)`. The lemma below is the reusable
 bridge between the two, stated for an arbitrary per-index step function. -/
 
 /-- A left fold over `range n` whose step is re-based by `+2` equals the repo's head-first
-    two-step-stride recursion. This is THE loop-shape lemma the chain gadgets need. -/
+    two-step-stride recursion. This is the loop-shape lemma the chain gadgets need. -/
 theorem foldl_range_stride2
     (step : Nat → (Nat → Bool) → (Nat → Bool)) (cell : Nat → Gate) (rec : Nat → Nat → Gate)
     (hrec0 : ∀ q, rec 0 q = Gate.I)
@@ -130,7 +130,7 @@ applies control at the `BaseUCom` level, above `Gate`), so no `ctrl` rule is nee
 
 /-! ## General accumulate-loop rule (each accumulate gadget is then a 3-line application). -/
 
-/-- `toGate` of a `forRange` equals ANY repo recursion of the accumulate shape
+/-- `toGate` of a `forRange` equals any repo recursion of the accumulate shape
     `rec 0 = I`, `rec (k+1) = seq (rec k) (cell k)`. -/
 theorem toGate_forRange (env) (v : String) (body : Circ) (rec cell : Nat → Gate)
     (h0 : rec 0 = Gate.I)
@@ -189,7 +189,7 @@ theorem toGate_forRangeH (env) (v : String) (bodyOf : Nat → Circ)
 
 `Circ.toGate` builds the accumulate shape `((I ; cell₀) ; cell₁) ; …`, which is precisely how the
 repo's loop gadgets recurse (`aux 0 = I`, `aux (k+1) = seq (aux k) (cell k)`). For those gadgets the
-AST and the repo term are therefore EQUAL AS TERMS, not merely equal in action. -/
+AST and the repo term are therefore equal as terms, not merely equal in action. -/
 
 /-- AST `prepConst` at concrete parameters (what the gadget library expands to). -/
 def cPrepConst (bits q c : Nat) : Circ :=
@@ -197,7 +197,7 @@ def cPrepConst (bits q c : Nat) : Circ :=
     (.ite (GPred.testBit (.lit c) (.var "b"))
       (.X (.add (.add (.lit q) (.mul (.lit 2) (.var "b"))) (.lit 2))) .skip)
 
-/-- **Syntactic equality**: `toGate (AST prepConst) = cuccaro_prepareConstRead`, as `Gate` TERMS.
+/-- **Syntactic equality**: `toGate (AST prepConst) = cuccaro_prepareConstRead`, as `Gate` terms.
     Now a 3-line application of the general accumulate-loop rule. -/
 theorem prepConst_toGate (bits q c : Nat) :
     Circ.toGate [] (cPrepConst bits q c) = cuccaro_prepareConstRead bits q c :=
@@ -265,7 +265,7 @@ theorem toGate_embed (env) (o : GExpr) (b : Circ) :
 
 /-! ## Variable occurrence: when extending the environment cannot change a value.
 
-The gadget bodies bind `k`, `b`, `s`, `r`, `w`; a gadget ARGUMENT that does not mention the binder
+The gadget bodies bind `k`, `b`, `s`, `r`, `w`; a gadget argument that does not mention the binder
 evaluates the same inside and outside the loop. `noVar` is the syntactic check, and
 `eval_cons_of_noVar` is the (only) semantic fact needed about it. -/
 
@@ -329,7 +329,7 @@ theorem eval_cons_of_noVar {v : String} {e : GExpr} (h : noVar v e = true)
 
 /-! ## Step 1 — the descending loop rule (`forRangeDown`).
 
-`toGate` of a `forRangeDown` folds LEFT over `(range n).reverse`, i.e. it builds
+`toGate` of a `forRangeDown` folds left over `(range n).reverse`, i.e. it builds
 `((I ; cell_{n-1}) ; cell_{n-2}) ; … ; cell_0` — exactly the repo's descending chain recursion
 `rec (n+1) q = seq (rec n (q+2)) (cell q)` (`cuccaro_uma_chain_reverse`, `cuccaro_maj_chain_inv`). -/
 
@@ -358,7 +358,7 @@ theorem foldr_range_stride2_desc (cell : Nat → Gate) (rec : Nat → Nat → Ga
 
 /-- **Descending loop rule**: `toGate` of a `forRangeDown` equals any repo recursion of the shape
     `rec 0 q = I`, `rec (n+1) q = seq (rec n (q+2)) (cell q)`. Note the `forRangeDown` binder is
-    `(v, k)` (no `lo +`), and the body is `hi`-INDEPENDENT — no `n-1-k` arithmetic anywhere. -/
+    `(v, k)` (no `lo +`), and the body is `hi`-independent — no `n-1-k` arithmetic anywhere. -/
 theorem toGate_forRangeDown (env) (v : String) (body : Circ)
     (rec : Nat → Nat → Gate) (cell : Nat → Gate) (q : Nat)
     (h0 : ∀ q, rec 0 q = Gate.I)
@@ -699,7 +699,7 @@ theorem cAddModNG_toGate (env) (bits q : Nat) (NE cE ctrlE flagE : GExpr)
 
 /-! ## Step 8 — the const-multiplier (shift-and-add over the multiplier bits).
 
-This is the first loop whose BODY mentions the loop variable in a gadget ARGUMENT
+This is the first loop whose body mentions the loop variable in a gadget argument
 (`c = (a·2^w) mod N`, `ctrl = mult_control_idx bits w`), which is why every gadget above is stated
 for a symbolic constant. -/
 
@@ -778,7 +778,7 @@ theorem modMulInPlaceG_toGate (env) (bits : Nat) (NE aE ainvE : GExpr)
 The AST places the in-place multiplier with `embed bits (…)`, whose `toGate` is `gateShift bits`;
 `gateShift` is the frozen language's own copy of the repo's `Gate.shift`, and the two agree. -/
 
-/-- The language's `gateShift` IS the repo's `Gate.shift`. -/
+/-- The language's `gateShift` is the repo's `Gate.shift`. -/
 theorem gateShift_eq_shift (off : Nat) (g : Gate) : gateShift off g = Gate.shift off g := by
   induction g with
   | I => rfl
@@ -790,14 +790,14 @@ theorem gateShift_eq_shift (off : Nat) (g : Gate) : gateShift off g = Gate.shift
              = Gate.seq (Gate.shift off g) (Gate.shift off h)
       rw [ihg, ihh]
 
-/-- AST `modMulMCP` at literal parameters — THE modular multiplier program. -/
+/-- AST `modMulMCP` at literal parameters — the modular multiplier program. -/
 def cModMulMCP (bits N a ainv : Nat) : Circ :=
   cEncodeAdapter bits
     ⨾ .embed (.lit bits) (cModMulInPlaceG bits (.lit N) (.lit a) (.lit ainv))
     ⨾ cEncodeAdapter bits
 
-/-- **THE CAPSTONE — syntactic equality.** The AST program for the modular multiplier translates to
-    the repo's `modmult_MCP_gate` as a `Gate` TERM, so every existing theorem about
+/-- **The capstone — syntactic equality.** The AST program for the modular multiplier translates to
+    the repo's `modmult_MCP_gate` as a `Gate` term, so every existing theorem about
     `modmult_MCP_gate` (`modmult_correct`, `MultiplyCircuitProperty`, `ModMulImpl`, the Shor success
     bound) applies to the AST program verbatim, with no re-proving and no semantic bridge. -/
 theorem modMulMCP_toGate (bits N a ainv : Nat) :
@@ -815,7 +815,7 @@ Each `cX` above was written by hand as "the `shorGadgets` body of `X` with its p
 substituted". These `decide`-checked examples pin that down at concrete instances, so the hand
 transcription cannot silently drift from `FormalRV/Shor/Program/Gadgets.lean`.
 
-The `majChain` anchor is the one that records a REAL difference: the library wraps the (identical)
+The `majChain` anchor is the one that records a real difference: the library wraps the (identical)
 MAJ body in `forRange`, whose `toGate` is the left-associated accumulate shape, whereas the repo's
 `cuccaro_maj_chain` recurses head-first. `majChain_toGate` therefore proves the `forRangeH` variant.
 See the note at the end of this file. -/
@@ -844,7 +844,7 @@ example : Circ.expand shorGadgets 12 (.call "revRegSwap" [.lit 3, .lit 0, .lit 9
 example : Circ.expand shorGadgets 12 (.call "majChain" [.lit 3, .lit 2] MapExpr.idM)
         = .forRangeH "k" (.lit 0) (.lit 3) (cMajBody 2) := by decide
 
-/-- **The capstone now applies to the LIBRARY program**: expanding the gadget library's own
+/-- **The capstone now applies to the library program**: expanding the gadget library's own
     `modMulMCP` call yields exactly the term `modMulMCP_toGate` is about (checked at bits = 2,3). -/
 example : Circ.expand shorGadgets 16 (.call "modMulMCP" [.lit 2, .lit 3, .lit 2, .lit 2] MapExpr.idM)
         = cModMulMCP 2 3 2 2 := by decide

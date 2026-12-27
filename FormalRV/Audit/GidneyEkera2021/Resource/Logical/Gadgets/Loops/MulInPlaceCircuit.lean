@@ -31,9 +31,9 @@ open FormalRV.QParam (elabAt)
 
 /-! ### §14a The context — `bits`, `cst`, `cstInv`
 
-`mulInPlaceConst`'s `resource` line reads its OWN parameter names.  A context missing `cstInv`
+`mulInPlaceConst`'s `resource` line reads its own parameter names.  A context missing `cstInv`
 would evaluate that name to `0` (`specFreeName` vacuity) and `cliffMulInPlace` would silently be a
-column about `(2^bits − 0) % 2^bits = 0`, i.e. about a popcount of ZERO. -/
+column about `(2^bits − 0) % 2^bits = 0`, i.e. about a popcount of zero. -/
 noncomputable def geCtxMul (dim bits cst cstInv : Nat) : Ctx :=
   ctxOf geTopReq dim [("bits", bits), ("cst", cst), ("cstInv", cstInv)]
 
@@ -171,18 +171,18 @@ theorem mulInPlaceConst_defines :
 
 /-! ### §14c The cost witnesses — read off the frozen leaf costs, and spelled to match the spec
 
-THE SPELLING IS LOAD-BEARING, and §11f already paid for learning it: `toff` is written
-`2 * (bits * (2 * bits))` and NOT `4 * bits^2` because that is the ORDER the `define` chain
+The spelling is load-bearing, and §11f already paid for learning it: `toff` is written
+`2 * (bits * (2 * bits))` and not `4 * bits^2` because that is the order the `define` chain
 `toffMulInPlace → toffMulAccConst → toffRelocAdder` evaluates in. -/
 
-/-- one `CX` per SET bit of `cst` in the low `n` positions — the bitmask loop. -/
+/-- one `CX` per set bit of `cst` in the low `n` positions — the bitmask loop. -/
 def cPrepCost (cst n : Nat) : Cost := { cliff := FormalRV.QParamSpec.BasisCostAlgebra.popcN cst n }
 
 def cxCascadeCost (n : Nat) : Cost := { cliff := n }
 
 def accYSwapCost (n : Nat) : Cost := { cliff := 3 * n }
 
-/-- `cPrepMasked ⨾ relocAdder ⨾ cPrepMasked` — the mask is paid TWICE, which is where the
+/-- `cPrepMasked ⨾ relocAdder ⨾ cPrepMasked` — the mask is paid twice, which is where the
     `2 * popCount` in `cliffCtrlAddConst` comes from. -/
 def ctrlAddConstCost (bits cst : Nat) : Cost :=
   { t := 14 * bits, toff := 2 * bits,
@@ -210,12 +210,12 @@ def cosetPrepCost (bits cm nn ninv kk : Nat) : Cost :=
 
 /-! ### §14d The pricing lemmas — on the elaborated call, six levels down
 
-Each is stated at TWO environments (`eenv` for elaboration, `lenv` for pricing) exactly as §11's
+Each is stated at two environments (`eenv` for elaboration, `lenv` for pricing) exactly as §11's
 family is, which is what lets the loop rules instantiate them directly — the hole
 `CostEnvCongr.costN?_env_congr` was built to patch does not open here. -/
 
-/-- **THE BITMASK LEAF.**  `elabAt` decides `(cst >> i) % 2 = 1` at ELABORATION time, so cell
-`i` is EITHER a `CX` OR `Circ.skip` — a VARYING cell.  `cost_unrollAsc_const` genuinely does not
+/-- **The bitmask leaf.**  `elabAt` decides `(cst >> i) % 2 = 1` at elaboration time, so cell
+`i` is either a `CX` or `Circ.skip` — a varying cell.  `cost_unrollAsc_const` genuinely does not
 apply: at `cst = 5` cell `0` costs a Clifford and cell `1` costs nothing.  `sum_bitmask` is the
 arithmetic that turns the componentwise answer into `popcN`. -/
 theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -271,7 +271,7 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   simpa using!
     FormalRV.QParamSpec.BasisCostAlgebra.sum_bitmask (cstE.eval eenv aenv) 1 (nE.eval eenv aenv)
 
-/-- The SAME loop with `X` instead of `CX` — `addConstInto`'s constant is not controlled.
+/-- The same loop with `X` instead of `CX` — `addConstInto`'s constant is not controlled.
     The two leaves are separate theorems on purpose: they price the same but they are different
     circuits, and a shared lemma would have had to quantify over the gate constructor. -/
 theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -392,7 +392,7 @@ theorem accYSwapG_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-- **THE SIXTH LEVEL.**  `ctrlAddConst` is where the popcount leaf and §11's four-level
+/-- **The sixth level.**  `ctrlAddConst` is where the popcount leaf and §11's four-level
 `relocAdder` meet; everything above it is a loop over this vector. -/
 theorem ctrlAddConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     (bitsE cstE ctrlIdxE accBaseE addBaseE : GExpr) (m : MapExpr) (hm : m.isId = true)
@@ -483,7 +483,7 @@ theorem addConstInto_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-/-- **THE VARYING-CELL LOOP.**  Trip `i` calls `ctrlAddConst` at the constant
+/-- **The varying-cell loop.**  Trip `i` calls `ctrlAddConst` at the constant
 `(cst·2^i) mod 2^bits`, so `cost_unrollAsc_const` cannot apply and `cost_call_forRange_sum` is what
 walks it. -/
 theorem mulAccConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)

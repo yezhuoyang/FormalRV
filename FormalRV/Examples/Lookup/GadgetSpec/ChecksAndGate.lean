@@ -59,15 +59,15 @@ private def lookupSlots (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Nat :=
 private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Nat :=
   Circ.qubitFootprint (lookupEnv d W ab nb pb ps c) (lookupAenv tbl)
     (lookupElab tbl d W ab nb pb ps c)
--- THE ELABORATE IS BLIND TO A STALE `"cb"` BINDING.
+-- The elaborate is blind to a stale `"cb"` binding.
 #guard lookupElabCb demoTbl 1 1 0 1 2 1 3 7 == lookupElabCb demoTbl 1 1 0 1 2 1 3 0
 #guard lookupElabCb [0,1,2,3] 2 2 0 2 4 1 6 37 == lookupElabCb [0,1,2,3] 2 2 0 2 4 1 6 0
--- ATTRIBUTABLE, and that is the half an equality guard usually omits: varying `ctrl` instead
--- DOES move the term, so the blindness above is a fact about `"cb"` and not about an evaluator
+-- Attributable, and that is the half an equality guard usually omits: varying `ctrl` instead
+-- Does move the term, so the blindness above is a fact about `"cb"` and not about an evaluator
 -- that ignores its environment.
 #guard lookupElabCb demoTbl 1 1 0 1 2 1 3 0 != lookupElabCb demoTbl 1 1 0 1 2 1 4 0
--- THE SPACE COLUMN, AT THE NEW BASE: exactly `2^d − 1` slots, contiguous from `ctrl + 1`,
--- no repeats, and MOVING WITH `ctrl` (two `ctrl`s per depth, so the base is pinned from both
+-- The space column, at the new base: exactly `2^d − 1` slots, contiguous from `ctrl + 1`,
+-- no repeats, and moving with `ctrl` (two `ctrl`s per depth, so the base is pinned from both
 -- sides rather than fitted at one point).
 #guard lookupSlots demoTbl 1 1 0 1 2 1 3 == [4]
 #guard lookupSlots demoTbl 1 1 0 1 2 1 9 == [10]
@@ -80,7 +80,7 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
   let s := lookupSlots [1,2,3,0,1,2,3,0] p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
              p.2.2.2.2.2.2
   s.length == 2 ^ p.1 - 1 && s.eraseDups.length == s.length)
--- THE RECORD BAND MISSES EVERY QUBIT BAND, and the footprint tops out at `ctrl`.
+-- The record band misses every qubit band, and the footprint tops out at `ctrl`.
 #guard [(1,1,0,1,2,1,3), (1,2,0,1,2,1,4), (2,2,0,2,4,1,6), (2,2,0,2,4,1,11), (3,2,0,3,6,1,9),
         (3,3,2,5,8,1,11)].all (fun p =>
   let e := lookupElab [1,2,3,0,1,2,3,0] p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
@@ -89,18 +89,18 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
   let s := Circ.measSlots e v (lookupAenv [1,2,3,0,1,2,3,0])
   let q := Circ.qubitFootprint v (lookupAenv [1,2,3,0,1,2,3,0]) e
   q.all (fun w => !(s.contains w)) && q.all (fun w => w ≤ p.2.2.2.2.2.2))
--- NOT FREE: the footprint is NON-EMPTY and does reach `ctrl`, so the bound above is tight and
+-- Not free: the footprint is non-empty and does reach `ctrl`, so the bound above is tight and
 -- not satisfied by refusal.
 #guard (lookupFootprint [1,2,3,0,1,2,3,0] 2 2 0 2 4 1 6).contains 6
 
--- THE FOOTPRINT'S MAXIMUM IS `ctrl`, PINNED FROM BOTH SIDES.  MEASURED (`Circ.qubitFootprint`,
+-- The footprint's maximum is `ctrl`, pinned from both sides.  Measured (`Circ.qubitFootprint`,
 -- the record-blind walk): `d=2 W=2 ab=0 nb=2 pb=4 ps=1 ctrl=6 ⟶ [0,1,2,3,4,5,6]`;
 -- `d=3 W=3 ab=2 nb=5 pb=8 ps=1 ctrl=11 ⟶ [2,3,4,5,6,7,8,9,11]`;
 -- `d=1 W=2 ab=0 nb=1 pb=2 ps=1 ctrl=4 ⟶ [0,1,2,3,4]`.  ⇒ qubit width `ctrl + 1`, which is what the
 -- program declares and therefore what its record base is.
 
--- `lookupRdepth`'s NEW NON-VACUITY CONJUNCT, pinned from both sides (§11 item 7, closed).
--- The layering walk SUCCEEDS on the real elaborate at six points INCLUDING `d = 0`, which is the
+-- `lookupRdepth`'s new non-vacuity conjunct, pinned from both sides (§11 item 7, closed).
+-- The layering walk succeeds on the real elaborate at six points including `d = 0`, which is the
 -- point at which the old two-conjunct form was content-free (a refused walk and a real one both
 -- report `(toffoliDepth, maxLayerWidth) = (0,0)` there).
 #guard [(1,1,0,1,2,1,4), (1,2,0,1,2,1,5), (2,1,0,2,4,1,6), (2,2,0,2,4,1,7), (3,2,0,3,6,1,9),
@@ -109,7 +109,7 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
       (lookupAenv [1,2,3,0,3,1,2,2]) 0 [] []
       (lookupElab [1,2,3,0,3,1,2,2] p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
         p.2.2.2.2.2.2)).isSome)
--- AND IT IS NOT FREE: the UNELABORATED program fails it, so the conjunct discriminates.
+-- And it is not free: the unelaborated program fails it, so the conjunct discriminates.
 #guard !((opSupports (lookupEnv 2 1 0 2 4 1 6) (lookupAenv [1,2,3,0,3,1,2,2]) 0 [] []
   lookupProg).isSome)
 -- …and where the walk succeeds the other two conjuncts hold, at `d = 0,1,2,3`.
@@ -123,7 +123,7 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
         (lookupElab [1,2,3,0,3,1,2,2] p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1
           p.2.2.2.2.2.2) ≤ 1)
 
--- THE CLOSED FORM, PINNED ON THE REAL ELABORATE AT EIGHT POINTS:
+-- The closed form, pinned on the real elaborate at eight points:
 --   `(d,W) ∈ {(1,1),(1,2),(1,3),(2,1),(2,2),(2,3),(3,2),(0,2)}`.
 -- This is not the full `d = 0,1,2,3` × `W = 1,2,3` grid — `(0,1)`, `(0,3)`, `(2,·)` at other
 -- layouts, `(3,1)` and `(3,3)` are not covered.  The table `[1,2,3,0,3,1,2,2]` has rows with 0, 1
@@ -145,9 +145,9 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 #guard Circ.cost? (lookupEnv 0 2 0 0 0 1 3) (lookupAenv [1,2,3,0,3,1,2,2])
          (lookupElab [1,2,3,0,3,1,2,2] 0 2 0 0 0 1 3) = some (lookupCost 0 2 [1,2,3,0,3,1,2,2])
 
--- AND THE SYMBOLIC RAIL AGREES WITH THE CLOSED FORM — `lookupRcount`'s own statement, at four
+-- And the symbolic rail agrees with the closed form — `lookupRcount`'s own statement, at four
 -- points.  This is the field the record actually carries (`R_holds`), and unlike Grover's and
--- Shor's it is SATISFIABLE.
+-- Shor's it is satisfiable.
 #guard (Circ.costSym (Circ.pevalAt lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) (lookupRknown 2)
          (lookupRfuel 2) lookupProg)).map
          (fun ce => ce.eval (lookupEnv 2 1 0 2 4 1 6) (lookupAenv [1,2,3,0,3,1,2,2]))
@@ -165,7 +165,7 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
          (fun ce => ce.eval (lookupEnv 2 3 0 2 4 1 8) (lookupAenv [7,0,0,5]))
        = some (lookupCost 2 3 [7,0,0,5])
 
--- THE DEPTH CLAIM, AT THREE WIDTHS: depth = Toffoli count, and no layer holds two gates.
+-- The depth claim, at three widths: depth = Toffoli count, and no layer holds two gates.
 #guard toffoliDepth (lookupEnv 1 2 0 1 2 1 5) (lookupAenv [1,2,3,0,3,1,2,2])
          (lookupElab [1,2,3,0,3,1,2,2] 1 2 0 1 2 1 5) = 2 ^ 1 - 1
 #guard maxLayerWidth (lookupEnv 1 2 0 1 2 1 5) (lookupAenv [1,2,3,0,3,1,2,2])
@@ -180,7 +180,7 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
          (lookupElab [1,2,3,0,3,1,2,2] 3 2 0 3 6 1 9) ≤ 1
 
 
--- THE `isGround` HALF OF THE FUEL LAW — evaluator-checked at `d = 0, 1, 2, 3`.
+-- The `isGround` half of the fuel law — evaluator-checked at `d = 0, 1, 2, 3`.
 --
 -- The minimum ground fuels of the program are
 --
@@ -213,13 +213,13 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 #guard FormalRV.QParam.isGround (Circ.instantiate lookupGenv (lookupAenv [1,2,3,0,3,1,2,2]) 27
          (lookupEnv 3 2 0 3 6 1 9) lookupProg) = false
 
--- THE `d = 2` RELEASE SITES: three measurements, one per internal node, and the TOP one measures
+-- The `d = 2` release sites: three measurements, one per internal node, and the top one measures
 -- `ancBase + 1`, written by a `CCX` controlled by `(ctrl, addrBase + 1)`.  The defect is not a
 -- `d = 1` artifact.
 #guard measuredWires (lookupElab [1,2,3,0] 2 2 0 2 4 1 6) = [2, 2, 3]
 #guard ccxControlsOn 3 (lookupElab [1,2,3,0] 2 2 0 2 4 1 6) = [(6, 1)]
 
--- THE TABLE CENSUS, PINNED.  `tablePop` is the only place `R` depends on the data, so a wrong
+-- The table census, pinned.  `tablePop` is the only place `R` depends on the data, so a wrong
 -- reading of it would silently shift every Clifford count.
 #guard wordPop 2 3 = 2
 #guard wordPop 2 5 = 1
@@ -228,7 +228,7 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 #guard tablePop 2 0 [1,2,3,0] = 0
 #guard tablePop 1 1 [1,1] = 2
 
--- THE IDEAL LOAD IS THE RIGHT FUNCTION, at the demo point: address 1, row `T[1] = 1`, so the
+-- The ideal load is the right function, at the demo point: address 1, row `T[1] = 1`, so the
 -- target wire 2 flips and the control wire 3 is left high.
 #guard (loadAt demoTbl 1 1 0 2 1 3 1 (demoIn 1)) 2 = true
 #guard (loadAt demoTbl 1 1 0 2 1 3 0 (demoIn 0)) 2 = false
@@ -249,8 +249,8 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 #verify_clean FormalRV.Examples.Lookup.Spec.oldChannel_is_the_mixture
 #verify_clean FormalRV.Examples.Lookup.Spec.lookupOLD_S_false_at_demo
 #verify_clean FormalRV.Examples.Lookup.Spec.lookupOLD_S_false_at_a_constant_table
--- THE NEGATIVE CONTROL FOR THE CORRECTED `S` FIELD — the corrected line is not satisfiable for
--- free: the superseded Z-basis release fails it at an INHABITED `W` point (`d = 1`).
+-- The negative control for the corrected `S` field — the corrected line is not satisfiable for
+-- free: the superseded Z-basis release fails it at an inhabited `W` point (`d = 1`).
 #verify_clean FormalRV.Examples.Lookup.Spec.demoRec_zero_is_demoLoad
 #verify_clean FormalRV.Examples.Lookup.Spec.demoRec_indices
 #verify_clean FormalRV.Examples.Lookup.Spec.lookupS_recorded_fails_at_the_old_lowering

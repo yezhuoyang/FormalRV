@@ -19,25 +19,25 @@ open FormalRV.Descent
 def kindLetter : PKind → String
   | .x => "X" | .y => "Y" | .z => "Z"
 
-/-- `Z q[0] Z anc[1]` — each factor NAMES ITS REGISTER.  `Z[0]` would say nothing about what `0` is.
+/-- `Z q[0] Z anc[1]` — each factor names its register.  `Z[0]` would say nothing about what `0` is.
 
-ONE PRINTER, NOT TWO.  `measP`/`frameP` and `RotSym.axis` all carry `List PFactorS`, so one printer
+One printer, not two.  `measP`/`frameP` and `RotSym.axis` all carry `List PFactorS`, so one printer
 serves them, and a joint measurement can mix registers. -/
 def axisOf (P : List PFactorS) : String :=
   String.intercalate " "
     (P.map (fun f => kindLetter f.kind ++ " " ++ f.reg.pretty ++ "[" ++ f.qubit.pretty ++ "]"))
 
-/-- EVERY OPERAND NAMES ITS REGISTER, exactly as a Pauli factor does.  `gate CX[a, b]` would not
+/-- Every operand names its register, exactly as a Pauli factor does.  `gate CX[a, b]` would not
 say that `a` and `b` are qubits; `gate CX q[a], q[b]` does. -/
 def gateOf : GateS → String
-  -- `GateS.I` HAS NO SURFACE FORM and `toQParamPPMAST` never produces one; printed as the identity
+  -- `GateS.I` has no surface form and `toQParamPPMAST` never produces one; printed as the identity
   --   `X` twice would be a lie, so it prints a comment-free no-op the reader rejects loudly.
   | .I         => "gate I q[0]"
   | .X q       => "gate X q[" ++ q.pretty ++ "]"
   | .CX a b    => "gate CX q[" ++ a.pretty ++ "], q[" ++ b.pretty ++ "]"
   | .CCX a b c => "gate CCX q[" ++ a.pretty ++ "], q[" ++ b.pretty ++ "], q[" ++ c.pretty ++ "]"
 
-/-- THE EXPONENT IS PARENTHESISED WHEN IT IS COMPOUND.  `rzRotSym` builds `exp = k+1`, which
+/-- The exponent is parenthesised when it is compound.  `rzRotSym` builds `exp = k+1`, which
 printed as `pi/2^0+1` — and that reads as `(pi/2^0)+1`, a different number.  It happened to
 round-trip only because the whole remainder of the field is the exponent; a reader had no such
 luck. -/
@@ -50,10 +50,10 @@ def expOf (e : GExpr) : String :=
 def rotOf (r : RotSym) : String :=
   "rot " ++ axisOf r.axis ++ " by " ++ (if r.neg then "-" else "") ++ "pi/2^" ++ expOf r.exp
 
-/-- **THE PLACEMENT MAP, PRINTED AS THE READER SPELLS IT.**
+/-- **The placement map, printed as the reader spells it.**
 
-`MapExpr.idM` IS `.gen (.var idxVar)` and `shift(a)` IS `.gen (.add a (.var idxVar))` — the
-binder `#i` is part of the STORED term, not of the surface.  Printing the stored expression whole
+`MapExpr.idM` is `.gen (.var idxVar)` and `shift(a)` is `.gen (.add a (.var idxVar))` — the
+binder `#i` is part of the stored term, not of the surface.  Printing the stored expression whole
 emitted `shift(a + #i)`, which the reader then read as `shift(a + #i)(i) = a + #i + i`: a map that
 means something else, and one whose `#i` the expression reader rejects outright.  The round-trip
 check caught it on the first run. -/
@@ -64,9 +64,9 @@ def mapOf : MapExpr → String
   | .gen e                 => "@ shift(" ++ e.pretty ++ ")"
   | .table _               => "@ id()"
 
-/-- **THE PREDICATE, IN THE SPELLING THE READER ACCEPTS.**
+/-- **The predicate, in the spelling the reader accepts.**
 
-NOT `GPred.pretty`.  That prints `bit k of e`, which `QParamSpec/Parser.lean` RETIRED and now
+Not `GPred.pretty`.  That prints `bit k of e`, which `QParamSpec/Parser.lean` retired and now
 refuses in as many words -- *"`bit k of e` is gone -- it did not say which end `k` counts from"* --
 and it prints `≠` where the reader wants `!=`.  A shared printer emitting text its own reader
 rejects is a printer nobody can round-trip; caught here by the emitter parsing its own output. -/
@@ -79,7 +79,7 @@ def ind (n : Nat) : String := String.ofList (List.replicate n ' ')
 
 /-! ## §2. The body.
 
-A WORKLIST WOULD NOT HELP HERE and structural recursion is right: a `.qppm` body is the PROGRAM's
+A worklist would not help here and structural recursion is right: a `.qppm` body is the PROGRAM's
 shape, so its depth is the program's nesting depth — not one node per instruction.  That is the
 whole difference between this artifact and the flattened one. -/
 
@@ -87,34 +87,34 @@ def renderBody : Nat → QParamPPMAST → List String
   | _, .nop            => []
   | i, .gate g         => [ind i ++ gateOf g]
   | i, .rot r          => [ind i ++ rotOf r]
-  -- `.meas`'s destination is a bare `GExpr`, NOT a `CSite`: a single-wire Z measurement is
-  --   always a source-program RECORD.  Printing it with `CSite.pretty` emitted a bare `0` and the
+  -- `.meas`'s destination is a bare `GExpr`, not a `CSite`: a single-wire Z measurement is
+  --   always a source-program record.  Printing it with `CSite.pretty` emitted a bare `0` and the
   --   round-trip refused it -- the register has to be written here.
   | i, .meas q c       => [ind i ++ "measure Z q[" ++ q.pretty ++ "] -> c[" ++ c.pretty ++ "]"]
   | i, .measP P dst    => [ind i ++ "measure " ++ axisOf P ++ " -> " ++ dst.pretty]
-  -- A RECORD PARITY, in the reader's spelling (`docs/design/RECORD_PARITY_GUARD.md` §4).
+  -- A record parity, in the reader's spelling (`docs/design/RECORD_PARITY_GUARD.md` §4).
   | i, .parityC v n s q d =>
       [ind i ++ "parity " ++ d.pretty ++ " <- ⊕ " ++ v ++ " < " ++ n.pretty ++ " . ("
         ++ s.pretty ++ " ∧ " ++ predOf q ++ ")"]
   | i, .frameP P       => [ind i ++ "frame " ++ axisOf P]
-  -- THE CLIFFORD FRAME NAMES ITS ANGLE.  `frame Z q[0]` is a PAULI update; an S-type one is a
+  -- The Clifford frame names its angle.  `frame Z q[0]` is a Pauli update; an S-type one is a
   --   different group element and must not print the same.
   | i, .frameC r       => [ind i ++ "frame(" ++ (if r.neg then "-" else "") ++ "pi/2^"
                              ++ expOf r.exp ++ ") " ++ axisOf r.axis]
-  -- A MAGIC STATE ARRIVES IN THE RESOURCE REGISTER, ALWAYS.  It is handed over by a factory,
+  -- A magic state arrives in the resource register, always.  It is handed over by a factory,
   --   it is not one of the program's qubits, and an `anc` site is the one a call's `@ shift` does
   --   not move.  There is no `prepare ... -> q[..]` form.
   | i, .prepMagic sp d => [ind i ++ "prepare " ++ sp.pretty ++ " -> anc[" ++ d.pretty ++ "]"]
-  -- THE NINE-SITE `|AutoCCZ⟩`, named by its base site (the OCaml printer's spelling).
+  -- The nine-site `|AutoCCZ⟩`, named by its base site (the OCaml printer's spelling).
   | i, .prepAutoCcz d  => [ind i ++ "prepare |AutoCCZ> -> anc[" ++ d.pretty ++ "]"]
-  -- THE PARAMETRIC ROTATION CARRIES ITS COST ON ITS OWN LINE.  A reader can price it without
+  -- The parametric rotation carries its cost on its own line.  A reader can price it without
   --   knowing a synthesis algorithm, and a checker can hold the program to what it wrote.
-  -- THE SITES ARE NAMED, NOT COUNTED: `anc[lo,hi)` and `c[lo,hi)`, the same half-open form
+  -- The sites are named, not counted: `anc[lo,hi)` and `c[lo,hi)`, the same half-open form
   --   `.qec` uses for `alloc anc[0,5)`.  A count cannot say whether two rotations collide.
-  -- THE SIGN GOES INSIDE `ppmrot(`, immediately before `pi`.  The reader dispatches on the
+  -- The sign goes inside `ppmrot(`, immediately before `pi`.  The reader dispatches on the
   --   literal `"ppmrot("` and then does `l.drop 7`; a sign spelled anywhere outside those
   --   parentheses falls through to the gadget-call catch-all and is reported against the wrong
-  --   production.  It is the rotation's DIRECTION, never part of its cost.
+  --   production.  It is the rotation's direction, never part of its cost.
   | i, .ppmRot ng ax e m al ah cl ch =>
       [ind i ++ "ppmrot(" ++ (if ng then "-" else "") ++ "pi/2^" ++ expOf e ++ ") " ++ axisOf ax
         ++ " with " ++ m.pretty ++ " magic states"
@@ -126,7 +126,7 @@ def renderBody : Nat → QParamPPMAST → List String
   | i, .app a b        => renderBody i a ++ renderBody i b
   | i, .cond c b       =>
       (ind i ++ "when " ++ c.pretty ++ ":") :: renderBody (i + 2) b
-  -- THE NEGATED GUARD, `when !m[k]:` (the OCaml printer's spelling).
+  -- The negated guard, `when !m[k]:` (the OCaml printer's spelling).
   | i, .condNot c b    =>
       (ind i ++ "when !" ++ c.pretty ++ ":") :: renderBody (i + 2) b
   | i, .embed off b    =>
@@ -140,11 +140,11 @@ def renderBody : Nat → QParamPPMAST → List String
   | i, .forRangeDown v hi b =>
       (ind i ++ "for " ++ hi.pretty ++ " > " ++ v ++ " >= 0:") :: renderBody (i + 2) b
   | i, .ite p x y      =>
-      -- `predOf`, not `repr` (which prints the Lean CONSTRUCTOR PATH) and not `GPred.pretty`
-      --   (which prints a RETIRED spelling the reader refuses).
-      -- AN EMPTY BRANCH MUST NOT BE PRINTED AS AN EMPTY BLOCK: a bare `else:` under a one-armed
-      --   `if` produced "`else` has an empty body", refused by the reader.  A `.nop` THEN-branch is
-      --   printed by NEGATING the predicate, which is how `parsePred` stores `not p`.
+      -- `predOf`, not `repr` (which prints the Lean constructor path) and not `GPred.pretty`
+      --   (which prints a retired spelling the reader refuses).
+      -- An empty branch must not be printed as an empty block: a bare `else:` under a one-armed
+      --   `if` produced "`else` has an empty body", refused by the reader.  A `.nop` then-branch is
+      --   printed by negating the predicate, which is how `parsePred` stores `not p`.
       let xs := renderBody (i + 2) x
       let ys := renderBody (i + 2) y
       if xs.isEmpty && ys.isEmpty then []
@@ -159,9 +159,9 @@ def renderGadget (g : PPMGadget) : List String :=
   (("gadget " ++ g.name ++ "(" ++ String.intercalate ", " g.params ++ "):")
     :: renderBody 2 g.body) ++ [""]
 
-/-- **THE ARTIFACT.**  No comments: the owner's directive is that these are read as PROGRAMS.
+/-- **The artifact.**  No comments: the owner's directive is that these are read as programs.
 
-A FILE WITH NO TOP-LEVEL PROGRAM IS A **LIBRARY**, AND IT MUST NOT GROW AN EMPTY ONE.
+A file with no top-level program is a **library**, and it must not grow an empty one.
 `cuccaro.prog`, `gidney.prog`, `modmult.prog` and `primer.prog` define gadgets and nothing else —
 they have no `program` line at all.  Emitting `program[q: …, c: …]:` with nothing under it produced
 a file the reader refused in as many words (*"`program` has an empty body"*), so four of the
@@ -171,9 +171,9 @@ sixteen programs in the tree could not be written down.  The reader has always t
 The widths go with the block, and that is correct: a library has no width.  Its gadgets are
 parametric and take their placement from whoever calls them. -/
 def renderFile (f : QppmFile) : String :=
-  -- THE HEADER CARRIES `amps` AND THE `define` TABLE.  A PRINTER THAT DROPS THEM MAKES
-  --   THE ARTIFACT UNABLE TO RESOLVE ITS OWN SPECS — and the round-trip gate catches it only
-  --   because the READER keeps them, so the two must be restored together.
+  -- The header carries `amps` and the `define` table.  A printer that drops them makes
+  --   The artifact unable to resolve its own specs — and the round-trip gate catches it only
+  --   because the reader keeps them, so the two must be restored together.
   -- Layout is the corpus's: `params`, then `amps` on the next line, then a blank, then the
   --   `define` block, then a blank.  `Lookup.qppm` has both; `PauliLoop.qppm` has defines
   --   and no amps; `Pauli.qppm` has neither.
@@ -188,9 +188,9 @@ def renderFile (f : QppmFile) : String :=
   let body := renderBody 2 f.prog
   let prog := if body.isEmpty then [] else
     ("program[q: " ++ f.qubits.pretty ++ ", c: " ++ f.cwidth.pretty ++ "]:") :: body
-  -- THE QParamSpecPPM BLOCK.  A `.qppm` with no spec claims nothing — and `specPPMCostOK`
-  --   passes VACUOUSLY on a file with no `resource` line — so the printer emits the spec.
-  -- ONE SPEC PER UNIT — the gadgets AND the program, exactly as `.prog` has.  `f.specs` carries
+  -- The QParamSpecPPM block.  A `.qppm` with no spec claims nothing — and `specPPMCostOK`
+  --   passes vacuously on a file with no `resource` line — so the printer emits the spec.
+  -- One spec per unit — the gadgets and the program, exactly as `.prog` has.  `f.specs` carries
   --   each block's lines verbatim; the program reader does not interpret them and neither does the
   --   printer.  The `requires?`/`resource?` fallback prints a file that was built with only
   --   those fields set.

@@ -74,7 +74,7 @@ theorem Capsule.run_leaf {gs : GadgetEnv} {sfuel : Nat} {policy : Synthesis.Poli
   target := Realizes.nop policy genv tfuel cfg st aenv dim env
   approximation := PendingApproximation.push pin c rs Cs hd
 
-/-- Source and target fuel follow their OWN syntax: source `seq` always costs one level;
+/-- Source and target fuel follow their own syntax: source `seq` always costs one level;
 target `appS` costs one only if an `app` node survives. Both resource-state components thread. -/
 theorem Capsule.seq {gs : GadgetEnv} (sfuel : Nat) {policy : Synthesis.Policy}
     {genv : PPMGadgetEnv} (tfuel : Nat) {cfg : Placement} {s₀ s₁ s₂ : Cursor}
@@ -136,7 +136,7 @@ theorem Capsule.close {gs : GadgetEnv} {sfuel : Nat} {policy : Synthesis.Policy}
     have hh := PendingApproximation.empty_iff.mp h
     simpa only [ApproxLowersUpToJunkOn, c_eval_useq, c_eval] using! hh
 
-/-- A closed top-level capsule yields successful ACTUAL compilation and interpretation, with
+/-- A closed top-level capsule yields successful actual compilation and interpretation, with
 its already-constructed bound. Source calls are interpreted through the existing elaborator. -/
 theorem Closed.correct {gs : GadgetEnv} {sfuel : Nat} {policy : Synthesis.Policy}
     {rawGenv genv : PPMGadgetEnv} {tfuel : Nat} {ab mb ma : GExpr} {after : Cursor}

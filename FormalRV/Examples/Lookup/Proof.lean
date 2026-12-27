@@ -75,13 +75,13 @@ theorem find_xorLow :
                     (SExpr.app "bit"
                       [SExpr.var "y", (SExpr.var "k").sub (SExpr.lit 1)])))) }) := rfl
 
-/-- **THE PROGRAM `lookup`, PINNED — AND THE `cb` ARGUMENT IS NOT WHAT THE TEXT SAYS.**
+/-- **The program `lookup`, pinned — and the `cb` argument is not what the text says.**
 
 `Lookup.prog:26` reads `unaryQROMCoh(d, W, addrBase, ancBase, posBase, posStride, ctlW, 0, 0, 0)`
-— the last argument, `cb`, is written `0`.  The PARSE below carries `ctlW + 1`: the reader injects
+— the last argument, `cb`, is written `0`.  The parse below carries `ctlW + 1`: the reader injects
 the unit's declared `q:` width (`program lookup[q: ctlW + 1, …]`) into the record-base argument, so
-the record band of the whole program is `[ctlW + 1, ctlW + 2^d - 1]` and NOT `[0, 2^d - 2]`.
-Read the argument off THIS theorem, never off the `.prog` line. -/
+the record band of the whole program is `[ctlW + 1, ctlW + 2^d - 1]` and not `[0, 2^d - 2]`.
+Read the argument off this theorem, never off the `.prog` line. -/
 theorem lkProgC_pin :
     lkProgC =
       .seq (Circ.X (.var "ctlW"))
@@ -92,11 +92,11 @@ theorem lkProgC_pin :
 
 /-! ### §2b The record slots the file measures into
 
-A record slot is an INDEX EXPRESSION, and `Circ.toBaseCom` does NOT shift it by the caller's
+A record slot is an index expression, and `Circ.toBaseCom` does not shift it by the caller's
 offset (`CircBaseComBridge.measure_toBaseCom`: `Com.meas (off + q) (X (c.eval env aenv)) cskip`).
 So the record wire really is `cb + 2^d - 2` on the nose, and §4 is about what that means. -/
 
-/-- every `measure`'s RECORD index in a circuit, in source order. -/
+/-- every `measure`'s record index in a circuit, in source order. -/
 def recSlots : Circ → List GExpr
   | .measure _ r        => [r]
   | .seq a b            => recSlots a ++ recSlots b
@@ -114,12 +114,12 @@ def recSlots : Circ → List GExpr
 def lkSegBody : Circ :=
   ((lkGadgets.find? (fun g => g.name == "unaryQROMSegCoh")).map (·.body)).getD Circ.skip
 
-/-- **THE RECORD SLOT, READ OFF THE PARSE.**  `(cb + 2^d) - 2`, and the subtraction is
+/-- **The record slot, read off the parse.**  `(cb + 2^d) - 2`, and the subtraction is
     `Nat` monus, exactly as `GExpr.sub` evaluates it.
 
-    ONE slot, because `recSlots` does NOT follow a `.call` — the block's two recursive calls are
+    One slot, because `recSlots` does not follow a `.call` — the block's two recursive calls are
     still `Circ.call` here (`a-caller-cites-the-callee-never-inlines-it`), and their record slots
-    ride in the `cb` ARGUMENT (`cb` and `(cb + 2^(d-1)) - 1`).  Unrolled, a depth-`d` instance
+    ride in the `cb` argument (`cb` and `(cb + 2^(d-1)) - 1`).  Unrolled, a depth-`d` instance
     measures into `2^d - 1` distinct wires — which is the `c: cb + 2^d - 1` the header declares. -/
 theorem lkSeg_recSlots :
     recSlots lkSegBody
@@ -135,9 +135,9 @@ abbrev lkRecSlot : GExpr := ((GExpr.var "cb").add ((GExpr.lit 2).pow (GExpr.var 
 
 /-! ## §3 The spec half — and all three blocks land on `specTriple`'s `none` arm
 
-**THIS IS THE STRUCTURAL FACT THE WHOLE LANE TURNS ON.**  `specTriple` dispatches on
-`Assertion.asWriter ensures`: `some w` is band STABILISATION (`satisfiesWriter`, five drivers in
-`FormalRV/QParamSpec/Basis/Rail.lean`); `none` is a FULL `dim`-wide DENSITY EQUALITY.  Every `ensures` here is a
+**This is the structural fact the whole lane turns on.**  `specTriple` dispatches on
+`Assertion.asWriter ensures`: `some w` is band stabilisation (`satisfiesWriter`, five drivers in
+`FormalRV/QParamSpec/Basis/Rail.lean`); `none` is a full `dim`-wide density equality.  Every `ensures` here is a
 `Ket.sum` (`Σ k < 2^d . α(k) * …`), never a bare `Writer`, so `asWriter` is `none` and all three
 rows are equalities.  `specTriple_of_basis_relabel` does not apply and cannot be made to. -/
 
@@ -160,7 +160,7 @@ theorem lkCoh_ensures_is_not_a_writer :
 theorem lkSeg_ensures_is_not_a_writer :
     (lkSegReq.ensures.bind Assertion.asWriter).isSome = false := rfl
 
-/-- …and all three assertions ARE present, so `specTriple` does not fall into its `False` arm. -/
+/-- …and all three assertions are present, so `specTriple` does not fall into its `False` arm. -/
 theorem lk_assertions_present :
     (lkLookupReq.assumes.isSome && lkLookupReq.ensures.isSome
       && lkCohReq.assumes.isSome && lkCohReq.ensures.isSome
@@ -174,22 +174,22 @@ theorem lk_outcomes_none :
 /-! ## §4 Two parameter points the `requires` admits and the row is false at
 
 Both are the shape `measuring-specs-omit-their-wire-separation-precondition` names: a record slot
-lives on a WIRE, and no clause of these `requires` compares the record band against the `q:` band.
+lives on a wire, and no clause of these `requires` compares the record band against the `q:` band.
 `checkFile` cannot catch it — clause (2b) checks slots against `c:`, clause (3) checks wires
 against `q:`, and the two index spaces are never compared. -/
 
-/-- an ARRAY read, as a value — the arm `FormalRV/QParamSpec/Basis/Rail.lean`'s `valN_*` family does not carry. -/
+/-- an array read, as a value — the arm `FormalRV/QParamSpec/Basis/Rail.lean`'s `valN_*` family does not carry. -/
 theorem valN_idx (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (i : SExpr) (j : Nat)
     (hi : SExpr.evalF de f c i = ((j : Nat) : ℂ)) :
     SExpr.evalF de f c (SExpr.idx nm i) = c.lookupArr nm j := by
   simp only [SExpr.evalF]
   rw [valN_toN hi]
 
-/-- the table every witness below uses: `T ≡ 1`, so `T[k] < 2^W` holds and the circuit is NOT the
+/-- the table every witness below uses: `T ≡ 1`, so `T[k] < 2^W` holds and the circuit is not the
     identity (one `CX` per address — `T = 0` would make the whole lane vacuously true). -/
 abbrev lkT : ℕ → ℂ := fun _ => ((1 : Nat) : ℂ)
 
-/-- **WITNESS A — `lookup`'s RECORD BAND ESCAPES `dim`.**
+/-- **Witness A — `lookup`'s record band escapes `dim`.**
     `d = 1, W = 2, addrBase = 0, ancBase = 1, posBase = 2, posStride = 1, ctlW = 4, dim = 5`. -/
 abbrev lkOverflowCtx : Ctx :=
   { vars := [("d", ((1:Nat):ℂ)), ("W", ((2:Nat):ℂ)), ("addrBase", ((0:Nat):ℂ)),
@@ -197,16 +197,16 @@ abbrev lkOverflowCtx : Ctx :=
              ("ctlW", ((4:Nat):ℂ)), ("dim", ((5:Nat):ℂ))],
     arrs := [("T", lkT)] }
 
-/-- the corresponding CIRCUIT environment — the same numbers on the `VarEnv` side, with `cb`
+/-- the corresponding circuit environment — the same numbers on the `VarEnv` side, with `cb`
     at the value `lkProgC_pin` shows the parser injects: `ctlW + 1 = 5`. -/
 abbrev lkOverflowEnv : VarEnv :=
   [("d", 1), ("W", 2), ("addrBase", 0), ("ancBase", 1), ("posBase", 2), ("posStride", 1),
    ("ctlW", 4), ("cb", 5)]
 
-/-- **THE RECORD WIRE IS `5`, AND `dim` IS `5`.**  `pad_u dim n M = 0` for `dim ≤ n`
+/-- **The record wire is `5`, and `dim` is `5`.**  `pad_u dim n M = 0` for `dim ≤ n`
     (`GateMatricesAndPadding.pad_u_ill_typed`), so at this point the lowered channel's `cif` reads
-    a ZERO projector, `c_eval C ρ` is the ZERO matrix, and the block's `ensures` is a norm-1 pure
-    state.  The row is FALSE here, not merely unproved. -/
+    a zero projector, `c_eval C ρ` is the zero matrix, and the block's `ensures` is a norm-1 pure
+    state.  The row is false here, not merely unproved. -/
 theorem lkLookup_record_wire_is_dim :
     lkRecSlot.eval lkOverflowEnv [] = 5 ∧ ((5 : Nat) : ℂ) = lkOverflowCtx.lookupVar "dim" := by
   constructor
@@ -224,8 +224,8 @@ theorem lkLookup_repair_excludes_the_overflow :
     ((GExpr.var "ctlW").add ((GExpr.lit 2).pow (GExpr.var "d"))).eval lkOverflowEnv [] = 6
       ∧ lkRecSlot.eval lkOverflowEnv [] = 5 := ⟨rfl, rfl⟩
 
-/-- **WITNESS B — `unaryQROMSegCoh`'s RECORD WIRE *IS* `addrBase`.**  Its `requires` bounds the
-    record band from ABOVE (`cb + 2^d - 1 ≤ dim`) and never from BELOW, so `cb = 0` is admitted and
+/-- **Witness B — `unaryQROMSegCoh`'s record wire *is* `addrBase`.**  Its `requires` bounds the
+    record band from above (`cb + 2^d - 1 ≤ dim`) and never from below, so `cb = 0` is admitted and
     the record wire `cb + 2^d - 2 = 0` is the address band's own wire. -/
 abbrev lkCollideCtx : Ctx :=
   { vars := [("d", ((1:Nat):ℂ)), ("W", ((2:Nat):ℂ)), ("addrBase", ((0:Nat):ℂ)),
@@ -239,7 +239,7 @@ abbrev lkCollideEnv : VarEnv :=
   [("d", 1), ("W", 2), ("addrBase", 0), ("ancBase", 1), ("posBase", 2), ("posStride", 1),
    ("segLen", 2), ("segStride", 0), ("ctlW", 4), ("cb", 0), ("base", 0), ("tOff", 0)]
 
-/-- the record wire and the address band's wire are the SAME wire, `0`. -/
+/-- the record wire and the address band's wire are the same wire, `0`. -/
 theorem lkSeg_record_wire_collides_with_addr :
     lkRecSlot.eval lkCollideEnv [] = (GExpr.var "addrBase").eval lkCollideEnv [] := rfl
 
@@ -247,7 +247,7 @@ theorem lkSeg_record_wire_collides_with_addr :
 
 `lookup` calls `unaryQROMCoh` at `cb = ctlW + 1` (§2, `lkProgC_pin`).  `unaryQROMCoh`'s last
 `requires` conjunct bounds the record band by `cb + 2^d - 1 ≤ dim`.  `lookup`'s last conjunct
-drops the `cb` — it reads `2^d - 1 ≤ dim`.  So the program's precondition does NOT discharge its
+drops the `cb` — it reads `2^d - 1 ≤ dim`.  So the program's precondition does not discharge its
 gadget's, and Witness A above is exactly the gap. -/
 
 /-- the `∧`-spine of a parsed `requires`, left to right. -/
@@ -256,9 +256,9 @@ def conjuncts : SProp' → List SProp'
   | p        => [p]
 
 theorem lkLookup_requires_arity : (conjuncts lkLookupReq.requires).length = 9 := rfl
-/-- ✅ **10, NOT 9, SINCE THE `ctlW < cb` REPAIR.**  `unaryQROMCoh` calls `unaryQROMSegCoh` and
+/-- ✅ **10, not 9, since the `ctlW < cb` repair.**  `unaryQROMCoh` calls `unaryQROMSegCoh` and
     passes its own `cb` straight through, but its `requires` did not imply the callee's.
-    Five of the six missing clauses ARE derivable from what it already had (with `segLen := W`,
+    Five of the six missing clauses are derivable from what it already had (with `segLen := W`,
     `segStride := 0`: `1 ≤ segLen` is `1 ≤ W`; `posSeg = posAt` because `m % W = m` for `m < W`;
     and `ancBase + d ≤ posBase ≤ posBase + posStride*W ≤ ctlW < dim` gives the other three).
     **`ctlW < cb` was the one that was not** — satisfiable at `cb = 0`, where the record band
@@ -338,7 +338,7 @@ theorem lkCoh_requires_holds_at_the_separated_point :
   · exact holds_le _ _ _ _ _ 4 4
       (evalF_add_nat _ _ _ _ _ 2 2 hpb (evalF_mul_nat _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 4 6 hcw hdim (by omega)
-  -- ✅ the `ctlW < cb` repair: the record band starts ABOVE the quantum band.  `4 < 5` here,
+  -- ✅ the `ctlW < cb` repair: the record band starts above the quantum band.  `4 < 5` here,
   --    and `cb = ctlW + 1` is what `lkProgC_pin` shows the reader actually injects.
   · exact holds_lt _ _ _ _ _ 4 5 hcw hcb (by omega)
   · exact holds_le _ _ _ _ _ 6 6
@@ -348,30 +348,30 @@ theorem lkCoh_requires_holds_at_the_separated_point :
 
 /-! ## §5 What remains, measured — and it is not effort
 
-**THE CIRCUIT IS RIGHT.**  Density-matrix simulation of all three blocks exactly as
-`Circ.toBaseCom` lowers them (record wire = `cb + 2^d - 2`, NOT shifted by `off`; `c_eval` per
+**The circuit is right.**  Density-matrix simulation of all three blocks exactly as
+`Circ.toBaseCom` lowers them (record wire = `cb + 2^d - 2`, not shifted by `off`; `c_eval` per
 `c_eval` in `FormalRV/Core/DensitySem.lean`) at `d = 1` and `d = 2`, `u ∈ {0,1}`, every `y < 2^W`, and real/complex `α`:
-the marginal on the wires the `ensures` NAMES matches the target to `≤ 3.4e-16` in every case.
+the marginal on the wires the `ensures` names matches the target to `≤ 3.4e-16` in every case.
 Controls: dropping the `when` block, dropping only its `CZ`, dropping only its `X`, dropping the
 `CCX`, and swapping the table each break that marginal (errors `2.5e-01`–`5.0e-01`).
 
-**AND THE OBLIGATION IS THE `none` ARM (§3), WHICH IS A FULL `dim`-WIDE EQUALITY.**  The same
-simulation gives, at every point tested: FULL `|diff|_max = 2.5e-01` (d=1) / `2.19e-01` (d=2), with
-the record band MAXIMALLY MIXED — `diag = [0.5, 0.5]` at `d = 1` (one record wire) and
+**And the obligation is the `none` arm (§3), which is a full `dim`-wide equality.**  The same
+simulation gives, at every point tested: full `|diff|_max = 2.5e-01` (d=1) / `2.19e-01` (d=2), with
+the record band maximally mixed — `diag = [0.5, 0.5]` at `d = 1` (one record wire) and
 `diag = [0.125]*8` at `d = 2` (three record wires).  `Assertion.toVec` pads every unnamed wire with
-`|0⟩`, so the target is pure on the record band and the equality is FALSE — for the same root cause
+`|0⟩`, so the target is pure on the record band and the equality is false — for the same root cause
 already recorded for `gadgetPaper`, `gidneyAddMeasured` and `gidneyMeasReverse`.
 
-⇒ **ALL THREE ROWS ARE BLOCKED ON ONE THING: `specTriple`'s `none` arm.**  `QParamMeaning.lean`
+⇒ **all three rows are blocked on one thing: `specTriple`'s `none` arm.**  `QParamMeaning.lean`
 names the fix (`specTripleStabilises`, "stabilised by the projector on the wires the assertion
 names") and never built it; `QParamAst.lean` §5's `Ket.wires` is its first ingredient and now
 exists.  Nothing in this lane can move until that arm changes — and no per-lane workaround should
 be attempted, because the arm is one semantics, not a rail.
 
-**THE ONE SLICE THAT IS TRUE AS WRITTEN.**  `unaryQROMSegCoh`'s `requires` does NOT contain
+**The one slice that is true as written.**  `unaryQROMSegCoh`'s `requires` does not contain
 `1 ≤ d` (its two siblings both do — see `lkSeg_requires_has_no_lower_bound_on_d`).  At `d = 0` the
-body takes the `else` branch, which is a pure `CX` fold with NO `measure`, so the record band stays
-`|0…0⟩` and the FULL equality holds EXACTLY (simulated: `0.000e+00` at every `u`, `y`).  That is
+body takes the `else` branch, which is a pure `CX` fold with no `measure`, so the record band stays
+`|0…0⟩` and the full equality holds exactly (simulated: `0.000e+00` at every `u`, `y`).  That is
 the only parameter slice of this lane provable against the arm as it stands, and it is the base
 case of the recursion, not the row. -/
 
@@ -381,7 +381,7 @@ theorem lkSeg_requires_has_no_lower_bound_on_d :
     (conjuncts lkSegReq.requires).head?
       = some (SProp'.cmp CmpOp.le (SExpr.lit 1) (SExpr.var "W")) := rfl
 
-/-- …while both of its callers DO demand `1 ≤ d`. -/
+/-- …while both of its callers do demand `1 ≤ d`. -/
 theorem lkLookup_and_lkCoh_require_one_le_d :
     (conjuncts lkLookupReq.requires).head?
         = some (SProp'.cmp CmpOp.le (SExpr.lit 1) (SExpr.var "d"))
@@ -498,7 +498,7 @@ theorem bodyComg_pure (dim an ct ad : Nat) (x : Matrix (Fin (2 ^ dim)) (Fin 1) �
           (c_eval (Com.embedU (BaseUCom.H ad)) (x * xᴴ)))) = _
   rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, hb]
 
-/-- the `when` body's `CZ` is a RELATIVE phase; this is the identity that cancels it:
+/-- the `when` body's `CZ` is a relative phase; this is the identity that cancels it:
     `Bd · X_r · Bd = X_r`. -/
 theorem recC5g (dim an ct ad r : Nat) (han : an < dim) (hct : ct < dim) (had : ad < dim)
     (hr : r < dim) (h1 : ct ≠ ad) (h2 : ct ≠ an) (h3 : ad ≠ an)

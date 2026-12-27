@@ -51,7 +51,7 @@ set_option maxHeartbeats 1000000
 /-! ## §1. The numeric measurements.
 
 `uc_eval` is `noncomputable`, so the matrices cannot be `#eval`ed.  What determines every
-statement below is the INDEX arithmetic, and that is fully computable — so it is measured here
+statement below is the index arithmetic, and that is fully computable — so it is measured here
 first, kernel-checked, before any proof is attempted. -/
 
 /-! ### §1.1 The SWAP pairs the real guard `i + i + 1 < n` actually emits. -/
@@ -60,7 +60,7 @@ first, kernel-checked, before any proof is attempted. -/
 def swapPairs (n : Nat) : List (Nat × Nat) :=
   (List.range n).filterMap (fun i => if i + i + 1 < n then some (i, n - 1 - i) else none)
 
-/-- **MEASUREMENT 1a.**  `n = 1` emits NOTHING (the cascade is `SKIP`); `n = 2,3` emit one pair;
+/-- **Measurement 1a.**  `n = 1` emits nothing (the cascade is `SKIP`); `n = 2,3` emit one pair;
 `n = 4,5` two; `n = 6` three.  In particular the guard stops at `⌊n/2⌋` pairs and never emits a
 self-swap `SWAP i i`. -/
 example : swapPairs 0 = [] := by decide
@@ -75,26 +75,26 @@ example : swapPairs 6 = [(0, 5), (1, 4), (2, 3)] := by decide
 
 `applySwapsFrom n 0` is the repo's own proven Boolean-function model of the cascade
 (`bit_reversal_swaps_acts_on_f_to_vec`).  Composing it with the MSB encoder gives the cascade's
-action on NUMERIC basis indices; `bitReverseVal n` is `revPerm`'s. -/
+action on numeric basis indices; `bitReverseVal n` is `revPerm`'s. -/
 
 /-- The index permutation the real SWAP cascade induces (through the MSB encoder), stated on the
-REAL `applySwapsFrom`.  `applySwapsFrom` is well-founded-recursive, so this form is only
+real `applySwapsFrom`.  `applySwapsFrom` is well-founded-recursive, so this form is only
 `#guard`-checkable (evaluator), not `decide`-checkable (kernel). -/
 def cascadePermReal (n : Nat) : List Nat :=
   (List.range (2 ^ n)).map
     (fun v => funbool_to_nat n (FormalRV.SQIRPort.applySwapsFrom n 0 (nat_to_funbool n v)))
 
-/-- The same permutation via the repo's own PROVEN closed form for the cascade,
+/-- The same permutation via the repo's own proven closed form for the cascade,
 `SQIRPort.applySwapsFrom_apply : applySwapsFrom n 0 f i = f (n-1-i)` (for `i < n`).  This form
-IS kernel-reducible, so the `n = 0..4` checks below are `by decide`. -/
+is kernel-reducible, so the `n = 0..4` checks below are `by decide`. -/
 def cascadePerm (n : Nat) : List Nat :=
   (List.range (2 ^ n)).map (fun v => funbool_to_nat n (fun i => nat_to_funbool n v (n - 1 - i)))
 
 /-- The index permutation `revPerm n` induces. -/
 def revPermPerm (n : Nat) : List Nat := (List.range (2 ^ n)).map (bitReverseVal n)
 
-/-- **MEASUREMENT 1b — THE HEADLINE MEASUREMENT (kernel-checked).**  The wire-reversing SWAP
-cascade and the bit-reversing index permutation are THE SAME PERMUTATION, at every `n = 0..4`.
+/-- **Measurement 1b — the headline measurement (kernel-checked).**  The wire-reversing SWAP
+cascade and the bit-reversing index permutation are the same permutation, at every `n = 0..4`.
 (A priori they need not have been: one reverses wires, the other reverses bits of the numeric
 index.  They coincide precisely because `uc_eval` reads wire `q` as bit `n-1-q`.) -/
 example : cascadePerm 0 = revPermPerm 0 := by decide
@@ -103,7 +103,7 @@ example : cascadePerm 2 = revPermPerm 2 := by decide
 example : cascadePerm 3 = revPermPerm 3 := by decide
 example : cascadePerm 4 = revPermPerm 4 := by decide
 
-/-! **MEASUREMENT 1b′ — the same, on the LITERAL `applySwapsFrom` object** (evaluator, `n = 0..5`),
+/-! **Measurement 1b′ — the same, on the literal `applySwapsFrom` object** (evaluator, `n = 0..5`),
 so the `decide`-friendly reformulation above is not taken on faith. -/
 #guard cascadePermReal 0 == revPermPerm 0
 #guard cascadePermReal 1 == revPermPerm 1
@@ -126,8 +126,8 @@ example : cascadePerm 4 = [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15]
 def ladderTriples (n t : Nat) : List (Nat × Nat × Nat) :=
   (List.range' (t + 1) (n - (t + 1))).map (fun j => (j, t, j - t))
 
-/-- **MEASUREMENT 1c.**  The ladder for target `t` uses controls `t+1 … n−1` with exponents
-`1 … n−1−t`; the top target `t = n−1` emits NO rotation at all (just its `H`). -/
+/-- **Measurement 1c.**  The ladder for target `t` uses controls `t+1 … n−1` with exponents
+`1 … n−1−t`; the top target `t = n−1` emits no rotation at all (just its `H`). -/
 example : ladderTriples 3 0 = [(1, 0, 1), (2, 0, 2)] := by decide
 example : ladderTriples 3 1 = [(2, 1, 1)] := by decide
 example : ladderTriples 3 2 = [] := by decide
@@ -140,12 +140,12 @@ example : ladderTriples 4 1 = [(2, 1, 1), (3, 1, 2)] := by decide
 def msbSupport (n j t : Nat) : List Nat :=
   (List.range (2 ^ n)).filter (fun v => v.testBit (n - 1 - j) && v.testBit (n - 1 - t))
 
-/-- LSB-convention (rotation-IR) support on the SAME wire labels: wire `q` is bit `q`. -/
+/-- LSB-convention (rotation-IR) support on the same wire labels: wire `q` is bit `q`. -/
 def lsbSupport (n j t : Nat) : List Nat :=
   (List.range (2 ^ n)).filter (fun w => w.testBit j && w.testBit t)
 
-/-- **MEASUREMENT 1d.**  For EVERY `(j,t)` the real ladder uses at `n = 3` and `n = 4`,
-`bitReverseVal n` maps the MSB support onto the LSB support as a SET.  (Sorted, because the
+/-- **Measurement 1d.**  For every `(j,t)` the real ladder uses at `n = 3` and `n = 4`,
+`bitReverseVal n` maps the MSB support onto the LSB support as a set.  (Sorted, because the
 `filter`/`map` orders differ.) -/
 def supportTransported (n j t : Nat) : Bool :=
   ((msbSupport n j t).map (bitReverseVal n)).all (fun x => (lsbSupport n j t).contains x)
@@ -161,7 +161,7 @@ def supportTransported (n j t : Nat) : Bool :=
 #guard supportTransported 4 3 1
 #guard supportTransported 4 3 2
 
-/-- The supports are genuinely DIFFERENT sets — so the conjugation is doing work at the real
+/-- The supports are genuinely different sets — so the conjugation is doing work at the real
 angles too, not only at the banded circuit's `−π/2`. -/
 example : msbSupport 3 1 0 = [6, 7] := by decide
 example : lsbSupport 3 1 0 = [3, 7] := by decide
@@ -178,7 +178,7 @@ def hadFlipOK (n q : Nat) : Bool :=
 def hadSignOK (n q : Nat) : Bool :=
   (List.range (2 ^ n)).all (fun v => v.testBit (n - 1 - q) == (bitReverseVal n v).testBit q)
 
-/-! **MEASUREMENT 1e.**  Both hold at every wire of `n = 1, 2, 3`. -/
+/-! **Measurement 1e.**  Both hold at every wire of `n = 1, 2, 3`. -/
 #guard hadFlipOK 1 0
 #guard hadSignOK 1 0
 #guard hadFlipOK 2 0
@@ -194,11 +194,11 @@ def hadSignOK (n q : Nat) : Bool :=
 
 /-! ## §2. Target 1 — the real bit-reversal cascade is `revPerm`.
 
-The measurement (§1.2) said the two permutations coincide.  Here it is proved, for the REAL
+The measurement (§1.2) said the two permutations coincide.  Here it is proved, for the real
 `FormalRV.SQIRPort.bit_reversal_swaps n`, using the repo's own proven basis action
 `bit_reversal_swaps_acts_on_f_to_vec` and its closed form `applySwapsFrom_apply`. -/
 
-/-- The MSB encoding of the wire-reversed Boolean function IS the bit reversal of the encoding.
+/-- The MSB encoding of the wire-reversed Boolean function is the bit reversal of the encoding.
 This is the whole content of "a SWAP cascade reverses wires, `revPerm` reverses index bits, and
 they agree". -/
 theorem funbool_to_nat_applySwapsFrom (n : Nat) (f : Nat → Bool) :
@@ -208,12 +208,12 @@ theorem funbool_to_nat_applySwapsFrom (n : Nat) (f : Nat → Bool) :
   refine funbool_to_nat_congr n _ _ (fun i hi => ?_)
   rw [FormalRV.SQIRPort.applySwapsFrom_apply n f i hi, funbool_to_nat_testBit n f i hi]
 
-/-- **TARGET 1, CLOSED.**  `uc_eval` of the REAL bit-reversal SWAP cascade is EXACTLY the
+/-- **Target 1, closed.**  `uc_eval` of the real bit-reversal SWAP cascade is exactly the
 bit-reversal permutation matrix `revPerm n` that `Descent/DictionaryLeg.lean`'s entire dictionary
 conjugates by — no conjugation, no scalar, no phase.
 
 Consequence (used in §5): the `bit_reversal_swaps` sitting at the front of `real_QFTinv_layer`
-CANCELS one side of the dictionary's conjugation. -/
+cancels one side of the dictionary's conjugation. -/
 theorem bit_reversal_swaps_eq_revPerm (n : Nat) (hn : 0 < n) :
     (uc_eval (FormalRV.SQIRPort.bit_reversal_swaps n : BaseUCom n) : Square n) = revPerm n := by
   refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
@@ -225,10 +225,10 @@ theorem bit_reversal_swaps_eq_revPerm (n : Nat) (hn : 0 < n) :
 /-! ## §3. Target 2 — the per-gate dictionary at the real ladder's angles.
 
 `DictionaryLeg.controlled_Rz_dictionary` is stated for an arbitrary real `lam`.  Instantiating it
-at the angle the REAL ladder uses, `lam = −(π / 2^(j−t))`, is the per-gate dictionary entry for
+at the angle the real ladder uses, `lam = −(π / 2^(j−t))`, is the per-gate dictionary entry for
 `inverse_qft_phase_ladder`. -/
 
-/-- **TARGET 2, CLOSED.**  The per-gate dictionary entry AT THE REAL LADDER'S GATES: control
+/-- **Target 2, closed.**  The per-gate dictionary entry at the real ladder's gates: control
 `j`, target `t`, angle `−π/2^(j−t)`.  Same wire labels on both sides, same bit-reversal
 conjugation, no extra phase. -/
 theorem ladder_gate_dictionary (n j t : Nat) (ht : t < n) (hj : j < n) (hjt : t < j) :
@@ -242,12 +242,12 @@ theorem ladder_gate_dictionary (n j t : Nat) (ht : t < n) (hj : j < n) (hjt : t 
 /-! ## §4. Target 3 — the real ladder.
 
 `ControlledRzCommute.inverse_qft_phase_ladder_uc_eval_fold` (the repo's own, already gated)
-unfolds the REAL ladder to `uc_eval (H t)` times an identity-seeded left-multiplying `foldl` of
+unfolds the real ladder to `uc_eval (H t)` times an identity-seeded left-multiplying `foldl` of
 its `controlled_Rz` gates.  Conjugation by `revPerm` is multiplicative
 (`DictionaryLeg.revPerm_conj_mul`), so it passes through that fold. -/
 
-/-- The LSB-convention (rotation-IR) twin of the real ladder's rotation fold, as a PLAIN MATRIX
-EXPRESSION (not a circuit): the same `List.range'`, the same order, the same left-multiplying
+/-- The LSB-convention (rotation-IR) twin of the real ladder's rotation fold, as a plain matrix
+expression (not a circuit): the same `List.range'`, the same order, the same left-multiplying
 `foldl`, with `Dictionary.cphaseLSB` in place of `uc_eval ∘ controlled_Rz`. -/
 noncomputable def ladderFoldLSB (n t : Nat) : Square n :=
   (List.range' (t + 1) (n - (t + 1))).foldl
@@ -282,9 +282,9 @@ theorem mem_ladder_range (n t : Nat) (ht : t < n) :
   rw [List.mem_range'_1] at hk
   omega
 
-/-- **TARGET 3, CLOSED — THE REAL LADDER.**  `uc_eval` of the REAL
+/-- **Target 3, closed — the real ladder.**  `uc_eval` of the real
 `FormalRV.SQIRPort.inverse_qft_phase_ladder n t` is the bit-reversal conjugate of its
-LSB-convention twin, with ONE explicit real scalar `√2/2` (the ladder's single Hadamard; the
+LSB-convention twin, with one explicit real scalar `√2/2` (the ladder's single Hadamard; the
 rotation IR carries that factor in its global phase instead).  Wire labels are unchanged on both
 sides and there is no extra phase. -/
 theorem inverse_qft_phase_ladder_dictionary (n t : Nat) (ht : t < n) :
@@ -307,10 +307,10 @@ theorem inverse_qft_phase_ladder_dictionary (n t : Nat) (ht : t < n) :
 /-! ## §5. Target 4 — `real_QFTinv_layer`, and the cancellation.
 
 `real_QFTinv_layer n = bit_reversal_swaps n ; countdown n n`.  §4 transports every ladder in the
-countdown; §2 says the leading SWAP cascade IS `revPerm n`, so the conjugation's RIGHT `revPerm`
-is annihilated by it.  The layer therefore has a SINGLE `revPerm` on the left. -/
+countdown; §2 says the leading SWAP cascade is `revPerm n`, so the conjugation's right `revPerm`
+is annihilated by it.  The layer therefore has a single `revPerm` on the left. -/
 
-/-- The LSB-convention twin of the countdown, as a PLAIN MATRIX EXPRESSION (not a circuit):
+/-- The LSB-convention twin of the countdown, as a plain matrix expression (not a circuit):
 ladders for targets `k−1 … 0`, each `hadSum` times its rotation fold, in the order
 `uc_eval` composes them. -/
 noncomputable def countdownLSB (n : Nat) : Nat → Square n
@@ -337,11 +337,11 @@ theorem countdown_dictionary (n : Nat) (hn : 0 < n) :
       congr 1
       ring
 
-/-- **TARGET 4, CLOSED — THE REAL `real_QFTinv_layer`.**
+/-- **Target 4, closed — the real `real_QFTinv_layer`.**
 
     uc_eval (real_QFTinv_layer n) = (√2/2)^n • (revPerm n * countdownLSB n n)
 
-Note the ASYMMETRY: a single `revPerm` on the LEFT, none on the right.  That is not a
+Note the asymmetry: a single `revPerm` on the left, none on the right.  That is not a
 simplification — it is the circuit's own `bit_reversal_swaps` cancelling the conjugation's right
 factor, which is exactly what §2 makes available.  The scalar is one `√2/2` per Hadamard, i.e.
 one per target, i.e. `n` of them. -/
@@ -358,15 +358,15 @@ theorem real_QFTinv_layer_dictionary (n : Nat) (hn : 0 < n) :
 would then just say "the layer equals its LSB twin up to a scalar").  It is not: measured first,
 then proved. -/
 
-/-- **MEASUREMENT 1f.**  `bitReverseVal n 1 = 2^(n−1) ≠ 1` for `n ≥ 2`, so `revPerm n ≠ 1`. -/
+/-- **Measurement 1f.**  `bitReverseVal n 1 = 2^(n−1) ≠ 1` for `n ≥ 2`, so `revPerm n ≠ 1`. -/
 example : bitReverseVal 2 1 = 2 := by decide
 example : bitReverseVal 3 1 = 4 := by decide
 example : bitReverseVal 4 1 = 8 := by decide
 example : bitReverseVal 5 1 = 16 := by decide
 
-/-- **NON-TRIVIALITY.**  For `n ≥ 2` the bit-reversal permutation is NOT the identity matrix, so
+/-- **Non-triviality.**  For `n ≥ 2` the bit-reversal permutation is not the identity matrix, so
 the single leading `revPerm n` in `real_QFTinv_layer_dictionary` is genuine content: the real
-inverse-QFT layer is NOT its LSB-convention twin up to a scalar. -/
+inverse-QFT layer is not its LSB-convention twin up to a scalar. -/
 theorem revPerm_ne_one (n : Nat) (hn : 2 ≤ n) : revPerm n ≠ (1 : Square n) := by
   have h1 : (1 : Nat) < 2 ^ n :=
     lt_of_lt_of_le (by norm_num) (Nat.pow_le_pow_right (by norm_num) hn)

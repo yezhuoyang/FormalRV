@@ -74,7 +74,7 @@ theorem CCX_target_inj {a b t a' b' t' : Nat}
   simp only [BaseUCom.CCX, BaseUCom.H, UCom.seq.injEq, UCom.app1.injEq] at h
   exact h.1.1.2
 
-/-- A unitary leaf that is not a Toffoli has itself as its only AND refinement. -/
+/-- A unitary leaf that is not a Toffoli has itself as its only and refinement. -/
 theorem AndRef.embedU_eq {u : BaseUCom dim} (hu : ∀ a b t, u ≠ BaseUCom.CCX a b t)
     {C : BaseCom dim} (h : AndRef (Com.embedU u) C) : C = Com.embedU u := by
   cases h with
@@ -96,7 +96,7 @@ theorem AndRef.foldr (X Y : Nat → BaseCom dim) : ∀ (ks : List Nat),
   | [], _ => .skip
   | k :: ks, hk => .useq (hk k (by simp)) (AndRef.foldr X Y ks (fun j hj ↦ hk j (by simp [hj])))
 
-/-- Two commands whose AND refinements correspond, up to `Related`, in both directions. -/
+/-- Two commands whose and refinements correspond, up to `Related`, in both directions. -/
 def AndRR (A B : BaseCom dim) : Prop :=
   (∀ Ai, AndRef A Ai → ∃ Bi, AndRef B Bi ∧ Related Ai Bi) ∧
     (∀ Bi, AndRef B Bi → ∃ Ai, AndRef A Ai ∧ Related Bi Ai)

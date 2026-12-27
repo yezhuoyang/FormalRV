@@ -104,11 +104,11 @@ def lpBatch2 : SympGadget :=
     detachZ := [true, true]
     qldpcBound := 4 }
 
-/-- **A GENUINE `t = 2` GADGET ON `lp15` VERIFIES.**  This is high-rate surgery — two logical
+/-- **A genuine `t = 2` gadget on `lp15` verifies.**  This is high-rate surgery — two logical
 operators measured by one merge — on the actual small LP code. -/
 theorem lpBatch2_verifies : lpBatch2.verify = true := by decide
 
-/-- **AND THE LEDGER CONFIRMS IT MEASURES TWO**: `k̃ = 1 = k − t = 3 − 2`. -/
+/-- **And the ledger confirms it measures two**: `k̃ = 1 = k − t = 3 − 2`. -/
 theorem lpBatch2_ledger : (1 : Nat) + lpBatch2.targets.length = 3 :=
   lpBatch2.k_ledger_verified 3 1 (by decide) (by decide) lpBatch2_verifies
 
@@ -130,7 +130,7 @@ def lpZ0 : SympGadget :=
 
 theorem lpZ0_verifies : lpZ0.verify = true := by decide
 
-/-- **CAIN–XU'S OWN INSTRUCTION SHAPE `Z̄ᵢ P̄` (`main.tex:444`) AS A MIXED BATCH.**  One X-type
+/-- **Cain–Xu's own instruction shape `Z̄ᵢ P̄` (`main.tex:444`) as a mixed batch.**  One X-type
 and one Z-type logical measured together — inexpressible in an X-type-only verifier, and the reason
 the symplectic representation is not a refactor but a capability. -/
 def lpMixed : SympGadget :=
@@ -176,7 +176,7 @@ def lpCross2 : SympGadget :=
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 2000000 in
-/-- **A CROSS-BLOCK `t = 2` BATCH ON THE TWO-BLOCK REGISTER VERIFIES.** -/
+/-- **A cross-block `t = 2` batch on the two-block register verifies.** -/
 theorem lpCross2_verifies : lpCross2.verify = true := by decide
 
 set_option maxRecDepth 200000 in
@@ -187,31 +187,31 @@ theorem lpCross2_ledger : (4 : Nat) + lpCross2.targets.length = 6 :=
 
 /-! ## §6. Negative controls, on the real code. -/
 
-/-- **A DUPLICATED TARGET ON `lp15` IS REJECTED** — `dim⟨L⟩ = 1` at `|L| = 2`. -/
+/-- **A duplicated target on `lp15` is rejected** — `dim⟨L⟩ = 1` at `|L| = 2`. -/
 theorem lp_duplicate_rejected :
     ({ lpBatch2 with targets := [xType 15 (ind 15 [2,3]), xType 15 (ind 15 [2,3])] }
       : SympGadget).verify = false := by decide
 
-/-- **A TARGET WHOSE PRODUCT WITH THE OTHER IS A STABILIZER IS REJECTED.**  Neither target is a
-stabilizer and the two are GF(2)-independent — only `independentModStabOK`'s rank-MODULO-stabilizers
+/-- **A target whose product with the other is a stabilizer is rejected.**  Neither target is a
+stabilizer and the two are GF(2)-independent — only `independentModStabOK`'s rank-modulo-stabilizers
 sees it. -/
 theorem lp_product_is_stabilizer_rejected :
     ({ lpX0 with targets := [ xType 15 (ind 15 [0,7,12]), xType 15 (ind 15 [0,7,12]) ] }
       : SympGadget).verify = false := by decide
 
-/-- **A NON-LOGICAL TARGET IS REJECTED** — `X₂` alone anticommutes with the data Z-check
+/-- **A non-logical target is rejected** — `X₂` alone anticommutes with the data Z-check
 `{2,3,14}`, so measuring it leaves the codespace. -/
 theorem lp_non_logical_rejected :
     ({ lpX0 with targets := [ xType 15 (ind 15 [2]) ] } : SympGadget).verify = false := by decide
 
-/-- **DROPPING THE DEFORMED Z-CHECK IS REJECTED** — without it the data code does not survive
+/-- **Dropping the deformed Z-check is rejected** — without it the data code does not survive
 detachment. -/
 theorem lp_dropped_check_rejected :
     ({ lpX0 with mergedS := lpX0.mergedS.eraseIdx 10 } : SympGadget).verify = false := by decide
 
 /-! ## §7. What the suite establishes. -/
 
-/-- **EVERY GADGET CLASS CAIN–XU NAMES HAS A VERIFIED `lp15` INSTANCE.**  Low-rate X, high-rate
+/-- **Every gadget class Cain–Xu names has a verified `lp15` instance.**  Low-rate X, high-rate
 same-block `t = 2`, Z-type, the mixed `Z̄ᵢP̄` instruction shape, and cross-block `t = 2`. -/
 theorem suite_covers_every_class :
     lpX0.verify = true
@@ -221,7 +221,7 @@ theorem suite_covers_every_class :
     ∧ lpCross2.verify = true :=
   ⟨lpX0_verifies, lpBatch2_verifies, lpZ0_verifies, lpMixed_verifies, lpCross2_verifies⟩
 
-/-- **AND EVERY ONE IS DEFORMED** — none lives in the `f_Z = 0` special case that hid the last
+/-- **And every one is deformed** — none lives in the `f_Z = 0` special case that hid the last
 defect.  This is the property the previous control suites accidentally shared. -/
 theorem suite_is_uniformly_deformed :
     inRowspace lpX0.mergedS (zType 16 (ind 16 [2,3,14])) = false
@@ -230,7 +230,7 @@ theorem suite_is_uniformly_deformed :
     ∧ inRowspace lpMixed.mergedS (xType 17 (ind 17 [0,7,12])) = false := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **AND ALL OF THEM STAY qLDPC AT `lp15`'S OWN WEIGHT** — the graph construction preserves the
+/-- **And all of them stay qLDPC at `lp15`'S own weight** — the graph construction preserves the
 property surgery exists for, at every class. -/
 theorem suite_stays_qldpc :
     lpX0.qldpcOK = true ∧ lpBatch2.qldpcOK = true ∧ lpZ0.qldpcOK = true
@@ -240,26 +240,26 @@ theorem suite_stays_qldpc :
 /-! ## §7b. Qldpc is a property of the presentation, not of the group.
 
 Cain–Xu's criterion (ii) is that the merged code stays qLDPC — bounded check weight.  That is a
-statement about the check matrix an implementation actually MEASURES, not about the stabilizer group
+statement about the check matrix an implementation actually measures, not about the stabilizer group
 it generates.  Two gadgets can generate the identical group and differ on it.
 
-This pair differs in exactly one row: `lpX0Heavy` adds the PRODUCT of two existing X-checks.  The
+This pair differs in exactly one row: `lpX0Heavy` adds the product of two existing X-checks.  The
 group is unchanged, so every rank-based clause is unchanged — and the merged code is not
 qLDPC at `lp15`'s own weight. -/
 
 /-- `lpX0` with one redundant row: `{0,7,12} ⊕ {1,8,13} = {0,1,7,8,12,13}`, weight 6.  A product of
-rows already present, so the stabilizer group is IDENTICAL. -/
+rows already present, so the stabilizer group is identical. -/
 def lpX0Heavy : SympGadget :=
   { lpX0 with mergedS := lpX0.mergedS ++ [ xType 16 (ind 16 [0,1,7,8,12,13]) ] }
 
-/-- **SAME GROUP, DIFFERENT VERDICT.**  The added row is a product of existing ones, so the rank
+/-- **Same group, different verdict.**  The added row is a product of existing ones, so the rank
 is unchanged and every structural clause still passes — and `qldpcOK` refuses it at `Δ = 4`. -/
 theorem heavy_presentation_rejected :
     lpX0Heavy.verify = false
     ∧ rank lpX0Heavy.mergedS = rank lpX0.mergedS := by
   refine ⟨by decide, by decide⟩
 
-/-- **AND THE REJECTION IS ATTRIBUTABLE TO THE WEIGHT ALONE.**  Every other clause is `true`;
+/-- **And the rejection is attributable to the weight alone.**  Every other clause is `true`;
 only `qldpcOK` fires.  So criterion (ii) is load-bearing rather than decorative. -/
 theorem heavy_fails_only_qldpc :
     lpX0Heavy.shapeOK = true
@@ -275,13 +275,13 @@ theorem heavy_fails_only_qldpc :
   refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide,
           by decide, by decide, by decide⟩
 
-/-- **AND RAISING THE BOUND ACCEPTS IT** — so the refusal is caused by the declared `Δ` meeting a
+/-- **And raising the bound accepts it** — so the refusal is caused by the declared `Δ` meeting a
 weight-6 row, not by the extra row being malformed.  A machine that can measure weight-6 checks may
 run this gadget; one built for `lp15`'s weight-3 checks may not. -/
 theorem heavy_accepted_at_higher_bound :
     ({ lpX0Heavy with qldpcBound := 6 } : SympGadget).verify = true := by decide
 
-/-- **THE PAIR, IN ONE STATEMENT.**  Identical stabilizer group, identical measured logical,
+/-- **The pair, in one statement.**  Identical stabilizer group, identical measured logical,
 identical everything the rank clauses can see — and opposite verdicts at `Δ = 4`.  This is what it
 means for qLDPC preservation to be a real criterion. -/
 theorem qldpc_separates_presentations :

@@ -416,7 +416,7 @@ theorem cL3bK2_holds (F i u2 : Nat) (hi : i < 50064) (hu2 : u2 < 5) :
         (cRd_holds F i u2 k2 (13 - k2) hi hu2 (by omega) eB2 (fun a f => by evp))
         (cTb_holds F i u2 k2 (13 - k2) hu2 (by omega) eB2 (fun _ _ _ _ f => by evp))))))
 
-/-- **LEAF 57 HOLDS AT THE POINT**: every per-prime table law of the parsed top
+/-- **Leaf 57 holds at the point**: every per-prime table law of the parsed top
 `requires` (loop-1, loop-3 forward/negated/coherent-pair, loop-4 blocks, and the transposed phase
 tables), for all `50064` primes, at every fuel above `101014`. -/
 theorem leaf57_holds (F : Nat) :
@@ -429,7 +429,7 @@ theorem leaf57_holds (F : Nat) :
       (holds_and (cT3c_holds F i) (holds_allLt _ _ _ _ _ _ 5 (by evp)
         (fun u2 hu2 => holds_and (cL3bK_holds F i u2 hi hu2) (cL3bK2_holds F i u2 hi hu2)))))))
 
-/-- **LEAF 58 HOLDS AT THE POINT**: the top table (`i := P = 50064`) reads back
+/-- **Leaf 58 holds at the point**: the top table (`i := P = 50064`) reads back
 `lookup1(P, mx, D, w1, P, j, addr)`. -/
 theorem leaf58_holds (F : Nat) :
     SProp'.holds gAdmDefs (F + 101014) pctx (leaf 58) := by

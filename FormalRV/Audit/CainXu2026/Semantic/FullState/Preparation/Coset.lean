@@ -248,7 +248,7 @@ theorem sCoset_ensures : sCoset.ensures = some { ket := cosetQk "kOff" } := rfl
 theorem sCoset_requires : sCoset.requires = cosetReq "kOff" := rfl
 
 open GEFullStatePilot (hadBinds mflBinds aciBinds) in
-/-- **`cosetPrepFromZero` FROM ITS THREE CALLS' ROWS**, on CainXu's tables -/
+/-- **`cosetPrepFromZero` from its three calls' rows**, on CainXu's tables -/
 theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     (hc : Binds c (cosetBinds "kOff" dim bits cm N Ninv k reg acc add)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

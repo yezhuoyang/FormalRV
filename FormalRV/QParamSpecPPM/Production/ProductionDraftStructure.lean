@@ -117,8 +117,8 @@ def forRange {ctx : Context} {sf : Nat} {st : Cursor} {body : Circ} {off : GExpr
     recordStart (ctx.cfgAt off) st env ctx.ae +
       (recordPitch v hi (mWidth out)).eval env ctx.ae *
         (hi.eval env ctx.ae - lo.eval env ctx.ae) ≤ ctx.M ∧ ctx.M < ctx.dim ∧
-    -- ⚠ THE OFFSET MUST NOT NAME THE LOOP BINDER. The body is checked with `v` pushed onto
-    --   `env`, so an offset mentioning `v` would denote a DIFFERENT wire on every trip and the
+    -- ⚠ the offset must not name the loop binder. The body is checked with `v` pushed onto
+    --   `env`, so an offset mentioning `v` would denote a different wire on every trip and the
     --   per-trip certificates would not compose. Trivial for a closed offset, which is what
     --   every embedding in this corpus uses.
     (∀ k, off.eval ((v, lo.eval env ctx.ae + k) :: env) ctx.ae = off.eval env ctx.ae) ∧
@@ -162,8 +162,8 @@ def forRangeH {ctx : Context} {sf : Nat} {st : Cursor} {body : Circ} {off : GExp
     recordStart (ctx.cfgAt off) st env ctx.ae +
       (recordPitch v hi (mWidth out)).eval env ctx.ae *
         (hi.eval env ctx.ae - lo.eval env ctx.ae) ≤ ctx.M ∧ ctx.M < ctx.dim ∧
-    -- ⚠ THE OFFSET MUST NOT NAME THE LOOP BINDER. The body is checked with `v` pushed onto
-    --   `env`, so an offset mentioning `v` would denote a DIFFERENT wire on every trip and the
+    -- ⚠ the offset must not name the loop binder. The body is checked with `v` pushed onto
+    --   `env`, so an offset mentioning `v` would denote a different wire on every trip and the
     --   per-trip certificates would not compose. Trivial for a closed offset, which is what
     --   every embedding in this corpus uses.
     (∀ k, off.eval ((v, lo.eval env ctx.ae + k) :: env) ctx.ae = off.eval env ctx.ae) ∧

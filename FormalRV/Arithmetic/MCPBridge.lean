@@ -431,11 +431,11 @@ theorem f_modmult_gate_family_uc_well_typed
 
 The layout-conversion theorem: applying `reverse_register_swap` to
 `encodeDataZeroAnc multBits (adder_n_qubits (bits+1) + 1) x` (data x at
-LOW positions in BIG-endian, zero ancilla) produces `mult_state_init
-bits multBits x` (x at HIGH positions in LITTLE-endian via
+low positions in big-endian, zero ancilla) produces `mult_state_init
+bits multBits x` (x at high positions in little-endian via
 `Nat.testBit`, zero adder block and flag). -/
 
-/-- **HEADLINE: Reverse SWAP converts `encodeDataZeroAnc` to
+/-- **Headline: Reverse SWAP converts `encodeDataZeroAnc` to
 `mult_state_init`.**  Applied to `encodeDataZeroAnc multBits
 (adder_n_qubits (bits+1) + 1) x`, the reverse-pairing SWAP between
 positions `[0, multBits)` and `[adder_n_qubits, adder_n_qubits +
@@ -707,7 +707,7 @@ Comparison with SQIR's placeholder `f_modmult_circuit`:
   = 4n + 6`.
 - Overhead: `n + 5` more ancilla qubits than SQIR's placeholder.
 
-This is the explicit cost of using the FAITHFULLY VERIFIED Gidney
+This is the explicit cost of using the faithfully verified Gidney
 ripple-carry adder + in-place wrapper approach.  The overhead pays
 for kernel-clean correctness across the entire Shor pipeline. -/
 theorem modMultInPlaceShor_qubit_count_at_canonical (N : Nat) :
@@ -743,9 +743,9 @@ theorem BasicSetting_at_canonical_dim_from_coprime
 /-! ## Parametric Shor + thin instantiation wrapper.
 
 **Finding:** `FormalRV.SQIRPort.Shor_correct_var` (in `PostQFT.lean`)
-is ALREADY fully parametric in `n` and `anc` and the family `u`.
-The ONLY place `modmult_rev_anc n` is hardcoded is `Shor_correct`'s
-concrete instantiation, NOT in the abstract Shor pipeline.
+is already fully parametric in `n` and `anc` and the family `u`.
+The only place `modmult_rev_anc n` is hardcoded is `Shor_correct`'s
+concrete instantiation, not in the abstract Shor pipeline.
 
 Therefore no refactoring of the Shor proof is required:
 `Shor_correct_with_our_family_from_parametric` (`ModExpCorrectness`) is
@@ -768,7 +768,7 @@ in this repository.  The concrete verified replacement is
 (adder_n_qubits (bits + 1) + 1))` shape.
 
 The parametric Shor theorem `FormalRV.SQIRPort.Shor_correct_var` accepts
-EITHER shape (or any other satisfying the predicate-level hypotheses),
+either shape (or any other satisfying the predicate-level hypotheses),
 so no dimension splicing or `modmult_rev_anc` redefinition is needed.
 
 This theorem holds trivially (it's a true conjunction) and serves as
@@ -784,7 +784,7 @@ theorem sqir_placeholder_axioms_status :
 
 All 5 per-iterate hypotheses required by
 `Shor_correct_with_our_family_from_parametric` are derivable from
-THREE base assumptions:
+three base assumptions:
 - `1 < N`.
 - `Nat.Coprime 2 N` (N is odd, the standard Shor assumption).
 - `a * ainv % N = 1` (the modular inverse relation).

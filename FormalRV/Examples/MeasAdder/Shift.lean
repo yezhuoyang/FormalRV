@@ -38,7 +38,7 @@ theorem shiftMap_at (b : Nat) (F : (Nat → Bool) → (Nat → Bool)) (f : Nat �
 /-! ## §2 It is functorial — and that is what makes a chain transport
 
 `vAll` and the carry-free chain are composites of a dozen cells.  §2 says the shift of the
-composite is the composite of the shifts, with NOTHING to discharge, so each cell transports on its
+composite is the composite of the shifts, with nothing to discharge, so each cell transports on its
 own and the chain follows. -/
 
 theorem shiftMap_id (b : Nat) : shiftMap b (fun f => f) = (fun f => f) := by
@@ -123,20 +123,20 @@ theorem Frames_shiftMap (b B : Nat) (F : (Nat → Bool) → (Nat → Bool)) (h :
 /-! ## §V Anti-vacuity — the shift is not the identity, and `b = 0` is not the general case
 
 `shiftMap` genuinely moves the band: `cxA 0 1` shifted by `2` writes wire `3`, not wire `1`.
-And §4's bounds really do move — a map framed at `B` is framed at `b + B` and NOT at `B`, so a
+And §4's bounds really do move — a map framed at `B` is framed at `b + B` and not at `B`, so a
 row cannot reuse the unshifted side condition. -/
 
 section AntiVacuity
 
 example : cxA 2 3 = shiftMap 2 (cxA 0 1) := cxA_shift 2 0 1
 
-/-- CONTROL.  The shifted cell writes a DIFFERENT wire from the unshifted one: `cxA 0 1` would
+/-- Control.  The shifted cell writes a different wire from the unshifted one: `cxA 0 1` would
 touch wire `1`, and the shift leaves it alone. -/
 example (f : Nat → Bool) : shiftMap 2 (cxA 0 1) f 1 = f 1 := shiftMap_below 2 _ f 1 (by omega)
 
 example (f : Nat → Bool) : cxA 0 1 f 1 = xor (f 1) (f 0) := update_eq _ _ _
 
-/-- CONTROL.  `shiftMap 0` IS the identity on maps, so the general case is not vacuously it. -/
+/-- Control.  `shiftMap 0` is the identity on maps, so the general case is not vacuously it. -/
 example (F : (Nat → Bool) → (Nat → Bool)) (f : Nat → Bool) (i : Nat) :
     shiftMap 0 F f i = F (fun j => f (j + 0)) i := by
   simp only [shiftMap, ite_eq_left (Nat.zero_le i), Nat.sub_zero]

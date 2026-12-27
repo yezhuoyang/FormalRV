@@ -35,7 +35,7 @@ open FormalRV.Framework (Gate update)
 
 /-! ## Verified Shor success-probability theorems -/
 
-/-- **PRIMARY verified Shor theorem** (canonical bits).  Kernel-clean:
+/-- **Primary verified Shor theorem** (canonical bits).  Kernel-clean:
 axioms = `[propext, Classical.choice, Quot.sound]`. -/
 theorem correct
     (a r N m ainv : Nat)
@@ -87,7 +87,7 @@ Gidney, QFT-based, lookup-table-windowed, measurement-and-reuse,
 etc.) should expose itself as a `VerifiedModMulFamily`.
 
 The Shor success-probability theorem `VerifiedModMulFamily.shorCorrect`
-depends ONLY on the contract — not on any particular implementation —
+depends only on the contract — not on any particular implementation —
 so swapping implementations is a one-line change at the application
 site.
 

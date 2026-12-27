@@ -6,13 +6,13 @@ import FormalRV.Descent.CoherentPPM
 OCaml twin: `compiler/lib/syntax/prog.ml` §2b (`fold_e`, `extremes_e`, `bound_over_e`).
 
 P6 lays loop trip `v` at `σ + (v − lo)·W`, where the pitch `W` must dominate the per-trip footprint
-at every `v ∈ [lo, hi)`.  The production compiler finds `W` by an INTERVAL ANALYSIS over the
+at every `v ∈ [lo, hi)`.  The production compiler finds `W` by an interval analysis over the
 footprint expression: every constructor maps the binder's range `[lo, hi − 1]` to a range for its
 value, using monotonicity (`+`, `·`, `^` in the base), antitonicity (`−` in its right operand), and
 the facts `a / b ≤ a`, `a % b ≤ a`, `a % k < k`.
 
 This module is that analysis, constructor for constructor, with its soundness theorem
-`boundOver_spec`.  It is TIGHTER than `ExprBounds.upperBound` (which ranges over `[0, hi)` and
+`boundOver_spec`.  It is tighter than `ExprBounds.upperBound` (which ranges over `[0, hi)` and
 bounds `a − b` by `a`); the artifacts are laid out with this one, so a validator that recomputes
 them must use it.  `foldE` is the compiler's literal folding, which the analysis applies to its
 input and output.
@@ -49,7 +49,7 @@ def foldMul : GExpr → GExpr → GExpr
   | x, y => .mul x y
 
 /-- Fold literal arithmetic and the units of `+`, `−`, `·` — `Prog.fold_e`, arm for arm.  Every
-other constructor is returned unchanged (its children are NOT visited). -/
+other constructor is returned unchanged (its children are not visited). -/
 def foldE : GExpr → GExpr
   | .add a b => foldAdd (foldE a) (foldE b)
   | .sub a b => foldSub (foldE a) (foldE b)

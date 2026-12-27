@@ -28,7 +28,7 @@ open FormalRV.Arithmetic
 
 /-! # §17 The program row `groverProgram` — the release calculus over `grGadgets`.
 
-These `open`s are placed HERE, not in the file header, so the earlier parts are unaffected.
+These `open`s are placed here, not in the file header, so the earlier parts are unaffected.
 -/
 
 open FormalRV.Framework.BaseUCom (proj)
@@ -301,7 +301,7 @@ theorem kz_groverIterationsC {dim q : Nat} (env envL : VarEnv) (fu : Nat)
 
 `30 = 13 + 17`, and `30 + 1 + 1 = 32` is the whole program's fuel.  `hkn`/`hka` are `rfl` at
 `groverEnv` because the loop binder is `"r"` and `groverEnv` binds `"n"`/`"anc"` — a binder named
-`"n"` would have SHADOWED and this would be false. -/
+`"n"` would have shadowed and this would be false. -/
 
 theorem kz_groverIterationsC_at30 {dim q : Nat} (n k s anc rec : Nat) (envL : VarEnv)
     (hq : q < dim) (hn : 2 ≤ n) (hanc : n ≤ anc) (hfit : 0 + anc + (n - 2 - 1) < dim)
@@ -343,7 +343,7 @@ theorem kz_recordBand_C {dim q : Nat} (env envL : VarEnv) (g : Nat) (nE recE : G
   · show q ≠ recE.eval (("i", 0 + i) :: env) [] + (0 + i); omega
   · show q ≠ 0 + (0 + i); omega
 
-/-- the WHOLE corpus `groverProgram` circuit — the exact term `prog_def grProgC` produces. -/
+/-- the whole corpus `groverProgram` circuit — the exact term `prog_def grProgC` produces. -/
 def grProgTerm : Circ :=
   Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "i"))
     ⨾ Circ.forRange "r" (.lit 0) (.var "k")
@@ -374,7 +374,7 @@ theorem kz_groverProgC {dim q : Nat} (env envL : VarEnv) (fu : Nat)
 
 prog_def grProgC from "FormalRV/Examples/Grover/Grover.prog"
 
-/-- the parsed corpus program IS `grProgTerm`. -/
+/-- the parsed corpus program is `grProgTerm`. -/
 theorem grProgC_eq : grProgC = grProgTerm := rfl
 
 /-- the whole corpus program keeps every ancilla wire `anc + j` clean, at fuel 32. -/
@@ -397,7 +397,7 @@ theorem kz_grProgC_at32 {dim : Nat} (n k s anc rec j : Nat)
     show anc + j ≠ rec + n + w
     omega
 
-/-- **AND THE COLUMN IS NOT EMPTY THERE.**  `KZ` is vacuously true whenever the lowering fails,
+/-- **And the column is not empty there.**  `KZ` is vacuously true whenever the lowering fails,
     so existence alone is not enough and neither is the `KZ` alone — this pairs them at a point
     where `n = 4` forces the `mcz` gadget's compile-time `if` into the **AND-chain** arm
     (`m0 = 1`, one real chain trip) and `k = 1` makes the iteration loop run. -/
@@ -439,9 +439,9 @@ theorem kz_iterations_is_not_vacuous :
 
 /-! ## §11 The data band `[0, n)` — released by the readout
 
-Not preserved: the `H` band and the iterations WRITE these wires.  They come back to `|0⟩` because
-the readout MEASURES each one into its record slot and then `X`-corrects — the release calculus,
-not a freshness argument.  Three factors welded by `cz_seq_right`: `KZ` at the SLOT on the prefix,
+Not preserved: the `H` band and the iterations write these wires.  They come back to `|0⟩` because
+the readout measures each one into its record slot and then `X`-corrects — the release calculus,
+not a freshness argument.  Three factors welded by `cz_seq_right`: `KZ` at the slot on the prefix,
 `EZ` on the readout suffix. -/
 
 theorem grProgC_zeroAt_inputs {dim : Nat} (n k s anc rec : Nat)
@@ -481,7 +481,7 @@ theorem grProgC_zeroAt_inputs {dim : Nat} (n k s anc rec : Nat)
 
 /-! ## §12 The rest of the band `[n, rec + n)` — never touched, or uncomputed
 
-Includes the ancilla band `[anc, anc + n - 2)`, which IS written (by `andChain`) and comes back to
+Includes the ancilla band `[anc, anc + n - 2)`, which is written (by `andChain`) and comes back to
 `|0⟩` only because `mcz` uncomputes it — that is `mcz_mat_act`'s permutation `id`, inside
 `kz_groverProgC`. -/
 
@@ -535,7 +535,7 @@ theorem gp_binders : grProgReq.binders = [] := rfl
 theorem gp_ensures_is_a_writer :
     grProgReq.ensures.map (fun a => (Assertion.asWriter a).isSome) = some true := rfl
 
-/-- THE OBLIGATION, REDUCED — as a top-level `rfl` (an inline `show` measurably fails). -/
+/-- The obligation, reduced — as a top-level `rfl` (an inline `show` measurably fails). -/
 theorem gp_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim) :
     specTriple grProgReq de F c dim C
       = satisfiesWriter de F c dim
@@ -548,7 +548,7 @@ theorem gp_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
                   (.w (.ketConst false
                     (.range .q (.lit 0) ((SExpr.var "rec").add (SExpr.var "n"))))))ᴴ)) := rfl
 
-/-- **`groverProgram` MEETS ITS CORPUS SPEC**, given the per-wire release family. -/
+/-- **`groverProgram` meets its corpus spec**, given the per-wire release family. -/
 theorem groverProgram_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s anc rec : Nat)
     (hRN : SExpr.evalF de F c ((SExpr.var "rec").add (SExpr.var "n")) = ((rec + n : Nat) : ℂ))
     (C : BaseCom dim)
@@ -563,11 +563,11 @@ theorem groverProgram_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s anc r
       List.mem_range] at hq
   exact hzero q hq
 
-/-- **THE ROW, CLOSED — NO `hzero` HYPOTHESIS LEFT.**
+/-- **The row, closed — no `hzero` hypothesis left.**
 
-Every hypothesis is a conjunct of the block's own `requires`, and the circuit is the PARSE of
+Every hypothesis is a conjunct of the block's own `requires`, and the circuit is the parse of
 `Grover.prog`'s `groverProgram` (`grProgC`), lowered over the file's own gadget env
-(`grGadgets`).  `rec + n + n ≤ dim` is the record-band bound the `requires` line was MISSING —
+(`grGadgets`).  `rec + n + n ≤ dim` is the record-band bound the `requires` line was missing —
 the readout writes `c[i]` at absolute wire `rec + n + i`, so without it the lowering refuses and
 `specSat`'s existence conjunct is unsatisfiable.  It was added to the `.prog` text. -/
 theorem groverProgram_row_closed (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s anc rec : Nat)
@@ -582,8 +582,8 @@ theorem groverProgram_row_closed (de : DefEnv) (F : Nat) (c : Ctx) (dim n k s an
 
 /-! ## §15 Anti-vacuity -/
 
-/-- **THE ROW IS NOT MET BY REFUSAL** — the lowering EXISTS at a live point, and the `ensures`
-    band there has TWELVE wires, so `padBand dim [] M = 1` is not what makes it true. -/
+/-- **The row is not met by refusal** — the lowering exists at a live point, and the `ensures`
+    band there has twelve wires, so `padBand dim [] M = 1` is not what makes it true. -/
 theorem groverProgram_row_is_satisfiable :
     ∃ C : BaseCom 16,
       (elabAt grGadgets [] 32 (groverEnv 4 1 9 4 8) grProgC).toBaseCom

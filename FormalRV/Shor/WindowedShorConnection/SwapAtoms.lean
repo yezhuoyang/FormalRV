@@ -216,7 +216,7 @@ theorem windowedSwapLoadAdapter_involutive
     rw [qubit_swap_involutive (bits - 1 - (2 * n + 1)) (b1Idx n) _
           (by have := h_b1_above n hlt; omega)]
 
-/-- **gap-1 `h_unload` — CLOSED at the concrete layout.** Combining
+/-- **gap-1 `h_unload` — closed at the concrete layout.** Combining
     `windowedUnload_of_involutive` (§5c) with the now-proven loader
     involution, with every disjointness/bound hypothesis discharged by
     `omega` at the layout `wb0Idx k = 2·bits+3+2k`,

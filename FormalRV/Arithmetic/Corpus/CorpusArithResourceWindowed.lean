@@ -59,10 +59,10 @@ open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq cost_unrol
 prog_env wdG from "FormalRV/Arithmetic/Windowed/windowed.prog"
 qparmspec_defs wdD from "FormalRV/Arithmetic/Windowed/windowed.prog"
 
-/-- ANTI-DRIFT: the file's gadget count, pinned. -/
+/-- Anti-drift: the file's gadget count, pinned. -/
 theorem wdG_is_the_file : wdG.length = 42 := rfl
 
-/-- **`ccAdder` COSTS `2n`/`14n`/`4n` OVER `windowed.prog`'s OWN ENV.**  Cited verbatim from
+/-- **`ccAdder` costs `2n`/`14n`/`4n` over `windowed.prog`'s own env.**  Cited verbatim from
     the runway lane through a two-step `use` chain; the transport is `rfl`. -/
 theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
     Circ.cost? lenv aenv (elabAt wdG aenv (F+9) eenv
@@ -70,7 +70,7 @@ theorem ccAdder_cost (N B F : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
       = some { t := 14*N, toff := 2*N, cliff := 4*N, rot := 0, meas := 0 } :=
   FormalRV.QParamSpec.CorpusArithResourceSmall.ccAdder_cost N B F eenv lenv aenv
 
-/-- **`ulMultiIteration`'s WHOLE Σ COLUMN, OVER `windowed.prog`'s ENV.**  Same `rfl`. -/
+/-- **`ulMultiIteration`'s whole Σ column, over `windowed.prog`'s env.**  Same `rfl`. -/
 theorem ulMultiIteration_cost (F W WD PB PS TO : Nat) (env : VarEnv) (aenv : ArrEnv)
     (TV : Nat → Nat)
     (hTa : ∀ (v : Nat) (e : VarEnv),
@@ -106,7 +106,7 @@ abbrev readCliffBody : SExpr :=
       (SExpr.app "popc" [SExpr.var "W",
         SExpr.idx "T" (SExpr.add (SExpr.var "tOff") (SExpr.var "v"))]))
 
-/-- §2.1 the `define` IS this.  `rfl`, so it is the parse. -/
+/-- §2.1 the `define` is this.  `rfl`, so it is the parse. -/
 theorem wd_readCliff_lookup : wdD.find? (fun p => p.1 == "readCliff")
     = some ("readCliff", { params := ["w","W","tOff"], body := readCliffBody }) := rfl
 
@@ -120,10 +120,10 @@ theorem readCliff_unfold (F : Nat) (c : Ctx) (We WWe Te : SExpr) :
   conv_lhs => rw [SExpr.evalF]
   rw [wd_readCliff_lookup]; rfl
 
-/-- §2.3 **`readCliff(w, W, tOff)` EVALUATES TO `ulMultiIteration`'s Σ.**
-    THE FUEL IS `F+3`: one unit enters `readCliff`, one enters `popc`, one enters `bit`.  A row
+/-- §2.3 **`readCliff(w, W, tOff)` evaluates to `ulMultiIteration`'s Σ.**
+    The fuel is `F+3`: one unit enters `readCliff`, one enters `popc`, one enters `bit`.  A row
     stated at `F+2` would bottom out inside the Σ and read `0` at every summand — a well-typed
-    FALSE claim, silently. -/
+    false claim, silently. -/
 theorem v_readCliff (F : Nat) (c : Ctx) (W WD TO : Nat) (TVa : Nat → Nat)
     (We WWe Te : SExpr)
     (hW : SExpr.evalF wdD (F+2) c We = ((W : ℕ) : ℂ))
@@ -155,7 +155,7 @@ theorem wdCopyWindow_resource_is_the_parse :
 theorem wdCopyWindow_resource_is_not_empty : rCW.resource ≠ [] := by
   rw [wdCopyWindow_resource_is_the_parse]; simp
 
-/-- a CONSTANT-cell loop: the cell is one `CX` whatever `i` is, so this is
+/-- a constant-cell loop: the cell is one `CX` whatever `i` is, so this is
     `cost_unrollAsc_const` and `hg` is `fun _ => rfl`. -/
 theorem wdCopyWindow_cost_G (F : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (wE ybE jE : GExpr) :
     Circ.cost? lenv aenv (elabAt wdG aenv (F+4) env
@@ -189,8 +189,8 @@ theorem wdCopyWindow_specCostOK (F : Nat) (c : Ctx) (W : Nat)
   · exact toI_of_natCast_eq (m := W) (valN_var _ _ _ _ _ hw)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
-  · trivial   -- `ops`    is NOT a `specCostOK` key
-  · trivial   -- `qubits` is NOT a `specCostOK` key
+  · trivial   -- `ops`    is not a `specCostOK` key
+  · trivial   -- `qubits` is not a `specCostOK` key
 
 theorem wdCopyWindow_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (k : Cost) (hk : k.cliff ≠ W) :
@@ -214,11 +214,11 @@ theorem wdCopyWindow_refutes_five_at_three (F : Nat) (c : Ctx)
 
 /-! ## §4 `wdLookupAddAt` — `read ⨾ add ⨾ read`, and the read is the Σ
 
-THE FUEL IS DOMINATED BY `ulMultiIteration`, which needs `F+14` because ITS `groundAfter`
+The fuel is dominated by `ulMultiIteration`, which needs `F+14` because its `groundAfter`
 certificate must be a numeral above the cell's call depth.  Two of them in a three-statement body
 puts this row at `F+17`.  Nothing here is deep; the number just accumulates.
 
-STATED IN A GENERAL `toE` — `wdWindowedMul` passes `tOff + j·2^w`, an EXPRESSION, and a
+Stated in a general `toE` — `wdWindowedMul` passes `tOff + j·2^w`, an expression, and a
 literal-only lemma could not be cited at the loop cell (the `isDefEq` blowup, one lane over). -/
 
 qparmspec_def rLA from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdLookupAddAt"
@@ -275,11 +275,11 @@ theorem wdLookupAddAt_cost_G (F W WD BITS QS : Nat) (toE : GExpr) (TVa : Nat →
       (ulMultiIteration_cost F W WD (QS+2) 2 (toE.eval env aenv) env aenv
         (fun v => TVa ((toE.eval env aenv) + v))
         (fun v e => hTa (toE.eval env aenv) v e)))) ?_
-  -- the row is STATED in the shape `cost_seq` produces, so `cost_add_eq` alone closes it and
+  -- the row is stated in the shape `cost_seq` produces, so `cost_add_eq` alone closes it and
   --   no arithmetic normalisation is needed.  The `specCostOK` below is what tidies the sums.
   simp only [cost_add_eq]
 
-/-- the `clifford` line as a VALUE. -/
+/-- the `clifford` line as a value. -/
 theorem v_la (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
     (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
@@ -360,7 +360,7 @@ theorem wdLookupAddAt_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO
         (v_la F c W WD BITS TO TVa hw hwd hb hto hTc)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at the MEASURED point `(w,W,bits) = (2,4,3)`, table `[5,3,9,14]`, `tOff = 0`:
+/-- Inhabited at the measured point `(w,W,bits) = (2,4,3)`, table `[5,3,9,14]`, `tOff = 0`:
     the Σ is `17`, so the true `clifford` is `2·17 + 12 = 46` — the number `Circ.cost?` printed. -/
 theorem wdLookupAddAt_refutes_five_at_the_measured_point (F : Nat) (c : Ctx)
     (hw : c.lookupVar "w" = ((2 : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((4 : ℕ) : ℂ))
@@ -381,8 +381,8 @@ theorem the_measured_lookupAddAt_clifford :
 
 /-! ## §5 `wdWindowStep` — copy the window in, read-and-add, copy it back out
 
-STATED IN GENERAL `jE` AND `toE`.  `wdWindowedMul` passes the loop binder for `j` and
-`tOff + j·2^w` for the offset, both EXPRESSIONS; a literal-only lemma could not be cited at the
+Stated in general `jE` and `toE`.  `wdWindowedMul` passes the loop binder for `j` and
+`tOff + j·2^w` for the offset, both expressions; a literal-only lemma could not be cited at the
 cell without forcing the `isDefEq` expansion. -/
 
 qparmspec_def rWS from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdWindowStep"
@@ -437,14 +437,14 @@ theorem wdWindowStep_cost_G (F W WD BITS : Nat) (qsE ybE jE toE : GExpr) (TVa : 
       (wdLookupAddAt_cost_G F W WD BITS (qsE.eval env aenv) (GExpr.lit (toE.eval env aenv))
         TVa env aenv hTa)
       (wdCopyWindow_cost (F+13) W (ybE.eval env aenv) (jE.eval env aenv) env env aenv))) ?_
-  -- `ring`, NOT `omega`: the `t`/`toff` keys carry `2^W * (14*W)` on one side and `28*W*2^W`
+  -- `ring`, not `omega`: the `t`/`toff` keys carry `2^W * (14*W)` on one side and `28*W*2^W`
   --   on the other, and omega cannot multiply two variables — it returns a spurious
   --   counterexample rather than failing on the shape.
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, nexpr_eval,
     Finset.sum_const, Finset.card_range, smul_eq_mul]
   and_intros <;> first | trivial | ring | omega
 
-/-- the `clifford` line as a VALUE. -/
+/-- the `clifford` line as a value. -/
 theorem v_ws (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
     (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
@@ -517,7 +517,7 @@ theorem wdWindowStep_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO 
         (v_ws F c W WD BITS TO TVa hw hwd hb hto hTc)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at the MEASURED point: `2·17 + 12 + 4 = 50`, which is what `Circ.cost?` printed. -/
+/-- Inhabited at the measured point: `2·17 + 12 + 4 = 50`, which is what `Circ.cost?` printed. -/
 theorem wdWindowStep_refutes_five_at_the_measured_point (F : Nat) (c : Ctx)
     (hw : c.lookupVar "w" = ((2 : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((4 : ℕ) : ℂ))
     (hb : c.lookupVar "bits" = ((3 : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((0 : ℕ) : ℂ))
@@ -537,15 +537,15 @@ theorem the_measured_windowStep_clifford :
 
 /-! ## §6 `wdWindowedMul` — the outer Σ, over windows
 
-`for 0 ≤ j < numWin: wdWindowStep(…, tOff + j·2^w)`.  The cell's cost VARIES with `j` — through
+`for 0 ≤ j < numWin: wdWindowStep(…, tOff + j·2^w)`.  The cell's cost varies with `j` — through
 the table offset, and only through it — so this is `cost_call_forRange_sum_env` again.
 
-THIS IS A Σ OF Σs.  Each window's `clifford` is itself `2·readCliff(…) + 4·bits + 2·w`, and
+This is A Σ of Σs.  Each window's `clifford` is itself `2·readCliff(…) + 4·bits + 2·w`, and
 `readCliff` is a Σ over table rows.  The two layers never interact: the outer one is the loop rule,
 the inner one is `v_readCliff`, and `evalF_sum_nat` composes them.
 
 `fc = 24` — `groundAfter` must descend `wdWindowStep → wdLookupAddAt → ulMultiIteration →
-ulIteration → …` to a primitive, and its fuel must be a NUMERAL. -/
+ulIteration → …` to a primitive, and its fuel must be a numeral. -/
 
 qparmspec_def rWM from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdWindowedMul"
 
@@ -619,8 +619,8 @@ theorem wdWindowedMul_cost (F W WD BITS NW TO : Nat) (qsE ybE : GExpr) (TVa : Na
   refine Eq.trans hstep ?_
   simp [nexpr_eval, winCliff]
 
-/-- ONE WINDOW'S `clifford`, AS A VALUE, at an arbitrary binder value for `j`.
-    `WWe` is the `readCliff` WIDTH ARGUMENT and it is a PARAMETER here on purpose:
+/-- One window's `clifford`, as a value, at an arbitrary binder value for `j`.
+    `WWe` is the `readCliff` width argument and it is a parameter here on purpose:
     `wdWindowedMul` passes `W` and `wdWindowedMulCircuit` passes `bits`.  Writing the lemma twice
     would have made that substitution invisible. -/
 theorem v_winSummand (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat) (WWe : SExpr)
@@ -742,7 +742,7 @@ theorem wdWindowedMul_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO
   rw [← toI_of_natCast_eq (m := ∑ j ∈ Finset.range NW, winCliff W WD BITS TVa TO j) hsum] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at the MEASURED point `(w,W,bits,numWin) = (2,4,3,2)` over `[5,3,9,14,6,1,12,7]`:
+/-- Inhabited at the measured point `(w,W,bits,numWin) = (2,4,3,2)` over `[5,3,9,14,6,1,12,7]`:
     window 0 costs `2·17+12+4 = 50`, window 1 costs `2·16+12+4 = 48`, total `98` — the number
     `Circ.cost?` printed. -/
 theorem the_measured_windowedMul_clifford :
@@ -756,12 +756,12 @@ theorem the_measured_windowedMul_clifford :
 
 /-! ## §7 `wdWindowedMulCircuit` — the same loop at a fixed wire layout, and `W := bits`
 
-THE WIDTH ARGUMENT CHANGES.  The body calls `wdWindowedMul(w, bits, bits, …)`, so the table's
+The width argument changes.  The body calls `wdWindowedMul(w, bits, bits, …)`, so the table's
 word width is `bits`, not a free `W` — and the `resource` line says `readCliff(w, bits, …)`
 accordingly.  §6's `v_winSummand` is parameterised by that argument for exactly this reason; a
 copied lemma would have hidden the substitution.
 
-The step is `elab_call_idM` and NOT a `show` through `Circ.cost?`: a body that is itself a CALL
+The step is `elab_call_idM` and not a `show` through `Circ.cost?`: a body that is itself a call
 makes `isDefEq` walk the whole callee expansion (the trap recorded at `ccSubConst_cost`). -/
 
 qparmspec_def rWMC from "FormalRV/Arithmetic/Windowed/windowed.prog"
@@ -901,7 +901,7 @@ theorem wdWindowedMulCircuit_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W BIT
     (m := ∑ j ∈ Finset.range NW, winCliff W BITS BITS TVa TO j) hsum] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED, and at `W := bits = 3` the number MOVES: `readCliff(2,3,·)` is `15` at both
+/-- Inhabited, and at `W := bits = 3` the number moves: `readCliff(2,3,·)` is `15` at both
     window offsets, so the total is `2·(2·15+12+4) = 92`, not the `98` of §6.  That the two rows
     disagree is the whole point of the `W := bits` substitution being visible. -/
 theorem the_measured_windowedMulCircuit_clifford :
@@ -915,8 +915,8 @@ theorem the_measured_windowedMulCircuit_clifford :
 
 /-! ## §8 `wdComposedModExp` — `numMults` copies of the same circuit
 
-The cell does NOT depend on the loop index (`wdWindowedMulCircuit(w, bits, numWin, tOff)` has no
-`k` in it), so this is the CONSTANT-cell rule and the answer is a product, not a Σ. -/
+The cell does not depend on the loop index (`wdWindowedMulCircuit(w, bits, numWin, tOff)` has no
+`k` in it), so this is the constant-cell rule and the answer is a product, not a Σ. -/
 
 qparmspec_def rCME from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdComposedModExp"
 
@@ -1066,7 +1066,7 @@ theorem wdComposedModExp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NM W BITS
     (evalF_mul_nat wdD (F+3) c _ _ NM _ (valN_var _ _ _ _ _ hnm) hsum)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at `numMults = 2`: `2 · 92 = 184`, the number `Circ.cost?` printed. -/
+/-- Inhabited at `numMults = 2`: `2 · 92 = 184`, the number `Circ.cost?` printed. -/
 theorem the_measured_composedModExp_clifford :
     2 * (∑ j ∈ Finset.range 2,
       winCliff 2 3 3 (fun i => [5,3,9,14,6,1,12,7].getD i 0) 0 j) = 184 := by decide
@@ -1079,21 +1079,21 @@ theorem the_measured_composedModExp_clifford :
 /-! ## §9 The Gray rows — the same contract at a different cost
 
 `grayLookupReadAt` is the paper's "position-compatible replacement" for the unary read: same
-wires, same XOR, `2·(2^w − 1)` Toffolis instead of `2·w·2^w`.  `windowed.prog` states BOTH, so the
-optimisation is a CHECKED claim and not a comment — and §9 is what checks it.
+wires, same XOR, `2·(2^w − 1)` Toffolis instead of `2·w·2^w`.  `windowed.prog` states both, so the
+optimisation is a checked claim and not a comment — and §9 is what checks it.
 
-THE `define` IS THE SAME EXPRESSION AS `ulGrayRead`'s OWN `clifford` LINE:
+The `define` is the same expression as `ulGrayRead`'s own `clifford` line:
 
     define grayCliff(w, W, tOff) = (3 * (2^w - 1)) + (Σ v < 2^w . popc(W, T[tOff + v]))
 
-character for character, binder included.  So `grayCliffBody` is built FROM `gr1`/`grLeafE` — the
+character for character, binder included.  So `grayCliffBody` is built from `gr1`/`grLeafE` — the
 `ulGrayRead` abbrevs — and `wd_grayCliff_lookup : … := rfl` is what proves that claim rather than
 asserting it.  The value side is then `v_grSum_gen` at `wdD`, with no new Σ reasoning at all. -/
 
 open FormalRV.QParamSpec.CorpusArithResourceGrayWalk
   (gwHas grHas gwP gwS gr1 grLeafE scale_gwP v_grSum_gen ulGrayRead_cost)
 
-/-- **THE TWO CROSSINGS, AND BOTH ARE `rfl`.**  `windowed.prog` reaches `ulGrayRead`
+/-- **The two crossings, and both are `rfl`.**  `windowed.prog` reaches `ulGrayRead`
     through a two-step `use` chain; these are the whole environment dependency of §9. -/
 theorem wd_has_gw : gwHas wdG := rfl
 
@@ -1103,12 +1103,12 @@ theorem wd_has_gr : grHas wdG := rfl
 abbrev grayRead (W WD : Nat) (TVa : Nat → Nat) (TO : Nat) : Nat :=
   3*(2^W - 1) + ∑ v ∈ Finset.range (2^W), popcN (TVa (TO + v)) WD
 
-/-- the `grayCliff` body, read out of the parse — and BUILT from `ulGrayRead`'s own abbrevs. -/
+/-- the `grayCliff` body, read out of the parse — and built from `ulGrayRead`'s own abbrevs. -/
 abbrev grayCliffBody : SExpr :=
   SExpr.add (SExpr.mul (SExpr.lit 3) gr1)
     (SExpr.sum "v" (SExpr.pow (SExpr.lit 2) (SExpr.var "w")) grLeafE)
 
-/-- §9.1 the `define` IS this.  `rfl`, so it is the parse — and so the two rows really do carry
+/-- §9.1 the `define` is this.  `rfl`, so it is the parse — and so the two rows really do carry
     the same expression. -/
 theorem wd_grayCliff_lookup : wdD.find? (fun p => p.1 == "grayCliff")
     = some ("grayCliff", { params := ["w","W","tOff"], body := grayCliffBody }) := rfl
@@ -1123,10 +1123,10 @@ theorem grayCliff_unfold (F : Nat) (c : Ctx) (We WWe Te : SExpr) :
   conv_lhs => rw [SExpr.evalF]
   rw [wd_grayCliff_lookup]; rfl
 
-/-- §9.3 **`grayCliff(w, W, tOff)` EVALUATES TO THE GRAY READ'S CLIFFORD.**
-    FUEL `F+3`, for the same reason `readCliff` needs it: one unit enters `grayCliff`, one enters
+/-- §9.3 **`grayCliff(w, W, tOff)` evaluates to the Gray read's Clifford.**
+    Fuel `F+3`, for the same reason `readCliff` needs it: one unit enters `grayCliff`, one enters
     `popc`, one enters `bit`.  A row stated at `F+2` bottoms out inside the Σ and reads `0` at
-    every summand — a well-typed FALSE claim, silently. -/
+    every summand — a well-typed false claim, silently. -/
 theorem v_grayCliff (F : Nat) (c : Ctx) (W WD TO : Nat) (TVa : Nat → Nat)
     (We WWe Te : SExpr)
     (hW : SExpr.evalF wdD (F+2) c We = ((W : ℕ) : ℂ))
@@ -1174,9 +1174,9 @@ theorem wdGrayLookupAddAt_resource_is_the_parse :
 theorem wdGrayLookupAddAt_resource_is_not_empty : rGA.resource ≠ [] := by
   rw [wdGrayLookupAddAt_resource_is_the_parse]; simp
 
-/-- THE FUEL IS NOT A CONSTANT HERE, AND THAT IS THE DIFFERENCE FROM THE UNARY TWIN.  The unary
-    read is a LOOP, which elaborates at a fixed fuel whatever `2^w` is; the Gray read is a
-    RECURSION of depth `w`, so every lemma above it carries `8·w + c ≤ f`. -/
+/-- The fuel is not a constant here, and that is the difference from the unary twin.  The unary
+    read is a loop, which elaborates at a fixed fuel whatever `2^w` is; the Gray read is a
+    recursion of depth `w`, so every lemma above it carries `8·w + c ≤ f`. -/
 theorem wdGrayLookupAddAt_cost_G (W WD BITS QS f : Nat) (toE : GExpr) (TVa : Nat → Nat)
     (env lenv : VarEnv) (aenv : ArrEnv)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
@@ -1205,13 +1205,13 @@ theorem wdGrayLookupAddAt_cost_G (W WD BITS QS f : Nat) (toE : GExpr) (TVa : Nat
           [GExpr.lit W, GExpr.lit WD, GExpr.lit (QS + 2), GExpr.lit 2,
            GExpr.lit (toE.eval env aenv)] MapExpr.idM)))).costN? 0 lenv aenv = _
   refine Eq.trans (cost_seq hR1 (cost_seq hA hR2)) ?_
-  -- `pow_zero`/`Nat.mul_one` are LOAD-BEARING: the walk's leaf index is `tOff + 0 + k·2^0` and
-  --   this row's is `tOff + v`.  `k * 2^0` is `k * 1`, which does NOT reduce at a symbolic `k`.
+  -- `pow_zero`/`Nat.mul_one` are load-bearing: the walk's leaf index is `tOff + 0 + k·2^0` and
+  --   this row's is `tOff + v`.  `k * 2^0` is `k * 1`, which does not reduce at a symbolic `k`.
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, scale_gwP, gwS, grayRead,
     Nat.add_zero, pow_zero, Nat.mul_one]
   and_intros <;> first | trivial | ring | omega
 
-/-- the `clifford` line as a VALUE. -/
+/-- the `clifford` line as a value. -/
 theorem v_ga (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
     (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
@@ -1284,13 +1284,13 @@ theorem wdGrayLookupAddAt_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BIT
         (v_ga F c W WD BITS TO TVa hw hwd hb hto hTc)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED, AND IT IS THE OPTIMISATION ITSELF.  At `(w,W,bits) = (2,4,3)` over `[5,3,9,14]`
-    the Gray read costs `3·3 + (2+2+2+3) = 18`, so the row is `2·18 + 12 = 48` — while the UNARY
-    twin at the same point is `2·17 + 12 = 46`.  SO THE GRAY ROW IS **NOT** CHEAPER ON EVERY
-    KEY: it pays TWO EXTRA CLIFFORDS here and wins on TOFFOLI, `18` against `38`.  A control that
-    asserted "gray ≤ unary" key by key would be FALSE, and the three numbers below are what say so.
+/-- Inhabited, and it is the optimisation itself.  At `(w,W,bits) = (2,4,3)` over `[5,3,9,14]`
+    the Gray read costs `3·3 + (2+2+2+3) = 18`, so the row is `2·18 + 12 = 48` — while the unary
+    twin at the same point is `2·17 + 12 = 46`.  So the Gray row is **not** cheaper on every
+    Key: it pays two extra Cliffords here and wins on Toffoli, `18` against `38`.  A control that
+    asserted "gray ≤ unary" key by key would be false, and the three numbers below are what say so.
     My first draft of this control wrote the Gray toffoli as `12`, forgetting the `+2·bits` that
-    the adder contributes to BOTH rows; `decide` refuted it. -/
+    the adder contributes to both rows; `decide` refuted it. -/
 theorem the_measured_grayLookupAddAt :
     2 * grayRead 2 4 (fun i => [5,3,9,14].getD i 0) 0 + 4*3 = 48
       ∧ 4*(2^2 - 1) + 2*3 = 18
@@ -1359,7 +1359,7 @@ theorem wdGrayWindowStep_cost_G (W WD BITS f : Nat) (qsE ybE jE toE : GExpr) (TV
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq, nexpr_eval]
   and_intros <;> first | trivial | ring | omega
 
-/-- the `clifford` line as a VALUE. -/
+/-- the `clifford` line as a value. -/
 theorem v_gs (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
     (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
@@ -1421,7 +1421,7 @@ theorem wdGrayWindowStep_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS
         (v_gs F c W WD BITS TO TVa hw hwd hb hto hTc)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at the MEASURED point: `2·18 + 12 + 4 = 52`. -/
+/-- Inhabited at the measured point: `2·18 + 12 + 4 = 52`. -/
 theorem wdGrayWindowStep_refutes_five_at_the_measured_point (F : Nat) (c : Ctx)
     (hw : c.lookupVar "w" = ((2 : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((4 : ℕ) : ℂ))
     (hb : c.lookupVar "bits" = ((3 : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((0 : ℕ) : ℂ))
@@ -1439,19 +1439,19 @@ theorem the_measured_grayWindowStep :
 
 /-! ### §9c `wdGrayWindowedMul` — a loop over a self-recursion
 
-**`cost_call_forRange_sum_env` CANNOT PRICE THIS CELL, AND THE REASON IS STRUCTURAL.**  That
-rule needs `groundAfter genv fc cell = true` at a NUMERAL `fc`, and `groundAfter` can NEVER be true
+**`cost_call_forRange_sum_env` cannot price this cell, and the reason is structural.**  That
+rule needs `groundAfter genv fc cell = true` at a numeral `fc`, and `groundAfter` can never be true
 above a self-recursion: it bottoms out at `isGround`, `isGround (.call …) = false` unconditionally
-(`isGround` in `FormalRV/QParam/Elab.lean`), and it takes BOTH branches of an `ite` WITHOUT evaluating the predicate — so a
+(`isGround` in `FormalRV/QParam/Elab.lean`), and it takes both branches of an `ite` without evaluating the predicate — so a
 `d != 0` recursion never terminates syntactically.  No choice of `fc` helps.  Read from the
 definition, not sampled.
 
-**AND THE RULE IT WRAPS DOES NOT NEED IT.**  `groundAfter` is used ONLY by `cost_cell_transport`,
-and ONLY to move the cell's price from the cell's own `VarEnv` to the caller's.  The raw
-`Grover.cost_call_forRange_sum` asks for that price AT THE CALLER'S env directly — so the
+**And the rule it wraps does not need it.**  `groundAfter` is used only by `cost_cell_transport`,
+and only to move the cell's price from the cell's own `VarEnv` to the caller's.  The raw
+`Grover.cost_call_forRange_sum` asks for that price at the caller's env directly — so the
 obstruction dissolves once a `_cost` lemma stops writing the same env twice.  That is what `lenv`
 is for, all the way down through `wdGrayWindowStep_cost_G → wdGrayLookupAddAt_cost_G →
-ulGrayRead_cost → ulGrayWalk_cost → wcCell_cost`.  NO NEW RAIL: the loop rule is the one that
+ulGrayRead_cost → ulGrayWalk_cost → wcCell_cost`.  No new rail: the loop rule is the one that
 was already there. -/
 
 qparmspec_def rGM from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdGrayWindowedMul"
@@ -1487,7 +1487,7 @@ theorem wdGrayWindowedMul_resource_is_not_empty : rGM.resource ≠ [] := by
 abbrev grayWinCliff (W WD BITS : Nat) (TVa : Nat → Nat) (TO : Nat) (j : Nat) : Nat :=
   2 * grayRead W WD TVa (TO + j * 2^W) + 4*BITS + 2*W
 
-/-- **THE PRICED PARSE** — the raw loop rule, at the cell's own environment. -/
+/-- **The priced parse** — the raw loop rule, at the cell's own environment. -/
 theorem wdGrayWindowedMul_cost (W WD BITS NW TO f : Nat) (qsE ybE : GExpr) (TVa : Nat → Nat)
     (env : VarEnv) (aenv : ArrEnv)
     (hTa : ∀ (a b : Nat) (e : VarEnv),
@@ -1524,7 +1524,7 @@ theorem wdGrayWindowedMul_cost (W WD BITS NW TO f : Nat) (qsE ybE : GExpr) (TVa 
   refine Eq.trans hstep ?_
   simp [nexpr_eval, grayWinCliff]
 
-/-- ONE WINDOW'S `clifford`, AS A VALUE, at an arbitrary binder value for `j`. -/
+/-- One window's `clifford`, as a value, at an arbitrary binder value for `j`. -/
 theorem v_grayWinSummand (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat → Nat) (j : Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
     (hb : c.lookupVar "bits" = ((BITS : ℕ) : ℂ)) (hto : c.lookupVar "tOff" = ((TO : ℕ) : ℂ))
@@ -1566,7 +1566,7 @@ theorem v_grayWinSummand (F : Nat) (c : Ctx) (W WD BITS TO : Nat) (TVa : Nat →
   exact v_grayCliff F (c.withVar "j" ((j : ℕ) : ℂ)) W WD (TO + j * 2^W) TVa
     _ _ _ (valN_var _ _ _ _ _ hw') (valN_var _ _ _ _ _ hwd') hoff hTc'
 
-/-- **THE COLUMN.** -/
+/-- **The column.** -/
 theorem wdGrayWindowedMul_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO NW : Nat)
     (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
@@ -1605,7 +1605,7 @@ theorem wdGrayWindowedMul_specCostOK (F : Nat) (c : Ctx) (W WD BITS TO NW : Nat)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
 
-/-- THE NEGATIVE CONTROL, at an ARBITRARY `Cost`. -/
+/-- The negative control, at an arbitrary `Cost`. -/
 theorem wdGrayWindowedMul_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BITS TO NW : Nat)
     (TVa : Nat → Nat)
     (hw : c.lookupVar "w" = ((W : ℕ) : ℂ)) (hwd : c.lookupVar "W" = ((WD : ℕ) : ℂ))
@@ -1631,18 +1631,18 @@ theorem wdGrayWindowedMul_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W WD BIT
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-/-- INHABITED at `(w,W,bits,numWin,tOff) = (2,4,3,2,0)` over `[5,3,9,14,1,1,1,1]`, and the
-    table is ASYMMETRIC ON PURPOSE.  Window 0 reads rows `0..3` — popcounts `2,2,2,3 = 9`, so
+/-- Inhabited at `(w,W,bits,numWin,tOff) = (2,4,3,2,0)` over `[5,3,9,14,1,1,1,1]`, and the
+    table is asymmetric on purpose.  Window 0 reads rows `0..3` — popcounts `2,2,2,3 = 9`, so
     `2·(9 + 9) + 12 + 4 = 52`; window 1 reads rows `4..7` — popcounts `1,1,1,1 = 4`, so
     `2·(9 + 4) + 12 + 4 = 42`.  Total `94`.
-    THE OFFSET IS WHAT THIS PINS: a row that had read BOTH windows at `tOff` would give
-    `52 + 52 = 104`.  My first draft of this control asserted `52` — the value of ONE window — and
+    The offset is what this pins: a row that had read both windows at `tOff` would give
+    `52 + 52 = 104`.  My first draft of this control asserted `52` — the value of one window — and
     `decide` refuted it. -/
 theorem the_measured_grayWindowedMul :
     (∑ j ∈ Finset.range 2,
       grayWinCliff 2 4 3 (fun i => [5,3,9,14,1,1,1,1].getD i 0) 0 j) = 94 := by decide
 
-/-- and the CONTRAST — ignoring the window offset gives a DIFFERENT number, so the control above
+/-- and the contrast — ignoring the window offset gives a different number, so the control above
     is not passing on an accident of the data. -/
 theorem the_measured_grayWindowedMul_without_the_offset :
     2 * (grayWinCliff 2 4 3 (fun i => [5,3,9,14,1,1,1,1].getD i 0) 0 0) = 104 := by decide

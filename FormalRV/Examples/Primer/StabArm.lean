@@ -93,7 +93,7 @@ theorem rzU_succ (dim d n : Nat) :
 
 /-! ## §C Their basis action -/
 
-/-- **THE CX CASCADE WRITES THE DATA BAND'S PARITY ONTO THE ANCILLA.** -/
+/-- **The CX cascade writes the data band's parity onto the ancilla.** -/
 theorem cxU_basis (dim d a : Nat) (ha : a < dim) :
     ∀ (n : Nat) (f : Nat → Bool), (∀ i, i < n → d + i ≠ a) → (∀ i, i < n → d + i < dim) →
       cxU dim d a n * f_to_vec dim f = f_to_vec dim (update f a (xor (f a) (parAt d n f)))
@@ -111,7 +111,7 @@ theorem cxU_basis (dim d a : Nat) (ha : a < dim) :
           = update f a (xor (f a) (parAt d (n + 1) f))
       rw [show parAt d (n + 1) f = xor (parAt d n f) (f (d + n)) from rfl, Bool.xor_assoc]
 
-/-- **THE Rz CASCADE IS THE PARITY SIGN.**  `Rz(d+i, 0)` is `Z`, NOT the identity. -/
+/-- **The Rz cascade is the parity sign.**  `Rz(d+i, 0)` is `Z`, not the identity. -/
 theorem rzU_basis (dim d : Nat) :
     ∀ (n : Nat) (f : Nat → Bool), (∀ i, i < n → d + i < dim) →
       rzU dim d n * f_to_vec dim f = (if parAt d n f then (-1 : ℂ) else 1) • f_to_vec dim f
@@ -167,7 +167,7 @@ theorem rzCom_pure (dim d : Nat) :
 
 /-! ## §E The scalar -/
 
-/-- `√2/2`, EXACTLY as `f_to_vec_H_uc_eval` produces it. -/
+/-- `√2/2`, exactly as `f_to_vec_H_uc_eval` produces it. -/
 noncomputable def h2 : ℂ := (Real.sqrt 2 : ℂ) / 2
 
 theorem h2_sq : h2 * h2 = (2 : ℂ)⁻¹ := by
@@ -190,7 +190,7 @@ so no commutation lemma, no partial-trace theory, and no `n`-fold conjugation bo
 section Ops
 variable (dim d a n cb : Nat)
 
-/-- **THE `|0⟩` BRANCH OF THE ANCILLA MEASUREMENT CARRIES THE INPUT BACK, SCALED BY `√2/2`.**
+/-- **The `|0⟩` branch of the ancilla measurement carries the input back, scaled by `√2/2`.**
     `P₀ · H_a · CX-cascade · P₀ = (√2/2) · P₀`. -/
 theorem O1 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i < n → d + i < dim) :
     BaseUCom.proj a dim false
@@ -213,8 +213,8 @@ theorem O1 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
       simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
       rfl
 
-/-- **THE `|1⟩` BRANCH IS THE INPUT WITH THE Rz-CASCADE'S SIGN AND THE ANCILLA FLIPPED.**
-    THIS is where `Rz(d+i, 0)` earns its keep: the `-1` it supplies on an odd-parity leg is the
+/-- **The `|1⟩` branch is the input with the Rz-cascade's sign and the ancilla flipped.**
+    This is where `Rz(d+i, 0)` earns its keep: the `-1` it supplies on an odd-parity leg is the
     one the `H` branch introduced. -/
 theorem O2 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i < n → d + i < dim) :
     BaseUCom.proj a dim true
@@ -240,7 +240,7 @@ theorem O2 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
       simp only [Bool.not_false]
       rw [mul_comm]
 
-/-- **THE `when` BODY UNDOES THE `|1⟩` BRANCH, LEAVING ONLY THE RECORD FLIP.**
+/-- **The `when` body undoes the `|1⟩` branch, leaving only the record flip.**
     `X_a · Z · X_cb · X_a · Z = X_cb` — the two `Z`s cancel because the record and ancilla wires are
     outside the data band, and the two `X_a`s cancel outright. -/
 theorem O3 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
@@ -262,7 +262,7 @@ theorem O3 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
   rw [← update_neq f cb a (!f cb) hacb, update_self, f_to_vec_X_uc_eval dim cb hcb]
   cases hp : parAt d n f <;> norm_num
 
-/-- **AFTER THE RECORD WRITE THE RECORD READS `1`.** -/
+/-- **After the record write the record reads `1`.** -/
 theorem O4 (hcb : cb < dim) :
     BaseUCom.proj cb dim true
         * (uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false)
@@ -277,7 +277,7 @@ theorem O4 (hcb : cb < dim) :
       rw [f_to_vec_X_uc_eval dim cb hcb, proj_true_on_f_to_vec dim cb hcb, update_eq, hfc]
       simp
 
-/-- **…AND NEVER `0`.** -/
+/-- **…and never `0`.** -/
 theorem O5 (hcb : cb < dim) :
     BaseUCom.proj cb dim false
         * (uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false) = 0 := by
@@ -291,7 +291,7 @@ theorem O5 (hcb : cb < dim) :
       rw [f_to_vec_X_uc_eval dim cb hcb, proj_false_on_f_to_vec dim cb hcb, update_eq, hfc]
       simp
 
-/-- **A RECORD AT `0` IS NOT AT `1`.** -/
+/-- **A record at `0` is not at `1`.** -/
 theorem O6 (hcb : cb < dim) :
     BaseUCom.proj cb dim true * BaseUCom.proj cb dim false = 0 := by
   refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
@@ -304,7 +304,7 @@ theorem O6 (hcb : cb < dim) :
       rw [proj_true_on_f_to_vec dim cb hcb, hfc]
       simp
 
-/-- **THE `when` BODY NEVER TOUCHES THE RECORD WIRE.**  `X_a` and the Rz-cascade preserve
+/-- **The `when` body never touches the record wire.**  `X_a` and the Rz-cascade preserve
     `c[cb] = 0`, which is what makes the two branches of the second measurement disjoint. -/
 theorem O7 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     (hnc : ∀ i, i < n → d + i ≠ cb) (hlt : ∀ i, i < n → d + i < dim) :
@@ -334,7 +334,7 @@ theorem Xw_conjTranspose (dim w : Nat) :
 
 /-! ## §H The channel, at generic `n` -/
 
-/-- **`gadgetPaper`'s LOWERED CHANNEL, AS A FAMILY IN `n`.**  Pinned to the corpus's own
+/-- **`gadgetPaper`'s lowered channel, as a family in `n`.**  Pinned to the corpus's own
     lowering by `gp_lower_pin` (`rfl`) at two independent points. -/
 noncomputable def gpChanN (dim d a n cb : Nat) : BaseCom dim :=
   Com.useq (cxCom dim d a n)
@@ -342,16 +342,16 @@ noncomputable def gpChanN (dim d a n cb : Nat) : BaseCom dim :=
       (Com.useq (Com.meas a (Com.embedU (BaseUCom.X cb)) Com.cskip)
         (Com.meas cb (Com.useq (rzCom dim d n) (Com.embedU (BaseUCom.X a))) Com.cskip)))
 
-/-- **THE RUN, AT GENERIC `n`, `d`, `a`, `cb`, `dim`.**
+/-- **The run, at generic `n`, `d`, `a`, `cb`, `dim`.**
 
 On any input whose ancilla and record wires read `|0⟩`, `gadgetPaper`'s channel is
 
     ρ ↦ ½·ρ + X_cb · (½·ρ) · X_cb
 
-— the two measurement branches, differing by an `X` on the record wire, each carrying HALF the
-weight, and each carrying the input back UNCHANGED on the data band.
+— the two measurement branches, differing by an `X` on the record wire, each carrying half the
+weight, and each carrying the input back unchanged on the data band.
 
-THE Rz CASCADE IS LOAD-BEARING.  `O2` is what supplies the parity sign, and `O3` is what cancels
+The Rz cascade is load-bearing.  `O2` is what supplies the parity sign, and `O3` is what cancels
 it; reading `Rz(d+i, 0)` as the identity breaks the data marginal, not just a phase. -/
 theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     (hne : ∀ i, i < n → d + i ≠ a) (hnc : ∀ i, i < n → d + i ≠ cb)
@@ -428,16 +428,16 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
 /-! ## §I The blindness lemmas the `| none =>` arm needs
 
 ✅ The arm itself is in `QParamMeaning.lean` §1c′: `resetAt` / `resetChain` / `forgetRest` /
-`satisfiesKetStab` and its two congruences live there, and `specTriple`'s `| none =>` line IS
+`satisfiesKetStab` and its two congruences live there, and `specTriple`'s `| none =>` line is
 `satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
-to STATE the obligation but a measuring lane needs in order to DISCHARGE it: that `forgetRest` is
+to state the obligation but a measuring lane needs in order to discharge it: that `forgetRest` is
 blind to an `X` on a wire it forgets, wherever that wire sits in the rest-set.
 
-THE NOTION IS THE PARTIAL TRACE, and it needs no partial-trace theory: RESETTING the wires the
-`ensures` never names IS `Tr_rest(ρ) ⊗ |0…0⟩⟨0…0|`, and it is built from `Com.meas` — semantics
+The notion is the partial trace, and it needs no partial-trace theory: resetting the wires the
+`ensures` never names is `Tr_rest(ρ) ⊗ |0…0⟩⟨0…0|`, and it is built from `Com.meas` — semantics
 already in the tree. -/
 
-/-- **AN `X` ON A WIRE, ON A PURE BASIS DENSITY.** -/
+/-- **An `X` on a wire, on a pure basis density.** -/
 theorem pure_flip (dim w : Nat) (hw : w < dim) (f : BasisFn) :
     f_to_vec dim (update f w (!f w)) * (f_to_vec dim (update f w (!f w)))ᴴ
       = pad_u dim w σx * (f_to_vec dim f * (f_to_vec dim f)ᴴ) * pad_u dim w σx := by
@@ -445,7 +445,7 @@ theorem pure_flip (dim w : Nat) (hw : w < dim) (f : BasisFn) :
     σx_conjTranspose]
   simp only [Matrix.mul_assoc]
 
-/-- **A RESET CELL AT `u` COMMUTES WITH AN `X` AT ANY OTHER WIRE.**  THIS is what a
+/-- **A reset cell at `u` commutes with an `X` at any other wire.**  This is what a
     general rest-set needs and a head-only rule does not: the record wire is almost never first. -/
 theorem resetAt_comm_X (dim u w : Nat) (h : u ≠ w) (ρ : DensityMat dim) :
     c_eval (resetAt dim u) (pad_u dim w σx * ρ * pad_u dim w σx)
@@ -457,7 +457,7 @@ theorem resetAt_comm_X (dim u w : Nat) (h : u ≠ w) (ρ : DensityMat dim) :
     simp only [Matrix.mul_assoc]
     rw [pad_u_disjoint_comm' dim w u σx _ (Ne.symm h)]
 
-/-- **AN `X` ON ANY WIRE OF THE FORGOTTEN SET IS INVISIBLE.**  The general form of the
+/-- **An `X` on any wire of the forgotten set is invisible.**  The general form of the
     fix: the two measurement branches of a one-bit-record block differ by an `X` on the record
     wire, and the obligation must not see it — wherever in `rs` that wire happens to sit. -/
 theorem forgetRest_blind_mem (dim w : Nat) :
@@ -478,8 +478,8 @@ theorem forgetRest_blind_mem (dim w : Nat) :
 
 /-! ### §I-d The driver a one-bit-record measuring lane owes -/
 
-/-- **TWO BRANCHES DIFFERING BY AN `X` ON A FORGOTTEN WIRE.**  Needs NO fact about the
-    record wire's own state, and works at ANY position of that wire inside the rest-set — which is
+/-- **Two branches differing by an `X` on a forgotten wire.**  Needs no fact about the
+    record wire's own state, and works at any position of that wire inside the rest-set — which is
     what makes it usable at generic `dim`. -/
 theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (kt : Ket) (w : Nat) (ρ A : DensityMat dim)
@@ -501,7 +501,7 @@ theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (d
 
 /-! ### §I-e the two controls — the arm must change something, and must still refuse something -/
 
-/-- **CONTROL 1 — THE FIX ACTUALLY CHANGES SOMETHING**, at a wire in the MIDDLE of the
+/-- **Control 1 — the fix actually changes something**, at a wire in the middle of the
     rest-set (`rs = [0,1,2]`, `w = 1`) — the case a head-only rule cannot reach. -/
 theorem forgetRest_blind_to_an_unnamed_wire (dim w : Nat) (hw : w < dim)
     (rs : List Nat) (hmem : w ∈ rs) :
@@ -518,7 +518,7 @@ theorem forgetRest_blind_to_an_unnamed_wire (dim w : Nat) (hw : w < dim)
   rw [hf]
   exact forgetRest_blind_mem dim w rs hmem _
 
-/-- **CONTROL 2 — AND IT IS NOT VACUOUS: A NAMED WIRE IS STILL SEEN.** -/
+/-- **Control 2 — and it is not vacuous: A named wire is still seen.** -/
 theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < dim) (hne : u ≠ w) :
     forgetRest dim [w] (f_to_vec dim (update (fun _ => false) u true)
         * (f_to_vec dim (update (fun _ => false) u true))ᴴ)
@@ -550,7 +550,7 @@ The block is bound by the first line below. -/
 qparmspec_def gadgetPaperReq from "FormalRV/Examples/Primer/primer.prog"
   for "gadgetPaper"
 
-/-- the `assumes`/`ensures` writer, NAMED — pinned to the file by `gadgetPaper_ensures_shape`. -/
+/-- the `assumes`/`ensures` writer, named — pinned to the file by `gadgetPaper_ensures_shape`. -/
 noncomputable def gpW : Writer :=
   Writer.tensor
     (Writer.ketE (.var "x") (Band.range .q (.var "d") (.add (.var "d") (.var "n"))))
@@ -562,20 +562,20 @@ noncomputable def gpKet : Ket :=
 
 theorem gpW_isBasis : isBasisWriter gpW = true := rfl
 
-/-- `gadgetPaper` opens with `∀α .` — an AMPLITUDE binder. -/
+/-- `gadgetPaper` opens with `∀α .` — an amplitude binder. -/
 theorem gadgetPaper_binders : gadgetPaperReq.binders = [("α", none)] := rfl
 
-/-- **`assumes` AND `ensures` ARE THE SAME KET**, read off the FILE. -/
+/-- **`assumes` and `ensures` are the same ket**, read off the file. -/
 theorem gadgetPaper_assumes_shape : gadgetPaperReq.assumes = some { ket := gpKet } := rfl
 theorem gadgetPaper_ensures_shape : gadgetPaperReq.ensures = some { ket := gpKet } := rfl
 
-/-- **AND IT IS NOT A WRITER** — a `Ket.sum`, so this block lands in the `| none =>` arm. -/
+/-- **And it is not a writer** — a `Ket.sum`, so this block lands in the `| none =>` arm. -/
 theorem gadgetPaper_ensures_is_not_a_writer :
     (gadgetPaperReq.ensures.bind Assertion.asWriter).isSome = false := rfl
 
 /-! ### §J-a The lowering, pinned -/
 
-/-- **`gpChanN` IS THE CORPUS'S OWN LOWERING** — `rfl`, at TWO independent points, so the
+/-- **`gpChanN` is the corpus's own lowering** — `rfl`, at two independent points, so the
     family is not fitted to one instance. -/
 theorem gp_lower_pin1 :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("d",0),("a",1),("n",1),("cb",2)]
@@ -610,7 +610,7 @@ theorem foldl_setAt_pairs (v : Nat) :
       show (if w == p.1 then _ else f w) = f w
       rw [ite_eq_right (by simpa using! Ne.symm (h p (by simp)))]
 
-/-- **A WIRE OUTSIDE THE BAND IS UNTOUCHED BY THE BAND'S WRITE.** -/
+/-- **A wire outside the band is untouched by the band's write.** -/
 theorem writeBits_of_not_mem (ws : List Nat) (v : Nat) (f : BasisFn) (w : Nat) (h : w ∉ ws) :
     writeBits ws v f w = f w := by
   refine foldl_setAt_pairs v ws.zipIdx f w (fun p hp => ?_)
@@ -620,7 +620,7 @@ theorem writeBits_of_not_mem (ws : List Nat) (v : Nat) (f : BasisFn) (w : Nat) (
 
 theorem setAt_self (g : BasisFn) (u : Nat) (b : Bool) : setAt g u b u = b := by simp [setAt]
 
--- THE PROJECTOR FACT, ON A WHOLE `Ket.denote` LIST (`proj_false_on_denote_sum`, now in
+-- The projector fact, on a whole `Ket.denote` list (`proj_false_on_denote_sum`, now in
 -- `Core/GateDecompositions.lean`): every leg of the parsed state reads `|0⟩` on a wire no leg
 -- writes — which is exactly what `gp_runN` demands.
 
@@ -663,7 +663,7 @@ theorem gp_bandA (g : ℕ → ℂ) (z : ℂ) (ha : c.lookupVar "a" = (a : ℂ)) 
   rw [FormalRV.QParamSpec.BasisRail.valN_toN
     (FormalRV.QParamSpec.BasisRail.valN_var _ _ _ _ _ hlA)]
 
-/-- **THE ONE BASIS FUNCTION EACH TRIP PRODUCES.** -/
+/-- **The one basis function each trip produces.** -/
 theorem gp_basisOf (g : ℕ → ℂ) (z : ℂ)
     (hd : c.lookupVar "d" = (d : ℂ)) (ha : c.lookupVar "a" = (a : ℂ))
     (hn : c.lookupVar "n" = (n : ℂ)) :
@@ -694,8 +694,8 @@ theorem gp_basis_zero_at (g : ℕ → ℂ) (z : ℂ) (w : Nat)
       rcases List.mem_map.mp hcon with ⟨i, hi, hEq⟩
       exact h2 i (List.mem_range.mp hi) hEq)
 
-/-- **EVERY LEG OF `gadgetPaper`'s PARSED STATE IS ONE `basisOf`.**
-    Stated as MEMBERSHIP, not as the list: nothing here has to evaluate the `Σ` bound, so the
+/-- **Every leg of `gadgetPaper`'s parsed state is one `basisOf`.**
+    Stated as membership, not as the list: nothing here has to evaluate the `Σ` bound, so the
     row does not carry a `2^n` hypothesis it does not need. -/
 theorem gp_denote_mem (g : ℕ → ℂ) :
     ∀ p ∈ Ket.denote de F (gpAmpCtx c g) gpKet (fun _ => false),
@@ -720,7 +720,7 @@ theorem gp_denote_mem (g : ℕ → ℂ) :
   rw [hsing] at hz
   rw [List.mem_singleton.mp hz]
 
-/-- **AND EVERY WIRE THE `ensures` NAMES IS IN THE DATA BAND OR IS THE ANCILLA.** -/
+/-- **And every wire the `ensures` names is in the data band or is the ancilla.** -/
 theorem gp_wires_mem (g : ℕ → ℂ) (w : Nat) (hw : w ∈ Ket.wires de F (gpAmpCtx c g) gpKet) :
     ∃ z : ℂ, w ∈ Band.wires de F ((gpAmpCtx c g).withVar "x" z)
           (Band.range .q (.var "d") (.add (.var "d") (.var "n")))
@@ -732,7 +732,7 @@ theorem gp_wires_mem (g : ℕ → ℂ) (w : Nat) (hw : w ∈ Ket.wires de F (gpA
   rcases List.mem_flatMap.mp hw' with ⟨z, _, hz⟩
   exact ⟨z, hz⟩
 
-/-- **THE RECORD WIRE IS FORGOTTEN BY THE `ensures`** — computed from the PARSE, at
+/-- **The record wire is forgotten by the `ensures`** — computed from the parse, at
     generic `n` and generic `dim`. -/
 theorem gp_restWires_mem (g : ℕ → ℂ)
     (hd : c.lookupVar "d" = (d : ℂ)) (ha : c.lookupVar "a" = (a : ℂ))
@@ -751,22 +751,22 @@ theorem gp_restWires_mem (g : ℕ → ℂ)
 
 end Row
 
-/-- **THE `gadgetPaper` ROW — CLOSED, at GENERIC `n`, `d`, `a`, `cb` and `dim`.**
+/-- **The `gadgetPaper` row — closed, at generic `n`, `d`, `a`, `cb` and `dim`.**
 
-The row the full `dim`-wide equality made FALSE — measured off by `9.36e-01` on the record wire,
-and REFUTED in terms by `gp_strict_arm_is_false` below at every `n` on every non-zero input — is
-TRUE as a marginal, and this is its proof.
+The row the full `dim`-wide equality made false — measured off by `9.36e-01` on the record wire,
+and refuted in terms by `gp_strict_arm_is_false` below at every `n` on every non-zero input — is
+true as a marginal, and this is its proof.
 
-**THIS ROW COULD NOT HAVE BEEN CLOSED ANY OTHER WAY, AND NO `.prog` EDIT REACHES IT.**  The
+**This row could not have been closed any other way, and no `.prog` edit reaches it.**  The
 `ensures` already names exactly the wires it means (data band ⊗ ancilla) and no others; the falsity
-came entirely from `Assertion.toVec` PADDING the unnamed record wire with `|0⟩` while the old arm
+came entirely from `Assertion.toVec` padding the unnamed record wire with `|0⟩` while the old arm
 demanded full-`dim` equality.  A `Writer` cannot express this block's superposition, so the sound
 writer arm was unreachable by construction too.  Correcting the semantics was forced, not chosen.
 
-**THE NAME MATTERS.**  A `<block>_correct` theorem concludes a `specTriple`, and this one's
+**The name matters.**  A `<block>_correct` theorem concludes a `specTriple`, and this one's
 conclusion really is `specTriple gadgetPaperReq …`, not a synonym such as `specTripleStabilises`.
 
-NOTHING HERE EVALUATES AN AMPLITUDE.  `gp_runN` is stated at an arbitrary vector in the ancilla-
+Nothing here evaluates an amplitude.  `gp_runN` is stated at an arbitrary vector in the ancilla-
 and-record-zero subspace, and the parsed `Σ x < 2^n . α(x) · …` lands in it whatever `α` is —
 which is why the `∀α` binder costs one `intro`. -/
 theorem gadgetPaper_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Nat)
@@ -805,7 +805,7 @@ theorem gadgetPaper_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim d a n cb : Na
   · rw [gp_runN dim d a n cb hadim hcbdim hacb hne hnc hlt _ hPv hQv]
   · rw [← add_smul, show ((2:ℂ)⁻¹ + (2:ℂ)⁻¹) = 1 by norm_num, one_smul]
 
-/-- **THE ANTI-VACUITY WITNESS.**  `gadgetPaper_correct` carries nine hypotheses and an
+/-- **The anti-vacuity witness.**  `gadgetPaper_correct` carries nine hypotheses and an
     unsatisfiable set would make it prove nothing while going green.  At `d = 0, a = 1, n = 1,
     cb = 2, dim = 3` — the smallest instantiation the block's own `requires` admits — all nine
     are discharged, and the channel is the one `gp_lower_pin1` pins to the corpus by `rfl`. -/
@@ -818,7 +818,7 @@ theorem gadgetPaper_row_is_satisfiable (de : DefEnv) (F : Nat) :
     (by omega) (by omega) (by omega)
     (fun i hi => by omega) (fun i hi => by omega) (fun i hi => by omega)
 
-/-- **AND THE ROW IS ABOUT THE CORPUS'S CIRCUIT, NOT A HAND-BUILT ONE.** -/
+/-- **And the row is about the corpus's circuit, not a hand-built one.** -/
 theorem gadgetPaper_row_is_about_the_corpus_circuit :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("d",0),("a",1),("n",1),("cb",2)]
         (Circ.call "gadgetPaper"
@@ -837,8 +837,8 @@ theorem gadgetPaper_row_is_about_the_corpus_circuit :
 
 /-! ## §K The negative control — the strict arm is false of this very channel
 
-A row that passed BOTH arms would prove the change bought nothing.  This is not a numerical
-measurement: it is a theorem that `gadgetPaper`'s channel CANNOT satisfy `specTriple`'s current
+A row that passed both arms would prove the change bought nothing.  This is not a numerical
+measurement: it is a theorem that `gadgetPaper`'s channel cannot satisfy `specTriple`'s current
 `| none =>` line on any non-zero input, at every `n`. -/
 
 theorem uc_eval_X_sq (dim cb : Nat) (hcb : cb < dim) :
@@ -860,7 +860,7 @@ theorem outer_eq_zero (dim : Nat) (w : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (h : 
   rw [Fin.eq_zero j]
   simpa using! hw0
 
-/-- **THE ROW IS NOT SATISFIED BY THE OLD ARM.**  If it were, the record wire would have to
+/-- **The row is not satisfied by the old arm.**  If it were, the record wire would have to
     come back at `|0⟩` — and the run leaves it maximally mixed.  ⇒ the corrected arm is not a
     weakening for convenience: it is the only arm this block can meet, and the block is the
     corpus's own `primer.prog` text. -/
@@ -998,9 +998,9 @@ end FormalRV.QParamSpec.StabArm
 #print axioms FormalRV.QParamSpec.StabArm.gp_strict_arm_is_false
 #print axioms FormalRV.QParamSpec.StabArm.gadgetPaperReq
 
-/-- ANTI-DRIFT: this file's `qparmspec_def` and the lane's (`CorpusPrimer.gadgetPaperReq`,
-    added in 36e5c2c0) are the SAME parsed block, by `rfl`.  Two `qparmspec_def`s of one block are
-    harmless only while this holds; if the `.prog` gains a second `gadgetPaper` this goes RED. -/
+/-- Anti-drift: this file's `qparmspec_def` and the lane's (`CorpusPrimer.gadgetPaperReq`,
+    added in 36e5c2c0) are the same parsed block, by `rfl`.  Two `qparmspec_def`s of one block are
+    harmless only while this holds; if the `.prog` gains a second `gadgetPaper` this goes red. -/
 theorem gadgetPaperReq_is_the_lane_one :
     FormalRV.QParamSpec.StabArm.gadgetPaperReq
       = FormalRV.QParamSpec.CorpusPrimer.gadgetPaperReq := rfl

@@ -13,7 +13,7 @@ error there is not the sum of its approximations' errors.
 
 Here an error is what an observable of norm at most one can see, `‖tr (M Δ)‖`, on a positive
 input, relative to the input's trace.  This is the trace distance.  Every channel contracts it:
-the dual of a channel maps observables to observables.  So the errors of a sequence ADD.
+the dual of a channel maps observables to observables.  So the errors of a sequence add.
 
 `Chan I` is what a map needs for this: it preserves positivity, does not increase trace, and has
 a dual on observables.  Every well-formed `BaseCom` is a `Chan` (`chan_c_eval`), and so are the

@@ -15,7 +15,7 @@ single-wire pad on `w` and `C`'s own Kraus operators are built from pads/project
 
 The consequences transported here:
 * a Born read of a band disjoint from `rs` is blind to `forgetRest rs` (`bandReadsProb_forgetRest_eq`);
-* cell support on wires disjoint from `rs` transports BACK through `forgetRest rs` for a
+* cell support on wires disjoint from `rs` transports back through `forgetRest rs` for a
   positive-semidefinite state (`satCells_of_forgetRest`).
 
 Everything is stated over the shipped `c_eval` / `resetAt` / `forgetRest` / `bandReadsProb` /
@@ -324,7 +324,7 @@ theorem cellsProj_mul_self (dim : Nat) (L : List (Nat × Bool)) :
           rw [← proj_comm_cellsProj]; simp only [Matrix.mul_assoc]
       _ = _ := by rw [BaseUCom.proj_mul_proj, ih]
 
-/-- **Cell support on wires disjoint from `rs` transports BACK through `forgetRest rs`** for a
+/-- **Cell support on wires disjoint from `rs` transports back through `forgetRest rs`** for a
 positive-semidefinite state.  (`hL` is not needed by the argument; it is kept for the shape the
 callers have.) -/
 theorem satCells_of_forgetRest {dim : Nat} (L : List (Nat × Bool)) (rs : List Nat)

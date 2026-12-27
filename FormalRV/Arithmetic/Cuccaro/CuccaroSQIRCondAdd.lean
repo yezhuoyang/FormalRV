@@ -224,7 +224,7 @@ After this gate:
 - target = `(x + c) % N` (when `x, c < N`).
 - read register restored to 0.
 - carry-in restored to false.
-- flag (at flagPos) holds `decide(N ≤ (x+c) % 2^bits)` — DIRTY.
+- flag (at flagPos) holds `decide(N ≤ (x+c) % 2^bits)` — dirty.
 
 The flag is dirty because we don't uncompute the comparator.  A clean
 modular add-constant requires either:
@@ -629,7 +629,7 @@ theorem cuccaro_n_bit_adder_full_update_outside_workspace_at
   · omega
   · omega
 
-/-- **HEADLINE — full-adder preserves flagPos value.** -/
+/-- **Headline — full-adder preserves flagPos value.** -/
 theorem cuccaro_n_bit_adder_full_preserves_outside_workspace
     (bits q_start flagPos : Nat) (v : Bool) (f : Nat → Bool)
     (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos) :
@@ -695,7 +695,7 @@ theorem cuccaro_addConstGate_commute_update_outside_workspace
   rw [cuccaro_n_bit_adder_full_commute_update_outside_workspace bits q_start flagPos v _ hflag_out]
   rw [cuccaro_prepareConstRead_commute_update_outside_workspace bits q_start c flagPos v _ hflag_out]
 
-/-- **HEADLINE — addConstGate locality at workspace under outside update.** -/
+/-- **Headline — addConstGate locality at workspace under outside update.** -/
 theorem cuccaro_addConstGate_update_outside_workspace_at
     (bits q_start c flagPos : Nat) (v : Bool) (f : Nat → Bool) (p : Nat)
     (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos)
@@ -709,7 +709,7 @@ theorem cuccaro_addConstGate_update_outside_workspace_at
   · omega
   · omega
 
-/-- **HEADLINE — addConstGate preserves flagPos value.** -/
+/-- **Headline — addConstGate preserves flagPos value.** -/
 theorem cuccaro_addConstGate_preserves_outside_workspace
     (bits q_start c flagPos : Nat) (v : Bool) (f : Nat → Bool)
     (hflag_out : flagPos < q_start ∨ q_start + 2 * bits + 1 ≤ flagPos) :

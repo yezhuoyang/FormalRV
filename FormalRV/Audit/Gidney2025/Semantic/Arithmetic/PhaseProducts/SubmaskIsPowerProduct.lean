@@ -35,7 +35,7 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1.  The parse pin — what the parser made of the recursive `define`.
 
-A recursive `define` is compiled into ONE body guarded by `iteCmp .eq <recvar> 0`
+A recursive `define` is compiled into one body guarded by `iteCmp .eq <recvar> 0`
 (the shape `Loop2LoopValue.gPyLoop2At_lookup` records for `pyLoop2At`).  Pinning it here means a
 re-spelling of the `.prog` breaks this file before it breaks a row. -/
 
@@ -61,14 +61,14 @@ and §2b ships the witness that says so. -/
 /-- Gidney's factor, as a `Nat` function. -/
 def subFactor (a S j : Nat) : Nat := 1 - bitN S j * (1 - bitN a j)
 
-/-- **THE TWO PAPERS' FACTORS AGREE.** -/
+/-- **The two papers' factors agree.** -/
 theorem subFactor_eq_ppFactor (a S j : Nat) : subFactor a S j = ppFactor a S j := by
   have hS := FormalRV.QParamSpec.BasisRail.bitN_lt_two S j
   have ha := FormalRV.QParamSpec.BasisRail.bitN_lt_two a j
   have hS' : bitN S j = 0 ∨ bitN S j = 1 := by omega
   have ha' : bitN a j = 0 ∨ bitN a j = 1 := by omega
   simp only [subFactor, ppFactor]
-  -- NOT `omega`: both spellings are NONLINEAR in the two bits, so the tactic sees
+  -- Not `omega`: both spellings are nonlinear in the two bits, so the tactic sees
   --   `bitN S j * bitN a j` as an opaque atom.  Four cases, each a numeral.
   rcases hS' with h | h <;> rcases ha' with h' | h' <;> rw [h, h']
 
@@ -103,13 +103,13 @@ theorem the_two_factors_differ_off_bits :
 
 /-! ## §4.  `isSubmask` as a value — the `evalF` half of the bridge.
 
-§1/§2 pinned the parse and proved the ARITHMETIC identical.  This is the step that makes it usable
-in a row: the recursive `define`, evaluated through `SExpr.evalF`, IS `subProd` — and therefore
+§1/§2 pinned the parse and proved the arithmetic identical.  This is the step that makes it usable
+in a row: the recursive `define`, evaluated through `SExpr.evalF`, is `subProd` — and therefore
 (§2) is GE2021's `ppProd`, the form `SemanticProof.ppFold_bands` states `powerProduct`'s cells in.
 
-THE FUEL IS `F + (n+1)`, NOT A NUMERAL, AND IT IS IN THE STATEMENT.  Entering the call costs one
+The fuel is `F + (n+1)`, not a numeral, and it is in the statement.  Entering the call costs one
 level; the recursive call and the two `bit` calls sit at the same depth below it, so the bound grows
-by ONE per level — the same accounting `BasisRail.xorN_value_at` carries, for the same reason.  A
+by one per level — the same accounting `BasisRail.xorN_value_at` carries, for the same reason.  A
 row citing `isSubmask(a, …)` at a fixed numeral fuel would be true only for `a` below it. -/
 
 /-- the parsed body, as a term — so the unfold lemma can quote it. -/
@@ -141,7 +141,7 @@ theorem isSubmask_unfold (F : Nat) (c : Ctx) (N S A : SExpr) :
   rw [g_isSubmask_lookup_at]
   rfl
 
-/-- **`isSubmask(n, s, a)` IS `subProd a s n`**, at fuel `F + (n+1)`. -/
+/-- **`isSubmask(n, s, a)` is `subProd a s n`**, at fuel `F + (n+1)`. -/
 theorem isSubmask_value_at (mask addr : Nat) :
     ∀ (n F : Nat) (c : Ctx) (Ne Se Ae : SExpr),
       SExpr.evalF gDefs (F + n) c Ne = (n : ℂ) →
@@ -233,12 +233,12 @@ theorem isSubmask_is_the_power_product (mask addr n F : Nat) (c : Ctx) (Ne Se Ae
 
 /-! ## §3.  What `lookupPP` still needs — the list, so the next session does not re-derive it.
 
-Done here: the `define` bridge (§1, §2).  Available already, in the OTHER paper's lane:
+Done here: the `define` bridge (§1, §2).  Available already, in the other paper's lane:
   * `SemanticProof.ppWhole_basis`  — `powerProduct`'s whole basis action
   * `PowerProduct.ppFold_bands`   — its per-cell value, as `ppUpto`
   * `PowerProduct.pp_lower`       — its lowering
   * `ANF.anf_eval_decodeReg`      — the Möbius identity, if a lane ever needs `lookupVal = T[addr]`
-    (`lookupPP`'s own `ensures` does NOT: it cites `lookupVal`, which is DEFINED as the ANF fold,
+    (`lookupPP`'s own `ensures` does not: it cites `lookupVal`, which is defined as the ANF fold,
      so the row matches the circuit's fold directly and needs no Möbius step)
 
 Still open, in dependency order:
@@ -247,9 +247,9 @@ Still open, in dependency order:
   2. the table loop `for S . for jOut . if bit(Tanf[tOff+S], jOut) = 1 : CX(ppBase+S, …)` as a
      `BasisFn` map — a doubly-nested `forRange` with a parameter `ite`, so `elab_forRange` twice
      and `Circ.ite` on a `GPred`.
-  3. `powerProductRelease` — THE MEASURING HALF, and the real cost.  `H ; measure ; when c : CZ, X`
+  3. `powerProductRelease` — the measuring half, and the real cost.  `H ; measure ; when c : CZ, X`
      per cell, so the row's driver is `specTriple_of_basis_mixture` and the ledger is an `MxLC`.
-     GE2021 has NO row for it either (`GE2021.prog` declares the gadget with no `spec`), so this
+     GE2021 has no row for it either (`GE2021.prog` declares the gadget with no `spec`), so this
      one is new in both lanes.
   4. assembly through `SpecTriple.seqWriter` (whose `hpres` is now probed —
      `Audit/CompositionRuleHasTeeth.seqWriter_hpres_has_teeth`).

@@ -45,7 +45,7 @@ def clearOn (rs : List Nat) (f : BasisFn) : BasisFn := fun w => if w ∈ rs then
 theorem clearOn_nil (f : BasisFn) : clearOn [] f = f := by
   funext w; simp [clearOn]
 
-/-- THE ORDER MATTERS AND IT IS THIS ONE.  `forgetRest` resets the HEAD first and recurses on
+/-- The order matters and it is this one.  `forgetRest` resets the head first and recurses on
 the tail, so the tail's `clearOn` is applied to the already-updated assignment. -/
 theorem clearOn_cons (w : Nat) (t : List Nat) (f : BasisFn) :
     clearOn t (update f w false) = clearOn (w :: t) f := by
@@ -83,8 +83,8 @@ theorem resetAt_pure (dim w : Nat) (hw : w < dim) (f : BasisFn) :
     rw [this]
     rfl
 
-/-- **THE MARGINAL OF A BASIS STATE IS A BASIS STATE.**  Everything the `| none =>` arm
-needs about the LEFT-hand side of a basis row, in one induction. -/
+/-- **The marginal of a basis state is a basis state.**  Everything the `| none =>` arm
+needs about the left-hand side of a basis row, in one induction. -/
 theorem forgetRest_pure (dim : Nat) :
     ∀ (rs : List Nat), (∀ w ∈ rs, w < dim) → ∀ f : BasisFn,
       forgetRest dim rs (pureOf dim f) = pureOf dim (clearOn rs f)
@@ -95,9 +95,9 @@ theorem forgetRest_pure (dim : Nat) :
 
 /-! ## §3 The arm, for two assignments that agree on the named band -/
 
-/-- **TWO BASIS STATES AGREEING OUTSIDE `rs` HAVE THE SAME MARGINAL.**  This is the
+/-- **Two basis states agreeing outside `rs` have the same marginal.**  This is the
 whole of `satisfiesKetStab` for a block whose `assumes` and `ensures` are basis writers over
-DIFFERENT wire sets — the commonest remaining shape in the paper lanes, and the one no existing
+different wire sets — the commonest remaining shape in the paper lanes, and the one no existing
 producer covered. -/
 theorem forgetRest_pure_congr (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w < dim)
     (f g : BasisFn) (h : ∀ w, w ∉ rs → f w = g w) :
@@ -114,8 +114,8 @@ theorem mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (h : w ∈ restWires
 theorem restWires_lt (dim : Nat) (ws : List Nat) : ∀ w ∈ restWires dim ws, w < dim :=
   fun w hw => (mem_restWires dim ws w hw).1
 
-/-- the contrapositive shape a lane actually cites: OUTSIDE the rest-band and inside `[0,dim)`
-means the assertion NAMES the wire. -/
+/-- the contrapositive shape a lane actually cites: outside the rest-band and inside `[0,dim)`
+means the assertion names the wire. -/
 theorem mem_of_not_mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (hlt : w < dim)
     (h : w ∉ restWires dim ws) : w ∈ ws := by
   by_contra hc
@@ -123,16 +123,16 @@ theorem mem_of_not_mem_restWires (dim : Nat) (ws : List Nat) (w : Nat) (hlt : w 
 
 /-! ### §3c The rail's circuits are well-formed programs — so they preserve trace
 
-`forgetRest` is not an abstract map: it is `c_eval (resetChain dim rs)`, a PROGRAM.  Over
-ON-DEVICE wires that program is well formed (`ComOK`), hence trace-preserving
-(`Shor/ProgramAdapters/BaseComCPTP.c_eval_trace_preserving`).  THAT IS WHAT LETS A LANE REFUTE A
-ZERO CHANNEL WITHOUT OPENING A KET: a state of trace `1` and the state `0` cannot forget to the
+`forgetRest` is not an abstract map: it is `c_eval (resetChain dim rs)`, a program.  Over
+on-device wires that program is well formed (`ComOK`), hence trace-preserving
+(`Shor/ProgramAdapters/BaseComCPTP.c_eval_trace_preserving`).  That is what lets a lane refute a
+zero channel without opening a ket: a state of trace `1` and the state `0` cannot forget to the
 same place, so a row whose `.prog` side is satisfied refutes a `.qppm` side that annihilates
 (`QParamSpecPPM/WriterArmVacuity.satisfiesKetStab_zero_false_of_trace_ne_zero`, used at
 `Examples/Primer/NparHPPMSpecSat` §5).  The `.prog` rail's own H-band circuit is well formed for
 the same reason, so a row that cites `specTriple_of_hband` can read the trace of its output. -/
 
-/-- `resetChain` over ON-DEVICE wires is a well-formed program. -/
+/-- `resetChain` over on-device wires is a well-formed program. -/
 theorem comOK_resetChain (dim : Nat) :
     ∀ rs : List Nat, (∀ w ∈ rs, w < dim) → ComOK (resetChain dim rs) := by
   intro rs
@@ -145,7 +145,7 @@ theorem comOK_resetChain (dim : Nat) :
       (ComOK.meas hw (ComOK.embedU (UCom.WellTyped.app1 hw)) ComOK.cskip)
       (ih (fun x hx => h x (by simp [hx])))
 
-/-- **FORGETTING ON-DEVICE WIRES PRESERVES TRACE.** -/
+/-- **Forgetting on-device wires preserves trace.** -/
 theorem trace_forgetRest (dim : Nat) (rs : List Nat) (h : ∀ w ∈ rs, w < dim)
     (ρ : DensityMat dim) : Matrix.trace (forgetRest dim rs ρ) = Matrix.trace ρ :=
   c_eval_trace_preserving (comOK_resetChain dim rs h) ρ
@@ -167,7 +167,7 @@ theorem comOK_hBandCom (dim base : Nat) :
     intro h
     exact ComOK.useq (ih (by omega)) (ComOK.embedU (UCom.WellTyped.app1 (by omega)))
 
-/-- **THE H-BAND CIRCUIT PRESERVES TRACE** — so a row that cites `specTriple_of_hband` knows
+/-- **The H-band circuit preserves trace** — so a row that cites `specTriple_of_hband` knows
 its output state is not `0`. -/
 theorem trace_hBandCom (dim base n : Nat) (h : base + n ≤ dim) (ρ : DensityMat dim) :
     Matrix.trace (c_eval (FormalRV.QParam.Ex1.hBandCom dim base n) ρ) = Matrix.trace ρ :=
@@ -188,14 +188,14 @@ theorem exp_unit (θ : ℝ) :
   have h := Real.cos_sq_add_sin_sq θ
   nlinarith [h]
 
-/-- **A UNIT SCALAR CANCELS IN `v * vᴴ`.**  The reason a `(-1)^…` or an `ω(…)` in an
+/-- **A unit scalar cancels in `v * vᴴ`.**  The reason a `(-1)^…` or an `ω(…)` in an
 `ensures` is invisible to `specTriple`. -/
 theorem unit_smul_pure {dim : Nat} (s : ℂ) (hs : s * star s = 1)
     (v : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     (s • v) * (s • v)ᴴ = v * vᴴ := by
   rw [Matrix.smul_mul, Matrix.conjTranspose_smul, Matrix.mul_smul, smul_smul, hs, one_smul]
 
-/-- **AN `Rz` FIXES A BASIS DENSITY MATRIX.** -/
+/-- **An `Rz` fixes a basis density matrix.** -/
 theorem c_eval_rz_pure (dim q : Nat) (hq : q < dim) (θ : ℝ) (f : BasisFn) :
     c_eval (Com.embedU (BaseUCom.Rz θ q)) (pureOf dim f) = pureOf dim f := by
   show c_eval (Com.embedU (BaseUCom.Rz θ q)) (f_to_vec dim f * (f_to_vec dim f)ᴴ) = _
@@ -210,9 +210,9 @@ theorem c_eval_rz_pure (dim q : Nat) (hq : q < dim) (θ : ℝ) (f : BasisFn) :
 
 section AntiVacuity
 
-/-- CONTROL.  §3 is not "any two assignments": dropping the agreement hypothesis is FALSE.  At
+/-- Control.  §3 is not "any two assignments": dropping the agreement hypothesis is false.  At
 `dim = 1`, `rs = []` (the assertion names wire `0`), the two basis states are orthogonal and their
-marginals differ — `forgetRest` with an EMPTY rest-band is the identity. -/
+marginals differ — `forgetRest` with an empty rest-band is the identity. -/
 theorem forgetRest_pure_congr_needs_agreement :
     ∃ (dim : Nat) (rs : List Nat) (f g : BasisFn),
       (∀ w ∈ rs, w < dim) ∧
@@ -225,8 +225,8 @@ theorem forgetRest_pure_congr_needs_agreement :
     Finset.sum_singleton] at h00
   norm_num [f_to_vec, FormalRV.Framework.basis_vector] at h00
 
-/-- CONTROL.  §2 really does CLEAR the band — it is not the identity.  With `rs = [0]` the two
-distinct basis states of one wire become the SAME marginal, which is exactly the collapse the
+/-- Control.  §2 really does clear the band — it is not the identity.  With `rs = [0]` the two
+distinct basis states of one wire become the same marginal, which is exactly the collapse the
 `| none =>` arm is built on. -/
 theorem forgetRest_pure_really_clears :
     forgetRest 1 [0] (pureOf 1 (fun w => w == 0))

@@ -69,8 +69,8 @@ qparmspec_def geModExpReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for 
 constants above silently rebound. -/
 theorem geGadgets_count : geGadgets.length = 45 := rfl
 
-/-- …and the program block is bound to the unit it NAMES.  `ge2021Ideal` is the COHERENT-QFT
-program; the semi-classical one was deleted on purpose (see the `.prog`'s own §COHERENT note), so
+/-- …and the program block is bound to the unit it names.  `ge2021Ideal` is the coherent-QFT
+program; the semi-classical one was deleted on purpose (see the `.prog`'s own §coherent note), so
 there is exactly one program in this file and this line says which. -/
 theorem geTopReq_names_its_unit : geTopReq.unit = "ge2021Ideal" := rfl
 
@@ -79,9 +79,9 @@ theorem geTopReq_names_its_unit : geTopReq.unit = "ge2021Ideal" := rfl
 Built from the PROGRAM's block, as every lane does, because `ctxOf` reads the `q:` width off the
 block it is given.  Sound for the gadget columns below for a reason worth stating: `ctxOf` sets
 `rbase` to that width and `gadget-slot-base-is-added-twice-by-the-spec-reader` records that this is
-WRONG for a gadget that owns records — but `specCostOK` never reads `rbase`, only
+wrong for a gadget that owns records — but `specCostOK` never reads `rbase`, only
 `SExpr.evalF … v` against a `Cost` field.  **Do not reuse this context for a `specTriple`**,
-where the `Space.c` band IS read and the `rbase` defect is live. -/
+where the `Space.c` band is read and the `rbase` defect is live. -/
 noncomputable def geCtx (dim n : Nat) : Ctx :=
   ctxOf geTopReq dim [("n", n)]
 
@@ -92,7 +92,7 @@ theorem look_n (dim n : Nat) : (geCtx dim n).lookupVar "n" = ((n : ℕ) : ℂ) :
   simp [Ctx.lookupVar, geCtx_vars]
 
 /-- The `copyWindowTo` context.  Its size name is `w`, not `n` — a block's `resource` line reads
-its OWN parameter names, so a shared one-name context would have silently evaluated to `0`
+its own parameter names, so a shared one-name context would have silently evaluated to `0`
 (`specFreeName` vacuity). -/
 noncomputable def geCtxW (dim w : Nat) : Ctx :=
   ctxOf geTopReq dim [("w", w)]
@@ -156,9 +156,9 @@ theorem look_k (dim k : Nat) : (geCtxK dim k).lookupVar "k" = ((k : ℕ) : ℂ) 
 
 /-! ## §3 The parse pins
 
-`rfl` against the PARSE.  Every list here was `#eval`'d off the artifact before it was written
-down — an obligation's shape IS the parse, and a hand-written list that merely looks right does not
-close by `rfl`.  Note `copyWindowTo` has EIGHT entries and `gExpAllMeasure` SIX: the blocks
+`rfl` against the parse.  Every list here was `#eval`'d off the artifact before it was written
+down — an obligation's shape is the parse, and a hand-written list that merely looks right does not
+close by `rfl`.  Note `copyWindowTo` has eight entries and `gExpAllMeasure` six: the blocks
 declare different key sets, which is exactly the sort of thing a guessed list gets wrong. -/
 
 theorem hadamards_resource_is_the_parse :
@@ -198,7 +198,7 @@ def holdCtrlCost : Cost := { cliff := 1 }
 def copyWindowCost (w : Nat) : Cost := { cliff := w }
 
 /-- `M` trips of `measure ; when c[…]: X`.  `Circ.costN? 0 … (.measure _ _)` is
-`some { meas := 1 }` and `.cif` at zero accumulated controls costs its BODY, so each trip is
+`some { meas := 1 }` and `.cif` at zero accumulated controls costs its body, so each trip is
 `{ cliff := 1, meas := 1 }`.  The `cif` arm is the load-bearing one: had the cost walk refused a
 classically-conditioned body, this column would be `none` rather than wrong. -/
 def expMeasCost (M : Nat) : Cost := { cliff := M, meas := M }

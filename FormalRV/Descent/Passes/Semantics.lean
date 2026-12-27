@@ -7,7 +7,7 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.PrimitiveRunCertificate
 
 P5 emits five templates; P6 places them.  The two that do quantum work, the `|Y+⟩` π/4 gadget and
 the `|T⟩` π/8 injection, are — as terms — the named-key instruction lists whose allocation and
-channel laws the library already proves for ARBITRARY distinct record keys
+channel laws the library already proves for arbitrary distinct record keys
 (`NamedQuarterAllocation.allocated`, `NamedTAllocation.allocated`).  P6 threads its record keys
 `mb+0, mb+1, …` where the older compiler wrote literal `0, 1, …`; the `.qppm` semantics
 (`allocCircAt`) gives every write a fresh wire and resolves a read by its key, so only the
@@ -23,12 +23,12 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM
 
-/-- The π/4 template IS the named quarter gadget, with keys `mb+0`, `mb+1`. -/
+/-- The π/4 template is the named quarter gadget, with keys `mb+0`, `mb+1`. -/
 theorem quarterAt_eq (a mb : GExpr) (r : RotSym) :
     quarterAt a mb r = QParamPPMAST.seqAll
       (NamedQuarterAllocation.instructions a (.add mb (.lit 0)) (.add mb (.lit 1)) r) := rfl
 
-/-- The π/8 template IS the named injection, with sites `a, a+1, a+2` and keys `mb+0 … mb+4+1`. -/
+/-- The π/8 template is the named injection, with sites `a, a+1, a+2` and keys `mb+0 … mb+4+1`. -/
 theorem injectAt_eq (a mb : GExpr) (r : RotSym) :
     injectAt a mb r = QParamPPMAST.seqAll
       (NamedTAllocation.instructions a (.add a (.lit 1)) (.add a (.lit 2))
@@ -136,7 +136,7 @@ theorem namedAfter_base (cfg : Placement) (st st' : ACursor) (aenv : ArrEnv) (en
 open FormalRV.QParamSpecPPM.ExactRunComposition (Step commandFrom cleanPool junkFrom)
 open FormalRV.QParamSpecPPM.PrimitiveRunAllocation (items stages rightCommand)
 
-/-- Right-associated: the templates of a block, instance by instance, denote the SAME command the
+/-- Right-associated: the templates of a block, instance by instance, denote the same command the
 existing proof of the run uses — from the existing compiler's cursor chain `stL`, which differs
 from the `.qppm` allocator's actual chain `stN` only in record keys. -/
 theorem blockList_allocated (cfg : Placement) (env : VarEnv) (aenv : ArrEnv) (dim : Nat)

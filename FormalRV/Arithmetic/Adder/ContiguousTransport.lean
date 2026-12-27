@@ -31,7 +31,7 @@ def relabelGate (σ : Nat → Nat) : Gate → Gate
   | Gate.CCX a b c  => Gate.CCX (σ a) (σ b) (σ c)
   | Gate.seq g₁ g₂  => Gate.seq (relabelGate σ g₁) (relabelGate σ g₂)
 
-/-- **The relabel transport.**  For an INJECTIVE `σ`, the relabeled gate acts on
+/-- **The relabel transport.**  For an injective `σ`, the relabeled gate acts on
     the image positions exactly as the original gate acts on the state pulled
     back along `σ`.  Proved by the same structural induction as
     `GateShift.applyNat_shiftBy`. -/
@@ -130,7 +130,7 @@ theorem applyNat_relabelGate_frame (σ : Nat → Nat) :
 theorem decodeReg_comp_index (σ idx : Nat → Nat) (n : Nat) (g : Nat → Bool) :
     decodeReg (fun i => σ (idx i)) n g = decodeReg idx n (fun p => g (σ p)) := rfl
 
-/-- `decodeReg` depends only on the read-out VALUES: two (index, state) pairs that
+/-- `decodeReg` depends only on the read-out values: two (index, state) pairs that
     yield the same bit at every position `i < n` decode to the same number.  This
     is the join of `decodeReg_ext` (state) and an index change. -/
 theorem decodeReg_congr (idx₁ idx₂ : Nat → Nat) (n : Nat) (H₁ H₂ : Nat → Bool)
@@ -221,11 +221,11 @@ theorem deinterleave_blocks_disjoint (n q i j : Nat) (hi : i < n) (hj : j < n) :
 def contiguousAdderCircuit (n q : Nat) : Gate :=
   relabelGate (deinterleave n q) (cuccaro_n_bit_adder_full n q)
 
-/-- **HEADLINE (deliverable 4): transported `sumCorrect`.**
-    In the CONTIGUOUS layout — accumulator bit `i` at `q + i`, addend bit `i` at
+/-- **Headline (deliverable 4): transported `sumCorrect`.**
+    In the contiguous layout — accumulator bit `i` at `q + i`, addend bit `i` at
     `q + n + i`, carry-in (clean) at `q + 2n` — the relabeled Cuccaro circuit
     computes `accumulator ← (accumulator + addend) mod 2^n` in place.  Derived
-    entirely from `cuccaroAdder.sumCorrect`; NO ripple-carry re-proof. -/
+    entirely from `cuccaroAdder.sumCorrect`; no ripple-carry re-proof. -/
 theorem contiguous_sumCorrect (n q : Nat) (f : Nat → Bool)
     (hclean : f (q + 2 * n) = false) :
     decodeReg (fun i => q + i) n (Gate.applyNat (contiguousAdderCircuit n q) f)
@@ -266,7 +266,7 @@ theorem contiguous_sumCorrect (n q : Nat) (f : Nat → Bool)
 
 /-! ## §4. The remaining correctness obligations also transport.
 
-The arithmetic content of EVERY `Adder.correct`/`wellTyped`/`frame` obligation
+The arithmetic content of every `Adder.correct`/`wellTyped`/`frame` obligation
 transports through the same relabel, with no new ripple-carry reasoning.  We
 prove them as standalone facts about `contiguousAdderCircuit`. -/
 
@@ -373,12 +373,12 @@ theorem contiguous_addendIdx_inj (n q i j : Nat) (h : q + n + i = q + n + j) : i
 theorem contiguous_augend_addend_disjoint (n q i j : Nat) (hi : i < n) :
     q + i ≠ q + n + j := by omega
 
-/-- **The one obligation that does NOT transport unchanged.**  `Adder`'s field
+/-- **The one obligation that does not transport unchanged.**  `Adder`'s field
     `augend_addend_disjoint : ∀ q i j, augendIdx q i ≠ addendIdx q j` is quantified
-    over ALL `i j`.  Cuccaro/Gidney satisfy it unboundedly via their stride-≥2
+    over all `i j`.  Cuccaro/Gidney satisfy it unboundedly via their stride-≥2
     parity (`q+2i+1 ≠ q+2j+2`).  A unit-stride contiguous augend cannot: at
     `i = n + j` we get `q + i = q + n + j`.  Witness that the unbounded statement
-    is genuinely FALSE for this layout (so a literal drop-in `Adder` instance is
+    is genuinely false for this layout (so a literal drop-in `Adder` instance is
     impossible without bounding the quantifier — which every call site already
     respects, since they invoke the field only at `i, j < bits`). -/
 theorem contiguous_augend_addend_NOT_globally_disjoint (n q : Nat) :
@@ -393,7 +393,7 @@ contiguous layout fits.  This is the *packed* specialization: accumulator base
 Every obligation is discharged by a transported lemma from §3–§4; bounded
 disjointness consumes `contiguous_augend_addend_disjoint` (`i < n`).  A genuine
 interface instance — drop-in for any consumer written against `TwoBaseBoundedAdder`
-— with NO informal "the call sites are bounded" hand-waving and NO change to `Adder`.
+— with no informal "the call sites are bounded" hand-waving and no change to `Adder`.
 
 (The general two-base case, with the addend block at an arbitrary independent base,
 is supported by the *interface*; this instance pins the packed `addBase = accBase+n`

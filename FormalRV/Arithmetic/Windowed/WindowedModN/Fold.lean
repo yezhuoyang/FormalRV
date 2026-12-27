@@ -59,10 +59,10 @@ theorem modNStepInv_fold (w bits a N numWin y : Nat) (hw : 0 < w)
 
 /-! ## §11. Headline — the per-window mod-N windowed multiplier is correct. -/
 
-/-- **HEADLINE — per-window mod-N windowed-multiplier VALUE theorem.**
+/-- **Headline — per-window mod-N windowed-multiplier value theorem.**
     The full per-window mod-N circuit (each window doing
     `acc ← (acc + T_j[v]) mod N` with `T_j[v] = a·(2^w)^j·v mod N`),
-    run on the SAME clean encoded input as the product-adder multiplier
+    run on the same clean encoded input as the product-adder multiplier
     (`mulInputOf cuccaroAdder`: ctrl set, `y` in the y-register, everything
     else — including the new comparison-flag qubit — clean), leaves
 
@@ -70,7 +70,7 @@ theorem modNStepInv_fold (w bits a N numWin y : Nat) (hw : 0 < w)
 
     in the accumulator, provided `0 < w`, `0 < N`, `2·N ≤ 2^bits`, and
     `y < 2^(w·numWin)`.  This closes the "product-adder only" gap: the
-    multiplier reduces mod N after EVERY window, exactly as in Gidney
+    multiplier reduces mod N after every window, exactly as in Gidney
     (arXiv:1905.07682). -/
 theorem windowedModNMulCircuit_correct (w bits a N numWin y : Nat)
     (hw : 0 < w) (hN_pos : 0 < N) (hN2 : 2 * N ≤ 2 ^ bits)

@@ -19,16 +19,16 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- COUNTING-MODEL chain of `m` OUT-OF-PLACE `const_gate` multipliers (step `k` multiplies by
+/-- Counting-model chain of `m` out-of-place `const_gate` multipliers (step `k` multiplies by
     `a^(2^k)`).  Not a valid modular-exponentiation circuit (out-of-place = no feedback) and
-    NOT the verified Shor oracle term — kept only for its per-step Toffoli structure.  For the
+    not the verified Shor oracle term — kept only for its per-step Toffoli structure.  For the
     verified-oracle chain use `shorModExpVerified`. -/
 def shorModExpChain (m bits N a : Nat) : Gate :=
   match m with
   | 0 => Gate.I
   | k + 1 => seq (shorModExpChain k bits N a) (modmult_const_gate bits N (a ^ 2 ^ k))
 
-/-- **EXACT** T-count of the `m`-fold modular-multiplier chain: `m · 56·bits²`, for any
+/-- **Exact** T-count of the `m`-fold modular-multiplier chain: `m · 56·bits²`, for any
     valid Shor base (`gcd(a,N)=1`, `N` odd, `N>1` — so every multiplier step is non-trivial). -/
 theorem tcount_shorModExpChain (m bits N a : Nat)
     (hcop : Nat.Coprime a N) (hodd : Odd N) (h1 : 1 < N) :
@@ -41,13 +41,13 @@ theorem tcount_shorModExpChain (m bits N a : Nat)
             (hcop.pow_left _) hodd h1]
       ring
 
-/-- COUNTING-MODEL mod-exp skeleton: `2·bits` out-of-place multipliers.  Not a valid
+/-- Counting-model mod-exp skeleton: `2·bits` out-of-place multipliers.  Not a valid
     mod-exp (no feedback) and not the verified oracle — see header; use `shorModExpVerified`. -/
 def shorModExp (bits N a : Nat) : Gate := shorModExpChain (2 * bits) bits N a
 
-/-- **EXACT** T-count of the out-of-place counting-model chain `shorModExp`: `112·bits³`
-    (= `16·bits³` Toffoli).  Exact count of THIS concrete term; the term is a counting model,
-    NOT the verified Shor circuit (header). -/
+/-- **Exact** T-count of the out-of-place counting-model chain `shorModExp`: `112·bits³`
+    (= `16·bits³` Toffoli).  Exact count of this concrete term; the term is a counting model,
+    not the verified Shor circuit (header). -/
 theorem tcount_shorModExp (bits N a : Nat)
     (hcop : Nat.Coprime a N) (hodd : Odd N) (h1 : 1 < N) :
     tcount (shorModExp bits N a) = 112 * bits ^ 3 := by
@@ -70,7 +70,7 @@ example : tcount (shorModExp 4 15 7) = 112 * 4 ^ 3 :=
 
     `shorModExp` above chains the out-of-place `const_gate`.  The verified Shor algorithm
     instead uses the in-place `modmult_MCP_gate` (forward + uncompute = 2 const_gates).
-    This chain counts EXACTLY that verified building block, so the arithmetic Toffoli total
+    This chain counts exactly that verified building block, so the arithmetic Toffoli total
     is on the term the verified Shor theorem actually uses.  (Each oracle has identical count
     `112·bits²` regardless of the specific valid constant `a^(2^k)`, so we may chain a fixed
     `(a,ainv)`; the count is the same as the constant-varying real circuit.) -/
@@ -90,12 +90,12 @@ theorem tcount_shorModExpMCPChain (m bits N a ainv : Nat)
       rw [ih, modmult_tcount bits N a ainv hcop hcopinv hpos hlt hodd h1]
       ring
 
-/-- Mod-exp-shaped chain of `2·bits` VERIFIED in-place MCP oracles — the honest arithmetic
-    figure (each step is the term the verified Shor theorem uses).  Count-only/SCAFFOLDED:
+/-- Mod-exp-shaped chain of `2·bits` verified in-place MCP oracles — the honest arithmetic
+    figure (each step is the term the verified Shor theorem uses).  Count-only/scaffolded:
     no proof yet that the chain computes `a^x mod N` (header); `2·bits` is structural. -/
 def shorModExpVerified (bits N a ainv : Nat) : Gate := shorModExpMCPChain (2 * bits) bits N a ainv
 
-/-- **EXACT** T-count of the verified-oracle chain `shorModExpVerified`: `224·bits³`
+/-- **Exact** T-count of the verified-oracle chain `shorModExpVerified`: `224·bits³`
     (= `32·bits³` Toffoli; twice `shorModExp`, the in-place forward+uncompute factor).  This
     is the count on the verified-oracle building block — count-only (mod-exp semantics not
     proved for the chain; see header). -/

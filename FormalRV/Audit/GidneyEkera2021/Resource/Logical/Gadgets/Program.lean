@@ -25,7 +25,7 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
 -- `Binding` carries `ctxOf`; without it `geCtx` below elaborates to an `autoImplicit` and the
---   whole file type-checks about nothing.  That is why `autoImplicit` is OFF above.
+--   whole file type-checks about nothing.  That is why `autoImplicit` is off above.
 open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.QParamSpec.Binding
@@ -49,9 +49,9 @@ rot 6, meas 162 (`topCost_at_the_point`). The source rejects the point: it has
 tSize = 4 where 2^(wExp+wMul) = 16, and ehL = 0 where the success claim requires
 1 ≤ ehL. The resource equalities below hold; they are not a full precondition witness.
 
-## THE SUBJECT IS NOT A `Circ.call`
+## The subject is not a `Circ.call`
 
-`ge2021Ideal` is a `program` block, so it is ABSENT from `geGadgets` (`ge2021Ideal_is_not_a_gadget`
+`ge2021Ideal` is a `program` block, so it is absent from `geGadgets` (`ge2021Ideal_is_not_a_gadget`
 below is that fact as a theorem).  The subject is `elabAt geGadgets aenv 42 env geProgC`, where
 `geProgC` is `prog_def` — the file's own program circuit.  There is no `.call` shape to reach
 for.
@@ -60,24 +60,24 @@ for.
 and `prog_def geProgC` in `FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Bindings.lean`
 binds the `Circ` of the left-hand side.
 
-## THE FUEL FLOOR IS 42, FITTED AS `last-bad + 1` AT TWO WIDTHS
+## The fuel floor is 42, fitted as `last-bad + 1` at two widths
 
 A sweep of 0…64 at `numMults = 2` and at `numMults = 3` gives `none` at 41,
-`some` at 42, **at both**, and the vector is unchanged at 42, 50, 55, 60, 70 and 96.  NOT "raise
+`some` at 42, **at both**, and the vector is unchanged at 42, 50, 55, 60, 70 and 96.  Not "raise
 it until it stops moving" (rule 2 — trustworthy fuel is not an up-set); the floor was located from
-below at two points and the plateau checked afterwards.  And the elaborate is GROUND **and**
+below at two points and the plateau checked afterwards.  And the elaborate is ground **and**
 `freeVars`-clean at 42: the probe reads `(hasCall = false, freeVars = [])`, which is rule 1 — a
 free loop variable prices as `0` and `hasCall` cannot see it.
 
-## WHAT THIS COLUMN IS AND IS NOT
+## What this column is and is not
 
-The SPEC half (§24d) is `∀`-quantified in all fourteen parameters and both tables.  The CIRCUIT half
+The spec half (§24d) is `∀`-quantified in all fourteen parameters and both tables.  The circuit half
 is **at one point**, because `Circ.cost?` returns a vector only once every `.call` is peeled, and
 the program's own top level is not a gadget so there is no `elab_call_idM` to peel it symbolically.
 Which keys: `toffoli t clifford rot meas`.  The block also declares `qubits`; `specCostOK` reads it
 as `True` and **this file does not prove the qubit column**. -/
 
-/-- The program is NOT in the gadget environment — `prog_env` binds gadgets only.  This is the
+/-- The program is not in the gadget environment — `prog_env` binds gadgets only.  This is the
 `measadder-is-a-program-block-so-its-row-is-unstatable` shape; here `prog_def` supplies what is
 missing, and this theorem says which door was used. -/
 theorem ge2021Ideal_is_not_a_gadget : GadgetEnv.find geGadgets "ge2021Ideal" = none := rfl
@@ -105,7 +105,7 @@ def rotIdealReadN (weV nA mv : Nat) : Nat :=
 def cliffIdealReadN (weV nA mv : Nat) : Nat :=
   weV + 2 * ∑ i ∈ Finset.range weV, ladderLenN weV nA mv i
 
-/-- THE WHOLE PROGRAM'S COST, spelled in the NESTING the artifact's own `resource` line parses
+/-- The whole program's cost, spelled in the nesting the artifact's own `resource` line parses
 to — two coset preparations, the lookup-addition chain, the ideal-QFT readout ladder and the two
 measurement bands. -/
 def topCost (bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat) (tT : Nat → Nat) : Cost :=
@@ -122,7 +122,7 @@ def topCost (bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat) (tT : Nat → N
 
 /-! ### §24c The context and the parse pin -/
 
-/-- THIRTEEN names and TWO tables.  A name missing here reads as `0` (`specFreeName` vacuity) and
+/-- Thirteen names and two tables.  A name missing here reads as `0` (`specFreeName` vacuity) and
 the column would be about a different number — `cliffLaChain` alone reads nine of them. -/
 noncomputable def geCtxTop (dim bits cm nn ninv weV wmV Wv g p nm nwm tsz nA : Nat)
     (tT tB : Nat → Nat) : Ctx :=
@@ -181,7 +181,7 @@ theorem ge2021Ideal_point_arithmetic_holds :
     ⟨by decide, by decide⟩, ⟨by decide, by decide⟩, ⟨by decide, by decide⟩, by decide,
     ⟨by decide, by decide, by decide⟩, ⟨by decide, by decide, by decide⟩⟩
 
-/-- …and the LAYOUT conjuncts, with `regWidth(4,2,2)` (equal to `outWidth(4,2,2)`) and
+/-- …and the layout conjuncts, with `regWidth(4,2,2)` (equal to `outWidth(4,2,2)`) and
 `zoneStride(2,2)` spelled out. -/
 theorem ge2021Ideal_point_layout_holds :
     regWidthN 4 2 2 = 6
@@ -210,7 +210,7 @@ def geTopEnv : VarEnv :=
    ("numMults", 2), ("numWin", 2), ("numWinMul", 2), ("tSize", 4),
    ("ctrl", 62), ("cb", 0), ("nA", 4), ("ehM", 4), ("ehL", 0), ("ehD", 8)]
 
-/-- **THE FUEL FLOOR IS REAL, AND THE `∃` IN `SpecCost` IS LOAD-BEARING.**  One peel less and
+/-- **The fuel floor is real, and the `∃` in `SpecCost` is load-bearing.**  One peel less and
 the same subject refuses to price at all, so a `∀`-shaped wrapper would be satisfied by a program
 that returns no vector. -/
 theorem ge2021Ideal_program_at_fortyone_peels_refuses :
@@ -224,8 +224,8 @@ theorem topCost_at_the_point :
 
 /-! ### §24g The negative controls -/
 
-/-- …and the TABLE is load-bearing at the top too: at `T ≡ 0` the whole program's Clifford
-column drops from `2029` to `1901`, so the column is genuinely a function of the lookup DATA and
+/-- …and the table is load-bearing at the top too: at `T ≡ 0` the whole program's Clifford
+column drops from `2029` to `1901`, so the column is genuinely a function of the lookup data and
 not of the parameters alone (the unlookup's parity grid is table-independent; the lookup's is
 not). -/
 theorem ge2021Ideal_sees_the_table :

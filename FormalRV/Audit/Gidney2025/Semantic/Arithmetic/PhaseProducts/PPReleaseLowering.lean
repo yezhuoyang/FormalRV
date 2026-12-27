@@ -60,7 +60,7 @@ theorem prodForm_add (k i : Nat) (hik : i ≤ k) :
     _ = 2 ^ i * 2 ^ (k - i) := by congr 1; omega
     _ = 2 ^ k := hsplit
 
-/-- **THE ARTIFACT'S SLOT EXPRESSION IS THE LEDGER'S SLOT.**
+/-- **The artifact's slot expression is the ledger's slot.**
 
 `cb + (2^i - 1)*2^(k-i) - i + (S - 1)` — as written in `Gidney2025.prog` — is
 `cb + wsum (relW k) i + s` for `S = 1 + s`.  Neither ℕ-subtraction underflows, and that is where
@@ -74,7 +74,7 @@ theorem slot_spelling (k cb i s : Nat) (hik : i < k) :
 /-! ## §2.  The parse, pinned.
 
 Every `GExpr` below is transcribed from `GadgetEnv.find gGadgets "powerProductRelease"` and the
-transcription is CHECKED by `pprel_is_the_parse` — a `rfl` against the parser's own output.  If the
+transcription is checked by `pprel_is_the_parse` — a `rfl` against the parser's own output.  If the
 artifact is edited, that theorem fails; nothing downstream can drift away from the file. -/
 
 /-- the ancilla wire of trip `(i, S)`: `ppBase + S + 2^(k-1-i)`. -/
@@ -82,7 +82,7 @@ def ancE (kE pbE : GExpr) : GExpr :=
   (pbE.add (GExpr.var "S")).add
     ((GExpr.lit 2).pow ((kE.sub (GExpr.lit 1)).sub (GExpr.var "i")))
 
-/-- its record slot, EXACTLY as the artifact spells it. -/
+/-- its record slot, exactly as the artifact spells it. -/
 def slotE (kE cbE : GExpr) : GExpr :=
   ((cbE.add
       ((((GExpr.lit 2).pow (GExpr.var "i")).sub (GExpr.lit 1)).mul
@@ -116,7 +116,7 @@ def relUndoCirc (kE abE pbE : GExpr) : Circ :=
 def ppRelBody (kE abE pbE cbE : GExpr) : Circ :=
   Circ.seq (relOuterCirc kE abE pbE cbE) (relUndoCirc kE abE pbE)
 
-/-- **THE TRANSCRIPTION IS THE FILE.** -/
+/-- **The transcription is the file.** -/
 theorem pprel_is_the_parse :
     (GadgetEnv.find gGadgets "powerProductRelease").map (·.body) = some (ppRelBody (.var "k") (.var "addrBase") (.var "ppBase") (.var "cb")) := rfl
 
@@ -130,13 +130,13 @@ theorem pprel_params :
 lowered five-leaf gate is `controlled_Rz a b (-π)`.  That is the `lam` `PPReleaseCell`'s cell lemma
 is instantiated at — it is not a choice, it is what the artifact's `CZ` means. -/
 
-/-- …and the lowered `CZ` IS `PPReleaseCell`'s phase leaf, on the nose. -/
+/-- …and the lowered `CZ` is `PPReleaseCell`'s phase leaf, on the nose. -/
 theorem czCom_is_controlled_Rz (dim a b : Nat) :
     czCom dim a b = (Com.embedU (BaseUCom.controlled_Rz a b lamCZ) : BaseCom dim) := rfl
 
-/-- **ONE RELEASE CELL LOWERS TO `relInnerCell`.**
+/-- **One release cell lowers to `relInnerCell`.**
 
-TWO ENVIRONMENTS: `elabAt` reads the loop-extended `("S", 1+s) :: eenv`; `toBaseCom` reads the
+Two environments: `elabAt` reads the loop-extended `("S", 1+s) :: eenv`; `toBaseCom` reads the
 gadget's own `venv` and is never extended.  `for 1 <= S` re-indexes: trip `s` carries `S = 1+s`.
 The record slot goes through §1 — the artifact's spelling, not a restatement of the ledger. -/
 theorem pprel_cell_lower (dim k addrBase ppBase cb i s gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv)
@@ -182,9 +182,9 @@ theorem pprel_cell_lower (dim k addrBase ppBase cb i s gf : Nat) (kE abE pbE cbE
         (toBaseCom_seq_some aenv dim venv 0 _ _ _ _ (toBaseCom_cz dim _ _ aenv venv)
           (toBaseCom_X aenv dim venv _))))
 
-/-- **THE ASCENDING LOWERING BRIDGE, WITH THE CELL HYPOTHESIS BOUNDED BY THE TRIP COUNT.**
+/-- **The ascending lowering bridge, with the cell hypothesis bounded by the trip count.**
 
-`BasisRail.toBaseCom_unrollAsc` asks for a lowering at EVERY index.  `powerProductRelease`'s outer
+`BasisRail.toBaseCom_unrollAsc` asks for a lowering at every index.  `powerProductRelease`'s outer
 loop cannot supply one: the cell at trip `i` is the inner loop, whose slot arithmetic (§1) needs
 `i < k`, and `i < k` is exactly the artifact's own loop bound.  Same defect, same shape, as
 `ExE.toBaseCom_unrollAsc_lt` — but that one lands in `comAsc`, not the `List.range` fold every
@@ -209,7 +209,7 @@ theorem toBaseCom_unrollAsc_lt (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off :
 
 /-! ## §4.  The two measured loops lower. -/
 
-/-- **THE INNER LOOP LOWERS TO `relInnerBlk`** — the block `MxLC_relInnerBlk` is about. -/
+/-- **The inner loop lowers to `relInnerBlk`** — the block `MxLC_relInnerBlk` is about. -/
 theorem pprel_inner_lower (dim k addrBase ppBase cb i gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv)
     (eenv venv : VarEnv) (hik : i < k)
     (hk0 : kE.eval eenv aenv = k)
@@ -234,7 +234,7 @@ theorem pprel_inner_lower (dim k addrBase ppBase cb i gf : Nat) (kE abE pbE cbE 
       hk hab hpb hcbv hi)
     (2 ^ (k - 1 - i) - 1)
 
-/-- **THE OUTER LOOP LOWERS TO `relMeasPhase`** — the whole measured phase, whose ledger
+/-- **The outer loop lowers to `relMeasPhase`** — the whole measured phase, whose ledger
 `MxLC_relMeasPhase` proves.  The `for 0 <= i < k` bound is what supplies `i < k` to §1; the
 `requires` never states it. -/
 theorem pprel_outer_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
@@ -253,7 +253,7 @@ theorem pprel_outer_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : 
     omega
   have hlo : (GExpr.lit 0).eval env aenv = 0 := rfl
   rw [hcnt, hlo]
-  -- `relMeasPhase` is a `def` and does not unfold for UNIFICATION.
+  -- `relMeasPhase` is a `def` and does not unfold for unification.
   show _ = some ((List.range k).foldl
     (fun acc i => Com.useq acc (relInnerBlk dim k addrBase ppBase i (cb + wsum (relW k) i) lamCZ))
       Com.cskip)
@@ -267,7 +267,7 @@ theorem pprel_outer_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : 
 
 /-! ## §5.  The trailing pure loops, and the whole gadget body. -/
 
-/-- **THE UNDO LOOP AND ITS `X` LOWER TO `relUndo`.** -/
+/-- **The undo loop and its `X` lower to `relUndo`.** -/
 theorem pprel_undo_lower (dim k addrBase ppBase gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
     (hk0 : kE.eval env aenv = k)
     (hpb0 : pbE.eval env aenv = ppBase)
@@ -304,9 +304,9 @@ theorem pprel_undo_lower (dim k addrBase ppBase gf : Nat) (kE abE pbE cbE : GExp
   · rw [FormalRV.QParam.elab_X, hpb0]
     exact toBaseCom_X aenv dim venv _
 
-/-- **`powerProductRelease`'s PARSED BODY LOWERS TO `ppReleaseCom`.**
+/-- **`powerProductRelease`'s parsed body lowers to `ppReleaseCom`.**
 
-This is the arrow that makes `PPReleaseCell`'s ledger a statement about the ARTIFACT: `ppReleaseCom`
+This is the arrow that makes `PPReleaseCell`'s ledger a statement about the artifact: `ppReleaseCom`
 is not a hand-written `BaseCom`; it is what `Gidney2025.prog`'s gadget elaborates and
 lowers to. -/
 theorem pprel_body_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
@@ -329,20 +329,20 @@ theorem pprel_body_lower (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : G
 
 /-! ## §6.  The gadget, end to end. -/
 
-/-- the ledger width the artifact declares (`c: cb + 2^k - k - 1`) IS the prefix sum §4b folds. -/
+/-- the ledger width the artifact declares (`c: cb + 2^k - k - 1`) is the prefix sum §4b folds. -/
 theorem relBandWidth (k : Nat) : wsum (relW k) k = 2 ^ k - k - 1 := by
   have := wsum_relW_full k
   omega
 
-/-- **`powerProductRelease`, AS `Gidney2025.prog` DECLARES IT, RETURNS THE WHOLE
-POWER-PRODUCT REGISTER TO `|0⟩` AND OWNS EXACTLY THE `2^k - k - 1` RECORD BITS ITS OWN `c:` BAND
-DECLARES.**
+/-- **`powerProductRelease`, as `Gidney2025.prog` declares it, returns the whole
+power-product register to `|0⟩` and owns exactly the `2^k - k - 1` record bits its own `c:` band
+declares.**
 
 Read from the file (`pprel_is_the_parse`), elaborated by the real elaborator, lowered by the real
 `toBaseCom`, and the resulting channel carries `PPReleaseCell`'s ledger.  No hand-written circuit
 appears anywhere in the chain.
 
-THE THREE WIRE HYPOTHESES ARE THE BLOCK'S OWN `requires` (`addrBase + a <= ppBase`,
+The three wire hypotheses are the block's own `requires` (`addrBase + a <= ppBase`,
 `ppBase + 2^a <= dim`, `cb + 2^a - a - 1 <= dim`); the fourth (`ppBase + 2^k <= cb`) is the
 record/data separation `lookupPP`'s caller supplies. -/
 theorem pprel_release_from_the_parse (dim k addrBase ppBase cb gf : Nat) (kE abE pbE cbE : GExpr) (aenv : ArrEnv)

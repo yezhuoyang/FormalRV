@@ -7,7 +7,7 @@ import FormalRV.Examples.MeasAdder.State
 /-!
 # The unary-iteration lookup on a pair of labels
 
-Babbush et al.'s unary iteration with Gidney's measured AND release (the recursion of
+Babbush et al.'s unary iteration with Gidney's measured and release (the recursion of
 `unaryQROMSegCoh` and of Jacinto2026's `jcQROM`), as a command generic in what differs between
 papers: the wire `aw i` that holds address bit `i`, the ancilla band `[anc, anc + d)` and the leaf
 `leaf ctl base` that writes table entry `base` under the control `ctl`.  Level `d + 1` runs

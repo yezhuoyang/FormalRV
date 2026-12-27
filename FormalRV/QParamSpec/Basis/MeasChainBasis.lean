@@ -42,35 +42,35 @@ open Matrix
 
 /-! ## §1 `bandMix` — the record band
 
-`bandMix dim cb m g` is the `2^m`-fold, PROPERLY NORMALISED mixture over the outcomes of the `m`
+`bandMix dim cb m g` is the `2^m`-fold, properly normalised mixture over the outcomes of the `m`
 record slots `[cb, cb+m)`, on top of the core assignment `g`.  It depends on the program through
-`cb` and `m` ONLY: its recursion generates all `2^m` assignments of that slot SET with equal
+`cb` and `m` only: its recursion generates all `2^m` assignments of that slot set with equal
 weight, so it is a symmetric function of the set and says nothing about which release wrote which
-slot.  The corollary is worth stating plainly: NOTHING in this definition pins which outcome
-lands in which slot; if that is wanted it is a NEW clause. -/
+slot.  The corollary is worth stating plainly: nothing in this definition pins which outcome
+lands in which slot; if that is wanted it is a new clause. -/
 
 /-- The record band: `m` clean slots at `cb`, mixed. -/
 noncomputable def bandMix (dim cb : Nat) : Nat → (Nat → Bool) → DensityMat dim
   | 0,   g => FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim g
   | m+1, g => ((1 : ℂ) / 2) • (bandMix dim cb m g + bandMix dim cb m (update g (cb + m) true))
 
-/-- At zero releases the mixture IS the pure state, so a pure ledger is the `m = 0` instance of
+/-- At zero releases the mixture is the pure state, so a pure ledger is the `m = 0` instance of
 a mixture ledger and nothing has been traded away. -/
 theorem bandMix_zero (dim cb : Nat) (g : Nat → Bool) :
     bandMix dim cb 0 g = FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim g := rfl
 
-/-- **THE BAND PEELS FROM THE BOTTOM TOO, AT *EVERY* WIDTH.**
+/-- **The band peels from the bottom too, at *every* width.**
 
-`bandMix` is DEFINED peeling the TOP slot `cb + m`.  This says the BOTTOM slot `cb` may be peeled
-instead, re-basing the residual band to `[cb+1, cb+1+m)`, and the two land on the SAME matrix.
+`bandMix` is defined peeling the top slot `cb + m`.  This says the bottom slot `cb` may be peeled
+instead, re-basing the residual band to `[cb+1, cb+1+m)`, and the two land on the same matrix.
 ∀ `m`, ∀ `g`, ∀ `cb`, ∀ `dim` — no width instantiated, nothing decided.
 
-**THIS IS THE ORDER-BLINDNESS STATEMENT.**  A measuring program's release order is not the
-definition's peel order: a reverse sweep that allocates record slots in TIME order writes the
-BOTTOM slot FIRST and the TOP slot LAST, while `bandMix` peels the top first.  This lemma is
+**This is the order-blindness statement.**  A measuring program's release order is not the
+definition's peel order: a reverse sweep that allocates record slots in time order writes the
+bottom slot first and the top slot last, while `bandMix` peels the top first.  This lemma is
 exactly what lets the ledger be composed in the PROGRAM's direction — it carries `MxL_push'` and
-hence `MxLC_seq'`, the ASCENDING composition rule ("first in time writes the BOTTOM slots").  ⇒ the
-descending rule and the ascending rule have the SAME conclusion; THAT identity is the
+hence `MxLC_seq'`, the ascending composition rule ("first in time writes the bottom slots").  ⇒ the
+descending rule and the ascending rule have the same conclusion; that identity is the
 order-blindness, and it is proved parametrically rather than asserted in a docstring. -/
 theorem bandMix_succ_low (dim cb : Nat) :
     ∀ (m : Nat) (g : Nat → Bool),
@@ -127,11 +127,11 @@ theorem bandMix_support (dim cb : Nat) (P : DensityMat dim) : ∀ (m : Nat) (g :
 
 /-! ## §3 `Frames` — a bit-action that is blind at and above a wire
 
-THE WIRE ARGUMENTS OF `Frames_comp` ARE EXPLICIT ON PURPOSE.  `fun f => ?G (?F f)` is not a
+The wire arguments of `Frames_comp` are explicit on purpose.  `fun f => ?G (?F f)` is not a
 higher-order pattern, so with them implicit Lean solves `?G := the whole thing`, `?F := id` and
 the "proof" ends up being about a different pair of maps than the one written. -/
 
-/-- **`F` IS BLIND AT AND ABOVE `B`.**  It neither writes nor reads any wire `≥ B`.  ONE
+/-- **`F` is blind at and above `B`.**  It neither writes nor reads any wire `≥ B`.  One
 predicate for both halves: `Frames_fixes` gets "does not read" out of "does not write" by taking
 the written value to be the value already there. -/
 def Frames (B : Nat) (F : (Nat → Bool) → (Nat → Bool)) : Prop :=
@@ -157,8 +157,8 @@ theorem Frames_comp (B : Nat) (F G : (Nat → Bool) → (Nat → Bool))
 
 /-! ## §4 Pushing a channel through a band — both directions -/
 
-/-- **THE STEP THAT MAKES THE LEDGER COMPOSE (DESCENDING).**  Push a channel that writes
-the BOTTOM `m` slots through a mixture already spread over the TOP `k` slots.  The whole proof
+/-- **The step that makes the ledger compose (descending).**  Push a channel that writes
+the bottom `m` slots through a mixture already spread over the top `k` slots.  The whole proof
 is superoperator linearity (`c_eval_add` / `c_eval_smul`) plus `hFb` — and `hFb` is where the
 "record base is above everything the data touches" side condition is spent: the later channel must
 move the top slots along unchanged. -/
@@ -186,16 +186,16 @@ theorem MxL_push {dim : Nat} (base m : Nat) (B : BaseCom dim)
           + bandMix dim base (m + k) (update (Fb g) (base + (m + k)) true))
       rw [show base + (m + k) = base + m + k from by omega]
 
-/-- **THE ASCENDING PUSH — THE ONE A TIME-ORDERED RELEASE SWEEP NEEDS.**  Push a channel
-`B` that writes the TOP `k` slots `[T, T+k)` through a mixture already spread over the BOTTOM `m`
+/-- **The ascending push — the one a time-ordered release sweep needs.**  Push a channel
+`B` that writes the top `k` slots `[T, T+k)` through a mixture already spread over the bottom `m`
 slots `[base, base+m)`, where `base + m = T`.
 
-**THIS IS NOT `MxL_push` WITH THE ARGUMENTS SWAPPED, AND THREE INDUCTIONS FAIL BEFORE THIS ONE.**
-`bandMix` is defined peeling the TOP slot, so pushing through a BOTTOM-indexed mixture cannot peel
-where the definition does.  Inducting on `m` peeling the top of the lower band leaves an INTERIOR
+**This is not `MxL_push` with the arguments swapped, and three inductions fail before this one.**
+`bandMix` is defined peeling the top slot, so pushing through a bottom-indexed mixture cannot peel
+where the definition does.  Inducting on `m` peeling the top of the lower band leaves an interior
 hole; inducting on `k` changes `hB`'s shape because `hB` is indexed by `k` and the circuit `B` is
-fixed.  What works is `bandMix_succ_low`: peel the BOTTOM slot `base`, re-base the residual band to
-`base+1`, and induct on `m` with the TOP base `T` HELD FIXED — the step goes `(base, m+1) →
+fixed.  What works is `bandMix_succ_low`: peel the bottom slot `base`, re-base the residual band to
+`base+1`, and induct on `m` with the top base `T` held fixed — the step goes `(base, m+1) →
 (base+1, m)` and `(base+1) + m = base + (m+1) = T`, so `hB` never moves.  `hFb` is spent exactly
 once, to commute `Fb` past the bottom-slot write. -/
 theorem MxL_push' {dim : Nat} (Bw T k : Nat) (Bc : BaseCom dim)
@@ -230,9 +230,9 @@ theorem MxL_push' {dim : Nat} (Bw T k : Nat) (Bc : BaseCom dim)
 
 /-! ## §5 `MxLC` — the `BaseCom`-level mixture ledger, and R2
 
-THIS IS THE RULE THE `hpair` TABLE CANNOT STATE.  `MxLC dim base k C F` is what a MEASURING
+This is the rule the `hpair` table cannot state.  `MxLC dim base k C F` is what a measuring
 callee satisfies: on a clean record band it maps a pure basis state to the band mixture over the
-core `F f`.  `MxLC_seq'` composes two such callees; `MxLC_pure_seq` composes a UNITARY prefix with
+core `F f`.  `MxLC_seq'` composes two such callees; `MxLC_pure_seq` composes a unitary prefix with
 a measuring tail.  Neither asks for `IsPairChannel`, and neither can be derived from it. -/
 
 /-- `C` sends `pureOf f` to the `k`-slot record band at `base` over the core `F f`, whenever the
@@ -241,13 +241,13 @@ def MxLC (dim base k : Nat) (C : BaseCom dim) (F : BasisFn → BasisFn) : Prop :
   ∀ f : BasisFn, (∀ i, i < k → f (base + i) = false) →
     c_eval C (pureOf dim f) = bandMix dim base k (F f)
 
-/-- **R2 — TWO MEASURING CALLEES COMPOSE.**  `A` runs FIRST and writes the BOTTOM `m`
-slots `[base, base+m)`; `B` runs SECOND and writes the TOP `k` slots `[base+m, base+m+k)`.
+/-- **R2 — two measuring callees compose.**  `A` runs first and writes the bottom `m`
+slots `[base, base+m)`; `B` runs second and writes the top `k` slots `[base+m, base+m+k)`.
 Together they write `[base, base+N)` with the composed bit action.  Both actions must be blind at
 and above `Bw ≤ base`.
 
 `N` is a separate argument with `hN : m + k = N` rather than a literal `m + k` because use sites
-need the total in the form `j+2`, and `1 + (j+1)` is not DEFEQ to `j+2` (`Nat.add` recurses on the
+need the total in the form `j+2`, and `1 + (j+1)` is not defeq to `j+2` (`Nat.add` recurses on the
 right).  Threading the equation is the difference between a rule that applies and one that needs a
 `rw` on the goal at every call. -/
 theorem MxLC_seq' {dim : Nat} (Bw base m k N : Nat) (A B : BaseCom dim)
@@ -265,7 +265,7 @@ theorem MxLC_seq' {dim : Nat} (Bw base m k N : Nat) (A B : BaseCom dim)
         show base+m+i = base+(m+i) from by omega]
       exact hf (m+i) (by omega))
 
-/-- The specialisation for a MEASUREMENT-FREE prefix meeting a measured tail: `A` writes no
+/-- The specialisation for a measurement-free prefix meeting a measured tail: `A` writes no
 record slot at all, so there is no band for the composition order to be wrong about. -/
 theorem MxLC_pure_seq {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
     (Fa Fb : BasisFn → BasisFn) (hBw : Bw ≤ base)
@@ -281,9 +281,9 @@ theorem MxLC_pure_seq {dim : Nat} (Bw base m : Nat) (A B : BaseCom dim)
 /-! ## §6 The driver for a non-relabelling row
 
 `BasisRail.specTriple_of_basis_relabel` bakes in `c_eval C (pureOf …) = pureOf (act …)`, which a
-MIXTURE can never meet.  This is the same theorem with that conjunct REMOVED: it does the
+mixture can never meet.  This is the same theorem with that conjunct removed: it does the
 `underBinders` / `asWriter` / `toVec_of_isBasis` plumbing and hands the row a bare
-`satisfiesWriter` goal, which a mixture CAN meet. -/
+`satisfiesWriter` goal, which a mixture can meet. -/
 
 theorem specTriple_of_writer_support
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim)

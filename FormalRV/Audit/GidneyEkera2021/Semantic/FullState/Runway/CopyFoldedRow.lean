@@ -250,7 +250,7 @@ theorem cf_req (F : Nat) (c : Ctx) {dim bits G L R W k addr : Nat}
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "addrBase" addr) _)
       (v _ _ (hc.get "wMul" W) _)) (v _ _ (hc.get "dim" dim) _) Gc.hfit⟩
 
-/-- **`geCopyFoldedWindow` FROM ITS OWN GATES.** -/
+/-- **`geCopyFoldedWindow` from its own gates.** -/
 theorem cf_parsedCall (F dim bits G L R W k addr : Nat) (c : Ctx)
     (hc : Binds c (cfBinds dim bits G L R W k addr)) (aenv : ArrEnv)
     (env venv : List (String × Nat)) :

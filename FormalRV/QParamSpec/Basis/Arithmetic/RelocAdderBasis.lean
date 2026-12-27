@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Basis.Rail
--- the SEPARATED-band adder and the register-decode bridge.  Both are `#verify_clean` where they
+-- the separated-band adder and the register-decode bridge.  Both are `#verify_clean` where they
 --   live; re-proving either here would be a second rail.
 import FormalRV.Arithmetic.Adder.RelocatedTransport
 import FormalRV.Arithmetic.BabbushQROM.BabbushLookupAddValue
@@ -31,8 +31,8 @@ open FormalRV.Framework.BaseCom
 /-! ## §12 `relocAdder` — the existing Cuccaro development proves its arithmetic
 
 `relocAdder` does not need the Cuccaro correctness re-derived.  `FormalRV/Arithmetic/Cuccaro/`
-proves the INTERLEAVED layout (`cuccaro_input_F`, wires `base + 2i`) while `relocAdder` uses
-SEPARATED bands, and `FormalRV/Arithmetic/Adder/RelocatedTransport.lean` proves exactly the
+proves the interleaved layout (`cuccaro_input_F`, wires `base + 2i`) while `relocAdder` uses
+separated bands, and `FormalRV/Arithmetic/Adder/RelocatedTransport.lean` proves exactly the
 separated layout:
 
     relocatedAdderCircuit accBase addBase n
@@ -45,31 +45,31 @@ separated layout:
     relocated_wellTyped       the `Gate.WellTyped` §12c asks for
 
 Those four are the four conjuncts of `spec relocAdder`'s `ensures`, verbatim.  ⇒ **The arithmetic
-is DONE; what `relocAdder` still owes is the SHAPE bridge** — that the `.prog`'s fold IS that
+is done; what `relocAdder` still owes is the shape bridge** — that the `.prog`'s fold is that
 `Gate` — which is §12b/§12c's business and not new mathematics.
 
-AND THE `.prog` WAS AUTHORED AGAINST THIS LAYER.  `relocate` sends
+And the `.prog` was authored against this layer.  `relocate` sends
 
     carry-in  `accBase`        ↦ `addBase + n`
     augend i  `accBase+2i+1`   ↦ `accBase + i`
     addend i  `accBase+2i+2`   ↦ `addBase + i`
 
 so the relabelled MAJ of trip `k` lands on `(addBase+n, accBase, addBase)` at `k = 0` and on
-`(addBase+k-1, accBase+k, addBase+k)` after — which is CHARACTER FOR CHARACTER what
+`(addBase+k-1, accBase+k, addBase+k)` after — which is character for character what
 `CainXu2026.prog` writes:
 
     if k = 0: cuccaroMAJ(addBase + n, accBase, addBase)
     else:     cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k)
 
-THAT CORRESPONDENCE IS DERIVED BY HAND ABOVE AND **KERNEL-CHECKED BELOW**, because a hand
+That correspondence is derived by hand above and **kernel-checked below**, because a hand
 derivation over a four-branch `if` with `%` and `/` is exactly the kind that is plausible and
 wrong.  `corpus-gates-are-not-term-equal-to-arithmetic-legacy` is this tree's record of a name
 match that was not a term match. -/
 
-/-- **THE INDEX CORRESPONDENCE, BY KERNEL.**  `relocate` carries Cuccaro's interleaved trip
+/-- **The index correspondence, by kernel.**  `relocate` carries Cuccaro's interleaved trip
 `k` onto exactly the three wires `relocMajChain`/`relocUmaChainRev` name.
 
-The `k = 0` case is genuinely different — it is the CARRY, not an addend — which is why the
+The `k = 0` case is genuinely different — it is the carry, not an addend — which is why the
 `.prog` has an `if k = 0` at all.  Both branches are checked. -/
 theorem relocate_cuccaro_trip (accBase addBase n k : Nat)
     (hk : k < n) (hv : accBase + n ≤ addBase) :
@@ -78,7 +78,7 @@ theorem relocate_cuccaro_trip (accBase addBase n k : Nat)
       ∧ FormalRV.Arithmetic.relocate accBase addBase n (accBase + 2*k + 1) = accBase + k
       ∧ FormalRV.Arithmetic.relocate accBase addBase n (accBase + 2*k + 2) = addBase + k := by
   -- `split_ifs <;> omega` throughout: `relocate` is a four-branch `if` over `%` and `/` by the
-  --   LITERAL 2, which `omega` handles natively.  Reducing the modulus by hand first (`simp only`
+  --   Literal 2, which `omega` handles natively.  Reducing the modulus by hand first (`simp only`
   --   on the `% 2 = 0` fact) leaves an `if 0 = 1` that `simp` does not discharge.
   refine ⟨?_, ?_, ?_⟩
   · by_cases h0 : k = 0
@@ -96,7 +96,7 @@ theorem relocate_cuccaro_trip (accBase addBase n k : Nat)
 
 /-! ### §12a The cell tidy — `relabelGate σ` of Cuccaro's trip `k` is the `.prog`'s cell
 
-§12b‴ says the per-family work in a transplant is exactly ONE fact about ONE CELL, stated in a
+§12b‴ says the per-family work in a transplant is exactly one fact about one cell, stated in a
 hypothesis rather than inside an induction.  This is that fact, for both halves.
 
 `relabelGate σ (cuccaro_MAJ a b c) = cuccaro_MAJ (σ a) (σ b) (σ c)` is `rfl`: `relabelGate`
@@ -121,7 +121,7 @@ theorem relocUmaCell_eq (accBase addBase n k : Nat) (hk : k < n) (hv : accBase +
   show FormalRV.Arithmetic.cuccaro_UMA _ _ _ = _
   rw [h0, h1, h2]
 
-/-- **AND THE `.prog`'s CELL IS THAT, VERBATIM — CHECKED AT A CONCRETE TRIP, NOT ASSERTED.**
+/-- **And the `.prog`'s cell is that, verbatim — checked at a concrete trip, not asserted.**
 
 `CainXu2026.prog` writes
 
@@ -143,26 +143,26 @@ theorem relocMajCell_matches_the_prog_text :
 
 /-! ### §12b The two chain folds — and they need different nestings, which is the point
 
-MEASURED OFF THE LEGACY DEFINITIONS, not assumed:
+Measured off the legacy definitions, not assumed:
 
     cuccaro_maj_chain (n+1) q         = seq (MAJ q …) (cuccaro_maj_chain n (q+2))
     cuccaro_uma_chain_reverse (n+1) q = seq (cuccaro_uma_chain_reverse n (q+2)) (UMA q …)
 
-The MAJ chain is RIGHT-nested with the cell FIRST — `headGate`'s shape.  The UMA chain is
-LEFT-nested with the cell LAST and the indices DESCENDING — which is `ascGate`'s shape with the
-cell family REVERSED.  So:
+The MAJ chain is right-nested with the cell first — `headGate`'s shape.  The UMA chain is
+left-nested with the cell last and the indices descending — which is `ascGate`'s shape with the
+cell family reversed.  So:
 
 * the MAJ half needs §12b⁗'s nesting bridge (the `.prog` loop is ascending, the legacy is head-first);
-* the UMA half needs NO bridge at all — `ascGate (fun k => cell (n-1-k)) n` IS the legacy term.
+* the UMA half needs no bridge at all — `ascGate (fun k => cell (n-1-k)) n` is the legacy term.
 
-AND THE `.prog` ALREADY REVERSES ITS UMA INDICES: `relocUmaChainRev`'s trip `k` fires at Cuccaro
+And the `.prog` already reverses its UMA indices: `relocUmaChainRev`'s trip `k` fires at Cuccaro
 index `n-1-k` (`if n - 1 - k = 0` … `addBase + n - 2 - k`, `accBase + n - 1 - k`).  Substituting
 `i := n-1-k` into §12a's cell turns those two branches into §12a's two branches exactly.  That the
 artifact reverses where the legacy reverses is the second independent sign it was authored against
 this layer. -/
 
-/-- the MAJ chain, relabelled, IS the head-first tree over §12a's cells.
-The induction generalises the BASE (`q ↦ q+2`), because the legacy recursion shifts it. -/
+/-- the MAJ chain, relabelled, is the head-first tree over §12a's cells.
+The induction generalises the base (`q ↦ q+2`), because the legacy recursion shifts it. -/
 theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
     ∀ (n q : Nat) (gt : Nat → FormalRV.Framework.Gate),
       (∀ k, k < n → gt k = FormalRV.Arithmetic.relabelGate σ
@@ -181,7 +181,7 @@ theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
       have h0 : gt 0 = FormalRV.Arithmetic.relabelGate σ
           (FormalRV.Arithmetic.cuccaro_MAJ q (q+1) (q+2)) := by
         have := h 0 (by omega); simpa using! this
-      -- the shifted family arrives as an UNAPPLIED lambda; `show` beta-reduces it, and the
+      -- the shifted family arrives as an unapplied lambda; `show` beta-reduces it, and the
       --   index identity is rewritten rather than left to `congr`, which does not reach through
       --   `relabelGate ∘ cuccaro_MAJ` to the three arguments.
       rw [h0, ih (q+2) (fun k => gt (k+1)) (fun k hk => by
@@ -189,7 +189,7 @@ theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
         have e : q + 2*(k+1) = q + 2 + 2*k := by omega
         rw [h (k+1) (by omega), e])]
 
-/-- the REVERSED UMA chain, relabelled, IS the ASCENDING tree over the REVERSED cells —
+/-- the reversed UMA chain, relabelled, is the ascending tree over the reversed cells —
 no nesting bridge needed. -/
 theorem relabel_umaChainRev_eq_ascGate (σ : Nat → Nat) :
     ∀ (n q : Nat) (gt : Nat → FormalRV.Framework.Gate),
@@ -216,7 +216,7 @@ theorem relabel_umaChainRev_eq_ascGate (σ : Nat → Nat) :
         have e : q + 2*(m + 1 - 1 - k) = q + 2 + 2*(m - 1 - k) := by omega
         rw [h k (by omega), e])]
 
-/-- ANTI-VACUITY for §12b: both hypotheses are INHABITED at the real cell family, so neither
+/-- Anti-vacuity for §12b: both hypotheses are inhabited at the real cell family, so neither
 fold lemma is discharging an empty premise.  Instantiated at the identity relabel, where the two
 sides are still genuinely different trees. -/
 theorem relabel_chain_hyps_are_satisfiable (q : Nat) :
@@ -232,16 +232,16 @@ theorem relabel_chain_hyps_are_satisfiable (q : Nat) :
 
 /-! ### §12c The circuit — the parse is the two ascending folds
 
-`gateCom` distributes over `seq` DEFINITIONALLY, so all of `relocAdder` lowers to ONE `Gate`:
+`gateCom` distributes over `seq` definitionally, so all of `relocAdder` lowers to one `Gate`:
 `Gate.seq (ascGate majGt n) (ascGate umaGt n)` — the term §12d's transplant is handed.
 
-**`elab_call` SUBSTITUTES THE PARAMETERS INTO THE BODY; IT DOES NOT EXTEND THE ENVIRONMENT.**
-`elab_call` in `FormalRV/QParam/Elab.lean` is `d.body.substE (d.params.zip (args.map …))` elaborated in the SAME `env`.  So the
+**`elab_call` substitutes the parameters into the body; it does not extend the environment.**
+`elab_call` in `FormalRV/QParam/Elab.lean` is `d.body.substE (d.params.zip (args.map …))` elaborated in the same `env`.  So the
 cell's environment is just `("k", lo + k) :: env` — the loop binder and nothing else — and the
-gadget's own `n`/`accBase`/`addBase` appear as LITERALS inside the substituted body, not as
+gadget's own `n`/`accBase`/`addBase` appear as literals inside the substituted body, not as
 bindings.  Guessing an extended environment here is the natural mistake and it costs a build.
 
-FUEL `F+9`, a chain of nine consumers with none skippable: `.call relocAdder`, the body's `.seq`,
+Fuel `F+9`, a chain of nine consumers with none skippable: `.call relocAdder`, the body's `.seq`,
 `.call relocMajChain`, `elab_forRange`, the cell's `.ite`, `.call cuccaroMAJ`, then the callee's two
 `.seq`s and its leaves. -/
 
@@ -250,7 +250,7 @@ def relocMajGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Framework.Gate :=
   if k = 0 then FormalRV.Arithmetic.cuccaro_MAJ (addBase + n) accBase addBase
   else FormalRV.Arithmetic.cuccaro_MAJ (addBase + k - 1) (accBase + k) (addBase + k)
 
-/-- the UMA cell family, at the `.prog`'s REVERSED index. -/
+/-- the UMA cell family, at the `.prog`'s reversed index. -/
 def relocUmaGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Framework.Gate :=
   if n - 1 - k = 0 then FormalRV.Arithmetic.cuccaro_UMA (addBase + n) accBase addBase
   else FormalRV.Arithmetic.cuccaro_UMA (addBase + n - 2 - k) (accBase + n - 1 - k)
@@ -258,18 +258,18 @@ def relocUmaGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Framework.Gate :=
 
 /-! ### §12d The action bridge — the parse's `Gate` and the legacy `Gate` are the same map
 
-THEY ARE **NOT** THE SAME TERM, and this is the whole reason §12b⁷ exists.  The parse gives
+They are **not** the same term, and this is the whole reason §12b⁷ exists.  The parse gives
 `Gate.seq (ascGate majGt n) (ascGate umaGt n)`; the legacy is
-`relabelGate σ (cuccaro_n_bit_adder_full n accBase)`, whose MAJ half is RIGHT-nested.  As `Gate`s
+`relabelGate σ (cuccaro_n_bit_adder_full n accBase)`, whose MAJ half is right-nested.  As `Gate`s
 they differ (checked below).  As `BasisFn → BasisFn` they agree, because `applyNat (seq a b) f` is
 `applyNat b (applyNat a f)` and composition is associative.
 
-THE CELL FAMILIES NEED A SHAPE STEP FIRST.  `relocMajGt` puts its `if` OUTSIDE `cuccaro_MAJ`
-(choosing between two whole gates, which is how the `.prog` reads); §12a's cell lemma puts it INSIDE
+The cell families need a shape step first.  `relocMajGt` puts its `if` outside `cuccaro_MAJ`
+(choosing between two whole gates, which is how the `.prog` reads); §12a's cell lemma puts it inside
 the first argument (which is how `relocate` produces it).  Those are equal but not syntactically —
 at `k = 0` one says `accBase` where the other says `accBase + 0`. -/
 
-/-- `relocMajGt`, with the `if` pushed INSIDE — §12a's shape. -/
+/-- `relocMajGt`, with the `if` pushed inside — §12a's shape. -/
 theorem relocMajGt_eq (n accBase addBase k : Nat) :
     relocMajGt n accBase addBase k
       = FormalRV.Arithmetic.cuccaro_MAJ (if k = 0 then addBase + n else addBase + (k - 1))
@@ -279,7 +279,7 @@ theorem relocMajGt_eq (n accBase addBase k : Nat) :
   · subst h; simp
   · rw [ite_eq_right h, ite_eq_right h, show addBase + k - 1 = addBase + (k - 1) from by omega]
 
-/-- the same for `relocUmaGt`, at the REVERSED index `n-1-k`. -/
+/-- the same for `relocUmaGt`, at the reversed index `n-1-k`. -/
 theorem relocUmaGt_eq (n accBase addBase k : Nat) :
     relocUmaGt n accBase addBase k
       = FormalRV.Arithmetic.cuccaro_UMA
@@ -293,7 +293,7 @@ theorem relocUmaGt_eq (n accBase addBase k : Nat) :
         show accBase + n - 1 - k = accBase + (n - 1 - k) from by omega,
         show addBase + n - 1 - k = addBase + (n - 1 - k) from by omega]
 
-/-- **THE BRIDGE.**  Everything in it is assembly of pieces already proved:
+/-- **The bridge.**  Everything in it is assembly of pieces already proved:
 §12a the cell tidy, §12b the two chain folds, §12b⁷ the nesting bridge, and `relabelGate`
 distributing over `seq` (definitional). -/
 theorem relocAdder_applyNat (accBase addBase n : Nat) (hv : accBase + n ≤ addBase)
@@ -320,7 +320,7 @@ theorem relocAdder_applyNat (accBase addBase n : Nat) (hv : accBase + n ≤ addB
   rw [← huma, applyNat_ascGate_eq_headGate (relocMajGt n accBase addBase) n f, ← hmaj]
   rfl
 
-/-- ANTI-VACUITY for §12d: the two `Gate`s really ARE different terms, so the bridge is not a
+/-- Anti-vacuity for §12d: the two `Gate`s really are different terms, so the bridge is not a
 restatement of `rfl`.  At `n = 2, accBase = 0, addBase = 4` — the smallest width where the MAJ
 chain has two cells and its nesting can differ — they are checked unequal. -/
 theorem relocAdder_gate_ne_legacy_as_terms :
@@ -330,11 +330,11 @@ theorem relocAdder_gate_ne_legacy_as_terms :
 /-! ### §12e The row — §12c's transplant, with the arithmetic quoted and none re-proved
 
 The `assumes` assignment: two contiguous bands and a clean carry.  `RelocatedTransport`'s
-theorems take an ARBITRARY `f` with `f (addBase+n) = false`, so — unlike `Shor.prog`'s adder row,
-which had to match `cuccaro_input_F` wire for wire — there is NO legacy encoding to hit.  The
-corpus's own assignment IS the `f` those theorems are about. -/
+theorems take an arbitrary `f` with `f (addBase+n) = false`, so — unlike `Shor.prog`'s adder row,
+which had to match `cuccaro_input_F` wire for wire — there is no legacy encoding to hit.  The
+corpus's own assignment is the `f` those theorems are about. -/
 
-/-- the `assumes` assignment, named.  The trailing `|0⟩_q[addBase+n]` factor is a NO-OP on it —
+/-- the `assumes` assignment, named.  The trailing `|0⟩_q[addBase+n]` factor is a no-op on it —
 the two band writes never touch that wire — which is what Rail §11b's peel formalises. -/
 def encReloc (n accBase addBase x y : Nat) : BasisFn :=
   writeBits (strideWires addBase 1 n) y (writeBits (strideWires accBase 1 n) x (fun _ => false))
@@ -374,14 +374,14 @@ theorem encReloc_decodes (n accBase addBase x y : Nat) (hv : accBase + n ≤ add
     exact Nat.mod_eq_of_lt hy
 
 /-- `Gate.WellTyped` for the parse's own term — §12b″'s `ascGate_wellTyped` over a per-cell
-bound.  BOUNDED at `k < n`: a cell above the trip count is never built. -/
+bound.  Bounded at `k < n`: a cell above the trip count is never built. -/
 theorem relocAdder_wellTyped (dim n accBase addBase : Nat)
     (hv : accBase + n ≤ addBase) (hdim : addBase + n + 1 ≤ dim) :
     FormalRV.Arithmetic.Gate.WellTyped dim
       (FormalRV.Framework.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
         (ascGate (relocUmaGt n accBase addBase) n)) := by
   -- `Gate.WellTyped` and `cuccaro_MAJ` are both `def`s that whnf, so the anonymous constructor
-  --   reaches the six wire facts directly; `simp only […, ite_eq_left, ite_eq_right]` does NOT fire (those
+  --   reaches the six wire facts directly; `simp only […, ite_eq_left, ite_eq_right]` does not fire (those
   --   need their hypothesis as an argument) and leaves the goal in a shape `refine` cannot match.
   refine ⟨ascGate_wellTyped _ (by omega) n (fun k hk => ?_),
           ascGate_wellTyped _ (by omega) n (fun k hk => ?_)⟩
@@ -403,7 +403,7 @@ theorem relocAdder_wellTyped (dim n accBase addBase : Nat)
       exact ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
              ⟨by omega, by omega, by omega⟩, by omega, by omega, by omega⟩
 
-/-- the trailing `|0⟩_q[addBase+n]` factor of the `assumes` is a NO-OP on the two band writes —
+/-- the trailing `|0⟩_q[addBase+n]` factor of the `assumes` is a no-op on the two band writes —
 which is exactly what makes `encReloc` (with no carry write in it) the writer's `basisOf`. -/
 theorem encReloc_setAt (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBase) :
     setAt (encReloc n accBase addBase x y) (addBase + n) false
@@ -418,9 +418,9 @@ theorem encReloc_setAt (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBa
 
 /-! ### §12c′ The lowering, over an arbitrary gadget table
 
-**THE SEVEN HYPOTHESES BELOW ARE EACH `rfl` AT A CONCRETE `genv`, AND THAT IS THE WHOLE POINT.**
-A lowering is a fact about a PARTICULAR gadget table — `elabAt genv … (Circ.call "cuccaroMAJ" …)`
-reduces only when `genv.find` computes — so it cannot be proved once for all tables.  What CAN be
+**The seven hypotheses below are each `rfl` at a concrete `genv`, and that is the whole point.**
+A lowering is a fact about a particular gadget table — `elabAt genv … (Circ.call "cuccaroMAJ" …)`
+reduces only when `genv.find` computes — so it cannot be proved once for all tables.  What can be
 shared is everything after: the `if k = 0` split, `toBaseCom_unrollAsc_gate`, and the index
 arithmetic.  So the table facts are hypotheses and the reasoning is here.
 
@@ -486,7 +486,7 @@ theorem relocMajChain_lower_gen {aenv : ArrEnv}
 
 
 /-- the UMA half, over an arbitrary table.  Its predicate is `n - 1 - k = 0`, not `k = 0` —
-the `.prog` fires the BOUNDARY cell on the LAST trip, because the reversed chain's index is
+the `.prog` fires the boundary cell on the last trip, because the reversed chain's index is
 `n-1-k`.  That asymmetry is the `.prog`'s, and it survives the generalisation unchanged. -/
 theorem relocUmaChainRev_lower_gen {aenv : ArrEnv}
     (genv : GadgetEnv) (dim n accBase addBase F : Nat)
@@ -559,10 +559,10 @@ theorem relocUmaChainRev_lower_gen {aenv : ArrEnv}
     simp only [Nat.zero_add]
     rfl
 
-/-- **THE WHOLE `relocAdder`, LOWERED, OVER AN ARBITRARY TABLE.**
-`gateCom` distributes over `seq` definitionally, so the two folds compose into ONE `Gate`.
+/-- **The whole `relocAdder`, lowered, over an arbitrary table.**
+`gateCom` distributes over `seq` definitionally, so the two folds compose into one `Gate`.
 
-This one takes the two CHAIN lowerings as hypotheses rather than their seven table facts, so a
+This one takes the two chain lowerings as hypotheses rather than their seven table facts, so a
 lane discharges it with the two theorems it just proved plus one `rfl` for the `seq`. -/
 theorem relocAdder_lower_gen {aenv : ArrEnv}
     (genv : GadgetEnv) (dim n accBase addBase F : Nat)

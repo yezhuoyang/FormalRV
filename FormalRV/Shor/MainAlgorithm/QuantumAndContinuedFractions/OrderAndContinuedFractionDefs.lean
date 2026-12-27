@@ -78,7 +78,7 @@ theorem cf_aux_succ_zero (n o p_prev p_curr q_prev q_curr : Nat) :
 /-- **Full-state cf_aux**: cf_aux that returns all four state values
 `(p_prev, p_curr, q_prev, q_curr)` at termination, rather than just
 `(p_curr, q_curr)`. Needed for the joint induction proof because the
-inductive step requires knowing BOTH the current AND previous convergent
+inductive step requires knowing both the current and previous convergent
 pair to apply mathlib's `nums_recurrence`/`dens_recurrence`. -/
 def cf_aux_full : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat × Nat × Nat × Nat
   | 0, _, _, p_prev, p_curr, q_prev, q_curr => (p_prev, p_curr, q_prev, q_curr)
@@ -117,7 +117,7 @@ theorem cf_aux_full_2_nondiv (o m : Nat) (h_m_pos : 0 < m)
   rfl
 
 /-- **`cf_aux_full 3` unfold for non-divisible chain**: explicit value when both `o%m ≠ 0`
-AND `m%(o%m) ≠ 0`. Three cf_aux steps fill the state. Matches mathlib's
+and `m%(o%m) ≠ 0`. Three cf_aux steps fill the state. Matches mathlib's
 `(nums 1, nums 2, dens 1, dens 2)` for v = o/m by hand-verification of the
 conts_recurrence with b_0 = m/(o%m) and b_1 = (o%m)/(m%(o%m)). -/
 theorem cf_aux_full_3_nondiv2 (o m : Nat) (h_m_pos : 0 < m)

@@ -23,7 +23,7 @@ open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSpecSys
 
 /-! ## §1. Resolution.
 
-THESE ARE THE THEOREMS THAT MAKE `resolved` THE RIGHT OBJECT TO PRICE.  `Spec.lean` argues in
+These are the theorems that make `resolved` the right object to price.  `Spec.lean` argues in
 prose that a cost is only meaningful on a program with `hasCall = false`; these are that argument as
 statements.  They are also the reason `resolve` had to stop being a well-founded definition — none
 of them can be proved about a function that does not reduce. -/
@@ -35,14 +35,14 @@ theorem resolve_zero (G : List SysGadget) (p : SysProg) : resolve G 0 p = p := r
 the fuel, which is the whole point of the `resolveStep`/`resolve` split. -/
 theorem resolve_succ (G : List SysGadget) (f : Nat) (p : SysProg) :
     resolve G (f + 1) p = resolve G f (resolveStep G (recursiveNames G) p) := rfl
--- `recursiveNames G` IS SPELLED OUT RATHER THAN QUANTIFIED.  `resolve` computes the recursive
+-- `recursiveNames G` is spelled out rather than quantified.  `resolve` computes the recursive
 --   set once and hands it to every `resolveStep`, so the step this theorem is about is the step
---   at THAT set — not at an arbitrary one.  Generalising `R` here would state a weaker fact that
+--   at that set — not at an arbitrary one.  Generalising `R` here would state a weaker fact that
 --   `resolve_id_of_noCall` could not then use.
 
-/-- **RESOLVING A CALL-FREE PROGRAM CHANGES NOTHING.**
+/-- **Resolving a call-free program changes nothing.**
 
-This is `Circ.expand1_id`'s analogue one layer up, and it is what says resolution TERMINATES in the
+This is `Circ.expand1_id`'s analogue one layer up, and it is what says resolution terminates in the
 sense that matters: once `hasCall` is false, more fuel buys nothing.  Without it, `resolved`'s value
 could depend on `resolveFuel`'s exact choice, and every figure in this layer would be a figure about
 a fuel budget rather than about a program. -/
@@ -65,12 +65,12 @@ theorem resolveStep_id_of_noCall :
       intro h
       simp only [SysProg.hasCall] at h
       simp only [resolveStep, ih h]
-  -- VACUOUS, AND THAT IS THE CONTENT: `(.call ..).hasCall` is `true` by definition, so the
+  -- Vacuous, and that is the content: `(.call ..).hasCall` is `true` by definition, so the
   --   hypothesis is `true = false`.  `simp only` leaves that standing; plain `simp` discharges the
   --   goal from the contradiction.
   | call nm args t => intro h; simp [SysProg.hasCall] at h
 
-/-- **AND SO EXTRA FUEL IS FREE.**  Once a program is call-free, `resolve` at ANY fuel is the
+/-- **And so extra fuel is free.**  Once a program is call-free, `resolve` at any fuel is the
 identity — so `resolved`'s value does not depend on how generous `resolveFuel` was. -/
 theorem resolve_id_of_noCall (G : List SysGadget) :
     ∀ (f : Nat) (p : SysProg), p.hasCall = false → resolve G f p = p := by
@@ -85,16 +85,16 @@ theorem resolve_id_of_noCall (G : List SysGadget) :
 /-! ## §2. The obligation — `demand ≤ supply`.
 
 `machineFits` is a `Bool` and `overSupply` is the list of failures.  A checker that returns only
-the `Bool` reports THAT a listing does not fit; these say the failure list is the reason, and that
+the `Bool` reports that a listing does not fit; these say the failure list is the reason, and that
 the verdict behaves the way a reader assumes it does. -/
 
-/-- **THE VERDICT IS THE FAILURE LIST.**  `rfl` — but worth stating, because it is what licenses
+/-- **The verdict is the failure list.**  `rfl` — but worth stating, because it is what licenses
 `#sys_resource` to print `overSupply` as the explanation of a refusal. -/
 theorem machineFits_iff_no_oversupply (P : SysParams) (env : String → Nat) (p : SysProg)
     (ms : List (String × Nat)) :
     machineFits P env p ms = (overSupply P env p ms).isEmpty := rfl
 
-/-- **EVERY ENTRY IN `overSupply` IS A GENUINE FAILURE** — the supply really is less than the
+/-- **Every entry in `overSupply` is a genuine failure** — the supply really is less than the
 demand.  Without this the list could name a key that in fact fits, and a refusal message would be
 misleading rather than wrong. -/
 theorem overSupply_entries_really_fail (P : SysParams) (env : String → Nat) (p : SysProg)
@@ -104,8 +104,8 @@ theorem overSupply_entries_really_fail (P : SysParams) (env : String → Nat) (p
   simp only [overSupply, List.mem_filterMap] at he
   obtain ⟨kv, _, hkv⟩ := he
   by_cases h : kv.2 ≤ (declared ms kv.1).getD kv.2
-  · -- THE `some`/`none` SPLIT IS THE CONTENT.  A key the machine does not declare yields `none`
-    --   and is DROPPED, not failed — an undeclared supply is a check that was not made, which is
+  · -- The `some`/`none` split is the content.  A key the machine does not declare yields `none`
+    --   and is dropped, not failed — an undeclared supply is a check that was not made, which is
     --   the vacuity `machineKeysPresent` reports.
     cases hd : declared ms kv.1 with
     | none => simp only [hd] at hkv; exact absurd hkv (by simp)
@@ -126,33 +126,33 @@ theorem overSupply_entries_really_fail (P : SysParams) (env : String → Nat) (p
 
 /-! ## §3. Soundness — what `peak ≤ supply` actually buys.
 
-**EVERY COLUMN IN THIS LAYER IS A SWEEP LINE, AND A SWEEP LINE IS AN ALGORITHM, NOT A MEANING.**
-`machineFits` says `peakOf ≤ supply`.  What a reader needs that to mean is the PHYSICAL statement —
+**Every column in this layer is a sweep line, and a sweep line is an algorithm, not a meaning.**
+`machineFits` says `peakOf ≤ supply`.  What a reader needs that to mean is the physical statement —
 *at no instant does the demand exceed the supply* — and those are different claims until someone
 proves the sweep bounds the instantaneous load.  Until then `peak_decoders: 4` is a number produced
 by a fold over a sorted list, and its relation to "four decoders are busy at once" is prose.
 
-`loadAt` is the meaning: the total weight of the windows covering an instant.  It is DEFINED here
+`loadAt` is the meaning: the total weight of the windows covering an instant.  It is defined here
 rather than in `Spec.lean` because nothing computes with it — it exists to be the right-hand side of
 the theorem.  It is O(n²) and must never become a column. -/
 
-/-- Does this window hold at instant `t`?  HALF-OPEN `[s, e)` — the same convention `peakOf`'s
+/-- Does this window hold at instant `t`?  Half-open `[s, e)` — the same convention `peakOf`'s
 event ordering encodes, and the one that makes back-to-back windows non-overlapping. -/
 def covers (t : Nat) (x : Window) : Bool := decide (x.1 ≤ t) && decide (t < x.2.1)
 
-/-- **THE INSTANTANEOUS LOAD** — the total weight of everything holding at `t`. -/
+/-- **The instantaneous load** — the total weight of everything holding at `t`. -/
 def loadAt (w : SysOp → Nat) (ws : List Window) (t : Nat) : Nat :=
   ((ws.filter (covers t)).map (fun x => w x.2.2)).sum
 
-/-- **THE PEAK, SEMANTICALLY** — the largest load at any window's START.
+/-- **The peak, semantically** — the largest load at any window's start.
 
-THE MAXIMUM OF A STEP FUNCTION BUILT FROM HALF-OPEN INTERVALS IS ATTAINED AT A START, which is why
+The maximum of a step function built from half-open intervals is attained at a start, which is why
 scanning starts suffices and `§3`'s theorem below is about all `t` rather than only about starts.
-O(n²).  This is the SPECIFICATION of `peakOf`, not a second implementation of it. -/
+O(n²).  This is the specification of `peakOf`, not a second implementation of it. -/
 def peakSpec (w : SysOp → Nat) (ws : List Window) : Nat :=
   (ws.map (fun x => loadAt w ws x.1)).foldl max 0
 
-/-- **A NON-EMPTY LIST HAS A MEMBER WHOSE START IS LATEST.** -/
+/-- **A non-empty list has a member whose start is latest.** -/
 private theorem exists_max_start : ∀ (a : Window) (as : List Window),
     ∃ x ∈ a :: as, ∀ y ∈ a :: as, y.1 ≤ x.1 := by
   intro a as
@@ -177,7 +177,7 @@ private theorem exists_max_start : ∀ (a : Window) (as : List Window),
         · subst h; omega
         · exact hmax y h
 
-/-- **FILTERING BY A WEAKER PREDICATE KEEPS MORE** — as a sublist, so the sums compare. -/
+/-- **Filtering by a weaker predicate keeps more** — as a sublist, so the sums compare. -/
 private theorem filter_mono_sublist (P Q : Window → Bool) :
     ∀ (l : List Window), (∀ a ∈ l, P a = true → Q a = true) →
       (l.filter P).Sublist (l.filter Q) := by
@@ -207,18 +207,18 @@ private theorem sum_le_of_sublist : ∀ {l₁ l₂ : List Nat}, l₁.Sublist l�
   | cons a _ ih => simp only [List.sum_cons]; omega
   | cons_cons a _ ih => simp only [List.sum_cons]; omega
 
-/-- **SOUNDNESS: THE LOAD AT *ANY* INSTANT IS AT MOST THE PEAK.**
+/-- **Soundness: the load at *any* instant is at most the peak.**
 
 This is what `peak ≤ supply` was supposed to mean all along, and until now it was prose.
 
-THE ARGUMENT.  Take an instant `t`.  If nothing holds there the load is `0`.  Otherwise let `x` be
-a covering window whose START IS LATEST.  Every window covering `t` also covers `x.1`: it began no
+The argument.  Take an instant `t`.  If nothing holds there the load is `0`.  Otherwise let `x` be
+a covering window whose start is latest.  Every window covering `t` also covers `x.1`: it began no
 later than `x` (because `x` is the latest such) and it ends after `t`, which is at or after `x.1`.
-So the covering SET at `x.1` contains the one at `t` — as a sublist, since both are filters of the
+So the covering set at `x.1` contains the one at `t` — as a sublist, since both are filters of the
 same list — and the sums compare.  `x.1` is a start of a member of `ws`, so `peakSpec` is at least
 the load there.
 
-THE HALF-OPEN CONVENTION IS LOAD-BEARING: `t < y.2.1` together with `x.1 ≤ t` is what gives
+The half-open convention is load-bearing: `t < y.2.1` together with `x.1 ≤ t` is what gives
 `x.1 < y.2.1`.  On closed intervals the maximum need not be attained at a start at all. -/
 theorem loadAt_le_peakSpec (w : SysOp → Nat) (ws : List Window) (t : Nat) :
     loadAt w ws t ≤ peakSpec w ws := by
@@ -232,7 +232,7 @@ theorem loadAt_le_peakSpec (w : SysOp → Nat) (ws : List Window) (t : Nat) :
       have hxcov : covers t x = true := List.of_mem_filter hxf
       have hxt : x.1 ≤ t := by
         simp only [covers, Bool.and_eq_true, decide_eq_true_eq] at hxcov; exact hxcov.1
-      -- EVERY WINDOW COVERING `t` ALSO COVERS `x.1`.
+      -- Every window covering `t` also covers `x.1`.
       have hmono : ∀ a ∈ ws, covers t a = true → covers x.1 a = true := by
         intro a ha hcov
         simp only [covers, Bool.and_eq_true, decide_eq_true_eq] at hcov ⊢
@@ -245,7 +245,7 @@ theorem loadAt_le_peakSpec (w : SysOp → Nat) (ws : List Window) (t : Nat) :
       have hsub := filter_mono_sublist (covers t) (covers x.1) ws hmono
       have hsum : loadAt w ws t ≤ loadAt w ws x.1 :=
         sum_le_of_sublist (List.Sublist.map _ hsub)
-      -- THE MAP'S LAMBDA MUST BE GIVEN, NOT INFERRED.  Left to unification it becomes a
+      -- The map's lambda must be given, not inferred.  Left to unification it becomes a
       --   metavariable and the `foldl` bound is about a different list than `peakSpec` is.
       have hmem : loadAt w ws x.1 ∈ ws.map (fun z : Window => loadAt w ws z.1) :=
         List.mem_map.mpr ⟨x, hxws, rfl⟩
@@ -272,12 +272,12 @@ remains is the fold invariant alone. -/
 
 /-! ## §3c. `sortBy` is a sorted permutation — the two prerequisites §3b named.
 
-THESE ARE ABOUT THE REAL `sortBy`, the one `peakOf` calls.  `gadgetSpanOK` in `FormalRV/QParamSpecSys/Core/Spec/Invariants.lean` records that its shape
-— a `foldl` over a DESCENDING accumulator, reversed — is forced by a stack overflow at 77 758 sweep
+These are about the real `sortBy`, the one `peakOf` calls.  `gadgetSpanOK` in `FormalRV/QParamSpecSys/Core/Spec/Invariants.lean` records that its shape
+— a `foldl` over a descending accumulator, reversed — is forced by a stack overflow at 77 758 sweep
 events and not chosen, so the textbook `insertionSort` correctness proof does not apply to it and
 these had to be proved about the shape that actually ships.
 
-`insertDesc` IS THE ONLY RECURSION LEFT in that shape, so both proofs run through it. -/
+`insertDesc` is the only recursion left in that shape, so both proofs run through it. -/
 
 variable {α : Type}
 
@@ -306,15 +306,15 @@ theorem foldl_insertDesc_perm (le : α → α → Bool) :
       refine (List.Perm.append_left xs (insertDesc_perm le x acc)).trans ?_
       exact List.perm_middle
 
-/-- **`sortBy` LOSES AND INVENTS NOTHING.**  Without this the sweep could be a fold over a
-DIFFERENT multiset of events than the windows produced, and every column would be a number about
+/-- **`sortBy` loses and invents nothing.**  Without this the sweep could be a fold over a
+different multiset of events than the windows produced, and every column would be a number about
 something else. -/
 theorem sortBy_perm (le : α → α → Bool) (l : List α) : (sortBy le l).Perm l := by
   unfold sortBy
   refine (List.reverse_perm _).trans ?_
   simpa using! foldl_insertDesc_perm le l []
 
-/-- THE ACCUMULATOR IS DESCENDING, so the pairwise relation proved here is `le b a` — the reversal
+/-- The accumulator is descending, so the pairwise relation proved here is `le b a` — the reversal
 at the end of `sortBy` is what turns it into the ascending order the sweep needs. -/
 theorem insertDesc_pairwise (le : α → α → Bool)
     (htot : ∀ a b, le a b = true ∨ le b a = true)
@@ -345,7 +345,7 @@ theorem insertDesc_pairwise (le : α → α → Bool)
         rw [List.pairwise_cons]
         refine ⟨?_, ih hys⟩
         intro z hz
-        -- MEMBERSHIP THROUGH THE PERMUTATION — the inserted list has exactly `x :: ys`'s elements.
+        -- Membership through the permutation — the inserted list has exactly `x :: ys`'s elements.
         have hmem : z ∈ x :: ys := (insertDesc_perm le x ys).subset hz
         rcases List.mem_cons.mp hmem with rfl | hz'
         · exact hxy
@@ -364,8 +364,8 @@ theorem foldl_insertDesc_pairwise (le : α → α → Bool)
       simp only [List.foldl_cons]
       exact ih _ (insertDesc_pairwise le htot htrans x acc h)
 
-/-- **`sortBy` IS ASCENDING.**  THE TOTALITY AND TRANSITIVITY HYPOTHESES ARE REAL OBLIGATIONS ON
-THE CALLER, not boilerplate: `peakOf`'s comparator is a hand-written lexicographic `Bool` on
+/-- **`sortBy` is ascending.**  The totality and transitivity hypotheses are real obligations on
+the caller, not boilerplate: `peakOf`'s comparator is a hand-written lexicographic `Bool` on
 `(time, isStart)`, and it is exactly where the "ends before starts at equal time" convention lives.
 A comparator that failed either would sort into an order the fold's arithmetic is not about. -/
 theorem sortBy_sorted (le : α → α → Bool)
@@ -378,30 +378,30 @@ theorem sortBy_sorted (le : α → α → Bool)
 
 /-! ## §3d. The third prerequisite is a side-condition, and it is reachable.
 
-**A ZERO-LENGTH WINDOW BREAKS THE SWEEP, AND `Nat` SUBTRACTION IS WHY.**  At equal time the sweep
-processes ENDS BEFORE STARTS — `peakOf`'s own comment calls that ordering load-bearing, and it is:
-it stops back-to-back windows reading as overlapping.  But on a window `[t, t)` it means the END is
-processed BEFORE the START, so `cur - w` truncates at `0` and the weight is then ADDED and never
+**A zero-length window breaks the sweep, and `Nat` subtraction is why.**  At equal time the sweep
+processes ends before starts — `peakOf`'s own comment calls that ordering load-bearing, and it is:
+it stops back-to-back windows reading as overlapping.  But on a window `[t, t)` it means the end is
+processed before the start, so `cur - w` truncates at `0` and the weight is then added and never
 taken away.  The window contributes to the peak for the rest of the sweep.
 
-THIS IS NOT HYPOTHETICAL — §3d' EXHIBITS IT AT THREE SIZES.  One zero-length decode window makes
+This is not hypothetical — §3d' exhibits it at three sizes.  One zero-length decode window makes
 `peak_decoders` report `1`, two report `2`, three report `3`, while the instantaneous load is `0` at
-EVERY instant.  A single witness would have been consistent with an off-by-one; three points fix
+every instant.  A single witness would have been consistent with an off-by-one; three points fix
 the shape as "one full unit of over-report per degenerate window".
 
-THE DIRECTION IS TOWARDS OVER-REPORT, so this is not a soundness hole in `demand ≤ supply` — a
-listing is charged for a decoder it does not use.  It IS a hole in the claim that the column MEANS
+The direction is towards over-report, so this is not a soundness hole in `demand ≤ supply` — a
+listing is charged for a decoder it does not use.  It is a hole in the claim that the column means
 "decoders busy at once", which is the claim §3 exists to establish.
 
-AND THE CORPUS IS SAFE, PROVED RATHER THAN ASSUMED: the side-condition follows from every
-ATOMIC LATENCY being positive, and the machine block the corpus carries declares eight positive
-latencies.  NOTHING REFUSES A ZERO LATENCY — `paramsOf` demands that each be DECLARED, not that it
+And the corpus is safe, proved rather than assumed: the side-condition follows from every
+atomic latency being positive, and the machine block the corpus carries declares eight positive
+latencies.  Nothing refuses a zero latency — `paramsOf` demands that each be declared, not that it
 be positive — so the hypothesis is discharged by what the artifact says, not by the checker.
-`frameUpdateNs` IS NOT INDEPENDENTLY DECLARED: `paramsOf` sets it to the `gate1q_ns` field, which
+`frameUpdateNs` is not independently declared: `paramsOf` sets it to the `gate1q_ns` field, which
 is why a positive `gate1q_ns` is what keeps the Pauli-frame update off zero.  That is the same entry
 `Compile.opHold` was once caught reading `0` at. -/
 
-/-- **EVERY ATOMIC LATENCY THE TIMING MODEL READS IS POSITIVE.**  A property of the PARSED
+/-- **Every atomic latency the timing model reads is positive.**  A property of the parsed
 parameters, so it is a statement about what a listing declares. -/
 def DurationsPositive (P : SysParams) : Prop :=
   0 < P.gate1qNs ∧ 0 < P.gate2qNs ∧ 0 < P.measureNs ∧ 0 < P.resetNs ∧
@@ -420,10 +420,10 @@ theorem opHoldNs_pos {P : SysParams} (h : DurationsPositive P) (k : SysOpKind)
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
   cases k <;> simp_all only [opHoldNs, ServiceKind] <;> omega
 
-/-- **AND THE `env`-AWARE HOLD IS POSITIVE TOO.**
+/-- **And the `env`-aware hold is positive too.**
 
-`windows` now uses `opHoldNsAt` so that `idle_extract`'s `rounds` is READ — it was bound as `_`
-at every site and the instruction occupied ONE cycle regardless.  The `idleExtract` arm is
+`windows` now uses `opHoldNsAt` so that `idle_extract`'s `rounds` is read — it was bound as `_`
+at every site and the instruction occupied one cycle regardless.  The `idleExtract` arm is
 `max 1 (rounds) * (one derived cycle)`, and `max 1 _` is what keeps it positive when a listing
 declares `rounds=0`: a zero-length window makes `peakOf` invent load, which this rail has already
 been bitten by (`peakof-overreports-on-degenerate-windows`). -/
@@ -504,7 +504,7 @@ theorem degen1_is_degenerate : ∀ x ∈ degen1, ¬ x.1 < x.2.1 := by decide
 theorem degen2_is_degenerate : ∀ x ∈ degen2, ¬ x.1 < x.2.1 := by decide
 theorem degen3_is_degenerate : ∀ x ∈ degen3, ¬ x.1 < x.2.1 := by decide
 
-/-- THE LOAD IS `0` AT EVERY INSTANT — not merely at the sampled starts. -/
+/-- The load is `0` at every instant — not merely at the sampled starts. -/
 theorem degen_load_is_zero_everywhere : ∀ t, loadAt wDecode degen3 t = 0 := by
   intro t; simp [loadAt, degen3, covers]
 
@@ -512,28 +512,28 @@ theorem degen1_peakSpec : peakSpec wDecode degen1 = 0 := by decide
 theorem degen2_peakSpec : peakSpec wDecode degen2 = 0 := by decide
 theorem degen3_peakSpec : peakSpec wDecode degen3 = 0 := by decide
 
-/-- **AND THE SWEEP REPORTS ONE DECODER PER DEGENERATE WINDOW.**  Fitted at three points, so
+/-- **And the sweep reports one decoder per degenerate window.**  Fitted at three points, so
 the shape is not an off-by-one. -/
 theorem degen1_peakOf : peakOf wDecode degen1 = 1 := by decide
 theorem degen2_peakOf : peakOf wDecode degen2 = 2 := by decide
 theorem degen3_peakOf : peakOf wDecode degen3 = 3 := by decide
 
-/-- **THE DISAGREEMENT, AS ONE STATEMENT.** -/
+/-- **The disagreement, as one statement.** -/
 theorem peakOf_ne_peakSpec_on_degenerate :
     peakOf wDecode degen3 ≠ peakSpec wDecode degen3 := by decide
 
 /-! ## §3e. The timing model is the parsed one — proved, on a real machine block.
 
-RENUMBERED FROM `§3c` — that number was taken by the sort lemmas above.  Two sections sharing one
+Renumbered from `§3c` — that number was taken by the sort lemmas above.  Two sections sharing one
 number in a file whose cross-references are by number is a citation that resolves to the wrong text.
 
-THE RULE IS *"all tunable system level parameters must be explicitly defined in the `.sysprog`
-file, and the proof/verification must use the PARSED system parameters."*  These are that rule as
+The rule is *"all tunable system level parameters must be explicitly defined in the `.sysprog`
+file, and the proof/verification must use the parsed system parameters."*  These are that rule as
 theorems: the block a listing carries really does round-trip into the `SysParams` the timing model
 consumes, and each opcode's duration really is the atomic parameter it names — not a cycle count,
 not a code distance.
 
-THE MACHINE BLOCK USED HERE IS THE ONE `renderMachine` WRITES INTO EVERY LISTING, built from
+The machine block used here is the one `renderMachine` writes into every listing, built from
 `Machine.surface_d3_bank`.  So this is not a hand-made fixture: it is the text the corpus carries. -/
 
 /-- The `machine { … }` key/value list every listing built from the bank preset declares. -/
@@ -541,15 +541,15 @@ private def bankBlock : List (String × Nat) :=
   machineSupply FormalRV.System.Machine.surface_d3_bank
     ++ machineTunables FormalRV.System.Machine.surface_d3_bank
 
-/-- **THE BLOCK PARSES TO THE PARAMETERS THE MODEL USES.**  `some` — a listing missing any
+/-- **The block parses to the parameters the model uses.**  `some` — a listing missing any
 atomic latency yields `none` and the checker refuses rather than defaulting. -/
 theorem bank_params_parse :
     paramsOf bankBlock = some ⟨25, 50, 550, 250, 1000, 10000, 135000, 25⟩ := by decide
 
-/-- **EVERY DURATION IS AN ATOMIC PARAMETER, READ FROM THE PARSE.**
+/-- **Every duration is an atomic parameter, read from the parse.**
 
 Compare `Compile.opHold 3`: a `gate2q` at `d = 3` cycles = 3 000 ns against this machine's own
-50 ns — SIXTY TIMES — and a `route` at `d + 3n`, growing with the operand count where this model is
+50 ns — sixty times — and a `route` at `d + 3n`, growing with the operand count where this model is
 flat.  Those are the two conflicts the atomic model resolves, and this is them resolved. -/
 theorem bank_holds_are_atomic :
     (paramsOf bankBlock).map (fun P => opHoldNs P (.gate1q 0)) = some 25
@@ -561,7 +561,7 @@ theorem bank_holds_are_atomic :
       ∧ (paramsOf bankBlock).map (fun P => opHoldNs P (.requestMagic 0)) = some 135000 := by
   decide
 
-/-- **THE ROUTE IS FLAT IN THE OPERAND COUNT** — the owner's model, and the direct contradiction
+/-- **The route is flat in the operand count** — the owner's model, and the direct contradiction
 of `Compile.route_hold_grows_with_arity`.  Routing two qubits and routing five cost the same. -/
 theorem route_is_constant (P : SysParams) : opHoldNs P .route = P.routeLatencyNs := rfl
 
@@ -569,17 +569,17 @@ theorem route_is_constant (P : SysParams) : opHoldNs P .route = P.routeLatencyNs
 
 §3d proved that positive atomic latencies exclude the degenerate window that makes the sweep
 disagree with the load.  §3e proved that the block the corpus carries parses to a specific
-`SysParams`.  This joins them: the listings' OWN machine block yields a timing model in which no
+`SysParams`.  This joins them: the listings' own machine block yields a timing model in which no
 program — any program, not just a shipped one — can produce a degenerate window.
 
-THIS IS THE HYPOTHESIS BEING MET, NOT THE SWEEP BEING PROVED.  `peakOf = peakSpec` still needs the
+This is the hypothesis being met, not the sweep being proved.  `peakOf = peakSpec` still needs the
 fold invariant (§3b).  What is now settled is that the one side-condition that invariant will need
-is TRUE HERE, and that it is not vacuous — §3d' exhibits the failure when it does not hold. -/
+is true here, and that it is not vacuous — §3d' exhibits the failure when it does not hold. -/
 
 /-- The parsed parameters of the corpus's machine block have no zero latency. -/
 theorem bank_durations_positive :
     DurationsPositive ⟨25, 50, 550, 250, 1000, 10000, 135000, 25⟩ := by
-  -- `decide` CANNOT SEE THROUGH THE `def`: `DurationsPositive` is a `Prop`-valued definition, so
+  -- `decide` cannot see through the `def`: `DurationsPositive` is a `Prop`-valued definition, so
   --   no `Decidable` instance is synthesised for it until it is unfolded.
   unfold DurationsPositive
   decide
@@ -590,7 +590,7 @@ theorem bank_windows_nondegenerate (env : String → Nat) (p : SysProg) :
       ServiceKind x.2.2.kind → x.1 < x.2.1 :=
   windows_nondegenerate _ bank_durations_positive env p
 
-/-- AND THE PARAMETERS ABOVE ARE THE BLOCK'S, not a fixture — `bank_params_parse` is the link, and
+/-- And the parameters above are the block's, not a fixture — `bank_params_parse` is the link, and
 this restates it at the point of use so the two cannot drift apart silently. -/
 theorem bank_windows_are_about_the_parsed_block :
     paramsOf bankBlock = some ⟨25, 50, 550, 250, 1000, 10000, 135000, 25⟩ := bank_params_parse
@@ -598,12 +598,12 @@ theorem bank_windows_are_about_the_parsed_block :
 
 /-! ## §5. The space dimension — and it is the one that had no theorem.
 
-VERIFICATION HERE HAS TWO DIMENSIONS AND ONLY ONE OF THEM WAS PROVED.  `loadAt_le_peakSpec`
-gives TIME: the sweep bounds the instantaneous load at every instant.  SPACE — *two operations may
+Verification here has two dimensions and only one of them was proved.  `loadAt_le_peakSpec`
+gives time: the sweep bounds the instantaneous load at every instant.  Space — *two operations may
 not hold one qubit at once* — had a decidable `O(n²)` scan and a negative control, and nothing
-saying what a `true` from it MEANS.
+saying what a `true` from it means.
 
-THIS IS THAT.  Parallelism is expressible precisely because two operations at the same `@t` are
+This is that.  Parallelism is expressible precisely because two operations at the same `@t` are
 legal when their resources are disjoint; `occDisjoint` is the predicate that decides it, and this is
 the theorem that it decides what it claims to. -/
 
@@ -612,7 +612,7 @@ including the connection to `siteExclusive`. Its site projection includes full d
 and count-only allocations. The result concerns the projected windows; it does not turn the
 representative-loop walk into a check of every iteration or include background extraction. -/
 
-/-- **AND IT PROPAGATES DOWN THE LIST** — so `siteExclusive = true` is a statement about EVERY
+/-- **And it propagates down the list** — so `siteExclusive = true` is a statement about every
 overlapping pair, not only about the first. -/
 theorem occDisjoint_tail :
     ∀ (x : Occ) (rest : List Occ), occDisjoint (x :: rest) = true → occDisjoint rest = true := by
@@ -629,7 +629,7 @@ theorem occDisjoint_tail :
 #verify_clean resolve_id_of_noCall
 #verify_clean machineFits_iff_no_oversupply
 #verify_clean overSupply_entries_really_fail
--- SOUNDNESS OF THE SPECIFICATION.
+-- Soundness of the specification.
 #verify_clean loadAt_le_peakSpec
 -- §3c — the two prerequisites `peakOf = peakSpec` needs from the sort.
 #verify_clean insertDesc_perm
@@ -650,11 +650,11 @@ theorem occDisjoint_tail :
 -- §3f — the side-condition met by the corpus's own machine block.
 #verify_clean bank_durations_positive
 #verify_clean bank_windows_nondegenerate
--- THE TIMING MODEL IS THE PARSED ONE.
+-- The timing model is the parsed one.
 #verify_clean bank_params_parse
 #verify_clean bank_holds_are_atomic
 #verify_clean route_is_constant
--- THE SPACE DIMENSION.
+-- The space dimension.
 #verify_clean occDisjoint_tail
 
 end FormalRV.QParamSpecSys.Laws

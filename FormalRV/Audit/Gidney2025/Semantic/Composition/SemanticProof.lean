@@ -3,7 +3,7 @@ import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamBinding
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
--- for `ez_recordBandAtWires`, the readout-band release at an ARBITRARY wire family.  The
+-- for `ez_recordBandAtWires`, the readout-band release at an arbitrary wire family.  The
 -- contiguous `ez_recordBandAt` that Shor's `measurePhase` uses cannot serve here: its `hQ` is
 -- `qE.eval … = B + x`, and `base + stride*k` is not of that form at any `B` unless `stride = 1`.
 import FormalRV.Examples.Grover.Readout
@@ -77,9 +77,9 @@ qparmspec_def gMzDescendingReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 qparmspec_def gMxDescendingReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   for "mxDescending"
 
-/-- THE CENSUS, PINNED.  A `.prog` edit that adds or drops a gadget breaks HERE, loudly, rather
+/-- The census, pinned.  A `.prog` edit that adds or drops a gadget breaks here, loudly, rather
 than silently re-pointing every theorem below at a different circuit.  And this line is only a
-real test under `lake env lean` — a stale olean will replay the OLD number without complaint
+real test under `lake env lean` — a stale olean will replay the old number without complaint
 (`a-mid-inductive-constructor-shifts-stale-olean-reads`). -/
 theorem gGadgets_count : gGadgets.length = 52 := rfl
 
@@ -87,14 +87,14 @@ theorem gGadgets_count : gGadgets.length = 52 := rfl
 /-! ## §1 The parse pins — `mzDescending`'s body, binders and the two assertions -/
 
 /-- the parsed body of `mzDescending`, verbatim — pinned by `mz_is_the_parse`.
-NOTE THE LOOP VARIABLE IS `k`, NOT `i`.  Shor's `measurePhase` loops on `i`; that difference is
+Note the loop variable is `k`, not `i`.  Shor's `measurePhase` loops on `i`; that difference is
 why `ez_recordBandAtWires` takes the binder name as a parameter instead of hard-coding it. -/
 def mzLoop : Circ :=
   Circ.forRange "k" (.lit 0) (.var "W")
     (Circ.mzInto ((GExpr.var "base").add ((GExpr.var "stride").mul (.var "k")))
       ((GExpr.var "cb").add (.var "k")))
 
-/-- **THE BODY PIN — `mzLoop` IS WHAT THE FILE PARSES TO**, not a hand-built lookalike.
+/-- **The body pin — `mzLoop` is what the file parses to**, not a hand-built lookalike.
 `Circ.mzInto q c` is `seq (measure q c) (cif c (X q))`; this `rfl` is what says the `.prog`'s
 `measure … ↦ c[…]` / `when c[…]: X(…)` pair really is that combinator. -/
 theorem mz_is_the_parse :
@@ -127,15 +127,15 @@ theorem measureInput_toVec (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) :
 
 /-! ## §2 The row — the measure-and-release band, at a stride
 
-THE ROUTE, ALL BORROWED FROM `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` §17 EXCEPT THE STRIDE:
+The route, all borrowed from `FormalRV/Audit/Textbook/Semantic/Composition/Proof.lean` §17 except the stride:
   * `FormalRV.Examples.Grover.Readout.ez_recordBandAtWires` releases wire `base + stride*k` from slot `cb + k`;
-  * the input is clean at every `cb + k` because that slot lies OFF the `assumes` band
+  * the input is clean at every `cb + k` because that slot lies off the `assumes` band
     (`writeBits_stride_off`, fed by the `requires`' own separation conjunct);
   * `Meaning.satisfiesWriter_ketConst_of_support` turns the per-wire facts into the writer;
   * `Meaning.outer_conjTranspose` discharges Hermiticity of the input.
 
-WHAT IS **NOT** BORROWED: Shor's row converts the parsed band write into `Ex1.bandAssign`
-through `writeBits_range_base`.  That object is CONTIGUOUS and there is no strided counterpart, so
+What is **not** borrowed: Shor's row converts the parsed band write into `Ex1.bandAssign`
+through `writeBits_range_base`.  That object is contiguous and there is no strided counterpart, so
 this row keeps the `writeBits` form throughout — which costs nothing, because every fact it needs
 (`_stride_at`, `_stride_off`) is stated on `writeBits` directly. -/
 
@@ -143,8 +143,8 @@ this row keeps the `writeBits` form throughout — which costs nothing, because 
 def mzEnc (base stride W x : Nat) : BasisFn :=
   writeBits (strideWires base stride W) x (fun _ => false)
 
-/-- a record slot is CLEAN on the input — it lies off the qubit band.  This is the ONLY place
-the `requires`' separation conjunct is spent, and without it the release is FALSE, not vacuous
+/-- a record slot is clean on the input — it lies off the qubit band.  This is the only place
+the `requires`' separation conjunct is spent, and without it the release is false, not vacuous
 (`FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_cell`). -/
 theorem mzEnc_offBand (base stride W x cb i : Nat) (hi : i < W)
     (hsep : ∀ a b : Nat, a < W → b < W → base + stride * a ≠ cb + b) :
@@ -187,8 +187,8 @@ The conjunct is in the `requires` of both readout blocks and in the `.qppm`;
 `mz_requires_is_the_parse` pins it as part of the parsed block, and `mz_requires_gives_hsep`
 derives the rows' hypothesis from it, so the rows assume exactly what `Gidney2025.prog` says. -/
 
-/-- **THE `requires`, PINNED** — the separation conjunct is the last one, and it is IN THE
-PARSE.  Only `lake env lean` runs this line; a stale olean replays the old text
+/-- **The `requires`, pinned** — the separation conjunct is the last one, and it is in the
+parse.  Only `lake env lean` runs this line; a stale olean replays the old text
 (`prog-edit-does-not-invalidate-the-olean`). -/
 theorem mz_requires_is_the_parse : gMzDescendingReq.requires
     = .and (.cmp .lt (.lit 0) (.var "stride"))
@@ -201,10 +201,10 @@ theorem mz_requires_is_the_parse : gMzDescendingReq.requires
                (.cmp .ne ((SExpr.var "base").add ((SExpr.var "stride").mul (.var "i")))
                  ((SExpr.var "cb").add (.var "j"))))))) := rfl
 
-/-- **THE ROWS' `hsep` IS THE BLOCK'S FOURTH `requires` CONJUNCT.**
+/-- **The rows' `hsep` is the block's fourth `requires` conjunct.**
 
-The two value hypotheses are stated at the context the `∀ i . ∀ j .` OPENS, not at `c` — a
-`requires`' inner bound and body are evaluated in the EXTENDED context, and a pin stated at `c`
+The two value hypotheses are stated at the context the `∀ i . ∀ j .` opens, not at `c` — a
+`requires`' inner bound and body are evaluated in the extended context, and a pin stated at `c`
 simply does not match (the `_at`-vs-`_gen` trap, in its `SProp'` form). -/
 theorem mz_requires_gives_hsep (de : DefEnv) (F : Nat) (c : Ctx) (W base stride cb : Nat)
     (hWc : toN (SExpr.evalF de F c (SExpr.var "W")) = W)
@@ -226,10 +226,10 @@ theorem mz_requires_gives_hsep (de : DefEnv) (F : Nat) (c : Ctx) (W base stride 
   simp only [SProp'.holds, CmpOp.rel, hL a b, hR a b] at h
   exact h (by exact_mod_cast congrArg (fun n : Nat => (n : ℤ)) hcontra)
 
-/-- **THE DUAL CHECK, AND IT IS NOT OPTIONAL.**  Adding a conjunct to a `requires` STRENGTHENS
-the hypothesis, which WEAKENS the obligation — and a `requires` strengthened until it is
-UNSATISFIABLE makes the block vacuous while every gate stays green
-(`unsatisfiable-hypothesis-passes-every-gate`).  So the repair owes a witness that the REPAIRED
+/-- **The dual check, and it is not optional.**  Adding a conjunct to a `requires` strengthens
+the hypothesis, which weakens the obligation — and a `requires` strengthened until it is
+unsatisfiable makes the block vacuous while every gate stays green
+(`unsatisfiable-hypothesis-passes-every-gate`).  So the repair owes a witness that the repaired
 `requires` is still inhabited.
 
 At `W = 2, base = 1, stride = 3, cb = 8, dim = 12`: band wires `1, 4`, record slots `8, 9`,
@@ -245,7 +245,7 @@ theorem mz_repaired_requires_is_satisfiable (de : DefEnv) (F : Nat) :
   · simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, toI, CmpOp.rel]
   · intro k hk
     simp [SProp'.holds, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI, toN, CmpOp.rel] at hk ⊢
-    -- `omega` cannot see through `⌊·⌋`: the band index arrives as a REAL `1 + 3*↑k`, and the
+    -- `omega` cannot see through `⌊·⌋`: the band index arrives as a real `1 + 3*↑k`, and the
     --   floor of a natural cast is the only step that turns it back into an ℤ linear term.
     rw [show ((1:ℝ) + 3 * (k:ℝ)) = ((1 + 3*k : ℕ) : ℝ) from by push_cast; ring,
         Int.floor_natCast]

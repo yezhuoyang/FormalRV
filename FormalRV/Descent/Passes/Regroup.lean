@@ -6,7 +6,7 @@ import FormalRV.QParamSpecPPM.PrimitiveRuns.RunCertificateProducer
 
 P3 fuses a trailing run with a leading one across any `seq`/`skip` nesting, so a run of the
 rotation IR need not be a subterm of the source.  The channel theorem is proved over the IR, so it
-speaks about the source AS THE IR GROUPS IT: `srcL R`, built from the `src` each run carries.
+speaks about the source as the IR groups it: `srcL R`, built from the `src` each run carries.
 This module proves, syntactically,
 
 * every run is faithful to its source gates — its rotations and distinctness are exactly the
@@ -168,7 +168,7 @@ inductive SrcEquiv : Circ → Circ → Prop where
       SrcEquiv b b' → SrcEquiv (.forRangeDown v hi b) (.forRangeDown v hi b')
   | ite (p : GPred) {x x' y y' : Circ} :
       SrcEquiv x x' → SrcEquiv y y' → SrcEquiv (.ite p x y) (.ite p x' y')
-  /-- A record parity IS its per-record loop: `for v < n: if cond: when c[src]: body`. -/
+  /-- A record parity is its per-record loop: `for v < n: if cond: when c[src]: body`. -/
   | parUnfold (v : String) (n k : GExpr) (q : GPred) (b : Circ) :
       SrcEquiv (.cifPar v n k q b) (.forRange v (.lit 0) n (.ite q (.cif k b) .skip))
 

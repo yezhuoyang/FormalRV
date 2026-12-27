@@ -21,7 +21,7 @@ papers' `EndToEnd` uses for the program), the call is admitted (`AdmitL`/`AdmitC
 every located realisation with at most `V` idle locations meets `NoisyRow` of the transported row,
 the bound read through the gadget's own count functions `NL_g`, `NT_g` at its formals.
 
-The row is read in ONE definition table `de`: the source row's `define`s AND the noise block's count
+The row is read in one definition table `de`: the source row's `define`s and the noise block's count
 functions (`TableOK` in `de`).  An instantiation builds `de` from the two tables and moves the
 source row's proof onto it with the define-table congruence (`DefEnvCongr`).
 -/

@@ -94,7 +94,7 @@ theorem OKb_cif {c : Nat} {b : Circ} (hb : OKb b = true) : OKb (Circ.cif (.lit c
   simpa only [OKb, isGround, Circ.comReady, ctrlFree, isLitE, Bool.and_eq_true, Bool.true_and,
     true_and] using! hb
 
-/-- Lookup's structural column as an instance of the ONE traversal — see
+/-- Lookup's structural column as an instance of the one traversal — see
     `FormalRV/QParamSpec/Core/Ledger.lean`.  Same walk as Grover's `revOK`, MeasAdder's `WirL` and the
     semantic columns; only the carrier differs (here `Unit`: a property, no value). -/
 def OKbLedger : FormalRV.QParamSpec.Core.Ledger Unit :=
@@ -283,7 +283,7 @@ theorem segCall_OKb (aenv : ArrEnv) :
       refine OKb_seq (OKb_e_CCX (g := 6 * d + e + 10) (by omega) _ _ _) ?_
       rw [eseq (f := 6 * d + e + 11) (g := 6 * d + e + 10) (by omega)]
       refine OKb_seq ?_ ?_
-      · -- the FIRST recursive call
+      · -- the first recursive call
         have hI := ih (e + 2) env
           (.sub (.lit (d + 1)) (.lit 1)) (.lit (a1.eval env aenv)) (.lit (a2.eval env aenv))
           (.lit (a3.eval env aenv)) (.lit (a4.eval env aenv)) (.lit (a5.eval env aenv))
@@ -297,7 +297,7 @@ theorem segCall_OKb (aenv : ArrEnv) :
       refine OKb_seq (OKb_e_CX (g := 6 * d + e + 8) (by omega) _ _) ?_
       rw [eseq (f := 6 * d + e + 9) (g := 6 * d + e + 8) (by omega)]
       refine OKb_seq ?_ ?_
-      · -- the SECOND recursive call
+      · -- the second recursive call
         have hI := ih e env
           (.sub (.lit (d + 1)) (.lit 1)) (.lit (a1.eval env aenv)) (.lit (a2.eval env aenv))
           (.lit (a3.eval env aenv)) (.lit (a4.eval env aenv)) (.lit (a5.eval env aenv))
@@ -357,7 +357,7 @@ theorem ecallCoh {aenv : ArrEnv} {env : VarEnv} {f g : Nat} (h : f = g + 1)
   simp only [List.map_cons, List.map_nil]
   rw [hsub]
 
-/-- **THE ELABORATE IS GROUND, `comReady` AND `ctrlFree` — ∀ `d`, ∀ `W`, ∀ LAYOUT.** -/
+/-- **The elaborate is ground, `comReady` and `ctrlFree` — ∀ `d`, ∀ `W`, ∀ layout.** -/
 theorem lookupElab_OKb (tbl : List Nat) (d W ab nb pb ps c : Nat) :
     OKb (lookupElab tbl d W ab nb pb ps c) = true := by
   show OKb (elabAt lookupGenv (lookupAenv tbl) (6 * d + 10) (lookupEnv d W ab nb pb ps c)
@@ -410,8 +410,8 @@ theorem lookupElab_head (tbl : List Nat) (d W ab nb pb ps c : Nat) :
       eseq (f := 6 * d + 10) (g := 6 * d + 9) (by omega)]
   rfl
 
-/-- **THE PROGRAM LOWERS, AND DOES AT LEAST ONE OPERATION — ∀ `dim`, ∀ `d`, ∀ `W`,
-∀ LAYOUT, ∀ TABLE.**  No `W` hypothesis is used. -/
+/-- **The program lowers, and does at least one operation — ∀ `dim`, ∀ `d`, ∀ `W`,
+∀ layout, ∀ table.**  No `W` hypothesis is used. -/
 theorem lookupLower_isSome_ops (tbl : List Nat) (dim d W ab nb pb ps c : Nat) :
     ∃ C : BaseCom dim, lookupLower tbl dim d W ab nb pb ps c = some C ∧ 0 < comOps C := by
   have hhead := lookupElab_head tbl d W ab nb pb ps c
@@ -430,8 +430,8 @@ theorem lookupLower_isSome_ops (tbl : List Nat) (dim d W ab nb pb ps c : Nat) :
   · simp only [comOps]
     omega
 
-/-- **`loopsLive` — DISCHARGED, ∀ `dim`, ∀ `env`.  BOOKKEEPING: the elaborate has no loop
-NODE at all, so this says nothing about a trip count (`lookup_loopsLive_is_vacuous`). -/
+/-- **`loopsLive` — discharged, ∀ `dim`, ∀ `env`.  Bookkeeping: the elaborate has no loop
+node at all, so this says nothing about a trip count (`lookup_loopsLive_is_vacuous`). -/
 theorem lookup_loopsLive_holds (d : Nat) (tbl : List Nat) :
     ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env →
       FormalRV.QParamSpec.loopsRun (lookupAenv tbl) env
@@ -439,7 +439,7 @@ theorem lookup_loopsLive_holds (d : Nat) (tbl : List Nat) :
   rintro dim env ⟨W, ab, nb, pb, ps, c, rfl, -⟩
   exact FormalRV.QParamSpec.loopsRun_of_isGround _ (lookupElab_isGround tbl d W ab nb pb ps c) _ _
 
-/-- **`lowers` — DISCHARGED, ∀ `dim`, ∀ `env`.** -/
+/-- **`lowers` — discharged, ∀ `dim`, ∀ `env`.** -/
 theorem lookup_lowers_holds (d : Nat) (tbl : List Nat) :
     ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env →
       ∃ C : BaseCom dim,
@@ -452,7 +452,7 @@ theorem lookup_lowers_holds (d : Nat) (tbl : List Nat) :
 
 
 
-/-- **THE BORN READ-OFF ON A BASIS STATE.** -/
+/-- **The born read-off on a basis state.** -/
 theorem outcomeProb_pureOf (dim n : Nat) (hn : n < dim) (f : Nat → Bool) (b : Bool) :
     outcomeProb dim (pureOf dim f) n b = if f n = b then 1 else 0 := by
   have hcp : proj n dim b * pureOf dim f * (proj n dim b)ᴴ
@@ -493,7 +493,7 @@ The release touches wires `1`, `3` and `4` only, so the target wire `2` reads `T
 branches (`demoOut_target_reads_the_table`) — measured through the composed channel, not
 asserted. -/
 
-/-- The label the guard leaves: it reads the RECORD slot — wire `4 = ctrl + 1` at this
+/-- The label the guard leaves: it reads the record slot — wire `4 = ctrl + 1` at this
 configuration — and on `1` applies `CZ(3,0)` (a pure phase, invisible on a density) and `X 1`.  The guard wire is `4`, not `addrBase = 0`. -/
 def demoRelBranch (h : Nat → Bool) : Nat → Bool :=
   if h 4 = true then update h 1 (!(h 1)) else h
@@ -515,7 +515,7 @@ noncomputable def demoCorr : BaseCom 5 :=
       (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0))))
     (Com.embedU (BaseUCom.X 1))
 
-/-- A unitary that is a PURE PHASE on a basis state acts as the identity on its density. -/
+/-- A unitary that is a pure phase on a basis state acts as the identity on its density. -/
 private theorem c_eval_embedU_pureOf_unit {dim : Nat} (u : BaseUCom dim) (f : Nat → Bool) (z : ℂ)
     (hu : uc_eval u * f_to_vec dim f = z • f_to_vec dim f) (hz : z * star z = 1) :
     c_eval (Com.embedU u) (pureOf dim f) = pureOf dim f := by
@@ -523,7 +523,7 @@ private theorem c_eval_embedU_pureOf_unit {dim : Nat} (u : BaseUCom dim) (f : Na
   rw [conj_outer_product, hu, smul_outer_product, hz, one_smul]
   rfl
 
-/-- **PROVED — THE CORRECTION BODY IS `CZ(3,0)` FOLLOWED BY `X 1`, AND THE `CZ` IS INVISIBLE.**
+/-- **Proved — the correction body is `CZ(3,0)` followed by `X 1`, and the `CZ` is invisible.**
 The `H 0 ; CNOT 3 0 ; H 0` prefix is the framework's own definition of `CZ 3 0`, which is diagonal
 with entries `±1`; the sign dies under `ρ ↦ UρU†`.  ⇒ on a basis label the whole correction is
 `X 1`. -/
@@ -548,8 +548,8 @@ theorem demoCorr_on_basis (h : Nat → Bool) :
   exact FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf 5 _ _ _
     (f_to_vec_X_uc_eval 5 1 (by norm_num) h)
 
-/-- **PROVED — THE GUARD READS WIRE `4`.**  Wire `4` is `ctrl + 1`, the program's first record
-slot: PRIVATE, above every qubit band, so the guard does not alias `addrBase = 0`. -/
+/-- **Proved — the guard reads wire `4`.**  Wire `4` is `ctrl + 1`, the program's first record
+slot: private, above every qubit band, so the guard does not alias `addrBase = 0`. -/
 theorem demoGuard_on_basis (h : Nat → Bool) :
     c_eval (Com.meas 4 demoCorr Com.cskip) (pureOf 5 h) = pureOf 5 (demoRelBranch h) := by
   rw [FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf 5 4 (by norm_num)]
@@ -558,12 +558,12 @@ theorem demoGuard_on_basis (h : Nat → Bool) :
   · simp only [Bool.not_eq_true] at hb
     rw [ite_eq_right (by simp [hb]), BaseCom.c_eval_skip, demoRelBranch, ite_eq_right (by simp [hb])]
 
-/-- **PROVED — THE RECORDED X-BASIS RELEASE ON A BASIS LABEL: TWO HALF-WEIGHT BRANCHES.**
+/-- **Proved — the recorded X-basis release on a basis label: two half-weight branches.**
 `H 1` splits the ancilla, the recording measurement writes the outcome onto wire `4`, and the guard
 then reads wire `4`.  Compare `RecordedRelease.ff_mxAtCell_records_and_releases`, whose `hne`
 (record wire ≠ data wire) and `hclear` (record wire clean) are the two hypotheses this
 configuration meets — `hne` structurally (`4 ∉ [0,3]`) and `hclear` by
-`cleanInput`'s third clause.  ⇒ the two labels below share their DATA and differ only on wire `4`,
+`cleanInput`'s third clause.  ⇒ the two labels below share their data and differ only on wire `4`,
 which is exactly that theorem's shape. -/
 theorem demoRelease_on_basis (g : Nat → Bool) :
     c_eval demoRelease (pureOf 5 g)
@@ -588,7 +588,7 @@ theorem demoRelease_on_basis (g : Nat → Bool) :
   rw [hmid, BaseCom.c_eval_add, BaseCom.c_eval_smul, BaseCom.c_eval_smul,
     demoGuard_on_basis, demoGuard_on_basis]
 
-/-- **PROVED — THE REVERSIBLE PREFIX ON ONE ADDRESS BRANCH.**  `demoPrefix_transports_the_superposition`
+/-- **Proved — the reversible prefix on one address branch.**  `demoPrefix_transports_the_superposition`
 at the indicator of `k`. -/
 theorem demoPre_on_branch (k : Nat) (hk : k < 2) :
     c_eval demoPreComOLD (pureOf 5 (demoIn k)) = pureOf 5 (demoLab5 (fun _ => false) k) := by
@@ -603,7 +603,7 @@ theorem demoPre_on_branch (k : Nat) (hk : k < 2) :
   rw [hind (demoLab0 (fun _ => false)), hind (demoLab5 (fun _ => false))] at h
   exact h
 
-/-- **PROVED — THE SHIPPED LOWERING SENDS EACH ADDRESS BRANCH TO A TWO-BRANCH MIXTURE.**
+/-- **Proved — the shipped lowering sends each address branch to a two-branch mixture.**
 `= pureOf 5 (demoLoad k)` is false; see the section header for why. -/
 theorem demoCom_on_branch (k : Nat) (hk : k < 2) :
     c_eval demoCom (pureOf 5 (demoIn k))
@@ -611,9 +611,9 @@ theorem demoCom_on_branch (k : Nat) (hk : k < 2) :
   rw [demoCom_splits, demoPre_on_branch k hk, demoRelease_on_basis]
   rfl
 
-/-- **PROVED — THE ANCILLA COMES BACK CLEAN, IN BOTH BRANCHES, AT ADDRESS `1`.**
+/-- **Proved — the ancilla comes back clean, in both branches, at address `1`.**
 
-The guard reads wire `4`, the private record slot, which carries the ancilla's OWN X-basis
+The guard reads wire `4`, the private record slot, which carries the ancilla's own X-basis
 outcome: on the record-`1` branch it is `true` and the correction fires (`1 ↦ ¬true = false`); on
 the record-`0` branch it is `false` and the ancilla was already set `false` by the branch label.
 (A guard reading the address wire `0` would fire on the record-`0` branch and not on the
@@ -624,11 +624,11 @@ theorem demoRelease_cleans_the_ancilla :
     simp [demoOutRec1, demoOutRec0, demoRelBranch, update, demoLab5, demoLab4, demoLab3, demoLab2,
       demoLab1, demoLab0, writeAddr]
 
-/-- **PROVED — CONDITIONING THE OUTPUT ON "THE RECORD READS `|0⟩`" KEEPS HALF THE WEIGHT.**
+/-- **Proved — conditioning the output on "the record reads `|0⟩`" keeps half the weight.**
 
 With the ancilla clean in both branches (`demoRelease_cleans_the_ancilla`) the ANCILLA's `false`
-slice is the WHOLE state, so this slices the RECORD wire instead, and it is the fact §4-bis says a
-recording release produces: the two half-weight branches share their DATA label and differ EXACTLY
+slice is the whole state, so this slices the record wire instead, and it is the fact §4-bis says a
+recording release produces: the two half-weight branches share their data label and differ exactly
 on wire `4`, so each record slice keeps one of them.  ⇒ the output is rank two on the record band
 and cannot be any `pureOf`, which is what `demoCom_is_not_the_coherent_load` runs on. -/
 theorem demoCom_record_false_slice_is_half :
@@ -651,10 +651,10 @@ theorem demoCom_record_false_slice_is_half :
         demoLab1, demoLab0, writeAddr])]
   rw [smul_zero, zero_add]
 
-/-- **PROVED — THE SHIPPED LOWERING IS *NOT* THE IDEAL COHERENT LOAD, AT ONE ADDRESS.**
+/-- **Proved — the shipped lowering is *not* the ideal coherent load, at one address.**
 
-The ancilla IS clean, so the reason is not the ancilla; it is §4-bis's structural one: the release
-RECORDS, so the output carries the outcome on wire `4` and is rank two there,
+The ancilla is clean, so the reason is not the ancilla; it is §4-bis's structural one: the release
+records, so the output carries the outcome on wire `4` and is rank two there,
 while `demoLoad 1` leaves wire `4` at `f 4 = false`.  Slicing the record at `false` keeps weight
 `½` on the left and weight `1` on the right. -/
 theorem demoCom_is_not_the_coherent_load :
@@ -667,8 +667,8 @@ theorem demoCom_is_not_the_coherent_load :
   rw [trace_pureOf, Matrix.trace_smul, trace_pureOf] at htr
   norm_num at htr
 
-/-- **PROVED — AND THE TARGET WIRE STILL READS THE TABLE.**  The release touches wires `1`, `3`
-and `4` only, so wire `2` carries `T[k]` in BOTH branches — which is exactly what `lookupNmoves`
+/-- **Proved — and the target wire still reads the table.**  The release touches wires `1`, `3`
+and `4` only, so wire `2` carries `T[k]` in both branches — which is exactly what `lookupNmoves`
 reads, and the reason `N` is untouched by everything that moved on the `S` line. -/
 theorem demoOut_target_reads_the_table (k : Nat) (hk : k < 2) :
     demoOutRec1 k 2 = (k == 1) ∧ demoOutRec0 k 2 = (k == 1) := by
@@ -694,7 +694,7 @@ theorem outcomeProb_half (dim n : Nat) (b : Bool) (ρ : DensityMat dim) :
   simp [outcomeProb]
   ring
 
-/-- **PROVED — `lookupNmoves`, the last open half of `lookup_N`.**  Proved through
+/-- **Proved — `lookupNmoves`, the last open half of `lookup_N`.**  Proved through
 `demoCom_on_branch`'s two-branch form; the claim reads wire `2`, which the recorded release does
 not touch. -/
 theorem lookup_N_moves_holds : lookupNmoves := by
@@ -710,7 +710,7 @@ theorem lookup_N_moves_holds : lookupNmoves := by
       ite_eq_left (by rw [(demoOut_target_reads_the_table 1 (by norm_num)).2]; simp)]
     norm_num
 
-/-- …and therefore `lookup_N` is CLOSED. -/
+/-- …and therefore `lookup_N` is closed. -/
 theorem lookup_N_holds : lookup_N := lookup_N_iff_moves.mpr lookup_N_moves_holds
 
 
@@ -719,14 +719,14 @@ theorem lookup_N_holds : lookup_N := lookup_N_iff_moves.mpr lookup_N_moves_holds
 
 /-! ## §A1. What the ideal load does to the three bands -/
 
-/-- The strided target band lies at or above `posBase`, so a wire BELOW `posBase` carries no word
+/-- The strided target band lies at or above `posBase`, so a wire below `posBase` carries no word
 bit. -/
 theorem wordBitAt_none_of_lt (pb ps W w : Nat) (h : w < pb) : wordBitAt pb ps W w = none := by
   refine List.find?_eq_none.mpr (fun i _ => ?_)
   simp only [beq_iff_eq, posAt]
   omega
 
-/-- **THE ANCILLA BAND IS UNTOUCHED BY THE IDEAL LOAD.** -/
+/-- **The ancilla band is untouched by the ideal load.** -/
 theorem loadAt_on_anc (tbl : List Nat) (d W ab nb pb ps ctrl k i : Nat)
     (hanc : ab + d ≤ nb) (hpos : nb + d ≤ pb) (hctrl : pb + ps * W ≤ ctrl) (hi : i < d)
     (f : Nat → Bool) :
@@ -739,12 +739,12 @@ theorem loadAt_on_anc (tbl : List Nat) (d W ab nb pb ps ctrl k i : Nat)
     wordBitAt_none_of_lt pb ps W (nb + i) h1]
   rw [ite_eq_right (by omega)]
 
-/-- **THE HELD CONTROL WIRE COMES BACK `|1⟩`.** -/
+/-- **The held control wire comes back `|1⟩`.** -/
 theorem loadAt_on_ctrl (tbl : List Nat) (d W ab pb ps ctrl k : Nat) (f : Nat → Bool) :
     loadAt tbl d W ab pb ps ctrl k f ctrl = true := by
   simp [loadAt, setBit]
 
-/-- **THE ADDRESS BAND STILL READS `k`** — the fact that makes the branches distinguishable. -/
+/-- **The address band still reads `k`** — the fact that makes the branches distinguishable. -/
 theorem loadAt_on_addr (tbl : List Nat) (d W ab nb pb ps ctrl k i : Nat)
     (hanc : ab + d ≤ nb) (hpos : nb + d ≤ pb) (hctrl : pb + ps * W ≤ ctrl) (hi : i < d)
     (f : Nat → Bool) :
@@ -787,7 +787,7 @@ theorem annihilated_of_labels (dim q : Nat) (hq : q < dim) (b : Bool) (S : Finse
 
 /-! ## §A3. The state is not the zero matrix -/
 
-/-- **THE AMPLITUDE IS READ OFF THE LABEL.**  At distinct labels the superposition's entry at
+/-- **The amplitude is read off the label.**  At distinct labels the superposition's entry at
 `F k₀`'s index is exactly `α k₀`.  Factored out of `pureVec_sum_ne_zero` because the recorded
 reading needs the entry, not just the non-vanishing — `weighted_pureVec_sum_ne_zero` takes one
 summand's entry and the positivity of the rest. -/
@@ -828,7 +828,7 @@ theorem pureVec_sum_ne_zero (dim : Nat) (S : Finset Nat) (α : Nat → ℂ) (F :
     Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply, hcomp] at hentry
   exact hα (by simpa using! mul_eq_zero.mp hentry)
 
-/-- **THE `2^d` LOADED BRANCHES CARRY DISTINCT LABELS** — because the address band still reads
+/-- **The `2^d` loaded branches carry distinct labels** — because the address band still reads
 `k`. -/
 theorem loadAt_labels_inj (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
     (hanc : ab + d ≤ nb) (hpos : nb + d ≤ pb) (hctrl : pb + ps * W ≤ ctrl) (hdim : ctrl < dim)
@@ -839,7 +839,7 @@ theorem loadAt_labels_inj (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
   intro k hk k' hk' hne hEq
   refine hne (Nat.eq_of_testBit_eq (fun i => ?_))
   by_cases hi : i < d
-  · -- `funbool_to_nat` is BIG-ENDIAN: nat bit `j` is wire `dim - 1 - j`.
+  · -- `funbool_to_nat` is big-endian: nat bit `j` is wire `dim - 1 - j`.
     have hjlt : dim - 1 - (ab + i) < dim := by omega
     have hrw : dim - 1 - (dim - 1 - (ab + i)) = ab + i := by omega
     have e1 := FormalRV.Framework.funbool_to_nat_testBit dim
@@ -865,14 +865,14 @@ The recorded postcondition is a finite positive combination of `pureVec (outVec 
 `supported_of_sum` / `annihilated_of_sum` (both one line of `Finset.mul_sum`).  Two points differ
 from the rank-one argument:
 
-* `A1`'s band fact reads the RECORD-PATTERNED surrounding state `writeAddr (ctrl+1) (2^d−1) r f`
+* `A1`'s band fact reads the record-patterned surrounding state `writeAddr (ctrl+1) (2^d−1) r f`
   instead of `f`.  `loadAt_on_anc` is already ∀-`f`, and `writeAddr_below_base` is the one extra
   ingredient: the record band starts at `ctrl + 1`, strictly above every qubit band, so the pattern
   cannot reach `ancBase + i`.  That is `LookupW.hanc/hpos/hctrl` doing work, not an assumption.
-* `A3`'s non-vanishing is not `pureVec_sum_ne_zero` directly: the state is a SUM of rank-one
-  densities and cancellation has to be EXCLUDED.  `weighted_pureVec_sum_ne_zero` does it by
-  POSITIVITY — every summand's `(i₀, i₀)` entry is `2^{−(2^d−1)}·‖·‖² ≥ 0` and the `r = 0` one is
-  `> 0` — so no injectivity ACROSS record patterns is needed.  Do not "simplify" it to a single
+* `A3`'s non-vanishing is not `pureVec_sum_ne_zero` directly: the state is a sum of rank-one
+  densities and cancellation has to be excluded.  `weighted_pureVec_sum_ne_zero` does it by
+  positivity — every summand's `(i₀, i₀)` entry is `2^{−(2^d−1)}·‖·‖² ≥ 0` and the `r = 0` one is
+  `> 0` — so no injectivity across record patterns is needed.  Do not "simplify" it to a single
   entry argument: the summands are not orthogonal by any hypothesis available here. -/
 
 /-- A record pattern written at `base` cannot be read below `base`.  The one new band fact the
@@ -882,7 +882,7 @@ theorem writeAddr_below_base (base len r : Nat) (f : Nat → Bool) (w : Nat) (hw
   simp only [writeAddr]
   rw [ite_eq_right (by omega)]
 
-/-- SUPPORT IS PRESERVED BY A LINEAR COMBINATION.  `SupportedAt` is `P ρ Pᴴ = ρ`, linear in `ρ`,
+/-- Support is preserved by a linear combination.  `SupportedAt` is `P ρ Pᴴ = ρ`, linear in `ρ`,
 so a summand-wise proof lifts. -/
 theorem supported_of_sum (dim q : Nat) (b : Bool) (T : Finset Nat) (c : ℂ)
     (ρ : Nat → DensityMat dim) (h : ∀ r ∈ T, SupportedAt dim q b (ρ r)) :
@@ -901,10 +901,10 @@ theorem annihilated_of_sum (dim q : Nat) (b : Bool) (T : Finset Nat) (c : ℂ)
   refine Finset.sum_eq_zero (fun r hr => ?_)
   rw [Matrix.mul_smul, Matrix.smul_mul, h r hr, smul_zero]
 
-/-- **A UNIFORM MIXTURE OF RANK-ONE DENSITIES IS NON-ZERO IF ONE OF ITS VECTORS IS.**
+/-- **A uniform mixture of rank-one densities is non-zero if one of its vectors is.**
 
-THE POINT IS THAT CANCELLATION IS EXCLUDED WITHOUT ANY ORTHOGONALITY HYPOTHESIS.  The `(i₀, i₀)`
-entry of `pureVec dim v` is `‖v i₀‖²`, a NON-NEGATIVE REAL, and the weights are positive; so the
+The point is that cancellation is excluded without any orthogonality hypothesis.  The `(i₀, i₀)`
+entry of `pureVec dim v` is `‖v i₀‖²`, a non-negative real, and the weights are positive; so the
 real part of the sum's `(i₀, i₀)` entry is a sum of non-negatives with one positive term.  That is
 what `pureVec_sum_ne_zero` does for a single ket, one level up. -/
 theorem weighted_pureVec_sum_ne_zero (dim N : Nat) (T : Finset Nat)
@@ -934,12 +934,12 @@ theorem weighted_pureVec_sum_ne_zero (dim N : Nat) (T : Finset Nat)
   rw [hre] at hpos
   exact lt_irrefl _ hpos
 
-/-- **PROVED — THE THREE `A` CLAUSES FOLLOW FROM `S` AT ANY `W`-ADMITTED POINT.**
+/-- **Proved — the three `A` clauses follow from `S` at any `W`-admitted point.**
 
 Nothing here is specific to a configuration: `A1` is the band argument (`loadAt_on_anc` +
 `writeAddr_below_base` + `cleanInput`), `A2` is `setBit … ctrl true`, and `A3` is the annihilation
 of a state whose every branch has `ctrl = |1⟩`, which is a contradiction only because the state is
-NON-ZERO — and that is `weighted_pureVec_sum_ne_zero` at the label injectivity
+non-zero — and that is `weighted_pureVec_sum_ne_zero` at the label injectivity
 `loadAt_labels_inj`.
 
 `hS` is `lookupS_recorded`, not `lookupS`; see the section header. -/
@@ -958,7 +958,7 @@ theorem lookupA_pointwise (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
   have hpow : 0 < 2 ^ d := by positivity
   have hctrldim : ctrl < dim := by omega
   have heq := hS W ab nb pb ps ctrl rfl hW α f hclean
-  -- The record-patterned surrounding state, and the fact that it agrees with `f` on every QUBIT.
+  -- The record-patterned surrounding state, and the fact that it agrees with `f` on every qubit.
   have hgq : ∀ (r w : Nat), w ≤ ctrl → writeAddr (ctrl + 1) (2 ^ d - 1) r f w = f w :=
     fun r w hw => writeAddr_below_base (ctrl + 1) (2 ^ d - 1) r f w (by omega)
   have hout : ∀ r : Nat,
@@ -1003,7 +1003,7 @@ theorem lookupA_pointwise (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
       (Finset.mem_range.mpr (by positivity)) ?_
       (hsup.symm.trans hz)
     -- `α k0 ≠ 0` is transported through the entry lemma at the `r = 0` record pattern; the
-    -- other `2^(2^d−1) − 1` patterns contribute NON-NEGATIVELY and are never inspected.
+    -- other `2^(2^d−1) − 1` patterns contribute non-negatively and are never inspected.
     exact fun hzero => hα
       ((sum_labels_entry dim (Finset.range (2 ^ d)) α
         (fun k => loadAt tbl d W ab pb ps ctrl k (writeAddr (ctrl + 1) (2 ^ d - 1) 0 f))
@@ -1011,7 +1011,7 @@ theorem lookupA_pointwise (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
           (writeAddr (ctrl + 1) (2 ^ d - 1) 0 f))
         k0 (Finset.mem_range.mpr hk0)).symm.trans hzero)
 
-/-- **DISCHARGED — `GadgetSpec.A_holds`, GIVEN `S_holds`.**  This does not prove `A`; it
+/-- **Discharged — `GadgetSpec.A_holds`, given `S_holds`.**  This does not prove `A`; it
 proves that `A` is not a second obligation.  `hS` is `lookupS_recorded`, the reading a recording
 release can meet, so the antecedent is unproved rather than refuted; from the rank-one `lookupS`,
 which `lookupS_holds_is_refuted_at_demoTbl` proves uninhabited, the discharge would be vacuous. -/
@@ -1042,7 +1042,7 @@ and not from the layout.  Its scope is narrow: it refutes `lookupS`, the coheren
 reading, and says nothing against `lookupS_recorded` (`Examples/Lookup/GadgetSpec.lean` §4-bis),
 the reading this program could satisfy, which is unproved. -/
 
-/-- **PROVED — `lookupS` IS FALSE OF THE SHIPPED LOWERING AT THE DEMO POINT.**
+/-- **Proved — `lookupS` is false of the shipped lowering at the demo point.**
 At `α` = the indicator of address `1` and `f ≡ false`, `lookupS`'s two sides are exactly
 `c_eval demoCom (pureOf 5 (demoIn 1))` and `pureOf 5 (demoLoad 1)`, and those are different
 operators (`demoCom_is_not_the_coherent_load`): the left carries the release's outcome on the
@@ -1059,11 +1059,11 @@ theorem lookupS_fails_at_the_shipped_lowering : ¬ lookupS 1 demoTbl 5 demoEnv d
   rw [show (2:Nat) ^ 1 = 1 + 1 from rfl, Finset.sum_range_succ, Finset.sum_range_one]
   norm_num [pureVec_is_pureOf]
 
-/-- **PROVED — THE `lookupS`-SHAPED `S_holds` FIELD IS UNINHABITABLE AT
+/-- **Proved — the `lookupS`-SHAPED `S_holds` field is uninhabitable at
 `(d, tbl) = (1, demoTbl)`.**
 `lookupW 1 demoTbl 5 demoEnv` is inhabited and `demoCom` is the lowering there, so any `hS` of the
 `lookupS` shape would deliver `lookupS 1 demoTbl 5 demoEnv demoCom`,
-which is false.  ⇒ THAT RECORD IS NOT MERELY UNFILLED — IT IS UNFILLABLE.
+which is false.  ⇒ that record is not merely unfilled — it is unfillable.
 
 It names `lookupS`, because that is the statement it refutes; it is not a statement about
 `LookupObligations.S_holds`, `lookup_S` or `lookupSpec_fourSlotsFilled`, which all carry
@@ -1110,7 +1110,7 @@ noncomputable def lookupSpec_fourSlotsFilled (d : Nat) (tbl : List Nat)
     , R_depth_holds := hRdepth
     , N_moves_holds := lookup_N_moves_holds }
 
-/-- The slot-pinned record is about the SAME circuit, table and fuel. -/
+/-- The slot-pinned record is about the same circuit, table and fuel. -/
 theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR : _)
     (hRdepth : lookupRdepth d tbl) :
     (lookupSpec_fourSlotsFilled d tbl hS hR hRdepth).prog = FormalRV.QParamSpec.Programs.lookup
@@ -1157,7 +1157,7 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
 #verify_clean FormalRV.Examples.Lookup.Spec.loadAt_on_addr
 #verify_clean FormalRV.Examples.Lookup.Spec.loadAt_labels_inj
 #verify_clean FormalRV.Examples.Lookup.Spec.pureVec_sum_ne_zero
--- THE LEMMAS THE RECORD-SLICED `S` NEEDS.
+-- The lemmas the record-sliced `S` needs.
 #verify_clean FormalRV.Examples.Lookup.Spec.sum_labels_entry
 #verify_clean FormalRV.Examples.Lookup.Spec.writeAddr_below_base
 #verify_clean FormalRV.Examples.Lookup.Spec.supported_of_sum

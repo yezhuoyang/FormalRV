@@ -57,8 +57,8 @@ theorem applyNat_shiftGate_eq_shiftMap (b : Nat) (g : Gate) :
 
 /-! ## §0b The constant may be reduced mod `2^bits`
 
-**THE `requires` OF BOTH BLOCKS ADMITS A CONSTANT EQUAL TO `2^bits`** (`modulus = 0`), where
-the arithmetic lemmas' `c < 2^bits` fails.  The blocks are still TRUE there — both readings are the
+**The `requires` of both blocks admits a constant equal to `2^bits`** (`modulus = 0`), where
+the arithmetic lemmas' `c < 2^bits` fails.  The blocks are still true there — both readings are the
 identity — so the fix is to remove the bound, not to assume `0 < modulus`, which neither `requires`
 states.  Both gates read only `c.testBit p` for `p < bits`. -/
 
@@ -94,8 +94,8 @@ theorem prepareMaskedConstRead_mod (bits c flag : Nat) :
 
 /-! ## §2 The two maps
 
-THE FACTORS ARE NAMED, NOT INLINED, FOR THE REASON `ConstAdders` §19 records: `shiftMap_comp`'s
-higher-order unifier splits a composite at the WRONG point (it takes `F := id`). -/
+The factors are named, not inlined, for the reason `ConstAdders` §19 records: `shiftMap_comp`'s
+higher-order unifier splits a composite at the wrong point (it takes `F := id`). -/
 
 /-- the unconditional adder's constant-read gate, at width `m+3`. -/
 noncomputable def cP1 (m D : Nat) : Gate := prepareConstRead (m + 1 + 2) D
@@ -104,8 +104,8 @@ noncomputable def cP1 (m D : Nat) : Gate := prepareConstRead (m + 1 + 2) D
 noncomputable def cV1 (m : Nat) : BasisFn → BasisFn :=
   fun h => vMFirst (vRevSeg (m + 1) (m + 1) (vCas (m + 1 + 2) (vFwd (m + 1) h)))
 
-/-- the conditional adder's masked constant-read gate, at width `m+2`; its FLAG is target bit
-`m+2`, a data wire of the WIDER register — that is `bit(y, n)` in the `.prog`'s `define`. -/
+/-- the conditional adder's masked constant-read gate, at width `m+2`; its flag is target bit
+`m+2`, a data wire of the wider register — that is `bit(y, n)` in the `.prog`'s `define`. -/
 noncomputable def cP2 (m P : Nat) : Gate :=
   prepareMaskedConstRead (m + 2) P (3 * (m + 2) + 1)
 
@@ -148,9 +148,9 @@ theorem cB2_shift (b m P : Nat) :
 
 /-! ## §4 Each map's full output state
 
-NOT ONLY THE TARGET REGISTER.  The other statement's arithmetic lemma takes an `adder_input_F` —
+Not only the target register.  The other statement's arithmetic lemma takes an `adder_input_F` —
 reads at `|0⟩`, carries at `|0⟩` — so a target-bits-only reading would not compose.  Off the
-carries `AddConstIsAddition` turns the measured chain into the adder gate; AT the carries
+carries `AddConstIsAddition` turns the measured chain into the adder gate; at the carries
 `CarryClean.ncChain_carry_clean` gives `false`, and `adder_input_F` is `false` there too. -/
 
 theorem adder_input_apply (n a b q : Nat) :
@@ -170,7 +170,7 @@ theorem prep2_carry (m P : Nat) (f : BasisFn) (i : Nat) :
   prepareMaskedConstRead_preserves_outside (m + 2) P (3 * (m + 2) + 1) f
     (carry_idx i) (fun j _ => by unfold read_idx carry_idx; omega)
 
-/-- **`addConstNoCarry(m+3, D, ·)`'s DATA MAP, AS A STATE.**  NO BOUND ON `D`. -/
+/-- **`addConstNoCarry(m+3, D, ·)`'s data map, as a state.**  No bound on `D`. -/
 theorem cB1_state (m D x : Nat) (hx : x < 2 ^ (m + 3)) :
     cB1 m D (adder_input_F (m + 3) 0 x)
       = adder_input_F (m + 3) 0 ((x + D) % 2 ^ (m + 3)) := by
@@ -189,8 +189,8 @@ theorem cB1_state (m D x : Nat) (hx : x < 2 ^ (m + 3)) :
       show (x + D % 2 ^ (m + 1 + 2)) % 2 ^ (m + 1 + 2) = (x + D) % 2 ^ (m + 3) from by
         conv_lhs => rw [Nat.add_mod, Nat.mod_mod_of_dvd _ (dvd_refl _), ← Nat.add_mod]]
 
-/-- **`conditionalAddPNC(m+2, 3(m+2)+1, P, ·)`'s DATA MAP, AS A STATE.**  NO BOUND
-ON `P`. -/
+/-- **`conditionalAddPNC(m+2, 3(m+2)+1, P, ·)`'s data map, as a state.**  No bound
+on `P`. -/
 theorem cB2_state (m P y : Nat) (flag : Bool) (hy : y < 2 ^ (m + 2)) :
     cB2 m P (update (adder_input_F (m + 2) 0 y) (3 * (m + 2) + 1) flag)
       = update (adder_input_F (m + 2) 0 ((y + (if flag then P else 0)) % 2 ^ (m + 2)))
@@ -222,7 +222,7 @@ theorem cB2_state (m P y : Nat) (flag : Bool) (hy : y < 2 ^ (m + 2)) :
 
 /-! ## §5 Locality — the two maps have different widths, so each is read on its own band
 
-`cB2`'s band must reach the FLAG (`3*m+8`, not `3*(m+2)`), because the masked prep READS wire
+`cB2`'s band must reach the flag (`3*m+8`, not `3*(m+2)`), because the masked prep reads wire
 `3*(m+2)+1`.  That is the whole difference from `cB1`, and the reason `Ptw` is the wrong notion
 for it (`AddConstIsAddition` §6). -/
 
@@ -257,7 +257,7 @@ theorem Frm_prep1 (m D : Nat) : Frm (3 * (m + 3)) (Gate.applyNat (cP1 m D)) :=
   fun f k hk =>
     prepareConstRead_preserves_outside (m + 1 + 2) D f k (fun j hj => by unfold read_idx; omega)
 
-/-- THE FACTORS ARE PINNED EXPLICITLY.  With `_`s the unifier takes the inner factor to be
+/-- The factors are pinned explicitly.  With `_`s the unifier takes the inner factor to be
 `fun f => f` and proves a different (true, useless) statement. -/
 theorem Cng_cB1 (m D : Nat) : Cng (3 * (m + 3)) (cB1 m D) := by
   have h : cB1 m D
@@ -293,7 +293,7 @@ theorem Frm_cV2 (m : Nat) : Frm (3 * m + 8) (cV2 m) := by
     Frm_vCas (B := 3 * m + 8) (m + 2) (fun p _ => by omega) _ k hk,
     Frm_vFwd (B := 3 * m + 8) m (by omega) f k hk]
 
-/-- THE FLAG IS INSIDE THE BAND, so this is `applyNat_congr_lt` on a WELL-TYPED gate rather
+/-- The flag is inside the band, so this is `applyNat_congr_lt` on a well-typed gate rather
 than a pointwise argument — the masked prep is genuinely not `Ptw`. -/
 theorem Cng_prep2 (m P : Nat) : Cng (3 * m + 8) (Gate.applyNat (cP2 m P)) := by
   have hwt : FormalRV.Arithmetic.Gate.WellTyped (3 * m + 8)
@@ -371,7 +371,7 @@ theorem testBit_sub_low (Y k i : Nat) (hi : k ≤ i) :
 
 /-! ## §7 Each map on the whole `m+4`-cell register
 
-The `.prog`'s `define`s are written `(x − x%2^k) + (…)%2^k` precisely BECAUSE each unit is narrower
+The `.prog`'s `define`s are written `(x − x%2^k) + (…)%2^k` precisely because each unit is narrower
 than the register: the high cells are inherited, not computed.  That shape falls out here. -/
 
 /-- what `cB1 m D` does to the whole register: `l2sub`'s and `u2add`'s shape. -/
@@ -408,14 +408,14 @@ theorem wideCond_highbit (m P Y i : Nat) (hi : m + 2 ≤ i) :
     (Nat.mod_lt _ (by positivity)), ite_eq_right (by omega)]
   exact testBit_sub_low Y (m + 2) i hi
 
-/-- **THE UNCONDITIONAL ADDER, ON A REGISTER OF ANY WIDTH `W ≥ m+3`.**
+/-- **The unconditional adder, on a register of any width `W ≥ m+3`.**
 
-**THE WIDTH IS A PARAMETER BECAUSE A CALLER RUNS THIS UNIT INSIDE A WIDER REGISTER.**  Fixing
-`W = m+4` (the unit's own register) is what makes `gLoop2Step`'s block-level row UNCITABLE by
+**The width is a parameter because a caller runs this unit inside a wider register.**  Fixing
+`W = m+4` (the unit's own register) is what makes `gLoop2Step`'s block-level row uncitable by
 `gLoop2`: at trip `u` the loop feeds values up to `32×` the step's binder `x < 2^(n+2)`
 (measured: worst overshoot `509` against `16` at `D=9, cl=2, md=3`).  The identity itself is
-indifferent — 172,608 states checked, 129,456 of them OUTSIDE the binder, zero mismatches — so the
-composition is a LOCALITY fact, not new arithmetic. -/
+indifferent — 172,608 states checked, 129,456 of them outside the binder, zero mismatches — so the
+composition is a locality fact, not new arithmetic. -/
 theorem cB1_wideAt (m D x W : Nat) (hW : m + 3 ≤ W) :
     cB1 m D (adder_input_F W 0 x) = adder_input_F W 0 (wideAdd m D x) := by
   have hagree : ∀ k, k < 3 * (m + 3) →
@@ -447,8 +447,8 @@ theorem cB1_wideAt (m D x W : Nat) (hW : m + 3 ≤ W) :
     · rw [h3, wideAdd_highbit m D x (q / 3) (by omega)]
     · rw [h3]
 
-/-- **THE CONDITIONAL ADDER, ON A REGISTER OF ANY WIDTH `W ≥ m+3`.**  Its flag
-`3*(m+2)+1` IS target bit `m+2`, so the register must reach that cell — hence `m+3 ≤ W`, the same
+/-- **The conditional adder, on a register of any width `W ≥ m+3`.**  Its flag
+`3*(m+2)+1` is target bit `m+2`, so the register must reach that cell — hence `m+3 ≤ W`, the same
 bound as `cB1`. -/
 theorem cB2_wideAt (m P Y W : Nat) (hW : m + 3 ≤ W) :
     cB2 m P (adder_input_F W 0 Y) = adder_input_F W 0 (wideCond m P Y) := by
@@ -497,7 +497,7 @@ theorem cB2_wideAt (m P Y W : Nat) (hW : m + 3 ≤ W) :
     · rw [h3, wideCond_highbit m P Y (q / 3) (by omega)]
     · rw [h3]
 
-/-- the unit's OWN register — the instance both step rows use. -/
+/-- the unit's own register — the instance both step rows use. -/
 theorem cB1_wide (m D x : Nat) :
     cB1 m D (adder_input_F (m + 4) 0 x) = adder_input_F (m + 4) 0 (wideAdd m D x) :=
   cB1_wideAt m D x (m + 4) (by omega)
@@ -534,7 +534,7 @@ theorem input_shiftAt (dlogBase W xv : Nat) :
       simp [this]
     · rw [h3]
 
-/-- the unit's OWN cell count — the instance both step rows use. -/
+/-- the unit's own cell count — the instance both step rows use. -/
 theorem input_shift (dlogBase m xv : Nat) :
     (fun i => FormalRV.QParamSpec.QParamSpec.writeBits
         (FormalRV.QParamSpec.BasisRail.strideWires (dlogBase + 1) 3 (m + 4)) xv
@@ -544,14 +544,14 @@ theorem input_shift (dlogBase m xv : Nat) :
 
 /-! ## §V Anti-vacuity — the counterexample that justifies the `requires` repair
 
-`gLoop2Step` and `gUnloop2Step` shipped with `requires` clauses that DO NOT separate the record
+`gLoop2Step` and `gUnloop2Step` shipped with `requires` clauses that do not separate the record
 band from the data band: both say only `cb + 2*n - 1 ≤ dim`, so `cb = dlogBase + 1` — target bit 0
 of the very register the `ensures` describes — was admitted.
 
-THE MECHANISM, AT THE SMALLEST SCALE THAT SHOWS IT.  A released record slot ends in a 50/50
-MIXTURE (`bandMix … 1`), and **no computational-basis projector fixes a 50/50 mixture** — whichever
+The mechanism, at the smallest scale that shows it.  A released record slot ends in a 50/50
+mixture (`bandMix … 1`), and **no computational-basis projector fixes a 50/50 mixture** — whichever
 bit the `ensures` demands of that wire, the support fact `P · ρ = ρ` fails.  So under overlap the
-`ensures` is not merely unprovable, it is FALSE.
+`ensures` is not merely unprovable, it is false.
 
 ⇒ the artifact now carries `dlogBase + 3*(n+2) ≤ cb` in both blocks, which is exactly the `hqcb`
 the two rows already needed. -/
@@ -562,15 +562,15 @@ open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open FormalRV.QParamSpec.BasisRail (pureOf)
 open Matrix
 
-/-- the released slot's own channel, spelled out: `bandMix … 1` is a HALF-AND-HALF mixture of the
-core and the core with that slot flipped (`FormalRV.Examples.MeasAdder.Spec.bandMix_one_is_the_release` pins that this IS
+/-- the released slot's own channel, spelled out: `bandMix … 1` is a half-AND-half mixture of the
+core and the core with that slot flipped (`FormalRV.Examples.MeasAdder.Spec.bandMix_one_is_the_release` pins that this is
 the shipped release cell, so this is the artifact's mechanism, not an analogy). -/
 theorem bandMix_one (g : BasisFn) :
     bandMix 1 0 1 g = ((1 : ℂ) / 2) • (pureOf 1 g + pureOf 1 (update g 0 true)) := rfl
 
-/-- **A RELEASED SLOT IS MIXED, AND NO BASIS PROJECTOR FIXES IT.**  Whatever bit the
-`ensures` demands of a wire that doubles as a record slot, the support fact `P · ρ = ρ` FAILS — so
-under overlap the `ensures` is not merely unprovable, it is FALSE.  THIS is the counterexample
+/-- **A released slot is mixed, and no basis projector fixes it.**  Whatever bit the
+`ensures` demands of a wire that doubles as a record slot, the support fact `P · ρ = ρ` fails — so
+under overlap the `ensures` is not merely unprovable, it is false.  This is the counterexample
 that justifies adding `dlogBase + 3*(n+2) ≤ cb` to both blocks' `requires`. -/
 theorem overlap_refutes_the_ensures :
     BaseUCom.proj 0 1 false * bandMix 1 0 1 (fun _ => false)

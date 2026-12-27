@@ -27,14 +27,14 @@ open FormalRV.QParam (elabAt)
 
 The source has twenty-three statements; the five-operation add-back block is written at top
 level, so it is five links of the spine. Compared with `gLoop4Step` there are six extra operations: two extra `cxCascade`s (this step
-uncomputes BOTH the dlog and the residue address halves, where `gLoop4Step` has one address), three
+uncomputes both the dlog and the residue address halves, where `gLoop4Step` has one address), three
 `when c[…]: X` fixups and one bare `measure`.  Those four are exactly the `+ 3` Cliffords and the
 `+ 1` measurement that separate `cliffU3Step`/`measU3Step` from `cliffL4Step`/`measL4Step`.
 
-AND THE LOOKUP IS AT ADDRESS WIDTH `2*w3`, NOT `w3`.  The two power-product brackets are BOTH
+And the lookup is at address width `2*w3`, not `w3`.  The two power-product brackets are both
 `w3` wide (not `w3//2` and `w3 − w3//2`), so `toffVent(2*w3)` collapses to `2·(2^w3 − w3 − 1)` here
-and does not there.  `toffVentN_two_mul` is that step, and it is a THEOREM rather than a `rfl`
-because `2*w3/2` and `w3` are DIFFERENT ATOMS to `omega` — a fact that stays invisible until the
+and does not there.  `toffVentN_two_mul` is that step, and it is a theorem rather than a `rfl`
+because `2*w3/2` and `w3` are different atoms to `omega` — a fact that stays invisible until the
 final arithmetic fails and reports itself as a counterexample. -/
 
 theorem toffVentN_two_mul (w : Nat) : toffVentN (2 * w) = 2 * (2 ^ w - w - 1) := by
@@ -43,7 +43,7 @@ theorem toffVentN_two_mul (w : Nat) : toffVentN (2 * w) = 2 * (2 ^ w - w - 1) :=
   simp only [toffVentN, h1, h2]
   omega
 
-/-- **`gUnloop3Step`'s LEDGER**, written at `ell = e + 1` — the block's own `2 ≤ ell`, and the
+/-- **`gUnloop3Step`'s ledger**, written at `ell = e + 1` — the block's own `2 ≤ ell`, and the
     same device §26d uses at `f = e + 1`: it is what makes `cliffAdd(ell+1)`'s `14·(e+2) − 15` and
     `cliffCmp(ell+1)`'s `11·(e+2) − 3` honest ℕ subtractions rather than clamped ones, so they are
     written here as `14·e + 13` and `13·e + 23` where they are produced. -/
@@ -366,9 +366,9 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §29b The spec half — three `define`s, the last of them an eleven-summand chain
 
-EVERY LEAF IS ALREADY `Ctx`-GENERAL.  `cliffLk` (§20), `cliffAdd`/`cliffCmp` (§14/§26),
+Every leaf is already `Ctx`-general.  `cliffLk` (§20), `cliffAdd`/`cliffCmp` (§14/§26),
 `cliffBack` (§22), `cliffVent`/`czParity` (§26), `toffLk`/`toffVent` (§21/§26).  Nothing new is
-built here; what is built is the ASSEMBLY, and the one thing the assembly needs that `gLoop4Step`'s
+built here; what is built is the assembly, and the one thing the assembly needs that `gLoop4Step`'s
 did not is `2*w3/2 = w3`. -/
 
 theorem gToffU3Step_lookup :
@@ -481,19 +481,19 @@ theorem gCliffU3Step_lookup :
   ⟨_, rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 1000000 in
-/-- **`cliffU3Step(wW, ellW, md, tOff)` — TWELVE SUMMANDS, ELEVEN NESTED `evalF_add_nat`s, AT
-    AN ARBITRARY `Ctx` AND ARBITRARY ARGUMENT `SExpr`s, WITH BOTH TABLES ON `Ctx.arrs`.**
+/-- **`cliffU3Step(wW, ellW, md, tOff)` — twelve summands, eleven nested `evalF_add_nat`s, at
+    an arbitrary `Ctx` and arbitrary argument `SExpr`s, with both tables on `Ctx.arrs`.**
 
-THE ANSWER IS `u3StepCost`'s OWN `cliff` FIELD — the very vector §29's `gUnloop3Step_elab_cost`
-proves of the elaborated circuit, so the two halves meet on a TERM and not on a transcription.
+The answer is `u3StepCost`'s own `cliff` field — the very vector §29's `gUnloop3Step_elab_cost`
+proves of the elaborated circuit, so the two halves meet on a term and not on a transcription.
 
-WRITTEN AT `ellW = e + 1`, the block's own `2 ≤ ell`.  That is what makes `cliffAdd(ellW+1)`'s
+Written at `ellW = e + 1`, the block's own `2 ≤ ell`.  That is what makes `cliffAdd(ellW+1)`'s
 `14·(e+2) − 15` and `cliffCmp(ellW+1)`'s `11·(e+2) − 3` honest ℕ subtractions; both are restated as
 `14·e + 13` / `13·e + 23` right where they are produced.
 
-AND THE ONE STEP `gLoop4Step`'s CHAIN DID NOT NEED: `cliffVent`/`czParity` answer in `nv/2` and
+And the one step `gLoop4Step`'s chain did not need: `cliffVent`/`czParity` answer in `nv/2` and
 `nv − nv/2`, and here `nv = 2·w3`.  `2*w3/2` is `w3` and `omega` does not know it inside an
-exponent, so `hdiv`/`hsub` are rewritten INTO the two answers before they are spent. -/
+exponent, so `hdiv`/`hsub` are rewritten into the two answers before they are spent. -/
 theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
     (wv e mdv tv : Nat) (tanf tbar : Nat → Nat)
     (hanf : ∀ j, c.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ))
@@ -518,7 +518,7 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
   have hm1 : c1.lookupVar "md" = ((mdv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hmd]
   have ht1 : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, ht]
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
-  -- the sub-expressions, each at the ONE fuel it is read at
+  -- the sub-expressions, each at the one fuel it is read at
   have h2w3 : SExpr.evalF gDefs (F + 3) c1 (SExpr.mul (.lit 2) (.var "wW"))
       = ((2 * wv : ℕ) : ℂ) :=
     evalF_mul_nat gDefs (F + 3) c1 _ _ 2 wv (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hw1])
@@ -526,14 +526,14 @@ theorem cliffU3Step_app_value (F : Nat) (c : Ctx) (wE elE mdE tE : SExpr)
       = (((e + 2 : ℕ)) : ℂ) := by
     refine Eq.trans (evalF_add_nat gDefs (F + 3) c1 _ _ (e + 1) 1
       (by rw [evalF_var_any, he1]) (evalF_lit_any _ _ _ _)) ?_
-    -- `norm_num` PUSHES THE CASTS AND THEN CANNOT CLOSE `↑e + 1 + 1 = ↑e + 2`; the ℕ-level
+    -- `norm_num` pushes the casts and then cannot close `↑e + 1 + 1 = ↑e + 2`; the ℕ-level
     -- identity `e + 1 + 1 = e + 2` is `rfl`, so the cast identity is too.  Pushing was the error.
     rfl
   have he4 : SExpr.evalF gDefs (F + 4) c1 (SExpr.add (.var "ellW") (.lit 1))
       = (((e + 2 : ℕ)) : ℂ) := by
     refine Eq.trans (evalF_add_nat gDefs (F + 4) c1 _ _ (e + 1) 1
       (by rw [evalF_var_any, he1]) (evalF_lit_any _ _ _ _)) ?_
-    -- `norm_num` PUSHES THE CASTS AND THEN CANNOT CLOSE `↑e + 1 + 1 = ↑e + 2`; the ℕ-level
+    -- `norm_num` pushes the casts and then cannot close `↑e + 1 + 1 = ↑e + 2`; the ℕ-level
     -- identity `e + 1 + 1 = e + 2` is `rfl`, so the cast identity is too.  Pushing was the error.
     rfl
   have hcube : SExpr.evalF gDefs (F + 3) c1
@@ -642,8 +642,8 @@ theorem gUnloop3Step_resource_is_the_parse :
       , (ResKey.clifford,
           .app "cliffU3Step" [.var "w3", .var "ell", .var "modulus", .var "tOff"]) ] := rfl
 
-/-- FIVE KEYS, ALL FIVE `specCostOK`-CONSTRAINED, and — as in §26g — **no hypothesis at all on
-    the SPEC side**.  Writing `ell = e + 1` is what buys that. -/
+/-- Five keys, all five `specCostOK`-constrained, and — as in §26g — **no hypothesis at all on
+    the spec side**.  Writing `ell = e + 1` is what buys that. -/
 theorem gUnloop3Step_R_count_parsed (dim w3 e mdv tv : Nat) (tanf tbar : Nat → Nat) :
     specCostOK gU3SReq gDefs 64 (gCtxU3S dim w3 (e + 1) mdv tv tanf tbar)
       (u3StepCost w3 e mdv tv tanf tbar) := by
@@ -675,10 +675,10 @@ theorem gUnloop3Step_R_count_parsed (dim w3 e mdv tv : Nat) (tanf tbar : Nat →
         (by rw [evalF_var_any, look_u3w]) (by rw [evalF_var_any, look_u3e])
         (by rw [evalF_var_any, look_u3m]) (by rw [evalF_var_any, look_u3t]))
 
-/-- **`gUnloop3Step`'s COLUMN HOLDS** — five keys, on the ELABORATED call, against a real
-    `Tanf` AND a real `Tbar`.
+/-- **`gUnloop3Step`'s column holds** — five keys, on the elaborated call, against a real
+    `Tanf` and a real `Tbar`.
 
-FAITHFULNESS: `clifford`, `t` and `meas` are INTERNAL CONSISTENCY only — Gidney 2025 publishes
+Faithfulness: `clifford`, `t` and `meas` are internal consistency only — Gidney 2025 publishes
 Toffolis and qubits, and Additions|Lookups|Phaseups|Toffolis; no Clifford, T or measurement column
 exists in the paper. -/
 theorem gUnloop3Step_R_count_parsed_holds (dim w3v e mdv tv : Nat) (tanf tbar : Nat → Nat)
@@ -727,7 +727,7 @@ theorem gUnloop3Step_witness_cost_is_nonzero :
   simp only [u3StepCost, lookupPPCost, cxTableN, cliffPPTotalN, Cost.mk.injEq]
   refine ⟨by decide, by decide, by decide, by decide, by decide⟩
 
-/-- **`Tanf` IS LOAD-BEARING; `Tbar` IS NOT.**  `Tanf ≡ 0` drops `clifford` by `48` — the two
+/-- **`Tanf` is load-bearing; `Tbar` is not.**  `Tanf ≡ 0` drops `clifford` by `48` — the two
     `cxTable` terms inside the two `lookupPP`s.  `Tbar ≡ 0` changes nothing: the two phaseups are
     record-parity grids, `3·16` Cliffords each whatever the table. -/
 theorem gUnloop3Step_column_reads_Tanf_not_Tbar :

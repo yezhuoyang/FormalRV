@@ -4,7 +4,7 @@ import FormalRV.Examples.Shor.GroundEndpoint
 /-!
 # `Shor.qppm` against `Shor.prog` as written, at the witness point
 
-`shor_artifact_means_elaborated` relates the artifact to the control-ELIMINATED unit.  With
+`shor_artifact_means_elaborated` relates the artifact to the control-eliminated unit.  With
 `ctrlElim_sound` it reaches the source with its `ctrl` nodes: the source executes, and on every
 input state that is `|0⟩` on the four wires P2b adds (`Wadd = [21, 22, 19, 20]`: the copy and
 scratch wires of the `modMulMCP` and `modMulInPlace` windows) the source channel is the

@@ -38,11 +38,11 @@ open FormalRV.Shor.Program.GateLang
 
 /-! ## §1 The context — and it is the first lane to need `arrs`
 
-`Binding.ctxOf` builds `vars` only.  Lookup's `resource` READS THE TABLE, so its context must
-carry `arrs`, and it must carry the SAME padding function `LookupResource` proves its cost against
+`Binding.ctxOf` builds `vars` only.  Lookup's `resource` reads the table, so its context must
+carry `arrs`, and it must carry the same padding function `LookupResource` proves its cost against
 (`FormalRV.Examples.Lookup.Spec.lookupAenv tbl = [("T", fun k => tbl.getD k 0)]`).  If the two disagreed, `T[k]` would read
 `0`, the `Σ` would evaluate to `0`, and the `clifford` row would assert `7*(2^d−1)+1` — a smaller,
-FALSE number that no build would flag. -/
+false number that no build would flag. -/
 
 noncomputable def lkBase (dim : Nat) (tbl : List Nat) (env : VarEnv) : Ctx :=
   { vars := ("dim", ((dim : ℕ) : ℂ)) :: env.map (fun p => (p.1, ((p.2 : ℕ) : ℂ)))
@@ -99,7 +99,7 @@ theorem lookup_resource_is_the_parse :
       , (ResKey.meas, .sub (.pow (.lit 2) (.var "d")) (.lit 1))
       , (ResKey.toffdepth, .sub (.pow (.lit 2) (.var "d")) (.lit 1)) ] := rfl
 
-/-- **THE DEFINE COLUMN IS REAL, AND `wordPop` IS THE ONE THE `Σ` CALLS.**  Without this the
+/-- **The define column is real, and `wordPop` is the one the `Σ` calls.**  Without this the
     `.app` arm would find nothing, return `0`, and the `clifford` row would be a smaller number. -/
 theorem lookup_wordPop_is_the_parse :
     lookupDefs.find? (fun p => p.1 == "wordPop")
@@ -111,7 +111,7 @@ theorem lookup_bit_is_the_parse :
       = some ("bit", { params := ["e", "k"], second := []
                      , body := .mod (.shr (.var "e") (.var "k")) (.lit 2) }) := rfl
 
-/-- every key Lookup writes is a key something can CHECK -/
+/-- every key Lookup writes is a key something can check -/
 theorem lookup_resource_is_fully_meant : resourceIsFullyMeant lookupReq := by
   intro k v hmem
   rw [lookup_resource_is_the_parse] at hmem
@@ -127,11 +127,11 @@ The chain, fuel by fuel:
 | `Σ k < 2^d . wordPop(W, T[k])` | 64 | `evalF_sum_nat`, `g k = wordPop W (tbl.getD k 0)` |
 | `wordPop(W, T[k])` | 64 → 63 | `evalF_app_any` binds `n ↦ W`, `x ↦ T[k]` |
 | `Σ m < n . bit(x, m)` | 63 | `evalF_sum_nat`, `g m = if (T[k]).testBit m then 1 else 0` |
-| `bit(x, m)` | 63 → 62 | `evalF_app_any` binds `e ↦ T[k]`, `k ↦ m` — SHADOWING the row index |
+| `bit(x, m)` | 63 → 62 | `evalF_app_any` binds `e ↦ T[k]`, `k ↦ m` — shadowing the row index |
 | `(e >> k) % 2` | 62 | `evalF_bit_any` |
 -/
 
-/-- STATED SEPARATELY, NOT INLINE.  Inside `evalF_wordPop_call` the `induction W` generalises
+/-- Stated separately, not inline.  Inside `evalF_wordPop_call` the `induction W` generalises
     every hypothesis that mentions `W` — including the three context lookups — and the inductive
     hypothesis becomes unusable.  This is the ℕ-level fact, with no `Ctx` in sight. -/
 theorem sum_bits_eq_wordPop (W x : Nat) :
@@ -157,7 +157,7 @@ theorem evalF_bit_call (f : Nat) (c : Ctx) (x m : Nat)
   · show SExpr.evalF lookupDefs f c (.var "m") = _
     rw [evalF_var_any, hm]
 
-/-- **`wordPop(W, T[k])` READS AS THE LANE'S OWN `wordPop`.**  `FormalRV.Examples.Lookup.Spec.wordPop W x` is
+/-- **`wordPop(W, T[k])` reads as the lane's own `wordPop`.**  `FormalRV.Examples.Lookup.Spec.wordPop W x` is
     `QParamEval.popCount x W` with the arguments swapped; that is the last equality below. -/
 theorem evalF_wordPop_call (f : Nat) (c : Ctx) (tbl : List Nat) (W k : Nat)
     (hW : c.lookupVar "W" = ((W : ℕ) : ℂ))
@@ -177,7 +177,7 @@ theorem evalF_wordPop_call (f : Nat) (c : Ctx) (tbl : List Nat) (W k : Nat)
     { c with vars := (["n", "x"].zip
         (List.map (fun a => SExpr.evalF lookupDefs (f + 1) c a)
           [SExpr.var "W", SExpr.idx "T" (SExpr.var "k")])) ++ c.vars } with hc'
-  -- `rfl`, and that is the point: the `.app` arm's substitution is a LIST PREPEND, so the two
+  -- `rfl`, and that is the point: the `.app` arm's substitution is a list prepend, so the two
   --   callee bindings are found by ordinary `find?` computation.
   have hn' : c'.lookupVar "n" = ((W : ℕ) : ℂ) := by
     rw [hc']; show SExpr.evalF lookupDefs (f + 1) c (.var "W") = _; exact hWv
@@ -193,19 +193,19 @@ theorem evalF_wordPop_call (f : Nat) (c : Ctx) (tbl : List Nat) (W k : Nat)
         simp [Ctx.withVar, Ctx.lookupVar]
       rw [hsh, hx']
     · simp [Ctx.withVar, Ctx.lookupVar]
-  · -- the ℕ sum IS the lane's `wordPop`
+  · -- the ℕ sum is the lane's `wordPop`
     congr 1
     exact sum_bits_eq_wordPop W (tbl.getD k 0)
 
 /-! ## §4 The column — `R_count` stated as the parse, and proved -/
 
-/-- `2^d − 1` crosses the ℂ boundary.  `evalF`'s `.sub` is TRUE subtraction, so the ℕ `-` on the
+/-- `2^d − 1` crosses the ℂ boundary.  `evalF`'s `.sub` is true subtraction, so the ℕ `-` on the
     right is only the same number because `1 ≤ 2^d`. -/
 private theorem csub1 (e : Nat) :
     ((2 ^ e : ℕ) : ℂ) - ((1 : ℕ) : ℂ) = (((2 ^ e - 1 : ℕ) : ℕ) : ℂ) := by
   rw [Nat.cast_sub Nat.one_le_two_pow]
 
-/-- **THE OUTER `Σ` READS AS THE LANE'S `tablePop`.**  `evalF_sum_nat` again — the same rule
+/-- **The outer `Σ` reads as the lane's `tablePop`.**  `evalF_sum_nat` again — the same rule
     the inner `Σ` used, at a different fuel over a different body. -/
 theorem lookup_evalF_tablePop (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) :
     SExpr.evalF lookupDefs 64 (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct))
@@ -230,10 +230,10 @@ theorem lookup_evalF_tablePop (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct :
   · congr 1
     rw [FormalRV.Examples.Lookup.Spec.tablePop, FormalRV.Examples.Lookup.Spec.foldl_add_eq_sum, Nat.zero_add]
 
-/-- **LOOKUP'S `R_count` COLUMN, AS THE PARSED OBLIGATION.**
+/-- **Lookup's `R_count` column, as the parsed obligation.**
 
 Six keys parsed; five constrained by `specCostOK` and the sixth (`toffdepth`) owned by
-`specLayeringOK` — see §V for why that one is only STATED. -/
+`specLayeringOK` — see §V for why that one is only stated. -/
 theorem lookup_R_count_parsed (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) :
     specCostOK lookupReq lookupDefs 64
       (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct))
@@ -262,10 +262,10 @@ theorem lookup_R_count_parsed (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct :
     rw [evalF_sub', hpow, evalF_lit', csub1]
   · trivial
 
-/-- **AND IT HOLDS ON THE REAL PROGRAM.**
+/-- **And it holds on the real program.**
 
-THE `∃ cost, … = some cost` HALF IS LOAD-BEARING: `Circ.cost?` is `none` on any un-inlined
-`call`, so a `∀`-shaped wrapper would be satisfied by a program that REFUSES TO PRICE. -/
+The `∃ cost, … = some cost` half is load-bearing: `Circ.cost?` is `none` on any un-inlined
+`call`, so a `∀`-shaped wrapper would be satisfied by a program that refuses to price. -/
 theorem lookup_R_count_parsed_holds (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct : Nat) :
     ∃ cost : Cost,
       Circ.cost? (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)
@@ -283,10 +283,10 @@ theorem lookup_R_count_parsed_holds (dim : Nat) (tbl : List Nat) (d W ab nb pb p
     rw [show Circ.cost? _ _ _ = Circ.costN? 0 _ _ _ from rfl, hs, hR W ab nb pb ps ct]
   · exact lookup_R_count_parsed dim tbl d W ab nb pb ps ct
 
-/-- **THE DISCRIMINATING CONTROL: A TABLE-BLIND COST IS REFUSED.**
+/-- **The discriminating control: A table-blind cost is refused.**
 
 §1's warning is that a context whose `arrs` misses `T` makes `T[k]` read `0`, the `Σ` collapse, and
-the `clifford` row assert `7*(2^d−1)+1`.  This theorem says the column would CATCH that — so the
+the `clifford` row assert `7*(2^d−1)+1`.  This theorem says the column would catch that — so the
 `Σ` is doing work, and `lookup_R_count_parsed` is not satisfied by an arbitrary `Cost`. -/
 theorem lookup_resource_refutes_a_table_blind_cost (dim : Nat) (tbl : List Nat)
     (d W ab nb pb ps ct : Nat) (hpop : FormalRV.Examples.Lookup.Spec.tablePop d W tbl ≠ 0) :

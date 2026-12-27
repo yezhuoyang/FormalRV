@@ -32,7 +32,7 @@ qparmspec_def r91 from "FormalRV/Examples/PauliSeq/PauliSeq.prog" for "program"
 qparmspec_defs d91 from "FormalRV/Examples/PauliSeq/PauliSeq.prog"
 
 
-/-- THE PARSE, PINNED — the body is two `X`s at LITERAL wires, so it is its own ground form. -/
+/-- The parse, pinned — the body is two `X`s at literal wires, so it is its own ground form. -/
 theorem p91_is_the_parse : p91 = Circ.seq (Circ.X (GExpr.lit 0)) (Circ.X (GExpr.lit 1)) := rfl
 
 
@@ -76,8 +76,8 @@ theorem r91_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.clif
   rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED — `1` is refused, so the row is not the trivial predicate.  AND `1` IS THE
-    INTERESTING WRONG NUMBER: it is what a reader who priced the FIRST statement and forgot the
+/-- Inhabited — `1` is refused, so the row is not the trivial predicate.  And `1` is the
+    interesting wrong number: it is what a reader who priced the first statement and forgot the
     sequencing would write, which is the whole content of this rung. -/
 
 theorem r91_refutes_one (F : Nat) (c : Ctx) : ¬ specCostOK r91 d91 F c { cliff := 1 } :=
@@ -86,19 +86,19 @@ theorem r91_refutes_one (F : Nat) (c : Ctx) : ¬ specCostOK r91 d91 F c { cliff 
 
 /-! ## §8 Rung 5 — `PauliCall`, both rows, and the door is named
 
-THIS RUNG WAS DEFERRED WITH: *"its whole point is that the two rails inline
+This rung was deferred with: *"its whole point is that the two rails inline
 through different doors (`elabAt` vs `toCircFreshInlined`); its column is owed a statement that says
 which door it is about, and guessing that is how a row becomes decoration."*  That is a real
 requirement and it is met here rather than dodged:
 
-**THIS COLUMN IS ABOUT `elabAt`.**  `specCostOK` compares the `resource` block's VALUE against a
+**This column is about `elabAt`.**  `specCostOK` compares the `resource` block's value against a
 `Cost`, and every `<g>_cost` lemma in this tree supplies that `Cost` from
 `Circ.cost? … (elabAt genv aenv f env …)`.  `loadConst_cost_G` and `p94_cost` name that door in
 their statements, so there is nothing to guess.  The PPM door (`toCircFreshInlined`) is a different
 lowering with its own obligation (`ppmSpecSat`), and a row that quietly mixed them would be exactly
 the decoration the quoted note warns about.
 
-THE CONSOLIDATION §3 RECORDS AS *"recorded here rather than done"* IS DONE — in
+The consolidation §3 records as *"recorded here rather than done"* is done — in
 `CorpusArithResourceCuccaro.popc_value_gen`, which is `popc_row`'s statement at an arbitrary `DefEnv`
 with the two lookups as hypotheses.  `94`'s `popc`/`bit` defines are character-identical to `93`'s,
 so the two `rfl`s below are also the check that they are. -/

@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix Fo
 
 qparmspec_def nparHReq from "FormalRV/Examples/Primer/primer.prog" for "nparH"
 
-/-- **`nparH`'s BODY IS `Ex1.hLayer`** — the corpus gadget and the shipped H-band example are
+/-- **`nparH`'s body is `Ex1.hLayer`** — the corpus gadget and the shipped H-band example are
     the same term. -/
 theorem nparH_body :
     (primerGadgets.find? (fun d => d.name == "nparH")).map GadgetDef.body
@@ -42,8 +42,8 @@ theorem nparH_ensures : nparHReq.ensures
           (.w (.ketE (.var "x")
             (.range .q (.var "base") (.add (.var "base") (.var "n"))))))) } := rfl
 
-/-- **…AND IT LOWERS TO `Ex1.hBandCom`** — `hLayer_lowers` applied to the corpus's own
-    parsed body.  Nothing is re-derived: `nparH_body` says the parse IS `hLayer`, and the shipped
+/-- **…and it lowers to `Ex1.hBandCom`** — `hLayer_lowers` applied to the corpus's own
+    parsed body.  Nothing is re-derived: `nparH_body` says the parse is `hLayer`, and the shipped
     example says `hLayer` lowers to `hBandCom`. -/
 theorem nparH_lower (dim base n f : Nat) :
     Circ.toBaseCom [] dim
@@ -54,20 +54,20 @@ theorem nparH_lower (dim base n f : Nat) :
   FormalRV.QParam.Ex1.hLayer_lowers primerGadgets [] f dim [("base", base), ("n", n)]
     "base" "n" "i" (by decide) base n rfl rfl
 
--- `foldl_setAt_false` MOVED to `BasisRail` §14d — `Shor` needs it too.
+-- `foldl_setAt_false` moved to `BasisRail` §14d — `Shor` needs it too.
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
-/-- **`nparH` MEETS ITS SPEC — the corpus's first Σ ROW.**
+/-- **`nparH` meets its spec — the corpus's first Σ row.**
 
 `H` on every wire of `q[base, base+n)` takes `|0…0⟩` to the uniform superposition.  The whole row
 is Rail §14d's `specTriple_of_hband` at this file's block: the mathematics is
 `Ex1.bandMat_on_zeros_norm`, the parse-to-state join is `toVec_uniform_band`, and neither is
 re-derived here.
 
-`Shor.prog` declares the SAME block with binder `v` instead of `x`, which is why the driver is
+`Shor.prog` declares the same block with binder `v` instead of `x`, which is why the driver is
 parametric in the binder name and lives in Rail (`prove-parametrically-never-instantiate`).
 
-`nparH` has NO block binders — the `x` is bound by the `Σ` INSIDE the ket, which is why the band
+`nparH` has no block binders — the `x` is bound by the `Σ` inside the ket, which is why the band
 hypotheses are stated under `c.withVar "x" z` and `hfit` is not. -/
 theorem nparH_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
     (hfit : base + n ≤ dim)
@@ -82,7 +82,7 @@ theorem nparH_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
   BasisRail.specTriple_of_hband nparHReq de F c dim "x" (.var "base") (.var "n") base n
     nparH_binders nparH_assumes nparH_ensures hfit hB hH hbnd hS
 
-/-- **THE ANTI-VACUITY WITNESS.**  `nparH_correct` carries FOUR evaluation hypotheses, and the
+/-- **The anti-vacuity witness.**  `nparH_correct` carries four evaluation hypotheses, and the
     normalisation one (`hS`, which must produce `1/√(2ⁿ)` through `SExpr.evalF`'s `.re`-taking
     `sqrt` arm) is exactly the kind that can be quietly unsatisfiable.  At `base = 0`, `n = 1`,
     `dim = 1` all four are discharged, so the row is a theorem about an inhabited hypothesis set. -/
@@ -119,9 +119,9 @@ theorem nparH_row_is_satisfiable (de : DefEnv) (F : Nat) :
 
 /-! ## §12 `hLayerCollapsed` — a Σ with a relative phase
 
-This is NOT `nparH` again.  `nparH`'s Σ is a UNIFORM superposition over a band and §14d maps it
-onto `Ex1.uniformBand`.  This one is `n` `H`s on ONE wire, and its `ensures` carries `hIter`, whose
-odd branch is `(-1)^(v*b)/√2` — a RELATIVE phase inside the Σ, which the density genuinely sees.
+This is not `nparH` again.  `nparH`'s Σ is a uniform superposition over a band and §14d maps it
+onto `Ex1.uniformBand`.  This one is `n` `H`s on one wire, and its `ensures` carries `hIter`, whose
+odd branch is `(-1)^(v*b)/√2` — a relative phase inside the Σ, which the density genuinely sees.
 
 The mathematics is `H² = I`: the whole claim is that `H^n` is `I` at even `n` and `H` at odd `n`,
 and `hIter` is exactly that case split written in the `.prog`. -/
@@ -139,13 +139,13 @@ theorem hLayer_ensures : hLayerReq.ensures
         (.smul (.app "hIter" [.var "n", .var "v", .var "b"])
           (.w (.ketE (.var "b") (.one .q (.var "base")))))) } := rfl
 
-/-- **`hLayerCollapsed`'s BODY IS `n` `H`s ON THE SAME WIRE** — note `H(base)`, not
+/-- **`hLayerCollapsed`'s body is `n` `H`s on the same wire** — note `H(base)`, not
     `H(base+i)`: the loop binder does not reach the gate. -/
 theorem hLayer_body :
     (primerGadgets.find? (fun d => d.name == "hLayerCollapsed")).map GadgetDef.body
       = some (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "base"))) := rfl
 
-/-- …and it lowers to `n` copies of the SAME `embedU`. -/
+/-- …and it lowers to `n` copies of the same `embedU`. -/
 theorem hLayer_lower (dim : Nat) (env : VarEnv) (g off : Nat) :
     (FormalRV.QParam.elabAt primerGadgets [] (g + 2) env
         (Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.var "base")))).toBaseCom [] dim env off
@@ -158,7 +158,7 @@ theorem hLayer_lower (dim : Nat) (env : VarEnv) (g off : Nat) :
 
 /-! ### §12b The value step — the parsed `hIter` is the parity case split
 
-`hIter` is NOT recursive (unlike `djF`), so there is no fuel bound to carry — but it CALLS
+`hIter` is not recursive (unlike `djF`), so there is no fuel bound to carry — but it calls
 `delta`, so it costs two `.app` levels rather than one.  That is why the statements below are at
 `F + 2`. -/
 
@@ -205,7 +205,7 @@ theorem hctx_v (c : Ctx) (p q r : ℂ) :
 theorem hctx_b (c : Ctx) (p q r : ℂ) :
     ({ c with vars := [("n",p),("v",q),("b",r)] ++ c.vars } : Ctx).lookupVar "b" = r := rfl
 
-/-- **`delta` IS THE KRONECKER DELTA**, over any argument expressions with known values. -/
+/-- **`delta` is the Kronecker delta**, over any argument expressions with known values. -/
 theorem delta_value_gen (F : Nat) (c : Ctx) (xE yE : SExpr) (x y : Nat)
     (hx : SExpr.evalF primerDefs F c xE = (x : ℂ))
     (hy : SExpr.evalF primerDefs F c yE = (y : ℂ)) :
@@ -223,11 +223,11 @@ theorem delta_value (F : Nat) (c : Ctx) (x y : Nat) :
       = (if x = y then (1 : ℂ) else 0) :=
   delta_value_gen F c _ _ x y (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
 
-/-- **THE PARSED `hIter` IS THE PARITY CASE SPLIT — stated as the FILE writes it.**
+/-- **The parsed `hIter` is the parity case split — stated as the file writes it.**
 
 No case analysis here: the theorem is the `.prog` expression with its three sub-values named, so a
 row that consumes it does the splitting.  Two `.app` levels (`hIter` calls `delta`), hence
-`F + 2`; but `hIter` is NOT recursive, so unlike `djF` there is no fuel BOUND to carry. -/
+`F + 2`; but `hIter` is not recursive, so unlike `djF` there is no fuel bound to carry. -/
 theorem hIter_value_gen (F : Nat) (c : Ctx) (nE vE bE : SExpr) (N v b : Nat)
     (hnE : SExpr.evalF primerDefs (F + 1) c nE = ((N : Nat) : ℂ))
     (hvE : SExpr.evalF primerDefs (F + 1) c vE = ((v : Nat) : ℂ))
@@ -240,7 +240,7 @@ theorem hIter_value_gen (F : Nat) (c : Ctx) (nE vE bE : SExpr) (N v b : Nat)
   set c' : Ctx :=
     { c with vars := [("n", ((N : Nat) : ℂ)), ("v", ((v : Nat) : ℂ)), ("b", ((b : Nat) : ℂ))]
                ++ c.vars } with hc'
-  -- FUEL-GENERAL: `delta` is called one level down, so a fuel-`F+1`-only fact does not reach it.
+  -- Fuel-general: `delta` is called one level down, so a fuel-`F+1`-only fact does not reach it.
   have hnv : ∀ G, SExpr.evalF primerDefs G c' (SExpr.var "n") = ((N : Nat) : ℂ) :=
     fun _ => valN_var _ _ _ _ _ (hctx_n c _ _ _)
   have hvv : ∀ G, SExpr.evalF primerDefs G c' (SExpr.var "v") = ((v : Nat) : ℂ) :=
@@ -333,18 +333,18 @@ theorem hIter_value (F : Nat) (c : Ctx) (N v b : Nat) :
 /-! ### §12c `hLayerCollapsed` meets its spec -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
-/-- **`n` `H`s ON ONE WIRE MEET THE CORPUS SPEC**, ∀ `dim`, ∀ `n`, ∀ `v < 2`.
+/-- **`n` `H`s on one wire meet the corpus spec**, ∀ `dim`, ∀ `n`, ∀ `v < 2`.
 
 The whole content is `H² = I`: `BasisAsc.c_eval_hRepeat` (`Basis/AscProductBasis`) gives the
 channel as `I` at even `n` and `H` at odd `n`, and §12b's `hIter_value` says the parsed
 coefficients are exactly that case split.
 The row matches them.
 
-Not a Σ like `nparH`'s: this one carries a RELATIVE phase, `(-1)^(v*b)/√2`, which the density
+Not a Σ like `nparH`'s: this one carries a relative phase, `(-1)^(v*b)/√2`, which the density
 does see. `v < 2` is what makes `(-1)^v` and `Nat.testBit v 0` agree — the binder earns its keep
 here exactly as it did in `kickbackCX`. -/
 theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
-    -- FUEL-GENERAL, all three: the Σ re-reads them one level down.  A var lookup consumes no
+    -- Fuel-general, all three: the Σ re-reads them one level down.  A var lookup consumes no
     -- fuel, so this costs nothing to state and a fuel-specific version simply would not reach.
     (hBv : ∀ (G : Nat) (z : ℂ), SExpr.evalF primerDefs G (c.withVar "v" z) (SExpr.var "base")
             = ((B : Nat) : ℂ))
@@ -366,7 +366,7 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
   rw [show toN (SExpr.evalF primerDefs (F + 2) c (SExpr.lit 2)) = 2 from by
         simp [SExpr.evalF, toN, toI]] at hjv
   set cc : Ctx := c.withVar "v" ((jv : Nat) : ℂ) with hcc
-  -- the ASSUMES basis state
+  -- the assumes basis state
   have hpre : Ket.toVec primerDefs (F + 2) cc dim
         (.w (.ketE (.var "v") (.one .q (.var "base"))))
       = f_to_vec dim (setAt (fun _ => false) B (Nat.testBit jv 0)) := by
@@ -413,7 +413,7 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
         • f_to_vec dim (setAt (fun _ => false) B (Nat.testBit 1 0)) + 0) := by
     rw [toVec_sum, show toN (SExpr.evalF primerDefs (F + 2) cc (SExpr.lit 2)) = 2 from by
           simp [SExpr.evalF, toN, toI]]
-    -- `toVec_sum`'s `(j : ℂ)` coerces the LIST; `map_flatMap_singleton` turns it back into a
+    -- `toVec_sum`'s `(j : ℂ)` coerces the list; `map_flatMap_singleton` turns it back into a
     -- map over ℕ, and it must go through `simp` (the `do`-notation form is not syntactically a
     -- `flatMap`).  Same trap as Rail §14d's.
     rw [show List.range 2 = [0, 1] from rfl]
@@ -451,7 +451,7 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
 
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
-/-- **THE ANTI-VACUITY WITNESS.**  All five hypotheses are inhabited at `base = 0`, `n = 1`,
+/-- **The anti-vacuity witness.**  All five hypotheses are inhabited at `base = 0`, `n = 1`,
     `dim = 1`.  `n = 1`, not `0`: at `n = 0` the channel is the empty fold and the row would hold
     for the trivial reason, exercising neither `H` nor the odd branch of `hIter`. -/
 theorem hLayer_row_is_satisfiable (F : Nat) :

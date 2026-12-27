@@ -75,20 +75,20 @@ theorem Frames_foldMap (Bw : Nat) (Fc : Nat → BasisFn → BasisFn) :
       exact Frames_comp Bw (foldMap Fc n) (Fc n)
         (ih (fun k hk => hFc k (Nat.lt_succ_of_lt hk))) (hFc n (Nat.lt_succ_self n)) g s b hs
 
-/-- **THE n-FOLD MIXTURE LEDGER.**
+/-- **The n-fold mixture ledger.**
 
 If trip `k` (for `k < n`) is a mixture ledger of width `w k` at the abutting base
 `base + bandOffset w k`, and every such trip's bit-action fixes the wires below `Bw ≤ base`, then
-the whole `unrollAsc`-shaped fold is a mixture ledger of the SUMMED width, with the composed action.
+the whole `unrollAsc`-shaped fold is a mixture ledger of the summed width, with the composed action.
 
 This is the loop rule the measuring `for` loops need: `MxLC_seq'` gives two trips, this gives `n`.
-Induction on `n`, peeling the LAST trip (`unrollAsc`'s good end).
+Induction on `n`, peeling the last trip (`unrollAsc`'s good end).
 
-THE PER-TRIP HYPOTHESES ARE BOUNDED BY `n`, AND THAT IS NOT COSMETIC.  The first version asked
-for them at EVERY `k`.  That is unusable: a real loop's widths are `Nat`-truncated past its trip
+The per-trip hypotheses are bounded by `n`, and that is not cosmetic.  The first version asked
+for them at every `k`.  That is unusable: a real loop's widths are `Nat`-truncated past its trip
 range — `gLoop2`'s trip `k` has width `2*(D-3-k)+3`, which stops shrinking at `k = D-3` and then
 makes `bandOffset` grow without bound, so the unbounded form demands ledgers that overflow `dim`
-and cannot be supplied.  Caught by trying to USE the lemma, not by reading it. -/
+and cannot be supplied.  Caught by trying to use the lemma, not by reading it. -/
 theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
     (Fc : Nat → BasisFn → BasisFn) (w : Nat → Nat)
     (hBw : Bw ≤ base) :
@@ -126,11 +126,11 @@ theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
 /-! ## §2b The shape a lowered `for` loop actually lands on
 
 §2 states the ledger over `(List.range n).foldl …`.  But `ExE_Loops.toBaseCom_unrollAsc` — the
-lemma that lowers a `.prog` `for` loop cell by cell — emits `comAsc`, a RECURSIVE definition.  The
+lemma that lowers a `.prog` `for` loop cell by cell — emits `comAsc`, a recursive definition.  The
 two are equal, and the bridge belongs here rather than in any one lane's file: every measuring loop
 row needs it. -/
 
-/-- `comAsc` IS the left fold.  One induction, pure list algebra. -/
+/-- `comAsc` is the left fold.  One induction, pure list algebra. -/
 theorem comAsc_eq_foldl {dim : Nat} (cell : Nat → BaseCom dim) :
     ∀ n, comAsc cell n
       = (List.range n).foldl (fun acc k => Com.useq acc (cell k)) Com.cskip := by
@@ -142,7 +142,7 @@ theorem comAsc_eq_foldl {dim : Nat} (cell : Nat → BaseCom dim) :
       rw [ih]
       simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
-/-- **THE n-FOLD LEDGER, AT THE LOWERING'S OWN SHAPE.**  `MxLC_foldl` restated over
+/-- **The n-fold ledger, at the lowering's own shape.**  `MxLC_foldl` restated over
 `comAsc`, so a row can go straight from `toBaseCom_unrollAsc` to the ledger with no shape step. -/
 theorem MxLC_comAsc {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
     (Fc : Nat → BasisFn → BasisFn) (w : Nat → Nat)
@@ -154,7 +154,7 @@ theorem MxLC_comAsc {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
   exact MxLC_foldl Bw base cell Fc w hBw n hFc hcell
 /-! ## §3 Controls -/
 
-/-- **CONTROL (1) — THE ZERO-TRIP LOOP IS THE IDENTITY LEDGER.**  A loop with no trips writes no
+/-- **Control (1) — the zero-trip loop is the identity ledger.**  A loop with no trips writes no
 record slots and leaves the state alone, so the fold's width is `0` and its action is `id`.  If the
 base case were wrong every loop row would inherit the error. -/
 theorem MxLC_foldl_zero {dim : Nat} (base : Nat) (cell : Nat → BaseCom dim)
@@ -164,12 +164,12 @@ theorem MxLC_foldl_zero {dim : Nat} (base : Nat) (cell : Nat → BaseCom dim)
   rw [bandOffset_zero, bandMix_zero]
   rfl
 
-/-- **CONTROL (2) — THE BANDS REALLY ABUT AT `gLoop2`'s LAYOUT.**  Trip `u` writes `2(D-1-u)-1`
+/-- **Control (2) — the bands really abut at `gLoop2`'s layout.**  Trip `u` writes `2(D-1-u)-1`
 slots at `u*(2D-2-u)`; the next trip's base is the previous base plus the previous width.  Checked
 at a concrete `D` so the arithmetic in the module docstring's §1 is not merely asserted. -/
 theorem gLoop2_bands_abut (D u : Nat) (hu : u + 1 < D) :
     u * (2 * D - 2 - u) + (2 * (D - 1 - u) - 1) = (u + 1) * (2 * D - 2 - (u + 1)) := by
-  -- `omega` is linear and `ring_nf` cannot see through Nat subtraction, so CLEAR the
+  -- `omega` is linear and `ring_nf` cannot see through Nat subtraction, so clear the
   -- subtractions first: with `u + 1 < D` write `D = u + s + 2` and every term is a sum.
   obtain ⟨s, rfl⟩ : ∃ s, D = u + s + 2 := ⟨D - u - 2, by omega⟩
   have e1 : 2 * (u + s + 2) - 2 - u = u + 2 * s + 2 := by omega

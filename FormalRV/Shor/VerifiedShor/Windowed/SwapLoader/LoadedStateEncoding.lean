@@ -21,20 +21,20 @@ open FormalRV.Framework (Gate update)
 /-! ## Windowed loaded-state encoding
 
 **Critical layout fact**: the windowed selected-add gate's Cuccaro
-workspace (positions `[2, 2 + 2*bits + 1]`) OVERLAPS with the
+workspace (positions `[2, 2 + 2*bits + 1]`) overlaps with the
 `encodeDataZeroAnc` data register (positions `[0, bits)`) whenever
 `bits ≥ 3`. Specifically, positions `[2, bits)` are simultaneously
-data-register bits (containing `x`) AND Cuccaro workspace bits
+data-register bits (containing `x`) and Cuccaro workspace bits
 (expected to be `c_in`/`a`/`b` initialization).
 
 **Consequence for the bridge**: a CX-based copy loader leaves `x`'s
 bits in the data register (positions `[0, bits)`). When the selected-add
 gate then runs, it reads stale `x`-bits as Cuccaro workspace,
-corrupting the multiply-add. So copy-based loading CANNOT bridge to
+corrupting the multiply-add. So copy-based loading cannot bridge to
 the `windowed2SelectedAddGate` correctness.
 
 **The correct bridge** requires a SWAP-based adapter (analogous to
-`encode_to_mult_adapter`) that MOVES `x`'s bits from data positions
+`encode_to_mult_adapter`) that moves `x`'s bits from data positions
 to window-bit positions, leaving the data register zero: the
 SWAP-based loader below.
 
@@ -196,7 +196,7 @@ Source positions follow `encodeDataZeroAnc`'s big-endian convention,
 matching the same indexing used by `windowedLoadAdapter` (the
 CX copy loader).
 
-Unlike the CX loader, the data positions are CLEARED after the swap
+Unlike the CX loader, the data positions are cleared after the swap
 (they hold whatever the ancilla positions held before, typically 0). -/
 noncomputable def windowedSwapLoadAdapter
     (bits : Nat) (b0Idx b1Idx : Nat → Nat) : Nat → Gate

@@ -85,7 +85,7 @@ def mulInputAccOf (A : Adder) (w bits numWin acc₀ y : Nat) : Nat → Bool :=
 /-! ## §3. Stage 1 — the generalized pass (nonzero initial accumulator).
 
 The existing `stepInv_step` is start-value-agnostic (it advances `StepInv`
-from ANY partial sum `s`), so the generalization only needs a new INIT (the
+from any partial sum `s`), so the generalization only needs a new init (the
 invariant at partial sum `acc₀`) and a replayed fold. -/
 
 /-- **Invariant initialization at `acc₀`.**  `mulInputAccOf` satisfies the
@@ -114,7 +114,7 @@ theorem stepInv_init_acc (A : Adder) (w bits numWin acc₀ y : Nat)
     exact decodeReg_eq_mod_of_testBit _ bits acc₀ _
       (fun i hi => writeReg_at _ bits acc₀ _ hinj i hi)
 
-/-- **The generalized fold.**  From ANY state `f` satisfying the invariant with
+/-- **The generalized fold.**  From any state `f` satisfying the invariant with
     partial sum `acc₀`, running the first `n ≤ numWin` window-steps yields the
     invariant with partial sum `acc₀ + Σ_{k<n} a·(2^w)^k·windowₖ(y)`.
     (Reuses the existing start-value-agnostic `stepInv_step` verbatim.) -/
@@ -166,7 +166,7 @@ theorem stepInv_full_pass (A : Adder) (w bits a numWin y acc₀ : Nat)
   rw [hsum] at hfold
   exact hfold
 
-/-- **Stage 1 HEADLINE — generalized-pass VALUE theorem.**  For ANY adder `A`,
+/-- **Stage 1 headline — generalized-pass value theorem.**  For any adder `A`,
     the windowed multiplier run from an invariant state whose accumulator
     holds partial sum `acc₀` leaves `(acc₀ + a·y) mod 2^bits` in the
     accumulator. -/
@@ -199,15 +199,15 @@ theorem mulInputAccOf_correct (A : Adder) (w bits a numWin acc₀ y : Nat)
 
 The acc₀ machinery above is the start-accumulator-agnostic Boolean characterization of
 the windowed multiplier — exactly what a QState coset lift needs (the gate acting on an
-ARBITRARY accumulator value, so it can be summed over a coset's runway).  Like the
-from-0 fold, it generalizes to an arbitrary per-window table `Tfam` for free: the INIT
-(`stepInv_init_acc`) is table-INDEPENDENT and `stepInv_stepT` is start-value-agnostic, so
+arbitrary accumulator value, so it can be summed over a coset's runway).  Like the
+from-0 fold, it generalizes to an arbitrary per-window table `Tfam` for free: the init
+(`stepInv_init_acc`) is table-independent and `stepInv_stepT` is start-value-agnostic, so
 the only change is folding `stepInv_stepT` (table `Tfam n`) instead of `stepInv_step`.
 The reduced coset multiplier (`Tfam := tableValue a N w`) consumes this. -/
 
-/-- **Table-generic generalized fold.**  From ANY state `f` with partial sum `acc₀`,
+/-- **Table-generic generalized fold.**  From any state `f` with partial sum `acc₀`,
     running `n ≤ numWin` table-generic window-steps yields the invariant with partial
-    sum `acc₀ + Σ_{k<n} Tfam k (windowₖ(y))`.  (Reuses the table-INDEPENDENT init and the
+    sum `acc₀ + Σ_{k<n} Tfam k (windowₖ(y))`.  (Reuses the table-independent init and the
     start-value-agnostic `stepInv_stepT`; `stepInv_fold_acc` is the standard-table instance.) -/
 theorem stepInv_foldT_acc (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat)
     (numWin y acc₀ : Nat) (hw : 0 < w)
@@ -340,7 +340,7 @@ theorem accYSwap_apply (A : Adder) (w bits : Nat) (g : Nat → Bool)
     unfold cxCascade
     exact applyNat_cx_cascade_frame (A.augendIdx (1 + 2 * w))
       (fun i => 1 + 2 * w + A.span bits + i) g bits p hp
-  -- Cascade 2 (y → acc): each accumulator wire XORs in the UPDATED y-bit.
+  -- Cascade 2 (y → acc): each accumulator wire XORs in the updated y-bit.
   have hg2_at : ∀ k, k < bits →
       g2 (A.augendIdx (1 + 2 * w) k)
         = xor (g1 (A.augendIdx (1 + 2 * w) k)) (g1 (1 + 2 * w + A.span bits + k)) := by
@@ -356,7 +356,7 @@ theorem accYSwap_apply (A : Adder) (w bits : Nat) (g : Nat → Bool)
     unfold cxCascade
     exact applyNat_cx_cascade_frame (fun i => 1 + 2 * w + A.span bits + i)
       (A.augendIdx (1 + 2 * w)) g1 bits p hp
-  -- Cascade 3 (acc → y): each y-wire XORs in the UPDATED accumulator bit.
+  -- Cascade 3 (acc → y): each y-wire XORs in the updated accumulator bit.
   have hg3_at : ∀ k, k < bits →
       Gate.applyNat (cxCascade (A.augendIdx (1 + 2 * w))
           (fun i => 1 + 2 * w + A.span bits + i) bits) g2
@@ -374,7 +374,7 @@ theorem accYSwap_apply (A : Adder) (w bits : Nat) (g : Nat → Bool)
     exact applyNat_cx_cascade_frame (A.augendIdx (1 + 2 * w))
       (fun i => 1 + 2 * w + A.span bits + i) g2 bits p hp
   refine ⟨?_, ?_, ?_⟩
-  · -- The accumulator wire ends holding the ORIGINAL y-bit.
+  · -- The accumulator wire ends holding the original y-bit.
     intro i hi
     rw [hg3_frame _ (fun k hk => haug_ne_y i k hi hk),
         hg2_at i hi,
@@ -382,7 +382,7 @@ theorem accYSwap_apply (A : Adder) (w bits : Nat) (g : Nat → Bool)
         hg1_at i hi]
     cases g (A.augendIdx (1 + 2 * w) i) <;>
       cases g (1 + 2 * w + A.span bits + i) <;> rfl
-  · -- The y-wire ends holding the ORIGINAL accumulator bit.
+  · -- The y-wire ends holding the original accumulator bit.
     intro i hi
     rw [hg3_at i hi,
         hg2_frame _ (fun k hk => hy_ne_aug i k hi hk),
@@ -399,8 +399,8 @@ theorem accYSwap_apply (A : Adder) (w bits : Nat) (g : Nat → Bool)
 
 /-! ## §5. The composable I/O shape: `MulReady`.
 
-The state shape that the in-place multiplier both CONSUMES and PRODUCES:
-off the adder block the state IS `mulInputOf` (ctrl set, lookup zone clean,
+The state shape that the in-place multiplier both consumes and produces:
+off the adder block the state is `mulInputOf` (ctrl set, lookup zone clean,
 `y` encoded in the y-register), and inside the block the addend register,
 the accumulator, and the adder ancillas are all clean.  Because the output
 shape equals the input shape (with the new y-value), in-place multiplies
@@ -408,7 +408,7 @@ compose by induction — this is why Stage 3 proves full state restoration,
 not just a decode. -/
 
 /-- The in-place multiplier's input/output contract: a `mulInputOf`-shaped
-    state with y-register value `y` and a CLEAN block. -/
+    state with y-register value `y` and a clean block. -/
 def MulReady (A : Adder) (w bits numWin y : Nat) (f : Nat → Bool) : Prop :=
   (∀ p, ¬ inBlock (1 + 2 * w) (A.span bits) p →
       f p = mulInputOf A w bits numWin y p)
@@ -448,7 +448,7 @@ The Gidney `modMultInPlace` algorithm at the windowed level, mod `2^bits`:
 
 On a `MulReady` state with y-value `y`:  pass 1 puts `a·y mod 2^bits` in the
 accumulator; the swap moves it into the y-register (leaving `y` in the
-accumulator); pass 2 — the STAGE-1 GENERALIZED pass, initial accumulator `y`,
+accumulator); pass 2 — the stage-1 generalized pass, initial accumulator `y`,
 multiplier register `a·y mod 2^bits` — adds `(2^bits − ainv)·(a·y)`, and
 `y·(1 − ainv·a) ≡ 0 (mod 2^bits)` clears the accumulator. -/
 
@@ -459,13 +459,13 @@ def windowedMulInPlace (A : Adder) (w bits a ainv numWin : Nat) : Gate :=
     (Gate.seq (windowedMulCircuitOf A w bits a numWin) (accYSwap A w bits))
     (windowedMulCircuitOf A w bits (2 ^ bits - ainv) numWin)
 
-/-- **Stage 3 HEADLINE — in-place windowed multiplication, full state
-    restoration.**  For ANY adder `A` whose accumulator positions are pairwise
+/-- **Stage 3 headline — in-place windowed multiplication, full state
+    restoration.**  For any adder `A` whose accumulator positions are pairwise
     distinct, with `numWin·w = bits` (the y-register exactly matches the
     accumulator width) and `a·ainv ≡ 1 (mod 2^bits)`: the in-place multiplier
     maps any `MulReady` state with y-value `y < 2^bits` to the `MulReady`
     state with y-value `(a·y) mod 2^bits` — accumulator, addend register, and
-    ancillas all returned CLEAN, everything off the y-register restored.  The
+    ancillas all returned clean, everything off the y-register restored.  The
     output shape equals the input shape, so in-place multiplies compose. -/
 theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
     (hw : 0 < w) (hbits : numWin * w = bits) (hy : y < 2 ^ bits)
@@ -517,11 +517,11 @@ theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
   -- ── The swap: accumulator ↔ y-register ────────────────────────────────
   obtain ⟨hsw_acc, hsw_y, hsw_fr⟩ := accYSwap_apply A w bits s1 hinj
   rw [← hs2def] at hsw_acc hsw_y hsw_fr
-  -- s2 is a window-step-invariant state for the SECOND pass: y-register
+  -- s2 is a window-step-invariant state for the second pass: y-register
   -- value a·y mod 2^bits, partial sum (initial accumulator) y.
   have h2 : StepInv A w bits numWin (a * y % 2 ^ bits) y s2 := by
     refine ⟨?_, ?_, ?_, ?_⟩
-    · -- (F): off-block, s2 IS the fresh input with y-value a·y mod 2^bits.
+    · -- (F): off-block, s2 is the fresh input with y-value a·y mod 2^bits.
       intro p hp
       by_cases hpy : ∃ i, i < bits ∧ p = 1 + 2 * w + A.span bits + i
       · obtain ⟨i, hi, rfl⟩ := hpy
@@ -591,7 +591,7 @@ theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
 Because Stage 3 returns the state to the `MulReady` shape, in-place multiplies
 compose by induction: `k` of them compute `y ← (Π aₖ)·y mod 2^bits`.  The
 modular-exponentiation instance takes `aₖ := g^((2^wE)^k · windowₖ(e))` for a
-CLASSICAL exponent `e`; then `Π aₖ = g^e` by the windowed digit expansion. -/
+classical exponent `e`; then `Π aₖ = g^e` by the windowed digit expansion. -/
 
 /-- The `n`-fold in-place multiply by the constants `as 0, …, as (n−1)`
     (with inverses `ainvs k`). -/
@@ -601,10 +601,10 @@ def windowedMulInPlaceSeq (A : Adder) (w bits numWin : Nat)
     (fun g k => Gate.seq g (windowedMulInPlace A w bits (as k) (ainvs k) numWin))
     Gate.I
 
-/-- **Stage 4 HEADLINE — the in-place product chain.**  `n` in-place windowed
+/-- **Stage 4 headline — the in-place product chain.**  `n` in-place windowed
     multiplies by invertible constants `as k` compute
     `y ← (Π_{k<n} as k)·y mod 2^bits`, returning to the `MulReady` shape
-    (clean accumulator/ancillas) after EVERY round — the composition is by
+    (clean accumulator/ancillas) after every round — the composition is by
     induction on `n`, using Stage 3's full state restoration. -/
 theorem windowedMulInPlaceSeq_correct (A : Adder) (w bits numWin : Nat)
     (as ainvs : Nat → Nat) (y : Nat)
@@ -648,17 +648,17 @@ theorem windowedMulInPlaceSeq_correct (A : Adder) (w bits numWin : Nat)
     rw [← hval]
     exact hstep
 
-/-- **The in-place windowed modular exponentiation, CLASSICAL exponent.**
+/-- **The in-place windowed modular exponentiation, classical exponent.**
     One in-place multiply per exponent window `k < nE`, by the constant
     `g^((2^wE)^k · windowₖ(e))` (the `k`-th windowed factor of `g^e`).
-    The quantum-selected version — windows READ from an exponent register via
+    The quantum-selected version — windows read from an exponent register via
     `expWindowPassOf`-style selection — is the documented next step. -/
 def windowedExpInPlace (A : Adder) (w bits numWin wE nE g e : Nat)
     (ainvs : Nat → Nat) : Gate :=
   windowedMulInPlaceSeq A w bits numWin
     (fun k => g ^ ((2 ^ wE) ^ k * WindowedArith.window wE e k)) ainvs nE
 
-/-- **Stage 4 instance — in-place windowed MODEXP value theorem (classical
+/-- **Stage 4 instance — in-place windowed modexp value theorem (classical
     exponent).**  For `e < (2^wE)^nE`, the chain of per-window in-place
     multiplies computes `y ← g^e·y mod 2^bits`: the windowed factors multiply
     out to `g^e` by the base-`2^wE` digit expansion of `e`. -/

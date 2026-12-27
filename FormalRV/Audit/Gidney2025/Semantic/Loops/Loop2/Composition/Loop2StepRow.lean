@@ -61,7 +61,7 @@ theorem l2sMap2_eq_shift (dlogBase m cl modulus : Nat) :
         (Gate.applyNat (shiftGate dlogBase (cP2 m (l2P (m + 2) cl modulus))) g))) = _
   exact cB2_shift dlogBase m (l2P (m + 2) cl modulus)
 
-/-- **THE WHOLE GADGET'S MAP IS THE SHIFT OF ONE BASE-ZERO MAP.** -/
+/-- **The whole gadget's map is the shift of one base-zero map.** -/
 theorem l2sMap_eq_shift (dlogBase m cl modulus : Nat) :
     (fun f => l2sMap2 dlogBase m cl modulus (l2sMap1 dlogBase m cl modulus f))
       = shiftMap dlogBase
@@ -71,7 +71,7 @@ theorem l2sMap_eq_shift (dlogBase m cl modulus : Nat) :
 
 /-! ## §2 The two statements, composed, are `loop2Step`
 
-`Loop2Arith` did the arithmetic and was NUMERICALLY VALIDATED FIRST (173,712 states, 498
+`Loop2Arith` did the arithmetic and was numerically validated first (173,712 states, 498
 settings, 0 mismatches, four mutation controls rejecting).  §2 says the two `Nat` functions it
 names are the ones this circuit actually computes. -/
 
@@ -86,7 +86,7 @@ theorem wideCond_is_l2fix (m cl modulus Y : Nat) :
     wideCond m (l2P (m + 2) cl modulus) Y = l2fixNat cl modulus Y (m + 2) :=
   l2fix_is_condAdd cl modulus Y (m + 2)
 
-/-- **THE WHOLE GADGET'S DATA MAP, AT BASE ZERO, IS `loop2Step`.** -/
+/-- **The whole gadget's data map, at base zero, is `loop2Step`.** -/
 theorem l2sBoth_state (m cl modulus x : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
     cB2 m (l2P (m + 2) cl modulus) (cB1 m (l2D (m + 2) cl modulus) (adder_input_F (m + 4) 0 x))
@@ -94,16 +94,16 @@ theorem l2sBoth_state (m cl modulus x : Nat)
   rw [cB1_wide, cB2_wide, wideCond_is_l2fix, wideAdd_is_l2sub m cl modulus x hthr]
   rfl
 
-/-- **THE STEP'S DATA MAP AT *ANY* REGISTER WIDTH** — the width-generic twin of
+/-- **The step's data map at *any* register width** — the width-generic twin of
 `l2sBoth_state`, and the form `gLoop2` needs.
 
-WHY THE FIXED-WIDTH VERSION CANNOT SERVE THE LOOP.  `gLoop2` runs `gLoop2Step` at
-DECREASING widths `n = D-1-u` inside a register of FIXED width `D`, so every trip but the first
-acts on a register WIDER than its own `n`.  `gLoop2Step`'s own row is stated at exactly `m+4`
-and its binder `∀ x < 2^(n+2)` is its OWN register's width — the loop feeds it larger values, so
+Why the fixed-width version cannot serve the loop.  `gLoop2` runs `gLoop2Step` at
+decreasing widths `n = D-1-u` inside a register of fixed width `D`, so every trip but the first
+acts on a register wider than its own `n`.  `gLoop2Step`'s own row is stated at exactly `m+4`
+and its binder `∀ x < 2^(n+2)` is its own register's width — the loop feeds it larger values, so
 the row cannot be cited trip by trip.  This lemma is the way round: `cB1_wideAt`/`cB2_wideAt`
 give the two halves at any `W ≥ m+3`, so the composite map is `loop2StepNat` at every width.
-NOTHING about the CIRCUIT changes — only the width the map is read at. -/
+Nothing about the circuit changes — only the width the map is read at. -/
 theorem l2sBoth_state_at (m cl modulus x W : Nat) (hW : m + 3 ≤ W)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
     cB2 m (l2P (m + 2) cl modulus) (cB1 m (l2D (m + 2) cl modulus) (adder_input_F W 0 x))
@@ -113,7 +113,7 @@ theorem l2sBoth_state_at (m cl modulus x W : Nat) (hW : m + 3 ≤ W)
       wideCond_is_l2fix, wideAdd_is_l2sub m cl modulus x hthr]
   rfl
 
-/-- **THE FIXED-WIDTH ROW IS THE `W := m+4` INSTANCE.**  So the generalisation is strict and
+/-- **The fixed-width row is the `W := m+4` instance.**  So the generalisation is strict and
 nothing downstream of `l2sBoth_state` needs re-proving. -/
 theorem l2sBoth_state_at_extends (m cl modulus x : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) :
@@ -123,7 +123,7 @@ theorem l2sBoth_state_at_extends (m cl modulus x : Nat)
 
 /-! ## §3 The data map at the offset — §2 transported by `shiftMap` -/
 
-/-- **THE GADGET'S DATA MAP, AT EVERY TARGET WIRE OF THE STRIDED BAND.** -/
+/-- **The gadget's data map, at every target wire of the strided band.** -/
 theorem l2Map_target (dlogBase m cl modulus xv j : Nat)
     (hthr : l2thrNat cl modulus (m + 2) < 2 ^ (m + 2)) (hj : j < m + 4) :
     l2sMap2 dlogBase m cl modulus (l2sMap1 dlogBase m cl modulus
@@ -140,13 +140,13 @@ theorem l2Map_target (dlogBase m cl modulus xv j : Nat)
 
 /-! ## §4 The row
 
-`specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
-SUPPORT fact, not an equality.  Note what the support only asks for — agreement BELOW `cb`,
+`specTriple_of_basis_mixture` is the driver a measuring row needs: what a mixture owes is a
+support fact, not an equality.  Note what the support only asks for — agreement below `cb`,
 which is exactly where the data band lives. -/
 
 qparmspec_def gL2SReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gLoop2Step"
 
-/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- Anti-drift.  `specTriple` reads a missing `ensures` as **False**. -/
 theorem gL2SReq_is_a_full_triple :
     (gL2SReq.assumes.isSome && gL2SReq.ensures.isSome) = true := rfl
 

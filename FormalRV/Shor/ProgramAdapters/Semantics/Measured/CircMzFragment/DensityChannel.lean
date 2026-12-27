@@ -32,7 +32,7 @@ set_option autoImplicit false
 The rule this module exists for: on `dFrag`, with the wire conditions, the density channel of a
 basis state is the `dSem` semantics of the circuit, offset threaded.
 
-Note what is NOT assumed: no `Gate` is named, no `c_equiv` is used, the gadget may contain
+Note what is not assumed: no `Gate` is named, no `c_equiv` is used, the gadget may contain
 measurement-based uncomputation, and — since §7c — it may contain classical feed-forward whose body
 moves amplitude. -/
 theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
@@ -82,9 +82,9 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
           exact cphase_channel_pureOf dim _ _ h1 h2 (by omega) _ f
       all_goals exact absurd hfrag (by simp [dFrag])
   | cif cc bb ihb =>
-      -- THE CONDITIONAL ARM.  `EGate` could not receive this; `dSem` can.
+      -- The conditional arm.  `EGate` could not receive this; `dSem` can.
       -- Reuses `CircMeasuredRailBridge.cif_channel_pureOf`, which is already stated for a
-      -- UNIVERSALLY QUANTIFIED body — the body may move amplitude.
+      -- Universally quantified body — the body may move amplitude.
       intro hfrag aenv env off hs
       obtain ⟨hc, hbs⟩ : cc.eval env aenv < dim ∧ dSafe dim off bb env aenv := hs
       obtain ⟨B, hB, hBv⟩ := ihb hfrag aenv env off hbs
@@ -104,7 +104,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
       intro hfrag aenv env off hs
       cases hmz : isMz (Circ.seq a b) with
       | some q =>
-          -- `off = 0` COMES FROM `dSafe`, and it is forced: see `dSafe`'s docstring and §6c.
+          -- `off = 0` comes from `dSafe`, and it is forced: see `dSafe`'s docstring and §6c.
           have hcell : Circ.seq a b = Circ.mz q := isMz_eq_some hmz
           have h0 : (match isMz (Circ.seq a b) with
                   | some r => off = 0 ∧ off + r.eval env aenv < dim
@@ -263,9 +263,9 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
           (List.range (hi.eval env aenv - lo.eval env aenv))
           (fun k hk g => (hex k (List.mem_range.mp hk)).2 g) Com.cskip f f rfl
   | forRangeDown v hi b ih =>
-      -- NOT a blocker, and measured: `powerProductRelease` — hence `lookupPP`, hence
+      -- Not a blocker, and measured: `powerProductRelease` — hence `lookupPP`, hence
       -- `gLoop3Step` — is a `forRangeDown`.  `toBaseCom` and `dSem` fold it identically (foldl over
-      -- the REVERSED range), and membership is still `k < n`, so the rung stays BOUNDED.
+      -- the reversed range), and membership is still `k < n`, so the rung stays bounded.
       intro hfrag aenv env off hs
       obtain ⟨_, hcell⟩ := hs
       classical
@@ -294,16 +294,16 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
 
 /-! ### §7g. Full coherence on the reversible sub-fragment
 
-Everything else in this module is `pureOf → pureOf` — the channel's computational-basis DIAGONAL.
+Everything else in this module is `pureOf → pureOf` — the channel's computational-basis diagonal.
 §7g is the one place that is not, and it says exactly how far coherence survives.
 
-On the REVERSIBLE sub-fragment the channel is CONJUGATION BY A SINGLE MATRIX, hence determined on
-EVERY density matrix, not just the diagonal.  Off-diagonal entries, relative phases and
+On the reversible sub-fragment the channel is conjugation by a single matrix, hence determined on
+every density matrix, not just the diagonal.  Off-diagonal entries, relative phases and
 superpositions are all carried.
 
-WHY THIS MATTERS FOR HOW THE REST OF THE MODULE IS READ.  It shows the diagonal-only caveat is NOT
+Why this matters for how the rest of the module is read.  It shows the diagonal-only caveat is not
 a property of this column as a whole.  It enters at exactly one place: the `Com.meas` nodes that the
-release cells lower to.  So "we only know the diagonal" is a statement about the MEASURED cells, and
+release cells lower to.  So "we only know the diagonal" is a statement about the measured cells, and
 `dRev` is the boundary. -/
 
 /-- The reversible sub-fragment: `dFrag` minus every construct that lowers to a `Com.meas`.  No
@@ -343,17 +343,17 @@ theorem foldl_useq_conj (dim : Nat) (cell : Nat → BaseCom dim) (mat : Nat → 
       rw [Matrix.conjTranspose_mul]
       simp only [Matrix.mul_assoc]
 
-/-- **THE REVERSIBLE FRAGMENT'S CHANNEL HAS CONJUGATION FORM — ON THE FULL DENSITY MATRIX.**
+/-- **The reversible fragment's channel has conjugation form — on the full density matrix.**
 
-Not `pureOf → pureOf`: this holds for EVERY `rho`.  The channel is a SINGLE Kraus operator, i.e. it
+Not `pureOf → pureOf`: this holds for every `rho`.  The channel is a single Kraus operator, i.e. it
 has no measurement branch — in contrast to the `Com.meas` nodes the release cells lower to.
 
-**WHAT THIS DOES NOT SAY, and an earlier docstring wrongly did.**  It does NOT say `M` is
-UNITARY, and therefore does not by itself say "coherence is fully carried".  There is no wire
+**What this does not say, and an earlier docstring wrongly did.**  It does not say `M` is
+unitary, and therefore does not by itself say "coherence is fully carried".  There is no wire
 hypothesis here, and `uc_eval` is `0` on an out-of-range leaf (`pad_u`, and the `app3` arm is
 literally `0`), so at e.g. `Circ.X (GExpr.lit 99)` with `dim = 4` this theorem is discharged with
 `M = 0` — the zero map, which carries nothing.  `dRev_conjugation_can_be_degenerate` is the control.
-⇒ To conclude coherence at a REAL layout, pair this with the wire conditions (`dSafe`), exactly as
+⇒ To conclude coherence at a real layout, pair this with the wire conditions (`dSafe`), exactly as
 every other theorem in this module does. -/
 theorem dRev_channel_is_conjugation (dim : Nat) : ∀ c : Circ, dRev c = true →
     ∀ (aenv : ArrEnv) (env : VarEnv) (off : Nat),
@@ -474,14 +474,14 @@ theorem dRev_dFrag : ∀ c : Circ, dRev c = true → dFrag c = true := by
   | H _ | measure _ _ | cif _ _ | cifPar _ _ _ _ _ | prim _ _ | call _ _ | forRangeH _ _ _ _ =>
       intro h; exact absurd h (by simp [dRev])
 
-/-- WHERE THE BOUNDARY ACTUALLY FALLS.  `dRev` refuses the three release cells — AND every
+/-- Where the boundary actually falls.  `dRev` refuses the three release cells — and every
 classical-feedback `.cif`, which `dFrag` accepts.
 
-CORRECTED: an earlier version of this claimed `dRev` refuses "the three release cells and
+Corrected: an earlier version of this claimed `dRev` refuses "the three release cells and
 nothing else that `dFrag` accepts", and concluded the diagonal-only scope enters at exactly those
-cells.  That was FALSE.  `dRev` has no `.cif` arm, so it also excludes the compute-bodied
+cells.  That was false.  `dRev` has no `.cif` arm, so it also excludes the compute-bodied
 conditionals of `gLoop4Step` / `gUnloop3Step` — which lower to `Com.meas` too.  The honest statement
-is: conjugation form holds on the MEASUREMENT-FREE fragment; every `Com.meas` node is outside it,
+is: conjugation form holds on the measurement-free fragment; every `Com.meas` node is outside it,
 whether it comes from a release cell or from a feed-forward conditional. -/
 theorem dRev_refuses_measurement_and_feedforward (q : GExpr) :
     dRev (Circ.mz q) = false
@@ -492,8 +492,8 @@ theorem dRev_refuses_measurement_and_feedforward (q : GExpr) :
     ∧ dRev (Circ.CX (GExpr.lit 0) (GExpr.lit 1)) = true :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- THE DEGENERACY CONTROL for `dRev_channel_is_conjugation`: without a wire bound the
-witness matrix can be ZERO, so "conjugation form" is not on its own a coherence claim.  `uc_eval`'s
+/-- The degeneracy control for `dRev_channel_is_conjugation`: without a wire bound the
+witness matrix can be zero, so "conjugation form" is not on its own a coherence claim.  `uc_eval`'s
 three-qubit arm is literally `0` (`uc_eval` in `FormalRV/Core/UnitarySem/UnitarySemantics.lean`), which exhibits it. -/
 theorem dRev_conjugation_can_be_degenerate (dim : Nat) (rho : DensityMat dim) :
     (0 : Square dim) * rho * (0 : Square dim)ᴴ = 0 := by

@@ -105,7 +105,7 @@ theorem tblAcc_congr (tanf : Nat → Nat) (tOff j : Nat) (sel sel' : Nat → Boo
       rw [ih (fun S hS => h S (by omega)), h A (by omega)]
       rfl
 
-/-- **THE THREE BANDS OF THE WHOLE GADGET.**
+/-- **The three bands of the whole gadget.**
 
 Address unchanged; power products back to `|0⟩`; output band XORed with the ANF fold — which is
 `lookupVal`'s model.  Every hypothesis is a conjunct of `lookupPP`'s own `requires` plus the
@@ -147,16 +147,16 @@ theorem lookupPPAct_bands (a W addrBase ppBase posBase posStride tOff addr : Nat
   obtain ⟨_, hout⟩ := FormalRV.Audit.Gidney2025.TableLoop.tbl_outer_fold tanf tOff ppBase posBase
     posStride W hstride hsep (ppAct a addrBase ppBase g) (2 ^ a)
   refine ⟨fun j hj => ?_, fun S hS => ?_, fun j hj => ?_⟩
-  · -- ADDRESS: the release fixes everything below `ppBase`
+  · -- Address: the release fixes everything below `ppBase`
     rw [show lookupPPAct a W addrBase ppBase posBase posStride tOff tanf g (addrBase + j)
         = relAct a addrBase ppBase
             (FormalRV.Audit.Gidney2025.TableLoop.tblAll tanf tOff ppBase posBase posStride W
               (2 ^ a) (ppAct a addrBase ppBase g)) (addrBase + j) from rfl,
       FixesOn_relAct a addrBase ppBase _ (addrBase + j) (by omega)]
     exact htA j hj
-  · -- POWER PRODUCTS: back to |0>
+  · -- Power products: back to |0>
     exact relAct_clears_pp a addrBase ppBase addr S ha hsep2 _ hS htS htA
-  · -- OUTPUT: the XOR of the selected table rows
+  · -- Output: the XOR of the selected table rows
     have hmul : posStride * j < posStride * W := Nat.mul_lt_mul_of_pos_left hj hstride
     rw [show lookupPPAct a W addrBase ppBase posBase posStride tOff tanf g
           (posBase + posStride * j)
@@ -179,7 +179,7 @@ qparmspec_def gLookupPPReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for 
 /-! ### §8a.  One cell of a contiguous band whose base is not `0`.
 
 `BasisRail.writerCells_range_mem` is stated at `Band.range Space.q (lit 0) E` — `lookupPP`'s two
-contiguous bands both start at a VARIABLE (`addrBase`, `ppBase`), so it does not apply.  These are
+contiguous bands both start at a variable (`addrBase`, `ppBase`), so it does not apply.  These are
 its two general-base analogues, proved exactly as `BasisStridedBand.writerCells_strided_mem` is. -/
 
 theorem writerCells_rangeAt_mem (de : DefEnv) (F : Nat) (c : Ctx) (LO HI e : SExpr)
@@ -225,8 +225,8 @@ theorem notMem_strideWires (base st n w : Nat) (h : ∀ i, i < n → w ≠ base 
 
 /-! ## §9.  The row.
 
-`specTriple_of_basis_mixture` is the driver a MEASURING row needs: what a mixture owes is a
-SUPPORT fact, not an equality, and §5 of `LookupPPRow` produces exactly that.  Everything else is
+`specTriple_of_basis_mixture` is the driver a measuring row needs: what a mixture owes is a
+support fact, not an equality, and §5 of `LookupPPRow` produces exactly that.  Everything else is
 §7's three bands, read through the `ensures`' three writer cells. -/
 
 /-- the `assumes`' writer, transcribed from the parse — checked by `lp_assumes`. -/
@@ -328,9 +328,9 @@ theorem valN_toI {de : DefEnv} {fuel : Nat} {c : Ctx} {e : SExpr} {n : Nat}
     (h : SExpr.evalF de fuel c e = (n : ℂ)) : toI (SExpr.evalF de fuel c e) = (n : ℤ) := by
   rw [h]; exact toI_natCast n
 
-/-- the corpus has `evalF_add_nat`/`evalF_mul_nat`/`valN_pow` but NO `sub` — because a `.sub` need not be
+/-- the corpus has `evalF_add_nat`/`evalF_mul_nat`/`valN_pow` but no `sub` — because a `.sub` need not be
 a ℕ.  This is its ℂ-valued analogue, proved exactly as `evalF_add_nat` is (`SExpr.evalF` is compiled by
-well-founded recursion on the fuel, so it does NOT reduce by `show`; the equation lemma plus the
+well-founded recursion on the fuel, so it does not reduce by `show`; the equation lemma plus the
 two sub-values in one `simp only` pass is what works). -/
 theorem evalF_sub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : ℂ)
     (ha : SExpr.evalF de fuel c a = x) (hb : SExpr.evalF de fuel c b = y) :
@@ -339,7 +339,7 @@ theorem evalF_sub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : ℂ)
 
 /-- Every implementation bound is a conjunct of the parsed `requires`.
 
-The hypotheses are only the eight parameter bindings and `dim`'s — i.e. what it MEANS for the
+The hypotheses are only the eight parameter bindings and `dim`'s — i.e. what it means for the
 context to describe this call.  Nothing about wire layout is assumed: it is all read out of
 `gLookupPPReq.requires`, so if the artifact's `requires` is edited this theorem is what breaks. -/
 theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
@@ -387,7 +387,7 @@ theorem lookupPP_bounds_of_requires (fuel : Nat) (cc : Ctx)
         ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (SExpr.var "a"))))
       ≤ toI (SExpr.evalF gDefs fuel cc (SExpr.var "dim")) := h6
   rw [valN_toI (evalF_add_nat _ _ _ _ _ ppBase (2 ^ a) vPB vP2), valN_toI vD] at g6
-  -- (7) THE EXACT-SUBTRACTION CONJUNCT: `(cb + 2^a) - a - 1 ≤ dim`, over ℤ
+  -- (7) the exact-subtraction conjunct: `(cb + 2^a) - a - 1 ≤ dim`, over ℤ
   have hs1 : SExpr.evalF gDefs fuel cc
       (((SExpr.var "cb").add ((SExpr.lit 2).pow (SExpr.var "a"))).sub (SExpr.var "a"))
       = ((cb + 2 ^ a : Nat) : ℂ) - ((a : Nat) : ℂ) :=
@@ -438,7 +438,7 @@ def lpRequires : SProp' :=
                   ((SExpr.var "ppBase").add ((SExpr.lit 2).pow (SExpr.var "a")))
                   (SExpr.var "cb"))))))))
 
-/-- **THE TRANSCRIPTION IS THE FILE.**  Edit `Gidney2025.prog`'s `requires` and THIS line
+/-- **The transcription is the file.**  Edit `Gidney2025.prog`'s `requires` and this line
 goes red before anything downstream does. -/
 theorem lp_requires : gLookupPPReq.requires = lpRequires := rfl
 

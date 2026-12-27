@@ -21,7 +21,7 @@ namespace FormalRV.SQIRPort
 open FormalRV.Framework
 open FormalRV.Framework.BaseUCom
 
-/-- **HEADLINE: Bit-reversal action.** For `i < n`,
+/-- **Headline: Bit-reversal action.** For `i < n`,
 `applySwapsFrom n 0 f i = f (n - 1 - i)`. -/
 theorem applySwapsFrom_apply (n : Nat) (f : Nat → Bool) (i : Nat) (hi : i < n) :
     applySwapsFrom n 0 f i = f (n - 1 - i) := by
@@ -89,7 +89,7 @@ theorem update_congr_lt (n k : Nat) (f g : Nat → Bool) (b : Bool)
   · simp [h]
   · simp [h, hfg i hi]
 
-/-- **HEADLINE: countdown_output congruence on lower n bits.** If `f` and `g`
+/-- **Headline: countdown_output congruence on lower n bits.** If `f` and `g`
 agree on positions `< n`, then `countdown_output n k f = countdown_output n k g`
 for `k ≤ n`. Proof by induction on k. -/
 theorem countdown_output_congr_input (n : Nat) :
@@ -213,7 +213,7 @@ theorem update_n_eval_self (n : Nat) (f : Nat → Bool) (b : Bool) :
     (update f n b) n = b := by
   unfold update; rw [ite_eq_left rfl]
 
-/-- **HEADLINE: Corrected countdownColumn successor entry decomposition.**
+/-- **Headline: Corrected countdownColumn successor entry decomposition.**
 
 For `n ≥ 1`, the `(y, 0)` entry of `countdownColumn (n+1) x` decomposes
 based on the LSB of `y`:
@@ -378,7 +378,7 @@ theorem prod_exp_bits_eq_exp_sum_aux
       field_simp; rw [h_pow_split]; ring
     · rw [ite_eq_right hbk, ite_eq_right hbk]; simp
 
-/-- **HEADLINE: Cumulative extra phase (true branch) = exp.** The
+/-- **Headline: Cumulative extra phase (true branch) = exp.** The
 cumulative extra phase scalar in the true branch of
 `countdownColumn_succ_entry_decomp_corrected` collapses to a single
 complex exponential whose argument is `-π·I · (iqftLowBits n x) / 2^n`.
@@ -453,7 +453,7 @@ theorem inv_sqrt_two_eq_sqrt_two_div_two :
     exact_mod_cast this
   field_simp; linear_combination -h_cast
 
-/-- **HEADLINE: IQFT_matrix mixed successor entry decomposition.**
+/-- **Headline: IQFT_matrix mixed successor entry decomposition.**
 The ideal `IQFT_matrix (n+1)` column entry at `(y, 0)` decomposes
 based on the LSB of `y`, into a leading `√2/2` scalar (with possible
 sign flip from `iqftHighBit n x`) times the n-bit IQFT_matrix column
@@ -541,7 +541,7 @@ theorem IQFT_matrix_succ_entry_decomp_mixed
     · have h_xH_zero : xH = 0 := by omega
       rw [ite_eq_right h_xH, h_xH_zero]; simp; ring
 
-/-- **HEADLINE: Induction step from countdown column to IQFT matrix entry.**
+/-- **Headline: Induction step from countdown column to IQFT matrix entry.**
 Assuming the IH that `countdownColumn n (iqftLowBits n x)` equals
 `IQFT_matrix n · basis_vector (iqftLowBits n x).val`, the entry-level
 column equality lifts from `n` to `n+1`. Proof: rewrite LHS via
@@ -572,7 +572,7 @@ theorem countdownColumn_succ_entry_eq_IQFT_entry
   · rw [ite_eq_right h_lsb, ite_eq_right h_lsb]
     rw [cumulative_extra_phase_true_branch_eq_exp n hn x]
 
-/-- **HEADLINE: Full column theorem.** For all `n ≥ 1` and
+/-- **Headline: Full column theorem.** For all `n ≥ 1` and
 `x : Fin (2^n)`, the recursive `countdownColumn n x` equals the
 ideal IQFT column `IQFT_matrix n · basis_vector (2^n) x.val`. Proof
 by induction on `n`: base case `n = 1` via
@@ -625,7 +625,7 @@ theorem layer_matrix_correctness_iff_countdownColumn (n : Nat) (hn : 0 < n) :
     rw [this]
     rw [← hbf]
 
-/-- **HEADLINE: Arbitrary-n layer matrix correctness.** For all `n ≥ 1`,
+/-- **Headline: Arbitrary-n layer matrix correctness.** For all `n ≥ 1`,
 `uc_eval (real_QFTinv_layer n) = IQFT_matrix n`. Direct corollary of
 `countdownColumn_eq_IQFT_column` via
 `layer_matrix_correctness_iff_countdownColumn`. -/
@@ -728,7 +728,7 @@ theorem bit_reversal_swaps_well_typed (n : Nat) (hn : 0 < n) :
     UCom.WellTyped n (bit_reversal_swaps n : FormalRV.Framework.BaseUCom n) :=
   bit_reversal_swaps_loop_well_typed n hn (n - 0) 0 rfl
 
-/-- **HEADLINE: `real_QFTinv_layer` is well-typed for all `n ≥ 1`.**
+/-- **Headline: `real_QFTinv_layer` is well-typed for all `n ≥ 1`.**
 Combines bit-reversal well-typedness with countdown well-typedness
 via `real_QFTinv_layer_decomp`. -/
 theorem wellTyped_real_QFTinv_layer (n : Nat) (hn : 0 < n) :
@@ -742,7 +742,7 @@ theorem wellTyped_real_QFTinv_layer (n : Nat) (hn : 0 < n) :
 
 The `SQIRPort.real_QFTinv_layer n : BaseUCom n` and
 `Framework.BaseUCom.real_QFTinv_layer (dim := n) n : BaseUCom n`
-are STRUCTURALLY identical (same gate sequence) but differ at the
+are structurally identical (same gate sequence) but differ at the
 auto-generated nested helpers (different namespaces). The bridge
 lemmas below prove their UCom equality by structural induction,
 allowing the SQIRPort correctness theorems to transfer to the
@@ -826,7 +826,7 @@ theorem real_QFTinv_layer_countdown_bridge (n : Nat) :
     conv_rhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown
     rw [inverse_qft_phase_ladder_bridge n k, ih]
 
-/-- **HEADLINE: Top-level bridge for `real_QFTinv_layer`.** Proves
+/-- **Headline: Top-level bridge for `real_QFTinv_layer`.** Proves
 `SQIRPort.real_QFTinv_layer n = Framework.BaseUCom.real_QFTinv_layer n`
 as a `BaseUCom n` equality. This is the key bridge: it lets the
 SQIRPort correctness theorem transfer to the framework def, which
@@ -846,7 +846,7 @@ the `Framework.QPE.QFTinv` (now defined as `real_QFTinv_layer n`).
 They use the bridge lemmas above together with the SQIRPort
 correctness chain. -/
 
-/-- **HEADLINE: Framework QFTinv matrix correctness.** For all `m ≥ 1`,
+/-- **Headline: Framework QFTinv matrix correctness.** For all `m ≥ 1`,
 `uc_eval (QFTinv m : BaseUCom m) = IQFT_matrix m`. Direct corollary
 of `real_QFTinv_layer_bridge` + `uc_eval_real_QFTinv_layer_eq_IQFT_matrix`. -/
 theorem uc_eval_QFTinv_eq_IQFT_matrix (m : Nat) (hm : 0 < m) :
@@ -874,7 +874,7 @@ theorem wellTyped_QFTinv (m : Nat) (hm : 0 < m) :
 /-! ### Polymorphic-lift bridge for the framework IQFT components
 
 The framework defs are `{dim}`-polymorphic. When the same circuit
-(e.g. `real_QFTinv_layer m`) is constructed at a HIGHER ambient
+(e.g. `real_QFTinv_layer m`) is constructed at a higher ambient
 dimension `m + anc`, it must equal the dim-`m` version lifted via
 `map_qubits id` to `BaseUCom (m + anc)`. The bridge below establishes
 this UCom equality by structural induction; it lets the existing
@@ -979,7 +979,7 @@ theorem real_QFTinv_layer_countdown_map_id_bridge (m anc n : Nat) :
     congr 1
     exact inverse_qft_phase_ladder_map_id_bridge m anc n k
 
-/-- **HEADLINE: Polymorphic-lift bridge for `real_QFTinv_layer`.**
+/-- **Headline: Polymorphic-lift bridge for `real_QFTinv_layer`.**
 The framework `real_QFTinv_layer n` constructed at `dim = m + anc`
 equals the dim-`m` version lifted via `map_qubits id`. Proved by
 structural induction over the recursive structure. -/

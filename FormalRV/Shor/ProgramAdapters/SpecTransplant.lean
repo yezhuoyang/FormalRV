@@ -17,7 +17,7 @@ verified family lives.
 namespace FormalRV.Shor.ProgramAdapters.SpecTransplant
 
 
--- These modules previously LIVED in `FormalRV.Shor.Program`, so the frozen layer's names
+-- These modules previously lived in `FormalRV.Shor.Program`, so the frozen layer's names
 -- (`shorProgram`, `shorGadgets`, `revIdx`, …) resolved by namespace.  They are adapters and
 -- now live in `ProgramAdapters`; the frozen names must therefore be opened explicitly.
 open FormalRV.Shor.Program
@@ -37,7 +37,7 @@ noncomputable def astModMulFamily (a ainv N bits : Nat) :
     Gate.toUCom (bits + sqir_modmult_rev_anc bits)
       (Circ.toGate [] (cModMulMCP bits N ((a ^ (2 ^ i)) % N) ((ainv ^ (2 ^ i)) % N)))
 
-/-- **The AST family IS the repo's verified family** — equal as functions, by the syntactic
+/-- **The AST family is the repo's verified family** — equal as functions, by the syntactic
     capstone `modMulMCP_toGate` alone (one `rw`, then `rfl`). -/
 theorem astModMulFamily_eq (a ainv N bits : Nat) :
     astModMulFamily a ainv N bits = f_modmult_circuit_verified_bits a ainv N bits := by
@@ -45,13 +45,13 @@ theorem astModMulFamily_eq (a ainv N bits : Nat) :
   unfold astModMulFamily f_modmult_circuit_verified_bits
   rw [modMulMCP_toGate]
 
-/-- **CAPSTONE — vanilla Shor's success bound, stated about the AST PROGRAM.**
+/-- **Capstone — vanilla Shor's success bound, stated about the AST program.**
 
     `probability_of_success … (astModMulFamily a ainv N bits) ≥ κ / (log₂ N)⁴`, where the oracle
     family is built out of the frozen AST circuit language and nothing else.
 
     Proof: rewrite with `astModMulFamily_eq` (i.e. with the syntactic AST ≡ repo-gate equality),
-    then apply the EXISTING `Shor_correct_var` at the existing
+    then apply the existing `Shor_correct_var` at the existing
     `f_modmult_circuit_verified_bits_MMI`.  No part of the Shor analysis is re-derived. -/
 theorem astShorProgram_correct
     (a ainv r N m bits : Nat)
@@ -70,7 +70,7 @@ theorem astShorProgram_correct
   have := h_wt i hi
   rwa [astModMulFamily_eq] at this
 
-/-- The well-typedness side condition is DISCHARGEABLE for the AST family (it is the repo family's,
+/-- The well-typedness side condition is dischargeable for the AST family (it is the repo family's,
     transported by `astModMulFamily_eq`), so the capstone is not vacuous. -/
 theorem astModMulFamily_uc_well_typed
     (a ainv N bits : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)
@@ -95,7 +95,7 @@ theorem astShorProgram_correct_wt
 
 end FormalRV.Shor.ProgramAdapters.SpecTransplant
 
--- Axiom-cleanliness gate: the AST-program restatement introduces NO new axioms.
+-- Axiom-cleanliness gate: the AST-program restatement introduces no new axioms.
 #verify_clean FormalRV.Shor.ProgramAdapters.SpecTransplant.astModMulFamily_eq
 #verify_clean FormalRV.Shor.ProgramAdapters.SpecTransplant.astShorProgram_correct
 #verify_clean FormalRV.Shor.ProgramAdapters.SpecTransplant.astShorProgram_correct_wt

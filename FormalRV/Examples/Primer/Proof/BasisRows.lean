@@ -1,14 +1,14 @@
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.QParam.QParamMeaning
--- THE ONE PROOF PATH.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
--- NOT here — a row that re-derives them is building a second rail.
+-- The one proof path.  `c_eval_pure_of_basis_action` and its gate corollaries live there,
+-- Not here — a row that re-derives them is building a second rail.
 import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.QParamSpec.Basis.AscProductBasis
--- §15's RELEASE row.  The release calculus (`ZeroAt`) is BUILT and must not be re-derived;
+-- §15's release row.  The release calculus (`ZeroAt`) is built and must not be re-derived;
 -- `zeroAt_mzInto_cell` is its surface-syntax arm, and `mz` is the corpus's first consumer of it.
 import FormalRV.Examples.MeasAdder.Ancilla
--- for `controlled_Rz_acts_on_basis_correct` — `rungCell` (§14) is a CONTROLLED phase, and the
+-- for `controlled_Rz_acts_on_basis_correct` — `rungCell` (§14) is a controlled phase, and the
 -- lowering emits `BaseUCom.controlled_Rz` definitionally (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`).
 import FormalRV.QPE.ControlledGates
 
@@ -33,7 +33,7 @@ open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The program half — the corpus's gadgets, as `GadgetDef`s
 
-`prog_env`, not `prog_def`: `primer.prog` is a LIBRARY — it declares twelve gadgets and no
+`prog_env`, not `prog_def`: `primer.prog` is a library — it declares twelve gadgets and no
 `program` section, which `GRAMMAR.md` explicitly sanctions ("Shared cells belong in
 `primer.prog`, which every other file `use`s"). `prog_def` would have nothing to name. -/
 
@@ -51,10 +51,10 @@ qparmspec_defs primerDefs from "FormalRV/Examples/Primer/primer.prog"
 
 `rfl`, so a drifting `.prog` moves these and not merely a comment. -/
 
-/-- **`probe`'s BODY IS `CX(0,1)` — from the FILE, not from a Lean `def`.**
+/-- **`probe`'s body is `CX(0,1)` — from the file, not from a Lean `def`.**
 
 `GRAMMAR.md`'s primer writes `gadget probe[q: 2](): CX(0, 1)`, and `primerGadgets` is the
-`prog_env` PARSE of that file, so this `rfl` says the corpus term and the Lean term are one object.
+`prog_env` parse of that file, so this `rfl` says the corpus term and the Lean term are one object.
 Edit the `.prog` and this line moves. -/
 theorem probe_body :
     (primerGadgets.find? (fun d => d.name == "probe")).map GadgetDef.body
@@ -62,11 +62,11 @@ theorem probe_body :
 
 /-! ### §3b The spec side, pinned the same way
 
-Each of these is `rfl` against the `qparmspec_def` constant, so it states what the FILE says.  They
+Each of these is `rfl` against the `qparmspec_def` constant, so it states what the file says.  They
 are the shape the proof of `probe` has to hit, fixed before the proof is attempted — a proof written
 against a remembered shape is a proof of the wrong thing. -/
 
-/-- `probe` opens with `∀ u < 2 . ∀ v < 2 .`, and BOTH binders are carried.
+/-- `probe` opens with `∀ u < 2 . ∀ v < 2 .`, and both binders are carried.
 
 `specTriple` reads `binders`, so the block means every `u, v < 2`, not only its `u = v = 0`
 instance.  60 of the corpus's 75 blocks open with a binder. -/
@@ -77,16 +77,16 @@ theorem probe_binders :
 theorem probe_requires :
     probeReq.requires = SProp'.cmp .lt (.lit 1) (.var "dim") := rfl
 
-/-- **`assumes` IS `|u⟩_q[0] ⊗ |v⟩_q[1]`** — a TENSOR of two single-wire `ketE` writers. -/
+/-- **`assumes` is `|u⟩_q[0] ⊗ |v⟩_q[1]`** — a tensor of two single-wire `ketE` writers. -/
 theorem probe_assumes :
     probeReq.assumes
       = some { ket := .w (.tensor (.ketE (.var "u") (.one .q (.lit 0)))
                                   (.ketE (.var "v") (.one .q (.lit 1)))) } := rfl
 
-/-- **`ensures` IS `|u⟩_q[0] ⊗ |u ⊕ v⟩_q[1]`** — the CNOT's basis action, as the file writes it.
+/-- **`ensures` is `|u⟩_q[0] ⊗ |u ⊕ v⟩_q[1]`** — the CNOT's basis action, as the file writes it.
 
-It is a bare WRITER, so `specTriple` takes the `satisfiesWriter` branch: the obligation is that
-the output state is STABILISED by this band's projector, and `satisfiesWriter_of_support` reduces
+It is a bare writer, so `specTriple` takes the `satisfiesWriter` branch: the obligation is that
+the output state is stabilised by this band's projector, and `satisfiesWriter_of_support` reduces
 that to one-sided support plus Hermiticity. -/
 theorem probe_ensures :
     probeReq.ensures
@@ -100,24 +100,24 @@ theorem probe_ensures_is_a_writer :
 
 /-! ## §4 The join to the old design — corpus `Circ` ⟶ `elabAt` ⟶ `BaseCom`
 
-**`specTriple` TAKES A `BaseCom dim`, AND THE CORPUS GIVES A `Circ`.**  Every corpus proof has to
-cross that join, and it is the SAME join the shipped lanes cross (`FormalRV.Examples.DJ.Spec.djOracle_lower_eq` is the
+**`specTriple` takes a `BaseCom dim`, and the corpus gives a `Circ`.**  Every corpus proof has to
+cross that join, and it is the same join the shipped lanes cross (`FormalRV.Examples.DJ.Spec.djOracle_lower_eq` is the
 model): elaborate the parametric term against its `GadgetEnv`, then lower the ground result.
 
 Pinned here rather than assumed, because both halves can fail silently: `elabAt` returns a `Circ`
 whatever happens (a stuck `.call` is still a `Circ`), and `toBaseCom` returns an `Option` whose
 `none` a lane could carry unnoticed — `tobaseCom-refuses-call-transport-vacuous` is that shape.
 
-MEASURED (`#eval`, before writing this): `elabAt primerGadgets [] 8 [] (call "probe" [] id)`
+Measured (`#eval`, before writing this): `elabAt primerGadgets [] 8 [] (call "probe" [] id)`
 reduces to `Circ.CX (.lit 0) (.lit 1)` and `isGround` is `true`. -/
 
-/-- **THE CORPUS'S `probe`, ELABORATED, IS `CX(0,1)` — GROUND.**  `rfl`: the gadget environment
+/-- **The corpus's `probe`, elaborated, is `CX(0,1)` — ground.**  `rfl`: the gadget environment
     is the `prog_env` parse, so this says the FILE's cell inlines to that term. -/
 theorem probe_elab (env : VarEnv) :
     FormalRV.QParam.elabAt primerGadgets [] 8 env (Circ.call "probe" [] MapExpr.idM)
       = Circ.CX (.lit 0) (.lit 1) := rfl
 
-/-- **…AND IT LOWERS.**  The `Option` is `some`, so the obligation is about a REAL circuit —
+/-- **…and it lowers.**  The `Option` is `some`, so the obligation is about a real circuit —
     the anti-vacuity `LoweringCert` D1 exists to force. -/
 theorem probe_lower (dim : Nat) (env : VarEnv) (off : Nat) :
     (FormalRV.QParam.elabAt primerGadgets [] 8 env
@@ -126,24 +126,24 @@ theorem probe_lower (dim : Nat) (env : VarEnv) (off : Nat) :
 
 /-! ## §5 The first corpus obligation, proved
 
-Everything above this line is a PIN — `rfl` facts about what the file SAYS.  A corpus of pins is
+Everything above this line is a pin — `rfl` facts about what the file says.  A corpus of pins is
 still the `a-green-module-can-be-dead-only-a-consumer-reveals-it` shape one level up: it proves the
-parse, not the program.  This section is the first place a corpus block is DISCHARGED.
+parse, not the program.  This section is the first place a corpus block is discharged.
 
 The obligation is `probeReq`'s, verbatim: both binders (`∀ u < 2 . ∀ v < 2 .`), the parsed
 `assumes`, and the parsed `ensures`.  Nothing is restated — `probe_binders`/`probe_assumes`/
-`probe_ensures` are rewritten INTO the goal, so if the `.prog` moves, this proof breaks. -/
+`probe_ensures` are rewritten into the goal, so if the `.prog` moves, this proof breaks. -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
-/-- **`probe` SATISFIES THE SPEC THE FILE WRITES FOR IT.**
+/-- **`probe` satisfies the spec the file writes for it.**
 
-The `ensures` is a bare writer, so the branch is `satisfiesWriter`: the output must be STABILISED by
+The `ensures` is a bare writer, so the branch is `satisfiesWriter`: the output must be stabilised by
 the band projector of `|u⟩_q[0] ⊗ |u ⊕ v⟩_q[1]`.  `satisfiesWriter_of_support` reduces the two-sided
 statement to one-sided support (the state is a pure outer product, hence Hermitian), and then the
 two cells are discharged independently by `f_to_vec_proj_eq`.
 
 `u ⊕ v` is the file's spelling and `gate_cx_acts_on_basis` produces `xor (f target) (f control)` —
-the OPPOSITE order.  `Nat.testBit_xor` plus `Bool.xor_comm` is the whole reconciliation; `rw` cannot
+the opposite order.  `Nat.testBit_xor` plus `Bool.xor_comm` is the whole reconciliation; `rw` cannot
 do it because the goal holds `Nat.xor` where the lemma holds `^^^`, so it goes through `exact`. -/
 theorem probe_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim) :
     specTriple probeReq de fuel c dim (Com.embedU (BaseUCom.CNOT 0 1)) := by
@@ -169,7 +169,7 @@ theorem probe_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 <
     rw [← Gate.toUCom_CX dim 0 1]
     exact gate_cx_acts_on_basis dim 0 1 h0 h1 (by omega) g
   rw [hact]
-  -- the two wire values of the EVOLVED assignment
+  -- the two wire values of the evolved assignment
   have hg0 : (update g 1 (xor (g 1) (g 0))) 0 = g 0 := by simp [update]
   have hg1 : (update g 1 (xor (g 1) (g 0))) 1 = xor (g 1) (g 0) := by simp [update]
   -- one-sided support, then `satisfiesWriter_of_support` lifts it to the two-sided form
@@ -208,11 +208,11 @@ theorem probe_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 <
     _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
 
 open FormalRV.QParamSpec.QParamSpec.Meaning in
-/-- **THE TWO HALVES MEET.**  The circuit is not named here — it is whatever the CORPUS
-lowers to, and the spec is whatever the CORPUS parses.  This is the shape every remaining row has to
+/-- **The two halves meet.**  The circuit is not named here — it is whatever the corpus
+lowers to, and the spec is whatever the corpus parses.  This is the shape every remaining row has to
 land in, and it is the join the user named: parametric `Circ` ⟶ `elabAt` ⟶ `BaseCom` ⟶ semantics.
 
-Stated with the lowering as a HYPOTHESIS rather than `probe_lower` inlined, so the `Option` cannot
+Stated with the lowering as a hypothesis rather than `probe_lower` inlined, so the `Option` cannot
 be discharged by a `none` slipping through — `tobaseCom-refuses-call-transport-vacuous` is that
 failure, and `probe_lower` is what supplies the `some`. -/
 theorem probe_meets_its_spec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim)
@@ -226,18 +226,18 @@ theorem probe_meets_its_spec (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h
 
 /-! ## §6 The second row — the first chain
 
-`probe` was one gate.  `deferMz` is a CHAIN, and chains are where a per-gadget proof would start
-duplicating.  The rule it needs — `c_eval_cx_basis` — does NOT live here: it lives in
+`probe` was one gate.  `deferMz` is a chain, and chains are where a per-gadget proof would start
+duplicating.  The rule it needs — `c_eval_cx_basis` — does not live here: it lives in
 `FormalRV.QParamSpec.BasisRail` as a two-line corollary of `c_eval_pure_of_basis_action`, so that
 `MAJ`'s Toffoli and every adder cell downstream reuse the same theorem rather than a sibling of it.
 
-`deferMz` is also the first row whose wires are PARAMETRIC — `q[a]`, `q[w]`, not `q[0]`, `q[1]`.
+`deferMz` is also the first row whose wires are parametric — `q[a]`, `q[w]`, not `q[0]`, `q[1]`.
 The hypotheses below are exactly the block's own `requires` (`a ≠ w ∧ a < dim ∧ w < dim`); nothing
-stronger is assumed, and `hA`/`hW` merely NAME what the context reads those two variables as. -/
+stronger is assumed, and `hA`/`hW` merely name what the context reads those two variables as. -/
 
 qparmspec_def deferMzReq from "FormalRV/Examples/Primer/primer.prog" for "deferMz"
 
-/-- **`deferMz` LOWERS TO TWO CNOTs** — `Com.useq`, from the corpus's `CX(a,w); CX(w,a)`. -/
+/-- **`deferMz` lowers to two CNOTs** — `Com.useq`, from the corpus's `CX(a,w); CX(w,a)`. -/
 theorem deferMz_lower (dim A W off : Nat) :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("a",A),("w",W)]
         (Circ.call "deferMz" [GExpr.var "a", GExpr.var "w"] MapExpr.idM)).toBaseCom
@@ -256,10 +256,10 @@ theorem deferMz_ensures : deferMzReq.ensures
                                 (.ketE (.var "v") (.one .q (.var "w")))) } := rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
-/-- **`deferMz` MOVES THE BIT AND CLEARS THE SOURCE** — `|v⟩_q[a] ⊗ |0⟩_q[w]` becomes
+/-- **`deferMz` moves the bit and clears the source** — `|v⟩_q[a] ⊗ |0⟩_q[w]` becomes
 `|0⟩_q[a] ⊗ |v⟩_q[w]`, which is the corpus's own `ensures`, rewritten into the goal.
 
-The two CNOTs are applied in order through `c_eval_cx_basis`; the middle assignment `f1` has BOTH
+The two CNOTs are applied in order through `c_eval_cx_basis`; the middle assignment `f1` has both
 wires holding `v`, and the second CNOT is what clears `a`.  That `xor v v = false` step is the whole
 content of the gadget, and it is where a wrong gate order would be caught. -/
 theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
@@ -313,10 +313,10 @@ theorem deferMz_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A W : Nat)
 
 /-! ## §7 The third row — the core lemma pays for itself
 
-`qubitSwap` is `CX(a,b); CX(b,a); CX(a,b)`.  It needed NO new semantics: three applications of
+`qubitSwap` is `CX(a,b); CX(b,a); CX(a,b)`.  It needed no new semantics: three applications of
 `c_eval_cx_basis` and one Bool identity.  That is the point of having factored it.
 
-The corpus nests `;` to the RIGHT — `seq A (seq B C)`, not `seq (seq A B) C`.  The left-nested
+The corpus nests `;` to the right — `seq A (seq B C)`, not `seq (seq A B) C`.  The left-nested
 pin was refused by `rfl`, which is the parser telling the truth about its own output. -/
 
 qparmspec_def qubitSwapReq from "FormalRV/Examples/Primer/primer.prog" for "qubitSwap"
@@ -339,11 +339,11 @@ theorem qubitSwap_lower (dim A B off : Nat) :
                           (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
-/-- **`qubitSwap` REALLY SWAPS** — `|u⟩_q[a] ⊗ |v⟩_q[b]` becomes `|v⟩_q[a] ⊗ |u⟩_q[b]`.
+/-- **`qubitSwap` really swaps** — `|u⟩_q[a] ⊗ |v⟩_q[b]` becomes `|v⟩_q[a] ⊗ |u⟩_q[b]`.
 
 Three CNOTs, three applications of `c_eval_cx_basis` — the core lemma written for `deferMz` pays
 for itself here with no new matrix algebra at all.  What is left after the three rewrites is one
-BOOLEAN identity, `a ⊕ (b ⊕ a) = b`: the middle wire's contribution cancels.  `simp` does not
+Boolean identity, `a ⊕ (b ⊕ a) = b`: the middle wire's contribution cancels.  `simp` does not
 normalise it, so it is closed by a two-way case split, which is total on `Bool`. -/
 theorem qubitSwap_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
     (hA : ∀ z1 z2 : ℂ, toN (SExpr.evalF de fuel
@@ -420,12 +420,12 @@ theorem qubitSwap_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B : Nat)
 
 /-! ## §8 `MAJ` — the last basis row in the primer, and the first that reads a `define`
 
-This row is the one that pays for `BasisRail`.  It needs a TOFFOLI, which cost two lines
+This row is the one that pays for `BasisRail`.  It needs a Toffoli, which cost two lines
 (`c_eval_ccx_basis`) instead of a second copy of the CNOT proof, and it needs `maj3` — the first
 corpus `define` any proof has ever evaluated.
 
-**`maj3` IS `SExpr.app`, AND AN UNRESOLVED `app` EVALUATES TO `0` SILENTLY.**  So this theorem is
-stated with `primerDefs` — the `qparmspec_defs` PARSE of the same file — and NOT with an arbitrary
+**`maj3` is `SExpr.app`, and an unresolved `app` evaluates to `0` silently.**  So this theorem is
+stated with `primerDefs` — the `qparmspec_defs` parse of the same file — and not with an arbitrary
 `DefEnv`.  Against `de = []` the `ensures` would read `|0⟩_q[cin]`, the row would be a different
 claim, and it would still be green.  `maj3_lookup` is the `rfl` that rules that out.
 
@@ -435,7 +435,7 @@ those two differences into `cin` — which is `w ⊕ ((u⊕w)·(v⊕w))`, the fi
 
 The `define` is read through the recipe in `BasisRail` §3, not by `simp`: `SExpr.evalF` is
 well-founded (so the unfold needs its equation lemma), the `find?` is `rfl` but `simp` cannot reduce
-a `String` `==`, and a bare `rw [SExpr.evalF]` hits the RIGHT-hand side first. -/
+a `String` `==`, and a bare `rw [SExpr.evalF]` hits the right-hand side first. -/
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
 
@@ -484,7 +484,7 @@ theorem maj3_unfold (fuel : Nat) (c : Ctx) (a b d : SExpr) :
   rw [maj3_lookup]
   rfl
 
--- what does the maj3 VALUE reduce to?
+-- what does the maj3 value reduce to?
 set_option maxHeartbeats 1000000 in
 theorem maj3_value (F : Nat) (c : Ctx) (ju jv jw : Nat)
     (hu : c.lookupVar "u" = (ju:ℂ)) (hv : c.lookupVar "v" = (jv:ℂ)) (hw : c.lookupVar "w" = (jw:ℂ)) :
@@ -581,7 +581,7 @@ theorem maj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
   rw [writer_tensor_is_mul, writer_tensor_is_mul,
       writer_ketE_is_padBand, writer_ketE_is_padBand, writer_ketE_is_padBand, hwa, hwb, hwc]
   simp only [padBand, List.zipIdx, List.foldl, one_mul]
-  -- the three ensures bits ARE the three evolved wires
+  -- the three ensures bits are the three evolved wires
   have ea : Nat.testBit (toN (SExpr.evalF primerDefs (F+1) cc
       ((SExpr.var "u").xor (SExpr.var "w")))) 0 = f3 A := by
     rw [hf3A]

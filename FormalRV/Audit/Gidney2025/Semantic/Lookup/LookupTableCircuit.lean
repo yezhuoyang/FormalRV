@@ -63,7 +63,7 @@ noncomputable def tblAllCom (dim : Nat) (tanf : Nat → Nat)
   (List.range A).foldl
     (fun acc S => Com.useq acc (tblOuterCom dim tanf tOff ppBase posBase posStride W S)) Com.cskip
 
-/-- one cell acts as `tblInner`.  the `CX` needs its two wires DISTINCT and in range, and both
+/-- one cell acts as `tblInner`.  the `CX` needs its two wires distinct and in range, and both
 come from the block's own `requires` (`posBase + posStride*W <= addrBase <= ppBase`). -/
 theorem tblInnerCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase posStride S j : Nat)
     (hc : ppBase + S < dim) (ht : posBase + posStride * j < dim)
@@ -109,7 +109,7 @@ theorem tblAllCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase pos
 
 /-! ## §4.  The lowering — the table loop as `Gidney2025.prog` writes it. -/
 
-/-- **THE CELL LOWERS** — and the compile-time branch is DECIDED here, by `elab_ite`, from
+/-- **The cell lowers** — and the compile-time branch is decided here, by `elab_ite`, from
 the array environment.  `tblBit` is exactly that decision. -/
 theorem tbl_cell_lower (dim tOff ppBase posBase posStride S j gf : Nat) (pbE poE psE toE : GExpr) (aenv : ArrEnv)
     (eenv venv : VarEnv)
@@ -143,7 +143,7 @@ theorem tbl_cell_lower (dim tOff ppBase posBase posStride S j gf : Nat) (pbE poE
     exact toBaseCom_CX aenv dim venv _ _
   · rw [ite_eq_right h, ite_eq_right h]; rfl
 
-/-- **THE INNER LOOP LOWERS TO `tblOuterCom`.** -/
+/-- **The inner loop lowers to `tblOuterCom`.** -/
 theorem tbl_inner_lower (dim tOff ppBase posBase posStride W S gf : Nat) (WE pbE poE psE toE : GExpr) (aenv : ArrEnv)
     (eenv venv : VarEnv)
     (hW : WE.eval eenv aenv = W)
@@ -168,7 +168,7 @@ theorem tbl_inner_lower (dim tOff ppBase posBase posStride W S gf : Nat) (WE pbE
     (hto (0 + j)) (hpb (0 + j)) (hpo (0 + j)) (hps (0 + j)) (hSv (0 + j))
     (by simp [nexpr_eval])
 
-/-- **THE WHOLE TABLE LOOP LOWERS TO `tblAllCom`** — the command §3 evaluates. -/
+/-- **The whole table loop lowers to `tblAllCom`** — the command §3 evaluates. -/
 theorem tbl_loop_lower (dim a tOff ppBase posBase posStride W gf : Nat) (aE WE pbE poE psE toE : GExpr) (aenv : ArrEnv)
     (env venv : VarEnv)
     (ha : aE.eval env aenv = a)

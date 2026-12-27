@@ -84,7 +84,7 @@ theorem zs_vec_xor (m : Nat) (p q : SPauli) : zs m (vec_xor p q) = vec_xor (zs m
 
 `X^a · X^b = X^{a ⊕ b}` with no phase, so on the X-type sector `opsMat` is an exact homomorphism
 from `(BoolVec, vec_xor)` to matrices.  One induction over the Kronecker recursion; the base case is
-the four-way `Bool` split that IS the single-qubit statement. -/
+the four-way `Bool` split that is the single-qubit statement. -/
 
 /-- A vector with no Z-sector names an X-type Pauli assignment. -/
 theorem pauliFn_zero_z (x z : BoolVec) (hz : ∀ i, z.getD i false = false) :
@@ -107,7 +107,7 @@ theorem toMatrix_xMul (a b : Bool) :
     (ext i j; fin_cases i <;> fin_cases j <;>
       simp [pauliOfBits, Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply])
 
-/-- **THE HOMOMORPHISM.**  ∀ width, ∀ two X-type vectors of that width: the operator of the
+/-- **The homomorphism.**  ∀ width, ∀ two X-type vectors of that width: the operator of the
 `GF(2)` sum is the product of the operators.  Exactly — no phase. -/
 theorem opsMat_xType_mul : ∀ (n : Nat) (a b : BoolVec), a.length = n → b.length = n →
     opsMat n (pauliFn (vec_xor a b) []) = opsMat n (pauliFn a []) * opsMat n (pauliFn b []) := by
@@ -154,7 +154,7 @@ theorem opsMat_xType_mul : ∀ (n : Nat) (a b : BoolVec), a.length = n → b.len
               (pauliOfBits (a₀ != b₀) false).toMatrix) _ _ = _
       rw [ih as bs (by simpa using! ha) (by simpa using! hb), ← toMatrix_xMul]
 
-/-- **THE SYMPLECTIC FORM OF THE HOMOMORPHISM**, for X-type merged generators. -/
+/-- **The symplectic form of the homomorphism**, for X-type merged generators. -/
 theorem rowMat_xType_mul (m : Nat) (p q : SPauli)
     (hp : (xs m p).length = m) (hq : (xs m q).length = m)
     (hpz : zs m p = zero_vec m) (hqz : zs m q = zero_vec m) :
@@ -182,7 +182,7 @@ theorem r7_mem : r7 ∈ lpBatch2.mergedS := by decide
 theorem r8_mem : r8 ∈ lpBatch2.mergedS := by decide
 theorem r9_mem : r9 ∈ lpBatch2.mergedS := by decide
 
-/-- **THE RECIPE, AS A `GF(2)` IDENTITY ON THE SELECTED ROWS.**  This is `recipeOK` computed:
+/-- **The recipe, as a `GF(2)` identity on the selected rows.**  This is `recipeOK` computed:
 rows 6 and 7 sum to the lifted first target, rows 8 and 9 to the second. -/
 theorem xor_r6_r7 : vec_xor r6 r7 = lpBatch2.lift (lpBatch2.targets.getD 0 []) := by decide
 theorem xor_r8_r9 : vec_xor r8 r9 = lpBatch2.lift (lpBatch2.targets.getD 1 []) := by decide
@@ -218,21 +218,21 @@ parallel rather than sequential. -/
 /-- The `X`-sector bit of a merged row at ancilla slot `j` (`j = 0` is qubit 15). -/
 def ancBit (r : SPauli) (j : Nat) : Bool := (xs 17 r).getD (15 + j) false
 
-/-- **EVERY SELECTED GENERATOR TOUCHES AN ANCILLA.**  So not one of them is an operator on
+/-- **Every selected generator touches an ancilla.**  So not one of them is an operator on
 the data code: individually they are unmeasurable there, and only the merge makes them observable.
 This is the property `directWrite` fails and the reason surgery needs an ancilla at all. -/
 theorem selected_touch_ancilla :
     ancBit r6 0 = true ∧ ancBit r7 0 = true ∧ ancBit r8 1 = true ∧ ancBit r9 1 = true := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **AND THE ANCILLA CANCELS IN THE PRODUCT.**  Both slots, both components: the product is
+/-- **And the ancilla cancels in the product.**  Both slots, both components: the product is
 supported on the data alone, which is why it — and only it — is a logical operator. -/
 theorem ancilla_cancels :
     ancBit (vec_xor r6 r7) 0 = false ∧ ancBit (vec_xor r6 r7) 1 = false
     ∧ ancBit (vec_xor r8 r9) 0 = false ∧ ancBit (vec_xor r8 r9) 1 = false := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **THE TWO COMPONENTS USE DISJOINT ANCILLAS** — component `A` on `a₀`, component `B` on `a₁`.
+/-- **The two components use disjoint ancillas** — component `A` on `a₀`, component `B` on `a₁`.
 That disjointness is the graph-theoretic content of `t = 2`: two connected components, hence
 `dim ker ∂₁ = 2`, hence two bits from one merge. -/
 theorem components_are_disjoint :
@@ -240,7 +240,7 @@ theorem components_are_disjoint :
     ∧ (ancBit r8 0 = false ∧ ancBit r9 0 = false) := by
   refine ⟨⟨by decide, by decide⟩, ⟨by decide, by decide⟩⟩
 
-/-- **AND THE DATA `Z`-CHECKS ARE DEFORMED ONTO THE ANCILLAS.**  Cain–Xu's `f_Z ≠ 0` is not a
+/-- **And the data `Z`-checks are deformed onto the ancillas.**  Cain–Xu's `f_Z ≠ 0` is not a
 modelling choice: the added `X`-checks anticommute with the `Z`-checks meeting their support, so CSS
 orthogonality forces the deformation.  Exhibited: rows 10 and 12 carry ancilla support in the `Z`
 sector. -/
@@ -249,7 +249,7 @@ theorem data_checks_are_deformed :
     ∧ (zs 17 (lpBatch2.mergedS.getD 12 [])).getD 15 false = true := by
   refine ⟨by decide, by decide⟩
 
-/-- **THE CONTRAST WITH THE FAKE.**  `directWrite`'s added generator carries the whole logical
+/-- **The contrast with the fake.**  `directWrite`'s added generator carries the whole logical
 on the data and its ancilla is a spectator; here no generator carries a logical, and every one
 touches an ancilla.  Two gadgets, same declared target, opposite mechanisms. -/
 theorem surgery_not_direct_measurement :
@@ -259,7 +259,7 @@ theorem surgery_not_direct_measurement :
 
 /-! ## §4. The capstone. -/
 
-/-- **THE TARGET'S OPERATOR IS THE PRODUCT OF THE SELECTED GENERATORS' OPERATORS.**
+/-- **The target's operator is the product of the selected generators' operators.**
 
 The `GF(2)` recipe becomes an identity between `2¹⁷ × 2¹⁷` complex matrices. -/
 theorem target0_is_product :
@@ -275,14 +275,14 @@ theorem target1_is_product :
 /-- Every merged generator has full symplectic width — needed to invoke the bridge. -/
 theorem mergedS_len : ∀ r ∈ lpBatch2.mergedS, r.length = 2 * 17 := by decide
 
-/-- **THE MERGED GENERATORS COMMUTE AS OPERATORS** — derived from the checker's own
+/-- **The merged generators commute as operators** — derived from the checker's own
 `mergedIsotropicOK` clause through the symplectic bridge, with no matrix computation. -/
 theorem lpBatch2_generators_commute :
     ∀ p ∈ lpBatch2.mergedS, ∀ q ∈ lpBatch2.mergedS,
       rowMat 17 p * rowMat 17 q = rowMat 17 q * rowMat 17 p :=
   isotropic_gives_commuting 17 lpBatch2.mergedS mergedS_len (by decide)
 
-/-- **PARALLEL PPM ON `lp15`, AT THE OPERATOR LEVEL.**
+/-- **Parallel PPM on `lp15`, at the operator level.**
 
 For each of the two targets: on the branch selected by the outcomes of its two generators, the
 target observable acts by the sign of the **XOR of those outcomes**.  The two statements are
@@ -326,9 +326,9 @@ theorem lpBatch2_parallel_ppm (m₀ m₁ : List Bool) (h₀ : m₀.length = 2) (
 
 /-! ## §5. The limit, as a theorem. -/
 
-/-- **WHAT IS PROVED IS ALGEBRAIC, NOT PROBABILISTIC.**  `bigProj` is a projector onto a branch;
+/-- **What is proved is algebraic, not probabilistic.**  `bigProj` is a projector onto a branch;
 nothing above assigns that branch a probability, and the development contains no Born model for the
-merged code.  Exhibited: the same operator identity holds on BOTH parity classes of outcomes, with
+merged code.  Exhibited: the same operator identity holds on both parity classes of outcomes, with
 opposite signs — which is exactly what a *deterministic* statement about a *random* outcome looks
 like, and is why this result is named `algebraicPPMCorrect` and not "fault-tolerant PPM". -/
 theorem outcome_is_not_a_probability :

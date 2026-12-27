@@ -192,8 +192,8 @@ theorem fdiv62 : Int.fdiv 6 2 = 3 := by decide
 
 /-! ## §4 Every conjunct of the parsed `requires` at the paper point -/
 
-/-- **EVERY CONJUNCT OF THE ACTUAL PARSED `requires` OF `spec gidney2025` HOLDS AT THE
-RSA-2048 PAPER POINT**, with the certified residue-system tables, at every fuel above `43000`. -/
+/-- **Every conjunct of the actual parsed `requires` of `spec gidney2025` holds at the
+RSA-2048 paper point**, with the certified residue-system tables, at every fuel above `43000`. -/
 theorem paper_point_satisfies_parsed_requires (F : Nat) :
     SProp'.holds gAdmDefs (F + 43000) pctx gAdmTopReq.requires := by
   refine ⟨

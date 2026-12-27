@@ -59,7 +59,7 @@ theorem giqft_ascMat_chunk {dim : Nat} (cell : Nat → Square dim) (p : Nat) :
       rw [show p + (i + 1) = (p + i) + 1 from by omega, ascMat_succ, ih, ascMat_succ,
           Matrix.mul_assoc]
 
-/-- **THE LOW PHASE** — while `k*wExp ≤ nA` the floor is `0` and the trips are stages
+/-- **The low phase** — while `k*wExp ≤ nA` the floor is `0` and the trips are stages
     `0 … k*wExp-1` of the ladder at `expWire`. -/
 theorem giqft_phase1 (dim wExp expWire nA : Nat) (hwE : 0 < wExp) :
     ∀ k, k * wExp ≤ nA →
@@ -81,7 +81,7 @@ theorem giqft_phase1 (dim wExp expWire nA : Nat) (hwE : 0 < wExp) :
       simp only [hfl, hdp, Nat.add_zero, iqrMat]
       rw [hsplit, giqft_ascMat_chunk (stageMat dim expWire) (j * wExp) wExp]
 
-/-- **THE HIGH PHASE** — from trip `mA = nA / wExp` on, the floor is `nA` and the trips are the
+/-- **The high phase** — from trip `mA = nA / wExp` on, the floor is `nA` and the trips are the
     stages of the ladder at `expWire + nA`, on top of the whole low ladder. -/
 theorem giqft_phase2 (dim wExp expWire numMults nA mA : Nat) (hwE : 0 < wExp)
     (hmA : nA = mA * wExp) (hnT : numMults * wExp ≤ 2 * nA) :
@@ -118,7 +118,7 @@ theorem giqft_phase2 (dim wExp expWire numMults nA mA : Nat) (hwE : 0 < wExp)
       rw [hsplit, giqft_ascMat_chunk (stageMat dim (expWire + nA)) (i * wExp) wExp,
           Matrix.mul_assoc]
 
-/-- **THE COMPOSED MATRIX IS THE TWO LADDERS.**  The hypotheses are exactly the block's own
+/-- **The composed matrix is the two ladders.**  The hypotheses are exactly the block's own
     `requires` conjuncts, read in ℕ. -/
 theorem giqft_mat_splits (dim wExp expWire numMults nA : Nat)
     (hwE : 0 < wExp) (hnA : 0 < nA) (hmod : nA % wExp = 0)
@@ -146,7 +146,7 @@ theorem giqft_mat_splits (dim wExp expWire numMults nA : Nat)
 
 /-! ## §3 The band algebra -/
 
-/-- two writes on DISJOINT contiguous bands commute. -/
+/-- two writes on disjoint contiguous bands commute. -/
 theorem giqft_writes_comm (b D wd x z : Nat) (g : BasisFn) :
     writeBits (strideWires (b + D) 1 wd) z (writeBits (strideWires b 1 D) x g)
       = writeBits (strideWires b 1 D) x (writeBits (strideWires (b + D) 1 wd) z g) := by
@@ -159,7 +159,7 @@ theorem giqft_iqrMat_zero (dim base n : Nat) :
     iqrMat dim base 0 n = ascMat (stageMat dim base) n := by
   simp only [iqrMat, Nat.zero_add]
 
-/-- **A WHOLE LADDER, OVER ANY BACKGROUND** — `iqr_acts` (the CALLEE's action lemma) at
+/-- **A whole ladder, over any background** — `iqr_acts` (the CALLEE's action lemma) at
     depth `0`.  Nothing about the rotations is proved here. -/
 theorem giqft_ladder_acts (dim base n' w z : Nat) (bg : Nat → Bool)
     (hbn : base + n' ≤ dim) (hz : z < 2 ^ w) (hfit : w ≤ n') :
@@ -194,7 +194,7 @@ side conditions in ℕ, and a ℕ restatement is not the parsed text.  These two
 gap — the ℕ hypotheses are **derived from** `geIQFTReq.requires`, so `gIdealIQFT_correct_of_requires`
 holds at every point the block's own `requires` admits. -/
 
-/-- the `sub` arm is HONEST ℂ subtraction, so its `toI` is an ℤ difference — NOT ℕ monus. -/
+/-- the `sub` arm is honest ℂ subtraction, so its `toI` is an ℤ difference — not ℕ monus. -/
 theorem giqft_toI_sub (x y : Nat) :
     toI (((x : Nat) : ℂ) - ((y : Nat) : ℂ)) = (x : ℤ) - (y : ℤ) := by
   have hc : (((x : Nat) : ℂ) - ((y : Nat) : ℂ)) = ((((x : ℤ) - (y : ℤ)) : ℤ) : ℂ) := by

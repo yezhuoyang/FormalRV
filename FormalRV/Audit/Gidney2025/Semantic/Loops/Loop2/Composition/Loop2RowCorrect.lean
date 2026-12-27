@@ -37,7 +37,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
 /-! ## §1 The pin -/
 
-/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- Anti-drift.  `specTriple` reads a missing `ensures` as **False**. -/
 theorem gL2Row_is_a_full_triple :
     (gL2Row.assumes.isSome && gL2Row.ensures.isSome) = true := rfl
 

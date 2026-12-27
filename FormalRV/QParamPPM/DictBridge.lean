@@ -38,7 +38,7 @@ open FormalRV.PauliRotation FormalRV.Framework
 /-- The depth-parametric rotation type the symbolic layer instantiates into. -/
 abbrev RN := FormalRV.Descent.AngleDepth.RotN
 
-/-- ONE DIRECTION ONLY, AND THAT IS FORCED.  `RAngle` has exactly four inhabitants; `RAngleN` is
+/-- One direction only, and that is forced.  `RAngle` has exactly four inhabitants; `RAngleN` is
 a `Nat`.  Every ground angle is a depth, but a depth of 4 or more is no ground angle — which is
 precisely `ExactSynthesisImpossible`'s statement and why `ppmRot` exists. -/
 def angExp : RAngle → Nat
@@ -50,7 +50,7 @@ def toN (r : Rot) : RN := ⟨r.neg, ⟨angExp r.angle⟩, r.axis⟩
 def symAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) (g : GateS) : List RN :=
   (gateRotsSym g).map (RotSym.eval env aenv off)
 
-/-- The VERIFIED ground dictionary, on the same gate. -/
+/-- The verified ground dictionary, on the same gate. -/
 def gndAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) (g : GateS) : List RN :=
   (gateRots (GateS.eval env aenv off g)).map toN
 
@@ -59,7 +59,7 @@ def gndAt (env : VarEnv) (aenv : ArrEnv) (off : Nat) (g : GateS) : List RN :=
 Isolated as lemmas because inlining them lets the surrounding `simp` consume the ordering
 hypothesis before the comparison is reached, leaving `omega` with a goal it cannot see the
 hypothesis for.  Stated on `PFactor`, whose `qubit` is a `Nat`, which is what makes them decidable
-at all — the SYMBOLIC axis cannot be sorted, and that is the whole reason the sort happens at
+at all — the symbolic axis cannot be sorted, and that is the whole reason the sort happens at
 instantiation. -/
 
 private theorem mergeSort_pair (x y : FormalRV.PPM.Prog.PFactor) (h : x.qubit ≤ y.qubit) :
@@ -80,18 +80,18 @@ theorem bridge_X (env : VarEnv) (aenv : ArrEnv) (off : Nat) (q : GExpr) :
   simp [symAt, gndAt, gateRotsSym, xRotsSym, GateS.eval, gateRots, RotSym.eval, toN, angExp,
         PReg.offset, nexpr_eval]
 
-/-- **`CX` NEEDS EXACTLY ONE SIDE CONDITION, AND IT IS THE GROUND THEOREM'S OWN.**
+/-- **`CX` needs exactly one side condition, and it is the ground theorem's own.**
 
 `mk2` is `if c < t then [c,t] else [t,c]` and `RotSym.eval`'s `mergeSort` orders the same pair by
 qubit, so the two canonicalisations agree whichever way distinct indices fall.
 
-**THEY DISAGREE AT `c = t`, AND THAT IS NOT A GAP — IT IS `opsOK`.**  On a self-loop `CX q q`,
+**They disagree at `c = t`, and that is not a gap — it is `opsOK`.**  On a self-loop `CX q q`,
 `mk2` returns `[⟨q, X⟩, ⟨q, Z⟩]` (its `<` test is false, so it swaps) while `mergeSort` is stable
-and keeps `[⟨q, Z⟩, ⟨q, X⟩]` — the same qubits with the KINDS the other way round.  The verified
+and keeps `[⟨q, Z⟩, ⟨q, X⟩]` — the same qubits with the kinds the other way round.  The verified
 ground theorem `gateRots_denote_applyNat` carries `opsOK g = true`, which is exactly `c ≠ t`, so
 this bridge inherits the precondition rather than inventing one.
 
-AND THE DEGENERATE CASE IS NOT HYPOTHETICAL — `gidneyAddMeasured 1` is on record emitting
+And the degenerate case is not hypothetical — `gidneyAddMeasured 1` is on record emitting
 `CX(2,2)`.  A caller that cannot discharge `c ≠ t` gets no theorem here, which is the correct
 outcome: it also gets none from the ground dictionary. -/
 theorem bridge_CX (env : VarEnv) (aenv : ArrEnv) (off : Nat) (c t : GExpr)
@@ -111,16 +111,16 @@ theorem bridge_CX (env : VarEnv) (aenv : ArrEnv) (off : Nat) (c t : GExpr)
 /-! ## §2. The side condition is necessary — exhibited, not assumed.
 
 A hypothesis nobody can violate is decoration, and this repo has been bitten by exactly that.  So
-the `c ≠ t` on `bridge_CX` is shown DOING WORK: at `c = t` the two dictionaries really do differ,
-and they differ in the KINDS rather than the indices, which is the shape a reader would not guess.
+the `c ≠ t` on `bridge_CX` is shown doing work: at `c = t` the two dictionaries really do differ,
+and they differ in the kinds rather than the indices, which is the shape a reader would not guess.
 -/
 
-/-- AT `c = t` THE BRIDGE IS FALSE.  `mk2`'s `<` test fails and swaps to `[⟨q,X⟩, ⟨q,Z⟩ ]`;
+/-- At `c = t` the bridge is false.  `mk2`'s `<` test fails and swaps to `[⟨q,X⟩, ⟨q,Z⟩ ]`;
 `mergeSort` is stable and keeps `[⟨q,Z⟩, ⟨q,X⟩]`.  Same qubits, opposite kinds. -/
 theorem bridge_CX_needs_distinct :
     symAt [] [] 0 (.CX (.lit 0) (.lit 0)) ≠ gndAt [] [] 0 (.CX (.lit 0) (.lit 0)) := by
-  -- NOT `decide`: the `Decidable` instance gets stuck on `mergeSort` under a `GExpr.eval`.
-  --   And NOT `native_decide` — this repo does not admit it.
+  -- Not `decide`: the `Decidable` instance gets stuck on `mergeSort` under a `GExpr.eval`.
+  --   And not `native_decide` — this repo does not admit it.
   simp [symAt, gndAt, gateRotsSym, cxRotsSym, GateS.eval, gateRots, cnotGate, mk2,
         RotSym.eval, toN, angExp, PReg.offset, nexpr_eval, List.mergeSort]
 

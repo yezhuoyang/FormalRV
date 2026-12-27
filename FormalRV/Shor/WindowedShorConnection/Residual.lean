@@ -27,7 +27,7 @@ open FormalRV.Shor.VerifiedShor.Windowed
     back to `encodeDataZeroAnc bits anc ((c*x)%N)` — i.e. uncompute
     the window registers (which still hold `x`) and move the result
     into the data register.  This is the windowed in-place wrapper
-    (compute → swap → uncompute-via-inverse).  It is NOT instantiated
+    (compute → swap → uncompute-via-inverse).  It is not instantiated
     here; per the project's hard rules it is a named, un-faked
     obligation, not a `sorry`. -/
 structure WindowedCompletion (N bits anc : Nat) where
@@ -38,8 +38,8 @@ structure WindowedCompletion (N bits anc : Nat) where
     Gate.WellTyped (bits + anc) (Gate.seq (windowedForwardGate c N bits) (complete c))
   /-- The completion maps the windowed output back to the canonical
       `encodeDataZeroAnc` layout, for every constant `c` invertible mod `N`
-      (witnessed by some `d` with `(c*d) % N = 1`).  THIS is the one open
-      circuit fact.  The invertibility guard is NOT a weakening of the
+      (witnessed by some `d` with `(c*d) % N = 1`).  This is the one open
+      circuit fact.  The invertibility guard is not a weakening of the
       intended contract but a soundness necessity (exactly as on
       `EncodeRoundTripModMul.roundTrip`): the composite
       `windowedForwardGate ; complete` is well-typed, hence acts injectively
@@ -58,7 +58,7 @@ structure WindowedCompletion (N bits anc : Nat) where
 
 /-- A `WindowedCompletion` yields an `EncodeRoundTripModMul`: the
     composite `forward ; complete` round-trips `encodeDataZeroAnc`,
-    using the PROVEN `windowedForwardGate_apply` for the forward half
+    using the proven `windowedForwardGate_apply` for the forward half
     and the completion's `roundTrip` for the rest. -/
 noncomputable def WindowedCompletion.toEncodeRoundTripModMul
     {N bits anc : Nat} (W : WindowedCompletion N bits anc)
@@ -73,7 +73,7 @@ noncomputable def WindowedCompletion.toEncodeRoundTripModMul
         windowedForwardGate_apply c N bits anc x hbits h_even hN_pos hN hN2 h_anc_pos hx]
     exact W.roundTrip c x hx hc
 
-/-- **HEADLINE bound from the windowed circuit, modulo the in-place
+/-- **Headline bound from the windowed circuit, modulo the in-place
     completion.** Composing §3 with §5: once the windowed in-place
     completion gate is verified, the full Shor success-probability
     bound `≥ κ / (log₂ N)^4` holds for the windowed multiplier
@@ -101,23 +101,23 @@ theorem shor_correct_of_windowedCompletion
       windowedForwardGate(c)        -- encodeDataZeroAnc x ↦ windowed2Input ((c*x)%N) (windows=x)
       ; tw                          -- SWAP target↔windows: ↦ windowed2Input x (windows=(c*x)%N)
       ; selectedAdd((N-ainv)%N)     -- clears x: ↦ windowed2Input 0 (windows=(c*x)%N)
-      ; windowedSwapLoadAdapter     -- UNLOAD: ↦ encodeDataZeroAnc ((c*x)%N)
+      ; windowedSwapLoadAdapter     -- unload: ↦ encodeDataZeroAnc ((c*x)%N)
 
-    The theorem below proves the FULL round-trip of this gate,
+    The theorem below proves the full round-trip of this gate,
     reusing:
-      * `windowedForwardGate_apply` (§4, PROVEN) for stages 1-2,
-      * `toyWindowed2SelectedAddGate_state_mul_correct` (PROVEN,
+      * `windowedForwardGate_apply` (§4, proven) for stages 1-2,
+      * `toyWindowed2SelectedAddGate_state_mul_correct` (proven,
         window-preserving selected-add) for stage 3,
-      * `windowed2Value_of_x_mod` (PROVEN) to decode the window value,
-      * `modmult_inverse_clear_arith` (PROVEN, ModMult.lean
+      * `windowed2Value_of_x_mod` (proven) to decode the window value,
+      * `modmult_inverse_clear_arith` (proven, ModMult.lean
         §, q_start-independent) for the modular-inverse cancellation
         `(x + (N-ainv)·((c·x)%N)) % N = 0`.
 
-    It is stated CONDITIONAL on exactly TWO swap-correctness lemmas,
+    It is stated conditional on exactly two swap-correctness lemmas,
     `h_tw` and `h_unload` — the genuinely-remaining windowed circuit
     facts (the SWAP-target↔windows gate and the SWAP unloader).  Both
     are clean disjoint-SWAP cascades; their correctness is the
-    last-mile residual.  They are honest hypotheses, NOT `sorry`s. -/
+    last-mile residual.  They are honest hypotheses, not `sorry`s. -/
 theorem windowedInplaceModMul_roundTrip
     (tw : Gate) (c N ainv bits anc x : Nat)
     (hbits : 1 ≤ bits) (h_even : 2 ∣ bits) (hN_pos : 0 < N)

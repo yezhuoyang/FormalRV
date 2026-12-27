@@ -154,7 +154,7 @@ theorem vRevSeg_carry_above (J : Nat) : ∀ (m : Nat), ∀ (g : BasisFn) (i : Na
 /-! ## §4 The chain is carry-clean
 
 `ConstAdders`' data map, at the carry band.  Carries `0 … J` come out false unconditionally; carry
-`J+1` — the one a CARRY-FREE adder never computes — is untouched, so it inherits the input's. -/
+`J+1` — the one a carry-free adder never computes — is untouched, so it inherits the input's. -/
 
 theorem ncChain_carry_low (J : Nat) (g : BasisFn) (i : Nat) (hi : i ≤ J) :
     vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J g))) (carry_idx i) = false := by
@@ -168,7 +168,7 @@ theorem ncChain_carry_top (J : Nat) (g : BasisFn) (i : Nat) (hi : J < i) :
   rw [vMFirst_carry_other i _ (by omega), vRevSeg_carry_above J J _ i hi,
       vCas_carry (J + 2) i _, vFwd_carry_above J i hi g]
 
-/-- **THE FORM A COMPOSITION CONSUMES.**  A clean carry band in, a clean carry band out. -/
+/-- **The form a composition consumes.**  A clean carry band in, a clean carry band out. -/
 theorem ncChain_carry_clean (J : Nat) (g : BasisFn) (hg : ∀ i, g (carry_idx i) = false)
     (i : Nat) : vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J g))) (carry_idx i) = false := by
   by_cases hi : i ≤ J
@@ -177,8 +177,8 @@ theorem ncChain_carry_clean (J : Nat) (g : BasisFn) (hg : ∀ i, g (carry_idx i)
 
 /-! ## §V Anti-vacuity — the clean-in hypothesis is required
 
-Measured, not asserted: with ARBITRARY input carries, `#eval` finds **32 of the 64** width-2
-basis states whose output carry band is DIRTY.  So `ncChain_carry_clean`'s `hg` cannot be dropped,
+Measured, not asserted: with arbitrary input carries, `#eval` finds **32 of the 64** width-2
+basis states whose output carry band is dirty.  So `ncChain_carry_clean`'s `hg` cannot be dropped,
 and §4's two halves are genuinely different statements — `ncChain_carry_low` needs no hypothesis,
 `ncChain_carry_top` is a pure frame fact and inherits whatever was there.
 
@@ -187,13 +187,13 @@ mistake either for the whole claim. -/
 
 section AntiVacuity
 
-/-- CONTROL.  The top carry is NOT cleared — it is inherited.  At `J = 0`, carry `1` is wire `5`,
+/-- Control.  The top carry is not cleared — it is inherited.  At `J = 0`, carry `1` is wire `5`,
 and a state with wire `5` set comes out with it still set. -/
 example (g : BasisFn) (hg : g (carry_idx 1) = true) :
     vMFirst (vRevSeg 0 0 (vCas 2 (vFwd 0 g))) (carry_idx 1) = true := by
   rw [ncChain_carry_top 0 g 1 (by omega)]; exact hg
 
-/-- CONTROL.  …while the low carries are cleared with no hypothesis at all. -/
+/-- Control.  …while the low carries are cleared with no hypothesis at all. -/
 example (g : BasisFn) : vMFirst (vRevSeg 0 0 (vCas 2 (vFwd 0 g))) (carry_idx 0) = false :=
   ncChain_carry_low 0 g 0 (le_refl 0)
 

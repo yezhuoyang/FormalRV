@@ -73,7 +73,7 @@ anticommutation needs the `sortedStrict` hypotheses of `PauliRotation.Semantics.
 this file neither states nor imports.  The bridge direction used below — `commF = false ⇒ a shared
 wire` — is exact as a statement about `commF` and is what everything downstream rests on. -/
 
-/-- **DISJOINT SUPPORT ⇒ `commF` SAYS COMMUTE.**  Not an instance — this binds both products.
+/-- **Disjoint support ⇒ `commF` says commute.**  Not an instance — this binds both products.
 `acCount` counts positions of `P` whose wire also occurs in `Q` with a different kind; if no wire of
 `P` occurs in `Q` at all, `find?` returns `none` at every position and the count is `0`. -/
 theorem commF_of_disjoint_support {P Q : PauliProduct}
@@ -89,7 +89,7 @@ theorem commF_of_disjoint_support {P Q : PauliProduct}
     simp [overlapMismatch, hnone]
   simp [commF, h0]
 
-/-- **THE CONTRAPOSITIVE — THE FORM THE BRIDGE USES.**  Stated over the EXISTING
+/-- **The contrapositive — the form the bridge uses.**  Stated over the existing
 `Labeling.productQubits` rather than a local copy. -/
 theorem shares_wire_of_not_commF {P Q : PauliProduct} (h : commF P Q = false) :
     ∃ w, w ∈ productQubits P ∧ w ∈ productQubits Q := by
@@ -103,20 +103,20 @@ theorem shares_wire_of_not_commF {P Q : PauliProduct} (h : commF P Q = false) :
 
 /-! ## §2. From a statement to an occupancy — reusing the existing site function.
 
-**NO SITE FUNCTION IS DEFINED HERE.**  `Labeling.stmtQubits` already covers every `PPMStmt`
+**No site function is defined here.**  `Labeling.stmtQubits` already covers every `PPMStmt`
 constructor, including the two this file's first draft got wrong (`.useT q => [q]`,
 `.useCCZ a b c => [a,b,c]`).  Redefining it is how the empty-occupancy hole got in. -/
 
 /-- A statement as the VM sees it: its full site list, held for `dur` rounds from `start`.
 
-**`dedup` IS LOAD-BEARING, NOT TIDINESS.**  `stmtQubits` APPENDS the branch supports of a
+**`dedup` is load-bearing, not tidiness.**  `stmtQubits` appends the branch supports of a
 `measureSel`/`measureSel2`, so a statement measuring `Z₀Z₁` or `X₀X₁` yields `[0,1,0,1]`.  The VM
 refuses that outright — measured: `AliasedSites: measure at cycle 0 names [0, 0, 1, 1] — a site
 appears twice, so two of its operands are the same physical wire`.  Deduplicating changes no
 membership (`List.mem_dedup`), so every theorem below is unaffected. -/
 def occOf (start dur : Nat) (s : PPMStmt) : Occ := ⟨(stmtQubits s).dedup, start, dur⟩
 
-/-- A **PROXY** for `cczOps`-style under-naming: keep only the first site.  It is not `cczOps`
+/-- A **proxy** for `cczOps`-style under-naming: keep only the first site.  It is not `cczOps`
 and nothing here claims it is. -/
 def oneSiteNaming (start dur : Nat) (s : PPMStmt) : Occ :=
   ⟨((stmtQubits s).dedup).take 1, start, dur⟩
@@ -156,7 +156,7 @@ theorem exists_anticommuting_axes {s t : PPMStmt} (h : ppmCompat s t = false) :
   rw [this] at h
   exact Bool.noConfusion h
 
-/-- **INCOMPATIBLE STATEMENTS NAME A COMMON SITE.** -/
+/-- **Incompatible statements name a common site.** -/
 theorem incompatible_sites_meet {s t : PPMStmt} (h : ppmCompat s t = false) :
     ∃ w, w ∈ stmtQubits s ∧ w ∈ stmtQubits t := by
   obtain ⟨P, hP, Q, hQ, hPQ⟩ := exists_anticommuting_axes h
@@ -179,8 +179,8 @@ theorem same_layer_timeOverlap (start dur : Nat) (hd : 0 < dur) (s t : PPMStmt) 
 
 /-- A pair `ppmCompat` rejects is a `System.VM.conflict`.
 
-The verdict lands on `System.VM` — an AUDITED root (`scripts/checks/check_system_ledger.py`) — not on a
-reconstruction of it.  BUT `System.VM` IS THE LEAN MODEL OF THE VM, NOT the OCaml resource VM in
+The verdict lands on `System.VM` — an audited root (`scripts/checks/check_system_ledger.py`) — not on a
+reconstruction of it.  But `System.VM` is the Lean model of the VM, not the OCaml resource VM in
 `ftq_vm/ocaml/`.  Those are two implementations across a language boundary, and nothing here proves
 they agree. -/
 theorem vm_conflict_of_incompatible {s t : PPMStmt} (h : ppmCompat s t = false)
@@ -198,8 +198,8 @@ theorem conflictsAny_of_mem {o x : Occ} {ts : Trace} (hx : x ∈ ts) (h : confli
       · simp [conflictsAny, h]
       · simp [conflictsAny, ih hy]
 
-/-- **THE HEADLINE, AT ANY WIDTH.**  A co-scheduled layer `s :: rest` in which `s` is
-`ppmCompat`-incompatible with SOME member of `rest` emits a trace the VM refuses.
+/-- **The headline, at any width.**  A co-scheduled layer `s :: rest` in which `s` is
+`ppmCompat`-incompatible with some member of `rest` emits a trace the VM refuses.
 
 What this is: no false accepts **relative to `ppmCompat`**.  It is not "no false accepts" — see
 the module docstring's scope note. -/
@@ -218,11 +218,11 @@ theorem vm_refuses_what_ppmCompat_refuses {s t : PPMStmt} (h : ppmCompat s t = f
 
 /-! ## §4. The bridge object — the obligation is a field.
 
-A spec must carry its object.  `hlayer` is a FIELD, so a `LayeredPPM` cannot be built without the
+A spec must carry its object.  `hlayer` is a field, so a `LayeredPPM` cannot be built without the
 commutation proof; there is no back door in which the obligation is "discharged later".  The VM will
 never re-check it (§5), so nothing downstream can recover it if it is dropped here. -/
 
-/-- **A PARALLEL-PPM SCHEDULE CARRYING ITS COMMUTATION OBLIGATION.**
+/-- **A parallel-PPM schedule carrying its commutation obligation.**
 It carries the obligation; it does not price anything. -/
 structure LayeredPPM where
   /-- The statements, in program order. -/
@@ -234,7 +234,7 @@ structure LayeredPPM where
   /-- Rounds one merge holds its patches — `τ_s`, the gadget's constant, not the distance
   (`SYSTEM_MODEL_ASSUMPTIONS.md` A10: 14 at `d_p = 20` on `cainxu-lp-d20`). -/
   rounds : Nat
-  /-- **THE OBLIGATION, AS A FIELD.**  Not a hypothesis, not a side condition. -/
+  /-- **The obligation, as a field.**  Not a hypothesis, not a side condition. -/
   hlayer : layeringOK ppmCompat width prog layers = true
   /-- A merge takes time.  `Occ.OK`. -/
   hrounds : 0 < rounds
@@ -254,8 +254,8 @@ theorem LayeredPPM.trace_durations_positive (B : LayeredPPM) :
 
 /-! ## §5. The negative result — and it is general, not one pair. -/
 
-/-- **THE GENERAL FACT: A MEASUREMENT'S OCCUPANCY IS A FUNCTION OF ITS WIRE LIST ALONE.**
-Equal wire lists ⇒ equal occupancy, for ANY kinds and ANY outcome slots.  This is the audit boundary
+/-- **The general fact: A measurement's occupancy is a function of its wire list alone.**
+Equal wire lists ⇒ equal occupancy, for any kinds and any outcome slots.  This is the audit boundary
 as a theorem rather than as an instance: the Pauli data has nowhere in `Occ` to go. -/
 theorem measure_occ_depends_only_on_qubits (start dur : Nat) (d₁ d₂ : CVar) {P Q : PauliProduct}
     (h : productQubits P = productQubits Q) :
@@ -268,7 +268,7 @@ def mA : PPMStmt := .measure 0 [⟨0, .z⟩, ⟨4, .z⟩]
 /-- `Z₂Z₄` — commutes with `mA` (same kind on the shared wire 4). -/
 def mGood : PPMStmt := .measure 1 [⟨2, .z⟩, ⟨4, .z⟩]
 
-/-- `X₂X₄` — ANTICOMMUTES with `mA` (one mismatched wire). -/
+/-- `X₂X₄` — anticommutes with `mA` (one mismatched wire). -/
 def mBad : PPMStmt := .measure 1 [⟨2, .x⟩, ⟨4, .x⟩]
 
 /-- The Lean checker separates them. -/
@@ -276,7 +276,7 @@ theorem ppmCompat_separates_good_from_bad :
     ppmCompat mA mGood = true ∧ ppmCompat mA mBad = false := by
   constructor <;> decide
 
-/-- **AND THE VM CANNOT: THE SOUND AND THE UNSOUND LAYER ARE THE SAME `Trace`** —
+/-- **And the VM cannot: the sound and the unsound layer are the same `Trace`** —
 by the general theorem above, not by a coincidence of this pair. -/
 theorem good_and_bad_emit_the_same_trace (start dur : Nat) :
     [occOf start dur mA, occOf start dur mGood] = [occOf start dur mA, occOf start dur mBad] := by
@@ -284,18 +284,18 @@ theorem good_and_bad_emit_the_same_trace (start dur : Nat) :
     measure_occ_depends_only_on_qubits start dur 1 1 (by rfl)
   rw [h]
 
-/-- **FULL-SUPPORT NAMING REFUSES THE UNSOUND LAYER** — the conservative direction. -/
+/-- **Full-support naming refuses the unsound layer** — the conservative direction. -/
 theorem fullnamed_anticommuting_pair_refused :
     traceOK [occOf 0 14 mA, occOf 0 14 mBad] = false :=
   vm_refuses_what_ppmCompat_refuses ppmCompat_separates_good_from_bad.2 0 14 (by norm_num)
 
-/-- **AND IT REFUSES THE SOUND ONE IDENTICALLY** — it is the same trace.  So the rule is a
+/-- **And it refuses the sound one identically** — it is the same trace.  So the rule is a
 *conservative* proxy for commutation and provably not a faithful one. -/
 theorem commuting_pair_also_refused :
     traceOK [occOf 0 14 mA, occOf 0 14 mGood] = false := by decide
 
-/-- **THERE EXISTS AN ANTICOMMUTING CO-SCHEDULED PAIR THE ONE-SITE NAMING ADMITS.**
-Stated as existence, which is what is proved: `take 1` keeps the FIRST site, so a pair whose shared
+/-- **There exists an anticommuting co-scheduled pair the one-site naming admits.**
+Stated as existence, which is what is proved: `take 1` keeps the first site, so a pair whose shared
 wire happens to come first is still named and still refused.  Here the shared wire is 4, last in
 both products, so it is dropped and ownership cannot fire.  "Admits", not "prices" — nothing in
 this module computes a cost. -/
@@ -304,7 +304,7 @@ theorem onesite_admits_an_anticommuting_pair :
     ∧ traceOK [oneSiteNaming 0 14 mA, oneSiteNaming 0 14 mBad] = true := by
   refine ⟨ppmCompat_separates_good_from_bad.2, by decide⟩
 
-/-- **THE ATTRIBUTABLE NEGATIVE CONTROL.**  Start and duration held FIXED, only the sites
+/-- **The attributable negative control.**  Start and duration held fixed, only the sites
 varied: disjoint merges are accepted.  So §5's refusals are attributable to the shared patch and not
 to a checker that refuses every width-2 layer. -/
 theorem disjoint_pair_accepted :
@@ -315,8 +315,8 @@ theorem disjoint_pair_accepted :
 theorem disjoint_pair_compatible :
     ppmCompat (.measure 0 [⟨0, .z⟩, ⟨1, .z⟩]) (.measure 1 [⟨2, .z⟩, ⟨3, .z⟩]) = true := by decide
 
-/-- **THE SITE FUNCTION, NOT `ppmCompat`, IS WHAT REFUSES A DOUBLE MAGIC INJECTION.**
-`stmtAxes` is empty off the measurement constructors, so `ppmCompat` ACCEPTS two `.useCCZ` on the
+/-- **The site function, not `ppmCompat`, is what refuses a double magic injection.**
+`stmtAxes` is empty off the measurement constructors, so `ppmCompat` accepts two `.useCCZ` on the
 same three qubits.  Ownership refuses them only because `Labeling.stmtQubits` names those qubits.
 This is the pair that fails if a site function returns `[]` there — as this file's first draft did. -/
 theorem useCCZ_pair_accepted_by_ppmCompat_refused_by_ownership :
@@ -329,15 +329,15 @@ theorem useCCZ_pair_accepted_by_ppmCompat_refused_by_ownership :
 An obligation carried as a field is worthless if no value of the structure exists — that is how a
 `Realization` inhabited only by the identity happens.
 
-AND INHABITATION IS NOT THE SAME AS THE FIELD CONSTRAINING ANYTHING.  Two caveats, both real:
-* `LayeredPPM` is also inhabited by the EMPTY program (`prog := []`, `layers := []`, `width := 0`),
+And inhabitation is not the same as the field constraining anything.  Two caveats, both real:
+* `LayeredPPM` is also inhabited by the empty program (`prog := []`, `layers := []`, `width := 0`),
   on which `trace_durations_positive` holds vacuously.
-* The witness below is a SERIAL layering.  Singleton layers have no pair to check, so `hlayer` is
+* The witness below is a serial layering.  Singleton layers have no pair to check, so `hlayer` is
   easy to satisfy there.  (`LayerSchedule.serial_layering_always_ok` is a single closed `decide`
-  instance on a four-element `Nat` program, NOT a ∀-statement — do not cite it as one.)
+  instance on a four-element `Nat` program, not a ∀-statement — do not cite it as one.)
 
 What makes the field bite is proved elsewhere and must be quoted with it:
-`PPMLayerCompat.tele_pair_not_layerable` shows `ppmCompat` REFUSES to widen exactly this pair into
+`PPMLayerCompat.tele_pair_not_layerable` shows `ppmCompat` refuses to widen exactly this pair into
 one layer, and §5 shows it refuses others.  Inhabitation here, discrimination there. -/
 
 /-- The teleport block's two measurements, serialised — one merge per layer. -/
@@ -354,7 +354,7 @@ theorem serialTeleport_trace :
     serialTeleport.trace
       = [occOf 0 14 (teleFst 0 2 sampleAxis), occOf 14 14 (teleSnd 0 2)] := by decide
 
-/-- The VM admits it.  **THIS CARRIES NO ATTRIBUTION** — every all-singleton `LayeredPPM` is
+/-- The VM admits it.  **This carries no attribution** — every all-singleton `LayeredPPM` is
 admitted, because layer `i` occupies `[i·rounds, (i+1)·rounds)` and the intervals never meet,
 whatever `ppmCompat` says.  It shows only that the VM does not refuse everything; the attributable
 control is `disjoint_pair_accepted`, which varies the sites alone. -/
@@ -371,7 +371,7 @@ schedules built this way**.  The boundary of §5 is permanent: given an arbitrar
 check commutation, because commutation is not in the IR.  But a scheduler is not obliged to hand the
 VM an arbitrary layer.  If it pairs only on **site-disjointness**, then:
 
-> `ppmCompat_of_sitesDisjoint` — **site-disjointness SUBSUMES commutation.**
+> `ppmCompat_of_sitesDisjoint` — **site-disjointness subsumes commutation.**
 
 so the property the VM *can* check implies the property it cannot.  This does not repair §5 and
 must not be quoted as doing so.  It changes what the *emitter* is allowed to do, not what the VM can
@@ -395,9 +395,9 @@ theorem sitesDisjoint_mem {s t : PPMStmt} (h : sitesDisjoint s t = true) {w : Na
   have := h w hs
   simp [ht] at this
 
-/-- **SITE-DISJOINTNESS SUBSUMES COMMUTATION.**
+/-- **Site-disjointness subsumes commutation.**
 
-This was MEASURED before it was proved: over the 4 997 adjacent pairs of `groundPPM 2 3 2 2`,
+This was measured before it was proved: over the 4 997 adjacent pairs of `groundPPM 2 3 2 2`,
 `adjBoth = adjDisjoint` exactly — every site-disjoint pair already passed `ppmCompat`, at two
 independent parameter points.  A coincidence that exact is a theorem, and it is this one: it is the
 contrapositive of `incompatible_sites_meet`, i.e. of `commF_of_disjoint_support`.
@@ -411,7 +411,7 @@ theorem ppmCompat_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true
   obtain ⟨w, hws, hwt⟩ := incompatible_sites_meet hf
   exact sitesDisjoint_mem h hws hwt
 
-/-- Disjoint sites ⇒ the VM's ownership predicate does not fire, at ANY two start times. -/
+/-- Disjoint sites ⇒ the VM's ownership predicate does not fire, at any two start times. -/
 theorem not_shareQubit_of_sitesDisjoint {s t : PPMStmt} (h : sitesDisjoint s t = true)
     (a b c d : Nat) : shareQubit (occOf a b s) (occOf c d t) = false := by
   by_contra hcon
@@ -435,12 +435,12 @@ theorem conflictsAny_eq_false {o : Occ} : ∀ {ts : Trace}, (∀ x ∈ ts, confl
         conflictsAny_eq_false (fun x hx => h x (List.mem_cons_of_mem _ hx))
       simp [conflictsAny, hy, hrest]
 
-/-- **A PAIRWISE SITE-DISJOINT LAYER IS ADMITTED — AT ANY WIDTH.**
+/-- **A pairwise site-disjoint layer is admitted — at any width.**
 
 The counterpart of `layer_refused_of_incompatible_pair`, and the reason a scheduler can now emit a
 schedule the VM accepts by construction rather than by trial.
 
-`List.Pairwise` is POSITIONAL, which is what makes this sound on a layer that repeats a statement:
+`List.Pairwise` is positional, which is what makes this sound on a layer that repeats a statement:
 `[x, x]` would require `sitesDisjoint x x = true`, false for any `x` with a nonempty support.  A
 membership-quantified hypothesis guarded by `s ≠ t` would have admitted the duplicate layer that
 `layeringOK`'s `Nodup` clause exists to refuse. -/
@@ -461,7 +461,7 @@ theorem pair_layer_admitted {s t : PPMStmt} (h : sitesDisjoint s t = true) (star
     traceOK [occOf start dur s, occOf start dur t] = true :=
   layer_admitted_of_pairwise start dur (L := [s, t]) (by simp [h])
 
-/-- **AND THE TRADE IS REAL, NOT NOTIONAL.**  `mA` and `mGood` COMMUTE — `ppmCompat` accepts
+/-- **And the trade is real, not notional.**  `mA` and `mGood` commute — `ppmCompat` accepts
 them — and this scheduler still refuses to pair them, because they share patch 4.  So the discipline
 gives up parallelism the Pauli algebra would allow.  Pinned as a discriminating pair so the cost of
 §7's soundness argument cannot be quietly forgotten. -/

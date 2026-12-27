@@ -48,7 +48,7 @@ open FormalRV.Framework.BaseCom
 
 qparmspec_def gScatterReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "scatterBand"
 
-/-- ANTI-DRIFT.  `specTriple` reads a MISSING `ensures` as **False**. -/
+/-- Anti-drift.  `specTriple` reads a missing `ensures` as **False**. -/
 theorem gScatterReq_is_a_full_triple :
     (gScatterReq.assumes.isSome && gScatterReq.ensures.isSome) = true := rfl
 

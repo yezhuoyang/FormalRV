@@ -37,7 +37,7 @@ open FormalRV.Framework.BaseCom
 
 /-! ## §1 `cPrepMasked`, at `geGadgets`
 
-`CainXu2026.prog`'s lane has this in `FormalRV/Audit/CainXu2026/Semantic/Preparation/Prep.lean` because it has a ROW for the block;
+`CainXu2026.prog`'s lane has this in `FormalRV/Audit/CainXu2026/Semantic/Preparation/Prep.lean` because it has a row for the block;
 `GE2021.prog` does not declare a `cPrepMasked` spec, so its lowering lives here, with its only
 consumer. -/
 
@@ -144,9 +144,9 @@ theorem ctrlAddConst_lower {aenv : ArrEnv} (dim bits cst ctl accBase addBase F :
     (cPrepMasked_lower dim ctl addBase cst bits (F + 5) env venv)
 
 set_option maxHeartbeats 2000000 in
-/-- the multiply-accumulate loop.  The cell's SECOND and THIRD arguments are expressions in the
+/-- the multiply-accumulate loop.  The cell's second and third arguments are expressions in the
 trip variable; `elabAt` literalises arguments before substituting, so the expression form and the
-literal form are the SAME elaboration and the bridge is `rfl`. -/
+literal form are the same elaboration and the bridge is `rfl`. -/
 theorem mulAccConst_lower {aenv : ArrEnv} (dim bits cst srcBase accBase addBase F : Nat)
     (env venv : List (String × Nat)) :
     (elabAt geGadgets aenv (F + 14) env
@@ -183,7 +183,7 @@ theorem mulAccConst_lower {aenv : ArrEnv} (dim bits cst srcBase accBase addBase 
   simp only [Nat.zero_add]
 
 set_option maxHeartbeats 2000000 in
-/-- the same loop, `low` trips.  `GE2021.prog` keeps `mulAccConstLow` a SEPARATE gadget
+/-- the same loop, `low` trips.  `GE2021.prog` keeps `mulAccConstLow` a separate gadget
 from `mulAccConst` (its own comment says so), and at the circuit level they are — but the invariant
 is `macCom` at a different trip count, so nothing is proved twice. -/
 theorem mulAccConstLow_lower {aenv : ArrEnv} (dim bits low cst srcBase accBase addBase F : Nat)
@@ -223,7 +223,7 @@ theorem mulAccConstLow_lower {aenv : ArrEnv} (dim bits low cst srcBase accBase a
   simp only [Nat.zero_add]
 
 set_option maxHeartbeats 4000000 in
-/-- **`mulFromLowConst`'s PARSE IS `mipCom` AT `T = low`.**  The ONLY difference from the
+/-- **`mulFromLowConst`'s parse is `mipCom` at `T = low`.**  The only difference from the
 theorem above {aenv : ArrEnv} is the first stage's trip count — which is exactly what the two blocks differ by. -/
 theorem mulFromLowConst_lower {aenv : ArrEnv} (dim bits low cst cstInv regBase accBase addBase F : Nat)
     (env venv : List (String × Nat)) :

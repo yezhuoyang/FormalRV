@@ -26,13 +26,13 @@ open Matrix
 
 /-! ## §0. The transport algebra
 
-`BasisAct dim M φ π` is the ONLY interface §1 needs from a circuit: "`M` sends each computational
+`BasisAct dim M φ π` is the only interface §1 needs from a circuit: "`M` sends each computational
 basis vector to a scalar multiple of another one".  It composes, and it transports `superOf` with
 its amplitudes.
 
-Deliberately NOT an existential.  `CircPairRail.dRev_superposition` already transports `superOf`
+Deliberately not an existential.  `CircPairRail.dRev_superposition` already transports `superOf`
 through the reversible fragment, but its phase `ω` is `∃`-bound with only `ω f · conj (ω f) = 1`
-recorded — so it cannot be identified with a SIGN FLIP, and it cannot say WHICH labels are marked.
+recorded — so it cannot be identified with a sign flip, and it cannot say which labels are marked.
 That is exactly why §1 is stated on `BasisAct` and not on `dRev`. -/
 
 /-- `M |g⟩ = φ g · |π g⟩`. -/
@@ -66,7 +66,7 @@ theorem outerOf_transport {dim : Nat} {M : Square dim} {φ : (Nat → Bool) → 
     smul_smul]
   rfl
 
-/-- **`superOf` IS TRANSPORTED, AMPLITUDES AND LABELS.**  Arbitrary `Finset`, arbitrary
+/-- **`superOf` is transported, amplitudes and labels.**  Arbitrary `Finset`, arbitrary
     amplitudes, arbitrary label map — exactly `CircPairRail.superOf`'s own generality. -/
 theorem superOf_transport {dim : Nat} {M : Square dim} {φ : (Nat → Bool) → ℂ}
     {π : (Nat → Bool) → (Nat → Bool)} (h : BasisAct dim M φ π)
@@ -83,8 +83,8 @@ theorem superOf_transport {dim : Nat} {M : Square dim} {φ : (Nat → Bool) → 
   rw [star_mul']
   ring
 
-/-- `superOf` IS `|ψ⟩⟨ψ|` for the ket built from its OWN fields.  Needed by §2, where the
-    operator is NOT a `BasisAct` and the double sum must be recombined. -/
+/-- `superOf` is `|ψ⟩⟨ψ|` for the ket built from its own fields.  Needed by §2, where the
+    operator is not a `BasisAct` and the double sum must be recombined. -/
 theorem superOf_eq_ket (dim : Nat) {ι : Type} (S : Finset ι) (α : ι → ℂ)
     (F : ι → (Nat → Bool)) :
     superOf dim S α F

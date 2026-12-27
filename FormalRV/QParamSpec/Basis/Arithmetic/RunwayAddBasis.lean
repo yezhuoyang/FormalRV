@@ -23,8 +23,8 @@ open FormalRV.QParamSpec.BasisRelocAdder
 
 /-! ## §1 The layout, and its disjointness
 
-Every bound here is NONLINEAR (`p * pieceLen` against `j * pieceLen`), so `omega` cannot see any
-of it on its own.  The shape of each proof is the same: turn the ONE product comparison into a
+Every bound here is nonlinear (`p * pieceLen` against `j * pieceLen`), so `omega` cannot see any
+of it on its own.  The shape of each proof is the same: turn the one product comparison into a
 linear fact about two atoms with `Nat.mul_le_mul_right`, then hand `omega` the atoms. -/
 
 /-- piece `p`'s accumulator base. -/
@@ -48,9 +48,9 @@ theorem raAdd_step (runBase P pieceLen j p : Nat) (h : j < p) :
   rw [Nat.succ_mul] at hm
   simp only [raAdd]; omega
 
-/-- **THE WHOLE ACC ZONE SITS BELOW THE WHOLE ADD ZONE.**  This is the one fact that makes the
-per-piece adder well-formed (`accBase + n ≤ addBase`) AND puts every other piece's bands in the
-GAP `[accBase+n, addBase)` rather than inside the adder's support. -/
+/-- **The whole acc zone sits below the whole add zone.**  This is the one fact that makes the
+per-piece adder well-formed (`accBase + n ≤ addBase`) and puts every other piece's bands in the
+gap `[accBase+n, addBase)` rather than inside the adder's support. -/
 theorem raAcc_le_raAdd (runBase P pieceLen p j : Nat) (hp : p < P) :
     raAcc runBase pieceLen p + pieceLen ≤ raAdd runBase P pieceLen j := by
   have hm : (p + 1) * pieceLen ≤ P * pieceLen := Nat.mul_le_mul_right _ hp
@@ -67,9 +67,9 @@ theorem raValid (runBase P pieceLen p : Nat) (hp : p < P) :
 The two existing frame theorems of `RelocatedTransport` already cover every case, and between
 them they need no new mathematics:
   `relocated_frame`      — `w` below the acc base, or above the carry;
-  `relocated_gap_frame`  — `w` in the GAP `[accBase + n, addBase)`, which is where the OTHER
-                           pieces' acc bands and the LOWER pieces' add bands live.
-The gap case is the load-bearing one and it is easy to miss: the gap lies INSIDE the adder's
+  `relocated_gap_frame`  — `w` in the gap `[accBase + n, addBase)`, which is where the other
+                           pieces' acc bands and the lower pieces' add bands live.
+The gap case is the load-bearing one and it is easy to miss: the gap lies inside the adder's
 coarse bounding interval, so `relocated_frame` alone would leave every `j < p` case open. -/
 
 /-- the per-piece adder, as the `Gate` the parse produces — `relocAdder` at piece `p`'s bases. -/
@@ -84,7 +84,7 @@ def raOutside (runBase P pieceLen j w : Nat) : Prop :=
   ∨ (raAcc runBase pieceLen j + pieceLen ≤ w ∧ w < raAdd runBase P pieceLen j)
   ∨ raAdd runBase P pieceLen j + pieceLen < w
 
-/-- piece `p`'s ACC band is outside every OTHER trip. -/
+/-- piece `p`'s acc band is outside every other trip. -/
 theorem raOutside_acc (runBase P pieceLen p j i : Nat) (hp : p < P) (hj : j ≠ p)
     (hi : i < pieceLen) :
     raOutside runBase P pieceLen j (raAcc runBase pieceLen p + i) := by
@@ -94,8 +94,8 @@ theorem raOutside_acc (runBase P pieceLen p j i : Nat) (hp : p < P) (hj : j ≠ 
   · exact Or.inl (by
       have := raAcc_step runBase pieceLen p j (by omega); omega)
 
-/-- piece `p`'s ADD band AND its carry are outside every OTHER trip.  `i ≤ pieceLen`, not
-`<`: the carry wire is `raAdd p + pieceLen`, and it needs the SAME argument. -/
+/-- piece `p`'s add band and its carry are outside every other trip.  `i ≤ pieceLen`, not
+`<`: the carry wire is `raAdd p + pieceLen`, and it needs the same argument. -/
 theorem raOutside_add (runBase P pieceLen p j i : Nat) (hj : j ≠ p) (hjP : j < P)
     (hi : i ≤ pieceLen) :
     raOutside runBase P pieceLen j (raAdd runBase P pieceLen p + i) := by
@@ -104,7 +104,7 @@ theorem raOutside_add (runBase P pieceLen p j i : Nat) (hj : j ≠ p) (hjP : j <
   · exact Or.inr (Or.inl ⟨by have := raAcc_le_raAdd runBase P pieceLen j p hjP; omega,
       by have := raAdd_step runBase P pieceLen p j (by omega); omega⟩)
 
-/-- **THE FRAME, AT THE `Gate` THE PARSE PRODUCES.** -/
+/-- **The frame, at the `Gate` the parse produces.** -/
 theorem raGt_frame (runBase P pieceLen j : Nat) (hj : j < P) (f : BasisFn) (w : Nat)
     (hout : raOutside runBase P pieceLen j w) :
     FormalRV.Arithmetic.Gate.applyNat (raGt runBase P pieceLen j) f w = f w := by
@@ -121,22 +121,22 @@ theorem raGt_frame (runBase P pieceLen j : Nat) (hj : j < P) (f : BasisFn) (w : 
 
 /-! ## §3 The fold — `P` trips, and piece `p` sees exactly one of them
 
-**THE INVARIANT IS THE ROW.**  `gRunwayAdd`'s `ensures` is a statement about the state
-after ALL `P` trips, and the only reason it is true is that trips `≠ p` are framed away.  The
+**The invariant is the row.**  `gRunwayAdd`'s `ensures` is a statement about the state
+after all `P` trips, and the only reason it is true is that trips `≠ p` are framed away.  The
 induction below carries the three facts that make the step go through — piece `p`'s acc, piece
-`p`'s add, and EVERY piece's carry — because dropping any one of them breaks the next step:
+`p`'s add, and every piece's carry — because dropping any one of them breaks the next step:
 the carry band is what `relocated_sumCorrect` and `relocated_ancRestored` both need as input. -/
 
 -- `applyNat_ascGate_zero` / `_succ` are generic `ascGate` facts in `BasisRail` §12b, resolved
 --   below through this file's `open ... BasisRail`.
 
 set_option maxHeartbeats 1000000 in
-/-- **THE RUNWAY FOLD.**  After `m` trips: piece `p`'s accumulator holds `x` if the trip
+/-- **The runway fold.**  After `m` trips: piece `p`'s accumulator holds `x` if the trip
 at `p` has not run yet and `(x + y) % 2^pieceLen` once it has, piece `p`'s addend is untouched, and
 every piece's carry is clean.
 
-THE `if p < m` IS NOT COSMETIC.  It is the whole reason a single induction works for a spec that
-quantifies ONE piece while the circuit runs all of them: before trip `p` the accumulator still
+The `if p < m` is not cosmetic.  It is the whole reason a single induction works for a spec that
+quantifies one piece while the circuit runs all of them: before trip `p` the accumulator still
 holds the `assumes` value, after it the `ensures` value, and the frame carries it across every
 other trip in both directions. -/
 theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
@@ -168,11 +168,11 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
       obtain ⟨iha, ihd, ihc⟩ := ih (by omega)
       have hv := raValid runBase P pieceLen k hkP
       refine ⟨?_, ?_, ?_⟩
-      · -- (A) piece `p`'s ACCUMULATOR
+      · -- (A) piece `p`'s accumulator
         intro i hi
         rw [applyNat_ascGate_succ]
         by_cases hkp : k = p
-        · -- THE ONE TRIP THAT ACTS — `relocated_sumCorrect`, read per bit
+        · -- The one trip that acts — `relocated_sumCorrect`, read per bit
           subst hkp
           have hgacc : FormalRV.Arithmetic.decodeReg (fun i => raAcc runBase pieceLen k + i) pieceLen
               (FormalRV.Arithmetic.Gate.applyNat (ascGate (raGt runBase P pieceLen) k) f) = x := by
@@ -192,13 +192,13 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
           rw [relocAdder_applyNat _ _ _ hv, ← hsum,
             FormalRV.Arithmetic.decodeReg_testBit
               (fun i => raAcc runBase pieceLen k + i) pieceLen _ i hi]
-        · -- EVERY OTHER TRIP — framed away, and the `if` does not move
+        · -- Every other trip — framed away, and the `if` does not move
           rw [raGt_frame runBase P pieceLen k hkP _ _
             (raOutside_acc runBase P pieceLen p k i hp hkp hi), iha i hi]
           by_cases h : p < k
           · rw [ite_eq_left h, ite_eq_left (by omega)]
           · rw [ite_eq_right h, ite_eq_right (by omega)]
-      · -- (B) piece `p`'s ADDEND — restored by its own trip, framed by every other
+      · -- (B) piece `p`'s addend — restored by its own trip, framed by every other
         intro i hi
         rw [applyNat_ascGate_succ]
         by_cases hkp : k = p
@@ -210,7 +210,7 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
         · rw [raGt_frame runBase P pieceLen k hkP _ _
             (raOutside_add runBase P pieceLen p k i hkp hkP (by omega))]
           exact ihd i hi
-      · -- (C) EVERY carry, clean
+      · -- (C) Every carry, clean
         intro j hj
         rw [applyNat_ascGate_succ]
         by_cases hkj : k = j
@@ -241,7 +241,7 @@ theorem raWellTyped (dim runBase P pieceLen : Nat) (h0 : 0 < dim)
   exact relocAdder_wellTyped dim pieceLen _ _ (raValid runBase P pieceLen k hk) hkd
 
 /-- the `assumes` assignment, named — the carries cleared, then piece `p`'s two bands written.
-THE ORDER MIRRORS `basisOf` ON THE PARSED `⊗`, left to right: carries, then `x`, then `y`. -/
+The order mirrors `basisOf` on the parsed `⊗`, left to right: carries, then `x`, then `y`. -/
 noncomputable def raEnc (runBase P pieceLen p x y : Nat) : BasisFn :=
   writeBits (strideWires (raAdd runBase P pieceLen p) 1 pieceLen) y
     (writeBits (strideWires (raAcc runBase pieceLen p) 1 pieceLen) x
@@ -288,7 +288,7 @@ theorem raEnc_carry (runBase P pieceLen p x y j : Nat) (hp : p < P) (hj : j < P)
     writeBits_stride_off _ 1 x pieceLen _ _ hnotAcc]
   exact foldl_setAtBit_mem false _ _ _ (raCarry_mem runBase P pieceLen j hj)
 
-/-- **THE THREE FACTS THE ROW READS OFF THE FOLD**, at the `assumes` assignment: this is
+/-- **The three facts the row reads off the fold**, at the `assumes` assignment: this is
 §3 instantiated at `m = P`, and it is the entire content of `gRunwayAdd`'s `ensures`. -/
 theorem raRun (runBase P pieceLen p x y : Nat) (hp : p < P)
     (hx : x < 2 ^ pieceLen) (hy : y < 2 ^ pieceLen) :
@@ -309,8 +309,8 @@ theorem raRun (runBase P pieceLen p x y : Nat) (hp : p < P)
 
 /-! ## §5 The three facts a row reads off the band shapes
 
-`Band.wires` computes a strided band's CELL COUNT as `(hi - lo + st - 1) / st` and a row must not
-re-derive it — but it does have to be SHOWN equal to `P`, and for the carry band that is a genuine
+`Band.wires` computes a strided band's cell count as `(hi - lo + st - 1) / st` and a row must not
+re-derive it — but it does have to be shown equal to `P`, and for the carry band that is a genuine
 `Nat`-subtraction argument (`pieceLen ≤ P * pieceLen` needs `0 < P`). -/
 
 /-- the carry band `q[runBase + P*pieceLen + pieceLen, runBase + regWidth : pieceLen+1)` has

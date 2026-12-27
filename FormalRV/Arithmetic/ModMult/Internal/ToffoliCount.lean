@@ -114,7 +114,7 @@ theorem tcount_sqir_modmult_prefix_gate_le (bits N a k : Nat) :
               Nat.add_le_add ih (tcount_sqir_modmult_step_gate_le _ _ _ _)
         _ = (m + 1) * (56 * bits) := by ring
 
-/-- **T-count UPPER BOUND on the verified modular multiplier.**  The SAME Gate term
+/-- **T-count upper bound on the verified modular multiplier.**  The same Gate term
     `modmult_const_gate bits N a` that `modmult_const_gate_target_decode` proves
     computes `(a · m) % N` costs at most `56·bits²` T-gates (≤ 8·bits² Toffolis). -/
 theorem tcount_sqir_modmult_const_gate_le (bits N a : Nat) :
@@ -127,8 +127,8 @@ theorem tcount_sqir_modmult_const_gate_le (bits N a : Nat) :
 /-! ## §6. Exact counts (`=`, not `≤`) when every multiplier step is non-trivial.
 
     The only source of the `≤` is the `if c = 0 then I` guard on each step gate.  When the
-    step constant `(a·2^j) % N` is non-zero, that step is EXACTLY `56·bits` T, so the whole
-    modular multiplier is EXACTLY `56·bits²`. -/
+    step constant `(a·2^j) % N` is non-zero, that step is exactly `56·bits` T, so the whole
+    modular multiplier is exactly `56·bits²`. -/
 
 theorem tcount_sqir_style_controlledModAddConst_gate_eq
     (bits q N c ci f : Nat) (hc : c ≠ 0) :
@@ -153,8 +153,8 @@ theorem tcount_sqir_modmult_prefix_gate_eq
       rw [ih hm, tcount_sqir_modmult_step_gate_eq bits N a m (h m (Nat.lt_succ_self m))]
       ring
 
-/-- **EXACT T-count of the verified modular multiplier.**  `modmult_const_gate bits N a`
-    (PROVED to compute `(a·m) % N`) costs EXACTLY `56·bits²` T-gates whenever every step
+/-- **Exact T-count of the verified modular multiplier.**  `modmult_const_gate bits N a`
+    (proved to compute `(a·m) % N`) costs exactly `56·bits²` T-gates whenever every step
     constant is non-zero — so the compiled circuit will count exactly this number. -/
 theorem tcount_sqir_modmult_const_gate_eq
     (bits N a : Nat) (h : ∀ j, j < bits → (a * 2 ^ j) % N ≠ 0) :
@@ -165,7 +165,7 @@ theorem tcount_sqir_modmult_const_gate_eq
 /-! ## §7. The non-triviality hypothesis holds for every valid Shor base.
 
     If `gcd(a,N)=1`, `N` is odd and `N>1`, then `(a·2^j) % N ≠ 0` for all `j` — so the
-    EXACT `56·bits²` applies to every legitimate RSA / order-finding instance. -/
+    exact `56·bits²` applies to every legitimate RSA / order-finding instance. -/
 
 theorem modmult_step_const_ne_zero
     (a N : Nat) (hcop : Nat.Coprime a N) (hodd : Odd N) (h1 : 1 < N) (j : Nat) :
@@ -178,7 +178,7 @@ theorem modmult_step_const_ne_zero
   have hN1 : N = 1 := hcop2.eq_one_of_dvd hdvd2
   omega
 
-/-- **EXACT T-count of the verified modular multiplier, for any valid Shor base.** -/
+/-- **Exact T-count of the verified modular multiplier, for any valid Shor base.** -/
 theorem tcount_sqir_modmult_const_gate_shor
     (bits N a : Nat) (hcop : Nat.Coprime a N) (hodd : Odd N) (h1 : 1 < N) :
     tcount (modmult_const_gate bits N a) = 56 * bits ^ 2 :=
@@ -188,11 +188,11 @@ theorem tcount_sqir_modmult_const_gate_shor
 /-! ## §8. Exact count of the actual verified oracle term `modmult_MCP_gate`.
 
     This is the in-place modular multiplier that the verified Shor theorem
-    `Shor_correct_verified_no_modmult_axioms` ACTUALLY uses as its oracle
+    `Shor_correct_verified_no_modmult_axioms` actually uses as its oracle
     (`f_modmult_circuit_verified_bits → modmult_MCP_gate`).  In-place = forward
     `const_gate a` + register swap + uncompute `const_gate ((N-ainv)%N)`, wrapped in
     layout adapters; the swaps/adapters are SWAP networks (Toffoli-free).  So the verified
-    oracle is EXACTLY `2·56·bits² = 112·bits²` T = `16·bits²` Toffolis. -/
+    oracle is exactly `2·56·bits² = 112·bits²` T = `16·bits²` Toffolis. -/
 
 theorem tcount_qubit_swap (a b : Nat) : tcount (qubit_swap a b) = 0 := by
   simp [qubit_swap, tcount]
@@ -228,7 +228,7 @@ theorem tcount_sqir_encode_to_mult_adapter (bits : Nat) :
     tcount (encode_to_mult_adapter bits) = 0 := by
   simp [encode_to_mult_adapter, tcount_reverse_register_swap]
 
-/-- EXACT T-count of the in-place modular multiplier = `112·bits²` when both constant
+/-- Exact T-count of the in-place modular multiplier = `112·bits²` when both constant
     multipliers (`a` and `(N-ainv)%N`) have all non-zero steps. -/
 theorem tcount_sqir_modmult_inplace_candidate_eq
     (bits N a ainv : Nat)
@@ -240,7 +240,7 @@ theorem tcount_sqir_modmult_inplace_candidate_eq
       tcount_sqir_modmult_const_gate_eq bits N ((N - ainv) % N) hb]
   ring
 
-/-- **EXACT T-count of the VERIFIED MCP oracle term** = `112·bits²` (same conditions). -/
+/-- **Exact T-count of the verified MCP oracle term** = `112·bits²` (same conditions). -/
 theorem tcount_sqir_modmult_MCP_gate_eq
     (bits N a ainv : Nat)
     (ha : ∀ j, j < bits → (a * 2 ^ j) % N ≠ 0)

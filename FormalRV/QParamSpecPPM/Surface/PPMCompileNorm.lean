@@ -21,11 +21,11 @@ open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
 
 /-- The emitter's pipeline, named once so §1 cannot drift from what actually ran. -/
 def compilePPM (c : Circ) : Option QParamPPMAST :=
-  -- The emitter applies the rule at the leaf, so the pipeline IS the emitter: it leaves no
+  -- The emitter applies the rule at the leaf, so the pipeline is the emitter: it leaves no
   --   `.gate`/`.rot` IOUs for `compileGates`/`synthesise`/`injectT` passes to redeem.
   Circ.toQParamPPMAST c
 
-/-- **NORMALISATION 1 — the single-wire measurement, as the reader spells it.**
+/-- **Normalisation 1 — the single-wire measurement, as the reader spells it.**
 Not a convenience: `File.lean` has no production that yields `.meas`, so this is the only form a
 parsed `.qppm` can contain. -/
 def measNorm : QParamPPMAST → QParamPPMAST
@@ -40,12 +40,12 @@ def measNorm : QParamPPMAST → QParamPPMAST
   | .forRangeDown v h b => .forRangeDown v h (measNorm b)
   | p                   => p
 
-/-- **NORMALISATION 2 — `.app` right-nested, as `seqAll` builds it**, recursively through every
-body.  `renderBody` FLATTENS `.app`, so this difference is invisible in the artifact's text and
-shows up only when the TERMS are compared.
+/-- **Normalisation 2 — `.app` right-nested, as `seqAll` builds it**, recursively through every
+body.  `renderBody` flattens `.app`, so this difference is invisible in the artifact's text and
+shows up only when the terms are compared.
 
-WRITTEN AS ONE STRUCTURAL RECURSION, WITH `seqAll` INLINED AT EACH BODY.  As a `mutual` block
-with a `normApp` helper, Lean compiles it by WELL-FOUNDED recursion — and `WellFounded.fix` does
+Written as one structural recursion, with `seqAll` inlined at each body.  As a `mutual` block
+with a `normApp` helper, Lean compiles it by well-founded recursion — and `WellFounded.fix` does
 not reduce in the kernel, so every `decide` below got stuck on it.  Structural recursion evaluates. -/
 def leavesOf : QParamPPMAST → List QParamPPMAST
   | .app a b            => leavesOf a ++ leavesOf b

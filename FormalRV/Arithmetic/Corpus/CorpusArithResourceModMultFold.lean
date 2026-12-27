@@ -59,7 +59,7 @@ set_option maxHeartbeats 4000000
 /-! ## §1 The callee's Clifford cell, as A ℕ function of the constant
 
 This is `maCtrlModAddConst`'s own proved `clifford`, named so the fold can quantify over it.
-It is NOT a new claim — `maCtrlModAddConst_cost` is where it is established. -/
+It is not a new claim — `maCtrlModAddConst_cost` is where it is established. -/
 
 /-- `ctrlCliff(m+2, Nv, cv)` as a ℕ.  `m + 2` is the callee's `bits + 1` at `bits = m + 1`. -/
 def ctrlCliffN (m Nv cv : Nat) : Nat :=
@@ -84,7 +84,7 @@ qparmspec_def mmcR from
 qparmspec_def mmipR from
   "FormalRV/Arithmetic/ModularAdder/gidney_modadd.prog" for "maModMultInPlace"
 
-/-- the Σ body shared by all three folds, at an ARBITRARY multiplier expression. -/
+/-- the Σ body shared by all three folds, at an arbitrary multiplier expression. -/
 def ctrlCliffFold (CE : SExpr) : SExpr :=
   SExpr.sum "k" (SExpr.var "multBits")
     (SExpr.app "ctrlCliff"
@@ -138,7 +138,7 @@ theorem mmip_resource_is_the_parse :
               (SExpr.mul (SExpr.lit 3) (SExpr.var "multBits")))
             (ctrlOpsFold coMul))] := rfl
 
-/-- `specCostOK` is `∀ (k,v) ∈ resource, …`; an EMPTY list holds of EVERY cost.  Without these
+/-- `specCostOK` is `∀ (k,v) ∈ resource, …`; an empty list holds of every cost.  Without these
     three the columns below are green and dead. -/
 theorem mmts_resource_is_not_empty : mmtsR.resource ≠ [] := by
   rw [mmts_resource_is_the_parse]; simp
@@ -151,8 +151,8 @@ theorem mmip_resource_is_not_empty : mmipR.resource ≠ [] := by
 
 /-! ## §3 The priced parses
 
-FUEL IS `F + <numeral>` throughout — a bare numeral cannot compose into a caller, and a fully
-symbolic fuel does not reduce.  `groundAfter`'s fuel MUST be the numeral: it recurses on fuel and
+Fuel is `F + <numeral>` throughout — a bare numeral cannot compose into a caller, and a fully
+symbolic fuel does not reduce.  `groundAfter`'s fuel must be the numeral: it recurses on fuel and
 `F + 28` leaves the `Nat` match stuck. -/
 
 /-- ### §3a `maMultTargetSwap` — a constant three-`CX` cell.  `cost_call_forRange_const_env` with
@@ -173,9 +173,9 @@ theorem mmts_cost (F mv mbv : Nat) (A D : GExpr) (env : List (String × Nat))
         (fun k => rfl)]
   simp [Nat.mul_comm]
 
-/-- ### §3b `maModMultConst` — THE ROW THE RAIL HOLE BLOCKED.
+/-- ### §3b `maModMultConst` — the row the rail hole blocked.
 
-    The cell is `maCtrlModAddConst(bits, N, (a·2^k) % N, …) @ id()` — a CALL — and `hcell` is the
+    The cell is `maCtrlModAddConst(bits, N, (a·2^k) % N, …) @ id()` — a call — and `hcell` is the
     callee's own `maCtrlModAddConst_cost`, cited verbatim at the loop's extended environment.
     Nothing is unrolled and no cost induction is written. -/
 theorem mmc_cost (F m Nv av mbv : Nat) (A B C D : GExpr) (env : List (String × Nat))
@@ -201,8 +201,8 @@ theorem mmc_cost (F m Nv av mbv : Nat) (A B C D : GExpr) (env : List (String × 
             (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst]))]
   simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst, Finset.sum_const, Finset.card_range]
 
-/-- ### §3c `maModMultInPlace` — THREE STAGES, `cost_seq` twice.
-    Stage 3's multiplier is `(N − ainv) % N`, a DIFFERENT constant, so its fold is a second Σ. -/
+/-- ### §3c `maModMultInPlace` — three stages, `cost_seq` twice.
+    Stage 3's multiplier is `(N − ainv) % N`, a different constant, so its fold is a second Σ. -/
 theorem mmip_cost (F m Nv av ainvv mbv : Nat) (A B C E D : GExpr) (env : List (String × Nat))
     (hA : A.eval env [] = m + 1) (hB : B.eval env [] = Nv) (hC : C.eval env [] = av)
     (hE : E.eval env [] = ainvv) (hD : D.eval env [] = mbv) :
@@ -242,10 +242,10 @@ theorem mmip_cost (F m Nv av ainvv mbv : Nat) (A B C E D : GExpr) (env : List (S
 
 /-! ## §4 The spec side — one Σ bridge, three folds
 
-The multiplier is an ARBITRARY `SExpr` with its ℕ value as a hypothesis, so
+The multiplier is an arbitrary `SExpr` with its ℕ value as a hypothesis, so
 `maModMultInPlace`'s `(N − ainv) % N` fold is this same lemma at a different argument. -/
 
-/-- **THE FOLD, EVALUATED.**  `hN0` is load-bearing twice over: `evalF_mod_nat` is FALSE
+/-- **The fold, evaluated.**  `hN0` is load-bearing twice over: `evalF_mod_nat` is false
     at a zero divisor (`Nat.mod _ 0` is the dividend, `emod` returns `0`), and `(x % Nv) ≤ 2^(m+2)`
     is what feeds `ctrlCliff_app_eval`'s `hc2`. -/
 theorem ctrlCliff_fold_eval (F : Nat) (c : Ctx) (CE : SExpr) (m Nv av mbv : Nat)
@@ -300,7 +300,7 @@ theorem mmts_specCostOK (F : Nat) (c : Ctx) (mbv : Nat)
   · trivial   -- ops
   · trivial   -- qubits
 
-/-- **THE ROW.**  `1 ≤ bits` enters as `bits = m + 1`; `0 < N` and `N ≤ 2^bits` are the
+/-- **The row.**  `1 ≤ bits` enters as `bits = m + 1`; `0 < N` and `N ≤ 2^bits` are the
     block's own `requires`, and `N ≤ 2^(m+2)` follows from `N ≤ 2^(m+1)`. -/
 theorem mmc_specCostOK (F : Nat) (c : Ctx) (m Nv av mbv : Nat)
     (hb : c.lookupVar "bits" = (((m + 1) : ℕ) : ℂ))
@@ -341,8 +341,8 @@ theorem mmc_specCostOK (F : Nat) (c : Ctx) (m Nv av mbv : Nat)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- ops
 
-/-- **THE THREE-STAGE ROW.**  `ainv < N` is the block's own `requires` and it is what
-    makes `(N − ainv) % N` a ℕ subtraction; `evalF_sub_nat` is FALSE without it. -/
+/-- **The three-stage row.**  `ainv < N` is the block's own `requires` and it is what
+    makes `(N − ainv) % N` a ℕ subtraction; `evalF_sub_nat` is false without it. -/
 theorem mmip_specCostOK (F : Nat) (c : Ctx) (m Nv av ainvv mbv : Nat)
     (hb : c.lookupVar "bits" = (((m + 1) : ℕ) : ℂ))
     (hN : c.lookupVar "N" = ((Nv : ℕ) : ℂ))
@@ -418,7 +418,7 @@ theorem mmip_specCostOK (F : Nat) (c : Ctx) (m Nv av ainvv mbv : Nat)
 
 /-! ## §6 The negative controls — at an arbitrary `Cost`
 
-Everything above shows the block is SATISFIED.  Only these show it can REJECT. -/
+Everything above shows the block is satisfied.  Only these show it can reject. -/
 
 theorem mmc_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv av mbv : Nat)
     (hb : c.lookupVar "bits" = (((m + 1) : ℕ) : ℂ))
@@ -442,12 +442,12 @@ theorem mmc_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv av mbv : Nat)
               hN0 hN2)] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- **THE REGRESSION GUARD — AND IT RE-REFUSES A MEASURED NUMBER.**  The block declared the
+/-- **The regression guard — and it re-refuses a measured number.**  The block declared the
     closed form `multBits * ((40*(bits+1)) + 3)` before it was corrected to a Σ.  At
     `bits = 2, N = 3, a = 2, multBits = 2` the circuit costs `216` cliffords and the old form gave
-    `246`; the corrected block REFUSES `246`.
+    `246`; the corrected block refuses `246`.
 
-    Stated at an INHABITED context so it is not vacuous — `Ctx.ofVars` binds all four names. -/
+    Stated at an inhabited context so it is not vacuous — `Ctx.ofVars` binds all four names. -/
 theorem mmc_refutes_the_old_two_four_six (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((2 : ℕ) : ℂ))
     (hN : c.lookupVar "N" = ((3 : ℕ) : ℂ))
@@ -457,7 +457,7 @@ theorem mmc_refutes_the_old_two_four_six (F : Nat) (c : Ctx)
   mmc_refutes_a_wrong_clifford F c 1 3 2 2 hb hN ha hmb (by decide) (by decide)
     { cliff := 246 } (by decide)
 
-/-- **AND THE CORRECTED NUMBER IS `216`, NOT A MULTIPLE.**  The two trips cost `107` and `109`
+/-- **And the corrected number is `216`, not a multiple.**  The two trips cost `107` and `109`
     — measured — so no `multBits · c` form can express the total.  That is the whole reason the
     block is a Σ, and stating it here stops anyone re-deriving a closed form from the row. -/
 theorem mmc_the_two_trips_differ :
@@ -500,7 +500,7 @@ theorem mmts_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (mbv : Nat)
   rw [← hcol] at h2
   exact hk (by exact_mod_cast h2)
 
-/-- INHABITED at `multBits = 4`: the swap costs `12`, and `11` is refused. -/
+/-- Inhabited at `multBits = 4`: the swap costs `12`, and `11` is refused. -/
 theorem mmts_refutes_eleven_at_four (F : Nat) (c : Ctx)
     (hmb : c.lookupVar "multBits" = ((4 : ℕ) : ℂ)) :
     ¬ specCostOK mmtsR maGD F c { cliff := 11 } :=

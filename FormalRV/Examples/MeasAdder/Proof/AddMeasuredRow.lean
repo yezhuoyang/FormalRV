@@ -26,10 +26,10 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder.Spec
 open Matrix
 
-/-- **`ma_vCas_value` IS UNUSABLE INSIDE `vAll`** — its `Xe` hypothesis is `∀ f`, and
-    `SExpr.evalF`'s zero-fuel arm sends every `.app` to `0`, so `∀ f` FORCES `x = 0` the moment
+/-- **`ma_vCas_value` is unusable inside `vAll`** — its `Xe` hypothesis is `∀ f`, and
+    `SExpr.evalF`'s zero-fuel arm sends every `.app` to `0`, so `∀ f` forces `x = 0` the moment
     `Xe` is an application.  `vAll` puts `vLast[j+1, vFwd[j,x]]` in exactly that slot.  This is the
-    SINGLE-FUEL restatement, at the one fuel the proof actually consumes. -/
+    single-fuel restatement, at the one fuel the proof actually consumes. -/
 theorem ma_vCas_value1 (x : Nat) :
     ∀ (m F : Nat) (c : Ctx) (Me Xe : SExpr),
       (∀ f, SExpr.evalF maDefs f c Me = (m : ℂ)) →
@@ -230,7 +230,7 @@ noncomputable def maRevComAt (dim off J CB : Nat) : BaseCom dim :=
         (fun acc k => Com.useq acc (maIntRevComAt dim off (J-k) (CB+1+k))) Com.cskip)
       (maFirstRevComAt dim off (CB+J+1)))
 
-/-- the reverse sweep again, at the fuel and argument spelling the COMPOSITE supplies. -/
+/-- the reverse sweep again, at the fuel and argument spelling the composite supplies. -/
 theorem maRev_lower21 (dim off J CB : Nat) (eenv : VarEnv) :
     (FormalRV.QParam.elabAt maGadgets [] 21 eenv
         (Circ.call "gidneyMeasReverse" [GExpr.lit (J+2), GExpr.lit CB] MapExpr.idM)).toBaseCom
@@ -381,7 +381,7 @@ theorem maCasCom_zero (dim N : Nat) : maCasCom dim 0 N = maCasCom0 dim N := by
 
 theorem maRevComAt_zero (dim J CB : Nat) : maRevComAt dim 0 J CB = maRevCom dim J CB := rfl
 
-/-- the final `CX` cascade on a contiguous band IS `vCasNat` on the value, at ANY band width the
+/-- the final `CX` cascade on a contiguous band is `vCasNat` on the value, at any band width the
     cells fit in.  the lane's `vCas_fold_eq` is pinned to `3*n-1`; this row needs `3*n`. -/
 theorem vCas_fold_W (W jx : Nat) : ∀ m, 3*m ≤ W →
     (List.range m).foldl (fun g k => cxAct (3*k) (3*k+1) g)
@@ -404,7 +404,7 @@ theorem vRev_band (W J v : Nat) (h : 3*J+6 ≤ W) :
   rw [vMLast_band W (J+1) v (by omega), vRevSeg_band W J (by omega) J _,
     vMFirst_band W _ (by omega)]
 
-/-- the measurement-free prefix, ON THE BAND: `gidneyForward ⨾ finalCxCascade` carries the band
+/-- the measurement-free prefix, on the band: `gidneyForward ⨾ finalCxCascade` carries the band
     write of `x` to the band write of `vCas(n, vLast(n-1, vFwd(n-2, x)))`. -/
 theorem maPrefix_chan (dim J jx : Nat) (hdim : 3*J+6 ≤ dim) :
     c_eval (Com.useq (maFwdCom dim 0 J) (maCasCom0 dim (J+2)))
@@ -489,7 +489,7 @@ theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
       (fun _ => false) = writeBits (List.range (3*(J+2))) jx (fun _ => false) := by
     simp only [basisOf, wires_range_zero maDefs (F + 2*J + 14) cc _ (3*(J+2)) (hW _),
       valN_toN (hvx _)]
-  -- the CHANNEL: the pure prefix, then the measured sweep
+  -- the channel: the pure prefix, then the measured sweep
   have hchan : c_eval
       (Com.useq (maFwdCom dim 0 J) (Com.useq (maCasCom dim 0 (J+2)) (maRevComAt dim 0 J CB)))
       (pureOf dim (writeBits (List.range (3*(J+2))) jx (fun _ => false)))
@@ -520,7 +520,7 @@ theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
   · rw [hbasis]
     exact hchan
 
-/-- **THE TWO HALVES MEET** — the circuit is the CORPUS's own lowering. -/
+/-- **The two halves meet** — the circuit is the CORPUS's own lowering. -/
 theorem gidneyAddMeasured_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
     (hNc : c.lookupVar "n" = ((J+2 : Nat) : ℂ))
     (hdim : 3*J+6 ≤ dim) (hcbn : 3*J+6 ≤ CB) (hcbd : CB + (J+2) ≤ dim)
@@ -533,8 +533,8 @@ theorem gidneyAddMeasured_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)
   cases hC
   exact gidneyAddMeasured_correct F c dim J CB hNc hdim hcbn hcbd
 
-/-- **ANTI-VACUITY** at the smallest point the block's `requires` admits: `n = 2`, `cb = 6`,
-    `dim = 8`, with the circuit SUPPLIED by the corpus's own lowering. -/
+/-- **Anti-vacuity** at the smallest point the block's `requires` admits: `n = 2`, `cb = 6`,
+    `dim = 8`, with the circuit supplied by the corpus's own lowering. -/
 theorem gidneyAddMeasured_row_is_satisfiable (F : Nat) :
     ∃ C : BaseCom 8,
       (FormalRV.QParam.elabAt maGadgets [] 24 [("n", 0+2), ("cb", 6)]

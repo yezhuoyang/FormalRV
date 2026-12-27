@@ -43,8 +43,8 @@ open FormalRV.Audit.Gidney2025.Loop2Row (l2F)
 
 /-- The base-zero bit-action of trip `u`: the step's two constant-adder maps, at this trip's `m`.
 
-THE INDEX IS WRITTEN `(D-3-u) + 2`, NOT `D-1-u`, AND THAT IS NOT COSMETIC.  Under `Nat` monus the
-two differ whenever `u + 3 > D`, so only the first spelling makes `l2F_is_shift` hold for EVERY `u`
+The index is written `(D-3-u) + 2`, not `D-1-u`, and that is not cosmetic.  Under `Nat` monus the
+two differ whenever `u + 3 > D`, so only the first spelling makes `l2F_is_shift` hold for every `u`
 rather than just inside the loop bound.  They coincide where the loop actually runs, and
 `l2Base_index` below is that step. -/
 noncomputable def l2Base (D cl modulus : Nat) : Nat → BasisFn → BasisFn :=
@@ -54,7 +54,7 @@ noncomputable def l2Base (D cl modulus : Nat) : Nat → BasisFn → BasisFn :=
 /-- inside the loop bound the two spellings agree. -/
 theorem l2Base_index (D u : Nat) (h : u + 3 ≤ D) : (D - 3 - u) + 2 = D - 1 - u := by omega
 
-/-- trip `u`'s `.prog` map IS its base-zero map, shifted onto the register. -/
+/-- trip `u`'s `.prog` map is its base-zero map, shifted onto the register. -/
 theorem l2F_is_shift (dlogBase D cl modulus u : Nat) :
     l2F dlogBase D cl modulus u = shiftMap dlogBase (l2Base D cl modulus u) := by
   show (fun f => l2sMap2 dlogBase (D - 3 - u) cl modulus
@@ -64,13 +64,13 @@ theorem l2F_is_shift (dlogBase D cl modulus u : Nat) :
       (cB1 (D - 3 - u) (l2D ((D - 3 - u) + 2) cl modulus) f)) = _
   rfl
 
-/-- **THE STATE COLUMN'S BIT-ACTION IS THE VALUE COLUMN'S FOLD.**
+/-- **The state column's bit-action is the value column's fold.**
 
 Applied to the data band `adder_input_F W 0 x0`, the first `n` trips of `gLoop2`'s base-zero action
 produce `adder_input_F W 0` of the first `n` trips of the `loop2StepNat` fold — the very function
 `gPyLoop2_value` shows `pyLoop2` to be.
 
-`n ≤ D - cl` again, and here it is doing TWO jobs: keeping `D-3-u` from truncating (so the trip's
+`n ≤ D - cl` again, and here it is doing two jobs: keeping `D-3-u` from truncating (so the trip's
 `m+2` really is `D-1-u`) and keeping `cl ≤ D-1-u` alive for the threshold bound. -/
 theorem l2Base_fold_is_loop2StepNat_fold (D cl modulus W x0 : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) :
@@ -101,7 +101,7 @@ Trip by trip the maps are shifts; `shiftMap_comp` collapses the composite into a
 composed base-zero action.  So the loop's bit-action lives entirely at base zero, and §1 applies to
 it directly. -/
 
-/-- the `foldMap` the ledger carries IS the shift of the base-zero fold. -/
+/-- the `foldMap` the ledger carries is the shift of the base-zero fold. -/
 theorem foldMap_l2F_is_shift (dlogBase D cl modulus : Nat) :
     ∀ n, foldMap (l2F dlogBase D cl modulus) n
       = shiftMap dlogBase
@@ -127,16 +127,16 @@ theorem foldMap_l2F_is_shift (dlogBase D cl modulus : Nat) :
 
 /-! ## §3 The join -/
 
-/-- **`gLoop2`'s LEDGER ACTION, ON THE DATA BAND, IS `pyLoop2`.**
+/-- **`gLoop2`'s ledger action, on the data band, is `pyLoop2`.**
 
 The state column says the loop's channel writes `bandMix` of `foldMap (l2F …) (D-cl)` applied to the
 input.  This says that map, read at every target wire of the block's own strided band, is the
 `loop2StepNat` fold — the function `gPyLoop2_value` identifies with the `ensures`' `pyLoop2`.
 
-NOTHING RE-INDEXES.  Circuit trip `u` runs at `n = D-1-u`; value trip `t` runs at `D-1-t`.  The
+Nothing re-indexes.  Circuit trip `u` runs at `n = D-1-u`; value trip `t` runs at `D-1-t`.  The
 two columns were built from opposite ends and their indices already agree.
 
-`D ≤ W` is `l2sBoth_state_at`'s width condition at the WIDEST trip (`u = 0`), and it is what lets
+`D ≤ W` is `l2sBoth_state_at`'s width condition at the widest trip (`u = 0`), and it is what lets
 the block's own band width serve every trip at once. -/
 theorem l2Fold_target (dlogBase D cl modulus W x0 j : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) (hj : j < W) :
@@ -158,16 +158,16 @@ theorem l2Fold_target (dlogBase D cl modulus W x0 j : Nat)
 
 /-! ## §3b The other two bands — cleanliness comes for free
 
-`gLoop2`'s `ensures` IS A THREE-FACTOR TENSOR: the carry band `q[dlogBase, …, :3)` and the helper
+`gLoop2`'s `ensures` is a three-factor tensor: the carry band `q[dlogBase, …, :3)` and the helper
 band `q[dlogBase+2, …, :3)` must both come back to `|0⟩`, alongside the data band's `pyLoop2`.
 
-AND THAT COSTS NOTHING EXTRA.  §1 is an equality of WHOLE BASIS FUNCTIONS, not a claim about the
+And that costs nothing extra.  §1 is an equality of whole basis functions, not a claim about the
 data wires only — and `adder_input_F W 0` is false on both residues (`%3 = 0` reads `testBit 0`,
 `%3 = 2` is the carry slot and is false outright).  So the same lemma that computes the data band
 also discharges the two cleanliness factors.  No ancilla argument is needed at the loop level
 because `l2sBoth_state_at` already made one at the trip level. -/
 
-/-- the carry band comes back to `|0⟩`.  NO BOUND ON `j` — `adder_input_F _ 0` reads
+/-- the carry band comes back to `|0⟩`.  No bound on `j` — `adder_input_F _ 0` reads
 `Nat.testBit 0`, which is false at every index. -/
 theorem l2Fold_target_carry (dlogBase D cl modulus W x0 j : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) :
@@ -182,7 +182,7 @@ theorem l2Fold_target_carry (dlogBase D cl modulus W x0 j : Nat)
     adder_input_apply, show (3 * j) % 3 = 0 from by omega]
   simp
 
-/-- the helper band comes back to `|0⟩`.  This one is the carry SLOT of the strided triple,
+/-- the helper band comes back to `|0⟩`.  This one is the carry slot of the strided triple,
 false in `adder_input_F` unconditionally. -/
 theorem l2Fold_target_helper (dlogBase D cl modulus W x0 j : Nat)
     (hcl : 2 ≤ cl) (hclD : cl ≤ D) (hW : D ≤ W) (hmd : modulus < 2 ^ cl) :
@@ -198,21 +198,21 @@ theorem l2Fold_target_helper (dlogBase D cl modulus W x0 j : Nat)
 
 /-! ## §4 Controls -/
 
-/-- CONTROL — **`D ≤ W` IS THE WIDEST TRIP'S CONDITION, AND IT IS TIGHT.**  `l2sBoth_state_at`
-asks `m + 3 ≤ W`; trip `u` has `m = D-3-u`, so the demand is `D - u ≤ W`, maximal at the FIRST trip.
+/-- Control — **`D ≤ W` is the widest trip's condition, and it is tight.**  `l2sBoth_state_at`
+asks `m + 3 ≤ W`; trip `u` has `m = D-3-u`, so the demand is `D - u ≤ W`, maximal at the first trip.
 One band width therefore serves every trip — but not a narrower one. -/
 theorem width_condition_is_the_first_trip (D W : Nat) (h3 : 3 ≤ D) :
     ((D - 3 - 0) + 3 = D) ∧ (D ≤ W → ∀ u, (D - 3 - u) + 3 ≤ W) := by
   refine ⟨by omega, fun hW u => by omega⟩
 
-/-- CONTROL — **THE THRESHOLD BOUND SURVIVES TO THE LAST TRIP, AND ONLY JUST.**
+/-- Control — **the threshold bound survives to the last trip, and only just.**
 `thr_lt_of_modulus_lt` needs `cl ≤ n`; at trip `u` that is `cl ≤ D-1-u`, and at the artifact's last
 trip `u = D-cl-1` it reads `cl ≤ cl`.  One more trip and it is false. -/
 theorem threshold_condition_is_tight (D cl : Nat) (hcl : 2 ≤ cl) (_hclD : cl ≤ D) (hlt : cl < D) :
     cl ≤ D - 1 - (D - cl - 1) ∧ ¬ (cl ≤ D - 1 - (D - cl)) := by
   refine ⟨by omega, by omega⟩
 
-/-- ANTI-VACUITY — **THE JOIN'S HYPOTHESES ARE SATISFIABLE.**  `D=6, cl=2, modulus=3, W=6`
+/-- Anti-vacuity — **the join's hypotheses are satisfiable.**  `D=6, cl=2, modulus=3, W=6`
 meets `2 ≤ cl`, `cl ≤ D`, `D ≤ W` and `modulus < 2^cl` at once, so `l2Fold_target` is not a theorem
 about an empty parameter set. -/
 theorem join_hypotheses_are_satisfiable :

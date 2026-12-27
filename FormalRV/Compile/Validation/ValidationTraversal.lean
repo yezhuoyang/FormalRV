@@ -244,7 +244,7 @@ def validatePrefixWith
   | .frameC _ => .error "unsupported source: signed-angle Clifford frame"
   | .parityC _ _ _ _ _ => .error "unsupported source: record parity needs a parity-record target check"
   | .ppmRot _ _ _ _ _ _ _ _ => .error "unsupported source: symbolic rotation needs a synthesis contract"
-  -- REFUSAL: this traversal has no check for `|AutoCCZ>` or for a negated guard yet
+  -- Refusal: this traversal has no check for `|AutoCCZ>` or for a negated guard yet
   | .prepAutoCcz _ => .error "unsupported source: |AutoCCZ> preparation has no validation rule"
   | .condNot _ _ => .error "unsupported source: negated runtime guard has no validation rule"
 

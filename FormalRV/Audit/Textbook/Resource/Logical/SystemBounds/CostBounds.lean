@@ -64,7 +64,7 @@ namespace FormalRV.Shor.Program.GateLang
 @[simp] private theorem cost_add_rot (a b : Cost) : (a + b).rot = a.rot + b.rot := rfl
 @[simp] private theorem cost_add_meas (a b : Cost) : (a + b).meas = a.meas + b.meas := rfl
 
-/-- **THE COST ORDER.**  Per field — a cost vector is below another exactly when every one of its
+/-- **The cost order.**  Per field — a cost vector is below another exactly when every one of its
     five counters is.  Not a lattice-theoretic import: the five fields are independent tallies and
     the bracket is asserted of each separately. -/
 def Cost.le (a b : Cost) : Prop :=
@@ -92,12 +92,12 @@ theorem Cost.add_le_add {a b c d : Cost} (hab : Cost.le a b) (hcd : Cost.le c d)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp only [cost_add_t, cost_add_toff, cost_add_cliff,
     cost_add_rot, cost_add_meas] <;> omega
 
-/-- Per-field maximum — the CEILING combinator for an `iteE`. -/
+/-- Per-field maximum — the ceiling combinator for an `iteE`. -/
 def Cost.max (a b : Cost) : Cost :=
   { t := Nat.max a.t b.t, toff := Nat.max a.toff b.toff, cliff := Nat.max a.cliff b.cliff,
     rot := Nat.max a.rot b.rot, meas := Nat.max a.meas b.meas }
 
-/-- Per-field minimum — the FLOOR combinator for an `iteE`. -/
+/-- Per-field minimum — the floor combinator for an `iteE`. -/
 def Cost.min (a b : Cost) : Cost :=
   { t := Nat.min a.t b.t, toff := Nat.min a.toff b.toff, cliff := Nat.min a.cliff b.cliff,
     rot := Nat.min a.rot b.rot, meas := Nat.min a.meas b.meas }
@@ -119,9 +119,9 @@ theorem Cost.min_le_right (a b : Cost) : Cost.le (Cost.min a b) b := by
 private theorem cost_add_empty (c : Cost) : c + ({} : Cost) = c := by
   refine cost_ext ?_ ?_ ?_ ?_ ?_ <;> simp
 
-/-- **THE SHARED FOLD-MONOTONICITY LEMMA.**  Two accumulating folds over the SAME list, whose
+/-- **The shared fold-monotonicity lemma.**  Two accumulating folds over the same list, whose
     summands are pointwise ordered and whose seeds are ordered, stay ordered.  This is the `sum`
-    case of every bracket theorem below — in BOTH directions, since the hypothesis is symmetric in
+    case of every bracket theorem below — in both directions, since the hypothesis is symmetric in
     `f`/`g`. -/
 theorem foldl_add_le (f g : Nat → Cost) (hfg : ∀ k, Cost.le (f k) (g k)) :
     ∀ (l : List Nat) (seed1 seed2 : Cost), Cost.le seed1 seed2 →
@@ -284,8 +284,8 @@ theorem GExpr.eval_congr_free (aenv : ArrEnv) :
         exact h s (by
           simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inr (Or.inr (by simpa using! hs))))
       simp [nexpr_eval, ihx env1 env2 hx, ihy env1 env2 hy, iha env1 env2 ha, ihb env1 env2 hb]
-  -- A RECORD BAND (`GExpr.recBand`, `GRAMMAR.md` §7) reads three index expressions, and its
-  --   register contents come from the `ArrEnv`, which this lemma holds FIXED — so the three
+  -- A record band (`GExpr.recBand`, `GRAMMAR.md` §7) reads three index expressions, and its
+  --   register contents come from the `ArrEnv`, which this lemma holds fixed — so the three
   --   sub-expressions are the whole of what the variable environment can move.
   | recBand lo hi st ihlo ihhi ihst =>
       intro env1 env2 h
@@ -299,7 +299,7 @@ theorem GExpr.eval_congr_free (aenv : ArrEnv) :
         exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inr (by simpa using! hs)))
       simp [nexpr_eval, ihlo env1 env2 hlo, ihhi env1 env2 hhi, ihst env1 env2 hst]
 
-/-- Folding two pointwise-EQUAL cost functions over the same list gives the same result.  (The
+/-- Folding two pointwise-equal cost functions over the same list gives the same result.  (The
     `List.foldl_congr` in core kept fighting the accumulator; this is the shape the binder cases
     need.) -/
 private theorem foldl_cost_congr (f g : Nat → Cost) (h : ∀ k, f k = g k) :
@@ -312,7 +312,7 @@ private theorem foldl_cost_congr (f g : Nat → Cost) (h : ∀ k, f k = g k) :
 
 /-! ## §2. `readsVarNP`, and the bracketing evaluator `evalB` -/
 
-/-- **Does this cost expression read the loop index `v` OUTSIDE a predicate?**
+/-- **Does this cost expression read the loop index `v` outside a predicate?**
 
     `CostExpr.readsVar` (`FormalRV/Shor/Program/CostSym.lean`) answers the same question counting predicate positions
     as reads.  `evalB` never evaluates a predicate — an `iteE` becomes `comb` of both arms — so the
@@ -329,17 +329,17 @@ def CostExpr.readsVarNP (v : String) : CostExpr → Bool
                         || (w != v && b.readsVarNP v)
   | .sumDown w hi b => (hi.freeVars []).contains v || (w != v && b.readsVarNP v)
 
-/-- **THE BRACKETING EVALUATOR.**  `CostExpr.eval` with the two environment-dependent decisions
+/-- **The bracketing evaluator.**  `CostExpr.eval` with the two environment-dependent decisions
     replaced by a parameter-free over- or under-approximation:
 
-    * `iteE p a b ↦ comb (eval a) (eval b)` — the predicate is NOT evaluated.  With
+    * `iteE p a b ↦ comb (eval a) (eval b)` — the predicate is not evaluated.  With
       `comb = Cost.max` this is a ceiling of both branches, with `Cost.min` a floor.
     * `sum`/`sumDown` whose body does not read the binder (per `readsVarNP`) collapses to
-      `Cost.scale n (body evaluated once)` instead of folding `n` times.  This is an EQUALITY, not
+      `Cost.scale n (body evaluated once)` instead of folding `n` times.  This is an equality, not
       an approximation — `evalB_congr_NP` is the proof — and it is what makes RSA-scale parameters
       evaluable at all.
 
-    `rzAt`/`crzAt` are NOT widened: their index is an ordinary `GExpr` and evaluates exactly. -/
+    `rzAt`/`crzAt` are not widened: their index is an ordinary `GExpr` and evaluates exactly. -/
 def CostExpr.evalB (comb : Cost → Cost → Cost) (env : VarEnv) (aenv : ArrEnv) : CostExpr → Cost
   | .lit c        => c
   | .add a b      => a.evalB comb env aenv + b.evalB comb env aenv
@@ -360,11 +360,11 @@ def CostExpr.evalB (comb : Cost → Cost → Cost) (env : VarEnv) (aenv : ArrEnv
       else
         Cost.scale (hi.eval env aenv) (b.evalB comb ((v, 0) :: env) aenv)
 
-/-- **THE CEILING.**  Every `iteE` widened to the per-field maximum of both arms. -/
+/-- **The ceiling.**  Every `iteE` widened to the per-field maximum of both arms. -/
 def CostExpr.evalCeil (env : VarEnv) (aenv : ArrEnv) (e : CostExpr) : Cost :=
   e.evalB Cost.max env aenv
 
-/-- **THE FLOOR.**  Every `iteE` narrowed to the per-field minimum of both arms.  Unconditional:
+/-- **The floor.**  Every `iteE` narrowed to the per-field minimum of both arms.  Unconditional:
     it assumes nothing about the parameters, and is correspondingly weak — the refined floor
     (`SystemBounds/FloorR.lean`, which decides the `isZero` arms under named coprimality
     hypotheses) is the one the headline interval uses. -/
@@ -373,10 +373,10 @@ def CostExpr.evalFloor (env : VarEnv) (aenv : ArrEnv) (e : CostExpr) : Cost :=
 
 /-! ## §3. Congruence, and the two bracket theorems -/
 
-/-- **THE CONGRUENCE FOR `evalB`.**  Environments agreeing on every variable the expression reads
-    OUTSIDE a predicate give `evalB` the same cost.
+/-- **The congruence for `evalB`.**  Environments agreeing on every variable the expression reads
+    outside a predicate give `evalB` the same cost.
 
-    This MIRRORS the shape of `CostExpr.eval_congr` (`CostSymFast.lean:155`); it does not reuse
+    This mirrors the shape of `CostExpr.eval_congr` (`CostSymFast.lean:155`); it does not reuse
     it.  `eval_congr`'s hypothesis quantifies over `readsVar`, which includes predicate positions;
     `evalB` never evaluates a predicate, so it is invariant under a strictly larger class of
     environment changes — and that extra strength is exactly what the `Cost.scale` collapse in the
@@ -463,7 +463,7 @@ theorem evalB_congr_NP (comb : Cost → Cost → Cost) (aenv : ArrEnv) :
       · simp only [ite_eq_right hread]
         rw [hunder]
 
-/-- Congruence for the CEILING — an instance of `evalB_congr_NP`.  This is the theorem that lets a
+/-- Congruence for the ceiling — an instance of `evalB_congr_NP`.  This is the theorem that lets a
     papers'-point pin discard `N`, `a`, `ainv` from the environment: those three occur in
     `Shor.prog`'s cost expression only inside `iteE` predicates, which `readsVarNP` does not
     count and `evalCeil` does not read. -/
@@ -472,14 +472,14 @@ theorem evalCeil_congr (aenv : ArrEnv) (ce : CostExpr) (env1 env2 : VarEnv)
     ce.evalCeil env1 aenv = ce.evalCeil env2 aenv :=
   evalB_congr_NP Cost.max aenv ce env1 env2 h
 
-/-- Congruence for the FLOOR — the same instance with `Cost.min`. -/
+/-- Congruence for the floor — the same instance with `Cost.min`. -/
 theorem evalFloor_congr (aenv : ArrEnv) (ce : CostExpr) (env1 env2 : VarEnv)
     (h : ∀ s, ce.readsVarNP s = true → envLook env1 s = envLook env2 s) :
     ce.evalFloor env1 aenv = ce.evalFloor env2 aenv :=
   evalB_congr_NP Cost.min aenv ce env1 env2 h
 
-/-- **THE UPPER BRACKET, ABSTRACTLY.**  If `comb` dominates both its arguments then `evalB comb`
-    dominates `eval` — at EVERY environment, for EVERY expression.  The two interesting cases are
+/-- **The upper bracket, abstractly.**  If `comb` dominates both its arguments then `evalB comb`
+    dominates `eval` — at every environment, for every expression.  The two interesting cases are
     `iteE` (whichever branch the predicate selects, `comb` is above it) and the index-free `sum`
     (the fold's summands are all equal to the once-evaluated body, by `evalB_congr_NP`). -/
 theorem eval_le_evalB_of_dominating (comb : Cost → Cost → Cost)
@@ -545,7 +545,7 @@ theorem eval_le_evalB_of_dominating (comb : Cost → Cost → Cost)
           ((List.range (hi.eval env aenv)).reverse) ({} : Cost)
         simpa [cost_zero_add] using! this
 
-/-- **THE LOWER BRACKET, ABSTRACTLY** — the exact dual. -/
+/-- **The lower bracket, abstractly** — the exact dual. -/
 theorem evalB_le_eval_of_dominated (comb : Cost → Cost → Cost)
     (hleft : ∀ a b, Cost.le (comb a b) a) (hright : ∀ a b, Cost.le (comb a b) b) :
     ∀ (e : CostExpr) (env : VarEnv) (aenv : ArrEnv),
@@ -609,14 +609,14 @@ theorem evalB_le_eval_of_dominated (comb : Cost → Cost → Cost)
           ((List.range (hi.eval env aenv)).reverse) ({} : Cost)
         simpa [cost_zero_add] using! this
 
-/-- **THE CEILING IS AN UPPER BOUND — ∀ expression, ∀ environment.** -/
+/-- **The ceiling is an upper bound — ∀ expression, ∀ environment.** -/
 theorem eval_le_evalCeil (e : CostExpr) (env : VarEnv) (aenv : ArrEnv) :
     Cost.le (e.eval env aenv) (e.evalCeil env aenv) :=
   eval_le_evalB_of_dominating Cost.max Cost.le_max_left Cost.le_max_right e env aenv
 
 #verify_clean FormalRV.Shor.Program.GateLang.eval_le_evalCeil
 
-/-- **THE FLOOR IS A LOWER BOUND — ∀ expression, ∀ environment.** -/
+/-- **The floor is a lower bound — ∀ expression, ∀ environment.** -/
 theorem evalFloor_le_eval (e : CostExpr) (env : VarEnv) (aenv : ArrEnv) :
     Cost.le (e.evalFloor env aenv) (e.eval env aenv) :=
   evalB_le_eval_of_dominated Cost.min Cost.min_le_left Cost.min_le_right e env aenv
@@ -637,7 +637,7 @@ refuted by a `decide` on a concrete expression:
 
 1. `Cost.le` could be `True` in disguise — refuted by `cost_le_refuses`;
 2. `evalCeil` could agree with `eval` (no widening at `iteE` at all) — refuted by
-   `bracketProbe_ceil_gt_eval`, where the predicate is FALSE (`isZero (lit 1)`), `eval` takes the
+   `bracketProbe_ceil_gt_eval`, where the predicate is false (`isZero (lit 1)`), `eval` takes the
    `3` arm and `evalCeil` still reports `10`;
 3. the bracket could be degenerate (floor = ceiling) — refuted by `bracketProbe_floor_lt_ceil`.
 
@@ -658,14 +658,14 @@ export FormalRV.Shor.Program.GateLang
    eval_le_evalCeil evalFloor_le_eval evalB_congr_NP evalCeil_congr evalFloor_congr
    eval_le_evalB_of_dominating evalB_le_eval_of_dominated)
 
-/-- A two-armed branch whose predicate is FALSE (`1` is not zero): `eval` takes the `else` arm
+/-- A two-armed branch whose predicate is false (`1` is not zero): `eval` takes the `else` arm
     (`t = 3`), the ceiling reports `t = 10` and the floor `t = 3`. -/
 def bracketProbe : CostExpr :=
   .iteE (.isZero (.lit 1)) (.lit { t := 10 }) (.lit { t := 3 })
 
 theorem bracketProbe_eval : (bracketProbe.eval [] []).t = 3 := by decide
 
-/-- [CTRL] The ceiling STRICTLY exceeds the value — the `iteE` really is widened. -/
+/-- [CTRL] The ceiling strictly exceeds the value — the `iteE` really is widened. -/
 theorem bracketProbe_ceil_gt_eval :
     (bracketProbe.eval [] []).t < (bracketProbe.evalCeil [] []).t := by decide
 
@@ -685,12 +685,12 @@ theorem bracketProbe_sandwich :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.bracketProbe_sandwich
 
-/-- [CTRL] `Cost.le` is NOT `True`: it refuses a pair that violates a single field. -/
+/-- [CTRL] `Cost.le` is not `True`: it refuses a pair that violates a single field. -/
 theorem cost_le_refuses : ¬ Cost.le { t := 5 } { t := 3 } := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.cost_le_refuses
 
-/-- The `Cost.scale` collapse is an EQUALITY where it fires, not a widening: a loop whose body is
+/-- The `Cost.scale` collapse is an equality where it fires, not a widening: a loop whose body is
     a literal is priced identically by `eval` and by both bracket evaluators. -/
 def scaleProbe : CostExpr := .sum "i" (.lit 0) (.lit 7) (.lit { t := 2 })
 

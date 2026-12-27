@@ -114,7 +114,7 @@ theorem uc_eval_map_qubits_shift_commutes_pad_u {m anc q : Nat}
 
 /-! ## QPE-shifted cascade theorem -/
 
-/-- **QPE-SHIFTED CASCADE THEOREM.** The full controlled-powers
+/-- **QPE-shifted cascade theorem.** The full controlled-powers
 phase-kickback identity, specialized to QPE's shift-lifted oracle
 family `i ↦ map_qubits (fun x => m + x) (f i)`. All commutation,
 freshness, and well-typedness hypotheses of the abstract cascade
@@ -216,7 +216,7 @@ abbrev NparHKronZerosUniformHyp (m anc : Nat)
         ∑ x : Fin (2^m),
           kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
 
-/-- **CONDITIONAL pre-QFT QPE composition on a common eigenstate.**
+/-- **Conditional pre-QFT QPE composition on a common eigenstate.**
 
 Composes `npar_H m` (Hadamard layer on control register) with the
 shifted controlled-powers cascade. The eigenvalue carries to the

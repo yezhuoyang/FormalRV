@@ -74,7 +74,7 @@ theorem forwardAt_geometry (dim off j : Nat) (hd : off + 3 * (j + 2) ≤ dim) :
   · exact ⟨gIn_mono (fun q hq ↦ by omega) _ hp.2,
       by simp [lastGate, gateShift, gIn]; omega⟩
 
-/-- The corrected source loop uses the maintained ordinary AND release. -/
+/-- The corrected source loop uses the maintained ordinary and release. -/
 noncomputable def compareCell (dim off n cb k : Nat) : BaseCom dim :=
   let i := n - 1 - k
   .useq

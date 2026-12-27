@@ -55,7 +55,7 @@ costs 28, and `Σ_{s<8} popCount(s,5) = 12` is the difference.  §20 therefore s
 `{ ctxOf … with arrs := [("Tanf", …)] }`, paired with the matching `ArrEnv`. -/
 
 /-- `powerProduct`'s cliffords are `k+1` and its Toffolis are `toffLk(k) = 2^k − k − 1`, at four
-    widths.  MEASURED ON THE ELABORATE, not asserted from the `.prog` text. -/
+    widths.  Measured on the elaborate, not asserted from the `.prog` text. -/
 theorem powerProduct_cost_at_four_widths :
     Circ.cost? [] [] (elabAt gGadgets [] 60 []
         (Circ.call "powerProduct" [.lit 1, .lit 0, .lit 100] MapExpr.idM))
@@ -89,9 +89,9 @@ theorem powerProductRelease_cost_at_four_widths :
       = some { cliff := 60, meas := 11 } :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **`lookupPP` MINUS ITS TABLE IS `cliffPPTotal`, EXACTLY, AT FOUR WIDTHS**:
-    `4, 11, 28, 65` against `5·(2^k−k−1) + 2k + 2 = 4, 11, 28, 65`.  THIS IS THE MEASUREMENT
-    THAT SAYS THE ARITHMETIC IS NOT THE BLOCKER. -/
+/-- **`lookupPP` minus its table is `cliffPPTotal`, exactly, at four widths**:
+    `4, 11, 28, 65` against `5·(2^k−k−1) + 2k + 2 = 4, 11, 28, 65`.  This is the measurement
+    that says the arithmetic is not the blocker. -/
 theorem lookupPP_cliffPPTotal_at_four_widths :
     (Circ.cost? [] [] (elabAt gGadgets [] 60 []
         (Circ.call "lookupPP" [.lit 1, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
@@ -109,7 +109,7 @@ theorem lookupPP_cliffPPTotal_at_four_widths :
         = [4, 11, 28, 65][[1, 2, 3, 4].idxOf k]!) :=
   ⟨rfl, rfl, rfl, rfl, by decide⟩
 
-/-- **`ctxOf` CANNOT CARRY A TABLE.**  Every `Ctx` this file builds has `arrs = []`, so every
+/-- **`ctxOf` cannot carry a table.**  Every `Ctx` this file builds has `arrs = []`, so every
     array read in a `resource` line reads `0`.  Stated at two of this file's own contexts so a
     change to `ctxOf` moves this line. -/
 theorem ctxOf_has_no_array_channel (dim D cl md w g : Nat) :
@@ -118,10 +118,10 @@ theorem ctxOf_has_no_array_channel (dim D cl md w g : Nat) :
   ∧ (gCtxQ dim w g).lookupArr "Tanf" 7 = 0 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- **THE TABLE IS LOAD-BEARING, AND THE EMPTY ONE HIDES IT.**  At `a = 3, W = 5, tOff = 0`
+/-- **The table is load-bearing, and the empty one hides it.**  At `a = 3, W = 5, tOff = 0`
     with `Tanf i = i`, `lookupPP` costs `40` Cliffords; with no table at all it costs `28`.  The
     `12` between them is `Σ_{s<8} popCount(s, 5)` — `cxTable(3, 5, 0)`, to the unit.  ⇒ a column
-    proved with `aenv = []` and `arrs = []` would be TRUE and would test NOTHING. -/
+    proved with `aenv = []` and `arrs = []` would be true and would test nothing. -/
 theorem lookupPP_table_is_load_bearing :
     Circ.cost? [] [("Tanf", fun i => i)] (elabAt gGadgets [("Tanf", fun i => i)] 60 []
         (Circ.call "lookupPP" [.lit 3, .lit 5, .lit 0, .lit 100, .lit 200, .lit 1, .lit 0]
@@ -159,19 +159,19 @@ circuit channel carry the same table — two obligations, deliberately not one �
 `gLookupPP_column_is_not_table_blind` is the numeric proof that the claim moves with the table (`40`
 against `28` at `a = 3, W = 5, tOff = 0`).
 
-`powerProduct` and `powerProductRelease` are proved at **ABSTRACT** width here, not only at the
-four literal widths §19 pins — each is a NESTED loop whose INNER bound is `2^i`, priced by §15a's
-BOUNDED rule twice over with the geometric sums `ppGeomFwd` / `ppGeomRev` in between.  **No new
+`powerProduct` and `powerProductRelease` are proved at **abstract** width here, not only at the
+four literal widths §19 pins — each is a nested loop whose inner bound is `2^i`, priced by §15a's
+bounded rule twice over with the geometric sums `ppGeomFwd` / `ppGeomRev` in between.  **No new
 induction**: `cost_unrollAsc_sum_bdd` carries both levels, and §12b's `gMaskCell` /
 `FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount` are the table loop's cell and sum unchanged.
 
-`specCostOK` constrains FIVE keys and **all five are proved here** (`toffoli` / `t` / `clifford` /
+`specCostOK` constrains five keys and **all five are proved here** (`toffoli` / `t` / `clifford` /
 `rot` / `meas`).  `depth` / `width` / `ops` / `qubits` are not constrained by `specCostOK` at all.
 
-FAITHFULNESS: `lookupPP`'s `clifford` line is the ONLY `resource` term in `Gidney2025.prog`
-that reads an ARRAY.  Gidney 2025 publishes Toffolis and qubits only (`tbl:logical-costs`), so the
-`clifford` agreement here is an INTERNAL-CONSISTENCY theorem — circuit against our own line — and
-must not be described as paper agreement.  The `toffoli` line `toffLk(a) = 2^a − a − 1` IS the
+Faithfulness: `lookupPP`'s `clifford` line is the only `resource` term in `Gidney2025.prog`
+that reads an array.  Gidney 2025 publishes Toffolis and qubits only (`tbl:logical-costs`), so the
+`clifford` agreement here is an internal-consistency theorem — circuit against our own line — and
+must not be described as paper agreement.  The `toffoli` line `toffLk(a) = 2^a − a − 1` is the
 paper's unary-iteration lookup Toffoli count. -/
 
 
@@ -246,7 +246,7 @@ theorem cost_elab_CCX {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (a b c : GEx
       = some { t := 7, toff := 1 } := rfl
 
 /-- the release cell — `H ⨾ measure ⨾ when c[…]: (ctrl Rz(_,0) ⨾ X)` — is `5` Cliffords and one
-    measurement, at ANY wire expressions.  The `3` inside is `crzCost 0`, the frozen leaf price. -/
+    measurement, at any wire expressions.  The `3` inside is `crzCost 0`, the frozen leaf price. -/
 theorem cost_elab_release_cell {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat)
     (e1 e2 e3 e4 e5 e6 e7 : GExpr) :
     (elabAt gGadgets aenv (f + 6) env
@@ -326,7 +326,7 @@ theorem gPowerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     refine cost_forRange_body_sum lenv (f + 3) eenv "i" (.lit 1) (.lit (kE.eval eenv aenv)) _
       ppTrip (kv - 1) (by simp [nexpr_eval, hkE]) ?_
     intro u _
-    -- the inner loop is a CONSTANT-cell `for` of `2^(1+u) − 1` trips
+    -- the inner loop is a constant-cell `for` of `2^(1+u) − 1` trips
     have hbind : ((GExpr.pow (.lit 2) (.var "i")).eval
         (("i", (GExpr.lit 1).eval eenv aenv + u) :: eenv) aenv)
           - ((GExpr.lit 1).eval (("i", (GExpr.lit 1).eval eenv aenv + u) :: eenv) aenv)
@@ -362,8 +362,8 @@ theorem gPowerProduct_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 
 /-! ### §20f `powerProductRelease` — the measurement-based uncompute, at abstract width
 
-The body is written ONCE, as a function of its four argument expressions, so the parse pin
-(`_defines`, at the parameter VARIABLES) and the substitution lemma (at LITERALS) are the same
+The body is written once, as a function of its four argument expressions, so the parse pin
+(`_defines`, at the parameter variables) and the substitution lemma (at literals) are the same
 term and cannot drift apart. -/
 
 /-- the parsed body of `powerProductRelease`, as a function of `k / addrBase / ppBase / cb`. -/
@@ -437,7 +437,7 @@ theorem gPowerProductRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f :
       hsub, ppRelBody,
       show f + 12 = (f + 11) + 1 from rfl, FormalRV.QParam.elab_seq,
       show f + 11 = (f + 10) + 1 from rfl]
-  -- the RELEASE loop
+  -- the release loop
   have hrel : (elabAt gGadgets aenv ((f + 10) + 1) eenv
       (Circ.forRange "i" (.lit 0) (.lit (kE.eval eenv aenv))
         (Circ.forRange "S" (.lit 1)
@@ -540,7 +540,7 @@ theorem gLookupPP_defines :
           (.var "posBase") (.var "posStride") (.var "tOff") (.var "cb") :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **THE TABLE `for`, AT ABSTRACT WIDTH AND AT A REAL TABLE.**  Trip `S` fires one `CX` per set
+/-- **The table `for`, at abstract width and at a real table.**  Trip `S` fires one `CX` per set
     bit of `Tanf[tOff+S]` below `W`; §12b's `gMaskCell` is exactly that cell and
     `FormalRV.QParamSpec.BasisRail.sum_testBit_eq_popCount` exactly that sum. -/
 theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
@@ -636,9 +636,9 @@ theorem gLookupPP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 /-! ### §20h The spec half — and the context that carries the table
 
 §19 named the blocker: `Binding.ctxOf` builds `arrs := []`, so a column proved at a plain
-`ctxOf` context reads `Tanf[·] = 0` and asserts a SMALLER number.  This context is `ctxOf` PLUS the
-table, and `gLookupPP_column_carries_one_table` below is the control that the SPEC channel
-(`Ctx.arrs`, ℂ-valued) and the CIRCUIT channel (`ArrEnv`, ℕ-valued) carry the SAME `tb`. -/
+`ctxOf` context reads `Tanf[·] = 0` and asserts a smaller number.  This context is `ctxOf` plus the
+table, and `gLookupPP_column_carries_one_table` below is the control that the spec channel
+(`Ctx.arrs`, ℂ-valued) and the circuit channel (`ArrEnv`, ℕ-valued) carry the same `tb`. -/
 
 noncomputable def gCtxPP (dim a W tOff : Nat) (tb : Nat → Nat) : Ctx :=
   { ctxOf gTopReq dim [("a", a), ("W", W), ("tOff", tOff)] with
@@ -697,8 +697,8 @@ theorem gCliffLk_lookup :
           (SExpr.app "cxTable" [.var "a", .var "W", .var "tOff"]) :=
   ⟨_, rfl, rfl, rfl⟩
 
-/-- **`cxTable(a, W, tOff)` READS THE TABLE.**  The ONE `resource` term in this file that
-    consults an array; `harr` is the only place the lane's `tb` enters the SPEC side. -/
+/-- **`cxTable(a, W, tOff)` reads the table.**  The one `resource` term in this file that
+    consults an array; `harr` is the only place the lane's `tb` enters the spec side. -/
 theorem cxTable_app_value (F : Nat) (c : Ctx) (AE WE TE : SExpr) (av Wv tv : Nat) (tb : Nat → Nat)
     (harr : ∀ j, c.lookupArr "Tanf" j = ((tb j : ℕ) : ℂ))
     (hA : SExpr.evalF gDefs (F + 2) c AE = ((av : ℕ) : ℂ))
@@ -761,7 +761,7 @@ theorem toffLk_evalF (dim a W tOff : Nat) (tb : Nat → Nat) :
         (by rw [evalF_var_any, hva]))
       (evalF_lit_any _ _ _ _)]
 
-/-- **`cliffLk(a, W, tOff)` = `cliffPPTotal(a) + cxTable(a, W, tOff)`, AT A REAL TABLE.** -/
+/-- **`cliffLk(a, W, tOff)` = `cliffPPTotal(a) + cxTable(a, W, tOff)`, at a real table.** -/
 theorem cliffLk_evalF (dim a W tOff : Nat) (tb : Nat → Nat) :
     SExpr.evalF gDefs 64 (gCtxPP dim a W tOff tb)
         (.app "cliffLk" [.var "a", .var "W", .var "tOff"])
@@ -845,8 +845,8 @@ theorem gLookupPP_R_count_parsed (dim a W tOff : Nat) (tb : Nat → Nat) :
   · exact toI_of_natCast_eq (m := (lookupPPCost a W tOff tb).cliff)
       (cliffLk_evalF dim a W tOff tb)
 
-/-- **`lookupPP`'s COLUMN HOLDS** — all five constrained keys, at a REAL table carried on
-    BOTH channels.  `haenv` is the circuit's obligation, `gCtxPP`'s `arrs` the spec's; they are the
+/-- **`lookupPP`'s column holds** — all five constrained keys, at a real table carried on
+    both channels.  `haenv` is the circuit's obligation, `gCtxPP`'s `arrs` the spec's; they are the
     same `tb` by construction and `gLookupPP_channels_carry_one_table` says so as a theorem. -/
 theorem gLookupPP_R_count_parsed_holds (dim av Wv tv : Nat) (tb : Nat → Nat)
     (env : VarEnv) (off : Nat)
@@ -865,17 +865,17 @@ theorem gLookupPP_R_count_parsed_holds (dim av Wv tv : Nat) (tb : Nat → Nat)
 
 /-! ### §20j The controls — the two channels, the table's weight, and the refusal -/
 
-/-- **ONE TABLE, TWO CHANNELS.**  `Ctx.arrs` is ℂ-valued and read by `SExpr.evalF`; `ArrEnv` is
-    ℕ-valued and read by `GExpr.eval`.  This says the column's two obligations are about the SAME
+/-- **One table, two channels.**  `Ctx.arrs` is ℂ-valued and read by `SExpr.evalF`; `ArrEnv` is
+    ℕ-valued and read by `GExpr.eval`.  This says the column's two obligations are about the same
     `tb` — the check §19 asked for, as a theorem rather than a convention. -/
 theorem gLookupPP_channels_carry_one_table (dim a W tOff : Nat) (tb : Nat → Nat) (j : Nat) :
     (gCtxPP dim a W tOff tb).lookupArr "Tanf" j
       = (((GExpr.idx "Tanf" (.lit j)).eval [] [("Tanf", tb)] : ℕ) : ℂ) := by
   simp [Ctx.lookupArr, gCtxPP, nexpr_eval]
 
-/-- **THE EMPTY TABLE IS A DIFFERENT NUMBER, AND THIS COLUMN IS NOT PROVED AT IT.**  §19's
-    `lookupPP_table_is_load_bearing` measured `40` vs `28` on the CIRCUIT; this is the same gap on
-    the SPEC side of the very cost this column asserts.  A column proved at `arrs = []` would have
+/-- **The empty table is a different number, and this column is not proved at it.**  §19's
+    `lookupPP_table_is_load_bearing` measured `40` vs `28` on the circuit; this is the same gap on
+    the spec side of the very cost this column asserts.  A column proved at `arrs = []` would have
     claimed `28` — true of the empty table, and false of every real one. -/
 theorem gLookupPP_column_is_not_table_blind :
     (lookupPPCost 3 5 0 (fun i => i)).cliff = 40
@@ -883,7 +883,7 @@ theorem gLookupPP_column_is_not_table_blind :
   ∧ (lookupPPCost 3 5 0 (fun i => i)).cliff ≠ (lookupPPCost 3 5 0 (fun _ => 0)).cliff := by
   refine ⟨?_, ?_, ?_⟩ <;> simp [lookupPPCost, cxTableN] <;> decide
 
-/-- ANTI-VACUITY, **INSIDE `lookupPP`'s OWN `requires`**, every conjunct checked numerically at
+/-- Anti-vacuity, **inside `lookupPP`'s own `requires`**, every conjunct checked numerically at
     `a = 3, W = 5, addrBase = 5, ppBase = 8, posBase = 0, posStride = 1, tOff = 0, cb = 0,
     dim = 128`:
       `0 < a`                              → `0 < 3`            ✓
@@ -893,7 +893,7 @@ theorem gLookupPP_column_is_not_table_blind :
       `addrBase + a ≤ ppBase`              → `5 + 3 = 8 ≤ 8`    ✓
       `ppBase + 2^a ≤ dim`                 → `8 + 8 = 16 ≤ 128` ✓
       `cb + 2^a − a − 1 ≤ dim`             → `0 + 4 = 4 ≤ 128`  ✓
-    and the cost is NONZERO in four of the five keys — `gLookupPP_witness_cost_is_nonzero`. -/
+    and the cost is nonzero in four of the five keys — `gLookupPP_witness_cost_is_nonzero`. -/
 theorem gLookupPP_column_is_satisfiable :
     SpecCost [] [("Tanf", fun i => i)]
       (elabAt gGadgets [("Tanf", fun i => i)] (0 + 16) []
@@ -904,7 +904,7 @@ theorem gLookupPP_column_is_satisfiable :
     (.lit 3) (.lit 5) (.lit 5) (.lit 8) (.lit 0) (.lit 1) (.lit 0) (.lit 0) MapExpr.idM rfl
     rfl rfl rfl rfl (by norm_num)
 
-/-- …and the witness prices to the number §19 MEASURED on the elaborate, to the unit. -/
+/-- …and the witness prices to the number §19 measured on the elaborate, to the unit. -/
 theorem gLookupPP_witness_cost_is_nonzero :
     lookupPPCost 3 5 0 (fun i => i) = { t := 28, toff := 4, cliff := 40, meas := 4 } := by
   simp only [lookupPPCost, cxTableN, Cost.mk.injEq]

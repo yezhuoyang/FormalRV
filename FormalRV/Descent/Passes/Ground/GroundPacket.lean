@@ -13,8 +13,8 @@ At one parameter point a compilation fact has three columns, as in
 `L` (`Lowers`; for `GP` it is the source's execution `GAt`, fuel-free), the scoped ground
 target allocates to a command, and the two are related by a region contract.  The contract is an
 observable capsule (`OCapsule`): the target lowers the source channel up to junk on fresh
-resources, within an error that every observable of norm at most one can see.  Errors ADD under
-sequencing.  The target is a LIST of scoped ground instructions — a ground program is flat — so
+resources, within an error that every observable of norm at most one can see.  Errors add under
+sequencing.  The target is a list of scoped ground instructions — a ground program is flat — so
 sequencing is list append, reconciled with the allocator's `App` nesting by
 `AllocatedAssociation.Shape`.
 

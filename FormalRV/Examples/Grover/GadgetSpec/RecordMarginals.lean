@@ -78,8 +78,8 @@ private theorem gPure0 : pureOf 6 (fun _ => false)
   rw [gFzero]
   rfl
 
--- SKIP is the identity channel — the fold seed of the lowered `forRange` and the false branch of
--- every lowered `.cif`; it appears THREE times in `gN_lower`'s term.
+-- Skip is the identity channel — the fold seed of the lowered `forRange` and the false branch of
+-- every lowered `.cif`; it appears three times in `gN_lower`'s term.
 private theorem gCskip {dim : Nat} (ρ : DensityMat dim) :
     c_eval (Com.cskip : BaseCom dim) ρ = ρ := rfl
 
@@ -99,7 +99,7 @@ private noncomputable def gCell (q r : Nat) : BaseCom 6 :=
   Com.useq (Com.meas q (Com.embedU (BaseUCom.X r)) Com.cskip)
     (Com.meas r (Com.embedU (BaseUCom.X q)) Com.cskip)
 
--- `gN_lower` with the two record cells named.  NOT a second lowering: the proof is literally
+-- `gN_lower` with the two record cells named.  Not a second lowering: the proof is literally
 -- `gN_lower`, accepted at a definitionally equal type.
 private theorem gN_lower' : groverLower 6 2 0 3 2 2 = some
     (Com.useq
@@ -125,7 +125,7 @@ private theorem gHband :
   simp only [smul_smul, gRt]
 
 -- ### §17.2 The first record cell, at `(q, r) = (0, 4)`.
--- The `1`-outcome branch: project wire `0` onto `|1⟩`, WRITE record `4` (the measurement's own
+-- The `1`-outcome branch: project wire `0` onto `|1⟩`, write record `4` (the measurement's own
 -- `X r`), then reset wire `0` with `X`.
 private theorem gVA :
     uc_eval (BaseUCom.X 0 : BaseUCom 6) * (uc_eval (BaseUCom.X 4 : BaseUCom 6)
@@ -170,7 +170,7 @@ private theorem gVB :
   simp only [Matrix.mul_add, Matrix.mul_smul, proj_false_on_f_to_vec 6 0 (by norm_num), gF0]
   norm_num
 
--- Cell `(0,4)` on the H-band state.  The output is a MIXTURE — a sum of two pure outer products —
+-- Cell `(0,4)` on the H-band state.  The output is a mixture — a sum of two pure outer products —
 -- which is why §17.3 has to be pushed through `BaseCom.c_eval_add`.
 private theorem gCellA :
     c_eval (gCell 0 4)
@@ -231,7 +231,7 @@ private theorem gStep2' (c : Bool) :
   norm_num
 
 -- Cell `(1,5)` on either branch.  Each pure input splits into two pure outputs, so the run's final
--- state is a FOUR-term mixture.
+-- state is a four-term mixture.
 private theorem gCell2 (c : Bool) :
     c_eval (gCell 1 5)
         ((((1/2 : ℂ) • f_to_vec 6 (gF false false c false))
@@ -247,7 +247,7 @@ private theorem gCell2 (c : Bool) :
 
 -- ### §17.4 The whole `k = 0` run, as one equation.  An equal mixture of four computational basis
 -- states; the record band `(4,5)` carries a faithful copy of the (measured) input band.  This is
--- the program's OWN lowering — `gN_lower'` is `gN_lower`.
+-- the program's own lowering — `gN_lower'` is `gN_lower`.
 private theorem gN_k0_state :
     c_eval (Com.useq
         (Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.H 0))) (Com.embedU (BaseUCom.H 1)))
@@ -266,7 +266,7 @@ private theorem gN_k0_state :
     FormalRV.Framework.BaseCom.c_eval_add, gCell2, gCell2]
 
 -- ### §17.5 The read-off.  `recProj 6 4 2 3 = P₄(1)·P₅(1)` (both bits of `s = 3` are set), so a
--- label contributes its full weight `1/4` when BOTH record bits are set and `0` otherwise.  `a`
+-- label contributes its full weight `1/4` when both record bits are set and `0` otherwise.  `a`
 -- and `b` (the input wires) are free: the read-off is blind to them, which is exactly what makes
 -- the record band the observable.
 private theorem gTrTerm (a b c d : Bool) :
@@ -298,7 +298,7 @@ private theorem gTrTerm (a b c d : Bool) :
 -- `hk0` — the `k = 0` record-band marginal is exactly `1/4`.  This is hypothesis `hk0` of
 -- `grover_N_of_k0_and_k1` (§15), character-identical to its binder, discharged.  It is also the
 -- refutation of `groverNfalse_S_shifted` at this parameter point: `1/4 ≠ 1 = groverProb 2 1`.
--- It does NOT touch `hk1`, which needs the oracle, the diffusion and the `mcz` phase kick.
+-- It does not touch `hk1`, which needs the oracle, the diffusion and the `mcz` phase kick.
 theorem gN_k0_reads : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
     readsProb 6 4 2 3 (c_eval C (pureOf 6 (fun _ => false))) = (1/4 : ℂ) := by
   intro C hC
@@ -315,7 +315,7 @@ theorem gN_k0_reads : ∀ C : BaseCom 6, groverLower 6 2 0 3 2 2 = some C →
   simp only [Matrix.mul_add, Matrix.trace_add, gTrTerm]
   norm_num
 
--- `grover_N` from the `k = 1` marginal alone, with `hk0` supplied by the NAMED theorem
+-- `grover_N` from the `k = 1` marginal alone, with `hk0` supplied by the named theorem
 -- `gN_k0_reads`; `#verify_clean` accepts it.
 theorem grover_N_of_k1
     (hk1 : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
@@ -329,22 +329,22 @@ theorem grover_N_of_k1
 
 /-! ## §17. `hk1` — the `k = 1` marginal is exactly `1`.  `gN_k1_reads` is discharged.
 
-AT `n = 2`, `s = 3`, `k = 1` GROVER IS EXACT.  The state reaching the record band is `−|11⟩` on
+At `n = 2`, `s = 3`, `k = 1` Grover is exact.  The state reaching the record band is `−|11⟩` on
 wires `0,1` — a global sign, which `v * vᴴ` cancels — so the record band writes `|11⟩` onto wires
 `4,5` and `readsProb 6 4 2 3` is `1` on the nose.
 
-WHAT IS PROVED, AND ON WHICH RAIL.  Nothing here evaluates a circuit by a second route:
+What is proved, and on which rail.  Nothing here evaluates a circuit by a second route:
 `gN_k1_lower` pins the `k = 1` lowering by `rfl` (exactly as §15's `gN_lower` does for `k = 0`),
 and every step below is `c_eval` on that `BaseCom`, through §15's `FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure` /
-`gN_recCell_pure` and the SHIPPED `f_to_vec_*` basis-action lemmas of `Core/PadAction`.
+`gN_recCell_pure` and the shipped `f_to_vec_*` basis-action lemmas of `Core/PadAction`.
 
-THE CIRCUIT IS READ OFF THE LOWERING, NOT ASSUMED.  `gN_k1_lower`'s `rfl` is what says the
-`s = 3` X-mask is EMPTY (both bits of `3` are set), that `mcz` at `n = 2` is the bare
+The circuit is read off the lowering, not assumed.  `gN_k1_lower`'s `rfl` is what says the
+`s = 3` X-mask is empty (both bits of `3` are set), that `mcz` at `n = 2` is the bare
 `CZ 0 1` branch — i.e. `BaseUCom.controlled_Rz 0 1 (−π/2⁰)`, §16's `lower_ctrl_Rz_eq` arm, with no
 AND chain and no ancilla — and that the `k`-loop makes exactly one trip.
 
-`−π/2⁰ = −π` gives `exp(iλ) = −1`, so the emitted five-gate ABC term is EXACTLY `diag(1,1,1,−1)`
-with NO leftover global phase (`gk1_CZ_gen`).  That is a fact about the repo's `Rz θ = diag(1,e^{iθ})`
+`−π/2⁰ = −π` gives `exp(iλ) = −1`, so the emitted five-gate ABC term is exactly `diag(1,1,1,−1)`
+with no leftover global phase (`gk1_CZ_gen`).  That is a fact about the repo's `Rz θ = diag(1,e^{iθ})`
 convention, and it is compiled here rather than asserted.
 -/
 
@@ -367,10 +367,10 @@ theorem gk1_upd1 (b0 b1 x : Bool) : update (gk1_gb b0 b1) 1 x = gk1_gb b0 x := b
 theorem gk1_gb_ff : (fun _ => false) = gk1_gb false false := by
   funext i; simp [gk1_gb]
 
-/-- After the FIRST record cell: wire `0` reset, wire `1` still set, record wire `4` written. -/
+/-- After the first record cell: wire `0` reset, wire `1` still set, record wire `4` written. -/
 def gk1_g1 : Nat → Bool := fun i => if i = 1 then true else if i = 4 then true else false
 
-/-- After the SECOND record cell: the input band is clean and the record band reads `s = 3`. -/
+/-- After the second record cell: the input band is clean and the record band reads `s = 3`. -/
 def gk1_g2 : Nat → Bool := fun i => if i = 4 then true else if i = 5 then true else false
 
 /-! #### §17.2 The Hadamard leaf, with the sign branch already resolved
@@ -439,9 +439,9 @@ theorem gk1_stX1 (a b c d : ℂ) :
     f_to_vec_X_uc_eval 6 1 (by norm_num), gk1_gb1, Bool.not_false, Bool.not_true, gk1_upd1]
   module
 
-/-- **THE LOWERED `CZ` IS EXACTLY `diag(1,1,1,−1)`.**  The lowering emits
+/-- **The lowered `CZ` is exactly `diag(1,1,1,−1)`.**  The lowering emits
 `BaseUCom.controlled_Rz 0 1 (−(π/2⁰))` (§16's `lower_ctrl_Rz_eq` arm); the repo's convention
-`Rz θ = diag(1, e^{iθ})` makes the five-gate ABC term a genuine controlled phase `e^{iλ}` with NO
+`Rz θ = diag(1, e^{iθ})` makes the five-gate ABC term a genuine controlled phase `e^{iλ}` with no
 residual global phase, and at `λ = −π` that phase is `−1`. -/
 theorem gk1_CZ_gen (f : Nat → Bool) :
     uc_eval (BaseUCom.controlled_Rz 0 1 (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) : BaseUCom 6)
@@ -470,7 +470,7 @@ theorem gk1_stCZ (a b c d : ℂ) :
 
 /-! #### §17.4 The twelve gates, one `gk1_st` step each
 
-Read against `gN_k1_lower`: `H0 H1` (opening band), `CZ` (the oracle — its two X-masks are EMPTY
+Read against `gN_k1_lower`: `H0 H1` (opening band), `CZ` (the oracle — its two X-masks are empty
 at `s = 3`), then the diffusion `H0 H1 X0 X1 CZ X0 X1 H0 H1`.  Twelve unitaries, no ancilla, no
 Toffoli — which is exactly what `n = 2` compiles to. -/
 
@@ -550,7 +550,7 @@ theorem gk1_init : pureOf 6 (fun _ => false) = gk1_st 1 0 0 0 * (gk1_st (1 : ℂ
   rw [h, gk1_gb_ff]
   rfl
 
-/-- **THE GLOBAL SIGN IS HARMLESS — COMPILED, NOT ASSERTED.**  The diffusion is
+/-- **The global sign is harmless — compiled, not asserted.**  The diffusion is
 `−(2|ψ⟩⟨ψ| − I)`, so the state reaching the record band is `−|11⟩`; `v * vᴴ` is blind to it. -/
 theorem gk1_final : gk1_st (0 : ℂ) 0 0 (-1) * (gk1_st (0 : ℂ) 0 0 (-1))ᴴ
     = f_to_vec 6 (gk1_gb true true) * (f_to_vec 6 (gk1_gb true true))ᴴ := by
@@ -561,7 +561,7 @@ theorem gk1_final : gk1_st (0 : ℂ) 0 0 (-1) * (gk1_st (0 : ℂ) 0 0 (-1))ᴴ
 
 /-! #### §17.6 The `k = 1` lowering, explicitly — the counterpart of §15's `gN_lower`
 
-Every claim in §17 is about THIS term and nothing else.  `rfl` is what pins it. -/
+Every claim in §17 is about this term and nothing else.  `rfl` is what pins it. -/
 
 theorem gk1_useq (c₁ c₂ : BaseCom 6) (ρ : DensityMat 6) :
     c_eval (Com.useq c₁ c₂) ρ = c_eval c₂ (c_eval c₁ ρ) := rfl
@@ -577,14 +577,14 @@ noncomputable def gN_k1_hband : BaseCom 6 :=
 noncomputable def gN_k1_xband : BaseCom 6 :=
   Com.useq (Com.useq Com.cskip (Com.embedU (BaseUCom.X 0))) (Com.embedU (BaseUCom.X 1))
 
-/-- **THE ORACLE'S X-MASK AT `s = 3` IS EMPTY.**  Both bits of `3` are set, so
+/-- **The oracle's X-mask at `s = 3` is empty.**  Both bits of `3` are set, so
 `ite (testBit 3 i) skip (X i)` takes the `skip` branch at `i = 0` and `i = 1`: three `cskip`s, no
 `X`.  This is the mask, and it is the identity channel. -/
 def gN_k1_mask : BaseCom 6 := Com.useq (Com.useq Com.cskip Com.cskip) Com.cskip
 
-/-- **`mcz` AT `n = 2` IS THE BARE `CZ 0 1`** — the `else` branch of its compile-time
+/-- **`mcz` at `n = 2` is the bare `CZ 0 1`** — the `else` branch of its compile-time
 `ite (nonzero (n−2))`.  No AND chain, no ancilla, no `.inv`.  `Circ.CZ 0 1 = .ctrl 0 (.Rz 1 0)`
-lowers through the DEDICATED controlled-phase arm (§16's `lower_ctrl_Rz_eq`). -/
+lowers through the dedicated controlled-phase arm (§16's `lower_ctrl_Rz_eq`). -/
 noncomputable def gN_k1_cz : BaseCom 6 :=
   Com.embedU (BaseUCom.controlled_Rz 0 1 (-(Real.pi / (2 : ℝ) ^ (0 : Nat))))
 
@@ -595,7 +595,7 @@ noncomputable def gN_k1_diff : BaseCom 6 :=
   Com.useq gN_k1_hband
     (Com.useq gN_k1_xband (Com.useq gN_k1_cz (Com.useq gN_k1_xband gN_k1_hband)))
 
-/-- The `k`-loop at `k = 1`: the `cskip` fold seed and EXACTLY ONE trip. -/
+/-- The `k`-loop at `k = 1`: the `cskip` fold seed and exactly one trip. -/
 noncomputable def gN_k1_kloop : BaseCom 6 :=
   Com.useq Com.cskip (Com.useq gN_k1_oracle gN_k1_diff)
 
@@ -608,15 +608,15 @@ noncomputable def gN_k1_reccell (q r : Nat) : BaseCom 6 :=
 noncomputable def gN_k1_recband : BaseCom 6 :=
   Com.useq (Com.useq Com.cskip (gN_k1_reccell 0 4)) (gN_k1_reccell 1 5)
 
-/-- **THE `k = 1` LOWERING.**  Counterpart of §15's `gN_lower`; `rfl`, so the decomposition
+/-- **The `k = 1` lowering.**  Counterpart of §15's `gN_lower`; `rfl`, so the decomposition
 above is the lowering and not a description of it. -/
 theorem gN_k1_lower : groverLower 6 2 1 3 2 2
     = some (Com.useq gN_k1_hband (Com.useq gN_k1_kloop gN_k1_recband)) := by rfl
 
 /-! #### §17.7 The unitary prefix, the record band, and the read-off -/
 
-/-- **THE STATE REACHING THE RECORD BAND IS `|11⟩`** (up to the global sign `gk1_final`
-cancels).  Grover at `n = 2`, `k = 1` is EXACT — this is that sentence as a theorem on the
+/-- **The state reaching the record band is `|11⟩`** (up to the global sign `gk1_final`
+cancels).  Grover at `n = 2`, `k = 1` is exact — this is that sentence as a theorem on the
 program's own lowering. -/
 theorem gN_k1_prefix :
     c_eval gN_k1_kloop (c_eval gN_k1_hband (pureOf 6 (fun _ => false)))
@@ -694,7 +694,7 @@ theorem gN_k1_read : readsProb 6 4 2 3 (f_to_vec 6 gk1_g2 * (f_to_vec 6 gk1_g2)�
 
 /-! #### §17.8 `hk1` — discharged
 
-This is EXACTLY hypothesis `hk1` of §15's `grover_N_of_k0_and_k1`.  The other hypothesis, `hk0`
+This is exactly hypothesis `hk1` of §15's `grover_N_of_k0_and_k1`.  The other hypothesis, `hk0`
 (the `k = 0` marginal is `1/4`), is `gN_k0_reads`. -/
 
 theorem gN_k1_reads : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
@@ -759,18 +759,18 @@ theorem gN_k1_grover_N_now_needs_only_k0
 
 /-
   ═══════════════════════════════════════════════════════════════════════════════════════════════
-  ASSEMBLY NOTE FOR THE LEAD
+  assembly note for the lead
 
-  PLACEMENT: paste this block into `FormalRV/Examples/Grover/GadgetSpec.lean` immediately before
-  `end FormalRV.Examples.Grover.Spec` (currently line 2519).  It must sit AFTER `open Matrix` (line 1429,
-  `ᴴ` is scoped notation) and AFTER §15 (`FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure`, `gN_recCell_pure`,
-  `grover_N_of_k0_and_k1`).  NO new imports: everything used is already in the closure —
+  Placement: paste this block into `FormalRV/Examples/Grover/GadgetSpec.lean` immediately before
+  `end FormalRV.Examples.Grover.Spec` (currently line 2519).  It must sit after `open Matrix` (line 1429,
+  `ᴴ` is scoped notation) and after §15 (`FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure`, `gN_recCell_pure`,
+  `grover_N_of_k0_and_k1`).  No new imports: everything used is already in the closure —
   `f_to_vec_H_uc_eval` / `f_to_vec_X_uc_eval` / `f_to_vec_CNOT_proved` / `f_to_vec_proj_eq` /
   `f_to_vec_proj_neq` (Core/PadAction + Core/GateDecompositions),
   `FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct` (QPE/ControlledGates), and
   `CircBornRail.trace_pureOf`.
 
-  VERIFIED by `lean_multi_attempt` at `gN_recCell_pure` in `FormalRV/Examples/Grover/GadgetSpec/NonVacuity.lean` — the whole block in ONE
+  Verified by `lean_multi_attempt` at `gN_recCell_pure` in `FormalRV/Examples/Grover/GadgetSpec/NonVacuity.lean` — the whole block in one
   snippet, zero `diagnostics` of severity error, and all 38 `#verify_clean` reporting
   `✓ verifier ACCEPTS … (axioms: [propext, Quot.sound, Classical.choice])`.  No `sorry`, no
   `decide`, no `native_decide`.  `gN_k1_lower` is `rfl` on `groverLower`, so no second evaluator is
@@ -779,7 +779,7 @@ theorem gN_k1_grover_N_now_needs_only_k0
 -/
 
 
-/-- **`grover_N` — DISCHARGED**, by feeding both marginals to §15's reduction. -/
+/-- **`grover_N` — discharged**, by feeding both marginals to §15's reduction. -/
 theorem grover_N_holds : grover_N := grover_N_of_k0_and_k1 gN_k0_reads gN_k1_reads
 
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_holds

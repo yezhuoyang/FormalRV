@@ -48,7 +48,7 @@ by its layout clauses (`g25_record_band_fits_the_register`).  The first word of 
 record band itself, as recorded (finding S14 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md: the
 event applies no `wordRev` to it, so there is no width argument to account for). -/
 
-/-- The artifact's `outcomes` line, with BOTH the `≠ 0` conjunct on the first record band and the
+/-- The artifact's `outcomes` line, with both the `≠ 0` conjunct on the first record band and the
 `1/8` bound, pinned by `rfl`.  If either is edited away, this stops compiling. -/
 theorem g25_outcomes_carries_the_conjunct_and_the_bound :
     ∃ (l : SProp') (sp : Space) (lo hi st : SExpr),
@@ -60,7 +60,7 @@ theorem g25_outcomes_carries_the_conjunct_and_the_bound :
 /-! ### The `outcomes` predicate, pinned to the parse
 
 `SExpr.cBands` recurses through `List.map` on the `.app` arm, so Lean compiles it by
-WELL-FOUNDED recursion and it does NOT reduce definitionally — `rfl` cannot compute a band census.
+well-founded recursion and it does not reduce definitionally — `rfl` cannot compute a band census.
 Writing the predicate out lets `simp` use the equation lemmas instead, and the `rfl` pin below is
 what guarantees the transcription is the artifact's own (get one leaf wrong and it fails to
 compile).  As a bonus the `.prog`'s `outcomes` line is now legible in Lean beside the text.
@@ -71,7 +71,7 @@ the two record bands as recorded (`TopFramed.tBand1`, `TopFramed.tBand2`). The p
 and its band census `t_cBands` (every `c`-band it names is `mx` or `my` wide, both bare
 parameters) are `TopFramed`'s. -/
 
-/-- **THE TRANSCRIPTION IS THE ARTIFACT'S OWN `outcomes` LINE** — `rfl` against the parse,
+/-- **The transcription is the artifact's own `outcomes` line** — `rfl` against the parse,
 bound and all. -/
 theorem g25_outcomes_is_g25Pred :
     gTopReq.outcomes = Outcomes.prPred tPred CmpOp.ge ((SExpr.lit 1).div (SExpr.lit 8)) := rfl
@@ -119,7 +119,7 @@ theorem g25_requires_holds (F dim : Nat) (env : VarEnv)
     SProp'.holds gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) gTopReq.requires := by
   simpa [SpecBlock.pre, gTop_binders, underBinders] using! h
 
-/-- **THE FOUR WRITTEN CLAUSES, AS FOUR INEQUALITIES.** -/
+/-- **The four written clauses, as four inequalities.** -/
 theorem g25_layout_bounds (F dim : Nat) (env : VarEnv)
     (h : gTopReq.pre gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)) :
     toI (SExpr.evalF gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)
@@ -142,7 +142,7 @@ theorem g25_layout_bounds (F dim : Nat) (env : VarEnv)
   rw [hdim] at hq
   exact hq
 
-/-- **(i) THE `ensures` NAMES ONLY WIRES OF THE REGISTER** — was `hwires` of
+/-- **(i) The `ensures` names only wires of the register** — was `hwires` of
 `cskip_satisfies_the_gidney2025_row`, a Lean-only obligation since that theorem was written.  Now
 it comes off the `.prog`. -/
 theorem g25_ensures_wires_fit_the_register (F dim : Nat) (env : VarEnv)
@@ -246,7 +246,7 @@ theorem g25_record_band_fits_the_register (F dim : Nat) (env : VarEnv)
   have hw := hle.trans hend
   omega
 
-/-- …and the first word's WIDTH is the bare parameter `mx`: the word is the record band
+/-- …and the first word's width is the bare parameter `mx`: the word is the record band
 `c[cb, cb + mx)` at stride `1`, `rfl` against the parse.  Nothing about the artifact's expressions
 is left as a hypothesis. -/
 theorem g25_first_word_width_is_the_parameter_mx :
@@ -259,7 +259,7 @@ theorem g25_first_word_width_is_the_parameter_mx :
   ⟨_, rfl⟩
 
 open Classical in
-/-- **THE TRIVIAL PROGRAM DOES NOT SATISFY `Gidney2025.prog`'s TOP-LEVEL BLOCK.**
+/-- **The trivial program does not satisfy `Gidney2025.prog`'s top-level block.**
 
 The counterweight to `cskip_satisfies_the_gidney2025_row`.  Same block, same artifact, same parse —
 and the obligation `specSat` refuses what the state column `specTriple` accepts. -/
@@ -271,7 +271,7 @@ theorem trivial_program_fails_the_gidney2025_obligation
     dim env gTopPre tPred ((SExpr.lit 1).div (SExpr.lit 8))
     gTop_binders gTop_assumes g25_outcomes_is_g25Pred rfl ?_
     (g25_record_band_fits_the_register F dim env hRequiresHolds) ?_ ?_ hRequiresHolds
-    -- `gidney2025`'s `requires` is a CONJUNCTION, not an implication, so its guard is `.tt`.
+    -- `gidney2025`'s `requires` is a conjunction, not an implication, so its guard is `.tt`.
     trivial
   · -- the `assumes` prepares the all-|0> assignment (`foldl_setAt_false_forall`, shipped)
     funext w
@@ -285,22 +285,22 @@ theorem trivial_program_fails_the_gidney2025_obligation
 /-! ## What the state column cannot see -/
 
 open Classical in
-/-- **ONE BLOCK, TWO VERDICTS.**
+/-- **One block, two verdicts.**
 
-`specTriple` — the state column, which is what every one of the corpus's 146 rows proves — ACCEPTS
-the empty circuit on Gidney-2025's top-level block.  `specSat` — the whole obligation — REFUSES it.
+`specTriple` — the state column, which is what every one of the corpus's 146 rows proves — accepts
+the empty circuit on Gidney-2025's top-level block.  `specSat` — the whole obligation — refuses it.
 The difference is `specOutcomesOf`, and the information that makes the difference is the
 `∧ c[cb, cb + mx) ≠ 0` conjunct written in the `.prog`.
 
 This is why "closing all 21 open `specTriple` rows would not prove Shor" is a statement about the
-COLUMNS and not about the proofs: the state column is genuinely blind here, and the `outcomes`
+columns and not about the proofs: the state column is genuinely blind here, and the `outcomes`
 column genuinely is not. -/
 theorem the_outcomes_column_is_what_separates_skip_from_the_paper
     (F : Nat) (genv : GadgetEnv) (aenv : ArrEnv) (efuel dim : Nat) (env : VarEnv)
     (hRequiresHolds : gTopReq.pre gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env)) :
-    -- the STATE column accepts the empty circuit …
+    -- the state column accepts the empty circuit …
     specTriple gTopReq gDefs (F + 2) (blockCtx gTopReq gDefs (F + 2) dim env) dim Com.cskip
-    -- … and the OBLIGATION refuses it.
+    -- … and the obligation refuses it.
     ∧ ¬ specSat gTopReq gDefs (F + 2) genv aenv Circ.skip efuel :=
   ⟨FormalRV.Audit.SemanticEnforcement.cskip_satisfies_the_gidney2025_row (F + 2)
       (blockCtx gTopReq gDefs (F + 2) dim env) dim
@@ -310,7 +310,7 @@ theorem the_outcomes_column_is_what_separates_skip_from_the_paper
 /-! ### The failure is not vacuous
 
 `ProgramSatisfiesItsSpec.unbacked_resource_key_makes_the_spec_unsatisfiable` shows that a block
-whose `resource` mentions `qubits` / `ops` / `width` fails `specSat` for EVERY program.  If
+whose `resource` mentions `qubits` / `ops` / `width` fails `specSat` for every program.  If
 `gidney2025` were such a block, §5 would be true without the `outcomes` column doing any work.  It
 is not: the block's `resource` names only backed keys, and this is `rfl` against the parse. -/
 

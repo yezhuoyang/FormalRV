@@ -642,7 +642,7 @@ theorem count_general_residue_lower (d m : ℕ) (hm : 2 ≤ m) (hd0 : 0 < d) (hd
 
 /-- **Good-`j` count for general `d`** (1702.00249, multiplicity step, any `0 < d < 2^m`).  Over
     `[0, 2^{ℓ+m})` the count of good `j` is `2^ℓ ·` the residue count, by `2^m`-periodicity (which
-    holds for ANY `d`). -/
+    holds for any `d`). -/
 theorem count_general_j_lower_bound (d m ℓ : ℕ) (hm : 2 ≤ m) (hd0 : 0 < d) (hdlt : d < 2 ^ m) :
     2 ^ (ℓ + m - 1) ≤
       (Finset.filter (fun j : ℕ => |Int.bmod ((d : ℤ) * (j : ℤ)) (2 ^ m)| ≤ 2 ^ (m - 2))
@@ -654,7 +654,7 @@ theorem count_general_j_lower_bound (d m ℓ : ℕ) (hm : 2 ≤ m) (hd0 : 0 < d)
           (Finset.range (2 ^ m))).card := Nat.mul_le_mul_left _ hres
 
 open Classical in
-/-- **Ekerå–Håstad count lemma, the GENERAL case** (1702.00249, Lemma `count-good-pairs`).  For any
+/-- **Ekerå–Håstad count lemma, the general case** (1702.00249, Lemma `count-good-pairs`).  For any
     `0 < d < 2^m` (no oddness assumption — `κ = v₂(d)` may be positive, the paper's `κ ≤ m-1`),
     at least `2^{ℓ+m-1}` outcomes `j ∈ [0, 2^{ℓ+m})` admit a good pair `(j,k)`.  This is the precise
     full statement of the paper's lemma; the odd-`d` (`κ = 0`) special case is

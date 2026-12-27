@@ -77,7 +77,7 @@ qparmspec_def lastRevReq      from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.
 qparmspec_def interiorRevReq  from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyMeasInteriorRev"
 qparmspec_def firstRevReq     from "FormalRV/Examples/MeasAdder/MeasAdderLegacy.spec" for "gidneyMeasFirstRev"
 
-/-- ELEVEN DISTINCT UNITS — a reader is entitled to see that `for "<g>"` did not silently return
+/-- Eleven distinct units — a reader is entitled to see that `for "<g>"` did not silently return
     the `program` block eleven times. -/
 theorem the_eleven_units_are_distinct :
     addMeasuredReq.unit = "gidneyAddMeasured" ∧ forwardReq.unit = "gidneyForward"
@@ -88,8 +88,8 @@ theorem the_eleven_units_are_distinct :
     ∧ firstRevReq.unit = "gidneyMeasFirstRev" ∧ measReq.unit = "program" :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- The context a gadget block is read in.  ALL FOUR NAMES ARE BOUND — `n` is the file's only
-    `params` entry, but `m`, `i` and `cb` are GADGET-LOCAL, and `Ctx.lookupVar` returns `0` for an
+/-- The context a gadget block is read in.  All four names are bound — `n` is the file's only
+    `params` entry, but `m`, `i` and `cb` are gadget-local, and `Ctx.lookupVar` returns `0` for an
     unbound name without failing.  Binding them here is what stops a gadget's own parameter reading
     as zero. -/
 noncomputable def gCtx (dim n m i cb : Nat) : Ctx :=
@@ -125,14 +125,14 @@ def addMeasuredCost (n : Nat) : Cost :=
 
 /-! ## §3 Each block is the parse, and each evaluates to its cost
 
-The six CONSTANT-cost gadgets need no cast lemma at all; the five parametric ones need
+The six constant-cost gadgets need no cast lemma at all; the five parametric ones need
 `Nat.cast_sub` under the gadget's own `requires`. -/
 
 private theorem csub (a b c : Nat) (h : b ≤ a * c) :
     ((a : ℕ) : ℂ) * ((c : ℕ) : ℂ) - ((b : ℕ) : ℂ) = (((a * c - b : ℕ) : ℕ) : ℂ) := by
   rw [Nat.cast_sub h]; push_cast; ring
 
-/-- A five-key block of LITERALS: the whole `specCostOK` proof is five casts. -/
+/-- A five-key block of literals: the whole `specCostOK` proof is five casts. -/
 private theorem constCol (b : SpecBlock) (dim n m i cb : Nat) (c : Cost)
     (hb : b.resource =
       [ (ResKey.toffoli, .lit c.toff), (ResKey.t, .lit c.t)
@@ -300,7 +300,7 @@ theorem addMeasured_R_count_parsed (dim n m i cb : Nat) (hn : 2 ≤ n) :
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit', addMeasuredCost])
   · exact toI_of_natCast_eq (m := n) (by simp only [evalF_var', look_n, addMeasuredCost])
 
-/-- …and all eleven write only keys something can CHECK. -/
+/-- …and all eleven write only keys something can check. -/
 theorem gadget_resources_are_fully_meant :
     resourceIsFullyMeant firstReq ∧ resourceIsFullyMeant interiorReq
     ∧ resourceIsFullyMeant lastReq ∧ resourceIsFullyMeant cascadeReq
@@ -321,7 +321,7 @@ theorem gadget_resources_are_fully_meant :
 /-! ## §4 The weld — each gadget really costs what its block says
 
 Each cites the lane's own `#verify_clean` lemma from `FormalRV/Examples/MeasAdder/Resource.lean` §R2.
-WITHOUT THIS SECTION §3 WOULD SAY ONLY "the block evaluates to these numbers". -/
+Without this section §3 would say only "the block evaluates to these numbers". -/
 
 private theorem hid : (MapExpr.idM).isId = true := rfl
 
@@ -341,7 +341,7 @@ theorem interior_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) :
   ⟨interiorCost, gidneyInterior_elab_cost env env 0 [.lit i] MapExpr.idM hid,
    interior_R_count_parsed dim n m i cb⟩
 
-/-- `i ≠ 0` IS THE GADGET'S OWN `requires`, AND IT IS CONSUMED HERE: at `i = 0` the incoming-carry
+/-- `i ≠ 0` is the gadget's own `requires`, and it is consumed here: at `i = 0` the incoming-carry
     `CX` is truncated away and the gadget costs `cliff 0`, not `cliff 1`. -/
 theorem last_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hi : i ≠ 0) :
     ∃ c : Cost,
@@ -421,10 +421,10 @@ theorem measReverse_R_count_parsed_holds (dim n m i cb : Nat) (env : VarEnv) (hn
 
 /-! ## §5 The composition — three levels, and it closes exactly
 
-THESE ARE STATEMENTS ABOUT THE COSTS THE GADGET BLOCKS NAME, so a gadget number that drifts
+These are statements about the costs the gadget blocks name, so a gadget number that drifts
 takes the level above it red.  Each is `omega` over §2's definitions — no circuit is re-walked. -/
 
-/-- LEVEL 1 — `gidneyForwardProp(m)` is one `gidneyFirst` and `m − 1` `gidneyInterior`s. -/
+/-- Level 1 — `gidneyForwardProp(m)` is one `gidneyFirst` and `m − 1` `gidneyInterior`s. -/
 theorem forwardProp_is_first_plus_interiors (m : Nat) (hm : 1 ≤ m) :
     forwardPropCost m
       = { t     := firstCost.t + (m - 1) * interiorCost.t
@@ -434,7 +434,7 @@ theorem forwardProp_is_first_plus_interiors (m : Nat) (hm : 1 ≤ m) :
   simp [forwardPropCost, firstCost, interiorCost, Cost.mk.injEq]
   omega
 
-/-- LEVEL 2 — `gidneyForward(n)` is `gidneyForwardProp(n−1)` then `gidneyLast(n−1)`. -/
+/-- Level 2 — `gidneyForward(n)` is `gidneyForwardProp(n−1)` then `gidneyLast(n−1)`. -/
 theorem forward_is_prop_plus_last (n : Nat) (hn : 2 ≤ n) :
     forwardCost n
       = { t     := (forwardPropCost (n - 1)).t + lastCost.t
@@ -444,7 +444,7 @@ theorem forward_is_prop_plus_last (n : Nat) (hn : 2 ≤ n) :
   simp [forwardCost, forwardPropCost, lastCost, Cost.mk.injEq]
   omega
 
-/-- LEVEL 3 — the measured reverse pass is one last cell, `n − 2` interior cells, one first. -/
+/-- Level 3 — the measured reverse pass is one last cell, `n − 2` interior cells, one first. -/
 theorem measReverse_is_the_three_cells (n : Nat) (hn : 2 ≤ n) :
     measReverseCost n
       = { t := 0, toff := 0
@@ -454,7 +454,7 @@ theorem measReverse_is_the_three_cells (n : Nat) (hn : 2 ≤ n) :
   simp [measReverseCost, lastRevCost, interiorRevCost, firstRevCost, Cost.mk.injEq]
   omega
 
-/-- **LEVEL 4 — THE TOP GADGET IS ITS THREE CALLEES**, and this is the level the program
+/-- **Level 4 — the top gadget is its three callees**, and this is the level the program
     inherits.  `14*n − 6 = (3n−3) + n + (10n−3)`. -/
 theorem addMeasured_is_forward_cascade_measReverse (n : Nat) (hn : 2 ≤ n) :
     addMeasuredCost n
@@ -466,14 +466,14 @@ theorem addMeasured_is_forward_cascade_measReverse (n : Nat) (hn : 2 ≤ n) :
   simp [addMeasuredCost, forwardCost, cascadeCost, measReverseCost, Cost.mk.injEq]
   omega
 
-/-- **AND THE PROGRAM'S COLUMN IS THE TOP GADGET'S.**  The program body is
+/-- **And the program's column is the top gadget's.**  The program body is
     `gidneyAddMeasured(n, 3*n)` (`MeasAdderLegacy.prog:108`), so `maCost n` and `addMeasuredCost n` are
-    the same `Cost` — not merely equal numbers, the SAME record. -/
+    the same `Cost` — not merely equal numbers, the same record. -/
 theorem program_cost_is_the_top_gadget (n : Nat) :
     FormalRV.Examples.MeasAdder.Parsed.maCost n = addMeasuredCost n := rfl
 
-/-- **THE CHAIN, END TO END.**  Every level of the gadget tree, composed, IS the program's
-    parsed cost.  Stated over the gadget COSTS, which §3 pins to the parsed blocks and §4 pins to
+/-- **The chain, end to end.**  Every level of the gadget tree, composed, is the program's
+    parsed cost.  Stated over the gadget costs, which §3 pins to the parsed blocks and §4 pins to
     the circuits — the two halves the owner's sentence needs. -/
 theorem program_cost_from_the_gadget_tree (n : Nat) (hn : 2 ≤ n) :
     FormalRV.Examples.MeasAdder.Parsed.maCost n
@@ -492,15 +492,15 @@ theorem program_cost_from_the_gadget_tree (n : Nat) (hn : 2 ≤ n) :
 /-! ## §6 The calculus, live — a column derived by the generic sequence rule
 
 §5's four `*_is_*` lemmas are arithmetic facts about `Cost`s; they do not, by themselves, say
-anything about a CIRCUIT.  This section is the difference: `gidneyForward`'s body is literally
+anything about a circuit.  This section is the difference: `gidneyForward`'s body is literally
 `gidneyForwardProp(n−1) ⨾ gidneyLast(n−1)`, so its column follows from its two callees' columns by
 `Meaning.SpecCost.seq` — **the same rule that would compose any other two circuits, in any lane.**
 
-THE LANE SUPPLIES ONLY `ResourceSum`: an arithmetic relation between three parsed `resource`
+The lane supplies only `ResourceSum`: an arithmetic relation between three parsed `resource`
 lines, mentioning no circuit and no `Cost`.  The prover states arithmetic, never a new
 composition theorem. -/
 
-/-- The side condition, and it is ALL the lane provides: `forward`'s line reads as
+/-- The side condition, and it is all the lane provides: `forward`'s line reads as
     `forwardProp`'s plus `last`'s, key by key. -/
 theorem forward_resourceSum (dim n m i cb : Nat) (hn : 2 ≤ n) (hm : m = n - 1) :
     ResourceSum measDefs 64 (gCtx dim n m i cb) forwardPropReq lastReq forwardReq := by
@@ -578,7 +578,7 @@ theorem gCtx_integral (dim n m i cb : Nat) : Meaning.CtxIntegral (gCtx dim n m i
           ⟨(m : ℤ), by push_cast; ring⟩, ⟨(i : ℤ), by push_cast; ring⟩,
           ⟨(cb : ℤ), by push_cast; ring⟩]
 
-/-- Integrality of the three parsed blocks, discharged by the SYNTACTIC procedure — `rfl` on
+/-- Integrality of the three parsed blocks, discharged by the syntactic procedure — `rfl` on
     `resIntArith`, not five bullets a block. -/
 theorem forward_integral (dim n m i cb : Nat) :
     Meaning.ResourceIntegral measDefs 64 (gCtx dim n m i cb) forwardReq :=
@@ -592,9 +592,9 @@ theorem measReverse_integral (dim n m i cb : Nat) :
     Meaning.ResourceIntegral measDefs 64 (gCtx dim n m i cb) measReverseReq :=
   Meaning.resourceIntegral_of_syntax (gCtx_integral dim n m i cb) rfl
 
-/-- **`gidneyAddMeasured`'s COLUMN, FROM ITS THREE CALLEES, BY THE GENERIC RULE ALONE.**
+/-- **`gidneyAddMeasured`'s column, from its three callees, by the generic rule alone.**
 
-NOTHING HERE IS ABOUT `gidneyAddMeasured`.  The proof term names only the three callees' columns,
+Nothing here is about `gidneyAddMeasured`.  The proof term names only the three callees' columns,
 their integrality, and `SpecCost.seqAdd`.  Compare every `*_R_count_parsed_holds` in §4, each of
 which reaches for a `*_elab_cost` lemma someone proved about that specific gadget. -/
 theorem addMeasured_via_the_sequence_rule (env : VarEnv) (dim n m i cb : Nat) (hn : 2 ≤ n) :
@@ -616,7 +616,7 @@ theorem addMeasured_via_the_sequence_rule (env : VarEnv) (dim n m i cb : Nat) (h
     (Meaning.resourceIntegral_addRes (cascade_integral dim n m i cb)
       (measReverse_integral dim n m i cb))
 
-/-- The BUILT block, spelled out — `rfl`, because `addRes` computes on the two parsed lines. -/
+/-- The built block, spelled out — `rfl`, because `addRes` computes on the two parsed lines. -/
 theorem addMeasured_composed_resource :
     (Meaning.SpecBlock.addRes forwardReq
         (Meaning.SpecBlock.addRes cascadeReq measReverseReq)).resource
@@ -627,11 +627,11 @@ theorem addMeasured_composed_resource :
         , (ResKey.rot, .add (.lit 0) (.add (.lit 0) (.lit 0)))
         , (ResKey.meas, .add (.lit 0) (.add (.lit 0) (.var "n"))) ] := rfl
 
-/-- **THE LANE'S WHOLE CONTRIBUTION: FIVE LINES OF ARITHMETIC.**
+/-- **The lane's whole contribution: five lines of arithmetic.**
 
 `n + (0+0) = n`, `7n + (0+0) = 7n`, `(3n−3) + (n + (10n−3)) = 14n−6`, `0 = 0`, `0 + (0+n) = n`.
 No circuit, no `Cost`, no `gidneyAddMeasured`.  The `clifford` row is the only one that needs
-`2 ≤ n`, and only because `evalF`'s `.sub` is TRUE subtraction, so `3n−3` and `10n−3` have to be
+`2 ≤ n`, and only because `evalF`'s `.sub` is true subtraction, so `3n−3` and `10n−3` have to be
 pushed back through `Nat.cast_sub` to meet the ℕ-valued `14n−6`. -/
 theorem addMeasured_resourceSame (dim n m i cb : Nat) (hn : 2 ≤ n) :
     Meaning.ResourceSame measDefs 64 (gCtx dim n m i cb)

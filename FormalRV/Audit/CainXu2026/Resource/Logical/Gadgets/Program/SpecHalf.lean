@@ -28,10 +28,10 @@ open FormalRV.QParamSpec.BasisRail (binWeight wgt_eq_binWeight log_eq_of_pow_le 
 /-! ### §21e The Clifford and measurement chains — the `Σ`s, and the two lookup tables
 
 `cliffDecQROM` reads `T[…]` (and, until S2, `czMasked` read `Tbar[…]`): the Clifford column is a
-function of the lookup DATA, not of the parameters alone.  §20 flagged that the numbers it
+function of the lookup data, not of the parameters alone.  §20 flagged that the numbers it
 reported were taken at `aenv = []`, where both tables read `0`, and warned that a future column
-"must not be validated only there".  These lemmas are stated at an ARBITRARY `tf : ℕ → ℕ`, so that
-warning is discharged for the SPEC side. -/
+"must not be validated only there".  These lemmas are stated at an arbitrary `tf : ℕ → ℕ`, so that
+warning is discharged for the spec side. -/
 
 private theorem toN_of_natCast (n : Nat) : toN (((n : ℕ) : ℂ)) = n := by
   simp [toN, toI_natCast]
@@ -50,9 +50,9 @@ private theorem look_under3 (c : Ctx) (v1 v2 v3 s : String) (w1 w2 w3 z : ℂ)
     (((c.withVar v1 w1).withVar v2 w2).withVar v3 w3).lookupVar s = z :=
   look_under _ v3 s w3 z h3 (look_under2 c v1 v2 s w1 w2 z h1 h2 hz)
 
-/-- A `Ctx` REBIND TOUCHES `vars` ONLY, so an array binding survives every `define` peel and
+/-- A `Ctx` rebind touches `vars` only, so an array binding survives every `define` peel and
     every `Σ` binder.  This is `rfl`, and saying so is the point: it is why the table can be
-    carried as ONE hypothesis on the outermost context. -/
+    carried as one hypothesis on the outermost context. -/
 private theorem arr_set (c : Ctx) (vs : List (String × ℂ)) (nm : String) (f : ℕ → ℕ)
     (h : c.lookupArr nm = fun i => ((f i : ℕ) : ℂ)) :
     ({ c with vars := vs } : Ctx).lookupArr nm = fun i => ((f i : ℕ) : ℂ) := h
@@ -231,9 +231,9 @@ theorem cliffLookupAdd_value_at (F : Nat) (c : Ctx) (A B C D E G : SExpr) (tf : 
       (by rw [evalF_var_any]; exact lww) (by rw [evalF_var_any]; exact lw)
       (by rw [evalF_var_any]; exact ltoff)
 
-/-- **THE TRIPLE `Σ`.**  `cliffLaChain` runs `m < numMults`, `p < 2` (the pair of
-    half-window passes) and `k < numWinMul`, and its cell's `tOff` MOVES with all three —
-    `((2m+p)·nwm + k)·ts` — so the summand is a different lookup table SLICE at every trip.  A
+/-- **The triple `Σ`.**  `cliffLaChain` runs `m < numMults`, `p < 2` (the pair of
+    half-window passes) and `k < numWinMul`, and its cell's `tOff` moves with all three —
+    `((2m+p)·nwm + k)·ts` — so the summand is a different lookup table slice at every trip.  A
     constant-cell rule would have been about a different circuit. -/
 theorem cliffLaChain_value_at (F : Nat) (c : Ctx) (A B C D E G H I J : SExpr) (tf : ℕ → ℕ)
     (wev wmv wwv bv sv pv nmv nwmv tsv : Nat)
@@ -437,8 +437,8 @@ theorem regWidth_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (bv sv pv : Nat)
         (by rw [evalF_var_any]; exact lplen))
       (evalF_lit_any cxDefs (F + 2) c1 1))
 
-/-- THE ℕ SUBTRACTION IS GUARDED BY `Nat.div_mul_le_self`, not by a hypothesis: `(m·we // na)·na`
-    never exceeds `m·we`, so the ℂ and ℕ readings agree at EVERY point.  Had it needed a side
+/-- The ℕ subtraction is guarded by `Nat.div_mul_le_self`, not by a hypothesis: `(m·we // na)·na`
+    never exceeds `m·we`, so the ℂ and ℕ readings agree at every point.  Had it needed a side
     condition, that condition would have had to be checked against the program's own `requires`. -/
 theorem ladderLen_value_at (F : Nat) (c : Ctx) (A B C D : SExpr) (wev nav mv iv : Nat)
     (hA : SExpr.evalF cxDefs F c A = ((wev : ℕ) : ℂ))
@@ -522,7 +522,7 @@ theorem rotIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv : 
     (fun i => ladderLenN wev nav mv i - 1)
     (by rw [evalF_var_any, lwe]; exact toN_of_natCast _) ?_
   intro i _
-  -- `evalF_max_sub_one`, NOT `evalF_sub_nat`: without the `max` the two sides disagree at `L = 0`.
+  -- `evalF_max_sub_one`, not `evalF_sub_nat`: without the `max` the two sides disagree at `L = 0`.
   refine evalF_max_sub_one (F + 1) _ _ (ladderLenN wev nav mv i) ?_
   exact ladderLen_value_at F _ (.var "we") (.var "na") (.var "m") (.var "i") wev nav mv i
     (by rw [evalF_var_any]; exact look_under c1 "i" "we" _ _ (by decide) lwe)
@@ -563,8 +563,8 @@ theorem cliffIdealRead_value_at (F : Nat) (c : Ctx) (A B C : SExpr) (wev nav mv 
 
 /-! ### §21f The context, the parse pin and the cost witness
 
-`cxCtxTop` binds the FOURTEEN names the program's `resource` line mentions, and — unlike every
-other context in this file — it also binds the two ARRAYS.  `ctxOf` cannot: it builds `arrs := []`,
+`cxCtxTop` binds the fourteen names the program's `resource` line mentions, and — unlike every
+other context in this file — it also binds the two arrays.  `ctxOf` cannot: it builds `arrs := []`,
 which is exactly the all-zero table §20 measured at.  Carrying `tf` is what makes §21h's column a
 statement about the lookup data rather than about one instance of it; since S2 no key reads
 `tbf`. -/
@@ -599,7 +599,7 @@ theorem cxCtxTop_Tbar (dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W
     (cxCtxTop dim bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul
         tSize nA ehL tf tbf).lookupArr "Tbar" = fun i => ((tbf i : ℕ) : ℂ) := rfl
 
-/-- FIVE keys only — the program block writes no `depth`/`width`/`ops`/`qubits`, so unlike the
+/-- Five keys only — the program block writes no `depth`/`width`/`ops`/`qubits`, so unlike the
     gadget columns above there are no `True` entries to skip past.  Every key `specCostOK`
     constrains is constrained here. -/
 theorem cainxu2026_resource_is_the_parse :
@@ -647,12 +647,12 @@ def cxTopToffN (bits cm gSep pieceLen lgPiece wExp wMul numMults numWinMul : Nat
     + toffLaChainN wExp wMul bits gSep pieceLen lgPiece numMults numWinMul
 
 /-- The Clifford cost of one `cosetPrepFromZero` at offset `k`, as §19d's chain reads it.
-    `mulFromLowCost` at `low = cm`, NOT `mulInPlaceCost` — `00143407`. -/
+    `mulFromLowCost` at `low = cm`, not `mulInPlaceCost` — `00143407`. -/
 def cxCosetCliffN (bits cm nn ninv k : Nat) : Nat :=
   (cm + (mulFromLowCost bits cm nn ninv).cliff) + (2 * popCount k bits + 4 * bits)
 
-/-- **THE WHOLE PROGRAM'S COST VECTOR, AS THE PARSED LINE READS IT.**  Every summand is a
-    §21d/§21e closed form; nothing is a numeral, so this is the line at ARBITRARY parameters. -/
+/-- **The whole program's cost vector, as the parsed line reads it.**  Every summand is a
+    §21d/§21e closed form; nothing is a numeral, so this is the line at arbitrary parameters. -/
 def cxTopCost (tf : ℕ → ℕ)
     (bits cm nn ninv gSep pieceLen lgPiece wExp wMul W numMults numWinMul tSize nA ehL : Nat) :
     Cost :=
@@ -671,10 +671,10 @@ def cxTopCost (tf : ℕ → ℕ)
 
 /-! ### §21g The spec half — `cainxu2026`'s `resource` line holds of `cxTopCost`
 
-Stated at an ARBITRARY `Ctx` that binds the fourteen names and the two tables, so it is a fact
-about the LINE, not about one instantiation.  The five side conditions are exactly the ℕ-vs-ℂ
+Stated at an arbitrary `Ctx` that binds the fourteen names and the two tables, so it is a fact
+about the line, not about one instantiation.  The five side conditions are exactly the ℕ-vs-ℂ
 subtraction guards the chain needs — `ninv ≤ 2^bits` (`cliffMulInPlace` computes `2^bits − cstInv`),
-`1 ≤ bits + gSep` (`ceilDiv`), and `ipToff`'s three at the PIECE width.  All five are implied by
+`1 ≤ bits + gSep` (`ceilDiv`), and `ipToff`'s three at the piece width.  All five are implied by
 `cainxu2026`'s own `requires` (`0 < cm ∧ … ∧ Ninv < 2^bits ∧ 0 < gSep ∧ 2 < pieceLen ∧
 2^lgPiece ≤ pieceLen < 2·2^lgPiece`), so nothing has been assumed that the artifact does not
 already demand. -/

@@ -151,9 +151,9 @@ theorem N_step_le_2m_plus_1 (v : ℝ) (N_step r m : Nat)
 `a^d ≡ 1 (mod N) ↔ r ∣ d`, where `r` is the multiplicative order of `a` mod `N`. Proven elementarily
 using division-with-remainder (`d = r * q + s`, `0 ≤ s < r`); the (⇒)
 direction uses minimality of `r` to force `s = 0`. Needed downstream for
-the OF_post' walking argument: it says the FIRST positive denominator
+the OF_post' walking argument: it says the first positive denominator
 satisfying `modexp` is a multiple of `r`, and combined with our
-denominator monotonicity argument, that first valid denominator IS `r`
+denominator monotonicity argument, that first valid denominator is `r`
 itself. -/
 theorem modexp_eq_one_iff_dvd (a N d : Nat) (h_pos : 0 < a) (h_lt : a < N)
     (r : Nat) (h_ord : Order a r N) :

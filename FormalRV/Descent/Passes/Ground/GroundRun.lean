@@ -381,7 +381,7 @@ theorem exec_Z (hs : s.pend = none) (q k : GExpr) (hk : k.eval env ae = 0)
   simp only [execC, hs, hq, and_self, ite_true, hk, rzPhase_zero]
   rfl
 
-/-- A controlled `Z`: the sign of the two wires' AND. -/
+/-- A controlled `Z`: the sign of the two wires' and. -/
 theorem exec_CZ (hs : s.pend = none) (a t k : GExpr) (hk : k.eval env ae = 0)
     (ha : W (a.eval env ae) < dim) (ht : W (t.eval env ae) < dim)
     (hat : W (a.eval env ae) ≠ W (t.eval env ae)) :

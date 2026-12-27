@@ -425,7 +425,7 @@ theorem cL3bK2_holds (F i u2 : Nat) (hi : i < 22658) (hu2 : u2 < 5) :
         (cRd_holds F i u2 k2 (13 - k2) hi hu2 (by omega) eB2 (fun a f => by evab))
         (cTb_holds F i u2 k2 (13 - k2) hu2 (by omega) eB2 (fun _ _ _ _ f => by evab))))))
 
-/-- **CLAUSE 57 HOLDS AT THE POINT**: every per-prime table law of the parsed top `requires` of
+/-- **Clause 57 holds at the point**: every per-prime table law of the parsed top `requires` of
 `alicebob` (loop-1, loop-3 forward/negated/coherent-pair, loop-4 blocks, and the transposed phase
 tables), for all `22658` primes, at every fuel above `3000`. -/
 theorem clause57_holds (F : Nat) :
@@ -437,7 +437,7 @@ theorem clause57_holds (F : Nat) :
       (holds_and (cT3c_holds F i) (holds_allLt _ _ _ _ _ _ 5 (by evab)
         (fun u2 hu2 => holds_and (cL3bK_holds F i u2 hi hu2) (cL3bK2_holds F i u2 hi hu2)))))))
 
-/-- **CLAUSE 58 HOLDS AT THE POINT**: the top table (`i := P = 22658`) reads back
+/-- **Clause 58 holds at the point**: the top table (`i := P = 22658`) reads back
 `lookup1(P, mx, D, w1, P, j, addr)`. -/
 theorem clause58_holds (F : Nat) :
     SProp'.holds gDefs (F + 3000) pctx (conj 58 abtrow.requires) := by

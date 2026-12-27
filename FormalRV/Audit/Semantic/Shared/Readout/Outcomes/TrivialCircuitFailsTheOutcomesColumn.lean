@@ -63,14 +63,14 @@ theorem bandReadsProb_zeros_eq_zero (dim : Nat) (ws : List Nat) (v : Nat)
 `eventProb` sums the band's Born weight over every record value the predicate accepts.  Against the
 all-`|0⟩` state exactly one value carries weight — `v = 0` — and that is the one value the repaired
 `outcomes` predicate rejects.  So the sum is empty of mass: every term is `0`, for one of two
-DIFFERENT reasons, and neither reason covers the other. -/
+different reasons, and neither reason covers the other. -/
 
 /-! `eventWidth` is `Meaning.eventWidth` (`QParamSpec/QParam/QParamMeaning.lean`), declared beside
 `eventProb`, whose window it gives; this file opens it and keeps no copy.  The window is the maximum
 band extent, not the maximum band width, so a band written at a nonzero offset is inside it. -/
 
 open Classical in
-/-- **A CIRCUIT THAT OUTPUTS ZEROS GIVES THE EVENT PROBABILITY ZERO.** -/
+/-- **A circuit that outputs zeros gives the event probability zero.** -/
 theorem eventProb_zeros_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (pr : SProp')
     (hw : ∀ j, j < eventWidth de fuel c pr → c.recBase + j < dim)
     (hfail : ¬ SProp'.holds de fuel { c with regs := fun _ => false } pr) :
@@ -92,7 +92,7 @@ theorem eventProb_zeros_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   obtain ⟨v, hv, rfl⟩ := hx
   have hvlt : v < 2 ^ W := List.mem_range.mp hv
   by_cases hbits : ∀ p ∈ WS.zipIdx, Nat.testBit v p.2 = false
-  · -- every band bit of `v` is zero, and `v < 2^W`, so `v` IS the all-zero record …
+  · -- every band bit of `v` is zero, and `v < 2^W`, so `v` is the all-zero record …
     have hallbits : ∀ k, Nat.testBit v k = false := by
       intro k
       by_cases hk : k < W
@@ -103,7 +103,7 @@ theorem eventProb_zeros_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
         exact hbits _ hmem
       · exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hvlt (Nat.pow_le_pow_right (by omega)
           (Nat.le_of_not_lt hk)))
-    -- … so the predicate REJECTS it, and the `if` takes the zero branch.
+    -- … so the predicate rejects it, and the `if` takes the zero branch.
     have : ¬ SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr := by
       have hfun : (fun k => Nat.testBit v k) = (fun _ : Nat => false) := funext hallbits
       rw [hfun]; exact hfail
@@ -117,7 +117,7 @@ theorem eventProb_zeros_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
 
 `blockCtx` builds `vars` as `("dim", ↑dim) :: env.map (fun p => (p.1, ↑p.2))` — every entry is a
 `Nat` cast — and `Ctx.lookupVar` defaults to `0`, which is `((0 : ℕ) : ℂ)`.  So a `.var` at a
-`blockCtx` is ALWAYS a `Nat` cast, bound or not.  That turns what was a hypothesis about the
+`blockCtx` is always a `Nat` cast, bound or not.  That turns what was a hypothesis about the
 artifact into a theorem about `blockCtx`. -/
 
 theorem blockCtx_var_value_is_a_nat (b : SpecBlock) (de : DefEnv) (fuel dim : Nat)
@@ -162,12 +162,12 @@ theorem blockCtx_recBase_of_qWidth_var (b : SpecBlock) (de : DefEnv) (fuel dim :
 
 /-! ## §4.  The generic theorem.
 
-EVERY HYPOTHESIS IS READ OFF THE PARSED BLOCK, and §5 discharges each of them at
+Every hypothesis is read off the parsed block, and §5 discharges each of them at
 `Gidney2025.prog` — three by `rfl` against the artifact, one from the block's own wire bound, one
 from `zeros_record_fails_the_event`, one from `evalF_one_eighth`.  Nothing is a new column and
 nothing is assumed about the program beyond its being `Circ.skip`. -/
 
-/-- The trivial program elaborates to itself, at EVERY fuel.  `QParam.elab_skip` is the shipped
+/-- The trivial program elaborates to itself, at every fuel.  `QParam.elab_skip` is the shipped
 form and covers `f + 1` only; `specSat` quantifies over an arbitrary `efuel`, which includes the
 fuel floor, so the zero case has to be taken too. -/
 private theorem elabAt_skip (genv : GadgetEnv) (aenv : ArrEnv) (efuel : Nat) (env : VarEnv) :
@@ -300,9 +300,9 @@ theorem blockCtx_dim_value (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (env :
 /-! ### §6b.  The control — and it discriminates.
 
 House rule: ship the witness where the two readings disagree.  §4's `hBoundIsPositive` is exactly
-that hinge.  Against the SAME all-zero output state and the SAME predicate, a bound of `0` is
-SATISFIED and a bound of `1/8` is REFUTED.  So the theorem is not true for a structural reason
-about `Circ.skip` — it is true because the artifact declares a POSITIVE bound, and it would go away
+that hinge.  Against the same all-zero output state and the same predicate, a bound of `0` is
+satisfied and a bound of `1/8` is refuted.  So the theorem is not true for a structural reason
+about `Circ.skip` — it is true because the artifact declares a positive bound, and it would go away
 if anyone weakened that line to `≥ 0`. -/
 
 open Classical in
@@ -321,7 +321,7 @@ theorem a_zero_bound_is_satisfied_by_the_trivial_output
     hEventRejectsAllZeroRecord]
   simp [SExpr.evalF]
 
-/-- …and at the artifact's own `1/8` it does not.  ONE state, ONE predicate, TWO bounds, opposite
+/-- …and at the artifact's own `1/8` it does not.  One state, one predicate, two bounds, opposite
 verdicts — which is what makes `hBoundIsPositive` load-bearing rather than decorative. -/
 theorem the_one_eighth_bound_is_not_satisfied_by_the_trivial_output
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (pr : SProp')

@@ -35,7 +35,7 @@ open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell ncCell_eq_maCells)
 /-! ## §1 The fixup and the release, at a base
 
 `mlrFix` is the `X ; CZ ; X` block a measured release conjugates by; `mxInto_chan_mixture` asks
-only that it be INERT on a scalar multiple of a basis state.  `maFix_fixes_smul_pureOf` already
+only that it be inert on a scalar multiple of a basis state.  `maFix_fixes_smul_pureOf` already
 takes the offset, so this is its instantiation. -/
 
 noncomputable def mlrFixAt (dim off I : Nat) : BaseCom dim :=
@@ -185,7 +185,7 @@ theorem MxLC_maIntRevAt (dim off I CB : Nat) (hI : 1 ≤ I) (hd : off + (3 * I +
 
 /-! ## §3 The reverse sweep's loop, at a base
 
-`MxLC_revLoop` is generic over the cell CIRCUIT but not over the cell MAP — it names `vMInt` and
+`MxLC_revLoop` is generic over the cell circuit but not over the cell map — it names `vMInt` and
 `vRevSeg` outright.  This is the same six-line induction with `shiftMap off` on both, and the step
 identity it needs is `shiftMap_comp` applied to `vRevSeg`'s own recursion. -/
 
@@ -221,7 +221,7 @@ theorem MxLC_revLoopAt {dim : Nat} (off : Nat) (cell : Nat → BaseCom dim) (cb 
 
 /-! ## §4 …and the whole carry-free tail
 
-`MxLC_ncTail` verbatim at an offset.  Note what is NOT here: no `maIntRevComAt_zero` /
+`MxLC_ncTail` verbatim at an offset.  Note what is not here: no `maIntRevComAt_zero` /
 `maFirstRevComAt_zero`, because `ncCell_eq_maCells` already produces the `At` forms directly — the
 base-zero version had to specialise them, this one does not. -/
 
@@ -263,7 +263,7 @@ theorem MxLC_ncTailAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
 /-! ## §5 The forward sweep's actions, at a base
 
 `cxAct` / `ccxAct` are `CorpusMeasAdder`'s names for the two primitives (`MeasAdder` calls the
-first `cxA` — same function, two names, and `cas_fold` is stated over THIS one).  Everything in the
+first `cxA` — same function, two names, and `cas_fold` is stated over this one).  Everything in the
 forward sweep is built from them. -/
 
 theorem cxAct_shift (b x y : Nat) : cxAct (x + b) (y + b) = shiftMap b (cxAct x y) := by
@@ -374,7 +374,7 @@ theorem cxAct_foldAt (off W : Nat) (f : BasisFn) :
 
 /-! ## §7 The forward cell's channel, at a base
 
-`fpCell dim off k` was already defined at an offset; only its two BASIS lemmas were pinned at `0`.
+`fpCell dim off k` was already defined at an offset; only its two basis lemmas were pinned at `0`.
 Both proofs are the shipped ones with `off + ·` wires — `c_eval_ccx_basis` / `c_eval_cx_basis`
 take arbitrary wires — and they close on §5's action identities instead of `rfl`. -/
 
@@ -418,11 +418,11 @@ without one, a reader cannot tell whether §2 says anything beyond the base case
 
 section AntiVacuity
 
-/-- CONTROL.  At `off = 0` §2 IS the shipped lemma — so the content is the general `off`. -/
+/-- Control.  At `off = 0` §2 is the shipped lemma — so the content is the general `off`. -/
 example (dim CB : Nat) : maFirstRevComAt dim 0 CB = maFirstRevCom dim CB :=
   maFirstRevComAt_zero dim CB
 
-/-- CONTROL.  …and at `off = 3` the cell touches DIFFERENT wires, so §2 is not the base case
+/-- Control.  …and at `off = 3` the cell touches different wires, so §2 is not the base case
 in disguise. -/
 example : (5 : Nat) = 3 + 2 := rfl
 
