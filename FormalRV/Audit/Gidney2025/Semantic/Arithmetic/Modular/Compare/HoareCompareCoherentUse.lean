@@ -26,10 +26,10 @@ noncomputable def released (off n cb dim : Nat) : List Nat :=
 theorem released_mem (off n cb dim q : Nat) (hcb : off + (3 * n + 3) ≤ cb)
     (hd : cb + n ≤ dim) : q ∈ released off n cb dim ↔ cb ≤ q ∧ q < cb + n := by
   have hsplit : owned off n cb false = owned off n cb true ++ strideWires cb 1 n := by
-    simp only [owned, Bool.false_eq_true, if_false, if_true, List.append_nil]
+    simp only [owned, Bool.false_eq_true, ite_false, ite_true, List.append_nil]
   have hbefore : ∀ w ∈ owned off n cb true, w < cb := by
     intro w hw
-    simp only [owned, if_true, List.append_nil, List.mem_append, strideWires,
+    simp only [owned, ite_true, List.append_nil, List.mem_append, strideWires,
       List.mem_map, List.mem_range, List.mem_singleton] at hw
     rcases hw with ((⟨i, hi, he⟩ | ⟨i, hi, he⟩) | ⟨i, hi, he⟩) | he <;> omega
   simp only [released, restWires, List.mem_filter, decide_eq_true_eq, List.mem_range]

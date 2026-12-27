@@ -136,10 +136,10 @@ theorem groundWords_lt {dc lw k : Nat} :
       rcases List.mem_cons.mp hu with rfl | hu
       · unfold groundWord at hw
         by_cases hF : f.1 = "LogicalAncilla"
-        · simp only [hF, if_true] at hw
+        · simp only [hF, ite_true] at hw
           split_ifs at hw with h
           cases hw; exact h
-        · simp only [hF, if_false] at hw
+        · simp only [hF, ite_false] at hw
           split_ifs at hw with h
           cases hw; exact h.1
       · exact groundWords_lt (t := t) hws u hu

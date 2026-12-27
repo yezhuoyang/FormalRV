@@ -166,7 +166,7 @@ theorem leafMatG_basis_stride (dim W posB posS segL segS ctl z : Nat)
         simp only [hgm]; rw [hFtgt, Bool.false_and, Bool.xor_false]
       rw [leafMatG_succ, Matrix.mul_assoc, hIH, htgt (W - 1 - n) hLW]
       by_cases hb : Nat.testBit z (W - 1 - n) = true
-      · rw [if_pos hb,
+      · rw [ite_eq_left hb,
           f_to_vec_CNOT_proved dim ctl (posB + posS * (W - 1 - n)) gm hctl
             (hdim _ hLW) (hctlOff _ hLW)]
         refine f_to_vec_congr dim _ _ (fun i _ => ?_)
@@ -177,7 +177,7 @@ theorem leafMatG_basis_stride (dim W posB posS segL segS ctl z : Nat)
           simp
         · rw [update_neq _ _ _ _ hi, decide_eq_false hi, Bool.or_false]
       · have hbf : Nat.testBit z (W - 1 - n) = false := Bool.eq_false_iff.mpr hb
-        rw [if_neg hb, Matrix.one_mul]
+        rw [ite_eq_right hb, Matrix.one_mul]
         refine f_to_vec_congr dim _ _ (fun i _ => ?_)
         rw [hitFromS_step posB posS W (W - 1 - n) z i hLW, hbf, Bool.and_false, Bool.or_false]
 
@@ -203,10 +203,10 @@ theorem XCov_leafComG_stride (dim W posB posS segL segS : Nat)
       rw [leafComG_succ]
       refine XCov_useq dim w _ _ (ih (by omega)) ?_
       by_cases hb : Nat.testBit z (W - 1 - n) = true
-      · rw [if_pos hb, htgt (W - 1 - n) hLW]
+      · rw [ite_eq_left hb, htgt (W - 1 - n) hLW]
         exact XCov_CNOT dim w ct' (posB + posS * (W - 1 - n)) hw hct (hdim _ hLW)
           (hSc _ hLW) hne (hS _ hLW)
-      · rw [if_neg hb]; exact XCov_skip dim w
+      · rw [ite_eq_right hb]; exact XCov_skip dim w
 
 #print axioms hitFromS_step
 #print axioms leafMatG_basis_stride
@@ -245,7 +245,7 @@ theorem Blind_xorStride (posB posS W z w : Nat)
       = (update (fun v => if hitS posB posS W z v then !f v else f v) w x) u
   by_cases hu : u = w
   · subst hu
-    rw [if_neg hnf, update_eq, update_eq]
+    rw [ite_eq_right hnf, update_eq, update_eq]
   · rw [update_neq _ _ _ _ hu, update_neq _ _ _ _ hu]
 
 theorem Blind_tableWordS (posB posS W : Nat) (T : Nat → Nat) :
@@ -260,8 +260,8 @@ theorem xorStride_one_is_xorBand (posB W z : Nat) :
       = (if (posB ≤ w ∧ w < posB + W) ∧ Nat.testBit z (w - posB) then !f w else f w)
   rw [hitS_one posB W z w]
   by_cases hc : (posB ≤ w ∧ w < posB + W) ∧ Nat.testBit z (w - posB) = true
-  · rw [decide_eq_true hc, if_pos hc]; rfl
-  · rw [decide_eq_false hc, if_neg hc]; rfl
+  · rw [decide_eq_true hc, ite_eq_left hc]; rfl
+  · rw [decide_eq_false hc, ite_eq_right hc]; rfl
 
 theorem tableWordS_one_is_tableWord (posB W : Nat) (T : Nat → Nat) :
     tableWordS posB 1 W T = tableWord posB W T := by
@@ -456,8 +456,8 @@ theorem leafMatG_at_stride_zero_is_two_cnots :
           then uc_eval (BaseUCom.CNOT 1 (leafTgt 0 0 1 0 (2 - 1 - 0)) : BaseUCom 2)
           else 1) * leafMatG 2 2 0 0 1 0 1 3 0 := leafMatG_succ 2 2 0 0 1 0 1 3 0
   rw [s1, s0, leafMatG_zero,
-    if_pos (show Nat.testBit 3 (2 - 1 - 1) = true from by decide),
-    if_pos (show Nat.testBit 3 (2 - 1 - 0) = true from by decide),
+    ite_eq_left (show Nat.testBit 3 (2 - 1 - 1) = true from by decide),
+    ite_eq_left (show Nat.testBit 3 (2 - 1 - 0) = true from by decide),
     show leafTgt 0 0 1 0 (2 - 1 - 1) = 0 from rfl,
     show leafTgt 0 0 1 0 (2 - 1 - 0) = 0 from rfl]
 
@@ -543,7 +543,7 @@ theorem xorStride_two_is_not_xorBand :
     xorStride 4 2 3 7 (fun _ => false) 8 = true ∧ xorBand 4 3 7 (fun _ => false) 8 = false := by
   constructor
   · show (if hitS 4 2 3 7 8 then !false else false) = true
-    rw [if_pos ((hitFromS_eq_true_iff 4 2 3 0 7 8).mpr ⟨2, by norm_num, Nat.zero_le 2,
+    rw [ite_eq_left ((hitFromS_eq_true_iff 4 2 3 0 7 8).mpr ⟨2, by norm_num, Nat.zero_le 2,
       by norm_num, by decide⟩)]
     rfl
   · decide
@@ -581,12 +581,12 @@ theorem segChanG_run_at_a_strided_layout_is_satisfiable :
     · intro j hj
       have hj0 : j = 0 := by omega
       subst hj0
-      rw [proj_false_on_f_to_vec 12 (1 + 0) (by norm_num) fS, if_neg (by decide)]
+      rw [proj_false_on_f_to_vec 12 (1 + 0) (by norm_num) fS, ite_eq_right (by decide)]
     · intro r hr
       have hb := recBand_bounds 11 1 r hr
       have hr11 : r = 11 := by omega
       subst hr11
-      rw [proj_false_on_f_to_vec 12 11 (by norm_num) fS, if_neg (by decide)]
+      rw [proj_false_on_f_to_vec 12 11 (by norm_num) fS, ite_eq_right (by decide)]
 
 #print axioms strideBasisClaim_of_posStride_pos
 #print axioms strideBasisClaim_fails_at_posStride_zero

@@ -46,7 +46,7 @@ theorem fourier_orthogonality_fin (r : Nat) (h_r : 0 < r) (j : Fin r) :
       = if j.val = 0 then (r : ℂ) else 0 := by
   by_cases h_j : j.val = 0
   · simp [h_j]
-  · rw [if_neg h_j]
+  · rw [ite_eq_right h_j]
     set z : ℂ := Complex.exp (2 * (Real.pi : ℂ) * Complex.I *
                               (j.val : ℂ) / (r : ℂ)) with hz_def
     have h_r_C_ne : (r : ℂ) ≠ 0 := by
@@ -402,7 +402,7 @@ theorem modmult_eigenstate_off_orbit_zero
   unfold modmult_eigenstate
   apply Finset.sum_eq_zero
   intro j _
-  rw [if_neg (h_off j), mul_zero]
+  rw [ite_eq_right (h_off j), mul_zero]
 
 /-- **On-orbit unique-match support**: if `y = a^{j0} mod N` for some
 `j0 : Fin r` AND `j0` is the unique such index in `Fin r` (no other
@@ -422,11 +422,11 @@ theorem modmult_eigenstate_on_orbit_unique
     modmult_eigenstate a r N n k y j_dummy = character_vector r k j0 := by
   unfold modmult_eigenstate
   rw [Finset.sum_eq_single j0]
-  · rw [if_pos h_match, mul_one]
+  · rw [ite_eq_left h_match, mul_one]
   · intros j _ h_j_ne
     by_cases h : y.val = a^j.val % N
     · exact absurd (h_unique j h) h_j_ne
-    · rw [if_neg h, mul_zero]
+    · rw [ite_eq_right h, mul_zero]
   · intro h_no
     exact absurd (Finset.mem_univ j0) h_no
 
@@ -530,16 +530,16 @@ theorem indicator_product_sum_pow_two (n v v' : Nat) (h_v_lt : v < 2^n) :
     · simp
     · intros y _ h_ne
       have : y.val ≠ v := fun h => h_ne (Fin.ext h)
-      rw [if_neg this, mul_zero]
+      rw [ite_eq_right this, mul_zero]
     · intro h
       exact absurd (Finset.mem_univ _) h
-  · rw [if_neg h_eq]
+  · rw [ite_eq_right h_eq]
     apply Finset.sum_eq_zero
     intros y _
     by_cases h1 : y.val = v
     · have h2 : y.val ≠ v' := fun heq => h_eq (h1 ▸ heq)
-      rw [if_neg h2, mul_zero]
-    · rw [if_neg h1, zero_mul]
+      rw [ite_eq_right h2, mul_zero]
+    · rw [ite_eq_right h1, zero_mul]
 
 /-- **Orbit-indicator bilinear orthogonality** (composite of
 `indicator_product_sum_pow_two` and `modmult_orbit_injective`):
@@ -676,13 +676,13 @@ theorem modmult_eigenstate_orthonormal (a r N n : Nat)
       rw [Finset.sum_eq_single j]
       · simp
       · intros j' _ h_ne
-        rw [if_neg (Ne.symm h_ne), mul_zero]
+        rw [ite_eq_right (Ne.symm h_ne), mul_zero]
       · intro h; exact absurd (Finset.mem_univ _) h
     rw [Finset.sum_congr rfl (fun j _ => h_collapse j)]
     -- Step 5: final reduction to character orthonormality.
     by_cases h_kk : k = k'
     · subst h_kk
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have h_eq : (∑ j : Fin r,
           starRingEnd ℂ (character_vector r k j) *
           character_vector r k j)
@@ -692,7 +692,7 @@ theorem modmult_eigenstate_orthonormal (a r N n : Nat)
         exact Complex.mul_conj _
       rw [h_eq]
       exact_mod_cast character_vector_diagonal_norm_sum r h_r_pos k
-    · rw [if_neg h_kk]
+    · rw [ite_eq_right h_kk]
       exact character_vector_orthogonality r h_r_pos k k' h_kk
   · -- The swap-step rewrite assembly:
     -- ∑_y ⟨ψ_k'(y) | ψ_k(y)⟩ = ∑_j ∑_{j'} ... · (∑_y indicator)
@@ -933,7 +933,7 @@ theorem orbit_decomposition_pointwise (a r N n : Nat)
   · simp [pow_zero, Nat.one_mod_eq_one.mpr h_N.ne', basis_vector]
   · intros j _ h_ne
     have : j.val ≠ 0 := fun h => h_ne (Fin.ext h)
-    rw [if_neg this, zero_mul]
+    rw [ite_eq_right this, zero_mul]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- **Combined-register orbit decomposition** (Phase 4.C combined form).

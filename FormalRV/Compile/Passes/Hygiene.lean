@@ -424,7 +424,7 @@ theorem get_append_of_not_mem : ∀ (l env : VarEnv) (x : String), x ∉ l.map P
   | [], _, _, _ => rfl
   | (v, n) :: l, env, x, h => by
       simp only [List.map_cons, List.mem_cons, not_or] at h
-      rw [List.cons_append, get_cons, if_neg h.1]
+      rw [List.cons_append, get_cons, ite_eq_right h.1]
       exact get_append_of_not_mem l env x h.2
 
 theorem rn_cons (v v' x : String) (σ : Ren) :
@@ -447,7 +447,7 @@ theorem rn_not_key : ∀ (σ : Ren) (x : String), x ∉ σ.map Prod.fst → rn �
   | [], _, _ => rfl
   | (v, v') :: σ, x, h => by
       simp only [List.map_cons, List.mem_cons, not_or] at h
-      rw [rn_cons, if_neg h.1]
+      rw [rn_cons, ite_eq_right h.1]
       exact rn_not_key σ x h.2
 
 /-- No renaming touches the placement variable. -/
@@ -510,10 +510,10 @@ theorem mem_freeVars : ∀ (e : NExpr) (bound : List String) (x : String),
   | .var y, bound, x => by
       simp only [NExpr.freeVars]
       by_cases h : bound.contains y
-      · simp only [h, if_true, List.not_mem_nil, false_iff, List.contains_nil, Bool.false_eq_true,
-          if_false, List.mem_singleton, not_and]
+      · simp only [h, ite_true, List.not_mem_nil, false_iff, List.contains_nil, Bool.false_eq_true,
+          ite_false, List.mem_singleton, not_and]
         intro hx; subst hx; simpa using h
-      · simp only [h, Bool.false_eq_true, if_false, List.contains_nil, List.mem_singleton]
+      · simp only [h, Bool.false_eq_true, ite_false, List.contains_nil, List.mem_singleton]
         constructor
         · rintro rfl; exact ⟨rfl, by simpa using h⟩
         · exact fun hx ↦ hx.1
@@ -642,8 +642,8 @@ theorem Rel.mapAt {σ : Ren} {D : List String} {c c' : Context} (h : Rel σ D c 
       intro x hx
       by_cases hxi : x = idxVar
       · subst hxi
-        rw [rn_idxVar hk, get_cons, get_cons, if_pos rfl, if_pos rfl]
-      · rw [get_cons, get_cons, if_neg (rn_ne_idxVar hk hxi), if_neg hxi]
+        rw [rn_idxVar hk, get_cons, get_cons, ite_eq_left rfl, ite_eq_left rfl]
+      · rw [get_cons, get_cons, ite_eq_right (rn_ne_idxVar hk hxi), ite_eq_right hxi]
         exact h.vars x (hm x ((mem_freeVars e [idxVar] x).mpr ⟨hx, by simpa using hxi⟩))
   | table es =>
       simp only [renM, Instrument.mapAt]
@@ -726,8 +726,8 @@ theorem rel_binder {R : String → List String} {σ : Ren} {v v' : String} {b : 
     ScalarEnv.get ((v, n) :: c.env) x
   rw [rn_cons]
   by_cases hxv : x = v
-  · subst hxv; rw [if_pos rfl, get_cons, get_cons, if_pos rfl, if_pos rfl]
-  · rw [if_neg hxv, get_cons, get_cons, if_neg hxv]
+  · subst hxv; rw [ite_eq_left rfl, get_cons, get_cons, ite_eq_left rfl, ite_eq_left rfl]
+  · rw [ite_eq_right hxv, get_cons, get_cons, ite_eq_right hxv]
     have hne : rn σ x ≠ v' := by
       simp only [dom, List.mem_append] at hx
       rcases hx with hx | hx
@@ -738,7 +738,7 @@ theorem rel_binder {R : String → List String} {σ : Ren} {v v' : String} {b : 
         rcases hkeep with h | ⟨_, h⟩
         · rw [h]; exact hxv
         · exact fun e ↦ h (e ▸ hx)
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
     exact hr.vars x (hD x hx hxv)
 
 theorem good_binder {R : String → List String} {σ : Ren} {v v' : String} {b : QParamPPMAST}
@@ -968,7 +968,7 @@ theorem rn_zip_mem : ∀ (ps ps' : List String) (a : String), ps'.length = ps.le
       rw [rn_cons]
       by_cases hap : a = p
       · subst hap; simp
-      · rw [if_neg hap]
+      · rw [ite_eq_right hap]
         exact .inr (rn_zip_mem ps ps' a hl (by simpa [hap] using ha))
   | _ :: _, [], _, hl, _ => by simp at hl
 
@@ -983,13 +983,13 @@ theorem get_zip_ren : ∀ (ps ps' : List String) (vs : List Nat) (E E' : VarEnv)
       simp only [List.zip_cons_cons, List.cons_append]
       rw [rn_cons, get_cons, get_cons]
       by_cases hap : a = p
-      · subst hap; rw [if_pos rfl, if_pos rfl, if_pos rfl]
-      · rw [if_neg hap, if_neg hap]
+      · subst hap; rw [ite_eq_left rfl, ite_eq_left rfl, ite_eq_left rfl]
+      · rw [ite_eq_right hap, ite_eq_right hap]
         have ha' : a ∈ ps := by simpa [hap] using ha
         have hmem := rn_zip_mem ps ps' a hl ha'
         have hne : rn (ps.zip ps') a ≠ p' := fun e ↦ hap ((hinj (a, rn (ps.zip ps') a)
           (by simp [List.zip_cons_cons, hmem]) (p, p') (by simp [List.zip_cons_cons])).mp e)
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
         exact get_zip_ren ps ps' vs E E' a hl hv
           (fun q hq r hr ↦ hinj q (by simp [List.zip_cons_cons, hq]) r
             (by simp [List.zip_cons_cons, hr])) ha'

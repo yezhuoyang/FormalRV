@@ -55,7 +55,7 @@ theorem bandReadsProb_zeros_eq_zero (dim : Nat) (ws : List Nat) (v : Nat)
     intro h; exact hbit (fun p hp => (h p hp).symm)
   show Matrix.trace (bandProj dim ws (fun j => Nat.testBit v j)
         * (f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ)) = 0
-  rw [← Matrix.mul_assoc, bandProj_mul_f_to_vec dim ws _ (fun _ => false) hw, if_neg hcond,
+  rw [← Matrix.mul_assoc, bandProj_mul_f_to_vec dim ws _ (fun _ => false) hw, ite_eq_right hcond,
     Matrix.zero_mul, Matrix.trace_zero]
 
 /-! ## §3.  `eventProb = 0` when the predicate excludes the all-zero record.
@@ -107,7 +107,7 @@ theorem eventProb_zeros_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     have : ¬ SProp'.holds de fuel { c with regs := fun k => Nat.testBit v k } pr := by
       have hfun : (fun k => Nat.testBit v k) = (fun _ : Nat => false) := funext hallbits
       rw [hfun]; exact hfail
-    rw [if_neg this]
+    rw [ite_eq_right this]
   · -- some band bit of `v` is set, so the all-`|0⟩` state gives it no Born weight.
     rw [bandReadsProb_zeros_eq_zero dim WS v hWSmem hbits]
     split <;> rfl
@@ -272,7 +272,7 @@ theorem strided_q_wire_lt_hi (de : DefEnv) (fuel : Nat) (c : Ctx) (lo hi st : SE
   · rw [show Band.wires de fuel c (Band.strided Space.q lo hi st)
           = (if s == 0 then [] else
               (List.range ((b - a + s - 1) / s)).map (fun j => 0 + a + s * j)) from rfl] at hw
-    rw [if_neg (by simpa using h0)] at hw
+    rw [ite_eq_right (by simpa using h0)] at hw
     rw [List.mem_map] at hw
     obtain ⟨j, hj, rfl⟩ := hw
     have hjlt : j + 1 ≤ (b - a + s - 1) / s := List.mem_range.mp hj

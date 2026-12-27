@@ -162,7 +162,7 @@ carry different indices.
 | symptom | cause | fix |
 |---|---|---|
 | motive is not type correct | rewriting inside an `if` **condition** — the `Decidable` instance depends on it | prove the conditions equivalent, then `if_congr` |
-| instance metavariable stuck | applying `Finset.sum_eq_zero` before the RHS `ite` collapsed | `rw [if_neg h]` first |
+| instance metavariable stuck | applying `Finset.sum_eq_zero` before the RHS `ite` collapsed | `rw [ite_eq_right h]` first |
 | `ih` reported *unused*, goal unclosed | `simp` rewrote `↑(x*y)` to `↑x * ↑y`, past the hypothesis | `simp only [...]` with a restricted set |
 | `← Finset.mul_sum` will not fire | the pulled factor depends on the summation index | pull out term-by-term |
 | unknown identifier, whole `open` dead | one bad name in an `open` list kills the line | verify every name's namespace first |

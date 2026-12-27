@@ -230,25 +230,25 @@ theorem affSteps_par (nb gM w0 wWin kap del tau rho K gPad gTr gG gFix gwid hwid
       gTr gG gFix gwid hwid bRec bRpl bSq vw zw wi tOff sg t c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12
       c13 c14 c15 c16 c17 c18 c19 c20 c21 c22 c23) cx = (c && par5 R cx nb tx ty t3) := by
   have e1 : affEnt cx nb tx ty t3 (cx + nb) = ty := by
-    simp only [affEnt, if_neg (show cx + nb ≠ cx by omega), if_pos]
+    simp only [affEnt, ite_eq_right (show cx + nb ≠ cx by omega), ite_eq_left]
   have e2 : affEnt cx nb tx ty t3 (cx + 2 * nb) = t3 := by
-    simp only [affEnt, if_neg (show cx + 2 * nb ≠ cx by omega),
-      if_neg (show cx + 2 * nb ≠ cx + nb by omega),
-      if_pos (show cx + 2 * nb = cx + nb + nb by omega)]
+    simp only [affEnt, ite_eq_right (show cx + 2 * nb ≠ cx by omega),
+      ite_eq_right (show cx + 2 * nb ≠ cx + nb by omega),
+      ite_eq_left (show cx + 2 * nb = cx + nb + nb by omega)]
   have e3 : affEnt cx nb tx ty t3 (cx + 3 * nb) = tx := by
-    simp only [affEnt, if_neg (show cx + 3 * nb ≠ cx by omega),
-      if_neg (show cx + 3 * nb ≠ cx + nb by omega),
-      if_neg (show cx + 3 * nb ≠ cx + nb + nb by omega),
-      if_pos (show cx + 3 * nb = cx + nb + nb + nb by omega)]
+    simp only [affEnt, ite_eq_right (show cx + 3 * nb ≠ cx by omega),
+      ite_eq_right (show cx + 3 * nb ≠ cx + nb by omega),
+      ite_eq_right (show cx + 3 * nb ≠ cx + nb + nb by omega),
+      ite_eq_left (show cx + 3 * nb = cx + nb + nb + nb by omega)]
   have e4 : affEnt cx nb tx ty t3 (cx + 4 * nb) = ty := by
-    simp only [affEnt, if_neg (show cx + 4 * nb ≠ cx by omega),
-      if_neg (show cx + 4 * nb ≠ cx + nb by omega),
-      if_neg (show cx + 4 * nb ≠ cx + nb + nb by omega),
-      if_neg (show cx + 4 * nb ≠ cx + nb + nb + nb by omega)]
+    simp only [affEnt, ite_eq_right (show cx + 4 * nb ≠ cx by omega),
+      ite_eq_right (show cx + 4 * nb ≠ cx + nb by omega),
+      ite_eq_right (show cx + 4 * nb ≠ cx + nb + nb by omega),
+      ite_eq_right (show cx + 4 * nb ≠ cx + nb + nb + nb by omega)]
   simp only [affSteps, stepsPar, e1, par5, show cx + nb + nb = cx + 2 * nb by omega,
     show cx + 2 * nb + nb = cx + 3 * nb by omega, show cx + 3 * nb + nb = cx + 4 * nb by omega]
   rw [e2, e3, e4]
-  simp only [affEnt, if_pos]
+  simp only [affEnt, ite_eq_left]
   cases c <;> simp
 
 /-- **The registers `iqAffineAdd` clears hold their entries**: before each clearing, the cleared

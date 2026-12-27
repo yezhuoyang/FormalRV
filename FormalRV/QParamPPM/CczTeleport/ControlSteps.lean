@@ -106,14 +106,14 @@ theorem flip_supp_self {r : Nat} (hr : r < dim) (b : Bool) {σ : DensityMat dim}
     (h : SuppAt dim r false σ) : SuppAt dim r b (flip r b σ) := by
   cases b
   · exact h
-  · simpa only [flip, if_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using
+  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using
       suppAt_flip_ft hr h
 
 theorem flip_supp_other {r w : Nat} (hrw : r ≠ w) (b b' : Bool) {σ : DensityMat dim}
     (h : SuppAt dim w b' σ) : SuppAt dim w b' (flip r b σ) := by
   cases b
   · exact h
-  · simpa only [flip, if_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using
+  · simpa only [flip, ite_true, conjBy, pad_u_conjTranspose, σx_conjTranspose] using
       suppAt_X_other hrw h
 
 /-! ## One branch -/
@@ -148,8 +148,8 @@ theorem frame_step (r : Nat) (F : BaseCom dim) (D : Square dim)
       ∑ i, G i (conjBy ((if sel i then D else 1) * K i) (T i)) := by
   refine cond_step r F _ _ sel (fun i ↦ (hG i).supp hrJ _
     (suppAt_conjBy _ ((hK i).proj _) (hT i))) (fun i hi ↦ ?_) (fun i hi ↦ ?_)
-  · rw [hF, (hG i).conj hDJ, hi, if_pos rfl, conjBy_mul]
-  · simp only [hi, Bool.false_eq_true, if_false, Matrix.one_mul]
+  · rw [hF, (hG i).conj hDJ, hi, ite_eq_left rfl, conjBy_mul]
+  · simp only [hi, Bool.false_eq_true, ite_false, Matrix.one_mul]
 
 /-- A gadget block, `C` and then its junk `J`, when the record `r` is set. -/
 theorem block_step (r : Nat) (B : BaseCom dim) (C : Square dim) (J : DensityMat dim → DensityMat dim)
@@ -166,9 +166,9 @@ theorem block_step (r : Nat) (B : BaseCom dim) (C : Square dim) (J : DensityMat 
     (suppAt_conjBy _ ((hK i).proj _) (hT i))) (fun i hi ↦ ?_) (fun i hi ↦ ?_)
   · have hc : CleanOn dim WB (G i (conjBy (K i) (T i))) := fun w hw ↦
       (hG i).supp (hWBJ w hw) false (suppAt_conjBy _ ((hKB i w hw).proj false) (hTB i w hw))
-    rw [hB _ hc, (hG i).conj hCJ, hi, if_pos rfl, if_pos rfl, conjBy_mul]
+    rw [hB _ hc, (hG i).conj hCJ, hi, ite_eq_left rfl, ite_eq_left rfl, conjBy_mul]
     rfl
-  · simp only [hi, Bool.false_eq_true, if_false, Matrix.one_mul]
+  · simp only [hi, Bool.false_eq_true, ite_false, Matrix.one_mul]
 
 /-- A frame `D` when both records `r₁` and `r₂` are set. -/
 theorem nested_step (r₁ r₂ : Nat) (F : BaseCom dim) (D : Square dim)
@@ -185,10 +185,10 @@ theorem nested_step (r₁ r₂ : Nat) (F : BaseCom dim) (D : Square dim)
   · rw [cond_one r₂ F (sel₂ i) ((hG i).supp hr₂J _ (suppAt_conjBy _ ((hK₂ i).proj _) (hT₂ i))),
       hi, Bool.true_and]
     cases sel₂ i
-    · simp only [Bool.false_eq_true, if_false, Matrix.one_mul]
-    · simp only [if_true]
+    · simp only [Bool.false_eq_true, ite_false, Matrix.one_mul]
+    · simp only [ite_true]
       rw [hF, (hG i).conj hDJ, conjBy_mul]
-  · simp only [hi, Bool.false_and, Bool.false_eq_true, if_false, Matrix.one_mul]
+  · simp only [hi, Bool.false_and, Bool.false_eq_true, ite_false, Matrix.one_mul]
 
 end steps
 

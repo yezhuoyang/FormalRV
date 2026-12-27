@@ -115,7 +115,7 @@ theorem row_on_family (F : Nat) (c : Ctx) (dim off n cb : Nat)
     exact callee (fiberAmp dim S α canon)
       (requires_of_layout (F + 1) cc dim off n cb hv' h)
   have hin := prepared_family false F c dim off n cb hv h S α canon hcan
-  simp only [phase, Bool.false_eq_true, if_false, mul_one] at hin
+  simp only [phase, Bool.false_eq_true, ite_false, mul_one] at hin
   have hout := prepared_family true F c dim off n cb hv h S α canon hcan
   have hA : AssertionHolds gDefs (F + 1) cc dim gCmpReq.assumes
       (superOf dim S α (fun i ↦ lab off n cb (canon i).1 (canon i).2)) := by

@@ -40,7 +40,7 @@ commute with its basis action. Its bounds derive from the source layout. -/
 theorem update_read_ne (g : BasisFn) (s : Nat) (b : Bool) (r : Nat) (h : r ≠ s) :
     update g s b r = g r := by
   show (if r = s then b else g r) = g r
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 /-- a map that writes ONE wire below `Bw`, from a value that only reads wires below `Bw`. -/
 theorem Frames_write (Bw w : Nat) (val : BasisFn → Bool) (hw : w < Bw)

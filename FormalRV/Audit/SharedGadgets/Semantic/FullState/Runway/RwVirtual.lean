@@ -154,7 +154,7 @@ theorem fold_keep {j : Nat} (hj : ∀ p, p + 1 < P →
       have h := hj k (by omega)
       have c1 : ¬(0 + P * L + k ≤ j ∧ j < 0 + P * L + k + 1) := by omega
       have c2 : ¬(0 + (k + 1) * L ≤ j ∧ j < 0 + (k + 1) * L + (L - G)) := by omega
-      rw [rwFoldN, testBit_setRegN, if_neg c1, testBit_setRegN, if_neg c2, ih (by omega)]
+      rw [rwFoldN, testBit_setRegN, ite_eq_right c1, testBit_setRegN, ite_eq_right c2, ih (by omega)]
   exact hk (P - 1) le_rfl
 
 end Pieces
@@ -235,9 +235,9 @@ theorem piece_zero (hGL : G < L) (hL2 : L < 2 * G) :
   have : L ≤ P * L := Nat.le_mul_of_pos_left _ (by omega)
   omega
 
-theorem pW_low {q : Nat} (hq : q + 1 < P) : pW P G L q = G := by unfold pW; rw [if_pos hq]
+theorem pW_low {q : Nat} (hq : q + 1 < P) : pW P G L q = G := by unfold pW; rw [ite_eq_left hq]
 
-theorem pW_top {q : Nat} (hq : ¬q + 1 < P) : pW P G L q = L := by unfold pW; rw [if_neg hq]
+theorem pW_top {q : Nat} (hq : ¬q + 1 < P) : pW P G L q = L := by unfold pW; rw [ite_eq_right hq]
 
 /-- the pieces read at their widths, at their weights -/
 def pSum (P G L z : Nat) : Nat :=
@@ -299,7 +299,7 @@ theorem vw_decode (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) :
     have hm : (i + G * q) % G = i := by
       rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]
     unfold vwPosN vwWeightN
-    rw [hQ, if_pos hv, if_pos hv', hd, hm, pow_add, Nat.mul_comm G q]
+    rw [hQ, ite_eq_left hv, ite_eq_left hv', hd, hm, pow_add, Nat.mul_comm G q]
     simp only [Nat.zero_add]
     ring
   -- the top piece
@@ -312,7 +312,7 @@ theorem vw_decode (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) :
     have c1 : ¬Q * G + x < Q * G := by omega
     have c2 : Q * G + x < Q * G + L := by omega
     unfold vwPosN vwWeightN
-    rw [hQ, if_neg c1, if_pos c2, if_pos c2, show 0 + Q * L + (Q * G + x) - Q * G = Q * L + x by
+    rw [hQ, ite_eq_right c1, ite_eq_left c2, ite_eq_left c2, show 0 + Q * L + (Q * G + x) - Q * G = Q * L + x by
       omega, pow_add]
     ring
   -- the carries, at their runways' weights
@@ -325,7 +325,7 @@ theorem vw_decode (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) :
     have c2 : ¬Q * G + L + x < Q * G + L := by omega
     have e1 : (x + 1) * G = x * G + G := by ring
     unfold vwPosN vwWeightN
-    rw [hQ, if_neg c1, if_neg c2, if_neg c2, show Q * G + L + x - Q * G - L = x by omega,
+    rw [hQ, ite_eq_right c1, ite_eq_right c2, ite_eq_right c2, show Q * G + L + x - Q * G - L = x by omega,
       show x * G + L = (x + 1) * G + (L - G) by omega, pow_add]
     simp only [Nat.zero_add]
     ring

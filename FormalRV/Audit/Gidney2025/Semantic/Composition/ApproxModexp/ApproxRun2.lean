@@ -58,9 +58,9 @@ theorem wordsQ_labA (z y s : Nat) (hy : y < 2 ^ u "m") (hs : s < 2 ^ u "maskBits
     beta_reduce
     try simp only [labA]
     first
-      | (rw [if_pos ⟨by omega, by omega⟩]; congr 1; omega)
-      | (rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩,
-          if_pos ⟨by omega, by omega⟩]; congr 1; omega)
+      | (rw [ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega)
+      | (rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
+          ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega)
 
 /-- the prime loop's input label, read at a masked label, is that label -/
 theorem p_in_labA (z y s q : Nat) (hs : s < 2 ^ u "maskBits") (hq : q < u "dim") :
@@ -99,7 +99,7 @@ theorem wordsT_labA (z y d e : Nat) (hy : y < 2 ^ u "m") :
   rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun j ↦ y.testBit j) _
       (fun j hj ↦ ?_), HoareUnloop3StepCells.bitWord_testBit_mod, Nat.mod_eq_of_lt hy]
   unfold labA
-  rw [if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_left ⟨by omega, by omega⟩]
   congr 1; omega
 
 /-- the tail's input label, read at a label after the primes, is that label -/

@@ -133,9 +133,9 @@ def range (cursor : Nat → Bases)
     .range trees ?_ tail.decoded, .seq (ReservationTraversal.sequence cursor trees _ ?_)
       tail.resources⟩
   · intro i inside
-    simpa only [trees, dif_pos inside] using (steps i inside).decoded
+    simpa only [trees, dite_eq_left inside] using (steps i inside).decoded
   · intro i inside
-    simpa only [trees, dif_pos inside] using (steps i inside).resources
+    simpa only [trees, dite_eq_left inside] using (steps i inside).resources
 
 theorem Certificate.expanded (c : Certificate gadgets budget fuel ctx input start finish) :
     GuardedTargetExecution.expand gadgets budget fuel ctx input = .ok c.tree :=

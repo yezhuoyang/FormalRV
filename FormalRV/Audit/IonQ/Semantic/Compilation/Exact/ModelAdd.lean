@@ -98,7 +98,7 @@ theorem iq_aff_env (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
   have hm : ∀ s, s ≠ "dim" → s ≠ "m" → (GExpr.var s).eval (("m", m) :: env0) aenv = v s := by
     intro s hd hm'
     show FormalRV.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
-    rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hm')]
+    rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hm')]
     exact hv s hd
   exact ⟨hm _ (by decide) (by decide), hm _ (by decide) (by decide), hm _ (by decide) (by decide),
     hm _ (by decide) (by decide), hm _ (by decide) (by decide), hm _ (by decide) (by decide),
@@ -221,20 +221,20 @@ theorem iq_add (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat) (dim : Nat)
     Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) h))
   have hzR : ∀ w, iqR0 v ≤ w → w < iqR0 v + iqNE v → z.testBit w = false := fun w h1 h2 ↦ by
     have := congrArg (fun x ↦ x.testBit w) hblk
-    simp only [blkWord_bit, if_pos (And.intro h1 h2), Nat.zero_testBit] at this
+    simp only [blkWord_bit, ite_eq_left (And.intro h1 h2), Nat.zero_testBit] at this
     exact this.symm
   have hT : ∀ w, w < iqQ v ∨ dim ≤ w → st.word w = iqW v (z % 2 ^ iqQ v) a w := by
     intro w hw'
     rw [hw]
     unfold iqW
     rcases hw' with h | h
-    · rw [if_neg (by simp only [iqR0, iqRb] at *; omega)]
+    · rw [ite_eq_right (by simp only [iqR0, iqRb] at *; omega)]
       split_ifs
       · rfl
       · rw [Nat.testBit_mod_two_pow, decide_eq_true h, Bool.true_and]
-    · rw [if_neg (by omega), if_neg (by simp only [iqXw, iqR0, iqRb, iqQ] at *; omega),
-        if_neg (by simp only [iqXw, iqR0, iqRb, iqQ] at *; omega),
-        if_neg (by simp only [iqR0, iqRb] at *; omega)]
+    · rw [ite_eq_right (by omega), ite_eq_right (by simp only [iqXw, iqR0, iqRb, iqQ] at *; omega),
+        ite_eq_right (by simp only [iqXw, iqR0, iqRb, iqQ] at *; omega),
+        ite_eq_right (by simp only [iqR0, iqRb] at *; omega)]
       exact hzb w h
   have hG' : AddOk aenv v dim m a (z % 2 ^ iqQ v) := hG.1
   obtain ⟨hP0, hN0, hH0, hWin0, hCl0⟩ := hG' st.word hT
@@ -257,8 +257,8 @@ theorem iq_add (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat) (dim : Nat)
     rw [← hdatT]
     exact (stepsHold_shape _ _ hsh _ _).mp hH0
   have hC : ∀ i < v "nb" + 2, st.word (v "nb" + 7 + 2 * v "gM" + i) = false := fun i hi ↦ by
-    rw [hw, if_neg (by simp only [iqR0, iqRb, iqQ] at *; omega),
-      if_neg (by simp only [iqXw]; omega)]
+    rw [hw, ite_eq_right (by simp only [iqR0, iqRb, iqQ] at *; omega),
+      ite_eq_right (by simp only [iqXw]; omega)]
     refine hcl.1 _ (by simp only [iqQ]; omega) ?_
     rintro (h | h)
     · omega
@@ -288,8 +288,8 @@ theorem iq_add (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat) (dim : Nat)
     unfold addWord
     rw [seg_out (Or.inl (by omega))]
     by_cases hin : iqAnc v ≤ w ∧ w < iqAnc v + (v "wWin" - 1)
-    · rw [seg_in hin.1 hin.2, if_pos hin]
-    · rw [seg_out (by omega), if_neg hin, pfRecs_off tape _ w (Or.inl (by omega))]
+    · rw [seg_in hin.1 hin.2, ite_eq_left hin]
+    · rw [seg_out (by omega), ite_eq_right hin, pfRecs_off tape _ w (Or.inl (by omega))]
       exact steps_dat tape _ _ _ _ _ _ hParts hQcb (fun _ _ ↦ rfl) w (Or.inl hw')
   have hA2 : ∀ w, iqCb v m + v "bAff" ≤ w → w < dim → addWord aenv tape v m 0 st.word w =
       st.word w := by
@@ -304,7 +304,7 @@ theorem iq_add (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat) (dim : Nat)
     intro u h1 h2
     rw [hw]
     unfold recW
-    rw [if_pos h1, Nat.testBit_div_two_pow, show u - iqQ v + iqQ v = u by omega]
+    rw [ite_eq_left h1, Nat.testBit_div_two_pow, show u - iqQ v + iqQ v = u by omega]
     split_ifs with hr hx
     · exact (hzR u hr.1 hr.2).symm
     · exfalso; simp only [iqXw, iqQ] at *; omega
@@ -344,8 +344,8 @@ theorem iq_add (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat) (dim : Nat)
         if w < dim then (if iqWin v w then false else addWord aenv tape v m 0 st.word w)
         else false := fun w ↦ by
       by_cases hwd : w < dim
-      · rw [regVal_testBit 0 _ hwd, Nat.zero_add, if_pos hwd]
-      · rw [if_neg hwd, Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (regVal_lt _ _ _)
+      · rw [regVal_testBit 0 _ hwd, Nat.zero_add, ite_eq_left hwd]
+      · rw [ite_eq_right hwd, Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (regVal_lt _ _ _)
           (Nat.pow_le_pow_right (by norm_num) (by omega)))]
     refine ⟨_, regVal 0 dim (fun w ↦ if iqWin v w then false
       else addWord aenv tape v m 0 st.word w), by
@@ -358,9 +358,9 @@ theorem iq_add (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat) (dim : Nat)
       rw [blkWord_bit, Nat.zero_testBit, Nat.zero_testBit, hz'bit]
       split_ifs <;> first
         | rfl
-        | (rw [hA2 w (by omega) (by omega), hw, if_pos (by omega)])
+        | (rw [hA2 w (by omega) (by omega), hw, ite_eq_left (by omega)])
     · intro w hw' hk
-      rw [hz'bit, if_pos (by simp only [iqR0, iqRb] at *; omega)]
+      rw [hz'bit, ite_eq_left (by simp only [iqR0, iqRb] at *; omega)]
       split_ifs with hwin
       · rfl
       · rw [hA1 w hw']
@@ -381,13 +381,13 @@ theorem iq_add (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat) (dim : Nat)
       intro i
       rw [Nat.testBit_mod_two_pow, hz'bit]
       by_cases hi : i < iqQ v
-      · rw [decide_eq_true hi, Bool.true_and, if_pos (by simp only [iqR0, iqRb] at *; omega),
+      · rw [decide_eq_true hi, Bool.true_and, ite_eq_left (by simp only [iqR0, iqRb] at *; omega),
           addNx, regVal_testBit 0 _ hi, Nat.zero_add]
         split_ifs with h1 h2 h2
         · rfl
         · exact absurd (Or.inl h1) h2
-        · rw [hA1 i hi, if_pos (by tauto)]
-        · rw [hA1 i hi, if_neg (fun h ↦ h2 (Or.inr h)), hdat i hi]
+        · rw [hA1 i hi, ite_eq_left (by tauto)]
+        · rw [hA1 i hi, ite_eq_right (fun h ↦ h2 (Or.inr h)), hdat i hi]
       · rw [decide_eq_false hi, Bool.false_and, addNx, Nat.testBit_eq_false_of_lt
           (lt_of_lt_of_le (regVal_lt _ _ _) (Nat.pow_le_pow_right (by norm_num) (by omega)))]
     · show regVal 0 dim _ / 2 ^ iqQ v = addRest aenv v dim m tape (z / 2 ^ iqQ v)
@@ -395,20 +395,20 @@ theorem iq_add (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat) (dim : Nat)
       intro j
       rw [Nat.testBit_div_two_pow, hz'bit, addRest]
       by_cases hj : j < dim - iqQ v
-      · rw [if_pos (by omega), if_neg (by simp only [iqWin, iqXw, iqQ] at *; omega),
+      · rw [ite_eq_left (by omega), ite_eq_right (by simp only [iqWin, iqXw, iqQ] at *; omega),
           regVal_testBit 0 _ hj, Nat.zero_add, Nat.add_comm j, hA3 _ (by omega) (by omega)]
-      · rw [if_neg (by omega), Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (regVal_lt _ _ _)
+      · rw [ite_eq_right (by omega), Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (regVal_lt _ _ _)
           (Nat.pow_le_pow_right (by norm_num) (by omega)))]
     · intro w hwd
       show addWord aenv tape v m 0 st.word w = _
-      rw [blkWord_bit, Nat.zero_testBit, hz'bit, if_pos hwd]
+      rw [blkWord_bit, Nat.zero_testBit, hz'bit, ite_eq_left hwd]
       split_ifs with hr hx
-      · rw [hA2 w (by omega) hwd, hw, if_pos hr]
+      · rw [hA2 w (by omega) hwd, hw, ite_eq_left hr]
       · have hwQ : w < iqQ v := by simp only [iqXw, iqQ] at hx ⊢; omega
-        rw [hA1 w hwQ, if_neg (by simp only [iqAnc]; omega)]
+        rw [hA1 w hwQ, ite_eq_right (by simp only [iqAnc]; omega)]
         have h := hWin (w - iqXw v) (by omega)
         rw [show iqXw v + (w - iqXw v) = w by omega] at h
-        rw [h, hw, if_neg (by simp only [iqR0, iqRb] at hwQ ⊢; omega), if_pos hx]
+        rw [h, hw, ite_eq_right (by simp only [iqR0, iqRb] at hwQ ⊢; omega), ite_eq_left hx]
       · rfl
 
 /-- **The named premise of the callees, discharged**: `IqContracts` for the model the runs define,

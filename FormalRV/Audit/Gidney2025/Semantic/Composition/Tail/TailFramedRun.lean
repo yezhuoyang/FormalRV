@@ -89,7 +89,7 @@ theorem tl_own (q : Nat) (hq : mzBase v ≤ q ∧ q < v "cb" + tailWidth v) :
       by change ¬ (v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ v "w1"); omega,
       by change ¬ (v "cb" ≤ q ∧ q < v "cb" + v "W1" * recordStride v); omega⟩]
   unfold spT mzBase
-  rw [if_pos hq]
+  rw [ite_eq_left hq]
 
 /-- the first loop's records are clean -/
 theorem tl_rec (q : Nat) (hq : v "cb" ≤ q ∧ q < v "cb" + v "W1" * recordStride v) :
@@ -151,7 +151,7 @@ theorem spT_eq (v : String → Nat) (h : Layout v) (z : Nat) (hz : z < 2 ^ v "di
     have := h.records_fit; have := h.rec_dim
     rw [h1]
     unfold spT
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     exact (Nat.testBit_lt_two_pow
       (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by decide) (by omega)))).symm
 
@@ -341,7 +341,7 @@ theorem adm_ppH : PpCleanH v (wP1 v j f) := by
   have := halves_le v h; have := h.pp_dim
   have := Nat.two_pow_pos (kL v)
   intro s hs
-  rw [wP1_eq v j h hj f ha hp _ (by omega), if_neg (by omega),
+  rw [wP1_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega),
     show v "ppBase" + 2 ^ kL v + s = v "ppBase" + (2 ^ kL v + s) by omega,
     wA_pp v j h hj f ha hp _ (by omega), hp _ (by omega)]
 
@@ -351,15 +351,15 @@ theorem wP2_far (q : Nat) (hq : q < v "dim") (hf : v "ppBase" + 2 ^ v "w1" ≤ q
   have q0 := Nat.two_pow_pos (kL v); have q1 := Nat.two_pow_pos (kH v)
   have q2 := Nat.two_pow_pos (v "w1")
   have := halves_le v h; have := h.addr_pp; have := width_le v j
-  rw [wP2_eq v j h hj f ha hp q hq, if_neg (by omega), wP1_eq v j h hj f ha hp q hq,
-    if_neg (by omega), wA_off v j h hj f ha hp q hq (by omega)]
+  rw [wP2_eq v j h hj f ha hp q hq, ite_eq_right (by omega), wP1_eq v j h hj f ha hp q hq,
+    ite_eq_right (by omega), wA_off v j h hj f ha hp q hq (by omega)]
 
 theorem wR1_far (q : Nat) (hq : q < v "dim") (hf : v "ppBase" + 2 ^ v "w1" ≤ q) :
     wR1 v j f q = f q := by
   have q0 := Nat.two_pow_pos (kL v); have q1 := Nat.two_pow_pos (kH v)
   have q2 := Nat.two_pow_pos (v "w1")
   have := halves_le v h
-  rw [wR1_eq v j h hj f ha hp q hq, if_neg (by omega), wP2_far v j h hj f ha hp q hq hf]
+  rw [wR1_eq v j h hj f ha hp q hq, ite_eq_right (by omega), wP2_far v j h hj f ha hp q hq hf]
 
 include ho
 
@@ -386,14 +386,14 @@ theorem adm_relL : RelAdmL v j (wP2 v j f) := by
   refine ⟨fun s hs ↦ ?_, fun q h1 h2 ↦ ?_⟩
   · show wP2 v j f (v "ppBase" + s) =
       ppUpto (bitWord (fun i ↦ wP2 v j f (v "addrBase" + i)) (kL v)) s (kL v)
-    rw [wP2_eq v j h hj f ha hp _ (by omega), if_neg (by omega),
-      wP1_eq v j h hj f ha hp _ (by omega), if_pos ⟨by omega, by omega⟩,
+    rw [wP2_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega),
+      wP1_eq v j h hj f ha hp _ (by omega), ite_eq_left ⟨by omega, by omega⟩,
       Nat.add_sub_cancel_left]
     congr 1
     unfold addrWord
     refine bitWord_congr _ _ _ (fun i hi ↦ ?_)
-    rw [trunc_lt _ (by omega), wP2_eq v j h hj f ha hp _ (by omega), if_neg (by omega),
-      wP1_eq v j h hj f ha hp _ (by omega), if_neg (by omega)]
+    rw [trunc_lt _ (by omega), wP2_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega),
+      wP1_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega)]
   · have hs := relBase_succ v j
     rw [wP2_far v j h hj f ha hp q (by omega) (by omega)]
     exact ho q (by omega) (by omega)
@@ -412,14 +412,14 @@ theorem adm_relH : RelAdmH v j (wR1 v j f) := by
   refine ⟨fun s hs ↦ ?_, fun q h1 h2 ↦ ?_⟩
   · show wR1 v j f (v "ppBase" + 2 ^ kL v + s) =
       ppUpto (bitWord (fun i ↦ wR1 v j f (v "addrBase" + kL v + i)) (kH v)) s (kH v)
-    rw [wR1_eq v j h hj f ha hp _ (by omega), if_neg (by omega),
-      wP2_eq v j h hj f ha hp _ (by omega), if_pos ⟨by omega, by omega⟩,
+    rw [wR1_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega),
+      wP2_eq v j h hj f ha hp _ (by omega), ite_eq_left ⟨by omega, by omega⟩,
       Nat.add_sub_cancel_left]
     congr 1
     unfold addrWord
     refine bitWord_congr _ _ _ (fun i hi ↦ ?_)
-    rw [trunc_lt _ (by omega), wR1_eq v j h hj f ha hp _ (by omega), if_neg (by omega),
-      wP2_eq v j h hj f ha hp _ (by omega), if_neg (by omega)]
+    rw [trunc_lt _ (by omega), wR1_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega),
+      wP2_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega)]
   · have hs := relBase_succ v j
     rw [wR1_far v j h hj f ha hp q (by omega) (by omega)]
     exact ho q (by omega) (by omega)

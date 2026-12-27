@@ -54,7 +54,7 @@ theorem relocate_augend (accBase addBase n i : Nat) (hi : i < n) :
   have h2 : ¬ (accBase + 2 * i + 1 = accBase) := by omega
   have h3 : accBase + 2 * i + 1 < accBase + 2 * n + 1 := by omega
   have h4 : (accBase + 2 * i + 1 - accBase) % 2 = 1 := by omega
-  rw [if_neg h1, if_neg h2, if_pos h3, if_pos h4]; omega
+  rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, ite_eq_left h4]; omega
 
 theorem relocate_addend (accBase addBase n i : Nat) (hi : i < n) :
     relocate accBase addBase n (accBase + 2 * i + 2) = addBase + i := by
@@ -63,7 +63,7 @@ theorem relocate_addend (accBase addBase n i : Nat) (hi : i < n) :
   have h2 : ¬ (accBase + 2 * i + 2 = accBase) := by omega
   have h3 : accBase + 2 * i + 2 < accBase + 2 * n + 1 := by omega
   have h4 : ¬ ((accBase + 2 * i + 2 - accBase) % 2 = 1) := by omega
-  rw [if_neg h1, if_neg h2, if_pos h3, if_neg h4]; omega
+  rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, ite_eq_right h4]; omega
 
 /-- Outside the bounding interval `[accBase, addBase+n]`, `relocate` is the identity
     (needs validity so that `p > addBase+n` cannot fall in the de-interleave range). -/

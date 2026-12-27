@@ -165,7 +165,7 @@ theorem hc_frameIf (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (b : Bool)
     hc w (frameIf P b X) = frameIf (hc w P) b (hc w X) := by
   cases b
   · rfl
-  · simp only [frameIf, if_true, hc_mul, hc_conjTranspose]
+  · simp only [frameIf, ite_true, hc_mul, hc_conjTranspose]
 
 theorem hc_projHalf (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (b : Bool) :
     hc w (projHalf P b) = projHalf (hc w P) b := by

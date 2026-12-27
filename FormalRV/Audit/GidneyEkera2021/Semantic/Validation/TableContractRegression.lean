@@ -65,7 +65,7 @@ private theorem phaseAt_word (b i lo : Nat) (hi : i < 9) (hlo : lo < 2) :
     phaseAt (b * 72 + i * 2 + lo) = phaseWord b i lo := by
   unfold phaseAt
   rw [show (b * 72 + i * 2 + lo) % 72 = i * 2 + lo by omega,
-    if_pos (by omega), show (b * 72 + i * 2 + lo) / 72 = b by omega,
+    ite_eq_left (by omega), show (b * 72 + i * 2 + lo) / 72 = b by omega,
     show (i * 2 + lo) / 2 = i by omega,
     show (b * 72 + i * 2 + lo) % 2 = lo by omega]
 

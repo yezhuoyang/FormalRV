@@ -71,7 +71,7 @@ theorem first_register_product (N g gInv w left right a : Nat) (hw : 0 < w)
       intro j hj
       have hj' := mem_range.mp hj
       have hsplit : j * w < left * w := Nat.mul_lt_mul_of_pos_right hj' hw
-      rw [factorN, if_pos hsplit, expWordN, if_pos hsplit, reverse_window w left a j hj',
+      rw [factorN, ite_eq_left hsplit, expWordN, ite_eq_left hsplit, reverse_window w left a j hj',
         reverse_weight, Nat.mul_comm (left - 1 - j) w, pow_mul 2 w (left - 1 - j)]
     _ = (∏ j ∈ range left, g ^ (window w a j * (2 ^ w) ^ j) % N) % N := by
       rw [prod_range_reflect (fun j ↦ g ^ (window w a j * (2 ^ w) ^ j) % N) left]
@@ -99,7 +99,7 @@ theorem second_register_product (N g gInv w left right b : Nat)
         rw [← Nat.sub_mul]
         congr 1
         omega
-      rw [factorN, if_neg hsplit, expWordN, if_neg hsplit, reverse_window w right b j hj',
+      rw [factorN, ite_eq_right hsplit, expWordN, ite_eq_right hsplit, reverse_window w right b j hj',
         hweight, Nat.mul_comm (right - 1 - j) w, pow_mul 2 w (right - 1 - j),
         pow_mul gInv (N + 1) _]
     _ = (∏ j ∈ range right, (gInv ^ (N + 1)) ^ (window w b j * (2 ^ w) ^ j) % N) % N := by
@@ -119,7 +119,7 @@ theorem packed_window_left (w left lo hi j : Nat) (hlo : lo < 2 ^ (left * w)) (h
       rw [Nat.add_mul, one_mul] at hb
       omega
     have hb := Nat.testBit_two_pow_mul_add hi hlo (j * w + i)
-    rw [if_pos hp] at hb
+    rw [ite_eq_left hp] at hb
     simpa only [Nat.add_comm] using hb
   · rw [Nat.testBit_eq_false_of_lt ((window_lt w _ _).trans_le
         (Nat.pow_le_pow_right (by decide) (by omega : w ≤ i))),
@@ -139,7 +139,7 @@ theorem packed_window_right (w left lo hi j : Nat) (hlo : lo < 2 ^ (left * w)) :
     have hindex : (left + j) * w + i - left * w = j * w + i := by
       rw [Nat.add_mul]
       omega
-    rw [if_neg hp, hindex] at hb
+    rw [ite_eq_right hp, hindex] at hb
     simpa only [Nat.add_comm] using hb
   · rw [Nat.testBit_eq_false_of_lt ((window_lt w _ _).trans_le
         (Nat.pow_le_pow_right (by decide) (by omega : w ≤ i))),

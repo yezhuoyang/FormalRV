@@ -72,9 +72,9 @@ theorem resetAt_pure (dim w : Nat) (hw : w < dim) (f : BasisFn) :
   show c_eval (Com.meas w (Com.embedU (BaseUCom.X w)) Com.cskip) (pureOf dim f) = _
   rw [c_eval_meas_pure dim w hw _ _ f]
   by_cases hf : f w
-  · rw [if_pos hf, c_eval_x_pure dim w hw f, hf]
+  · rw [ite_eq_left hf, c_eval_x_pure dim w hw f, hf]
     rfl
-  · rw [if_neg hf]
+  · rw [ite_eq_right hf]
     have : update f w false = f := by
       funext u
       by_cases hu : u = w
@@ -201,9 +201,9 @@ theorem c_eval_rz_pure (dim q : Nat) (hq : q < dim) (θ : ℝ) (f : BasisFn) :
   show c_eval (Com.embedU (BaseUCom.Rz θ q)) (f_to_vec dim f * (f_to_vec dim f)ᴴ) = _
   rw [c_eval_embedU_pure, f_to_vec_Rz_uc_eval dim q hq θ f]
   by_cases hf : f q
-  · rw [if_pos hf]
+  · rw [ite_eq_left hf]
     exact unit_smul_pure _ (exp_unit θ) _
-  · rw [if_neg hf, one_smul]
+  · rw [ite_eq_right hf, one_smul]
     rfl
 
 /-! ## §V Anti-vacuity — the lemmas above must still refuse a real error -/

@@ -423,9 +423,9 @@ theorem vent_rows (aenv : ArrEnv) (R B : List Nat) :
       rw [e]
       refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun z _ ↦ ?_)
       cases z
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         rw [hphi f hkf]
-      · simp only [if_true]
+      · simp only [ite_true]
         rw [hphi g hkg])
   change c_eval (ventCommand v j aenv) (outerOf (v "dim") f g) =
     (ventPhi v j aenv f * star (ventPhi v j aenv g)) • outerOf (v "dim") f g at hp

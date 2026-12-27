@@ -191,8 +191,8 @@ theorem costSymN_sound (aenv : ArrEnv) :
       intro n ce env h
       by_cases hn : n = 0
       · subst hn
-        simp only [Circ.costSymN, beq_self_eq_true, if_true] at h
-        simp only [Circ.costN?, beq_self_eq_true, if_true]
+        simp only [Circ.costSymN, beq_self_eq_true, ite_true] at h
+        simp only [Circ.costN?, beq_self_eq_true, ite_true]
         exact ih 0 ce env h
       · simp [Circ.costSymN, hn] at h
   -- the one-trip loop `v ∈ [0, 1)`: the `forRange` case at `lo = 0`, `hi = 1`.

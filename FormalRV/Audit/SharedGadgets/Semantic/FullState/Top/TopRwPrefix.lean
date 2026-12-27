@@ -87,17 +87,17 @@ theorem rw_prefix {dim bits cm N G pb wb acc add xw n ctrl : Nat}
   have lt3 : ∀ x, u3 x < 2 ^ dim := fun x ↦ setRegN_lt (lt2 _) (by omega)
   have fixP : ∀ j, prepZeroN (bits + cm) wb acc add (u1 j) = u1 j := fun j ↦ by
     unfold prepZeroN
-    rw [setRegN_zero_self (fun S hS ↦ by rw [testBit_setRegN, if_neg (by omega), testBit_setRegN,
-      if_neg (by omega), b1, if_neg (by omega)]), setRegN_zero_self (fun S hS ↦ by
-        rw [testBit_setRegN, if_neg (by omega), b1, if_neg (by omega)]),
-      setRegN_zero_self (fun S hS ↦ by rw [b1, if_neg (by omega)])]
+    rw [setRegN_zero_self (fun S hS ↦ by rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN,
+      ite_eq_right (by omega), b1, ite_eq_right (by omega)]), setRegN_zero_self (fun S hS ↦ by
+        rw [testBit_setRegN, ite_eq_right (by omega), b1, ite_eq_right (by omega)]),
+      setRegN_zero_self (fun S hS ↦ by rw [b1, ite_eq_right (by omega)])]
   have fix2 : ∀ j, prZ0N bits cm G wb acc add (u1 j) = u1 j := fun j ↦ by
     unfold prZ0N
-    rw [fixP, setRegN_zero_self (fun S hS ↦ by rw [b1, if_neg (by omega)])]
+    rw [fixP, setRegN_zero_self (fun S hS ↦ by rw [b1, ite_eq_right (by omega)])]
   have fix3 : ∀ p, setRegN (u2 p) xw n 0 = u2 p := fun p ↦
-    setRegN_zero_self (fun S hS ↦ by rw [b2, if_neg (by omega), b1, if_neg (by omega)])
+    setRegN_zero_self (fun S hS ↦ by rw [b2, ite_eq_right (by omega), b1, ite_eq_right (by omega)])
   have fix4 : ∀ x, (u3 x).testBit ctrl = false := fun x ↦ by
-    rw [b3, if_neg (by omega), b2, if_neg (by omega), b1, if_neg (by omega)]
+    rw [b3, ite_eq_right (by omega), b2, ite_eq_right (by omega), b1, ite_eq_right (by omega)]
   -- statement 1
   have s1 := p1 0 0 hdim hdim
   simp only [prZ0N_zero] at s1

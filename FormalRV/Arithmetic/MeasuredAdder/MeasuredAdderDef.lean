@@ -737,8 +737,8 @@ theorem ctrlMaskRead_eq_adder_input
   have hin_block : ∀ p, p < adder_n_qubits (n + 2) →
       ctrlAdder_input_F (n + 2) a b ctrl cval p = adder_input_F (n + 2) 0 b p := by
     intro p hp; unfold ctrlAdder_input_F
-    rw [if_neg (by unfold adder_n_qubits at hp hctrl; omega),
-        if_neg (by unfold adder_n_qubits at hp hctrl; omega)]
+    rw [ite_eq_right (by unfold adder_n_qubits at hp hctrl; omega),
+        ite_eq_right (by unfold adder_n_qubits at hp hctrl; omega)]
   have hin_ctrl : ctrlAdder_input_F (n + 2) a b ctrl cval ctrl = decide (cval = 1) := by
     simp [ctrlAdder_input_F]
   obtain ⟨j, hj⟩ : ∃ j, j = q / 3 := ⟨_, rfl⟩
@@ -764,7 +764,7 @@ theorem ctrlMaskRead_eq_adder_input
         rw [show (3 * j) % 3 = 0 by omega]; simp
       have hin_src : ctrlAdder_input_F (n + 2) a b ctrl cval (srcA_idx ctrl j) = a.testBit j := by
         unfold ctrlAdder_input_F srcA_idx
-        rw [if_neg (by omega), if_pos (by omega)]; congr 1; omega
+        rw [ite_eq_right (by omega), ite_eq_left (by omega)]; congr 1; omega
       rw [hin_read, hin_ctrl, hin_src, Bool.false_xor, decide_eq_true hjn, Bool.true_and]
       cases cval with
       | zero => simp

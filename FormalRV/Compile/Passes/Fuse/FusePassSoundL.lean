@@ -392,9 +392,9 @@ theorem veval_fusePass (gs : List VGadget) :
       | some g =>
           simp only [Option.map_some, fuseGadget]
           by_cases hc : g.params.length = args.length
-          · simp only [hc, if_true]
+          · simp only [hc, ite_true]
             exact veval_fusePass gs fuel _ g.body s T
-          · simp only [hc, if_false]
+          · simp only [hc, ite_false]
 
 end veval
 

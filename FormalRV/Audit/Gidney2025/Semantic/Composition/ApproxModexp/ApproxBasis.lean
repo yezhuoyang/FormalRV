@@ -38,7 +38,7 @@ theorem actx_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = 
 theorem aval_ne (u : String → Nat) (x : Nat × Nat) (s : String) (h : s ∉ ["z", "y"]) :
     aval u x s = u s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [aval, Symbolic.Env.update, if_neg h.1, if_neg h.2]
+  simp only [aval, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2]
 
 theorem pW_aval (u : String → Nat) (x : Nat × Nat) : pW (aval u x) = pW u := by
   simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,

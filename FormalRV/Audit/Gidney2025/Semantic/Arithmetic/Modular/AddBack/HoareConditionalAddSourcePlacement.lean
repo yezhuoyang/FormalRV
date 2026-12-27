@@ -48,7 +48,7 @@ theorem input_facts (off W cb flag s x : Nat) (f : Nat → Bool)
     (∀ i, i < W → f (off + (3 * i + 1)) = x.testBit i) ∧
     (∀ i, i < W → f (off + (3 * i + 2)) = false) ∧
     (∀ k, k < W - 1 → f (cb + k) = false) := by
-  simp only [state_data, records, if_true, dataCellsAt, dataCells, rail, List.mem_cons,
+  simp only [state_data, records, ite_true, dataCellsAt, dataCells, rail, List.mem_cons,
     List.mem_append, List.mem_map, List.mem_range, mem_zeroBandCells] at hf
   refine ⟨hf _ (Or.inl (Or.inl rfl)), fun i hi ↦ ?_, fun i hi ↦ ?_, fun i hi ↦ ?_,
     fun k hk ↦ ?_⟩
@@ -67,7 +67,7 @@ theorem output_facts (dim off W cb flag d z s x : Nat) (h : Layout dim off W cb 
     ∀ p ∈ state off W cb flag s 0 ((x + s * d) % 2 ^ W) false,
       HoareConstAddCoherent.labOut true off W cb flag d z s x p.1 = p.2 := by
   intro p hp
-  simp only [state_data, records, Bool.false_eq_true, if_false, List.append_nil, dataCellsAt,
+  simp only [state_data, records, Bool.false_eq_true, ite_false, List.append_nil, dataCellsAt,
     dataCells, rail, List.mem_cons, List.mem_append, List.mem_map, List.mem_range] at hp
   rcases hp with rfl | ⟨q, (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩, rfl⟩ <;> dsimp only
   · exact labOut_flag off W cb flag d z s x h.flag_after
@@ -80,7 +80,7 @@ theorem output_no_record (dim off W cb flag s x' : Nat) (h : Layout dim off W cb
     ∀ p ∈ state off W cb flag s 0 x' false, ¬ (cb ≤ p.1 ∧ p.1 < cb + (W - 1)) := by
   have := h.data_before; have := h.flag_before
   intro p hp
-  simp only [state_data, records, Bool.false_eq_true, if_false, List.append_nil, dataCellsAt,
+  simp only [state_data, records, Bool.false_eq_true, ite_false, List.append_nil, dataCellsAt,
     dataCells, rail, List.mem_cons, List.mem_append, List.mem_map, List.mem_range] at hp
   rcases hp with rfl | ⟨q, (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩, rfl⟩ <;> dsimp only <;>
     omega
@@ -90,7 +90,7 @@ theorem input_fit (dim off W cb flag s x : Nat) (h : Layout dim off W cb flag) :
     ∀ p ∈ state off W cb flag s 0 x true, p.1 < dim := by
   have := h.data_before; have := h.flag_before; have := h.records_fit; have := h.width
   intro p hp
-  simp only [state_data, records, if_true, dataCellsAt, dataCells, rail, List.mem_cons,
+  simp only [state_data, records, ite_true, dataCellsAt, dataCells, rail, List.mem_cons,
     List.mem_append, List.mem_map, List.mem_range, mem_zeroBandCells] at hp
   rcases hp with (rfl | ⟨q, (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩, rfl⟩) | ⟨k, hk, rfl⟩ <;>
     dsimp only <;> omega
@@ -99,7 +99,7 @@ theorem output_fit (dim off W cb flag s x : Nat) (h : Layout dim off W cb flag) 
     ∀ p ∈ state off W cb flag s 0 x false, p.1 < dim := by
   have := h.data_before; have := h.flag_before; have := h.records_fit; have := h.width
   intro p hp
-  simp only [state_data, records, Bool.false_eq_true, if_false, List.append_nil, dataCellsAt,
+  simp only [state_data, records, Bool.false_eq_true, ite_false, List.append_nil, dataCellsAt,
     dataCells, rail, List.mem_cons, List.mem_append, List.mem_map, List.mem_range] at hp
   rcases hp with rfl | ⟨q, (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩, rfl⟩ <;> dsimp only <;>
     omega

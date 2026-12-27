@@ -124,7 +124,7 @@ theorem xread_diag (w : Fin n) (f : Fin (2 ^ n) → ℂ) (s : Bool)
   obtain ⟨x, rfl⟩ := bits.symm.surjective i
   rw [xR, projHalf_wireOp]
   simp only [Matrix.mul_apply, Matrix.diagonal_apply, ite_mul, zero_mul, Finset.sum_ite_eq,
-    Finset.mem_univ, if_true]
+    Finset.mem_univ, ite_true]
   rw [sum_wireOp_left w _ x (fun k ↦ f k * ∑ l, wireOp n w (col 1 1) k l * M l j)]
   rw [sum_wireOp_left w _ x (fun l ↦ M l j)]
   simp only [sum_wireOp_left w _ _ (fun l ↦ M l j), setB, Equiv.apply_symm_apply,
@@ -153,7 +153,7 @@ theorem zread_diag (w : Fin n) (f : Fin (2 ^ n) → ℂ) (s : Bool)
   obtain ⟨x, rfl⟩ := bits.symm.surjective i
   rw [zR, zW, projHalf_wireOp]
   simp only [Matrix.mul_apply, Matrix.diagonal_apply, ite_mul, zero_mul, Finset.sum_ite_eq,
-    Finset.mem_univ, if_true]
+    Finset.mem_univ, ite_true]
   rw [sum_wireOp_left w _ x (fun k ↦ f k * ∑ l, wireOp n w (col 1 1) k l * M l j)]
   simp only [sum_wireOp_left w _ _ (fun l ↦ M l j), setB, Equiv.apply_symm_apply,
     Function.update_self, Function.update_idem, Fin.sum_univ_two, bitF]
@@ -215,8 +215,8 @@ theorem pair_x {p q u v : Fin n} (hpq : p ≠ q) (hup : u ≠ p) (huq : u ≠ q)
   congr 1
   congr 1
   funext i
-  simp only [hgp, hgq, bitOf_setB, ite_true, if_neg hpq, if_neg (Ne.symm hpq), if_neg hup,
-    if_neg huq, if_neg hvp, if_neg hvq, show decide ((0 : Fin 2) = 1) = false from rfl,
+  simp only [hgp, hgq, bitOf_setB, ite_true, ite_eq_right hpq, ite_eq_right (Ne.symm hpq), ite_eq_right hup,
+    ite_eq_right huq, ite_eq_right hvp, ite_eq_right hvq, show decide ((0 : Fin 2) = 1) = false from rfl,
     show decide ((1 : Fin 2) = 1) = true from rfl, decide_true, decide_false]
   have h := pr_x x1 x2 (bitOf i u) (bitOf i v)
   simp only [sgn] at h ⊢
@@ -258,7 +258,7 @@ theorem ccz_shift (ma mb mc P Q R : Bool) :
 
 theorem bitOf_setB_ne (i : Fin (2 ^ n)) {w v : Fin n} (c : Fin 2) (h : v ≠ w) :
     bitOf (setB i w c) v = bitOf i v := by
-  rw [bitOf_setB, if_neg h]
+  rw [bitOf_setB, ite_eq_right h]
 
 /-- One routing pair's readings in the chosen basis: `Z` when `c`, `X` otherwise. -/
 noncomputable def readP (p q : Fin n) (c s1 s2 : Bool) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
@@ -280,9 +280,9 @@ theorem pair_read {p q u v : Fin n} (hpq : p ≠ q) (hup : u ≠ p) (huq : u ≠
         (junkP p q c s1 s2 * M) := by
   unfold readP junkP brPhase
   cases c
-  · simp only [Bool.false_eq_true, if_false, Matrix.mul_assoc]
+  · simp only [Bool.false_eq_true, ite_false, Matrix.mul_assoc]
     exact pair_x hpq hup huq hvp hvq g hgp hgq s1 s2 M
-  · simp only [if_true, Matrix.mul_assoc]
+  · simp only [ite_true, Matrix.mul_assoc]
     exact pair_z hpq hup huq hvp hvq g hgp hgq s1 s2 M
 
 theorem offWire_junkP {p q w : Fin n} (hp : p ≠ w) (hq : q ≠ w) (c s1 s2 : Bool) :
@@ -540,11 +540,11 @@ theorem x_diag (t : Fin n) (f : Fin (2 ^ n) → ℂ) :
   · rw [h]; simp
   · have hag : ∀ v, v ≠ t → bits i v = bits j v := by
       by_contra hc
-      exact h (by simp only [wireOp]; rw [if_neg hc])
+      exact h (by simp only [wireOp]; rw [ite_eq_right hc])
     have hne : bits i t ≠ bits j t := by
       intro he
       apply h
-      simp only [wireOp, if_pos hag, he]
+      simp only [wireOp, ite_eq_left hag, he]
       rcases Fin.exists_fin_two.mp ⟨bits j t, rfl⟩ with hj | hj <;> rw [hj] <;> rfl
     have hj : j = flipB i t := by
       apply bits.injective
@@ -672,8 +672,8 @@ theorem pair_prep {p q u v : Fin n} (hpq : p ≠ q) (hup : u ≠ p) (huq : u ≠
   rw [hcc]
   congr 2
   funext i
-  simp only [bitOf_setB, if_pos rfl, if_neg hpq, if_neg (Ne.symm hpq), if_neg hup, if_neg huq,
-    if_neg hvp, if_neg hvq, decide_bitF]
+  simp only [bitOf_setB, ite_eq_left rfl, ite_eq_right hpq, ite_eq_right (Ne.symm hpq), ite_eq_right hup, ite_eq_right huq,
+    ite_eq_right hvp, ite_eq_right hvq, decide_bitF]
   cases bitOf i p <;> cases bitOf i q <;> cases bitOf i u <;> cases bitOf i v <;> rfl
 
 /-- **A diagonal that does not read a wire commutes with every operator on it.** -/
@@ -692,7 +692,7 @@ theorem offWire_diagonal {w : Fin n} {f : Fin (2 ^ n) → ℂ} (hf : ∀ i c, f 
       · subst hv; rw [Function.update_self]
       · rw [Function.update_of_ne hv]; exact (hag v hv).symm
     rw [hj, hf, mul_comm]
-  · simp only [wireOp, if_neg hag, zero_mul, mul_zero]
+  · simp only [wireOp, ite_eq_right hag, zero_mul, mul_zero]
 
 /-- The `|AutoCCZ>` preparation on clean sites: the `CCZ` state on `x y z`, then the three routing
 pairs `(p1 q1)` from `(y z)`, `(p2 q2)` from `(x z)`, `(p3 q3)` from `(x y)`. -/
@@ -785,7 +785,7 @@ theorem frames_eq {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c
   have zb := fun s ↦ (zIf_sgn hab hac hbc s).2.1
   have zc := fun s ↦ (zIf_sgn hab hac hbc s).2.2
   cases ma <;> cases mb <;> cases mc <;>
-    simp only [frW, frU, frV, if_true, Bool.false_eq_true, if_false, za, zb, zc, diag3_mul htri] <;>
+    simp only [frW, frU, frV, ite_true, Bool.false_eq_true, ite_false, za, zb, zc, diag3_mul htri] <;>
     refine diag3_congr fun P Q R ↦ ?_ <;>
     cases P <;> cases Q <;> cases R <;>
     simp only [Bool.true_and, Bool.false_and, sgn_false', show sgn true = -1 from rfl, one_mul,

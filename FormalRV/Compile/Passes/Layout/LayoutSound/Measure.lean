@@ -77,13 +77,13 @@ theorem readoutRecords_parity (r : Nat → Bool) (lo w : Nat) (b : Bool) (hw : 0
   · simp [readoutRecords]
   · intro j hj hjw
     simp only [readoutRecords]
-    rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+    rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
 
 /-- Below the band, the records are unchanged. -/
 theorem readoutRecords_below (r : Nat → Bool) (lo w : Nat) (b : Bool) (j : Nat) (hj : j < lo) :
     readoutRecords r lo w b j = r j := by
   simp only [readoutRecords]
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- The readout's kernel: one branch per outcome, the logical projection and the band. -/
 noncomputable def Kernel.readout (P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) (lo w : Nat) :
@@ -115,7 +115,7 @@ theorem readout_implements (env : Env) (f : LFactor) (band : Band)
   obtain ⟨q, r, y, seam, src⟩ := t
   simp only [State.config] at ht
   subst ht
-  simp only [readoutBlock, runBody_seq, runBody_stmt, stmt, logicalOf, hP, if_pos hw]
+  simp only [readoutBlock, runBody_seq, runBody_stmt, stmt, logicalOf, hP, ite_eq_left hw]
   rfl
 
 /-- A delivered channel on the blocks, after the helper is discarded. -/

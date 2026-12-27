@@ -67,7 +67,7 @@ theorem lab0_stepValues (v : String → Nat) (z a r j b : Nat) (hz : z < 2 ^ v "
   · have h0 : ¬ (v "cb" ≤ q ∧ q < v "cb" + stepSize v) := by omega
     have h1 : ¬ (v "cb" + j * stepSize v ≤ q ∧
         q < v "cb" + j * stepSize v + stepSize v) := by omega
-    simp only [h0, h1, if_false]
+    simp only [h0, h1, ite_false]
   · have hzq : z.testBit q = false := Nat.testBit_eq_false_of_lt
       (hz.trans_le (Nat.pow_le_pow_right (by decide) (by omega)))
     simp only [hzq, ite_self]

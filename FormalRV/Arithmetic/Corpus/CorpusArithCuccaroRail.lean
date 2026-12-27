@@ -164,19 +164,19 @@ theorem adder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (B N u v : Nat)
   rw [hzero]
   unfold cuccaro_input_F
   by_cases hlt : w < B
-  · rw [if_pos hlt]
+  · rw [ite_eq_left hlt]
     rw [writeBits_stride_off (B+2) 2 u N _ w (fun i _ => by omega),
         writeBits_stride_off (B+1) 2 v N _ w (fun i _ => by omega)]
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     simp only []
     by_cases hi0 : w - B = 0
-    · rw [if_pos hi0]
+    · rw [ite_eq_left hi0]
       rw [writeBits_stride_off (B+2) 2 u N _ w (fun i _ => by omega),
           writeBits_stride_off (B+1) 2 v N _ w (fun i _ => by omega)]
-    · rw [if_neg hi0]
+    · rw [ite_eq_right hi0]
       by_cases hpar : (w - B) % 2 = 1
       · -- ODD offset: the `v` band, if in range
-        rw [if_pos hpar]
+        rw [ite_eq_left hpar]
         rw [writeBits_stride_off (B+2) 2 u N _ w (fun i _ => by omega)]
         by_cases hrange : (w - B - 1)/2 < N
         · have hw : w = (B+1) + 2 * ((w - B - 1)/2) := by omega
@@ -187,7 +187,7 @@ theorem adder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (B N u v : Nat)
               Nat.testBit_lt_two_pow (lt_of_lt_of_le hvl (Nat.pow_le_pow_right (by omega)
                 (by omega)))]
       · -- EVEN offset: the `u` band, if in range
-        rw [if_neg hpar]
+        rw [ite_eq_right hpar]
         by_cases hrange : (w - B - 2)/2 < N
         · have hw : w = (B+2) + 2 * ((w - B - 2)/2) := by omega
           rw [hw, writeBits_stride_at (B+2) 2 u (by omega) N _ ((w - B - 2)/2) hrange]
@@ -235,7 +235,7 @@ noncomputable def pcCell (dim off B C : Nat) (k : Nat) : BaseCom dim :=
     obligation 1 of `TRANSPLANT.md` for the whole loop, and once it holds the loop's SEMANTICS is
     §12's `c_eval_gateCom` and nothing else — no `pcAct`, no per-cell basis lemma, no induction on
     the partial value.
-    `cond` is a `match`, not an `if`: `rw [hb]` on the SCRUTINEE; `if_pos` does not fire. -/
+    `cond` is a `match`, not an `if`: `rw [hb]` on the SCRUTINEE; `ite_eq_left` does not fire. -/
 theorem pcFold_eq_gateCom (dim B C : Nat) : ∀ bits : Nat,
     (List.range bits).foldl (fun acc k => Com.useq acc (pcCell dim 0 B C k)) Com.cskip
       = gateCom dim (cuccaro_prepareConstRead bits B C) := by
@@ -250,11 +250,11 @@ theorem pcFold_eq_gateCom (dim B C : Nat) : ∀ bits : Nat,
       congr 1
       unfold pcCell cond
       by_cases hb : Nat.testBit C m
-      · rw [if_pos hb, hb]
+      · rw [ite_eq_left hb, hb]
         show Com.embedU (BaseUCom.X (0 + (B + 2*m + 2))) = _
         rw [Nat.zero_add]
         rfl
-      · rw [if_neg hb]
+      · rw [ite_eq_right hb]
         simp only [Bool.not_eq_true] at hb
         rw [hb]
         rfl

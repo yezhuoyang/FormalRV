@@ -36,11 +36,11 @@ noncomputable def restore (v : String → Nat) (f : BasisFn) (addr y : Nat) : Ba
 
 theorem restore_owned (v : String → Nat) (f : BasisFn) (addr y q : Nat)
     (hq : q ∈ owned v true) : restore v f addr y q = state v addr y q := by
-  simp only [restore, if_pos hq]
+  simp only [restore, ite_eq_left hq]
 
 theorem restore_spectator (v : String → Nat) (f : BasisFn) (addr y q : Nat)
     (hq : q ∉ owned v true) : restore v f addr y q = f q := by
-  simp only [restore, if_neg hq]
+  simp only [restore, ite_eq_right hq]
 
 /-- the exit member at the input's spectator word IS the restored output -/
 theorem label_restore (v : String → Nat) (h : Layout v) (f : BasisFn) (addr y : Nat) :

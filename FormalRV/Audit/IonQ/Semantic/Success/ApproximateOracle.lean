@@ -104,8 +104,8 @@ theorem prob_eq_sum (g : E → EuclideanSpace ℂ Z) :
   simp only [h1]
   calc (∑ x : V, if x ∈ S then ∑ z, ‖∑ e, κ e x * g e z‖ ^ 2 else 0) =
         ∑ x ∈ S, if x ∈ S then ∑ z, ‖∑ e, κ e x * g e z‖ ^ 2 else 0 :=
-        (Finset.sum_subset (Finset.subset_univ S) fun x _ hx ↦ if_neg hx).symm
-    _ = ∑ x ∈ S, ∑ z, ‖∑ e, κ e x * g e z‖ ^ 2 := Finset.sum_congr rfl fun x hx ↦ if_pos hx
+        (Finset.sum_subset (Finset.subset_univ S) fun x _ hx ↦ ite_eq_right hx).symm
+    _ = ∑ x ∈ S, ∑ z, ‖∑ e, κ e x * g e z‖ ^ 2 := Finset.sum_congr rfl fun x hx ↦ ite_eq_left hx
 
 /-- The probability of an outcome set, as squared norms of combinations of the work states. -/
 theorem prob_eq_sum_norm (g : E → EuclideanSpace ℂ Z) :
@@ -160,7 +160,7 @@ theorem outOn_sum (w : Ω → ℝ) (h : Ω → E → EuclideanSpace ℂ Z) :
     outOn κ S (fun e ↦ ∑ ω, (w ω : ℂ) • h ω e) = ∑ ω, (w ω : ℂ) • outOn κ S (h ω) := by
   ext p
   by_cases hp : p.1 ∈ S
-  · simp only [outOn, hp, if_true, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
+  · simp only [outOn, hp, ite_true, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply,
       Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun ω _ ↦ Finset.sum_congr rfl fun e _ ↦ ?_
@@ -312,10 +312,10 @@ theorem expected_prob (hκ : Orthogonal κ c) (hc : 0 ≤ c) (g : E → Euclidea
           intro ω _
           apply mul_le_mul_of_nonneg_left _ (hw0 ω)
           by_cases he : e ∈ B ω
-          · rw [if_pos he]
+          · rw [ite_eq_left he]
             calc ‖g e - h ω e‖ ≤ ‖g e‖ + ‖h ω e‖ := norm_sub_le _ _
               _ ≤ 2 * 1 := by linarith [hg e, hh ω e]
-          · rw [if_neg he, hagree ω e he]; simp
+          · rw [ite_eq_right he, hagree ω e he]; simp
       _ = 2 * ∑ ω, w ω * (if e ∈ B ω then 1 else 0) := by
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun ω _ ↦ ?_

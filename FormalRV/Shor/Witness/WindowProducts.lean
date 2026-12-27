@@ -42,9 +42,9 @@ theorem sum_testBit_two_pow_lt (a k : ℕ) : ∀ n : ℕ,
     have hbit : (if a.testBit n then 1 else 0) = a / 2 ^ n % 2 := by
       rw [← Nat.toNat_testBit]; cases a.testBit n <;> rfl
     by_cases hn : n < k
-    · rw [if_pos hn, min_eq_left hn.le, min_eq_left (show n + 1 ≤ k from hn), Nat.mod_pow_succ,
+    · rw [ite_eq_left hn, min_eq_left hn.le, min_eq_left (show n + 1 ≤ k from hn), Nat.mod_pow_succ,
         hbit, Nat.mul_comm]
-    · rw [if_neg hn, Nat.mul_zero, Nat.add_zero, min_eq_right (Nat.le_of_not_lt hn),
+    · rw [ite_eq_right hn, Nat.mul_zero, Nat.add_zero, min_eq_right (Nat.le_of_not_lt hn),
         min_eq_right ((Nat.le_of_not_lt hn).trans (Nat.le_add_right n 1))]
 
 /-- The `g` exponent of a window: the address bits below `mx - j*w`, shifted to the window. -/
@@ -53,8 +53,8 @@ theorem winExpG_eq (w mx j a : ℕ) :
   rw [← sum_testBit_two_pow_lt, Finset.sum_mul, winExpG]
   refine Finset.sum_congr rfl fun b _ => ?_
   by_cases hb : j * w + b < mx
-  · rw [if_pos hb, if_pos (show b < mx - j * w by omega)]; ring
-  · rw [if_neg hb, if_neg (show ¬ b < mx - j * w by omega)]; ring
+  · rw [ite_eq_left hb, ite_eq_left (show b < mx - j * w by omega)]; ring
+  · rw [ite_eq_right hb, ite_eq_right (show ¬ b < mx - j * w by omega)]; ring
 
 /-- A window below `mx` selects nothing of `h`. -/
 theorem winExpH_of_le {w mx j : ℕ} (m a : ℕ) (hj : (j + 1) * w ≤ mx) :
@@ -63,19 +63,19 @@ theorem winExpH_of_le {w mx j : ℕ} (m a : ℕ) (hj : (j + 1) * w ≤ mx) :
   rw [winExpH]
   refine Finset.sum_eq_zero fun b hb => ?_
   have hb' : j * w + b < mx := by have := Finset.mem_range.mp hb; omega
-  rw [if_pos hb', Nat.zero_mul, Nat.mul_zero]
+  rw [ite_eq_left hb', Nat.zero_mul, Nat.mul_zero]
 
 /-- The `h` exponent of a window at or above `mx`: the address bits below `m - j*w`, shifted. -/
 theorem winExpH_of_ge {w mx j : ℕ} (m a : ℕ) (hj : mx ≤ j * w) :
     winExpH w mx m j a = a % 2 ^ min w (m - j * w) * 2 ^ (j * w - mx) := by
   rw [← sum_testBit_two_pow_lt, Finset.sum_mul, winExpH]
   refine Finset.sum_congr rfl fun b _ => ?_
-  rw [if_neg (show ¬ j * w + b < mx by omega)]
+  rw [ite_eq_right (show ¬ j * w + b < mx by omega)]
   by_cases hb : j * w + b < m
-  · rw [if_pos hb, if_pos (show b < m - j * w by omega),
+  · rw [ite_eq_left hb, ite_eq_left (show b < m - j * w by omega),
       show j * w + b - mx = b + (j * w - mx) by omega]
     ring
-  · rw [if_neg hb, if_neg (show ¬ b < m - j * w by omega)]; ring
+  · rw [ite_eq_right hb, ite_eq_right (show ¬ b < m - j * w by omega)]; ring
 
 /-- ★ A window below `mx` is a power of the base `g^(2^(j*w)) mod N`. -/
 theorem winProd_of_le {N w mx j : ℕ} (g h m a : ℕ) (hN : 1 < N) (hj : (j + 1) * w ≤ mx) :

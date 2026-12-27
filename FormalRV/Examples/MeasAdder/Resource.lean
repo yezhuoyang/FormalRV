@@ -795,8 +795,8 @@ private theorem opSupports_ite_isSome {env : VarEnv} {aenv : ArrEnv} {off : Nat}
     (hb : (opSupports env aenv off ctrls deps b).isSome = true) :
     (opSupports env aenv off ctrls deps (if p then a else b)).isSome = true := by
   by_cases h : p
-  · rw [if_pos h]; exact ha
-  · rw [if_neg h]; exact hb
+  · rw [ite_eq_left h]; exact ha
+  · rw [ite_eq_right h]; exact hb
 
 private theorem opSupports_unrollAsc_isSome (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     (ctrls deps : List Nat) (g : Nat → Circ)

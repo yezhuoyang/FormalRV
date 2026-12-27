@@ -85,7 +85,7 @@ theorem state_before (v : String → Nat) (h : StepLayout v) (x y ad b : Nat) :
     rider, registers, controls, address, products, HoareLoop1CopyCells.wordCells,
     zeroBandCells, List.mem_append, List.mem_cons, List.mem_map, List.mem_range,
     List.map_append, List.map_map, Function.comp_def, List.not_mem_nil, or_false,
-    Bool.false_eq_true, if_false, Nat.one_mul] at hm
+    Bool.false_eq_true, ite_false, Nat.one_mul] at hm
   rcases hm with (rfl | ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩)) |
     (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩)
   all_goals simp only [Prod.fst, ModAddBackRow.flagW]

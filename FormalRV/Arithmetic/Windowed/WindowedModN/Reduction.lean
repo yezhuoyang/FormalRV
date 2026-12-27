@@ -22,7 +22,7 @@ theorem modNReduce_arith (bits N x : Nat)
     (hN_pos : 0 < N) (hN2 : 2 * N ≤ 2 ^ bits) (hx : x < 2 * N) :
     (x + if decide (N ≤ x) then 2 ^ bits - N else 0) % 2 ^ bits = x % N := by
   by_cases h : N ≤ x
-  · rw [if_pos (by simp [h] : decide (N ≤ x) = true)]
+  · rw [ite_eq_left (by simp [h] : decide (N ≤ x) = true)]
     have h_eq : x + (2 ^ bits - N) = (x - N) + 2 ^ bits := by omega
     rw [h_eq, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : x - N < 2 ^ bits)]
     have h_xN : x % N = x - N := by
@@ -30,7 +30,7 @@ theorem modNReduce_arith (bits N x : Nat)
       rw [Nat.add_mod_left, Nat.mod_eq_of_lt (by omega : x - N < N)]
     rw [h_xN]
   · push Not at h
-    rw [if_neg (by simp [Nat.not_le.mpr h] : ¬ decide (N ≤ x) = true)]
+    rw [ite_eq_right (by simp [Nat.not_le.mpr h] : ¬ decide (N ≤ x) = true)]
     rw [Nat.add_zero, Nat.mod_eq_of_lt (by omega : x < 2 ^ bits), Nat.mod_eq_of_lt h]
 
 /-- **The register mod-N reduction with comparison flag**:

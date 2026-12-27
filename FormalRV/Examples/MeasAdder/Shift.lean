@@ -29,11 +29,11 @@ def shiftMap (b : Nat) (F : (Nat → Bool) → (Nat → Bool)) : (Nat → Bool) 
 
 theorem shiftMap_below (b : Nat) (F : (Nat → Bool) → (Nat → Bool)) (f : Nat → Bool)
     (i : Nat) (hi : i < b) : shiftMap b F f i = f i := by
-  simp only [shiftMap, if_neg (by omega : ¬ b ≤ i)]
+  simp only [shiftMap, ite_eq_right (by omega : ¬ b ≤ i)]
 
 theorem shiftMap_at (b : Nat) (F : (Nat → Bool) → (Nat → Bool)) (f : Nat → Bool) (i : Nat) :
     shiftMap b F f (i + b) = F (fun j => f (j + b)) i := by
-  simp only [shiftMap, if_pos (by omega : b ≤ i + b), Nat.add_sub_cancel]
+  simp only [shiftMap, ite_eq_left (by omega : b ≤ i + b), Nat.add_sub_cancel]
 
 /-! ## §2 It is functorial — and that is what makes a chain transport
 
@@ -44,7 +44,7 @@ own and the chain follows. -/
 theorem shiftMap_id (b : Nat) : shiftMap b (fun f => f) = (fun f => f) := by
   funext f i
   by_cases hi : b ≤ i
-  · simp only [shiftMap, if_pos hi]; congr 1; omega
+  · simp only [shiftMap, ite_eq_left hi]; congr 1; omega
   · exact shiftMap_below b _ f i (by omega)
 
 theorem shiftMap_comp (b : Nat) (F G : (Nat → Bool) → (Nat → Bool)) :
@@ -139,7 +139,7 @@ example (f : Nat → Bool) : cxA 0 1 f 1 = xor (f 1) (f 0) := update_eq _ _ _
 /-- CONTROL.  `shiftMap 0` IS the identity on maps, so the general case is not vacuously it. -/
 example (F : (Nat → Bool) → (Nat → Bool)) (f : Nat → Bool) (i : Nat) :
     shiftMap 0 F f i = F (fun j => f (j + 0)) i := by
-  simp only [shiftMap, if_pos (Nat.zero_le i), Nat.sub_zero]
+  simp only [shiftMap, ite_eq_left (Nat.zero_le i), Nat.sub_zero]
 
 end AntiVacuity
 

@@ -241,7 +241,7 @@ private lemma good_high (m s : ℕ) (hm : 2 ≤ m) (hs1 : 2 ^ m - 2 ^ (m - 2) �
     rw [Int.bmod_def]
     have hmod : (s : ℤ) % ((2 ^ m : ℕ) : ℤ) = (s : ℤ) := by
       rw [Int.emod_eq_of_lt (by positivity) (by rw [hcast]; exact hsZ)]
-    rw [hmod, if_neg, hcast]
+    rw [hmod, ite_eq_right, hcast]
     push Not
     rw [hcast]
     have h3 : ((2 : ℤ) ^ m + 1) / 2 = 2 ^ (m - 1) := by

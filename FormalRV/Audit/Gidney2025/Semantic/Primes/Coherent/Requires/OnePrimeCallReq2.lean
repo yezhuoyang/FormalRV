@@ -90,7 +90,7 @@ theorem ctx2_values (TB : Tables) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.
 theorem w2v_ne (TB : Tables) (v : String → Nat) (cb : Nat) (s : String) (h : s ∉ ["modulus", "cb"]) :
     w2v TB v cb s = v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [w2v, Symbolic.Env.update, if_neg h.1, if_neg h.2]
+  simp only [w2v, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2]
 
 theorem w2v_md (TB : Tables) (v : String → Nat) (cb : Nat) : w2v TB v cb "modulus" = TB.pr (v "i") - 1 := rfl
 theorem w2v_cb (TB : Tables) (v : String → Nat) (cb : Nat) : w2v TB v cb "cb" = cb := rfl
@@ -187,7 +187,7 @@ theorem ctx4_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   · subst h1; rfl
   · by_cases h2 : "tOff" = s
     · subst h2; rfl
-    · rw [if_neg h1, if_neg h2, w4v_ne v s (by simp; exact ⟨Ne.symm h2, Ne.symm h1⟩)]
+    · rw [ite_eq_right h1, ite_eq_right h2, w4v_ne v s (by simp; exact ⟨Ne.symm h2, Ne.symm h1⟩)]
 
 section loop4
 variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (v : String → Nat)

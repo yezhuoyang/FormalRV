@@ -68,7 +68,7 @@ theorem logical_matrix_of_action
   funext p l
   rw [physicalOrbit_of_action address ha physical _ h]
   simp only [Matrix.mul_apply, ExactPauliAction.signed_entry, mul_ite, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true, exactOrbit, Matrix.sum_apply]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, exactOrbit, Matrix.sum_apply]
   rw [Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro s _

@@ -71,9 +71,9 @@ theorem phaseCoeffN_cast (w : Nat) (truth : Nat → Nat) (s : Nat) :
   rw [ppProd_eq]
   have hp := ppUpto_iff_subset s a w (mem_range.mp ha)
   by_cases hb : ppUpto s a w = true
-  · rw [if_pos hb, if_pos (hp.mp hb)]
+  · rw [ite_eq_left hb, ite_eq_left (hp.mp hb)]
     simp only [Nat.cast_one, mul_one]
-  · rw [if_neg hb, if_neg (fun hs ↦ hb (hp.mpr hs))]
+  · rw [ite_eq_right hb, ite_eq_right (fun hs ↦ hb (hp.mpr hs))]
     simp only [Nat.cast_zero, mul_zero]
 
 /-- The source monomials evaluate its parity coefficients to the original lookup bit. -/
@@ -93,9 +93,9 @@ theorem phaseCoeffN_evaluation (w : Nat) (truth : Nat → Nat) (address : Nat)
     rw [Nat.cast_mul, phaseCoeffN_cast, ppProd_eq]
     have hp := ppUpto_iff_subset address s w (mem_range.mp hs)
     by_cases hb : ppUpto address s w = true
-    · rw [if_pos hb, if_pos (hp.mp hb)]
+    · rw [ite_eq_left hb, ite_eq_left (hp.mp hb)]
       simp only [Nat.cast_one, mul_one]
-    · rw [if_neg hb, if_neg (fun hs ↦ hb (hp.mpr hs))]
+    · rw [ite_eq_right hb, ite_eq_right (fun hs ↦ hb (hp.mpr hs))]
       simp only [Nat.cast_zero, mul_zero]
   have hv := congrArg ZMod.val he
   simpa only [ZMod.val_natCast, Nat.mod_eq_of_lt htruth] using hv
@@ -116,19 +116,19 @@ theorem ppUpto_split (a lo hi kL kH : Nat) (hlo : lo < 2 ^ kL) :
     constructor
     · intro j hj hs
       apply h j (by omega)
-      simpa only [hb, if_pos hj] using hs
+      simpa only [hb, ite_eq_left hj] using hs
     · intro j hj hs
       rw [Nat.testBit_div_two_pow]
       apply h (j + kL) (by omega)
-      simpa only [hb, if_neg (by omega : ¬ j + kL < kL), Nat.add_sub_cancel_right] using hs
+      simpa only [hb, ite_eq_right (by omega : ¬ j + kL < kL), Nat.add_sub_cancel_right] using hs
   · intro h j hj hs
     by_cases hl : j < kL
     · apply h.1 j hl
-      simpa only [hb, if_pos hl] using hs
+      simpa only [hb, ite_eq_left hl] using hs
     · have hv := h.2 (j - kL) (by omega)
       rw [Nat.testBit_div_two_pow, Nat.sub_add_cancel (by omega)] at hv
       apply hv
-      simpa only [hb, if_neg hl] using hs
+      simpa only [hb, ite_eq_right hl] using hs
 
 private theorem sum_range_packed {M : Type*} [AddCommMonoid M]
     (L H : Nat) (hL : 0 < L) (f : Nat → M) :
@@ -172,7 +172,7 @@ theorem phaseWordN_testBit (kL kH : Nat) (truth : Nat → Nat) (lo hi : Nat)
   change ((phaseWordN kL kH truth lo).testBit hi = true ↔ _) at h
   by_cases hb : (phaseWordN kL kH truth lo).testBit hi = true
   · simpa only [hb, ↓reduceIte] using (h.mp hb).2.symm
-  · rw [if_neg hb]
+  · rw [ite_eq_right hb]
     have hn : phaseCoeffN (kL + kH) truth (lo + 2 ^ kL * hi) ≠ 1 :=
       fun he ↦ hb (h.mpr ⟨hhi, he⟩)
     omega

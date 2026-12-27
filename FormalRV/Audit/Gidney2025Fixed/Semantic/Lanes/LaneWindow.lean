@@ -95,17 +95,17 @@ theorem fan1_apply (c : Nat) (t : Nat → Nat) (n : Nat) (f : Nat → Bool)
     have ih' := ih (fun k hk ↦ hct k (by omega)) (fun k k' hk hk' ↦ hinj k k' (by omega) (by omega))
     rw [applyNat_ascGate_succ, Gate.applyNat_CX]
     have hc : Gate.applyNat (ascGate (fun k ↦ Gate.CX c (t k)) n) f c = f c := by
-      rw [ih' c, if_neg]
+      rw [ih' c, ite_eq_right]
       rintro ⟨k, hk, he⟩
       exact hct k (by omega) he.symm
     have htn : Gate.applyNat (ascGate (fun k ↦ Gate.CX c (t k)) n) f (t n) = f (t n) := by
-      rw [ih' (t n), if_neg]
+      rw [ih' (t n), ite_eq_right]
       rintro ⟨k, hk, he⟩
       have := hinj n k (by omega) (by omega) he
       omega
     by_cases hq : q = t n
     · subst hq
-      rw [update_eq, htn, hc, if_pos ⟨n, by omega, rfl⟩]
+      rw [update_eq, htn, hc, ite_eq_left ⟨n, by omega, rfl⟩]
     · rw [update_neq _ _ _ _ hq, ih' q]
       congr 1
       apply propext
@@ -148,13 +148,13 @@ theorem fan_apply (c : Nat) (t : Nat → Nat) (K n : Nat) (f : Nat → Bool)
     · rw [applyNat_ascGate_succ, hstep]
       by_cases hin : i = n
       · subst hin
-        rw [if_pos ⟨k, hk, rfl⟩, hAt k hk, hAc]
-      · rw [if_neg]
+        rw [ite_eq_left ⟨k, hk, rfl⟩, hAt k hk, hAc]
+      · rw [ite_eq_right]
         · exact iha k i hk (by omega)
         · rintro ⟨k', hk', he⟩
           have := hT k k' i n hk hk' hi (by omega) he
           omega
-    · rw [applyNat_ascGate_succ, hstep, if_neg]
+    · rw [applyNat_ascGate_succ, hstep, ite_eq_right]
       · exact ihb q (fun k i hk hi ↦ hq k i hk (by omega))
       · rintro ⟨k, hk, he⟩
         exact hq k n hk (by omega) he
@@ -229,7 +229,7 @@ theorem mlab_buf (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat → 
     (cp : Option Nat) (i : Nat) (hi : i < L.v "w1") :
     L.mlab tanf sp x0 y jv cp (buf + i) = sp (buf + i) := by
   unfold LaneSys.mlab
-  rw [if_neg (show ¬ (L.v "expBase" ≤ buf + i ∧ buf + i < L.v "expBase" + L.v "m") from
+  rw [ite_eq_right (show ¬ (L.v "expBase" ≤ buf + i ∧ buf + i < L.v "expBase" + L.v "m") from
     BG.off_exp i hi), BG.off_lanes i hi]
 
 include LG BG in
@@ -241,8 +241,8 @@ theorem mlab_sp_congr (sp sp' : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv :
     L.mlab tanf sp x0 y jv cp q = L.mlab tanf sp' x0 y jv cp q := by
   unfold LaneSys.mlab
   by_cases he : L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m"
-  · rw [if_pos he, if_pos he]
-  · rw [if_neg he, if_neg he]
+  · rw [ite_eq_left he, ite_eq_left he]
+  · rw [ite_eq_right he, ite_eq_right he]
     match ho : L.own q with
     | none => exact h he ho
     | some k =>
@@ -274,17 +274,17 @@ theorem buf_mlab (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat →
       mlab_buf L LG tanf buf fb BG _ x0 y jv cp i (by omega),
       mlab_buf L LG tanf buf fb BG _ x0 y jv cp i (by omega)]
     unfold LaneSys.mlab
-    rw [if_pos (show L.v "expBase" ≤ L.v "expBase" + j * L.v "w1" + 1 * i ∧
+    rw [ite_eq_left (show L.v "expBase" ≤ L.v "expBase" + j * L.v "w1" + 1 * i ∧
       L.v "expBase" + j * L.v "w1" + 1 * i < L.v "expBase" + L.v "m" by constructor <;> omega)]
     unfold LaneSys.bufSet
-    rw [if_pos ⟨by omega, by omega⟩]
+    rw [ite_eq_left ⟨by omega, by omega⟩]
     congr 2
     omega
   · push Not at ht
     rw [cascActS_off _ _ _ _ _ _ q (fun i hi ↦ ht i hi)]
     refine mlab_sp_congr L LG tanf buf fb BG _ _ x0 y jv cp hcp q (fun _ _ ↦ ?_)
     unfold LaneSys.bufSet
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro ⟨h1, h2⟩
     exact ht (q - buf) (by omega) (by omega)
 
@@ -333,7 +333,7 @@ theorem fan_mlab (j : Nat) (hj : j < L.v "W1") (sp : Nat → Bool) (x0 : Nat →
         (width (L.vk k) j) i (by simpa [LaneSys.width_vk] using hi) hsep (copy_inj (L.vk k) j)
       simpa [LaneSys.width_vk] using this
     unfold LaneSys.mlab
-    rw [if_neg hne, if_neg hne, hown]
+    rw [ite_eq_right hne, ite_eq_right hne, hown]
     simp only [LaneSys.laneLab]
     rw [e3, e1, e2]
   · push Not at ht
@@ -496,13 +496,13 @@ theorem lane_window (j : Nat) (hj : j < L.v "W1") (B : List Nat)
     have hb := BG.below
     show L.bufSet buf j (y x) (sp x) q = false
     unfold LaneSys.bufSet
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     exact hsp x hx q hq
   have hslice : ∀ x ∈ S, ∀ i, i < width L.v j → sp1 x (buf + i) = (y x).testBit (j * L.v "w1" + i) := by
     intro x hx i hi
     show L.bufSet buf j (y x) (sp x) (buf + i) = _
     unfold LaneSys.bufSet
-    rw [if_pos ⟨by omega, by omega⟩, hbuf x hx i (by omega), Bool.false_xor]
+    rw [ite_eq_left ⟨by omega, by omega⟩, hbuf x hx i (by omega), Bool.false_xor]
     congr 2; omega
   -- 1. the buffer copy
   obtain ⟨p1, e1⟩ := gate_stage fb _ (fun w h ↦ (hR 0 w h).1) (fun w h ↦ (hR 0 w h).2) _
@@ -569,7 +569,7 @@ theorem lrecs_next (j : Nat) : L.lrecs j L.K = L.lrecs (j + 1) 0 := by
   unfold LaneSys.lrecs
   refine List.flatMap_congr (fun k hk ↦ ?_)
   have := List.mem_range.mp hk
-  simp only [jvAt, if_pos this, Nat.not_lt_zero, if_false]
+  simp only [jvAt, ite_eq_left this, Nat.not_lt_zero, ite_false]
 
 /-- the first `n` windows -/
 noncomputable def LaneSys.tripCmd (buf : Nat) (aenv : ArrEnv) (n : Nat) : BaseCom (L.v "dim") :=

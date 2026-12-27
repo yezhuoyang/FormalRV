@@ -25,7 +25,7 @@ theorem checked {species : MagicSpecies} {family : String} {band : TargetExecuti
     delivery layout block species family band state =
       [{ state with quantum :=
           (InventorySignedDelivery.carrier h layout block).targetChannel state.quantum }] := by
-  simp only [delivery, dif_pos h]
+  simp only [delivery, dite_eq_left h]
 
 theorem positive (species : MagicSpecies) (family : String) (band : TargetExecution.Pair)
     (state : TargetExecution.State (Density width)) (hs : state.quantum.PosSemidef)

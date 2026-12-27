@@ -126,7 +126,7 @@ theorem rs_bands :
         (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell")) (lit _ 1))
     rw [valN_toN hn]
     have hsp : ((Space.q == Space.c) = false) := by decide
-    simp only [hsp, Bool.false_eq_true, if_false, zero_add]
+    simp only [hsp, Bool.false_eq_true, ite_false, zero_add]
     apply List.map_congr_left
     intro t _
     dsimp only
@@ -205,15 +205,15 @@ theorem rsIn_eq_rsOut (T : Tables) (v : String → Nat) (hn : v "W3a" - 2 = 0) (
   unfold rsIn rsOut
   apply writeBits_pt
   have h0 : allW v = 0 := by unfold allW; rw [hn, Nat.zero_mul]
-  rw [rsInIn_ite, rsOutIn_ite, h0, hn, if_neg (by omega : ¬ (v "cb" ≤ q ∧ q < v "cb" + 0))]
+  rw [rsInIn_ite, rsOutIn_ite, h0, hn, ite_eq_right (by omega : ¬ (v "cb" ≤ q ∧ q < v "cb" + 0))]
   have e : (if v "cb" + 0 ≤ q ∧ q < v "cb" + 0 + (v "dim" - (v "cb" + 0)) then
       (z >>> (v "cb" + 0)).testBit (q - (v "cb" + 0))
       else if 0 ≤ q ∧ q < 0 + v "cb" then z.testBit (q - 0) else false) =
       (if 0 ≤ q ∧ q < 0 + v "dim" then z.testBit (q - 0) else false) := by
     by_cases hi : v "cb" ≤ q
-    · rw [if_pos ⟨by omega, by omega⟩, if_pos ⟨Nat.zero_le _, by omega⟩, Nat.testBit_shiftRight]
+    · rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.testBit_shiftRight]
       congr 1; omega
-    · rw [if_neg (by omega), if_pos ⟨Nat.zero_le _, by omega⟩, if_pos ⟨Nat.zero_le _, by omega⟩]
+    · rw [ite_eq_right (by omega), ite_eq_left ⟨Nat.zero_le _, by omega⟩, ite_eq_left ⟨Nat.zero_le _, by omega⟩]
   rw [e]
 
 /-! ### The parsed kets -/

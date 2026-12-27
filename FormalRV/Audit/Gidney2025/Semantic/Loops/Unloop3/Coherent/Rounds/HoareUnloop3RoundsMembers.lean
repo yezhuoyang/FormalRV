@@ -235,7 +235,7 @@ theorem rsR_members (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w) :
     rw [Finset.sum_eq_single x]
     · simp
     · intro q' hq' hne
-      rw [Pi.single_apply, if_neg (fun he ↦ hne (encS_injective w q' x hq' hx he)), zero_smul]
+      rw [Pi.single_apply, ite_eq_right (fun he ↦ hne (encS_injective w q' x hq' hx he)), zero_smul]
     · intro hn; exact absurd hx hn
   simp only [vInS, vOutS, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
     LinearMap.proj_apply] at hc

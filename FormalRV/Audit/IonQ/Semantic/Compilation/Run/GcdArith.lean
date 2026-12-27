@@ -42,14 +42,14 @@ theorem cmplLow_val (kap V : Nat) :
 theorem cmplLow_testBit {kap n V : Nat} (h : kap ≤ n) :
     (cmplLow kap V).testBit n = V.testBit n := by
   unfold cmplLow
-  rw [testBit_setRegN, if_neg (by omega)]
+  rw [testBit_setRegN, ite_eq_right (by omega)]
 
 /-- **The halving's subtraction**: with bit `n` clear the register is kept; with it set and the
 low `kap` bits at least `K`, `K` is subtracted. -/
 theorem hmSub_clear {n kap K V : Nat} (hk : kap ≤ n) (h : V.testBit n = false) :
     hmSub n kap K V = V := by
   unfold hmSub
-  rw [cmplLow_testBit hk, h, if_neg Bool.false_ne_true, Nat.zero_add]
+  rw [cmplLow_testBit hk, h, ite_eq_right Bool.false_ne_true, Nat.zero_add]
   rw [show setRegN (cmplLow kap V) 0 kap (cmplLow kap V) = cmplLow kap V by
     rw [setRegN_low]; exact Nat.mod_add_div _ _]
   rw [cmplLow_val, cmplLow_val]
@@ -66,7 +66,7 @@ theorem hmSub_clear {n kap K V : Nat} (hk : kap ≤ n) (h : V.testBit n = false)
 theorem hmSub_set {n kap K V : Nat} (hk : kap ≤ n) (h : V.testBit n = true)
     (hK : K ≤ V % 2 ^ kap) : hmSub n kap K V = V - K := by
   unfold hmSub
-  rw [cmplLow_testBit hk, h, if_pos rfl, setRegN_low, cmplLow_val, cmplLow_val]
+  rw [cmplLow_testBit hk, h, ite_eq_left rfl, setRegN_low, cmplLow_val, cmplLow_val]
   have h1 := Nat.mod_lt V (Nat.two_pow_pos kap)
   have e0 : (K + (2 ^ kap - 1 - V % 2 ^ kap + 2 ^ kap * (V / 2 ^ kap))) % 2 ^ kap =
       K + (2 ^ kap - 1 - V % 2 ^ kap) := by
@@ -93,18 +93,18 @@ theorem halveVal_eq {n kap K B : Nat} (hn : 1 ≤ n) (hk : kap ≤ n) (hB : B < 
   have hn1 : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ']; congr 1; omega
   unfold halveVal
   by_cases hp : B % 2 = 0
-  · rw [if_pos hp]
+  · rw [ite_eq_left hp]
     have hb : B.testBit 0 = false := by rw [hb0]; simp [hp]
     rw [hb, show flipIf false n B = B from rfl, hmSub_clear hk (Nat.testBit_lt_two_pow hB)]
     unfold hmShr shrVal hmEnd
-    rw [hb, if_neg Bool.false_ne_true, Nat.mod_eq_of_lt hB, setRegN_low,
+    rw [hb, ite_eq_right Bool.false_ne_true, Nat.mod_eq_of_lt hB, setRegN_low,
       Nat.div_eq_of_lt hB, Nat.mul_zero, Nat.add_zero, Nat.shiftRight_eq_div_pow, pow_one,
       Nat.mod_eq_of_lt (by omega)]
     have h2 : B / 2 < 2 ^ (n - 1) := by omega
     rw [Nat.testBit_lt_two_pow (show B / 2 < 2 ^ n by omega), show flipIf false (n - 1) (B / 2) =
       B / 2 from rfl, Nat.testBit_lt_two_pow h2]
     rfl
-  · rw [if_neg hp]
+  · rw [ite_eq_right hp]
     have hp1 : B % 2 = 1 := by omega
     obtain ⟨hKl, hKo⟩ := hK hp1
     have hb : B.testBit 0 = true := by rw [hb0]; simp [hp1]
@@ -124,7 +124,7 @@ theorem halveVal_eq {n kap K B : Nat} (hn : 1 ≤ n) (hk : kap ≤ n) (hB : B < 
       rw [Nat.testBit_zero]
       simp only [decide_eq_false_iff_not]
       omega
-    rw [hb2, if_neg Bool.false_ne_true, Nat.add_mod_left, Nat.mod_eq_of_lt hBK, setRegN_low,
+    rw [hb2, ite_eq_right Bool.false_ne_true, Nat.add_mod_left, Nat.mod_eq_of_lt hBK, setRegN_low,
       Nat.shiftRight_eq_div_pow, pow_one, Nat.mod_eq_of_lt (by omega),
       show (2 ^ n + (B - K)) / 2 ^ n = 1 by
         rw [Nat.add_div_left _ (Nat.two_pow_pos n), Nat.div_eq_of_lt hBK], Nat.mul_one]
@@ -154,7 +154,7 @@ theorem doubleVal_eq {n kap K B : Nat} (hn : 1 ≤ n) (hk : kap ≤ n) (hB : B <
   have hn1 : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ']; congr 1; omega
   unfold doubleVal
   by_cases hlo : B < 2 ^ (n - 1)
-  · rw [if_pos hlo]
+  · rw [ite_eq_left hlo]
     have d1 : dmStart n B = B := by
       unfold dmStart
       rw [Nat.testBit_lt_two_pow hlo, show flipIf false n B = B from rfl,
@@ -162,18 +162,18 @@ theorem doubleVal_eq {n kap K B : Nat} (hn : 1 ≤ n) (hk : kap ≤ n) (hB : B <
       rfl
     have d2 : dmShl n B = 2 * B := by
       unfold dmShl shlVal
-      rw [Nat.testBit_lt_two_pow hlo, if_neg Bool.false_ne_true, Nat.shiftLeft_eq, pow_one,
+      rw [Nat.testBit_lt_two_pow hlo, ite_eq_right Bool.false_ne_true, Nat.shiftLeft_eq, pow_one,
         setRegN_low, Nat.mod_mod, Nat.mod_eq_of_lt (by omega), Nat.div_eq_of_lt hB]
       omega
     have d3 : dmAdd n kap K (2 * B) = 2 * B := by
       unfold dmAdd
-      rw [Nat.testBit_lt_two_pow (show 2 * B < 2 ^ n by omega), if_neg Bool.false_ne_true,
+      rw [Nat.testBit_lt_two_pow (show 2 * B < 2 ^ n by omega), ite_eq_right Bool.false_ne_true,
         Nat.zero_add, setRegN_low, Nat.mod_add_div]
     have h0 : (2 * B).testBit 0 = false := by
       rw [Nat.testBit_zero]; simp
     rw [d1, d2, d3, h0]
     rfl
-  · rw [if_neg hlo]
+  · rw [ite_eq_right hlo]
     obtain ⟨hKo, hKl⟩ := hK (by omega)
     have hr : B - 2 ^ (n - 1) < 2 ^ (n - 1) := by omega
     have hb1 : B.testBit (n - 1) = true := by
@@ -200,7 +200,7 @@ theorem doubleVal_eq {n kap K B : Nat} (hn : 1 ≤ n) (hk : kap ≤ n) (hB : B <
           Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
       have e6 : (2 ^ n + r) / 2 ^ n = 1 := by
         rw [Nat.add_div_left _ (Nat.two_pow_pos n), Nat.div_eq_of_lt (by omega)]
-      rw [s4, if_neg Bool.false_ne_true, e5, setRegN_low, Nat.mod_eq_of_lt (by omega), e6]
+      rw [s4, ite_eq_right Bool.false_ne_true, e5, setRegN_low, Nat.mod_eq_of_lt (by omega), e6]
       omega
     rw [d2]
     have hlt : 2 * r + K < 2 ^ n := by
@@ -215,7 +215,7 @@ theorem doubleVal_eq {n kap K B : Nat} (hn : 1 ≤ n) (hk : kap ≤ n) (hB : B <
       unfold dmAdd
       have s5 : (2 ^ n + 2 * r).testBit n = true := by
         rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow (by omega)]; rfl
-      rw [s5, if_pos rfl, setRegN_low]
+      rw [s5, ite_eq_left rfl, setRegN_low]
       obtain ⟨d, hd⟩ : ∃ d, n = kap + d := ⟨n - kap, by omega⟩
       have hm : (K + (2 ^ n + 2 * r)) % 2 ^ kap = K + 2 * r % 2 ^ kap := by
         rw [hd, pow_add, Nat.add_comm (2 ^ kap * 2 ^ d), ← Nat.add_assoc,
@@ -242,12 +242,12 @@ theorem halveVal_zmod {n kap K B : Nat} (hn : 1 ≤ n) (hk : kap ≤ n) (hKo : K
     (halveVal n kap K B : ZMod (2 ^ n - K)) * 2 = B ∧ halveVal n kap K B < 2 ^ n - K := by
   rw [halveVal_eq hn hk (by omega) (fun h1 ↦ ⟨h h1, hKo⟩)]
   by_cases hp : B % 2 = 0
-  · rw [if_pos hp]
+  · rw [ite_eq_left hp]
     refine ⟨?_, by omega⟩
     have e := congrArg (Nat.cast : ℕ → ZMod (2 ^ n - K))
       (Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hp))
     exact_mod_cast e
-  · rw [if_neg hp]
+  · rw [ite_eq_right hp]
     have hd : 2 ∣ B + (2 ^ n - K) := by
       have : 2 ^ n % 2 = 0 := by
         rw [show n = (n - 1) + 1 by omega, pow_succ, Nat.mul_mod_left]
@@ -269,11 +269,11 @@ theorem doubleVal_zmod {n kap K B : Nat} (hn : 1 ≤ n) (hk : kap ≤ n) (hKo : 
     (doubleVal n kap K B : ZMod (2 ^ n - K)) = 2 * B ∧ doubleVal n kap K B < 2 ^ n - K := by
   have hn1 : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ']; congr 1; omega
   unfold DoubleExact at h
-  rw [doubleVal_eq hn hk (by omega) (fun h1 ↦ ⟨hKo, by rwa [if_neg (by omega)] at h⟩)]
+  rw [doubleVal_eq hn hk (by omega) (fun h1 ↦ ⟨hKo, by rwa [ite_eq_right (by omega)] at h⟩)]
   by_cases hlo : B < 2 ^ (n - 1)
-  · rw [if_pos hlo] at h ⊢
+  · rw [ite_eq_left hlo] at h ⊢
     exact ⟨by push_cast; ring, h⟩
-  · rw [if_neg hlo]
+  · rw [ite_eq_right hlo]
     refine ⟨?_, by omega⟩
     rw [show 2 * B - 2 ^ n + K = 2 * B - (2 ^ n - K) by omega, Nat.cast_sub (by omega),
       ZMod.natCast_self, sub_zero]
@@ -304,11 +304,11 @@ theorem zswapVal_zmod {n tau K : Nat} {z : Bool} {T : Nat} (h : ZswapExact n tau
     (zswapVal n tau K z T : ZMod (2 ^ n - K)) = T := by
   unfold zswapVal
   by_cases hc : (z && topAll n tau T) = true
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     rcases h hc with rfl | rfl
     · rw [Nat.zero_xor, ZMod.natCast_self, Nat.cast_zero]
     · rw [Nat.xor_self, Nat.cast_zero, ZMod.natCast_self]
-  · rw [if_neg hc, Nat.xor_zero]
+  · rw [ite_eq_right hc, Nat.xor_zero]
 
 /-- The swap's value: `0` and `2^n − K` exchanged when it fires, else the register. -/
 theorem zswapVal_eq {n tau K : Nat} {z : Bool} {T : Nat} (h : ZswapExact n tau K z T) :
@@ -316,13 +316,13 @@ theorem zswapVal_eq {n tau K : Nat} {z : Bool} {T : Nat} (h : ZswapExact n tau K
       if (z && topAll n tau T) = true then (if T = 0 then 2 ^ n - K else 0) else T := by
   unfold zswapVal
   by_cases hc : (z && topAll n tau T) = true
-  · rw [if_pos hc, if_pos hc]
+  · rw [ite_eq_left hc, ite_eq_left hc]
     rcases h hc with rfl | h2
-    · rw [if_pos rfl, Nat.zero_xor]
+    · rw [ite_eq_left rfl, Nat.zero_xor]
     · by_cases h0 : T = 0
-      · subst h0; rw [if_pos rfl, Nat.zero_xor]
-      · rw [if_neg h0, h2, Nat.xor_self]
-  · rw [if_neg hc, if_neg hc, Nat.xor_zero]
+      · subst h0; rw [ite_eq_left rfl, Nat.zero_xor]
+      · rw [ite_eq_right h0, h2, Nat.xor_self]
+  · rw [ite_eq_right hc, ite_eq_right hc, Nat.xor_zero]
 
 /-! ## A step of the division -/
 
@@ -331,7 +331,7 @@ theorem xorAll_lt (z : Bool) {n V : Nat} (hV : V < 2 ^ n) : xorAll z n V < 2 ^ n
 
 /-- The register complemented: `2^n − 1 − V`. -/
 theorem xorAll_true_val {n V : Nat} (hV : V < 2 ^ n) : xorAll true n V = 2 ^ n - 1 - V := by
-  unfold xorAll cmplN; rw [if_pos rfl, Nat.mod_eq_of_lt hV]
+  unfold xorAll cmplN; rw [ite_eq_left rfl, Nat.mod_eq_of_lt hV]
 
 theorem xorLow_lt (z : Bool) {n V : Nat} (hV : V < 2 ^ n) : xorLow z n V = xorAll z n V := by
   unfold xorLow
@@ -350,7 +350,7 @@ theorem xorAll_zmod {n K : Nat} (z : Bool) {V : Nat} (hK : K ≤ 2 ^ n) (hK1 : 1
   unfold xorAll cmplN
   cases z
   · rfl
-  · simp only [if_true]
+  · simp only [ite_true]
     rw [Nat.mod_eq_of_lt hV, cpl_zmod hK hK1 hV]
 
 /-- When a step of the division is exact: the operand reduced, the wrap addition of the register
@@ -380,8 +380,8 @@ theorem divAddVal_zmod {n kap K : Nat} {z : Bool} {A B : Nat} (hn : 1 ≤ n) (hk
   refine ⟨?_, hlt⟩
   rw [e, xorAll_zmod z hK hK1 hS, eS, xorAll_zmod z hK hK1 hB]
   cases z
-  · simp only [Bool.false_eq_true, if_false]; ring
-  · simp only [if_true]; ring
+  · simp only [Bool.false_eq_true, ite_false]; ring
+  · simp only [ite_true]; ring
 
 theorem zswapVal_lt {n tau K : Nat} {z : Bool} {T : Nat} (hK : 1 ≤ K) (hT : T < 2 ^ n) :
     zswapVal n tau K z T < 2 ^ n := by
@@ -413,8 +413,8 @@ theorem divStep_zmod {n kap tau fix K : Nat} {z : Bool} {A B : Nat} (hn : 1 ≤ 
   refine ⟨?_, hlt⟩
   rw [e, fixLow_lt (by omega) hB]
   by_cases hf : fix = 0
-  · rw [if_pos hf]
-  · rw [if_neg hf, zswapVal_zmod (h.1 hf)]
+  · rw [ite_eq_left hf]
+  · rw [ite_eq_right hf, zswapVal_zmod (h.1 hf)]
 
 /-- When a step of the multiplication is exact: the accumulator and the operand reduced, the
 doubling exact, the wrap addition of the double complemented unless the flag is set not
@@ -450,11 +450,11 @@ theorem mulStepVal_zmod {n kap tau fix K : Nat} {z : Bool} {A B : Nat} (hn : 1 �
       ZMod (2 ^ n - K)) = 2 * B + (if z then (A : ZMod (2 ^ n - K)) else -A) := by
     rw [xorAll_zmod (!z) hK hK1 hS, eS, xorAll_zmod (!z) hK hK1 hD2, eD]
     cases z
-    · simp only [Bool.not_false, if_true, Bool.false_eq_true, if_false]; ring
-    · simp only [Bool.not_true, Bool.false_eq_true, if_false, if_true]; ring
+    · simp only [Bool.not_false, ite_true, Bool.false_eq_true, ite_false]; ring
+    · simp only [Bool.not_true, Bool.false_eq_true, ite_false, ite_true]; ring
   by_cases hf : fix = 0
-  · rw [if_pos hf]; exact hval
-  · rw [if_neg hf, zswapVal_zmod (hz hf), hval]
+  · rw [ite_eq_left hf]; exact hval
+  · rw [ite_eq_right hf, zswapVal_zmod (hz hf), hval]
 
 #verify_clean halveVal_zmod
 #verify_clean doubleVal_zmod

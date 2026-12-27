@@ -207,8 +207,8 @@ theorem halveMod_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
       show xor (w2 (cB + kap + k)) (w2 (bB + n) && K.testBit k) = S.testBit k
       rw [inv2.v k hk, inv2.t n (by omega), hS, Nat.zero_testBit, Bool.false_xor]
       by_cases hf : B2.testBit n = true
-      · rw [if_pos hf, hf, Bool.true_and]
-      · rw [if_neg hf, Nat.zero_testBit]
+      · rw [ite_eq_left hf, hf, Bool.true_and]
+      · rw [ite_eq_right hf, Nat.zero_testBit]
         simp [hf]
   have conv4 : seg bB kap (S + B2).testBit (seg cb (kap - 1) (relOut tape pos) w3) = w4 := by
     rw [hw4, hB3]
@@ -219,14 +219,14 @@ theorem halveMod_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
   have conv5 : wr (fun k ↦ cB + kap + k)
       (fun k ↦ xor (w4 (cB + kap + k)) (w4 (bB + n) && K.testBit k)) kap w4 = w5 := by
     have hfl : B3.testBit n = B2.testBit n := by
-      rw [hB3, testBit_setRegN, if_neg (by omega)]
+      rw [hB3, testBit_setRegN, ite_eq_right (by omega)]
     rw [wr_seg, hw5]
     exact seg_congr fun k hk ↦ by
       show xor (w4 (cB + kap + k)) (w4 (bB + n) && K.testBit k) = (0 : Nat).testBit k
       rw [inv4.v k hk, inv4.t n (by omega), hfl, hS, Nat.zero_testBit]
       by_cases hf : B2.testBit n = true
-      · rw [if_pos hf, hf, Bool.true_and, Bool.xor_self]
-      · rw [if_neg hf, Nat.zero_testBit]
+      · rw [ite_eq_left hf, hf, Bool.true_and, Bool.xor_self]
+      · rw [ite_eq_right hf, Nat.zero_testBit]
         simp [hf]
   have conv6 : wr (fun k ↦ bB + k) (fun k ↦ !w5 (bB + k)) kap w5 = w6 := by
     rw [wr_seg, hw6, hB4]
@@ -456,8 +456,8 @@ theorem doubleMod_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
       show xor (w3 (cB + kap + k)) (w3 (bB + n) && K.testBit k) = S.testBit k
       rw [inv3.v k hk, inv3.t n (by omega), hS, Nat.zero_testBit, Bool.false_xor]
       by_cases hf : B3.testBit n = true
-      · rw [if_pos hf, hf, Bool.true_and]
-      · rw [if_neg hf, Nat.zero_testBit]
+      · rw [ite_eq_left hf, hf, Bool.true_and]
+      · rw [ite_eq_right hf, Nat.zero_testBit]
         simp [hf]
   have conv5 : seg bB kap (S + B3).testBit (seg cb (kap - 1) (relOut tape pos) w4) = w5 := by
     rw [hw5, hB4]
@@ -468,14 +468,14 @@ theorem doubleMod_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
   have conv6 : wr (fun k ↦ cB + kap + k)
       (fun k ↦ xor (w5 (cB + kap + k)) (w5 (bB + n) && K.testBit k)) kap w5 = w6 := by
     have hfl : B4.testBit n = B3.testBit n := by
-      rw [hB4, testBit_setRegN, if_neg (by omega)]
+      rw [hB4, testBit_setRegN, ite_eq_right (by omega)]
     rw [wr_seg, hw6]
     exact seg_congr fun k hk ↦ by
       show xor (w5 (cB + kap + k)) (w5 (bB + n) && K.testBit k) = (0 : Nat).testBit k
       rw [inv5.v k hk, inv5.t n (by omega), hfl, hS, Nat.zero_testBit]
       by_cases hf : B3.testBit n = true
-      · rw [if_pos hf, hf, Bool.true_and, Bool.xor_self]
-      · rw [if_neg hf, Nat.zero_testBit]
+      · rw [ite_eq_left hf, hf, Bool.true_and, Bool.xor_self]
+      · rw [ite_eq_right hf, Nat.zero_testBit]
         simp [hf]
   have conv7 : update w6 (bB + n) (xor (w6 (bB + n)) (w6 bB)) =
       seg bB (n + 1) (flipIf (B4.testBit 0) n B4).testBit

@@ -132,8 +132,8 @@ theorem addCDigit_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
     exact lay
   unfold SRel
   by_cases h0 : sg = 0
-  · rw [if_pos (by simp [h0]), cdigLive, cdigCnt, cdigBad, cdigVal, cdigRec, cdigLen, if_pos h0,
-      if_pos h0, if_pos h0, if_pos h0, if_pos h0, if_pos h0]
+  · rw [ite_eq_left (by simp [h0]), cdigLive, cdigCnt, cdigBad, cdigVal, cdigRec, cdigLen, ite_eq_left h0,
+      ite_eq_left h0, ite_eq_left h0, ite_eq_left h0, ite_eq_left h0, ite_eq_left h0]
     refine (wrapAdd_run ae dim tape (dp + 1) _ (fun u ↦ u) _ _ (n - d) kap del K sB d tB cB zB
       cb ?_ ?_ hkap hkw hdel hdw (layS.wrap hcw hzw (Nat.le_refl _) (by omega)) X T s hs hX
       (fun i hi ↦ hT i (by omega)) (fun j hj ↦ hC j (by omega)) (fun k hk ↦ hZ k (by omega))
@@ -142,8 +142,8 @@ theorem addCDigit_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List G
     · exact fun u ↦ idxVar_eval ae u _
     · rw [show d + (n - d) = n by omega]
       exact seg_comm (by omega)
-  · rw [if_neg (by simp [h0]), cdigLive, cdigCnt, cdigBad, cdigVal, cdigRec, cdigLen, if_neg h0,
-      if_neg h0, if_neg h0, if_neg h0, if_neg h0, if_neg h0]
+  · rw [ite_eq_right (by simp [h0]), cdigLive, cdigCnt, cdigBad, cdigVal, cdigRec, cdigLen, ite_eq_right h0,
+      ite_eq_right h0, ite_eq_right h0, ite_eq_right h0, ite_eq_right h0, ite_eq_right h0]
     refine (wrapSub_run ae dim tape dp _ (fun u ↦ u) _ _ kap del K (n - d) d sB tB cB zB cb cw
       zw ?_ ?_ hkap hkw hdel hdw hcw hzw layS X T s hs hX (fun i hi ↦ hT i (by omega)) hC hZ
       hR).congr Iff.rfl (fun _ ↦ rfl) (fun _ ↦ ?_) rfl
@@ -208,7 +208,7 @@ theorem cdigRec_recT (sg n kap del d cb p : Nat) (hkap : 2 ≤ kap) :
         seg cb (n - d + kap + del - 1) (wrapRec (n - d) kap (fun j ↦ tape (p + j))) := by
       funext R
       unfold cdigRec
-      rw [if_pos h0]
+      rw [ite_eq_left h0]
     rw [e]
     exact RecT.ofSeg _ (Nat.le_refl _) (by omega)
   · have e : cdigRec tape sg n kap del d cb p = fun R ↦
@@ -219,7 +219,7 @@ theorem cdigRec_recT (sg n kap del d cb p : Nat) (hkap : 2 ≤ kap) :
             (seg cb (kap - 1) (fun k ↦ tape (p + 2 * k)) R)) := by
       funext R
       unfold cdigRec
-      rw [if_neg h0]
+      rw [ite_eq_right h0]
     rw [e]
     have h1 : RecT cb (3 * kap + (n - d) + del - 3)
         (seg (cb + 2 * kap + (n - d) + del - 2) (kap - 1)

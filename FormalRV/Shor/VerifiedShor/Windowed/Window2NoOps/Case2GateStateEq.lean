@@ -82,7 +82,7 @@ theorem toyWindow2Case2Gate_internalFlagFalse
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   rw [h_X1_b0, h_X1_b1, h_X1_flag]
   simp only [Bool.and_self, Bool.false_xor, Bool.not_false]
   rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_b1]
@@ -162,7 +162,7 @@ theorem toyWindow2Case2Gate_carryInRestored
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   rw [h_X1_b0, h_X1_b1, h_X1_flag]
   simp only [Bool.and_self, Bool.false_xor, Bool.not_false]
   rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_b1]
@@ -281,7 +281,7 @@ theorem toyWindow2Case2Gate_state_eq
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   have h_rhs :
       toyWindow2Case3Input acc' b0Idx b1Idx false true q
         = cuccaro_input_F 2 false 0 acc' q := by
@@ -308,7 +308,7 @@ theorem toyWindow2Case2Gate_state_eq
           hbits hN_pos hN hN2 hacc h_flag_lo h_flag_ne_1 h_flag_lt_dim
           h_b0_hi h_b1_hi h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag]
     unfold cuccaro_input_F
-    rw [if_pos (by omega : (1 : Nat) < 2)]
+    rw [ite_eq_left (by omega : (1 : Nat) < 2)]
   by_cases hq_0 : q = 0
   · subst hq_0
     exact absurd h_flag_eq_zero.symm hq_flag

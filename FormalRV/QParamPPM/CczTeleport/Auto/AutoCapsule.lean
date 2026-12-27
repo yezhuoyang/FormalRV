@@ -159,8 +159,8 @@ theorem commute_autoAnc {K : Square dim}
     intro p q hp hq c s1 s2
     unfold junkP
     cases c
-    · rw [if_neg Bool.false_ne_true, rv_mul]; exact (cw q hq _).mul_right (cw p hp _)
-    · rw [if_pos rfl, rv_mul]; exact (cw q hq _).mul_right (cw p hp _)
+    · rw [ite_eq_right Bool.false_ne_true, rv_mul]; exact (cw q hq _).mul_right (cw p hp _)
+    · rw [ite_eq_left rfl, rv_mul]; exact (cw q hq _).mul_right (cw p hp _)
   refine Commute.eq ?_
   unfold autoAnc
   rw [rv_mul, rv_mul, rv_mul, rv_mul, rv_mul]

@@ -102,7 +102,7 @@ theorem selected (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
   rw [ReadoutGraphDensity.input_density F _ _ hc',
     ReadoutGraphDensity.output_density F _ _ hc'] at h
   simpa only [inputState, outputState, indices, graphWord, reading, values,
-    String.reduceEq, if_false, if_true, Ctx.lookupAmp, List.append_assoc,
+    String.reduceEq, ite_false, ite_true, Ctx.lookupAmp, List.append_assoc,
     List.cons_append, List.nil_append, List.find?_cons, beq_self_eq_true, ↓reduceIte] using h
 
 theorem family (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)

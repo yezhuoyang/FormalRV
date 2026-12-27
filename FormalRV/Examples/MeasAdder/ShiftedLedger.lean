@@ -235,7 +235,7 @@ theorem MxLC_ncTailAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
   have hcellEq : ∀ k, k < J →
       ncCell dim off (J + 2) (CB' + 1) k = maIntRevComAt dim off (J - k) (CB' + 1 + k) := by
     intro k hk
-    rw [ncCell_eq_maCells, if_neg (by omega), show J + 2 - 2 - k = J - k from by omega]
+    rw [ncCell_eq_maCells, ite_eq_right (by omega), show J + 2 - 2 - k = J - k from by omega]
   have hloop : MxLC dim (CB' + 1) J
       ((List.range J).foldl
         (fun acc k => Com.useq acc (ncCell dim off (J + 2) (CB' + 1) k)) Com.cskip)
@@ -249,7 +249,7 @@ theorem MxLC_ncTailAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
       J (le_refl J)
   have hfr : MxLC dim (CB' + 1 + J) 1 (ncCell dim off (J + 2) (CB' + 1) J)
       (shiftMap off vMFirst) := by
-    rw [ncCell_eq_maCells, if_pos (by omega)]
+    rw [ncCell_eq_maCells, ite_eq_left (by omega)]
     exact MxLC_maFirstRevAt dim off (CB' + 1 + J) (by omega) (by omega) (by omega)
   rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
       shiftMap_comp off (vRevSeg J J) vMFirst]

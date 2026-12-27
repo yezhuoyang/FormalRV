@@ -95,7 +95,7 @@ theorem qftBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (m : Nat) (w : N
   have hs' : cs.lookupVar "rv_s" = ((s : ℕ) : ℂ) := by simp [cs, lookupVar_withVar]
   have hi' : cs.lookupVar "rv_i" = ((i : ℕ) : ℂ) := by
     simp only [cs, lookupVar_withVar]
-    rw [if_neg (by decide), hi]
+    rw [ite_eq_right (by decide), hi]
   have hidx : SExpr.evalF de fuel cs (.add (.sub (.var "rv_i") (.var "rv_s")) (.lit 2)) =
       ((i - s + 2 : ℕ) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _

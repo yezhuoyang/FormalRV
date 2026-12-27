@@ -258,7 +258,7 @@ theorem simK_condFrame {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
     fun s t hr ↦ ?_⟩
   · simp only [runBody, stmt, selectors_one, Kernel.apply, Kernel.branch, State.config]
     by_cases hb : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
-    · simp only [hb, logicalOf, hP, if_true]; rfl
+    · simp only [hb, logicalOf, hP, ite_true]; rfl
     · simp only [Bool.not_eq_true] at hb
       simp only [hb]; rfl
   · have hbit := lookup_holds env s.records t.records hF site Γ.recs _ band hread not_false hr.holds
@@ -270,8 +270,8 @@ theorem simK_condFrame {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
       obtain ⟨F2, hPV, _, hlift, hoff⟩ := request E hA hPo ht hfree hw hP
       refine ⟨[{ s with quantum := product lw words * s.quantum *
         (product lw words).conjTranspose }], ?_, ?_⟩
-      · simp only [vevalBody, vLeafL, hbit, hb, if_true, vFrameL, hw]
-      · simp only [Kernel.apply, Kernel.branch, State.config, hb, if_true, Kernel.conjBy,
+      · simp only [vevalBody, vLeafL, hbit, hb, ite_true, vFrameL, hw]
+      · simp only [Kernel.apply, Kernel.branch, State.config, hb, ite_true, Kernel.conjBy,
           List.map_cons, List.map_nil]
         refine ⟨fun u hu ↦ ?_, _, rfl,
           .cons ⟨⟨ω, F2 * R * F2.conjTranspose, hPo, ?_, ?_⟩, hr.seam, hr.holds, hr.fresh, hr.mirror⟩ .nil⟩
@@ -307,7 +307,7 @@ theorem simK_condFrameSrc {vctx : VContext} {env : Env} (hA : Agrees fams vctx e
     fun s t hr ↦ ?_⟩
   · simp only [runBody, stmt, selectors_src, Kernel.apply, Kernel.branchSrc, State.config]
     by_cases hb : t.source site.reg (env.eval site.idx) = true
-    · simp only [hb, logicalOf, hP, if_true]; rfl
+    · simp only [hb, logicalOf, hP, ite_true]; rfl
     · simp only [Bool.not_eq_true] at hb
       simp only [hb]; rfl
   · have hbit : s.records site.reg (vctx.eval site.idx) = t.source site.reg (env.eval site.idx) := by
@@ -319,8 +319,8 @@ theorem simK_condFrameSrc {vctx : VContext} {env : Env} (hA : Agrees fams vctx e
       obtain ⟨F2, hPV, _, hlift, hoff⟩ := request E hA hPo ht hfree hw hP
       refine ⟨[{ s with quantum := product lw words * s.quantum *
         (product lw words).conjTranspose }], ?_, ?_⟩
-      · simp only [vevalBody, vLeafL, hbit, hb, if_true, vFrameL, hw]
-      · simp only [Kernel.apply, Kernel.branchSrc, State.config, hb, if_true, Kernel.conjBy,
+      · simp only [vevalBody, vLeafL, hbit, hb, ite_true, vFrameL, hw]
+      · simp only [Kernel.apply, Kernel.branchSrc, State.config, hb, ite_true, Kernel.conjBy,
           List.map_cons, List.map_nil]
         refine ⟨fun u hu ↦ ?_, _, rfl,
           .cons ⟨⟨ω, F2 * R * F2.conjTranspose, hPo, ?_, ?_⟩, hr.seam, hr.holds, hr.fresh,
@@ -363,7 +363,7 @@ theorem simK_guard {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
     by_cases hbit : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
     · simp only [hbit]
       rw [hib t ht]
-      simp only [Kernel.apply, Kernel.branch, State.config, hbit, if_true]
+      simp only [Kernel.apply, Kernel.branch, State.config, hbit, ite_true]
     · simp only [Bool.not_eq_true] at hbit
       simp only [hbit]
       simp only [Kernel.apply, Kernel.branch, State.config, hbit, Kernel.relabel]; rfl
@@ -372,8 +372,8 @@ theorem simK_guard {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
     by_cases hbit : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
     · obtain ⟨S', hS', hsim⟩ := hpb s t hr
       refine ⟨S', ?_, ?_⟩
-      · simp only [vevalBody, hsrc, hbit, if_true]; exact hS'
-      · simp only [Kernel.apply, Kernel.branch, State.config, hbit, if_true]
+      · simp only [vevalBody, hsrc, hbit, ite_true]; exact hS'
+      · simp only [Kernel.apply, Kernel.branch, State.config, hbit, ite_true]
         exact simR_mono (fun a c hac ↦ hexit hr.fresh hac) hsim
     · simp only [Bool.not_eq_true] at hbit
       refine ⟨[s], ?_, ?_⟩
@@ -415,7 +415,7 @@ theorem simK_guardSrc {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
     by_cases hbit : t.source site.reg (env.eval site.idx) = true
     · simp only [hbit]
       rw [hib t ht]
-      simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, if_true]
+      simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, ite_true]
     · simp only [Bool.not_eq_true] at hbit
       simp only [hbit]
       simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, Kernel.relabel]; rfl
@@ -424,8 +424,8 @@ theorem simK_guardSrc {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
     by_cases hbit : t.source site.reg (env.eval site.idx) = true
     · obtain ⟨S', hS', hsim⟩ := hpb s t hr
       refine ⟨S', ?_, ?_⟩
-      · simp only [vevalBody, hsrc, hbit, if_true]; exact hS'
-      · simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, if_true]
+      · simp only [vevalBody, hsrc, hbit, ite_true]; exact hS'
+      · simp only [Kernel.apply, Kernel.branchSrc, State.config, hbit, ite_true]
         exact simR_mono (fun a c hac ↦ hexit hr.fresh hac) hsim
     · simp only [Bool.not_eq_true] at hbit
       refine ⟨[s], ?_, ?_⟩
@@ -564,7 +564,7 @@ theorem simK_measureAt (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
       · simp only [FormalRV.QParamPPM.Instrument.measuredState,
           FormalRV.QParamPPM.Instrument.State.write, surgeryOutcome, Config.with, hidx,
           hrecAt, hsel_lo, hsel_hi]
-        rw [if_pos ⟨trivial, trivial⟩]
+        rw [ite_eq_left ⟨trivial, trivial⟩]
         exact (final_pair_parity tr _ b R hR).symm
       · refine holds_frame env (env.recAt Γ.cur.records) s.records _ tr _
           (fun j hj ↦ mergedRecords_below tr _ b R j hj) Γ.recs _ (fun r j hrj ↦ ?_) hr.fresh
@@ -739,7 +739,7 @@ theorem simK_readoutAt (hM : M.Laws) {vctx : VContext} {env : Env} (hA : Agrees 
     · refine ⟨fun _ ↦ ?_, ?_⟩
       · simp only [FormalRV.QParamPPM.Instrument.measuredState,
           FormalRV.QParamPPM.Instrument.State.write, Config.with, State.config, hidx]
-        rw [if_pos ⟨trivial, trivial⟩, hlo, hhi]
+        rw [ite_eq_left ⟨trivial, trivial⟩, hlo, hhi]
         exact (readoutRecords_parity tr _ w b hw0).symm
       · refine holds_frame env (env.recAt Γ.cur.records) s.records _ tr _
           (fun j hj ↦ readoutRecords_below tr _ w b j hj) Γ.recs _ (fun r j hrj ↦ ?_) hr.fresh
@@ -831,7 +831,7 @@ theorem simK_prepare (hk : 0 < k) {vctx : VContext} {env : Env} (hA : Agrees fam
         Nat.add_assoc])
     have hview := ω.view_prep i2 i1 hfresh (fun p ↦ ket sp (bits.symm p)) Rx
     refine ⟨[{ s with quantum := prepW lw W (fun p ↦ ket sp (bits.symm p)) s.quantum }], ?_, ?_⟩
-    · simp only [vevalBody, vLeafL, CanonicalPreparation.carrier, dif_pos hcap,
+    · simp only [vevalBody, vLeafL, CanonicalPreparation.carrier, dite_eq_left hcap,
         WireView.carrier_channel]
       rfl
     · refine ⟨fun u hu ↦ ?_, _, rfl, .cons ⟨⟨ω.rebind W2 W i1,
@@ -879,8 +879,8 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
     have := lays_logical env hb; exact this
   by_cases hp : p.eval vctx.scope vctx.aenv = true
   · -- the first arm runs once, the second never
-    rw [hp, if_pos rfl] at hgeval
-    simp only [LeavesOK, hp, if_true] at hok
+    rw [hp, ite_eq_left rfl] at hgeval
+    simp only [LeavesOK, hp, ite_true] at hok
     have hqa : QOK M qcallOK (env.bind gv 0) qa := by
       have := hq.1 0 (by rw [hgeval]; simp)
       simpa using this
@@ -912,7 +912,7 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
         follow_pureStep]
     have hv : vevalBody (vLeafL N dc lw) vcall vctx (.ite p a b) =
         vevalBody (vLeafL N dc lw) vcall vctx a := by
-      funext s; simp only [vevalBody, hp, if_true]
+      funext s; simp only [vevalBody, hp, ite_true]
     refine ⟨Ka, simKR_congr ⟨hKa.1, fun s t hr ↦ ?_⟩ hv hqrun⟩
     obtain ⟨pre, hpre, hslots⟩ := lays_recs ha
     obtain ⟨ppre, hppre, hpslots⟩ := lays_pmasks ha
@@ -939,8 +939,8 @@ theorem simulates_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb
   · -- the first arm never runs, the second once
     have hp' : p.eval vctx.scope vctx.aenv = false := by simpa using hp
     rw [hp'] at hgeval
-    simp only [Bool.false_eq_true, if_false] at hgeval
-    simp only [LeavesOK, hp', Bool.false_eq_true, if_false] at hok
+    simp only [Bool.false_eq_true, ite_false] at hgeval
+    simp only [LeavesOK, hp', Bool.false_eq_true, ite_false] at hok
     have hqb : QOK M qcallOK (env.bind ev 0) qb := by
       have := hq.2 0 (by rw [Env.eval_sub, hgeval]; simp)
       simpa using this
@@ -1013,11 +1013,11 @@ theorem simulates_iteTrue {Γ Γ₁ : LState} {p : GPred} {a b : VProg} {qa : Pr
     Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ Γ₁ (.ite p a b) qa := by
   intro vctx env hA hvis hglob hbind hok hq hfan hF hC
   have hpv := hp vctx.scope vctx.aenv
-  simp only [LeavesOK, hpv, if_true] at hok
+  simp only [LeavesOK, hpv, ite_true] at hok
   obtain ⟨K, hK⟩ := iha vctx env hA (hvis.mono fun x hx ↦ vbelow_ite_left hx) hglob
     (fun x hx hx' ↦ hbind x (List.mem_append_left _ hx) (vbelow_ite_left hx')) hok hq hfan hF hC
   refine ⟨K, simKR_congr hK ?_ rfl⟩
-  funext s; simp only [vevalBody, hpv, if_true]
+  funext s; simp only [vevalBody, hpv, ite_true]
 
 theorem simulates_iteFalse {Γ Γ₁ : LState} {p : GPred} {a b : VProg} {qb : Prog}
     (hp : ∀ (σ : VarEnv) (aenv : ArrEnv), p.eval σ aenv = false)
@@ -1025,7 +1025,7 @@ theorem simulates_iteFalse {Γ Γ₁ : LState} {p : GPred} {a b : VProg} {qb : P
     Simulates E vcall qcall R P callOK qcallOK fcallOK fams C bound F Γ Γ₁ (.ite p a b) qb := by
   intro vctx env hA hvis hglob hbind hok hq hfan hF hC
   have hpv := hp vctx.scope vctx.aenv
-  simp only [LeavesOK, hpv, Bool.false_eq_true, if_false] at hok
+  simp only [LeavesOK, hpv, Bool.false_eq_true, ite_false] at hok
   obtain ⟨K, hK⟩ := ihb vctx env hA (hvis.mono fun x hx ↦ vbelow_ite_right hx) hglob
     (fun x hx hx' ↦ hbind x (List.mem_append_right _ hx) (vbelow_ite_right hx')) hok hq hfan hF hC
   refine ⟨K, simKR_congr hK ?_ rfl⟩
@@ -1624,7 +1624,7 @@ theorem simulates_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : 
     have hne : v ≠ kv := hvk
     show ScalarEnv.get ((envj j).vars ++ (envj j).globals) kv = j
     simp only [envj]
-    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_neg hne]
+    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, ite_eq_right hne]
     exact Env.eval_bind_self env kv j
   -- the trips' model obligations
   have hqj : ∀ j, j < n → QOK M qcallOK (envj j) qb := by

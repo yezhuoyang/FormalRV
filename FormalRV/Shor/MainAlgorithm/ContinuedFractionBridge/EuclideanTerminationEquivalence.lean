@@ -108,7 +108,7 @@ theorem eucl_terminated_of_mathlib_terminated (o m : Nat) (h_m_pos : 0 < m)
   | zero =>
     have h_om : o % m = 0 := mod_zero_of_terminated_at_0 o m h_m_pos h_term
     show (if m = 0 then (o, m) else euclidean_iter 0 m (o % m)).2 = 0
-    rw [if_neg h_m_pos.ne']
+    rw [ite_eq_right h_m_pos.ne']
     exact h_om
   | succ j' ih =>
     by_cases h_om : o % m = 0
@@ -116,7 +116,7 @@ theorem eucl_terminated_of_mathlib_terminated (o m : Nat) (h_m_pos : 0 < m)
       -- Use stability to extend.
       have h_eucl_1 : (euclidean_iter 1 o m).2 = 0 := by
         show (if m = 0 then (o, m) else euclidean_iter 0 m (o % m)).2 = 0
-        rw [if_neg h_m_pos.ne']
+        rw [ite_eq_right h_m_pos.ne']
         exact h_om
       have h_assoc : j' + 2 = 1 + (j' + 1) := by ring
       rw [h_assoc]
@@ -133,7 +133,7 @@ theorem eucl_terminated_of_mathlib_terminated (o m : Nat) (h_m_pos : 0 < m)
       have h_assoc : j' + 2 = (j' + 1) + 1 := by ring
       rw [h_assoc]
       show (if m = 0 then (o, m) else euclidean_iter (j' + 1) m (o % m)).2 = 0
-      rw [if_neg h_m_pos.ne']
+      rw [ite_eq_right h_m_pos.ne']
       exact h_ih
 
 /-- **Mathlib-terminated ↔ Euclidean-terminated bridge**:
@@ -152,7 +152,7 @@ theorem mathlib_terminated_of_eucl_terminated (o m : Nat) (h_m_pos : 0 < m)
     -- h_eucl : (euclidean_iter 1 o m).2 = (m, o%m).2 = o%m = 0 (since m > 0)
     have h_eucl_unfold : euclidean_iter 1 o m = (m, o % m) := by
       show (if m = 0 then (o, m) else euclidean_iter 0 m (o%m)) = _
-      rw [if_neg h_m_pos.ne']; rfl
+      rw [ite_eq_right h_m_pos.ne']; rfl
     rw [h_eucl_unfold] at h_eucl
     -- h_eucl : o % m = 0
     exact terminated_at_0_when_mod_zero o m h_eucl
@@ -162,7 +162,7 @@ theorem mathlib_terminated_of_eucl_terminated (o m : Nat) (h_m_pos : 0 < m)
     rw [h_assoc] at h_eucl
     have h_unfold : euclidean_iter ((j' + 1) + 1) o m = euclidean_iter (j' + 1) m (o % m) := by
       show (if m = 0 then (o, m) else euclidean_iter (j' + 1) m (o % m)) = _
-      rw [if_neg h_m_pos.ne']
+      rw [ite_eq_right h_m_pos.ne']
     rw [h_unfold] at h_eucl
     -- h_eucl : (euclidean_iter (j'+1) m (o%m)).2 = 0
     by_cases h_om : o % m = 0

@@ -154,15 +154,15 @@ theorem channel_label (off n cb z a b : Nat) (hn : 2 ≤ n) :
   have hclean : ∀ j, j ≤ n - 2 + 1 → g (off + 3 * j + 2) = false := by
     intro j hj
     rw [hg]; unfold labIn
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   have hread : ∀ j, j ≤ n - 2 + 1 → g (off + 3 * j) = a.testBit j := by
     intro j hj
     rw [hg]; unfold labIn
-    rw [if_pos (by omega), if_pos (by omega), show (off + 3 * j - off) / 3 = j by omega]
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j - off) / 3 = j by omega]
   have htarget : ∀ j, j ≤ n - 2 + 1 → g (off + 3 * j + 1) = b.testBit j := by
     intro j hj
     rw [hg]; unfold labIn
-    rw [if_pos (by omega), if_neg (by omega), if_pos (by omega),
+    rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
       show (off + 3 * j + 1 - off) / 3 = j by omega]
   funext q
   unfold labOut
@@ -172,27 +172,27 @@ theorem channel_label (off n cb z a b : Nat) (hn : 2 ≤ n) :
     hq | hq | hq | hq | hq
   · rw [final_rest off (n - 2) g hclean q (fun j hj ↦ by omega), hg]
     unfold labIn
-    simp only [if_neg (show ¬ (off ≤ q ∧ q < off + 3 * n) by omega)]
+    simp only [ite_eq_right (show ¬ (off ≤ q ∧ q < off + 3 * n) by omega)]
   · obtain ⟨j, hj, rfl⟩ : ∃ j, j ≤ n - 2 + 1 ∧ q = off + 3 * j :=
       ⟨(q - off) / 3, by omega, by omega⟩
     rw [final_read off (n - 2) g hclean j hj, hread j hj]
     unfold labIn
-    rw [if_pos (by omega), if_pos (by omega), show (off + 3 * j - off) / 3 = j by omega]
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j - off) / 3 = j by omega]
   · obtain ⟨j, hj, rfl⟩ : ∃ j, j ≤ n - 2 + 1 ∧ q = off + 3 * j + 1 :=
       ⟨(q - off) / 3, by omega, by omega⟩
     rw [final_target_sum off (n - 2) g hclean a b hread htarget j hj]
     unfold labIn
-    rw [if_pos (by omega), if_neg (by omega), if_pos (by omega),
+    rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
       show (off + 3 * j + 1 - off) / 3 = j by omega, Nat.testBit_mod_two_pow]
     simp [show j < n by omega]
   · obtain ⟨j, hj, rfl⟩ : ∃ j, j ≤ n - 2 + 1 ∧ q = off + 3 * j + 2 :=
       ⟨(q - off) / 3, by omega, by omega⟩
     rw [final_carry off (n - 2) g hclean j hj]
     unfold labIn
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   · rw [final_rest off (n - 2) g hclean q (fun j hj ↦ by omega), hg]
     unfold labIn
-    simp only [if_neg (show ¬ (off ≤ q ∧ q < off + 3 * n) by omega)]
+    simp only [ite_eq_right (show ¬ (off ≤ q ∧ q < off + 3 * n) by omega)]
 
 /-! ## §3 The channel -/
 
@@ -213,10 +213,10 @@ theorem channel {ι : Type} (dim off bits cb : Nat) (h : LayoutAt dim off bits c
     (fun i ↦ labIn off (J + 1 + 1) cb (z i) (a i) (b i))
     (fun i _ j hj ↦ by
       dsimp only; unfold labIn
-      rw [if_pos (by omega), if_neg (by omega), if_neg (by omega)])
+      rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)])
     (fun i _ k hk ↦ by
       dsimp only; unfold labIn
-      rw [if_neg (by omega), if_pos (by omega)])
+      rw [ite_eq_right (by omega), ite_eq_left (by omega)])
   change c_eval (addNoCarryComAt dim off (J + 2) cb) _ = _
   rw [hadd]
   congr 2
@@ -346,7 +346,7 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat)
       ((off + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using valN_var gDefs F c "base" off hv.hbase
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((off + 3 * (bits + 1) + r : Nat) : ℂ) := by
     have he : SExpr.evalF gDefs F c railEnd = ((off + 3 * (bits + 1) : Nat) : ℂ) :=
@@ -354,7 +354,7 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off bits cb : Nat)
         (evalF_mul_nat _ _ _ _ _ 3 (bits + 1) (evalF_lit_any _ _ _ _) (width_value F c dim off bits cb hv))
     by_cases hr : r = 0
     · subst hr; simpa using he
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (off + r) (off + 3 * (bits + 1) + r) 3 hlo hhi
     (evalF_lit_any _ _ _ _) (by decide),
     show off + 3 * (bits + 1) + r - (off + r) + 3 - 1 = 3 * (bits + 1) + 3 - 1 by omega,
@@ -474,7 +474,7 @@ theorem input_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c d
       (off + 3 * (bits + 1) ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + bits) ∨
       (cb + bits ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
     h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 theorem result_value (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb)
@@ -519,7 +519,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c 
       (off + 3 * (bits + 1) ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + bits) ∨
       (cb + bits ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
     h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 /-! ## §5 The row at its placement -/
@@ -719,8 +719,8 @@ theorem delta_amplitude (c : Ctx) (dim bits : Nat) (p0 : Index) (hm : p0 ∈ ind
     simp [amplitude, ampCtx, Ctx.lookupAmp]
   rw [hamp, delta]
   by_cases h : p = p0
-  · rw [if_pos (by rw [h]), if_pos h]
-  · rw [if_neg (fun e ↦ h (encode_injective dim bits p _ hp hm e)), if_neg h]
+  · rw [ite_eq_left (by rw [h]), ite_eq_left h]
+  · rw [ite_eq_right (fun e ↦ h (encode_injective dim bits p _ hp hm e)), ite_eq_right h]
 
 /-- the family at the one-label amplitude is that label's basis vector -/
 theorem family_delta (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c dim off bits cb)
@@ -730,9 +730,9 @@ theorem family_delta (F : Nat) (c : Ctx) (dim off bits cb : Nat) (hv : Values c 
         (fun _ ↦ false)) := by
   rw [family_vector F (ampCtx c (delta dim bits p0)) dim off bits cb
     (values_amps c dim off bits cb hv _) w hw, Finset.sum_eq_single p0]
-  · rw [delta_amplitude c dim bits p0 hm _ hm, if_pos rfl, one_smul]
+  · rw [delta_amplitude c dim bits p0 hm _ hm, ite_eq_left rfl, one_smul]
   · intro p hp hne
-    rw [delta_amplitude c dim bits p0 hm p hp, if_neg hne, zero_smul]
+    rw [delta_amplitude c dim bits p0 hm p hp, ite_eq_right hne, zero_smul]
   · intro h; exact absurd hm h
 
 /-- THE CELLS TRIPLE FROM THE PLACED ROW ALONE -/
@@ -802,41 +802,41 @@ theorem labIn_of_facts (dim off bits cb a b : Nat) (f : Nat → Bool)
   intro q hq
   unfold labIn
   by_cases hr : off ≤ q ∧ q < off + 3 * (bits + 1)
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     rcases (show (q - off) % 3 = 0 ∨ (q - off) % 3 = 1 ∨ (q - off) % 3 = 2 by omega) with
       h | h | h
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have := h0 ((q - off) / 3) (by omega)
       rwa [show off + 3 * ((q - off) / 3) = q by omega] at this
-    · rw [if_neg (by omega), if_pos h]
+    · rw [ite_eq_right (by omega), ite_eq_left h]
       have := h1 ((q - off) / 3) (by omega)
       rwa [show off + (3 * ((q - off) / 3) + 1) = q by omega] at this
-    · rw [if_neg (by omega), if_neg (by omega)]
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       have := h2 ((q - off) / 3) (by omega)
       rwa [show off + (3 * ((q - off) / 3) + 2) = q by omega] at this
-  · rw [if_neg hr]
+  · rw [ite_eq_right hr]
     by_cases hrc : cb ≤ q ∧ q < cb + (bits + 1 - 1)
-    · rw [if_pos hrc]
+    · rw [ite_eq_left hrc]
       have := hrec (q - cb) (by omega)
       rwa [show cb + (q - cb) = q by omega] at this
-    · rw [if_neg hrc]
+    · rw [ite_eq_right hrc]
       exact (testBit_bitWord f dim q hq).symm
 
 theorem labOut_rail0 (off bits cb z a b i : Nat) (hi : i < bits + 1) :
     labOut off (bits + 1) cb z a b (off + 3 * i) = a.testBit i := by
   unfold labOut labIn
-  rw [if_pos ⟨by omega, by omega⟩, if_pos (by omega), show (off + 3 * i - off) / 3 = i by omega]
+  rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega), show (off + 3 * i - off) / 3 = i by omega]
 
 theorem labOut_rail1 (off bits cb z a b i : Nat) (hi : i < bits + 1) :
     labOut off (bits + 1) cb z a b (off + (3 * i + 1)) = ((a + b) % 2 ^ (bits + 1)).testBit i := by
   unfold labOut labIn
-  rw [if_pos ⟨by omega, by omega⟩, if_neg (by omega), if_pos (by omega),
+  rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_right (by omega), ite_eq_left (by omega),
     show (off + (3 * i + 1) - off) / 3 = i by omega]
 
 theorem labOut_rail2 (off bits cb z a b i : Nat) (hi : i < bits + 1) :
     labOut off (bits + 1) cb z a b (off + (3 * i + 2)) = false := by
   unfold labOut labIn
-  rw [if_pos ⟨by omega, by omega⟩, if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_right (by omega), ite_eq_right (by omega)]
 
 #verify_clean channel_label
 #verify_clean channel

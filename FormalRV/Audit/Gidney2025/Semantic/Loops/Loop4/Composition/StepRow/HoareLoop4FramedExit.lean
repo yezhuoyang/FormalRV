@@ -163,7 +163,7 @@ theorem addback_gap (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "f" + 1
   have hd := h.pp_dim
   have hpow := Nat.lt_two_pow_self (n := v "w4")
   simp only [label, HoareConstAddCoherent.labIn, ModAddBackRow.flagW]
-  simp (disch := omega) only [if_neg]
+  simp (disch := omega) only [ite_eq_right]
   rw [testBit_bitWord _ _ _ (by omega)]
   exact HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _
     (by intro k hk; omega) (by intro k hk; omega)

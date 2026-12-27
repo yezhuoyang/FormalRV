@@ -116,8 +116,8 @@ theorem xorStride_one (posB W z : Nat) : xorStride posB 1 W z = xorBand posB W z
       = (if (posB ≤ w ∧ w < posB + W) ∧ Nat.testBit z (w - posB) then !f w else f w)
   rw [strideBit_one]
   by_cases h : (posB ≤ w ∧ w < posB + W) ∧ Nat.testBit z (w - posB)
-  · rw [if_pos (decide_eq_true h), if_pos h]
-  · rw [if_neg (by simp [h]), if_neg h]
+  · rw [ite_eq_left (decide_eq_true h), ite_eq_left h]
+  · rw [ite_eq_right (by simp [h]), ite_eq_right h]
 
 /-- the leaf write family of an arbitrary Nat table, at an arbitrary stride. -/
 def tableWordS (posB posS W : Nat) (T : Nat → Nat) : Nat → BasisFn → BasisFn :=
@@ -174,7 +174,7 @@ theorem Blind_xorStride (posB posS W z w : Nat) (hw : w ∉ strideWires posB pos
       = (update (fun v => if strideBit posB posS W z v = true then !f v else f v) w x) u
   by_cases hu : u = w
   · subst hu
-    rw [if_neg (by rw [strideBit_off posB posS W z u hw]; exact Bool.false_ne_true),
+    rw [ite_eq_right (by rw [strideBit_off posB posS W z u hw]; exact Bool.false_ne_true),
       update_eq, update_eq]
   · rw [update_neq _ _ _ _ hu, update_neq _ _ _ _ hu]
 
@@ -209,13 +209,13 @@ theorem leafMatG_is_ctlMat_strided (dim W posB posS segL segS ctl z : Nat)
   · rw [hct, cond_true]
     show _ = (if strideBit posB posS W z i = true then !f i else f i)
     by_cases hin : strideBit posB posS W z i = true
-    · rw [if_pos hin, if_pos hin, Bool.xor_true]
-    · rw [if_neg hin, if_neg hin]
+    · rw [ite_eq_left hin, ite_eq_left hin, Bool.xor_true]
+    · rw [ite_eq_right hin, ite_eq_right hin]
   · have hcf : f ctl = false := by simpa using hct
     rw [hcf, cond_false]
     by_cases hin : strideBit posB posS W z i = true
-    · rw [if_pos hin, Bool.xor_false]
-    · rw [if_neg hin]
+    · rw [ite_eq_left hin, Bool.xor_false]
+    · rw [ite_eq_right hin]
 
 /-- …and on the register `QopS` IS the generic realiser at EVERY depth. -/
 theorem QopS_is_ctlMat (dim W posB posS segL segS addrB : Nat) (T : Nat → Nat)
@@ -443,22 +443,22 @@ theorem s_wrapW_basis (hps : 0 < posS) (e : SExpr) (i : Nat) :
   · rw [writeBits_bandOf_miss ct 1 ju i _ (by omega)]
     by_cases hanc : ancB ≤ i ∧ i < ancB + d
     · rw [foldl_setAtBit_mem false (bandOf ancB d) _ i ((mem_bandOf ancB d i).mpr hanc)]
-      simp only [sBasisAt, if_neg hct, if_pos hanc]
+      simp only [sBasisAt, ite_eq_right hct, ite_eq_left hanc]
     · rw [foldl_setAtBit_notMem false (bandOf ancB d) _ i
         (fun hm => hanc ((mem_bandOf ancB d i).mp hm))]
       by_cases hpos : i ∈ strideWires posB posS W
       · obtain ⟨m, hm, hie⟩ := (mem_strideWires posB posS W i).mp hpos
         subst hie
         rw [writeBits_stride_at posB posS _ hps W _ m hm]
-        simp only [sBasisAt, if_neg hct, if_neg hanc, if_pos hpos]
+        simp only [sBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_left hpos]
         rw [strideRead_at posB posS W _ m hps hm]
       · rw [writeBits_stride_off posB posS _ W _ i
           (fun m hm hc => hpos ((mem_strideWires posB posS W i).mpr ⟨m, hm, hc⟩))]
         by_cases hadr : addrB ≤ i ∧ i < addrB + d
         · rw [writeBits_bandOf_hit' addrB d j i hadr]
-          simp only [sBasisAt, if_neg hct, if_neg hanc, if_neg hpos, if_pos hadr]
+          simp only [sBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos, ite_eq_left hadr]
         · rw [writeBits_bandOf_miss addrB d j i _ hadr]
-          simp only [sBasisAt, if_neg hct, if_neg hanc, if_neg hpos, if_neg hadr]
+          simp only [sBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos, ite_eq_right hadr]
 
 end Basis
 
@@ -466,7 +466,7 @@ end Basis
 
 theorem sBasisAt_ctl (d W addrB ancB posB posS ct av pv cv : Nat) :
     sBasisAt d W addrB ancB posB posS ct av pv cv ct = Nat.testBit cv 0 := by
-  unfold sBasisAt; rw [if_pos rfl]
+  unfold sBasisAt; rw [ite_eq_left rfl]
 
 theorem sBasisAt_pos (d W addrB ancB posB posS ct av pv cv m : Nat) (hps : 0 < posS)
     (hap : ancB + d ≤ posB) (hpc : posB + posS * W ≤ ct) (hm : m < W) :
@@ -474,7 +474,7 @@ theorem sBasisAt_pos (d W addrB ancB posB posS ct av pv cv m : Nat) (hps : 0 < p
   have hmem : posB + posS * m ∈ strideWires posB posS W := mem_strideWires_at posB posS W m hm
   have hlt := strideWires_lt posB posS W _ hps hmem
   unfold sBasisAt
-  rw [if_neg (by omega), if_neg (by omega), if_pos hmem, strideRead_at posB posS W pv m hps hm]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hmem, strideRead_at posB posS W pv m hps hm]
 
 theorem sBasisAt_addr (d W addrB ancB posB posS ct av pv cv i : Nat) (hps : 0 < posS)
     (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + posS * W ≤ ct) (hi : i < d) :
@@ -482,7 +482,7 @@ theorem sBasisAt_addr (d W addrB ancB posB posS ct av pv cv i : Nat) (hps : 0 < 
   have hoff : addrB + i ∉ strideWires posB posS W :=
     not_mem_strideWires posB posS W _ hps (Or.inl (by omega))
   unfold sBasisAt
-  rw [if_neg (by omega), if_neg (by omega), if_neg hoff, if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right hoff, ite_eq_left (by omega)]
   congr 1
   omega
 
@@ -492,20 +492,20 @@ theorem sBasisAt_off_pos (d W addrB ancB posB posS ct av pv pv' cv i : Nat)
       = sBasisAt d W addrB ancB posB posS ct av pv' cv i := by
   unfold sBasisAt
   by_cases h1 : i = ct
-  · rw [if_pos h1, if_pos h1]
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1]
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h2 : ancB ≤ i ∧ i < ancB + d
-    · rw [if_pos h2, if_pos h2]
-    · rw [if_neg h2, if_neg h2, if_neg h, if_neg h]
+    · rw [ite_eq_left h2, ite_eq_left h2]
+    · rw [ite_eq_right h2, ite_eq_right h2, ite_eq_right h, ite_eq_right h]
 
 theorem sBasisAt_eq_false (d W addrB ancB posB posS ct av pv cv i : Nat)
     (h1 : i ≠ ct) (h2 : i ∉ strideWires posB posS W) (h3 : ¬(addrB ≤ i ∧ i < addrB + d)) :
     sBasisAt d W addrB ancB posB posS ct av pv cv i = false := by
   unfold sBasisAt
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   by_cases ha : ancB ≤ i ∧ i < ancB + d
-  · rw [if_pos ha]
-  · rw [if_neg ha, if_neg h2, if_neg h3]
+  · rw [ite_eq_left ha]
+  · rw [ite_eq_right ha, ite_eq_right h2, ite_eq_right h3]
 
 /-! ### §4d The spec states at an arbitrary stride and an arbitrary Nat-valued table
 
@@ -691,9 +691,9 @@ theorem s_QopS_term (d W addrB ancB posB posS sl ss ct wb dim : Nat) (tv : ℕ �
               else sBasisAt d W addrB ancB posB posS ct j jy ju (posB + posS * m)) = _
       rw [strideBit_at posB posS W (tv (wb + j)) m hps hm, hf]
       by_cases hb : Nat.testBit (tv (wb + j)) m = true
-      · rw [if_pos hb, hb, Bool.xor_true]
+      · rw [ite_eq_left hb, hb, Bool.xor_true]
       · have hb' : Nat.testBit (tv (wb + j)) m = false := by simpa using hb
-        rw [if_neg hb, hb', Bool.xor_false]
+        rw [ite_eq_right hb, hb', Bool.xor_false]
     · have hu' : Nat.testBit ju 0 = false := by simpa using hu
       rw [hu', cond_false, Bool.and_false, Bool.xor_false, hf]
   · have hoff := sBasisAt_off_pos d W addrB ancB posB posS ct j
@@ -704,7 +704,7 @@ theorem s_QopS_term (d W addrB ancB posB posS sl ss ct wb dim : Nat) (tv : ℕ �
       show (if strideBit posB posS W (tv (wb + j)) i = true
               then !(sBasisAt d W addrB ancB posB posS ct j jy ju i)
               else sBasisAt d W addrB ancB posB posS ct j jy ju i) = _
-      rw [if_neg (by rw [strideBit_off posB posS W (tv (wb + j)) i hin]
+      rw [ite_eq_right (by rw [strideBit_off posB posS W (tv (wb + j)) i hin]
                      exact Bool.false_ne_true)]
     · have hu' : Nat.testBit ju 0 = false := by simpa using hu
       rw [hu', cond_false]
@@ -937,9 +937,9 @@ theorem leafActsStrided_at_stride_one (dim W posB sl ss : Nat) :
   rw [leafMatG_basis dim W posB 1 sl ss ctl z hctl hpos' hne' htgt' W le_rfl f]
   refine f_to_vec_congr dim _ _ (fun i _ => ?_)
   by_cases h : (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB)
-  · rw [if_pos ⟨h.1, by omega, h.2⟩, if_pos ((strideBit_one_iff posB W z i).mpr h)]
-  · rw [if_neg (fun hc => h ⟨hc.1, hc.2.2⟩),
-      if_neg (fun hc => h ((strideBit_one_iff posB W z i).mp hc))]
+  · rw [ite_eq_left ⟨h.1, by omega, h.2⟩, ite_eq_left ((strideBit_one_iff posB W z i).mpr h)]
+  · rw [ite_eq_right (fun hc => h ⟨hc.1, hc.2.2⟩),
+      ite_eq_right (fun hc => h ((strideBit_one_iff posB W z i).mp hc))]
 
 /-! ### §9b …and so is the second -/
 
@@ -1110,7 +1110,7 @@ theorem leafMatG_basis_strided (dim W posB posS segL segS ctl z : Nat)
       intro _ f
       rw [leafMatG_zero, Matrix.one_mul]
       refine f_to_vec_congr dim _ _ (fun i _ => ?_)
-      rw [if_neg (show ¬ (strideAcc posB posS W z 0 i = true) from Bool.false_ne_true)]
+      rw [ite_eq_right (show ¬ (strideAcc posB posS W z 0 i = true) from Bool.false_ne_true)]
   | succ n ih =>
       intro hn f
       have hIH := ih (by omega) f
@@ -1128,12 +1128,12 @@ theorem leafMatG_basis_strided (dim W posB posS segL segS ctl z : Nat)
         fun y hy => (strideAcc_eq_true posB posS W z n y).mp hy
       have hgctl : gm ctl = f ctl := by
         simp only [hgm]
-        refine if_neg (fun hc => ?_)
+        refine ite_eq_right (fun hc => ?_)
         obtain ⟨k, hk, he, -⟩ := hnotn ctl hc
         exact hne (by rw [he]; exact mem_strideWires_at posB posS W (W - 1 - k) (by omega))
       have hgtgt : gm (posB + posS * (W - 1 - n)) = f (posB + posS * (W - 1 - n)) := by
         simp only [hgm]
-        refine if_neg (fun hc => ?_)
+        refine ite_eq_right (fun hc => ?_)
         obtain ⟨k, hk, he, -⟩ := hnotn _ hc
         have hkk : W - 1 - k = W - 1 - n := Nat.eq_of_mul_eq_mul_left hps (by omega)
         omega
@@ -1151,12 +1151,12 @@ theorem leafMatG_basis_strided (dim W posB posS segL segS ctl z : Nat)
                   && Nat.testBit z (W - 1 - n))
                 || strideAcc posB posS W z n (posB + posS * (W - 1 - n))) = true
           simp [hb]
-        rw [if_pos hb,
+        rw [ite_eq_left hb,
           f_to_vec_CNOT_proved dim ctl (posB + posS * (W - 1 - n)) gm hctl htlt hctne]
         refine f_to_vec_congr dim _ _ (fun i _ => ?_)
         by_cases hi : i = posB + posS * (W - 1 - n)
         · subst hi
-          rw [update_eq, hgctl, hgtgt, if_pos hhit]
+          rw [update_eq, hgctl, hgtgt, ite_eq_left hhit]
         · rw [update_neq _ _ _ _ hi, hstep i hi]
       · have hbf : Nat.testBit z (W - 1 - n) = false := Bool.eq_false_iff.mpr hb
         have hmiss : strideAcc posB posS W z (n + 1) (posB + posS * (W - 1 - n))
@@ -1165,7 +1165,7 @@ theorem leafMatG_basis_strided (dim W posB posS segL segS ctl z : Nat)
                   && Nat.testBit z (W - 1 - n))
                 || strideAcc posB posS W z n (posB + posS * (W - 1 - n))) = _
           simp [hbf]
-        rw [if_neg hb, Matrix.one_mul]
+        rw [ite_eq_right hb, Matrix.one_mul]
         refine f_to_vec_congr dim _ _ (fun i _ => ?_)
         by_cases hi : i = posB + posS * (W - 1 - n)
         · subst hi; rw [hmiss]
@@ -1196,11 +1196,11 @@ theorem leafXCovStrided_holds (dim W posB posS segL segS : Nat) (hps : 0 < posS)
           mem_strideWires_at posB posS W (W - 1 - n) hm
         have hbnd := strideWires_lt posB posS W _ hps hmem
         by_cases hb : Nat.testBit z (W - 1 - n)
-        · rw [if_pos hb, htgt (W - 1 - n) hm]
+        · rw [ite_eq_left hb, htgt (W - 1 - n) hm]
           exact XCov_CNOT dim w ct' (posB + posS * (W - 1 - n)) hw hct (by omega)
             (fun hc => hSc (by rw [hc]; exact hmem)) hne
             (fun hc => hS (by rw [hc]; exact hmem))
-        · rw [if_neg hb]; exact XCov_skip dim w
+        · rw [ite_eq_right hb]; exact XCov_skip dim w
   exact key W le_rfl
 
 /-! ### §10a …so §9d is unconditional -/

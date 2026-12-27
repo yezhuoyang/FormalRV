@@ -75,7 +75,7 @@ theorem bits_zeros {Z : List Nat} {ρ : DensityMat dim} :
     exact h w false (by simp [zeros, hw])
   · intro h w b hb
     by_cases hw : w ∈ Z
-    · simp only [zeros, if_pos hw, Option.some.injEq] at hb
+    · simp only [zeros, ite_eq_left hw, Option.some.injEq] at hb
       subst hb
       exact h w hw
     · simp [zeros, hw] at hb
@@ -307,9 +307,9 @@ theorem projPair_mul (t a : Nat) (x y b : Bool) :
   · subst hx
     by_cases hy : y = x
     · subst hy
-      rw [BaseUCom.proj_mul_proj, BaseUCom.proj_mul_proj, if_pos ⟨rfl, rfl⟩]
-    · rw [BaseUCom.proj_mul_proj_ne a dim y x hy, Matrix.mul_zero, if_neg (fun h ↦ hy h.2)]
-  · rw [BaseUCom.proj_mul_proj_ne t dim x b hx, Matrix.zero_mul, if_neg (fun h ↦ hx h.1)]
+      rw [BaseUCom.proj_mul_proj, BaseUCom.proj_mul_proj, ite_eq_left ⟨rfl, rfl⟩]
+    · rw [BaseUCom.proj_mul_proj_ne a dim y x hy, Matrix.mul_zero, ite_eq_right (fun h ↦ hy h.2)]
+  · rw [BaseUCom.proj_mul_proj_ne t dim x b hx, Matrix.zero_mul, ite_eq_right (fun h ↦ hx h.1)]
 
 /-- The agreement projector fixes, on the left, the product of the two wires' projectors onto one
 value. -/
@@ -1017,7 +1017,7 @@ def Know.setBit (K : Know) (v : Nat) (b : Bool) : Know := ⟨withBit K.bits v b,
     cases h2
     exact ⟨by simpa using h1, by simpa using h3, hz⟩
   · rintro ⟨h1, h2, h3⟩
-    rw [if_neg (by simp [h1]), h3]
+    rw [ite_eq_right (by simp [h1]), h3]
     simp [h2]
 
 @[simp] theorem Know.zeroOn_bits {L : Nat → Bool} {K : Know} {w : Nat} {c : Bool} :
@@ -1405,7 +1405,7 @@ theorem CleanJ.mreset {env : VarEnv} {off : Nat} {K K₁ K' : Know} {q k : GExpr
     · simp only [Know.setBit_pars] at hx
       have hxk : x ≠ k.eval env ae := by
         intro h; subst h; simp [Know.forget_pars, hGk] at hx
-      simp only [Know.branch, hKm, if_neg hxk]
+      simp only [Know.branch, hKm, ite_eq_right hxk]
       exact hx
   refine CleanJ.seq (K₁ := Km) (CleanJ.measure (fun w c hw ↦ ?_) (fun x y hx ↦ ?_))
     (CleanJ.cif (K₁ := K₁) (CleanJ.weaken hb (hbr true) (Know.Le.refl _)) h₁

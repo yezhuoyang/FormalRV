@@ -77,7 +77,7 @@ theorem measurement (result : ScopedLeafEmission.Result cfg caller position sour
       ((⟨.scalar entry, depth⟩ :: older.exports).map
         (ScopedRecordOrigins.move offset.record above))) _
   simpa only [prepend, List.map_cons, List.map_nil, List.singleton_append, positioned, fresh,
-    ↓reduceIte, SymbolicRecordLookup.writes, Bool.true_eq, if_true, RecordLedger.apply,
+    ↓reduceIte, SymbolicRecordLookup.writes, Bool.true_eq, ite_true, RecordLedger.apply,
     List.foldr_cons, List.foldr_nil, entry, endpoint] using pushed
 
 #verify_clean push

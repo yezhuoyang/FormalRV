@@ -83,7 +83,7 @@ theorem testBit_relNat (w x j : Nat) :
   rw [relNat_eq_cxNat, testBit_cxNat]
   by_cases h : j = w
   · subst h; simp
-  · rw [if_neg h, decide_eq_false (fun hh => h hh.symm)]; simp
+  · rw [ite_eq_right h, decide_eq_false (fun hh => h hh.symm)]; simp
 
 /-- a release CLEARS its own wire — the half of `testBit_relNat` the `ensures` cells read at the
     measured wire. -/
@@ -93,7 +93,7 @@ theorem relNat_bit_self (w x : Nat) : Nat.testBit (relNat w x) w = false := by
 /-- …and leaves every OTHER wire exactly as it found it — the half the rest of the band reads. -/
 theorem relNat_bit_other (w x j : Nat) (h : j ≠ w) :
     Nat.testBit (relNat w x) j = Nat.testBit x j := by
-  rw [testBit_relNat, if_neg h]
+  rw [testBit_relNat, ite_eq_right h]
 
 
 theorem ma_relV_unfold (F : Nat) (c : Ctx) (W X : SExpr) :
@@ -132,7 +132,7 @@ theorem ma_relV_value (F : Nat) (c : Ctx) (W X : SExpr) (w x : Nat)
     rw [valN_sub maDefs (F+1) c' _ _ x (2 ^ w) (hvx (F+1)) hpow
           (two_pow_le_of_testBit x w hb)]
     have hfx := flip_eq_xor x w
-    rw [hb, if_pos rfl] at hfx
+    rw [hb, ite_eq_left rfl] at hfx
     rw [show relNat w x = x ^^^ 2 ^ w by unfold relNat; rw [hb]; simp, ← hfx]
   · intro hcond
     have hb : Nat.testBit x w = false := by
@@ -410,7 +410,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
         c_eval_cx_basis dim (3*(I-1)+2) (3*I+2) (by omega) (by omega) (by omega) g0]
     exact congrArg (pureOf dim) (cxAct_band (3*I+3) (3*(I-1)+2) (3*I+2) jx (by omega) (by omega))
   -- THE RECORD SLOT STARTS CLEAR.  This IS `requires 3*i+3 ≤ cb`.
-  have hg1cb : g1 CB = false := by rw [hg1, writeBits_range, if_neg (by omega)]
+  have hg1cb : g1 CB = false := by rw [hg1, writeBits_range, ite_eq_right (by omega)]
   -- the release, exactly — a TWO-TERM MIXTURE, not a `pureOf`
   have hmix : c_eval
       (Com.useq (Com.embedU (BaseUCom.H (3*I+2)))
@@ -431,7 +431,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
     have hO : ∀ j, j ≠ 3*I+2 → Nat.testBit (vMLastNat I jx) j = Nat.testBit V j := by
       intro j hj
       show Nat.testBit (relNat (3*I+2) V) j = _
-      rw [testBit_relNat, if_neg hj]
+      rw [testBit_relNat, ite_eq_right hj]
     have hb : Nat.testBit (vMLastNat I jx) (3*I+2) = false := relNat_bit_self (3*I+2) V
     have hu := update_writeBits_range (3*I+3) (3*I+2) V (vMLastNat I jx) (by omega) hO
     rw [hb] at hu
@@ -471,13 +471,13 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
           obtain ⟨hlt, hval⟩ := hcells p hp
           refine ⟨by omega, ?_⟩
           simp only [update]
-          rw [if_neg (by omega : ¬ (p.1 = CB)), hh0, writeBits_range, if_pos hlt]
+          rw [ite_eq_right (by omega : ¬ (p.1 = CB)), hh0, writeBits_range, ite_eq_left hlt]
           exact hval.symm),
         writer_proj_support maDefs (F+6) cc dim _ rfl h0 (by
           intro p hp
           obtain ⟨hlt, hval⟩ := hcells p hp
           refine ⟨by omega, ?_⟩
-          rw [hh0, writeBits_range, if_pos hlt]
+          rw [hh0, writeBits_range, ite_eq_left hlt]
           exact hval.symm)]
 
 /-! ### §13g The two halves meet -/

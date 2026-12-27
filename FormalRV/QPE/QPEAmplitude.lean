@@ -504,7 +504,7 @@ theorem normSq_sum_apply_orth {n r : Nat}
     rw [Finset.sum_eq_single j]
     · simp
     · intros j' _ hne
-      rw [if_neg (Ne.symm hne), mul_zero]
+      rw [ite_eq_right (Ne.symm hne), mul_zero]
     · intro h; exact absurd (Finset.mem_univ _) h
   exact_mod_cast h_cast
 

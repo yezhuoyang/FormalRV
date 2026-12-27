@@ -271,8 +271,8 @@ theorem recInv_group {n pad tr M nG uB wB zB u0 w0 : Nat} {g0 : Word}
     · exact gcdWr_off _ _ _ _ _ _ _ _ (by omega) (by omega) (by omega)
   have e2 := gcdStepW_eq (g := g1) (T := gcdT n pad tr (3 * j + 1)) (zA := zB + 2)
     (lt_of_lt_of_le hf1.1 (Nat.pow_le_pow_right (by norm_num) (le_refl _))) hf1.2
-    (fun i hi ↦ by rw [g1u i (by omega), if_pos (by omega)])
-    (fun i hi ↦ by rw [g1w i (by omega), if_pos (by omega)])
+    (fun i hi ↦ by rw [g1u i (by omega), ite_eq_left (by omega)])
+    (fun i hi ↦ by rw [g1w i (by omega), ite_eq_left (by omega)])
   rw [← es2] at e2
   generalize hg2 : gcdWr D1 uB wB (zB + 2) (bit2 (gsA s1.1 s1.2) (gsM D1 (gcdT n pad tr (3 * j + 1))
     s1.1 s1.2)) s2.2 s2.1 g1 = g2 at e2
@@ -289,8 +289,8 @@ theorem recInv_group {n pad tr M nG uB wB zB u0 w0 : Nat} {g0 : Word}
     · exact gcdWr_w h (by omega)
     · exact gcdWr_off _ _ _ _ _ _ _ _ (by omega) (by omega) (by omega)
   have e3 := gcdStepW_eq (g := g2) (T := gcdT n pad tr (3 * j + 2)) (zA := zB + 4) hf2.1 hf2.2
-    (fun i hi ↦ by rw [g2u i (by omega), if_pos (by omega)])
-    (fun i hi ↦ by rw [g2w i (by omega), if_pos (by omega)])
+    (fun i hi ↦ by rw [g2u i (by omega), ite_eq_left (by omega)])
+    (fun i hi ↦ by rw [g2w i (by omega), ite_eq_left (by omega)])
   rw [← es3] at e3
   generalize hg3 : gcdWr D2 uB wB (zB + 4) (bit2 (gsA s2.1 s2.2) (gsM D2 (gcdT n pad tr (3 * j + 2))
     s2.1 s2.2)) s3.2 s3.1 g2 = g3 at e3
@@ -308,9 +308,9 @@ theorem recInv_group {n pad tr M nG uB wB zB u0 w0 : Nat} {g0 : Word}
     · exact gcdWr_off _ _ _ _ _ _ _ _ (by omega) (by omega) (by omega)
   -- the registers after the three steps
   have FUlo : ∀ q < D3, g3 (uB + q) = s3.1.testBit q := fun q hq ↦ by
-    rw [g3u q (by omega), if_pos (by omega)]
+    rw [g3u q (by omega), ite_eq_left (by omega)]
   have FWlo : ∀ q < D3, g3 (wB + q) = s3.2.testBit q := fun q hq ↦ by
-    rw [g3w q (by omega), if_pos (by omega)]
+    rw [g3w q (by omega), ite_eq_left (by omega)]
   have hb : ∀ {x D q : Nat}, x < 2 ^ D → D ≤ q → x.testBit q = false := fun hx hq ↦
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num) hq))
   have FUmid : ∀ q, D3 ≤ q → q < D0 → g3 (uB + q) = false := by
@@ -321,7 +321,7 @@ theorem recInv_group {n pad tr M nG uB wB zB u0 w0 : Nat} {g0 : Word}
     · rw [g2u q (by omega)]
       split_ifs with c1
       · exact hb hf2.1 (by omega)
-      · rw [g1u q (by omega), if_pos h2]; exact hb hf1.1 (by omega)
+      · rw [g1u q (by omega), ite_eq_left h2]; exact hb hf1.1 (by omega)
   have FWmid : ∀ q, D3 ≤ q → q < D0 → g3 (wB + q) = false := by
     intro q h1 h2
     rw [g3w q (by omega)]
@@ -330,13 +330,13 @@ theorem recInv_group {n pad tr M nG uB wB zB u0 w0 : Nat} {g0 : Word}
     · rw [g2w q (by omega)]
       split_ifs with c1
       · exact hb hf2.2 (by omega)
-      · rw [g1w q (by omega), if_pos h2]; exact hb hf1.2 (by omega)
+      · rw [g1w q (by omega), ite_eq_left h2]; exact hb hf1.2 (by omega)
   have FUhi : ∀ q, D0 ≤ q → q < M → g3 (uB + q) = g (uB + q) := by
     intro q h1 h2
-    rw [g3u q h2, if_neg (by omega), g2u q h2, if_neg (by omega), g1u q h2, if_neg (by omega)]
+    rw [g3u q h2, ite_eq_right (by omega), g2u q h2, ite_eq_right (by omega), g1u q h2, ite_eq_right (by omega)]
   have FWhi : ∀ q, D0 ≤ q → q < M → g3 (wB + q) = g (wB + q) := by
     intro q h1 h2
-    rw [g3w q h2, if_neg (by omega), g2w q h2, if_neg (by omega), g1w q h2, if_neg (by omega)]
+    rw [g3w q h2, ite_eq_right (by omega), g2w q h2, ite_eq_right (by omega), g1w q h2, ite_eq_right (by omega)]
   have Fout : ∀ v, (v < uB ∨ uB + M ≤ v) → (v < wB ∨ wB + M ≤ v) → (v < zB ∨ zB + 6 ≤ v) →
       g3 v = g v := by
     intro v h1 h2 h3
@@ -547,14 +547,14 @@ theorem recInv_pre {n pad tr M nG uB wB zB K x : Nat} (L : RecLay n pad M nG uB 
     unfold shlS
     by_cases h0 : q = 0
     · subst h0
-      rw [if_neg (by omega), if_pos (by omega), e0]; rfl
+      rw [ite_eq_right (by omega), ite_eq_left (by omega), e0]; rfl
     · by_cases h1 : q ≤ n
-      · rw [if_pos (by omega), e0, Bool.false_xor, show wB + q - 1 = wB + (q - 1) by omega,
+      · rw [ite_eq_left (by omega), e0, Bool.false_xor, show wB + q - 1 = wB + (q - 1) by omega,
           g1o _ (by omega), hw (q - 1) (by omega), decide_eq_true (by omega), Bool.true_and]
-      · rw [if_neg (by omega), if_neg (by omega), g1o _ (by omega), hw q hq, hb hx (by omega),
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), g1o _ (by omega), hw q hq, hb hx (by omega),
           hb hx (by omega), Bool.and_false]
   have g2o : ∀ v, (v < wB ∨ wB + n + 1 ≤ v) → g2 v = g1 v := fun v h ↦ by
-    rw [← hg2]; unfold shlS; rw [if_neg (by omega), if_neg (by omega)]
+    rw [← hg2]; unfold shlS; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   -- `u` added into `w`
   have r1 : regVal uB (n + 2) g2 = 2 ^ n - K := by
     rw [regVal_eq_mod (a := 2 ^ n - K) (fun i hi ↦ by rw [g2o _ (by omega), g1u i (by omega)]),
@@ -670,20 +670,20 @@ theorem gsW_eq {D U W : Nat} (hU : U < 2 ^ D) (hW : W < 2 ^ D) (hu : U % 2 = 1) 
     by_cases h1 : W / 2 % 2 = 1 <;> by_cases h2 : U / 2 % 2 = 1 <;> simp [h1, h2] <;> omega
   unfold gsW shrVal xorAll cmplN
   by_cases hA : gsA U W = true
-  · rw [if_pos hA] at h ⊢
-    rw [if_pos hA, Nat.mod_eq_of_lt hW]
+  · rw [ite_eq_left hA] at h ⊢
+    rw [ite_eq_left hA, Nat.mod_eq_of_lt hW]
     have e1 : U + (2 ^ D - 1 - W) < 2 ^ D := by omega
-    rw [if_pos hA, Nat.mod_eq_of_lt e1, show 2 ^ D - 1 - (U + (2 ^ D - 1 - W)) = W - U by omega]
+    rw [ite_eq_left hA, Nat.mod_eq_of_lt e1, show 2 ^ D - 1 - (U + (2 ^ D - 1 - W)) = W - U by omega]
     have hev : (W - U) % 2 = 0 := by omega
-    rw [Nat.testBit_zero, if_neg (by simp; omega), Nat.mod_eq_of_lt (by omega),
+    rw [Nat.testBit_zero, ite_eq_right (by simp; omega), Nat.mod_eq_of_lt (by omega),
       Nat.shiftRight_eq_div_pow, pow_one]
     refine ⟨rfl, ?_⟩
     have := ha.mp hA
     omega
-  · rw [if_neg hA] at h ⊢
-    rw [if_neg hA, if_neg hA]
+  · rw [ite_eq_right hA] at h ⊢
+    rw [ite_eq_right hA, ite_eq_right hA]
     have hev : (U + W) % 2 = 0 := by omega
-    rw [Nat.testBit_zero, if_neg (by simp; omega), Nat.mod_eq_of_lt h,
+    rw [Nat.testBit_zero, ite_eq_right (by simp; omega), Nat.mod_eq_of_lt h,
       Nat.shiftRight_eq_div_pow, pow_one]
     refine ⟨rfl, ?_⟩
     have : W / 2 % 2 = U / 2 % 2 := by
@@ -894,12 +894,12 @@ theorem mulAB_zmod_le {n kap tau nFix K pad tr u0 w0 y nS D : Nat} (hn : 1 ≤ n
     rw [hrr] at hM hMl ⊢
     unfold cswapA at hM hMl ⊢
     by_cases hm : gsM (gcdD n pad (nS - 1 - d)) (gcdT n pad tr (nS - 1 - d)) r.1 r.2 = true
-    · simp only [hm, if_true] at i1 i2 hM hMl ⊢
+    · simp only [hm, ite_true] at i1 i2 hM hMl ⊢
       refine ⟨i2, ?_, i4, hMl⟩
       rw [hM, i1, i2]
       apply two_mul_cancel hp
       split_ifs at hr ⊢ <;> linear_combination (2 * (y : ZMod (2 ^ n - K))) * hr
-    · simp only [hm, Bool.false_eq_true, if_false] at i1 i2 hM hMl ⊢
+    · simp only [hm, Bool.false_eq_true, ite_false] at i1 i2 hM hMl ⊢
       refine ⟨i1, ?_, i3, hMl⟩
       rw [hM, i1, i2]
       apply two_mul_cancel hp

@@ -115,7 +115,7 @@ theorem upd2_seg (b : Nat) (a : Nat → Bool) (f : Word) :
   · by_cases h1 : u = b + 1
     · subst h1
       simp
-    · rw [if_neg h1, if_neg h0, if_neg (by omega)]
+    · rw [ite_eq_right h1, ite_eq_right h0, ite_eq_right (by omega)]
 
 section Fan
 
@@ -569,17 +569,17 @@ theorem addWin_subWin (t m A V : Nat) : addWin t m A (subWin t m A V) = V := by
   unfold addWin
   rw [testBit_setRegN]
   by_cases hq : t ≤ q ∧ q < t + m
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     have hS : (subWin t m A V >>> t) % 2 ^ m = cmplN m (A + cmplN m (V >>> t)) % 2 ^ m :=
       mod_eq_of_testBit fun j hj ↦ by
-        rw [Nat.testBit_shiftRight, subWin, testBit_setRegN, if_pos ⟨by omega, by omega⟩,
+        rw [Nat.testBit_shiftRight, subWin, testBit_setRegN, ite_eq_left ⟨by omega, by omega⟩,
           Nat.add_sub_cancel_left]
     have h2 : (A + (subWin t m A V >>> t)) % 2 ^ m = (V >>> t) % 2 ^ m := by
       rw [Nat.add_mod, hS, ← Nat.add_mod, add_cmpl_cmpl]
     rw [testBit_of_mod_eq h2 (by omega), Nat.testBit_shiftRight]
     congr 1
     omega
-  · rw [if_neg hq, subWin, testBit_setRegN, if_neg hq]
+  · rw [ite_eq_right hq, subWin, testBit_setRegN, ite_eq_right hq]
 
 /-- A number with bit `t` flipped when `c` holds. -/
 def flipIf (c : Bool) (t V : Nat) : Nat := if c then V ^^^ 2 ^ t else V
@@ -589,7 +589,7 @@ theorem testBit_flipIf (c : Bool) (t V q : Nat) :
   unfold flipIf
   cases c
   · simp
-  · rw [if_pos rfl, Nat.testBit_xor, Nat.testBit_two_pow, Bool.and_true]
+  · rw [ite_eq_left rfl, Nat.testBit_xor, Nat.testBit_two_pow, Bool.and_true]
     congr 1
     exact decide_eq_decide.mpr eq_comm
 

@@ -153,27 +153,27 @@ def lab (off n cb z x : Nat) (q : Nat) : Bool :=
 theorem lab_read (off n cb z x i : Nat) (hi : i < n) :
     lab off n cb z x (off + 3 * i) = (x % 2 ^ n).testBit i := by
   unfold lab
-  rw [if_pos ⟨by omega, by omega⟩, if_pos (by omega), show (off + 3 * i - off) / 3 = i by omega]
+  rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega), show (off + 3 * i - off) / 3 = i by omega]
 
 theorem lab_target (off n cb z x i : Nat) (hi : i < n) :
     lab off n cb z x (off + (3 * i + 1)) = (x >>> n).testBit i := by
   unfold lab
-  rw [if_pos ⟨by omega, by omega⟩, if_neg (by omega), if_pos (by omega),
+  rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_right (by omega), ite_eq_left (by omega),
     show (off + (3 * i + 1) - off) / 3 = i by omega]
 
 theorem lab_carry (off n cb z x i : Nat) (hi : i < n) :
     lab off n cb z x (off + (3 * i + 2)) = false := by
   unfold lab
-  rw [if_pos ⟨by omega, by omega⟩, if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem lab_flag (off n cb z x : Nat) : lab off n cb z x (off + (3 * n + 2)) = false := by
   unfold lab
-  rw [if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
 
 theorem lab_rec (off n cb z x k : Nat) (hk : k < n) (hsep : off + (3 * n + 3) ≤ cb) :
     lab off n cb z x (cb + k) = false := by
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
 
 /-! ### two operand words packed into one family index -/
 
@@ -349,10 +349,10 @@ theorem family_vector (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c di
   have hph := phase_value F ((c.withVar "z" (z : ℂ)).withVar "x" (x : ℂ)) n x hv2.hn
     (by simp [Ctx.withVar, Ctx.lookupVar])
   cases phased
-  · simp only [Bool.false_eq_true, if_false, toVec_smul, hamp,
+  · simp only [Bool.false_eq_true, ite_false, toVec_smul, hamp,
       toVec_of_isBasis _ _ _ _ _ (show isBasisWriter input = true from rfl), coeff, mul_one]
     rfl
-  · simp only [if_true, toVec_smul, hamp, hph,
+  · simp only [ite_true, toVec_smul, hamp, hph,
       toVec_of_isBasis _ _ _ _ _ (show isBasisWriter output = true from rfl), coeff, smul_smul]
     rfl
 
@@ -374,7 +374,7 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim o
       ((off + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using valN_var gDefs F c "base" off hv.hbase
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((off + 3 * n + r : Nat) : ℂ) := by
     have he : SExpr.evalF gDefs F c railEnd = ((off + 3 * n : Nat) : ℂ) :=
@@ -382,7 +382,7 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim o
         (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hn))
     by_cases hr : r = 0
     · subst hr; simpa using he
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (off + r) (off + 3 * n + r) 3 hlo hhi
     (evalF_lit_any _ _ _ _) (by decide),
     show off + 3 * n + r - (off + r) + 3 - 1 = 3 * n + 3 - 1 by omega,
@@ -501,7 +501,7 @@ theorem input_basis (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim 
       (off + 3 * n + 3 ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + n) ∨
       (cb + n ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
     h | h | h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 /-- the `ensures` writer on a clean background writes the same label (the record band is not
@@ -539,7 +539,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim
       (off + 3 * n + 3 ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + n) ∨
       (cb + n ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
     h | h | h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 /-! ## §5 The row at its placement -/
@@ -563,8 +563,8 @@ theorem family_mem (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim o
       (if phased then Ket.smul phase (.w output) else .w input) = L := by
     intro a b
     cases phased
-    · simpa only [Bool.false_eq_true, if_false, Ket.wires] using hL a b
-    · simpa only [if_true, Ket.wires] using hL a b
+    · simpa only [Bool.false_eq_true, ite_false, Ket.wires] using hL a b
+    · simpa only [ite_true, Ket.wires] using hL a b
   simp only [family, Ket.wires, List.mem_flatMap]
   constructor
   · rintro ⟨a, _, b, _, hq⟩
@@ -582,13 +582,13 @@ theorem family_mem (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim o
 theorem input_mem (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim off n cb)
     (q : Nat) : q ∈ Ket.wires gDefs F c (family false) ↔ q ∈ inputList dim off n cb :=
   family_mem F c dim off n cb hv false _ (fun a b ↦ by
-    simpa only [Bool.false_eq_true, if_false] using
+    simpa only [Bool.false_eq_true, ite_false] using
       input_wires F _ dim off n cb (ctxC_values c dim off n cb hv a b)) q
 
 theorem output_mem (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim off n cb)
     (q : Nat) : q ∈ Ket.wires gDefs F c (family true) ↔ q ∈ outputList dim off n cb :=
   family_mem F c dim off n cb hv true _ (fun a b ↦ by
-    simpa only [if_true] using output_wires F _ dim off n cb (ctxC_values c dim off n cb hv a b))
+    simpa only [ite_true] using output_wires F _ dim off n cb (ctxC_values c dim off n cb hv a b))
     q
 
 /-- the `assumes` names every wire: nothing is forgotten on the input side -/
@@ -637,7 +637,7 @@ theorem source_channel (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c d
         lab off n cb p.1 p.2 := by
     intro p hp
     rw [mem_indices] at hp
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     exact input_basis (F + 1) (contextI c p) dim off n cb (contextI_values c dim off n cb hv p)
       h p.1 p.2 (contextI_z c p) (contextI_x c p) hp.1
   have hout : ∀ p ∈ indices dim n,
@@ -645,7 +645,7 @@ theorem source_channel (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c d
         lab off n cb p.1 p.2 := by
     intro p hp
     rw [mem_indices] at hp
-    simp only [if_true]
+    simp only [ite_true]
     exact output_basis (F + 1) (contextI c p) dim off n cb (contextI_values c dim off n cb hv p)
       h p.1 p.2 (contextI_z c p) (contextI_x c p) hp.1
   rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hin, FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr dim _ _ _ _ hout]
@@ -657,7 +657,7 @@ theorem source_channel (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c d
   intro p _
   apply Finset.sum_congr rfl
   intro q _
-  simp only [coeff, Bool.false_eq_true, if_false, if_true, mul_one]
+  simp only [coeff, Bool.false_eq_true, ite_false, ite_true, mul_one]
 
 theorem prepared (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim off n cb)
     (h : LayoutAt dim off n cb) :
@@ -751,8 +751,8 @@ theorem delta_amplitude (c : Ctx) (dim n : Nat) (p0 : Index) (hm : p0 ∈ indice
     simp [amplitude, ampCtx, Ctx.lookupAmp]
   rw [hamp, delta]
   by_cases h : p = p0
-  · rw [if_pos (by rw [h]), if_pos h]
-  · rw [if_neg (fun e ↦ h (encode_injective dim n p _ hp hm e)), if_neg h]
+  · rw [ite_eq_left (by rw [h]), ite_eq_left h]
+  · rw [ite_eq_right (fun e ↦ h (encode_injective dim n p _ hp hm e)), ite_eq_right h]
 
 /-- the family at the one-label amplitude is that label's basis vector, with the sign -/
 theorem family_delta (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim off n cb)
@@ -763,9 +763,9 @@ theorem family_delta (F : Nat) (c : Ctx) (dim off n cb : Nat) (hv : Values c dim
           (if phased then output else input) (fun _ ↦ false)) := by
   rw [family_vector F (ampCtx c (delta dim p0)) dim off n cb (values_amps c dim off n cb hv _)
     phased, Finset.sum_eq_single p0]
-  · rw [coeff, delta_amplitude c dim n p0 hm _ hm, if_pos rfl, one_mul]
+  · rw [coeff, delta_amplitude c dim n p0 hm _ hm, ite_eq_left rfl, one_mul]
   · intro p hp hne
-    rw [coeff, delta_amplitude c dim n p0 hm p hp, if_neg hne, zero_mul, zero_smul]
+    rw [coeff, delta_amplitude c dim n p0 hm p hp, ite_eq_right hne, zero_mul, zero_smul]
   · intro h; exact absurd hm h
 
 /-- THE CELLS TRIPLE FROM THE PLACED ROW ALONE: the row read at the Dirac amplitude of one
@@ -798,14 +798,14 @@ theorem cells_of_placed (F : Nat) (c : Ctx) (dim off n cb : Nat)
     exact hB _ (requires_of_layout (F + 1) cc dim off n cb hvc h)
   have hin : Ket.toVec gDefs (F + 1) cc dim (family false) = f_to_vec dim f := by
     rw [family_delta F c dim off n cb hv false (z, x) hm]
-    simp only [Bool.false_eq_true, if_false, one_smul]
+    simp only [Bool.false_eq_true, ite_false, one_smul]
     rw [input_basis (F + 1) _ dim off n cb (contextI_values cc dim off n cb hvc (z, x)) h z x
       (contextI_z _ _) (contextI_x _ _) hzlt]
     exact (f_to_vec_congr dim _ _ (hL f hf)).symm
   have hout : Ket.toVec gDefs (F + 1) cc dim (family true) =
       comparisonPhase n (x % 2 ^ n) (x >>> n) • f_to_vec dim (lab off n cb z x) := by
     rw [family_delta F c dim off n cb hv true (z, x) hm]
-    simp only [if_true]
+    simp only [ite_true]
     rw [output_basis (F + 1) _ dim off n cb (contextI_values cc dim off n cb hvc (z, x)) h z x
       (contextI_z _ _) (contextI_x _ _) hzlt]
   have hA : AssertionHolds gDefs (F + 1) cc dim gCmpReq.assumes (outerOf dim f f) := by
@@ -844,28 +844,28 @@ theorem lab_of_facts (dim off n cb a b : Nat) (ha : a < 2 ^ n) (f : Nat → Bool
   unfold lab
   rw [pack_mod n a b ha, pack_shr n a b ha]
   by_cases hr : off ≤ q ∧ q < off + 3 * n
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     rcases (show (q - off) % 3 = 0 ∨ (q - off) % 3 = 1 ∨ (q - off) % 3 = 2 by omega) with
       h | h | h
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have := h0 ((q - off) / 3) (by omega)
       rwa [show off + 3 * ((q - off) / 3) = q by omega] at this
-    · rw [if_neg (by omega), if_pos h]
+    · rw [ite_eq_right (by omega), ite_eq_left h]
       have := h1 ((q - off) / 3) (by omega)
       rwa [show off + (3 * ((q - off) / 3) + 1) = q by omega] at this
-    · rw [if_neg (by omega), if_neg (by omega)]
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       have := h2 ((q - off) / 3) (by omega)
       rwa [show off + (3 * ((q - off) / 3) + 2) = q by omega] at this
-  · rw [if_neg hr]
+  · rw [ite_eq_right hr]
     by_cases hfl : q = off + 3 * n + 2
-    · rw [if_pos hfl, hfl, show off + 3 * n + 2 = off + (3 * n + 2) by omega]
+    · rw [ite_eq_left hfl, hfl, show off + 3 * n + 2 = off + (3 * n + 2) by omega]
       exact hflag
-    · rw [if_neg hfl]
+    · rw [ite_eq_right hfl]
       by_cases hrc : cb ≤ q ∧ q < cb + n
-      · rw [if_pos hrc]
+      · rw [ite_eq_left hrc]
         have := hrec (q - cb) (by omega)
         rwa [show cb + (q - cb) = q by omega] at this
-      · rw [if_neg hrc]
+      · rw [ite_eq_right hrc]
         exact (testBit_bitWord f dim q hq).symm
 
 #verify_clean channel

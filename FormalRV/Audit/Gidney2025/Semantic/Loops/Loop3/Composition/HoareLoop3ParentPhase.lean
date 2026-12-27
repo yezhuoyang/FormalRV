@@ -39,7 +39,7 @@ theorem encoded_wrap (bits p t b : Nat) (hp : p ≤ 2 ^ bits)
       Nat.testBit_eq_false_of_lt hbM]
   rw [Nat.mod_eq_of_lt (by omega : 2 ^ (bits + 1) - t < 2 ^ (bits + 1))]
   by_cases hsmall : b < t
-  · rw [if_pos hsmall, Nat.mod_eq_of_lt (by omega :
+  · rw [ite_eq_left hsmall, Nat.mod_eq_of_lt (by omega :
       2 ^ (bits + 1) - t + b < 2 ^ (bits + 1))]
     have hdiv : (2 ^ (bits + 1) - t + b) / 2 ^ bits = 1 :=
       Nat.div_eq_of_lt_le (by omega) (by omega)
@@ -49,7 +49,7 @@ theorem encoded_wrap (bits p t b : Nat) (hp : p ≤ 2 ^ bits)
   · have he : (2 ^ (bits + 1) - t + b) % 2 ^ (bits + 1) = b - t := by
       rw [show 2 ^ (bits + 1) - t + b = 2 ^ (bits + 1) + (b - t) by omega,
         Nat.add_mod_left, Nat.mod_eq_of_lt (by omega : b - t < 2 ^ (bits + 1))]
-    rw [if_neg hsmall, he]
+    rw [ite_eq_right hsmall, he]
     simp [wrap, Nat.testBit_eq_false_of_lt (by omega : b - t < 2 ^ bits)]
 
 def encoded (T : Tables) (v : String → Nat) (j k addr : Nat) : Nat :=

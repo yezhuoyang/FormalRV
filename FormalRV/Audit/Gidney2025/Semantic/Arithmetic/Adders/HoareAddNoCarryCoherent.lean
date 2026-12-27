@@ -253,13 +253,13 @@ theorem rev_pair (dim off J CB : Nat) (hcb : off + 3 * (J + 2) ≤ CB) (hcd : CB
           (outerOf dim (revFold off J (n + 1) f) (revFold off J (n + 1) g)) := by
       rw [ncCell_eq_maCells, revFold_succ, revFold_succ]
       by_cases hnJ : n < J
-      · rw [if_neg (by omega), revAct_int off J n hnJ, revAct_int off J n hnJ,
+      · rw [ite_eq_right (by omega), revAct_int off J n hnJ, revAct_int off J n hnJ,
           show J + 2 - 2 - n = J - n by omega]
         exact int_pair dim off (J - n) (CB + n) (by omega) (by omega) (by omega) (by omega) _ _
           hfrn hgrn (rev_release_int off J n F _ hf hnJ) (rev_release_int off J n G _ hg hnJ)
       · have hnJ' : n = J := by omega
         subst hnJ'
-        rw [if_pos (by omega), revAct_first, revAct_first]
+        rw [ite_eq_left (by omega), revAct_first, revAct_first]
         exact first_pair dim off (CB + n) (by omega) (by omega) (by omega) _ _ hfrn hgrn
           (rev_release_first off n F _ hf) (rev_release_first off n G _ hg)
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, c_eval_useq,

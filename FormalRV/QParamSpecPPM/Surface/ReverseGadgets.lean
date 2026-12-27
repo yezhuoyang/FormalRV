@@ -66,7 +66,7 @@ theorem materialize_source (gs : List GadgetDecl) (prog : Circ) (extra : List Ga
   unfold materialize at h
   by_cases bad : gs.any (fun d ↦ isRev d.name) = true
   · simp [bad] at h
-  · simp only [bad, Bool.false_eq_true, if_false] at h
+  · simp only [bad, Bool.false_eq_true, ite_false] at h
     cases hc : closeNames gs (prog :: gs.map (·.body)) (gs.length + 1) [] with
     | error e => simp [hc, Except.map] at h
     | ok names =>

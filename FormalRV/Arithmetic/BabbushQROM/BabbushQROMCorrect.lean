@@ -39,13 +39,13 @@ theorem leafCopyFrom_frame (sel : Nat) (word : Nat → Nat) (w : Nat) (f : Nat �
               seq (leafCopyFrom sel word w m) (Gate.CX sel (word m))
             else leafCopyFrom sel word w m) f p = f p
     by_cases hb : w.testBit m
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       show Gate.applyNat (Gate.CX sel (word m)) (Gate.applyNat (leafCopyFrom sel word w m) f) p = f p
       rw [Gate.applyNat_CX]
       have hpm : p ≠ word m := hp m (Nat.lt_succ_self _) hb
       rw [update_neq _ _ _ _ hpm]
       exact ih (fun j hj => hp j (Nat.lt_succ_of_lt hj))
-    · rw [if_neg hb]
+    · rw [ite_eq_right hb]
       exact ih (fun j hj => hp j (Nat.lt_succ_of_lt hj))
 
 /-- Value at `sel` itself: unchanged, provided `sel` is not a targeted word wire. -/
@@ -71,7 +71,7 @@ theorem leafCopyFrom_at_word (sel : Nat) (word : Nat → Nat) (w : Nat) (f : Nat
     by_cases hJm : J = m
     · -- J = m: this is the LAST layer, which fires (w.testBit m = hbit under J=m).
       subst hJm
-      rw [if_pos hbit]
+      rw [ite_eq_left hbit]
       show Gate.applyNat (Gate.CX sel (word J)) (Gate.applyNat (leafCopyFrom sel word w J) f) (word J) = _
       rw [Gate.applyNat_CX, update_eq]
       -- inner = f at (word J) and at sel, both untouched by the J-layer copy.
@@ -84,14 +84,14 @@ theorem leafCopyFrom_at_word (sel : Nat) (word : Nat → Nat) (w : Nat) (f : Nat
     · -- J < m: the m-layer (if it fires) targets word m ≠ word J, so frame through it.
       have hJm' : J < m := by omega
       by_cases hb : w.testBit m
-      · rw [if_pos hb]
+      · rw [ite_eq_left hb]
         show Gate.applyNat (Gate.CX sel (word m)) (Gate.applyNat (leafCopyFrom sel word w m) f) (word J) = _
         rw [Gate.applyNat_CX]
         have hne : word J ≠ word m := fun h => hJm (hinj J m (Nat.lt_succ_of_lt hJm') (Nat.lt_succ_self _) h)
         rw [update_neq _ _ _ _ hne]
         exact ih hJm' (fun a b ha hb => hinj a b (Nat.lt_succ_of_lt ha) (Nat.lt_succ_of_lt hb))
           (fun j hj => hsel j (Nat.lt_succ_of_lt hj))
-      · rw [if_neg hb]
+      · rw [ite_eq_right hb]
         exact ih hJm' (fun a b ha hb => hinj a b (Nat.lt_succ_of_lt ha) (Nat.lt_succ_of_lt hb))
           (fun j hj => hsel j (Nat.lt_succ_of_lt hj))
 

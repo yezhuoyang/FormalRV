@@ -41,8 +41,8 @@ theorem inverse_qft_phase_ladder_explicit_on_f_to_vec
   rw [f_to_vec_H_uc_eval n target h_target]
   congr 1
   by_cases h : f target
-  · rw [if_pos h, if_pos h]; simp
-  · rw [if_neg h, if_neg h]; simp
+  · rw [ite_eq_left h, ite_eq_left h]; simp
+  · rw [ite_eq_right h, ite_eq_right h]; simp
 
 theorem countdown_output_zero (n : Nat) (f : Nat → Bool) :
     countdown_output n 0 f = f_to_vec n f := rfl
@@ -276,7 +276,7 @@ theorem cumulative_extra_phase_succ (n k : Nat) (f : Nat → Bool) :
 the value at position `n`. -/
 theorem extra_bit_update_lt (n k : Nat) (hk : k < n) (f : Nat → Bool) (b : Bool) :
     update f k b n = f n := by
-  unfold update; rw [if_neg (by omega)]
+  unfold update; rw [ite_eq_right (by omega)]
 
 /-- **Cumulative extra phase update-branch lemma**: updating position
 `k < n` doesn't change the cumulative extra phase product over targets
@@ -291,7 +291,7 @@ theorem cumulative_extra_phase_update_branch
   rw [Finset.mem_range] at ht
   have htk : t ≠ k := by omega
   rw [extra_bit_update_lt n k hk f b]
-  rw [show update f k b t = f t from by unfold update; rw [if_neg htk]]
+  rw [show update f k b t = f t from by unfold update; rw [ite_eq_right htk]]
 
 /-- **HEADLINE: Countdown output dimension split.** For `k ≤ n`, the
 `(n+1)`-qubit countdown output factors as a cumulative-extra-phase
@@ -357,12 +357,12 @@ theorem swapBits_left (f : Nat → Bool) (a b : Nat) :
 /-- `swapBits f a b b = f a` (when `a ≠ b`). -/
 theorem swapBits_right (f : Nat → Bool) (a b : Nat) (hab : a ≠ b) :
     swapBits f a b b = f a := by
-  unfold swapBits; rw [if_neg (Ne.symm hab), if_pos rfl]
+  unfold swapBits; rw [ite_eq_right (Ne.symm hab), ite_eq_left rfl]
 
 /-- `swapBits f a b i = f i` when `i ∉ {a, b}`. -/
 theorem swapBits_other (f : Nat → Bool) (a b i : Nat) (hia : i ≠ a) (hib : i ≠ b) :
     swapBits f a b i = f i := by
-  unfold swapBits; rw [if_neg hia, if_neg hib]
+  unfold swapBits; rw [ite_eq_right hia, ite_eq_right hib]
 
 /-- **Partial-reversal invariant.** Starting from index `k`,
 `applySwapsFrom n k f` reverses positions in `[k, n-1-k]` (and leaves
@@ -380,23 +380,23 @@ theorem applySwapsFrom_apply_region (n : Nat) :
     · rw [applySwapsFrom_step n k f hk_lt]
       rw [ih (n - 2 * (k+1)) (by omega) (k+1) rfl (swapBits f k (n-1-k)) i]
       by_cases hi_eq_k : i = k
-      · rw [hi_eq_k, if_neg (by omega : ¬(k + 1 ≤ k ∧ k ≤ n - 1 - (k+1))),
-            swapBits_left, if_pos (by omega : k ≤ k ∧ k ≤ n - 1 - k)]
+      · rw [hi_eq_k, ite_eq_right (by omega : ¬(k + 1 ≤ k ∧ k ≤ n - 1 - (k+1))),
+            swapBits_left, ite_eq_left (by omega : k ≤ k ∧ k ≤ n - 1 - k)]
       · by_cases hi_eq_nk : i = n - 1 - k
-        · rw [hi_eq_nk, if_neg (by omega : ¬(k + 1 ≤ n - 1 - k ∧ n - 1 - k ≤ n - 1 - (k+1)))]
+        · rw [hi_eq_nk, ite_eq_right (by omega : ¬(k + 1 ≤ n - 1 - k ∧ n - 1 - k ≤ n - 1 - (k+1)))]
           rw [swapBits_right f k (n-1-k) (by omega : k ≠ n - 1 - k)]
-          rw [if_pos (by omega : k ≤ n - 1 - k ∧ n - 1 - k ≤ n - 1 - k)]
+          rw [ite_eq_left (by omega : k ≤ n - 1 - k ∧ n - 1 - k ≤ n - 1 - k)]
           rw [show n - 1 - (n - 1 - k) = k from by omega]
         · by_cases hi_inner : k + 1 ≤ i ∧ i ≤ n - 1 - (k+1)
-          · rw [if_pos hi_inner]
+          · rw [ite_eq_left hi_inner]
             rw [swapBits_other f k (n-1-k) (n-1-i) (by omega) (by omega)]
-            rw [if_pos (by omega : k ≤ i ∧ i ≤ n - 1 - k)]
-          · rw [if_neg hi_inner, swapBits_other f k (n-1-k) i hi_eq_k hi_eq_nk]
-            rw [if_neg (by omega : ¬(k ≤ i ∧ i ≤ n - 1 - k))]
+            rw [ite_eq_left (by omega : k ≤ i ∧ i ≤ n - 1 - k)]
+          · rw [ite_eq_right hi_inner, swapBits_other f k (n-1-k) i hi_eq_k hi_eq_nk]
+            rw [ite_eq_right (by omega : ¬(k ≤ i ∧ i ≤ n - 1 - k))]
     · rw [applySwapsFrom_base n k f hk_lt]
       by_cases h_then : k ≤ i ∧ i ≤ n - 1 - k
-      · rw [if_pos h_then, ← (show i = n - 1 - i from by omega)]
-      · rw [if_neg h_then]
+      · rw [ite_eq_left h_then, ← (show i = n - 1 - i from by omega)]
+      · rw [ite_eq_right h_then]
 
 
 end FormalRV.SQIRPort

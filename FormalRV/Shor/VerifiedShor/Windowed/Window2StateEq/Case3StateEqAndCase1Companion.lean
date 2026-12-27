@@ -88,7 +88,7 @@ theorem toyWindow2Case3Gate_state_eq
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   -- Now q ≠ b0Idx, q ≠ b1Idx, q ≠ flagIdx.
   -- Simplify the RHS to `cuccaro_input_F 2 false 0 acc' q`.
   have h_rhs :
@@ -121,7 +121,7 @@ theorem toyWindow2Case3Gate_state_eq
           hbits hN_pos hN hN2 hacc h_flag_lo h_flag_ne_1 h_flag_lt_dim
           h_b0_hi h_b1_hi h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag]
     unfold cuccaro_input_F
-    rw [if_pos (by omega : (1 : Nat) < 2)]
+    rw [ite_eq_left (by omega : (1 : Nat) < 2)]
   -- Case q = 0 is excluded since q ≠ flagIdx = 0.
   by_cases hq_0 : q = 0
   · subst hq_0
@@ -230,7 +230,7 @@ theorem toyWindow2Case1Gate_readVal
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   rw [h_F1_b0, h_F1_b1, h_F1_flag]
   simp only [Bool.false_xor]
   rw [FormalRV.Framework.update_idem]
@@ -320,7 +320,7 @@ theorem toyWindow2Case1Gate_aboveLayoutFalse
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   rw [h_F1_b0, h_F1_b1, h_F1_flag]
   simp only [Bool.and_self, Bool.false_xor, Bool.not_false]
   -- Merge the double update on b1Idx via update_idem.

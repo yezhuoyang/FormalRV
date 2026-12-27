@@ -74,7 +74,7 @@ theorem seqWriter_hpres_has_teeth :
       have hmul : bandProj 1 [0] (fun _ => false) * f_to_vec 1 f1 = 0 := by
         rw [bandProj_mul_f_to_vec 1 [0] (fun _ => false) f1
           (by intro w hw; simp at hw; omega)]
-        refine if_neg ?_
+        refine ite_eq_right ?_
         intro hall
         have h0 := hall (0, 0) (by simp [List.zipIdx])
         simp [hf1zero] at h0

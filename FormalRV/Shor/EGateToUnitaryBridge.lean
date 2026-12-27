@@ -86,12 +86,12 @@ theorem measReset_basis (dim q : Nat) (hq : q < dim) (f : Nat → Bool) :
       proj_true_on_f_to_vec dim q hq, proj_false_on_f_to_vec dim q hq]
   by_cases hfq : f q = true
   · -- bit is 1: outcome-1 branch survives; X resets it to 0, outcome-0 branch vanishes.
-    rw [if_pos hfq, if_pos hfq, Matrix.zero_mul, add_zero,
+    rw [ite_eq_left hfq, ite_eq_left hfq, Matrix.zero_mul, add_zero,
         f_to_vec_X_uc_eval dim q hq f, hfq]
     have : update f q (!true) = update f q false := by simp
     rw [this]
   · -- bit is 0: outcome-0 branch survives; the qubit is already |0⟩.
-    rw [if_neg hfq, if_neg hfq, Matrix.mul_zero, Matrix.zero_mul, zero_add]
+    rw [ite_eq_right hfq, ite_eq_right hfq, Matrix.mul_zero, Matrix.zero_mul, zero_add]
     have hf0 : f q = false := Bool.not_eq_true _ ▸ hfq
     have : update f q false = f := by rw [← hf0]; exact update_self f q
     rw [this]

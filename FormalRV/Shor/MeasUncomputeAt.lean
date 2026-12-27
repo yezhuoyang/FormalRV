@@ -365,7 +365,7 @@ theorem unaryQROMAt_selects_word (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
     · have hidx : decodeReg (fun i => addrBase + i) d f
           + (if f (addrBase + d) = true then 2 ^ d else 0)
           = 2 ^ d + decodeReg (fun i => addrBase + i) d f := by
-        rw [if_pos hb]; omega
+        rw [ite_eq_left hb]; omega
       rw [hidx, ← Nat.add_assoc, hb]
       simp only [Bool.and_true, Bool.not_true, Bool.and_false, Bool.false_and,
                  Bool.xor_false]
@@ -373,7 +373,7 @@ theorem unaryQROMAt_selects_word (pos : Nat → Nat) (W : Nat) (T : Nat → Nat)
       have hidx : decodeReg (fun i => addrBase + i) d f
           + (if f (addrBase + d) = true then 2 ^ d else 0)
           = decodeReg (fun i => addrBase + i) d f := by
-        rw [if_neg hb]; omega
+        rw [ite_eq_right hb]; omega
       rw [hidx, hbf]
       simp only [Bool.and_false, Bool.false_and, Bool.xor_false, Bool.not_false,
                  Bool.and_true]

@@ -321,9 +321,9 @@ theorem veval_singleF {vgs : List VGadget}
       | some vg =>
           dsimp only
           by_cases hl : vg.params.length = args.length
-          · rw [if_pos hl, if_pos hl]
+          · rw [ite_eq_left hl, ite_eq_left hl]
             exact congrFun (veval_singleF hvgs fuel _ _ (hvgs name vg hvg)) s
-          · rw [if_neg hl, if_neg hl]
+          · rw [ite_eq_right hl, ite_eq_right hl]
 
 theorem vcallAlg_singleF {vgs : List VGadget}
     (hvgs : ∀ (name : String) (vg : VGadget), vgs.find? (fun g ↦ g.name == name) = some vg →
@@ -340,9 +340,9 @@ theorem vcallAlg_singleF {vgs : List VGadget}
       | some vg =>
           dsimp only
           by_cases hl : vg.params.length = args.length
-          · rw [if_pos hl, if_pos hl]
+          · rw [ite_eq_left hl, ite_eq_left hl]
             exact congrFun (veval_singleF hvgs n _ _ (hvgs name vg hvg)) s
-          · rw [if_neg hl, if_neg hl]
+          · rw [ite_eq_right hl, ite_eq_right hl]
 
 /-! ## §3. The calls over the one family -/
 

@@ -94,7 +94,7 @@ theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
     have hp : emPN rb cb7 n x = x := by
       unfold emPN
       rw [setRegN_zero_self (fun S hS ↦ by
-          rw [testBit_setRegN, if_neg (by omega)]; exact (cells_zeroBand.mp hcb) S hS),
+          rw [testBit_setRegN, ite_eq_right (by omega)]; exact (cells_zeroBand.mp hcb) S hS),
         setRegN_zero_self (fun S hS ↦ (cells_zeroBand.mp hr) S hS)]
     rw [← a7 x hx, hp]
   have q7 : ∀ x q, (emQN xw rb cb7 n x).testBit q = if cb7 ≤ q ∧ q < cb7 + n then
@@ -124,13 +124,13 @@ theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
       obtain ⟨_, h8c⟩ := cells_append.mp h78
       refine cells_append.mpr ⟨cells_append.mpr ⟨?_, ?_⟩, ?_⟩
       · refine cells_zeroBand.mpr (fun i hi ↦ ?_)
-        rw [q7, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+        rw [q7, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
         exact (cells_zeroBand.mp h8c) i hi
       · refine cells_zeroBand.mpr (fun i hi ↦ ?_)
-        rw [q7, if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+        rw [q7, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
       · intro p hp
         have := hZ p hp
-        rw [q7, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+        rw [q7, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
         exact hz p hp
   refine ⟨fun w hw ↦ ?_, ?_, ?_, c_eval_psd_preserving C8 _ hρ7⟩
   · -- the exponent records: statement 8 keeps them, statement 7 copies the exponent band
@@ -140,7 +140,7 @@ theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
           (fun p hp ↦ List.mem_append_left _ (List.mem_append_left _ hp)) _ S7) w hw,
       marginal_of_wordAction (B := xw) (by omega) (by omega) L7 lt7 C7 hOK7
         (emQN xw rb cb7 n) h7 (fun x _ _ i hi ↦ by
-          rw [q7, if_pos (by omega)]; congr 1; omega) ρ hρL7 w hw]
+          rw [q7, ite_eq_left (by omega)]; congr 1; omega) ρ hρL7 w hw]
   · apply cells_of_wordAction (L8 ++ zeroBandCells xw n ++ Zc) _
       (fit_app (fit_app lt8 ltE) hZlt) (fit_app ltE hZlt) C8 (roQN ab cb8 RW) _ _
       (c_eval C7 ρ) hρ7 S7

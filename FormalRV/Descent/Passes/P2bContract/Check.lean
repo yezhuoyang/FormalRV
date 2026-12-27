@@ -113,8 +113,8 @@ theorem winOK_of_b : ∀ (F : Nat) (env : VarEnv) (off cv av : Nat) (W : List Na
         simp only [winOKB] at h
         simp only [WinOK]
         split
-        · rename_i hp; simp only [hp, if_true] at h; exact ih _ _ _ _ _ _ h
-        · rename_i hp; simp only [hp, Bool.false_eq_true, if_false] at h; exact ih _ _ _ _ _ _ h
+        · rename_i hp; simp only [hp, ite_true] at h; exact ih _ _ _ _ _ _ h
+        · rename_i hp; simp only [hp, Bool.false_eq_true, ite_false] at h; exact ih _ _ _ _ _ _ h
     | forRange v lo hi b =>
         simp only [winOKB, List.all_eq_true, List.mem_range] at h
         exact fun k hk ↦ ih _ _ _ _ _ _ (h k hk)
@@ -238,8 +238,8 @@ theorem progOK_of_b {anc : GExpr} {W : List Nat} {Fw Fs : Nat} (hgs : GadgetsOK 
         simp only [callOK, Bool.and_eq_true] at hc
         simp only [ProgOK]
         split
-        · rename_i hp; simp only [hp, if_true] at h; exact ih _ _ _ hc.1 h
-        · rename_i hp; simp only [hp, Bool.false_eq_true, if_false] at h; exact ih _ _ _ hc.2 h
+        · rename_i hp; simp only [hp, ite_true] at h; exact ih _ _ _ hc.1 h
+        · rename_i hp; simp only [hp, Bool.false_eq_true, ite_false] at h; exact ih _ _ _ hc.2 h
     | forRange v lo hi b =>
         simp only [progOKB, List.all_eq_true, List.mem_range] at h
         simp only [callOK] at hc

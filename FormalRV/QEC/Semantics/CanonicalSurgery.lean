@@ -84,7 +84,7 @@ theorem bare_left (R : Matrix d d ℂ) (b : Bool) :
   rw [connection_left]
   cases b <;> simp only [projHalf_norm, sgn_false, sgn_true, Matrix.add_mul,
     Matrix.smul_mul, Matrix.one_mul, Matrix.add_kronecker, Matrix.smul_kronecker,
-    Bool.false_eq_true, if_false, if_true] <;> module
+    Bool.false_eq_true, ite_false, ite_true] <;> module
 
 theorem bare_right (R : Matrix d d ℂ) (b : Bool) :
     (R ⊗ₖ plusState) * projHalf ((1 : Matrix d d ℂ) ⊗ₖ X1) b =
@@ -92,7 +92,7 @@ theorem bare_right (R : Matrix d d ℂ) (b : Bool) :
   rw [connection_right]
   cases b <;> simp only [projHalf_norm, sgn_false, sgn_true, Matrix.mul_add,
     Matrix.mul_smul, Matrix.mul_one, Matrix.add_kronecker, Matrix.smul_kronecker,
-    Bool.false_eq_true, if_false, if_true] <;> module
+    Bool.false_eq_true, ite_false, ite_true] <;> module
 
 /-- Prepared `|+⟩` fixes the bare-check outcome and leaves exactly the source projector. -/
 theorem mergeBranch_eq (P ρ : Matrix d d ℂ) (connection bare : Bool) :
@@ -102,7 +102,7 @@ theorem mergeBranch_eq (P ρ : Matrix d d ℂ) (connection bare : Bool) :
   simp only [bigProj_cons, bigProj_nil_left, Matrix.mul_one]
   rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc
     (projHalf ((1 : Matrix d d ℂ) ⊗ₖ X1) bare), bare_left]
-  cases bare <;> simp only [Bool.false_eq_true, if_false, if_true, Matrix.mul_zero,
+  cases bare <;> simp only [Bool.false_eq_true, ite_false, ite_true, Matrix.mul_zero,
     Matrix.zero_mul]
   rw [← Matrix.mul_assoc, connection_left, ← Matrix.mul_assoc, connection_right, bare_right]
   rfl
@@ -130,8 +130,8 @@ Hermitian involution `P`, the right side is its physical projective measurement 
 -/
 theorem run_eq_source (P ρ : Matrix d d ℂ) (b : Bool) :
     run P ρ b = projHalf P b * ρ * projHalf P b := by
-  simp only [run, Fintype.sum_bool, mergeBranch_eq, if_true, splitBranch_zero,
-    Bool.xor_false, Bool.false_eq_true, if_false, splitBranch_tensor]
+  simp only [run, Fintype.sum_bool, mergeBranch_eq, ite_true, splitBranch_zero,
+    Bool.xor_false, Bool.false_eq_true, ite_false, splitBranch_tensor]
   module
 
 /-- A fresh check ancilla controls the measured observable, independently of code geometry. -/
@@ -209,7 +209,7 @@ theorem extractCheck_eq (P ρ : Matrix d d ℂ) (hP : P.conjTranspose = P) (b : 
     discardAncilla_add, discardAncilla_tensor, Matrix.mul_assoc, check_coefficient]
   simp only [projHalf_norm, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul,
     Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
-  cases b <;> simp only [sgn_false, sgn_true, Bool.false_eq_true, if_false, if_true] <;>
+  cases b <;> simp only [sgn_false, sgn_true, Bool.false_eq_true, ite_false, ite_true] <;>
     module
 
 /-- With a Z-prepared check ancilla the controlled interaction does nothing to the data.
@@ -277,7 +277,7 @@ theorem extractCheck_fixed (S ρ : Matrix d d ℂ) (hS : S.conjTranspose = S)
   rw [extractCheck_eq S ρ hS]
   simp only [projHalf_norm, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul,
     Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, hleft, hright]
-  cases b <;> simp only [sgn_false, sgn_true, Bool.false_eq_true, if_false, if_true] <;>
+  cases b <;> simp only [sgn_false, sgn_true, Bool.false_eq_true, ite_false, ite_true] <;>
     module
 
 /-- A centralizing Pauli measurement preserves membership in the parent code space. -/
@@ -307,10 +307,10 @@ theorem parentCheck_after_merge (P S ρ : Matrix d d ℂ) (connection bare outco
   have hfixed := source_branch_stabilized P S ρ connection hleft hright hcomm
   apply extractCheck_fixed _ _ hh
   · rw [mergeBranch_eq]
-    cases bare <;> simp only [Bool.false_eq_true, if_false, if_true, Matrix.mul_zero,
+    cases bare <;> simp only [Bool.false_eq_true, ite_false, ite_true, Matrix.mul_zero,
       ← Matrix.mul_kronecker_mul, Matrix.one_mul, hfixed.1]
   · rw [mergeBranch_eq]
-    cases bare <;> simp only [Bool.false_eq_true, if_false, if_true, Matrix.zero_mul,
+    cases bare <;> simp only [Bool.false_eq_true, ite_false, ite_true, Matrix.zero_mul,
       ← Matrix.mul_kronecker_mul, Matrix.mul_one, hfixed.2]
 
 /-- A finite sequence of parent stabilizer checks, using fresh check ancillas and forgetting
@@ -335,7 +335,7 @@ theorem extractParents_merge (parents : List (Matrix d d ℂ)) (P ρ : Matrix d 
     simp only [extractParents,
       parentCheck_after_merge P S ρ connection bare false hs.1 hs.2.1 hs.2.2.1 hs.2.2.2,
       parentCheck_after_merge P S ρ connection bare true hs.1 hs.2.1 hs.2.2.1 hs.2.2.2,
-      Bool.false_eq_true, if_false, if_true, add_zero]
+      Bool.false_eq_true, ite_false, ite_true, add_zero]
     exact ih (fun T hT ↦ hparents T (List.mem_cons_of_mem S hT))
 
 /-- The local compiler circuit with all parent-code syndrome checks between merge and split. -/
@@ -452,7 +452,7 @@ theorem forgetMergedRound_tensor (parents : List (Matrix d d ℂ)) (P ρ : Matri
     extractParents_merge parents P ρ connection bare hparents
   simp only [forgetMergedRound, extractMergedChecks_tensor P ρ hP, hclean]
   simp only [Fintype.sum_bool, mergeBranch_eq,
-    Bool.false_eq_true, if_false, if_true, zero_add, forgetSource, sourceBranch,
+    Bool.false_eq_true, ite_false, ite_true, zero_add, forgetSource, sourceBranch,
     Matrix.add_kronecker]
   exact add_comm _ _
 

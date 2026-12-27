@@ -81,9 +81,9 @@ theorem keyBranch_marginal {dim : Nat} {ι : Type} (ws K : List Nat) (hws : ∀ 
   have pj := key_pattern_iff ws (labelOf dim j) m hm
   by_cases hmm : m = m'
   · subst hmm
-    rw [if_pos (pi.mpr hi), if_pos (pj.mpr hj), if_pos rfl]
+    rw [ite_eq_left (pi.mpr hi), ite_eq_left (pj.mpr hj), ite_eq_left rfl]
     simp
-  · rw [if_neg (fun h ↦ hmm ((pi.mp h).symm.trans hi)), if_neg hmm]
+  · rw [ite_eq_right (fun h ↦ hmm ((pi.mp h).symm.trans hi)), ite_eq_right hmm]
     simp
 
 /-! ### Classical records -/
@@ -217,11 +217,11 @@ theorem branch_of_parts (Y : Nat → DensityMat dim)
   rw [Finset.sum_eq_single ⟨m'', hm''⟩]
   · have := hY m'' hm'' m'' hm''
     unfold keyBranch at this
-    rw [this, if_pos rfl]
+    rw [this, ite_eq_left rfl]
   · intro m _ hne
     have := hY m.val m.isLt m'' hm''
     unfold keyBranch at this
-    rw [this, if_neg (fun h ↦ hne (Fin.ext h.symm))]
+    rw [this, ite_eq_right (fun h ↦ hne (Fin.ext h.symm))]
   · intro hn
     exact absurd (Finset.mem_univ _) hn
 
@@ -310,11 +310,11 @@ theorem keyL_append (W N : List Nat) (f : Nat → Bool) :
   rw [List.length_append] at hj
   rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ h1]
   by_cases hjw : j < W.length
-  · rw [if_pos hjw]
+  · rw [ite_eq_left hjw]
     unfold keyL
     rw [testBit_bitWord _ _ _ hjw]
     simp only [List.getD_eq_getElem?_getD, List.getElem?_append_left hjw]
-  · rw [if_neg hjw]
+  · rw [ite_eq_right hjw]
     unfold keyL
     rw [testBit_bitWord _ _ _ (by omega)]
     simp only [List.getD_eq_getElem?_getD,
@@ -408,12 +408,12 @@ theorem stage_branch (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → �
     rw [map_sum]
     change ∑ k : Fin (2 ^ N.length), keyBranch dim W n (Y m k.val) = _
     by_cases h : n = m
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       refine Finset.sum_congr rfl (fun k _ ↦ ?_)
-      rw [hYW m hm k.val k.isLt n hn, if_pos h]
-    · rw [if_neg h]
+      rw [hYW m hm k.val k.isLt n hn, ite_eq_left h]
+    · rw [ite_eq_right h]
       refine Finset.sum_eq_zero (fun k _ ↦ ?_)
-      rw [hYW m hm k.val k.isLt n hn, if_neg h]
+      rw [hYW m hm k.val k.isLt n hn, ite_eq_right h]
   have hsum : c_eval C rho = ∑ m : Fin (2 ^ W.length), c_eval C (sig m.val) := by
     conv_lhs => rw [sum_branches W rho I.cl]
     rw [c_eval_finset_sum]

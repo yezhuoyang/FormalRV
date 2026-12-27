@@ -328,10 +328,10 @@ theorem pplCW_cost (wb ws Wv tv F : Nat) (eenv lenv : List (String × Nat)) (aen
       rw [hT]; congr 1; simp [nexpr_eval]
     by_cases hb : Nat.testBit C (Wv - 1 - k)
     · rw [FormalRV.QParam.elab_ite_true pplG aenv (F+1) _ (by rw [hev, hb]) _ _,
-          FormalRV.QParam.elab_X, if_pos hb]
+          FormalRV.QParam.elab_X, ite_eq_left hb]
       rfl
     · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using hb) _ _,
-          FormalRV.QParam.elab_skip, if_neg hb]
+          FormalRV.QParam.elab_skip, ite_eq_right hb]
       rfl
   rw [cost_call_forRange_sum eenv lenv (F+2) hfind _ (m := MapExpr.idM) rfl rfl
         (hbody wb ws Wv tv eenv aenv)
@@ -459,10 +459,10 @@ theorem pplWF_cost (ct wb ws Wv tv mv F : Nat) (eenv lenv : List (String × Nat)
       rw [hT]; congr 1; simp [nexpr_eval]
     by_cases hb : Nat.testBit C (Wv - 1 - k)
     · rw [FormalRV.QParam.elab_ite_true pplG aenv (F+1) _ (by rw [hev, hb]) _ _,
-          FormalRV.QParam.elab_CX, if_pos hb]
+          FormalRV.QParam.elab_CX, ite_eq_left hb]
       rfl
     · rw [FormalRV.QParam.elab_ite_false pplG aenv (F+1) _ (by rw [hev]; simpa using hb) _ _,
-          FormalRV.QParam.elab_skip, if_neg hb]
+          FormalRV.QParam.elab_skip, ite_eq_right hb]
       rfl
   rw [cost_call_forRange_sum eenv lenv (F+2) hfind _ (m := MapExpr.idM) rfl rfl
         (hbody ct wb ws Wv tv mv eenv aenv)

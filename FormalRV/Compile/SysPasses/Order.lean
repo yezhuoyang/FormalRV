@@ -66,7 +66,7 @@ theorem covers_upd (st : St C) (pre : List (Ev C)) (b : Ev C) (h : Covers st pre
   rcases ha with ha | rfl
   · have := h a ha c w hw
     cases w <;> simp only [upd] <;> split_ifs <;> simp_all <;> omega
-  · cases w <;> simp only [upd, hw, if_true, Bool.false_eq_true, if_false] <;> exact Nat.le_max_right _ _
+  · cases w <;> simp only [upd, hw, ite_true, Bool.false_eq_true, ite_false] <;> exact Nat.le_max_right _ _
 
 /-- The checker's verdict, from a state that covers the operations before the sequence. -/
 theorem check_sound_from (st : St C) (pre : List (Ev C)) (hcov : Covers st pre) :
@@ -86,10 +86,10 @@ theorem check_sound_from (st : St C) (pre : List (Ev C)) (hcov : Covers st pre) 
         cases wa
         · have hwb : wb = true := by simpa using hw
           have := hk.2 hwb
-          simp only [Bool.false_eq_true, if_false] at hcov'
+          simp only [Bool.false_eq_true, ite_false] at hcov'
           omega
         · have := hk.1
-          simp only [if_true] at hcov'
+          simp only [ite_true] at hcov'
           omega
       obtain ⟨h1, h2⟩ := ih (upd st b) (pre ++ [b]) (covers_upd st pre b hcov) hrest
       refine ⟨?_, ?_⟩

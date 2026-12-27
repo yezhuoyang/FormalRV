@@ -43,8 +43,8 @@ theorem loaded_index_congr (dim we wm n es ss rb tOff : Nat) (T : Nat → Nat)
   unfold loadedAddAction
   rw [hd es we hE, hd ss wm hS, hd rb n hR]
   by_cases ht : rb ≤ q ∧ q < rb + n
-  · rw [if_pos ht, if_pos ht]
-  · rw [if_neg ht, if_neg ht, hb q hq]
+  · rw [ite_eq_left ht, ite_eq_left ht]
+  · rw [ite_eq_right ht, ite_eq_right ht, hb q hq]
 
 /-- Source bands disjoint from the target make the loaded physical action injective.
 The proof cancels the same modular translation after reading its preserved address. -/
@@ -86,7 +86,7 @@ theorem loaded_index_injective (dim we wm n es ss rb tOff : Nat) (T : Nat → Na
     rw [hr] at hf
     simpa only [Nat.add_sub_of_le ht.1] using hf.symm.trans hg
   · have h := hb q hq
-    simpa only [loadedAddAction, ht, if_false] using h
+    simpa only [loadedAddAction, ht, ite_false] using h
 
 /-- The existing loaded action, represented on the framework's finite basis indices. -/
 def loadedIndex (dim we wm n es ss rb tOff : Nat) (T : Nat → Nat) :
@@ -151,10 +151,10 @@ theorem loaded_write_target (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
   unfold loadedAddAction
   rw [hd es we he, hd ss wm hs, hr, Nat.mod_add_mod]
   by_cases ht : rb ≤ q ∧ q < rb + n
-  · rw [if_pos ht]
+  · rw [ite_eq_left ht]
     simpa only [Nat.one_mul, Nat.add_sub_of_le ht.1] using
       (writeBits_stride_at rb 1 _ (by omega) n bg (q - rb) (by omega)).symm
-  · rw [if_neg ht, writeBits_stride_off rb 1 x n bg q (by
+  · rw [ite_eq_right ht, writeBits_stride_off rb 1 x n bg q (by
       intro k hk hh
       exact ht (by omega)),
       writeBits_stride_off rb 1 _ n bg q (by

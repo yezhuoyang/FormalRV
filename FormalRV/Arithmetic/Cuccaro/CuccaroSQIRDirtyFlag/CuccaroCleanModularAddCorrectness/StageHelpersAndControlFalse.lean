@@ -90,7 +90,7 @@ theorem sqir_style_controlledModAddConst_candidate_control_false_state_eq
   rw [sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun bits N x hbits hN_pos hN hx]
   -- Stage 3: condSub with input[1]=false → full_adder → identity on F.
   have h_F_at_1 : cuccaro_input_F 2 false 0 x 1 = false := by
-    unfold cuccaro_input_F; rw [if_pos (by omega : (1 : Nat) < 2)]
+    unfold cuccaro_input_F; rw [ite_eq_left (by omega : (1 : Nat) < 2)]
   have h_flag_distinct : ∀ i, i < bits → (1 : Nat) ≠ 2 + 2 * i + 2 := fun i _ => by omega
   have h_flag_out : (1 : Nat) < 2 ∨ 2 + 2 * bits + 1 ≤ 1 := Or.inl (by omega)
   have h_stage3 : Gate.applyNat (sqir_conditionalSubConstGate bits 2 N 1)

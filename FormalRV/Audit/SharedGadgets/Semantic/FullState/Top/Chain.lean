@@ -104,21 +104,21 @@ theorem top_pre_fix {dim bits cm N pb wb acc add az nZ xw rb ctrl n MR : Nat}
   have hU := fun q ↦ topU4_bit bits N pb wb xw n ctrl e j j' q
   unfold maPreN maClrN
   rw [setRegN_zero_self (fun S hS ↦ by
-      rw [testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg (by omega),
-        testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg (by omega), hU,
-        if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]),
+      rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega),
+        testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega), hU,
+        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]),
     setRegN_self (fun S hS ↦ by
-      rw [show S = 0 by omega, Nat.add_zero, testBit_setRegN, if_neg (by omega),
-        testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg (by omega), hU,
-        if_pos (by omega)]; rfl),
+      rw [show S = 0 by omega, Nat.add_zero, testBit_setRegN, ite_eq_right (by omega),
+        testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega), hU,
+        ite_eq_left (by omega)]; rfl),
     setRegN_zero_self (fun S hS ↦ by
-      rw [testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg (by omega), hU,
-        if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]),
+      rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega), hU,
+        ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]),
     setRegN_zero_self (fun S hS ↦ by
-      rw [testBit_setRegN, if_neg (by omega), hU, if_neg (by omega), if_neg (by omega),
-        if_neg (by omega), if_neg (by omega)]),
+      rw [testBit_setRegN, ite_eq_right (by omega), hU, ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_right (by omega), ite_eq_right (by omega)]),
     setRegN_zero_self (fun S hS ↦ by
-      rw [hU, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)])]
+      rw [hU, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)])]
 
 #verify_clean top_pre_fix
 
@@ -187,7 +187,7 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
   have hU := fun (x : (Nat × Nat) × Nat) q ↦ topU4_bit bits N pb wb xw n ctrl x.2 x.1.1 x.1.2 q
   have lt4 : ∀ x, u4 x < 2 ^ dim := fun x ↦ lt_of_bits (fun q hq ↦ by
     simp only [hu4d]
-    rw [hU, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)])
+    rw [hU, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)])
   -- statement 5
   have hmp : ∀ x ∈ GERunway.ixSet cm n, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
     fun x _ ↦ ⟨lt4 x, hfix5 x.2 x.1.1 x.1.2⟩
@@ -255,19 +255,19 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
     intro x v' p hp
     rw [hL6false p hp]
     have hq := hL6pos p hp
-    rw [testBit_setRegN, if_neg (by omega)]
+    rw [testBit_setRegN, ite_eq_right (by omega)]
     unfold topOut5
     rw [testBit_setRegN]
     split_ifs with h1
     · exact Nat.zero_testBit _
     · unfold meQN maClrN
-      rw [testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg (by omega),
-        testBit_setRegN, if_neg (by omega), testBit_setRegN]
+      rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega),
+        testBit_setRegN, ite_eq_right (by omega), testBit_setRegN]
       split_ifs with h2
       · exact Nat.zero_testBit _
-      · rw [testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg (by omega)]
+      · rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega)]
         simp only [hu4d]
-        rw [hU, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+        rw [hU, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   have hfix6 : cellsProj dim L6 * v6 = v6 := by
     simp only [v6, topV6, BandSup, Matrix.mul_sum, Matrix.mul_smul]
     refine Finset.sum_congr rfl (fun x _ ↦ ?_)

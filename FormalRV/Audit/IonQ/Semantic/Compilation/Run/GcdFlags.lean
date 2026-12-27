@@ -48,10 +48,10 @@ theorem seg_update_at {b n k : Nat} (hk : k < n) (a : Nat → Bool) (v : Bool) (
   funext u
   by_cases hu : u = b + k
   · subst hu
-    rw [update_eq, seg_at hk, if_pos rfl]
+    rw [update_eq, seg_at hk, ite_eq_left rfl]
   · rw [update_neq _ _ _ _ hu]
     by_cases hin : b ≤ u ∧ u < b + n
-    · rw [seg_in hin.1 hin.2, seg_in hin.1 hin.2, if_neg (by omega)]
+    · rw [seg_in hin.1 hin.2, seg_in hin.1 hin.2, ite_eq_right (by omega)]
     · rw [seg_out (by omega), seg_out (by omega)]
 
 section Six

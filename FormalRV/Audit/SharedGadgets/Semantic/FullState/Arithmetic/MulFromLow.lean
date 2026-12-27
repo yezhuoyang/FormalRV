@@ -42,7 +42,7 @@ theorem getRegN_setRegN_prefix {z b n v m : Nat} (hm : m ≤ n) :
   apply Nat.eq_of_testBit_eq; intro j
   simp only [testBit_getRegN, testBit_setRegN, Nat.testBit_mod_two_pow]
   by_cases hj : j < m
-  · rw [if_pos (show b ≤ b + j ∧ b + j < b + n by omega), Nat.add_sub_cancel_left]
+  · rw [ite_eq_left (show b ≤ b + j ∧ b + j < b + n by omega), Nat.add_sub_cancel_left]
   · simp [hj]
 
 /-! ### The row -/

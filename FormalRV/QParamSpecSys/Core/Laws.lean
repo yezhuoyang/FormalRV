@@ -112,16 +112,16 @@ theorem overSupply_entries_really_fail (P : SysParams) (env : String → Nat) (p
     | some have_ =>
         simp only [hd] at hkv
         by_cases hle : kv.2 ≤ have_
-        · simp only [hle, if_pos] at hkv; exact absurd hkv (by simp)
-        · simp only [hle, if_neg, not_false_iff] at hkv
+        · simp only [hle, ite_eq_left] at hkv; exact absurd hkv (by simp)
+        · simp only [hle, ite_eq_right, not_false_iff] at hkv
           cases hkv; exact hle
   · cases hd : declared ms kv.1 with
     | none => simp only [hd] at hkv; exact absurd hkv (by simp)
     | some have_ =>
         simp only [hd] at hkv
         by_cases hle : kv.2 ≤ have_
-        · simp only [hle, if_pos] at hkv; exact absurd hkv (by simp)
-        · simp only [hle, if_neg, not_false_iff] at hkv
+        · simp only [hle, ite_eq_left] at hkv; exact absurd hkv (by simp)
+        · simp only [hle, ite_eq_right, not_false_iff] at hkv
           cases hkv; exact hle
 
 /-! ## §3. Soundness — what `peak ≤ supply` actually buys.
@@ -190,13 +190,13 @@ private theorem filter_mono_sublist (P Q : Window → Bool) :
         fun b hb => h b (List.mem_cons_of_mem a hb)
       by_cases hp : P a = true
       · have hq : Q a = true := h a List.mem_cons_self hp
-        simp only [List.filter_cons, hp, hq, if_pos]
+        simp only [List.filter_cons, hp, hq, ite_eq_left]
         exact List.Sublist.cons₂ a (ih hrest)
-      · simp only [List.filter_cons, hp, if_neg, Bool.not_eq_true] at *
+      · simp only [List.filter_cons, hp, ite_eq_right, Bool.not_eq_true] at *
         by_cases hq : Q a = true
-        · simp only [hq, if_pos]
+        · simp only [hq, ite_eq_left]
           exact List.Sublist.cons a (ih hrest)
-        · simp only [hq, if_neg, Bool.not_eq_true]
+        · simp only [hq, ite_eq_right, Bool.not_eq_true]
           exact ih hrest
 
 /-- Sum over a sublist is no larger, on `Nat`. -/
@@ -291,7 +291,7 @@ theorem insertDesc_perm (le : α → α → Bool) (x : α) :
       simp only [insertDesc]
       by_cases h : le y x
       · simp [h]
-      · simp only [h, Bool.false_eq_true, if_false]
+      · simp only [h, Bool.false_eq_true, ite_false]
         exact (ih.cons y).trans (List.Perm.swap x y ys)
 
 theorem foldl_insertDesc_perm (le : α → α → Bool) :
@@ -330,14 +330,14 @@ theorem insertDesc_pairwise (le : α → α → Bool)
       obtain ⟨hy, hys⟩ := hp
       simp only [insertDesc]
       by_cases h : le y x
-      · simp only [h, if_true]
+      · simp only [h, ite_true]
         rw [List.pairwise_cons]
         refine ⟨?_, by rw [List.pairwise_cons]; exact ⟨hy, hys⟩⟩
         intro z hz
         rcases List.mem_cons.mp hz with rfl | hz'
         · exact h
         · exact htrans z y x (hy z hz') h
-      · simp only [h, Bool.false_eq_true, if_false]
+      · simp only [h, Bool.false_eq_true, ite_false]
         have hxy : le x y = true := by
           rcases htot x y with h1 | h1
           · exact h1

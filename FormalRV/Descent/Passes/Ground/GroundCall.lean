@@ -68,7 +68,7 @@ theorem inst_placed (genv : PPMGadgetEnv) (ae : ArrEnv) (f : Nat) (env : VarEnv)
   | none => rfl
   | some pg =>
     by_cases hlen : pg.params.length = as.length
-    · simp only [Option.bind_some, hlen, bne_self_eq_false, Bool.false_eq_true, if_false]
+    · simp only [Option.bind_some, hlen, bne_self_eq_false, Bool.false_eq_true, ite_false]
       cases inst genv ae f (pg.params.zip (as.map (fun e ↦ e.eval env ae)) ++ env) pg.body <;> rfl
     · simp [hlen]
 

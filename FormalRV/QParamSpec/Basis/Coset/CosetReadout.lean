@@ -136,10 +136,10 @@ theorem active_coset_index_iff (activeHigh : Bool)
           (writeBits (strideWires pBase 1 bits) ((if activeHigh then 0 else r') + i' * N) bg)) ↔
       r = r' ∧ i = i' ∧ j = j' := by
   cases activeHigh
-  · simpa only [Bool.false_eq_true, if_false, true_and] using
+  · simpa only [Bool.false_eq_true, ite_false, true_and] using
       two_cosets_index_iff dim bits cm N pBase wBase r 0 r' 0 i j i' j' bg hsep hfit hcap
         hr (by omega) hr' (by omega) hi hj hi' hj'
-  · simpa only [if_true, true_and] using
+  · simpa only [ite_true, true_and] using
       two_cosets_index_iff dim bits cm N pBase wBase 0 r 0 r' i j i' j' bg hsep hfit hcap
         (by omega) hr (by omega) hr' hi hj hi' hj'
 

@@ -44,15 +44,15 @@ theorem wireOp_mul_same (n : Nat) (w : Fin n) (U V : Matrix (Fin 2) (Fin 2) ℂ)
   rw [Matrix.mul_apply, sum_wireOp_left w U x]
   simp only [wireOp, Equiv.apply_symm_apply, Matrix.mul_apply, Fin.sum_univ_two]
   by_cases h : ∀ v, v ≠ w → x v = y v
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have h0 : ∀ c : Fin 2, (∀ v, v ≠ w → Function.update x w c v = y v) := fun c v hv ↦ by
       rw [Function.update_of_ne hv]; exact h v hv
-    rw [if_pos (h0 0), if_pos (h0 1)]
+    rw [ite_eq_left (h0 0), ite_eq_left (h0 1)]
     simp only [Function.update_self]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have h0 : ∀ c : Fin 2, ¬ (∀ v, v ≠ w → Function.update x w c v = y v) := fun c h2 ↦
       h (fun v hv ↦ by have := h2 v hv; rwa [Function.update_of_ne hv] at this)
-    rw [if_neg (h0 0), if_neg (h0 1)]
+    rw [ite_eq_right (h0 0), ite_eq_right (h0 1)]
     simp
 
 theorem wireOp_add (n : Nat) (w : Fin n) (U V : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -72,10 +72,10 @@ theorem wireOp_one (n : Nat) (w : Fin n) : wireOp n w 1 = 1 := by
   simp only [wireOp, Matrix.one_apply]
   by_cases hij : i = j
   · subst hij; simp
-  · rw [if_neg hij]
+  · rw [ite_eq_right hij]
     split
     · rename_i h
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hw
       apply hij
       apply bits.injective
@@ -403,17 +403,17 @@ theorem injections_cx (hA : A * A = 1) (hB : B * B = 1) (hAB : B * A = A * B) :
   have e1 : eigP B + injPhase true • eigM B =
       quad A B ![(1 - Complex.I) / 2, 0, (1 + Complex.I) / 2, 0] := by
     rw [eigP_quad_B, eigM_quad_B]
-    simp only [quad, injPhase, if_true, vec4_0, vec4_1, vec4_2, vec4_3]
+    simp only [quad, injPhase, ite_true, vec4_0, vec4_1, vec4_2, vec4_3]
     module
   have e2 : eigP A + injPhase true • eigM A =
       quad A B ![(1 - Complex.I) / 2, (1 + Complex.I) / 2, 0, 0] := by
     rw [eigP_quad_A, eigM_quad_A]
-    simp only [quad, injPhase, if_true, vec4_0, vec4_1, vec4_2, vec4_3]
+    simp only [quad, injPhase, ite_true, vec4_0, vec4_1, vec4_2, vec4_3]
     module
   have e3 : eigP (A * B) + injPhase false • eigM (A * B) =
       quad A B ![(1 + Complex.I) / 2, 0, 0, (1 - Complex.I) / 2] := by
     rw [eigP_quad_AB, eigM_quad_AB]
-    simp only [quad, injPhase, Bool.false_eq_true, if_false, vec4_0, vec4_1, vec4_2, vec4_3]
+    simp only [quad, injPhase, Bool.false_eq_true, ite_false, vec4_0, vec4_1, vec4_2, vec4_3]
     module
   rw [e1, e2, e3, quad_mul hA hB hAB, quad_mul hA hB hAB, cx_quad]
   apply quad_congr
@@ -524,7 +524,7 @@ theorem surgery_cx (hA : A * A = 1) (hB : B * B = 1) (hAB : B * A = A * B) (a b 
   rw [hG, cx_quad]
   cases a <;> cases b <;> cases e <;>
     simp only [Bool.xor_false, Bool.xor_true, Bool.not_false, Bool.not_true, Bool.false_eq_true,
-      Bool.true_eq_false, Bool.and_false, Bool.and_true, if_true, if_false,
+      Bool.true_eq_false, Bool.and_false, Bool.and_true, ite_true, ite_false,
       Matrix.one_mul, A_mul_quad hA, B_mul_quad hB hAB, quad_smul] <;>
     (apply quad_congr; funext k; fin_cases k <;> simp [vec4_2, vec4_3] <;> ring)
 
@@ -819,17 +819,17 @@ theorem injections_cz {A B : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} (hA : A * A
   have e1 : eigP B + injPhase true • eigM B =
       quad A B ![(1 - Complex.I) / 2, 0, (1 + Complex.I) / 2, 0] := by
     rw [eigP_quad_B, eigM_quad_B]
-    simp only [quad, injPhase, if_true, vec4_0, vec4_1, vec4_2, vec4_3]
+    simp only [quad, injPhase, ite_true, vec4_0, vec4_1, vec4_2, vec4_3]
     module
   have e2 : eigP A + injPhase true • eigM A =
       quad A B ![(1 - Complex.I) / 2, (1 + Complex.I) / 2, 0, 0] := by
     rw [eigP_quad_A, eigM_quad_A]
-    simp only [quad, injPhase, if_true, vec4_0, vec4_1, vec4_2, vec4_3]
+    simp only [quad, injPhase, ite_true, vec4_0, vec4_1, vec4_2, vec4_3]
     module
   have e3 : eigP (A * B) + injPhase false • eigM (A * B) =
       quad A B ![(1 + Complex.I) / 2, 0, 0, (1 - Complex.I) / 2] := by
     rw [eigP_quad_AB, eigM_quad_AB]
-    simp only [quad, injPhase, Bool.false_eq_true, if_false, vec4_0, vec4_1, vec4_2, vec4_3]
+    simp only [quad, injPhase, Bool.false_eq_true, ite_false, vec4_0, vec4_1, vec4_2, vec4_3]
     module
   rw [e1, e2, e3, quad_mul hA hB hAB, quad_mul hA hB hAB, cx_quad]
   apply quad_congr
@@ -1160,7 +1160,7 @@ theorem _root_.FormalRV.Compile.Passes.WireView.Wiring.view_dead_col
   · rw [sum_dead_free ω he, sum_dead_free ω he]
     simp only [col_reset_apply, Function.update_self, ← ω.lift_update_dead he,
       Function.update_idem]
-    simp only [Fin.sum_univ_two, Fin.isValue, if_true, one_ne_zero, if_false,
+    simp only [Fin.sum_univ_two, Fin.isValue, ite_true, one_ne_zero, ite_false,
       ← Finset.sum_add_distrib, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro α _

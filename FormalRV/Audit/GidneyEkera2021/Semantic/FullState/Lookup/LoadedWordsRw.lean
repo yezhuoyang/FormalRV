@@ -57,11 +57,11 @@ theorem vwWindow_lt {P G L R W k z : Nat} : vwWindowN P G L R W k z < 2 ^ W := b
 
 theorem testBit_xorRegN_in {z b n v q : Nat} (h1 : b ≤ q) (h2 : q < b + n) :
     (xorRegN z b n v).testBit q = xor (z.testBit q) (v.testBit (q - b)) := by
-  rw [testBit_xorRegN, if_pos ⟨h1, h2⟩]
+  rw [testBit_xorRegN, ite_eq_left ⟨h1, h2⟩]
 
 theorem testBit_xorRegN_out {z b n v q : Nat} (h : q < b ∨ b + n ≤ q) :
     (xorRegN z b n v).testBit q = z.testBit q := by
-  rw [testBit_xorRegN, if_neg (by omega)]
+  rw [testBit_xorRegN, ite_eq_right (by omega)]
 
 theorem xorRegN_lt' {dim z b n v : Nat} (hz : z < 2 ^ dim) (hb : b + n ≤ dim) :
     xorRegN z b n v < 2 ^ dim := by
@@ -197,12 +197,12 @@ theorem lr_addr (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Nat
   unfold lrX2
   rw [hsrc]
   by_cases h1 : i < wE
-  · rw [if_pos h1, testBit_getRegN, decide_eq_true (show i < wE + wM by omega),
+  · rw [ite_eq_left h1, testBit_getRegN, decide_eq_true (show i < wE + wM by omega),
       decide_eq_true h1, Bool.true_and, Bool.true_and]
     simp (disch := omega) only [lwX1, lwPreN, lwClrN, testBit_cwN_in, testBit_cwN_out,
       testBit_xorRegN_out, testBit_setRegN_in, testBit_setRegN_out, Nat.zero_testBit,
       Bool.false_xor, Nat.add_sub_cancel_left]
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : i < wE + wM
     · have e2 : zb + i - (zb + wE) = i - wE := by omega
       rw [decide_eq_true h2, Bool.true_and]

@@ -93,9 +93,9 @@ theorem cp_lab0_adm (z d : Nat) : LkAdm v (cpMap v (lab0 v z d)) := by
     unfold spanN; omega
   refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩
   · rw [cpMap, cascActS_off _ _ _ _ _ _ _ (fun i hi ↦ by omega), lab0_ite]
-    simp (disch := omega) only [if_pos, if_neg, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   · rw [cpMap, cascActS_off _ _ _ _ _ _ _ (fun i hi ↦ by omega), lab0_ite]
-    simp (disch := omega) only [if_pos, if_neg, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
 
 /-- The input family after copy, lookup and uncopy. -/
 theorem init_chain (a : Idx → ℂ) :

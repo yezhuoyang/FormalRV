@@ -105,10 +105,10 @@ theorem pSafe_dSafe (dim : Nat) : ∀ (c : Circ), dPhase c = true →
                   else pSafe dim off y env aenv) := hs
       show (if p.eval env aenv then dSafe dim off x env aenv else dSafe dim off y env aenv)
       by_cases hpe : p.eval env aenv = true
-      · rw [if_pos hpe] at hs' ⊢; exact ihx hp'.1 aenv env off hs'
+      · rw [ite_eq_left hpe] at hs' ⊢; exact ihx hp'.1 aenv env off hs'
       · simp only [Bool.not_eq_true] at hpe
         rw [hpe] at hs' ⊢
-        simp only [Bool.false_eq_true, if_false] at hs' ⊢
+        simp only [Bool.false_eq_true, ite_false] at hs' ⊢
         exact ihy hp'.2 aenv env off hs'
   | forRange v lo hi b ih =>
       intro hp aenv env off hs
@@ -152,9 +152,9 @@ theorem dPhase_dSem_id : ∀ c : Circ, dPhase c = true →
       have h' := Bool.and_eq_true .. |>.mp h
       show (if p.eval env aenv then dSem aenv off x env f else dSem aenv off y env f) = f
       by_cases hp : p.eval env aenv = true
-      · rw [if_pos hp]; exact ihx h'.1 env aenv off f
+      · rw [ite_eq_left hp]; exact ihx h'.1 env aenv off f
       · simp only [Bool.not_eq_true] at hp
-        rw [hp]; simp only [Bool.false_eq_true, if_false]; exact ihy h'.2 env aenv off f
+        rw [hp]; simp only [Bool.false_eq_true, ite_false]; exact ihy h'.2 env aenv off f
   | forRange v lo hi b ih =>
       intro h env aenv off f
       show (List.range (hi.eval env aenv - lo.eval env aenv)).foldl

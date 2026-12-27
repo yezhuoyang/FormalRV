@@ -81,12 +81,12 @@ theorem er_semantic (F dim wE xw nM cb : Nat) (c : Ctx)
         (List.range (nM * wE)).map (fun j ↦ cb + j) := by
       simp only [Band.wires, valN_toN vlo, valN_toN vhi]
       have hrb' : (c.withVar "z" (z : ℂ)).recBase = xw + nM * wE := hrb
-      simp only [hrb', beq_self_eq_true, if_true]
+      simp only [hrb', beq_self_eq_true, ite_true]
       rw [show cb + nM * wE - (xw + nM * wE) - (cb - (xw + nM * wE)) = nM * wE by omega]
       refine List.map_congr_left (fun j _ ↦ by omega)
     rw [hw, valN_toN (er_E (F + 2) c hc z)]
     rw [bandReadsProb_word cb (nM * wE) _ _ hfit (fun i hi ↦ by
-      rw [erQN_bit, if_pos (by omega), testBit_getRegN]
+      rw [erQN_bit, ite_eq_left (by omega), testBit_getRegN]
       simp [hi, show cb + i - cb = i by omega])]
     simp [CmpOp.relR, SExpr.evalF]
 

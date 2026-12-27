@@ -127,7 +127,7 @@ theorem toff_fibre {M : List (List Fusion.TBits)} (hM : M.Nodup) (preP postP : B
   simp only [List.map_flatMap, sum_flatMap₀, List.map_map, Function.comp_def, toffPhi,
     Prod.mk.injEq, ite_and3, sum_ite_const, sum_ind hM hm₅]
   cases preP <;> cases postP <;>
-    simp only [optIb, Bool.not_false, Bool.not_true, if_true, Bool.false_eq_true, if_false,
+    simp only [optIb, Bool.not_false, Bool.not_true, ite_true, Bool.false_eq_true, ite_false,
       List.mem_map, List.mem_singleton] at hn₅ hn₆ ⊢
   · obtain ⟨p, hp, rfl⟩ := hn₅
     obtain ⟨p₂, hp₂, rfl⟩ := hn₆
@@ -192,10 +192,10 @@ theorem toffV_pmasks (sums : String → Option GSum) (env : Env) {a b t : LFacto
         ∀ i, m.hides env i → ∃ e ∈ toffPorts pre x₁ us ns x₂ post, i = env.eval e := by
     intro x hx m hm i hi
     simp only [pmasksBy_leavesV, injectLeaves, List.cons_append, List.nil_append,
-      List.flatMap_cons, List.flatMap_nil, if_true, pmasksBy, List.append_nil,
+      List.flatMap_cons, List.flatMap_nil, ite_true, pmasksBy, List.append_nil,
       List.mem_append, List.not_mem_nil, or_false] at hm
     simp only [FormalRV.Compile.PreparationExecution.arity, List.range_one, List.map_cons,
-      List.map_nil, List.mem_singleton, hfree x.a hx, if_true] at hm
+      List.map_nil, List.mem_singleton, hfree x.a hx, ite_true] at hm
     subst hm
     refine ⟨x.a, hx, ?_⟩
     simp only [PEntry.hides] at hi
@@ -213,7 +213,7 @@ theorem toffV_pmasks (sums : String → Option GSum) (env : Env) {a b t : LFacto
   · simp only [pmasksBy, List.mem_map] at hm
     obtain ⟨e, he, rfl⟩ := hm
     have he₂ : e ∈ toffPorts pre x₁ us ns x₂ post := by simp [toffPorts, he]
-    rw [if_pos (hfree e he₂)] at hi
+    rw [ite_eq_left (hfree e he₂)] at hi
     exact ⟨e, he₂, hi⟩
   · cases post with
     | some _ => simp [negLeaves] at hm
@@ -298,8 +298,8 @@ theorem readoutLeaf_cases (rd : FormalRV.PPM.Prog.PKind → Bool) (L : List IdxE
             | nil =>
                 by_cases h : (rd kind && L.any fun s ↦
                     decide (FormalRV.Symbolic.norm s = FormalRV.Symbolic.norm e)) = true
-                · exact .inr ⟨e, kind, dst, rfl, if_pos h⟩
-                · exact .inl (if_neg h)
+                · exact .inr ⟨e, kind, dst, rfl, ite_eq_left h⟩
+                · exact .inl (ite_eq_right h)
             | cons _ _ => left; rfl
         | _ => left; rfl
   | _ => left; rfl
@@ -389,7 +389,7 @@ theorem toffVR_pmasks (sums : String → Option GSum) (env : Env)
   · exact toffV_pmasks sums env hpfree m h i hi
   · have he := toffVLeaves_measured_port hl
     have hfe : srcFree e = true := List.all_eq_true.mp hpfree e he
-    simp only [hfe, if_true, PEntry.hides] at hi
+    simp only [hfe, ite_true, PEntry.hides] at hi
     exact ⟨e, he, hi⟩
 
 theorem vcalls_leavesV : ∀ ls : List VLeaf, vcalls (leavesV ls) = []

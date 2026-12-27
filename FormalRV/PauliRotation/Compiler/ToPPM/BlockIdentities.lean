@@ -30,9 +30,9 @@ theorem yMat_mulVec (n t : Nat) (ht : t < n) (v : Fin (2 ^ n) → ℂ)
   · rw [axisMat_single_y_apply n t ht]
     have hcond : (i : Nat) = ((flipT n t ht i : Fin (2 ^ n)) : Nat) ^^^ 2 ^ t := by
       rw [flipT_val, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-    rw [if_pos hcond]
+    rw [ite_eq_left hcond]
   · intro k _ hk
-    rw [axisMat_single_y_apply n t ht, if_neg, zero_mul]
+    rw [axisMat_single_y_apply n t ht, ite_eq_right, zero_mul]
     intro hik
     apply hk
     apply Fin.ext
@@ -74,7 +74,7 @@ theorem axisMat_snoc_split (n : Nat) (P : PauliProduct) (f : PFactor)
         simp only [beq_iff_eq]
         exact Nat.ne_of_lt (hw g hg))]
     · right
-      rw [kindFn_single, if_neg hf])]
+      rw [kindFn_single, ite_eq_right hf])]
   congr 1
   funext i
   rw [mulP]

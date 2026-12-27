@@ -145,16 +145,16 @@ def sigmaOf (m : Fin (v "nWin"))
 theorem offSum_eq (m : Fin (v "nWin")) (ω : Omega v r) :
     offSum (offOf ω) (m.val + 1) = ω.1.1.val + sigmaOf m (restOf m ω) := by
   unfold offSum sigmaOf
-  rw [sum_range_succ', show offOf ω 0 = ω.1.1.val from if_pos rfl, add_comm]
+  rw [sum_range_succ', show offOf ω 0 = ω.1.1.val from ite_eq_left rfl, add_comm]
   congr 1
   refine sum_congr rfl fun i hi ↦ ?_
   have him := mem_range.mp hi
   have hin : i < v "nWin" := lt_trans him m.isLt
   have hne : (⟨i, hin⟩ : Fin (v "nWin")) ≠ m := fun h ↦ by
     rw [← h] at him; exact lt_irrefl _ him
-  rw [dif_pos hin, dif_pos hne]
+  rw [dite_eq_left hin, dite_eq_left hne]
   unfold offOf restOf
-  rw [if_neg (Nat.add_one_ne_zero i), dif_pos (by omega)]
+  rw [ite_eq_right (Nat.add_one_ne_zero i), dite_eq_left (by omega)]
   rfl
 
 /-! ## A window's bad samples -/
@@ -214,7 +214,7 @@ theorem bad_imp (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0)
   have hT' : Tof Gpt m E ω = .some _ _ hT := by
     unfold Tof; rw [hTG]
     congr 2
-    unfold offOf; rw [if_neg (Nat.add_one_ne_zero _), dif_pos (by omega)]
+    unfold offOf; rw [ite_eq_right (Nat.add_one_ne_zero _), dite_eq_left (by omega)]
     rfl
   refine ⟨by rw [hA]; exact WeierstrassCurve.Affine.Point.some_ne_zero hP,
     by rw [hT']; exact WeierstrassCurve.Affine.Point.some_ne_zero hT, fun hok ↦ hw ?_⟩
@@ -265,7 +265,7 @@ theorem card_bad_le (F : WinFacts (winPar v) W) (hord : addOrderOf Gpt = r)
     · exact mem_filter.mpr ⟨mem_image.mpr ⟨ω.1, mem_univ _, by
         beta_reduce; unfold Aof; rw [offSum_eq]⟩, ptC_mem hA⟩
     · exact mem_filter.mpr ⟨mem_image.mpr ⟨(ω.2 m).1, mem_univ _, rfl⟩, ptC_mem hT⟩
-    · beta_reduce; unfold ROf; rw [dif_pos m.isLt]; exact (ω.2 m).2.isLt
+    · beta_reduce; unfold ROf; rw [dite_eq_left m.isLt]; exact (ω.2 m).2.isLt
   · -- the image determines the sample
     obtain ⟨hA1, hT1, -⟩ := bad_imp F.a1 F.a2 F.a3 hM m (mem_filter.mp (mem_coe.mp h1)).2
     obtain ⟨hA2, hT2, -⟩ := bad_imp F.a1 F.a2 F.a3 hM m (mem_filter.mp (mem_coe.mp h2)).2
@@ -278,7 +278,7 @@ theorem card_bad_le (F : WinFacts (winPar v) W) (hord : addOrderOf Gpt = r)
     have hμ := smul_cancel hord (ω1.2 m).1.1.isLt (ω2.2 m).1.1.isLt hTe
     -- the window's mask
     have hRm : (ω1.2 m).2 = (ω2.2 m).2 := by
-      unfold ROf at hR; rw [dif_pos m.isLt, dif_pos m.isLt] at hR; exact Fin.ext hR
+      unfold ROf at hR; rw [dite_eq_left m.isLt, dite_eq_left m.isLt] at hR; exact Fin.ext hR
     have hm : ω1.2 m = ω2.2 m := Prod.ext (Subtype.ext (Fin.ext hμ)) hRm
     -- the first window's mask
     have hAe := ptC_inj hA1 hA2 hqA

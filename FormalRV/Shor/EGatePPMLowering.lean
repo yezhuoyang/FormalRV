@@ -132,12 +132,12 @@ theorem clearBitFin_testBit (m q : Nat) (hq : q < m) (x : Fin (2 ^ m)) (b : Nat)
   show (if (x : Nat).testBit q then (x : Nat) ^^^ 2 ^ q else (x : Nat)).testBit b
       = Function.update (fun k => (x : Nat).testBit k) q false b
   by_cases h : (x : Nat).testBit q
-  · rw [if_pos h, Nat.testBit_xor, Nat.testBit_two_pow]
+  · rw [ite_eq_left h, Nat.testBit_xor, Nat.testBit_two_pow]
     by_cases hb : b = q
     · subst hb; simp [h]
     · rw [Function.update_of_ne hb, decide_eq_false (fun hh => hb hh.symm)]
       simp
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     by_cases hb : b = q
     · subst hb; rw [Function.update_self]; simpa using h
     · rw [Function.update_of_ne hb]
@@ -165,7 +165,7 @@ theorem axisZ_mulVec_single (m q : Nat) (hq : q < m) (x : Fin (2 ^ m)) :
   rw [axisMat_single_z_apply m q hq i x, Pi.smul_apply, Pi.single_apply, smul_eq_mul]
   by_cases hix : i = x
   · rw [hix]; simp
-  · rw [if_neg (fun h => hix (Fin.ext h)), if_neg hix, mul_zero]
+  · rw [ite_eq_right (fun h => hix (Fin.ext h)), ite_eq_right hix, mul_zero]
 
 /-- `X_q · |x⟩ = |x ⊕ 2^q⟩`. -/
 theorem axisX_mulVec_single (m q : Nat) (hq : q < m) (x : Fin (2 ^ m)) :
@@ -177,8 +177,8 @@ theorem axisX_mulVec_single (m q : Nat) (hq : q < m) (x : Fin (2 ^ m)) :
   funext i
   rw [axisMat_single_x_apply m q hq i x, Pi.single_apply]
   by_cases hix : (i : Nat) = (x : Nat) ^^^ 2 ^ q
-  · rw [if_pos hix, if_pos (Fin.ext hix)]
-  · rw [if_neg hix, if_neg (fun h => hix (by rw [h]))]
+  · rw [ite_eq_left hix, ite_eq_left (Fin.ext hix)]
+  · rw [ite_eq_right hix, ite_eq_right (fun h => hix (by rw [h]))]
 
 /-- Reading slot `outs.length` from the trace extended by `ω`. -/
 theorem getD_extend_self (ω : Nat → Bool) (outs : List Bool) :

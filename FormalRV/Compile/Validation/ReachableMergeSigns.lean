@@ -43,7 +43,7 @@ theorem checks_fixed (parents : List (Matrix D D ℂ)) (P ρ : Matrix D D ℂ)
     have ht := source_branch_stabilized P T ρ connection
       (hp T hT).1 (hp T hT).2.1 (hp T hT).2.2
     rw [mergeBranch_eq]
-    cases bare <;> simp only [Bool.false_eq_true, if_false, if_true, Matrix.mul_zero,
+    cases bare <;> simp only [Bool.false_eq_true, ite_false, ite_true, Matrix.mul_zero,
       ← Matrix.mul_kronecker_mul, Matrix.one_mul, ht.1]
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
     rcases hn with rfl | rfl
@@ -51,7 +51,7 @@ theorem checks_fixed (parents : List (Matrix D D ℂ)) (P ρ : Matrix D D ℂ)
       cases bare with
       | true => simp
       | false =>
-          simp only [Bool.false_eq_true, if_false, Matrix.smul_mul,
+          simp only [Bool.false_eq_true, ite_false, Matrix.smul_mul,
             ← Matrix.mul_kronecker_mul, X_mul_plus]
           rw [← Matrix.smul_kronecker, ← Matrix.smul_mul,
             signed_projector_fixed P ρ hP connection]

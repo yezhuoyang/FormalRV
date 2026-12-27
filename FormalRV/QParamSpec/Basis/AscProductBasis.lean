@@ -122,8 +122,8 @@ theorem ascMat_const_involutive (dim : Nat) (M : Square dim) (hM : M * M = 1) :
   | succ k ih =>
       rw [ascMat_succ, ih]
       by_cases hk : k % 2 = 0
-      · rw [if_pos hk, Matrix.mul_one, if_neg (by omega)]
-      · rw [if_neg hk, hM, if_pos (by omega)]
+      · rw [ite_eq_left hk, Matrix.mul_one, ite_eq_right (by omega)]
+      · rw [ite_eq_right hk, hM, ite_eq_left (by omega)]
 
 /-- **`n` `H`s ON ONE WIRE, AS A CONJUGATION.**  The form `specTriple_of_conjugation`
     consumes: `I` at even `n`, `H` at odd `n`. -/

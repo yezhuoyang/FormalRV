@@ -244,13 +244,13 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     intro k
     rw [Nat.zero_add]
     by_cases h : Nat.testBit (cstE.eval eenv aenv) k
-    · rw [if_pos h,
+    · rw [ite_eq_left h,
         FormalRV.QParam.elab_ite_true (genv := geGadgets) (aenv := aenv) (f := f + 1)
           (env := (("i", k) :: eenv))
           (show (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval
               (("i", k) :: eenv) aenv = true from h) _ _]
       rfl
-    · rw [if_neg h,
+    · rw [ite_eq_right h,
         FormalRV.QParam.elab_ite_false (genv := geGadgets) (aenv := aenv) (f := f + 1)
           (env := (("i", k) :: eenv))
           (show (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval
@@ -298,13 +298,13 @@ theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     intro k
     rw [Nat.zero_add]
     by_cases h : Nat.testBit (cstE.eval eenv aenv) k
-    · rw [if_pos h,
+    · rw [ite_eq_left h,
         FormalRV.QParam.elab_ite_true (genv := geGadgets) (aenv := aenv) (f := f + 1)
           (env := (("i", k) :: eenv))
           (show (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval
               (("i", k) :: eenv) aenv = true from h) _ _]
       rfl
-    · rw [if_neg h,
+    · rw [ite_eq_right h,
         FormalRV.QParam.elab_ite_false (genv := geGadgets) (aenv := aenv) (f := f + 1)
           (env := (("i", k) :: eenv))
           (show (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval

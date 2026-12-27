@@ -162,7 +162,7 @@ theorem modmult_swap_acc_mult_apply_qstart
                           (modmult_target_idx_qstart q_start i)
     unfold mult_input_F_qstart
     rw [modmult_target_idx_qstart_value]
-    rw [if_pos (by omega : q_start + 2 * i + 1 < q_start + 2 * bits + 1)]
+    rw [ite_eq_left (by omega : q_start + 2 * i + 1 < q_start + 2 * bits + 1)]
     exact (cuccaro_input_F_at_b q_start i false 0 m).symm
   · by_cases h_mult : ∃ i, i < bits ∧ q = mult_control_idx_qstart bits q_start i
     · obtain ⟨i, hi, hq_eq⟩ := h_mult
@@ -171,7 +171,7 @@ theorem modmult_swap_acc_mult_apply_qstart
       have h_lhs : mult_input_F_qstart bits q_start m acc
                      (modmult_target_idx_qstart q_start i) = acc.testBit i := by
         unfold mult_input_F_qstart modmult_target_idx_qstart
-        rw [if_pos (by omega : q_start + 2 * i + 1 < q_start + 2 * bits + 1)]
+        rw [ite_eq_left (by omega : q_start + 2 * i + 1 < q_start + 2 * bits + 1)]
         exact cuccaro_input_F_at_b q_start i false 0 acc
       rw [h_lhs]
       exact (mult_input_control_bit_qstart bits q_start acc m i hi).symm
@@ -186,39 +186,39 @@ theorem modmult_swap_acc_mult_apply_qstart
             h_not_target h_not_mult]
       by_cases hq_ws : q < q_start + 2 * bits + 1
       · unfold mult_input_F_qstart
-        rw [if_pos hq_ws, if_pos hq_ws]
+        rw [ite_eq_left hq_ws, ite_eq_left hq_ws]
         unfold cuccaro_input_F
         by_cases hq_below : q < q_start
-        · rw [if_pos hq_below, if_pos hq_below]
+        · rw [ite_eq_left hq_below, ite_eq_left hq_below]
         · push_neg at hq_below
-          rw [if_neg (by omega : ¬ q < q_start),
-              if_neg (by omega : ¬ q < q_start)]
+          rw [ite_eq_right (by omega : ¬ q < q_start),
+              ite_eq_right (by omega : ¬ q < q_start)]
           by_cases hq_q_start : q - q_start = 0
-          · rw [if_pos hq_q_start, if_pos hq_q_start]
-          · rw [if_neg hq_q_start, if_neg hq_q_start]
+          · rw [ite_eq_left hq_q_start, ite_eq_left hq_q_start]
+          · rw [ite_eq_right hq_q_start, ite_eq_right hq_q_start]
             by_cases hq_odd : (q - q_start) % 2 = 1
-            · rw [if_pos hq_odd, if_pos hq_odd]
+            · rw [ite_eq_left hq_odd, ite_eq_left hq_odd]
               exfalso
               have hi_bound : (q - q_start - 1) / 2 < bits := by omega
               have h_eq : q = modmult_target_idx_qstart q_start
                                 ((q - q_start - 1) / 2) := by
                 unfold modmult_target_idx_qstart; omega
               exact h_not_target ((q - q_start - 1) / 2) hi_bound h_eq
-            · rw [if_neg hq_odd, if_neg hq_odd]
+            · rw [ite_eq_right hq_odd, ite_eq_right hq_odd]
       · push_neg at hq_ws
         unfold mult_input_F_qstart
-        rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1)]
-        rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1)]
+        rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1)]
+        rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1)]
         by_cases hq_in_mult : q < q_start + 2 * bits + 1 + bits
-        · rw [if_pos hq_in_mult, if_pos hq_in_mult]
+        · rw [ite_eq_left hq_in_mult, ite_eq_left hq_in_mult]
           exfalso
           set k := q - (q_start + 2 * bits + 1)
           have hk_lt : k < bits := by omega
           have hq_eq : q = mult_control_idx_qstart bits q_start k := by
             unfold mult_control_idx_qstart; omega
           exact h_not_mult k hk_lt hq_eq
-        · rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
-          rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
+        · rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
+          rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
 
 theorem modmult_target_idx_ne_mult_control_idx
     (bits i j : Nat) (hi : i < bits) :

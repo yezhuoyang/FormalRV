@@ -272,14 +272,14 @@ theorem pair_step (M m : Nat) (p q : Fin dim) (z1 z2 x1 x2 pu pv : Nat) (Fu Fv :
     sel (fun i ↦ suppAt_conjBy _ ((hK i m (by simp)).proj _) (hTm i))
     (fun i hi ↦ by
       beta_reduce
-      rw [if_pos hi, one i, zblock_sum M p q z1 z2 pu pv Fu Fv Du Dv hFu hFv hM hz1 hz2 hpM hqM hpz1
+      rw [ite_eq_left hi, one i, zblock_sum M p q z1 z2 pu pv Fu Fv Du Dv hFu hFv hM hz1 hz2 hpM hqM hpz1
         hqz2 hz1M hz2M hz12 hpu1 hpu2 hpv1 hpv2 (fun w hw ↦ hDu w (sDz w hw))
         (fun w hw ↦ hDv w (sDz w hw)) (fun _ : Unit ↦ K i) (fun _ ↦ T i)
         (fun _ ↦ selU i) (fun _ ↦ selV i) (fun _ ↦ hTM i) (fun _ ↦ hTz1 i) (fun _ ↦ hTz2 i)
         (fun _ ↦ hTu i) (fun _ ↦ hTv i) (fun _ w hw ↦ hK i w (sKz w hw))
         (fun w hw ↦ hPZp w (sPz w hw)) (fun w hw ↦ hPZq w (sPz w hw))]
-      simp only [pairK, pairT, if_true])
-    (fun i hi ↦ by beta_reduce; rw [if_neg (by simp [hi])])]
+      simp only [pairK, pairT, ite_true])
+    (fun i hi ↦ by beta_reduce; rw [ite_eq_right (by simp [hi])])]
   -- the `X` block on the others
   have sKx : ∀ w ∈ [M, x1, x2], w ∈ [M, z1, z2, x1, x2, pu, pv, m] := by
     intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
@@ -290,7 +290,7 @@ theorem pair_step (M m : Nat) (p q : Fin dim) (z1 z2 x1 x2 pu pv : Nat) (Fu Fv :
   have cKm : ∀ i (s1 s2 : Bool), CommutesAt
       (pairK p q Du Dv true s1 s2 (selU i) (selV i) (K i)) m := by
     intro i s1 s2
-    simp only [pairK, if_true]
+    simp only [pairK, ite_true]
     exact (cIfD (hDv m (by simp)) _).mul ((cIfD (hDv m (by simp)) _).mul
       ((cIfD (hDu m (by simp)) _).mul ((cIfD (hDu m (by simp)) _).mul
         ((cProj (hPZq m (by simp)) _).mul ((cProj (hPZp m (by simp)) _).mul (hK i m (by simp)))))))
@@ -307,21 +307,21 @@ theorem pair_step (M m : Nat) (p q : Fin dim) (z1 z2 x1 x2 pu pv : Nat) (Fu Fv :
     (fun i ↦ by
       beta_reduce
       cases hs : sel i
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         exact suppAt_conjBy _ ((hK i m (by simp)).proj _) (hs ▸ hTm i)
-      · simp only [if_true]
+      · simp only [ite_true]
         refine suppAt_finsum _ fun r ↦ suppAt_conjBy _ ((cKm i _ _).proj _) ?_
-        simp only [pairT, if_true]
+        simp only [pairT, ite_true]
         exact flipS _ _ hz2m (flipS _ _ hz1m (hs ▸ hTm i)))
     (fun i hi ↦ by
       beta_reduce
-      rw [if_neg (by simp [hi]), if_neg (by simp [hi]), one i,
+      rw [ite_eq_right (by simp [hi]), ite_eq_right (by simp [hi]), one i,
         xblock_sum M p q x1 x2 Fu Fv Du Dv hFu hFv hM hx1 hx2 hpM hqM hpx1 hqx2 hx1M hx2M hx12
         (fun w hw ↦ hDu w (sDx w hw)) (fun w hw ↦ hDv w (sDx w hw)) (fun _ : Unit ↦ K i)
         (fun _ ↦ T i) (fun _ ↦ hTM i) (fun _ ↦ hTx1 i) (fun _ ↦ hTx2 i)
         (fun _ w hw ↦ hK i w (sKx w hw)) hPXp hPXq]
-      simp only [pairK, pairT, Bool.false_eq_true, if_false])
-    (fun i hi ↦ by beta_reduce; rw [if_pos hi, if_pos hi])]
+      simp only [pairK, pairT, Bool.false_eq_true, ite_false])
+    (fun i hi ↦ by beta_reduce; rw [ite_eq_left hi, ite_eq_left hi])]
   -- one sum
   rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun i _ ↦ ?_

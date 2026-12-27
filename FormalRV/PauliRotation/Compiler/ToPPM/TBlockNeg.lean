@@ -42,7 +42,7 @@ theorem tBlockNeg_branch_00 (n : Nat) (P : PauliProduct)
       Matrix.sub_mulVec, smul_mulVec, smul_mulVec, Matrix.one_mulVec]
   funext m
   simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, Bool.false_eq_true,
-    if_false, one_smul, Pi.sub_apply, tensorHigh]
+    ite_false, one_smul, Pi.sub_apply, tensorHigh]
   rw [phaseC_eq, phaseC_eq, Real.cos_neg, Real.sin_neg, Real.cos_neg,
       Real.sin_neg, show Real.pi / 4 = 2 * (Real.pi / 8) from by ring,
       Real.cos_two_mul, Real.sin_two_mul]
@@ -53,7 +53,7 @@ theorem tBlockNeg_branch_00 (n : Nat) (P : PauliProduct)
     rw [pow_succ, Complex.I_sq]
     ring
   by_cases h : (m : Nat).testBit n <;>
-    simp only [h, if_true] <;>
+    simp only [h, ite_true] <;>
     push_cast <;>
     ring_nf <;>
     simp only [Complex.I_sq, hpy] <;>
@@ -96,7 +96,7 @@ theorem tBlockNeg_branch_01 (n : Nat) (P : PauliProduct)
     rw [pow_succ, Complex.I_sq]
     ring
   by_cases h : (m : Nat).testBit n <;>
-    simp only [h, if_true] <;>
+    simp only [h, ite_true] <;>
     push_cast <;>
     ring_nf <;>
     simp only [Complex.I_sq, hpy] <;>
@@ -128,7 +128,7 @@ theorem tBlockNeg_branch_10 (n : Nat) (P : PauliProduct)
       Matrix.mulVec_mulVec, axisMat_mul_self, Matrix.one_mulVec]
   funext m
   simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, Bool.false_eq_true,
-    if_false, one_smul, Pi.sub_apply, tensorHigh]
+    ite_false, one_smul, Pi.sub_apply, tensorHigh]
   rw [phaseC_eq, phaseC_eq, Real.cos_neg, Real.sin_neg, Real.cos_neg,
       Real.sin_neg, show Real.pi / 4 = 2 * (Real.pi / 8) from by ring,
       Real.cos_two_mul, Real.sin_two_mul]
@@ -159,7 +159,7 @@ theorem tBlockNeg_branch_10 (n : Nat) (P : PauliProduct)
       exact_mod_cast hr2
     linear_combination hC2 / 2
   by_cases h : (m : Nat).testBit n
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     push_cast
     ring_nf
     simp only [Complex.I_sq, hI3, hpy, h45]
@@ -230,7 +230,7 @@ theorem tBlockNeg_branch_11 (n : Nat) (P : PauliProduct)
       exact_mod_cast hr2
     linear_combination hC2 / 2
   by_cases h : (m : Nat).testBit n
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     push_cast
     ring_nf
     simp only [Complex.I_sq, hI3, hpy, h45]

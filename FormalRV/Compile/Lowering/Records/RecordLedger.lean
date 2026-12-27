@@ -45,8 +45,8 @@ theorem lookup (writes : List Write) (initial : Records) (reg : CReg) (index : N
         simp [apply, latest, Records.bind, sameKey, hr, hi]
       · have reverse : ¬ (reg = w.reg ∧ index = w.index) :=
           fun h ↦ key ⟨h.1.symm, h.2.symm⟩
-        simpa only [apply, List.foldr_cons, Records.bind, if_neg reverse,
-          latest, if_neg key] using ih
+        simpa only [apply, List.foldr_cons, Records.bind, ite_eq_right reverse,
+          latest, ite_eq_right key] using ih
 
 theorem latest_append (newer older : List Write) (reg : CReg) (index : Nat) :
     latest reg index (newer ++ older) =
@@ -64,7 +64,7 @@ theorem absent (writes : List Write) (reg : CReg) (index : Nat)
   induction writes with
   | nil => rfl
   | cons w rest ih =>
-      simp only [latest, if_neg (disjoint w (by simp))]
+      simp only [latest, ite_eq_right (disjoint w (by simp))]
       exact ih (fun x hx ↦ disjoint x (by simp [hx]))
 
 theorem unique (writes : List Write) (reg : CReg) (index : Nat) (pair : TargetExecution.Pair)
@@ -76,7 +76,7 @@ theorem unique (writes : List Write) (reg : CReg) (index : Nat) (pair : TargetEx
   | cons w rest ih =>
       by_cases key : sameKey reg index w
       · simp [latest, key, same w (by simp) key]
-      · rw [latest, if_neg key]
+      · rw [latest, ite_eq_right key]
         apply ih
         · obtain ⟨x, hx, hk⟩ := present
           rcases List.mem_cons.mp hx with rfl | hx

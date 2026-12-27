@@ -78,17 +78,17 @@ theorem setRegN_nest {z b n V o m Y : Nat} (hom : o + m ≤ n) (hV : V < 2 ^ (o 
   apply Nat.eq_of_testBit_eq; intro q
   simp only [testBit_setRegN]
   by_cases h1 : b + o ≤ q ∧ q < b + o + m
-  · rw [if_pos h1, if_pos (by omega), testBit_lo_hi hVo, if_neg (by omega),
+  · rw [ite_eq_left h1, ite_eq_left (by omega), testBit_lo_hi hVo, ite_eq_right (by omega),
       show q - b - o = q - (b + o) by omega]
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   by_cases h2 : b ≤ q ∧ q < b + n
-  · rw [if_pos h2, if_pos h2, testBit_lo_hi hVo]
+  · rw [ite_eq_left h2, ite_eq_left h2, testBit_lo_hi hVo]
     by_cases h3 : q - b < o
-    · rw [if_pos h3, Nat.testBit_mod_two_pow, decide_eq_true h3, Bool.true_and]
-    · rw [if_neg h3, Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hY
+    · rw [ite_eq_left h3, Nat.testBit_mod_two_pow, decide_eq_true h3, Bool.true_and]
+    · rw [ite_eq_right h3, Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hY
         (Nat.pow_le_pow_right (by omega) (by omega))),
         Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hV (Nat.pow_le_pow_right (by omega) (by omega)))]
-  · rw [if_neg h2, if_neg h2]
+  · rw [ite_eq_right h2, ite_eq_right h2]
 
 section IrWords
 
@@ -109,12 +109,12 @@ theorem ir_value (z : Nat) :
   rw [testBit_getRegN, testBit_getRegN]
   by_cases hj2 : j < (bits + gSep - 1) / gSep * (gSep + cm)
   · rw [decide_eq_true hj2, Bool.true_and, testBit_setRegN,
-      if_neg (show ¬(add ≤ reg + j ∧ reg + j < add + (bits + cm + 1)) by omega), testBit_setRegN]
+      ite_eq_right (show ¬(add ≤ reg + j ∧ reg + j < add + (bits + cm + 1)) by omega), testBit_setRegN]
     by_cases hj : j < bits + cm
-    · rw [if_neg (show ¬(reg + bits + cm ≤ reg + j ∧ reg + j < reg + bits + cm +
+    · rw [ite_eq_right (show ¬(reg + bits + cm ≤ reg + j ∧ reg + j < reg + bits + cm +
         ((bits + gSep - 1) / gSep * (gSep + cm) - bits - cm)) by omega)]
       simp [hj]
-    · rw [if_pos (show reg + bits + cm ≤ reg + j ∧ reg + j < reg + bits + cm +
+    · rw [ite_eq_left (show reg + bits + cm ≤ reg + j ∧ reg + j < reg + bits + cm +
         ((bits + gSep - 1) / gSep * (gSep + cm) - bits - cm) by omega)]
       simp [hj]
   · simp [hj2, show ¬ j < bits + cm by omega]

@@ -56,9 +56,9 @@ theorem labS_cells (dlogBase n cb z x : Nat) (hfit : dlogBase + 3 * (n + 2) ≤ 
   simp only [stepCells, List.mem_append, List.mem_flatMap, List.mem_range, List.mem_cons,
     List.not_mem_nil, or_false, List.mem_map] at hp
   rcases hp with ⟨i, hi, rfl | rfl⟩ | ⟨j, hj, rfl⟩
-  · unfold labS; rw [if_pos (by omega), if_neg (by omega)]
-  · unfold labS; rw [if_pos (by omega), if_neg (by omega)]
-  · unfold labS; rw [if_neg (by omega), if_pos (by omega)]
+  · unfold labS; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+  · unfold labS; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+  · unfold labS; rw [ite_eq_right (by omega), ite_eq_left (by omega)]
 
 theorem labS_stepCanon (dim dlogBase n cb : Nat) (f : Nat → Bool)
     (hf : Meets (stepCells dlogBase n cb) f) (w : Nat) (hw : w < dim) :
@@ -66,13 +66,13 @@ theorem labS_stepCanon (dim dlogBase n cb : Nat) (f : Nat → Bool)
   unfold labS stepCanon
   dsimp only
   by_cases hr : dlogBase ≤ w ∧ w < dlogBase + 3 * (n + 2)
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     have hi : (w - dlogBase) / 3 < n + 2 := by omega
     by_cases h1 : (w - dlogBase) % 3 = 1
-    · rw [if_pos h1, testBit_bitWord _ _ _ hi]
+    · rw [ite_eq_left h1, testBit_bitWord _ _ _ hi]
       congr 1
       omega
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       rcases (by omega : (w - dlogBase) % 3 = 0 ∨ (w - dlogBase) % 3 = 2) with hm | hm
       · have := hf (dlogBase + 3 * ((w - dlogBase) / 3), false) (by
           simp only [stepCells, List.mem_append, List.mem_flatMap, List.mem_range,
@@ -86,15 +86,15 @@ theorem labS_stepCanon (dim dlogBase n cb : Nat) (f : Nat → Bool)
           exact Or.inl ⟨(w - dlogBase) / 3, hi, Or.inr (Or.inl rfl)⟩)
         rw [show dlogBase + 3 * ((w - dlogBase) / 3) + 2 = w by omega] at this
         exact this.symm
-  rw [if_neg hr]
+  rw [ite_eq_right hr]
   by_cases hc : cb ≤ w ∧ w < cb + (2 * n - 1)
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     have := hf (cb + (w - cb), false) (by
       simp only [stepCells, List.mem_append, List.mem_map, List.mem_range]
       exact Or.inr ⟨w - cb, by omega, rfl⟩)
     rw [show cb + (w - cb) = w by omega] at this
     exact this.symm
-  rw [if_neg hc]
+  rw [ite_eq_right hc]
   exact testBit_bitWord _ _ _ hw
 
 theorem stepCanon_labS (dim dlogBase n cb z x : Nat) (hx : x < 2 ^ (n + 2)) :
@@ -105,7 +105,7 @@ theorem stepCanon_labS (dim dlogBase n cb z x : Nat) (hx : x < 2 ^ (n + 2)) :
   apply (bitWord_eq_iff _ _ _ hx).mpr
   intro j hj
   unfold labS
-  rw [if_pos (by omega), if_pos (by omega), show (dlogBase + 3 * j + 1 - dlogBase) / 3 = j by
+  rw [ite_eq_left (by omega), ite_eq_left (by omega), show (dlogBase + 3 * j + 1 - dlogBase) / 3 = j by
     omega]
 
 /-- The step row on the pair of any two step family members. -/
@@ -256,7 +256,7 @@ theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       have := (memBk w).mp hw
       show labS dlogBase nk cbk _ _ w = u w
       unfold labS
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       exact testBit_bitWord _ _ _ (by omega)
     have hpi : ∀ u v, Meets L u → Meets L v → (∀ w, w < dim → w ∉ Bk → u w = v w) →
         ∀ w, w < dim → w ∉ Bk → pi u w = pi v w := by

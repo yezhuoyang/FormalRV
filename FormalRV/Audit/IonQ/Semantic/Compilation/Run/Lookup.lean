@@ -373,7 +373,7 @@ theorem qrom2_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
       simp at hd0
       subst hd0
       simp only [hargs]
-      rw [exec_ite, if_neg (by simp [GPred.eval, nexpr_eval])]
+      rw [exec_ite, ite_eq_right (by simp [GPred.eval, nexpr_eval])]
       obtain ⟨la, ln, lq1, lq2, lc, lan, lca, lcn, lc1, lc2, ln1, ln2, lcb, l1, l2, l12, lD⟩ :=
         lay
       refine Rel.cast tape (Rel.of_word tape hs (lookLeaf2_run ae dim tape iqGadgets dd _ "j"
@@ -410,7 +410,7 @@ theorem qrom2_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
       simp at hd0
       subst hd0
       simp only [hargs]
-      rw [exec_ite, if_pos (by simp [GPred.eval, nexpr_eval])]
+      rw [exec_ite, ite_eq_left (by simp [GPred.eval, nexpr_eval])]
       refine lookLevel_run ae dim tape iqGadgets (dd + e + 1) _ _ _ _ _ _ _ _
         (tx := fun a ↦ tableOf ae "Tx" (tOff + base + a))
         (ty := fun a ↦ tableOf ae "Ty" (tOff + base + a))
@@ -467,7 +467,7 @@ theorem qrom1_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
       simp at hd0
       subst hd0
       simp only [hargs]
-      rw [exec_ite, if_neg (by simp [GPred.eval, nexpr_eval])]
+      rw [exec_ite, ite_eq_right (by simp [GPred.eval, nexpr_eval])]
       have lq1 := lay.hq1
       have lc := lay.hc
       have lc1 := lay.hc1
@@ -500,7 +500,7 @@ theorem qrom1_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
       simp at hd0
       subst hd0
       simp only [hargs]
-      rw [exec_ite, if_pos (by simp [GPred.eval, nexpr_eval])]
+      rw [exec_ite, ite_eq_left (by simp [GPred.eval, nexpr_eval])]
       refine lookLevel_run ae dim tape iqGadgets (dd + e + 1) _ _ _ _ _ _ _ _
         (tx := fun a ↦ tableOf ae "T3" (tOff + base + a)) (ty := fun _ ↦ 0)
         (txH := fun a ↦ tableOf ae "T3" (tOff + (base + 2 ^ e) + a)) (tyH := fun _ ↦ 0)

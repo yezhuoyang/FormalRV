@@ -489,8 +489,8 @@ theorem apply_PPM_pos_preserves_mem_of_commutes
       rw [List.mem_map]
       refine ⟨(L, j), ?_, ?_⟩
       · rw [List.mk_mem_zipIdx_iff_getElem?]; exact hjget
-      · simp only [hjne, decide_false, if_false, Bool.false_eq_true]
-        rw [if_pos hcomm]
+      · simp only [hjne, decide_false, ite_false, Bool.false_eq_true]
+        rw [ite_eq_left hcomm]
 
 /-- The merge measurement as a left fold of `apply_PPM_pos` over the
     measured merged X-checks (the first stabilizer cycle of the merge). -/

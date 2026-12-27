@@ -33,9 +33,9 @@ theorem writeCell_assign (dim j r : Nat) (hj : j < dim) (hr : r < dim) (f : Basi
     writeCell_pureOf dim j r hj hr f
   rw [hwc]
   by_cases h : f j = true
-  · rw [if_pos h, hrec, h]
+  · rw [ite_eq_left h, hrec, h]
     rfl
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have hfj : f j = false := by cases hh : f j with
       | true => exact absurd hh h
       | false => rfl

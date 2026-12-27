@@ -64,25 +64,25 @@ theorem extend_placement (oldKeys newKeys : Finset α) (capacity : Nat)
     intro a b same
     by_cases ha : a.val ∈ oldKeys <;> by_cases hb : b.val ∈ oldKeys
     · have values : incoming ⟨a.val, ha⟩ = incoming ⟨b.val, hb⟩ := by
-        simpa only [nextMap, dif_pos ha, dif_pos hb] using same
+        simpa only [nextMap, dite_eq_left ha, dite_eq_left hb] using same
       exact Subtype.ext
         (congrArg (fun key : oldKeys ↦ (key : α)) (incoming.injective values))
     · have values : incoming ⟨a.val, ha⟩ =
           fresh ⟨b.val, Finset.mem_sdiff.mpr ⟨b.property, hb⟩⟩ := by
-        simpa only [nextMap, dif_pos ha, dif_neg hb] using same
+        simpa only [nextMap, dite_eq_left ha, dite_eq_right hb] using same
       exact False.elim (fresh_unoccupied _ (values ▸ retained_occupied a.val ha a.property))
     · have values : fresh ⟨a.val, Finset.mem_sdiff.mpr ⟨a.property, ha⟩⟩ =
           incoming ⟨b.val, hb⟩ := by
-        simpa only [nextMap, dif_neg ha, dif_pos hb] using same
+        simpa only [nextMap, dite_eq_right ha, dite_eq_left hb] using same
       exact False.elim (fresh_unoccupied _ (values.symm ▸ retained_occupied b.val hb b.property))
     · have values : fresh ⟨a.val, Finset.mem_sdiff.mpr ⟨a.property, ha⟩⟩ =
           fresh ⟨b.val, Finset.mem_sdiff.mpr ⟨b.property, hb⟩⟩ := by
-        simpa only [nextMap, dif_neg ha, dif_neg hb] using same
+        simpa only [nextMap, dite_eq_right ha, dite_eq_right hb] using same
       exact Subtype.ext (congrArg (fun key : (newKeys \ oldKeys : Finset α) ↦ (key : α))
         (fresh.injective values))
   refine ⟨⟨nextMap, injective⟩, ?_⟩
   intro key old live
-  exact dif_pos old
+  exact dite_eq_left old
 
 #verify_clean placement_exists
 #verify_clean placement_card_le

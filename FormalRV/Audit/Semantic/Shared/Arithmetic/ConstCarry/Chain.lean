@@ -72,7 +72,7 @@ variable {zB cB nL nC A}
 theorem fwdLab_off {F : Nat → Bool} {i w : Nat} (hi : i ≤ nL) (hiC : i ≤ nC)
     (hw : ¬ ChainW zB cB nL nC w) : fwdLab zB cB nL A F i w = F w := by
   unfold fwdLab ChainW at *
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- a write on a chain wire keeps a label's agreement with `F` off the chain -/
 theorem off_update {F G : Nat → Bool} (hG : ∀ w, ¬ ChainW zB cB nL nC w → G w = F w) {u : Nat}
@@ -116,15 +116,15 @@ theorem fwd_step (hA : Local zB cB nL nC A) (hsep : zB + nL ≤ cB ∨ cB + nC �
   simp (disch := omega) only [update_at, update_neq, hG1]
   by_cases hw1 : w = zB + i
   · subst hw1
-    simp (disch := omega) only [update_at, update_neq, fwdLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, fwdLab, ite_eq_left, ite_eq_right]
     rw [show cB + i - 1 - cB + 1 = i by omega, show zB + i - zB = i by omega]
   by_cases hw2 : w = cB + i - 1
   · subst hw2
-    simp (disch := omega) only [update_at, update_neq, fwdLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, fwdLab, ite_eq_left, ite_eq_right]
     simp
   by_cases hw3 : w = cB + i
   · subst hw3
-    simp (disch := omega) only [update_at, fwdLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, fwdLab, ite_eq_left, ite_eq_right]
     rw [show cB + i - 1 - cB + 1 = i by omega, show cB + i - cB + 1 = i + 1 by omega, hc, hF]
     cases cin zB nL A F i <;> cases (A F).testBit i <;> cases F (zB + i) <;> rfl
   · simp (disch := omega) only [update_neq]

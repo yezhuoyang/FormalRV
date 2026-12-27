@@ -32,10 +32,10 @@ theorem Certificate.correct (observation : Kraus P L) (E : Matrix P L ℂ)
     intro i _
     simp only [encodeDensity, Matrix.conjTranspose_mul, Matrix.mul_assoc]
   rw [hfactor, Finset.sum_eq_single c.selected]
-  · rw [c.equation, if_pos rfl]
+  · rw [c.equation, ite_eq_left rfl]
     simp
   · intro i _ hi
-    rw [c.equation, if_neg hi]
+    rw [c.equation, ite_eq_right hi]
     simp
   · simp
 

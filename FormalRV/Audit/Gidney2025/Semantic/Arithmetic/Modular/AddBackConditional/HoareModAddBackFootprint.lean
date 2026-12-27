@@ -58,7 +58,7 @@ theorem writer_wires (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
     (evalF_lit_any _ _ _ _) (va "cb")
   have hzh := wires_range_q gDefs F c scratchEnd (.var "dim") _ _ vs (va "dim")
   cases post <;>
-    simp only [writer, core, spectator, wireList, Bool.false_eq_true, if_false, if_true,
+    simp only [writer, core, spectator, wireList, Bool.false_eq_true, ite_false, ite_true,
       Writer.wires, hfl, hrec, hsc, hz0, hzl, hzh, HoareModAddBackWriter.rail_wires _ _ _ hv,
       Nat.add_zero, Nat.sub_zero, Nat.add_sub_cancel_left]
 
@@ -70,7 +70,7 @@ theorem mem_wireList (post : Bool) (v : String → Nat)
   have hp := h.persistent_after
   have hr := h.records_fit
   cases post <;>
-    simp only [wireList, Bool.false_eq_true, if_false, if_true, List.mem_append,
+    simp only [wireList, Bool.false_eq_true, ite_false, ite_true, List.mem_append,
       List.mem_singleton, FormalRV.QParamSpec.BasisRail.mem_stride1,
       mem_stride3, flagW, true_implies, false_implies, and_true] <;> omega
 
@@ -91,7 +91,7 @@ theorem family_mem (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   have hk (z b : Nat) : Ket.wires gDefs F (context c (z, b))
       (if post then .smul HoareModAddBackEnvelope.phase (.w (writer true))
         else .w (writer false)) = wireList post v := by
-    cases post <;> simpa only [Ket.wires, Bool.false_eq_true, if_false, if_true] using hw z b
+    cases post <;> simpa only [Ket.wires, Bool.false_eq_true, ite_false, ite_true] using hw z b
   simp only [family, Ket.wires, List.mem_flatMap]
   constructor
   · rintro ⟨a, ha, b, hb', hq⟩

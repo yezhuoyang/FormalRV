@@ -51,10 +51,10 @@ theorem rotation_conjTranspose_mul (θ ϕ lam : ℝ) :
   · -- (0,0): cos² + sin² = 1
     linear_combination htrig + ((Real.sin (θ / 2) : ℂ) * (Real.sin (θ / 2) : ℂ)) * hexp ↑ϕ
   · -- (0,1): off-diagonal cancels
-    rw [if_neg (show ¬ (0 : Fin 2) = 1 from by decide)]
+    rw [ite_eq_right (show ¬ (0 : Fin 2) = 1 from by decide)]
     linear_combination ((Real.sin (θ / 2) : ℂ) * (Real.cos (θ / 2) : ℂ)) * h01
   · -- (1,0): off-diagonal cancels
-    rw [if_neg (show ¬ (1 : Fin 2) = 0 from by decide)]
+    rw [ite_eq_right (show ¬ (1 : Fin 2) = 0 from by decide)]
     linear_combination ((Real.sin (θ / 2) : ℂ) * (Real.cos (θ / 2) : ℂ)) * h10
   · -- (1,1): sin² + cos² = 1
     linear_combination htrig
@@ -69,11 +69,11 @@ theorem rotation_conjTranspose_mul (θ ϕ lam : ℝ) :
 theorem pad_u_conjTranspose (dim n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ) :
     (pad_u dim n M).conjTranspose = pad_u dim n M.conjTranspose := by
   by_cases h : n < dim
-  · simp only [pad_u, dif_pos h, Matrix.reindex_apply, Matrix.conjTranspose_submatrix]
+  · simp only [pad_u, dite_eq_left h, Matrix.reindex_apply, Matrix.conjTranspose_submatrix]
     congr 1
     rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_kronecker]
     simp only [Iₙ, Matrix.conjTranspose_one]
-  · simp only [pad_u, dif_neg h, Matrix.conjTranspose_zero]
+  · simp only [pad_u, dite_eq_right h, Matrix.conjTranspose_zero]
 
 /-- **Padding a unitary 2×2 to `dim` qubits is unitary.**  `Mᴴ M = 1 ⇒ (pad_u dim n M)ᴴ ·
     pad_u dim n M = 1` (for `n < dim`).  `pad_u_conjTranspose` then `pad_u_mul_pad_u` then

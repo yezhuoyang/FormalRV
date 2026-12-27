@@ -272,7 +272,7 @@ theorem tin_basis (hd : SExpr.evalF gDefs F c dlogE = (dA TT v y : ℂ)) :
       (v "cb" + v "W1" * recordStride v ≤ q ∧ q < v "cb" + tailWidth v) ∨
       (v "cb" + tailWidth v ≤ q ∧ q < v "dim") ∨ v "dim" ≤ q by omega) with
     h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 /-- the `ensures` writer writes the tail's label after the windows -/
@@ -325,7 +325,7 @@ theorem tout_basis
       (v "cb" + v "W1" * recordStride v ≤ q ∧ q < v "cb" + tailWidth v) ∨
       (v "cb" + tailWidth v ≤ q ∧ q < v "dim") ∨ v "dim" ≤ q by omega) with
     h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 end basis

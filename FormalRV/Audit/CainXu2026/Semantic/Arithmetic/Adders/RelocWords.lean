@@ -39,9 +39,9 @@ theorem carry_div (k x y : Nat) : (x % 2 ^ k + y % 2 ^ k) / 2 ^ k = boolN (carry
   have hy := Nat.mod_lt y (Nat.two_pow_pos k)
   unfold carryB boolN
   by_cases h : 2 ^ k ≤ x % 2 ^ k + y % 2 ^ k
-  · rw [decide_eq_true h, if_pos rfl]
+  · rw [decide_eq_true h, ite_eq_left rfl]
     exact Nat.div_eq_of_lt_le (by omega) (by omega)
-  · rw [decide_eq_false h, if_neg Bool.false_ne_true]
+  · rw [decide_eq_false h, ite_eq_right Bool.false_ne_true]
     exact Nat.div_eq_of_lt (by omega)
 
 /-! ## §2 The parsed bodies, pinned (the defines are the canonical CainXu ones) -/
@@ -100,7 +100,7 @@ theorem cuccaro_carry_reloc (n accBase addBase x y : Nat) (hv : accBase + n ≤ 
   rw [cuccaro_carry_eq_Adder_carry, ← adder_carry_eq_carryB x y k]
   have h0 : relocate accBase addBase n accBase = addBase + n := by
     unfold relocate
-    rw [if_neg (lt_irrefl _), if_pos rfl]
+    rw [ite_eq_right (lt_irrefl _), ite_eq_left rfl]
   simp only [h0, encReloc_carry n accBase addBase x y hv]
   refine Adder.carry_ext_below false k _ _ _ _ (fun j hj => ?_) (fun j hj => ?_)
   · rw [relocate_augend accBase addBase n j (by omega), encReloc_acc n accBase addBase x y j
@@ -158,7 +158,7 @@ theorem maj_reloc_carry (n accBase addBase x y : Nat) (hv : accBase + n ≤ addB
       (addBase + n) = Nat.testBit y 0 := by
   have h0 : relocate accBase addBase n accBase = addBase + n := by
     unfold relocate
-    rw [if_neg (lt_irrefl _), if_pos rfl]
+    rw [ite_eq_right (lt_irrefl _), ite_eq_left rfl]
   rw [majReloc_eq n accBase addBase hv, ← h0,
     applyNat_relabelGate _ (relocate_injective accBase addBase n hv)]
   show Gate.applyNat (cuccaro_maj_chain n accBase) _ (accBase + 2 * 0) = _

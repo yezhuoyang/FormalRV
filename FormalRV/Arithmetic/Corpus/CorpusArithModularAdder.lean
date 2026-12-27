@@ -82,7 +82,7 @@ theorem prepareConstRead_eq_ascGate (cst : Nat) : ∀ n : Nat,
     prepareConstRead n cst = ascGate (maPrepConstCellG cst) n :=
   -- §12b‴: the induction is the rail's; only the CELL fact is this family's.
   -- `by_cases` alone closes BOTH branches — it reduces the `if` on each side to the same gate,
-  --   so the goal is already `rfl`-true and an `if_pos`/`if_neg` rewrite would find nothing.
+  --   so the goal is already `rfl`-true and an `ite_eq_left`/`ite_eq_right` rewrite would find nothing.
   ascGate_of_recursion rfl (fun k => by
     cases hb : Nat.testBit cst k <;>
       simp [prepareConstRead, maPrepConstCellG, read_idx, hb])
@@ -108,11 +108,11 @@ theorem maPrepConstCell_lower (dim C k F : Nat) (env venv : List (String × Nat)
   unfold maPrepConstCellG
   by_cases hbit : Nat.testBit C k
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "k")).eval (("k", k) :: env) [] = true := hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "k")).eval (("k", k) :: env) [] = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 /-- **THE PARSE OF `maPrepConst` IS `prepareConstRead`.** -/
@@ -141,11 +141,11 @@ theorem maPrepMaskedCell_lower (dim Nc flag k F : Nat) (env venv : List (String 
   by_cases hbit : Nat.testBit Nc k
   · have hp : (GPred.testBit (GExpr.lit Nc) (GExpr.var "k")).eval (("k", k) :: env) []
         = true := hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit Nc) (GExpr.var "k")).eval (("k", k) :: env) []
         = false := by simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 /-- **THE PARSE OF `maPrepMasked` IS `prepareMaskedConstRead`.** -/
@@ -457,8 +457,8 @@ theorem maPrepConst_wt (dim bits cst : Nat) (h : 3*bits ≤ dim) (h0 : 0 < dim) 
   refine ascGate_wellTyped (maPrepConstCellG cst) h0 bits (fun k hk => ?_)
   unfold maPrepConstCellG
   by_cases hb : Nat.testBit cst k
-  · rw [if_pos hb]; show 3*k < dim; omega
-  · rw [if_neg hb]; show (0:Nat) < dim; omega
+  · rw [ite_eq_left hb]; show 3*k < dim; omega
+  · rw [ite_eq_right hb]; show (0:Nat) < dim; omega
 
 theorem maPrepMasked_wt (dim bits N flag : Nat) (h : 3*bits ≤ dim) (hf : flag < dim)
     (hne : ∀ i, i < bits → flag ≠ 3*i) :
@@ -467,8 +467,8 @@ theorem maPrepMasked_wt (dim bits N flag : Nat) (h : 3*bits ≤ dim) (hf : flag 
   refine ascGate_wellTyped (maPrepMaskedCellG N flag) (by omega) bits (fun k hk => ?_)
   unfold maPrepMaskedCellG
   by_cases hb : Nat.testBit N k
-  · rw [if_pos hb]; exact ⟨hf, by omega, hne k hk⟩
-  · rw [if_neg hb]; show (0:Nat) < dim; omega
+  · rw [ite_eq_left hb]; exact ⟨hf, by omega, hne k hk⟩
+  · rw [ite_eq_right hb]; show (0:Nat) < dim; omega
 
 theorem maAddConstG_wt (dim bits cst : Nat) (hdim : 3*bits + 2 ≤ dim) (hb : 2 ≤ bits) :
     Gate.WellTyped dim (maAddConstG bits cst) :=
@@ -984,7 +984,7 @@ theorem maCtrlModAddConst_basisOf (de : DefEnv) (F : Nat) (c : Ctx)
         have hwf : w = flag := by simpa using hw
         rw [hwf, hreg]
         show (if flag = ctl then _ else _) = false
-        rw [if_neg (by omega)]
+        rw [ite_eq_right (by omega)]
         exact adder_input_F_false_above bits x flag (by omega)), hreg]
 
 /-! ## §16 The controlled row -/
@@ -1069,10 +1069,10 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       = (if Nat.testBit jd 0 then (jx + cst) % N else jx) := by
     refine valN_toN (valN_iteCmp_eq _ _ _ _ _ _ _ jd 1 _ hdx (evalF_lit_any _ _ _ _) ?_ ?_)
     · intro h
-      rw [hbit, decide_eq_true h, if_pos rfl]
+      rw [hbit, decide_eq_true h, ite_eq_left rfl]
       exact valN_mod _ _ _ _ _ (jx + cst) N (evalF_add_nat _ _ _ _ _ jx cst hxx hcx) hNx hNpos
     · intro h
-      rw [hbit, decide_eq_false h, if_neg (by simp)]
+      rw [hbit, decide_eq_false h, ite_eq_right (by simp)]
       exact hxx
   refine ⟨?_, ?_⟩
   · -- (A) the FIVE-BAND bridge — §15
@@ -1092,7 +1092,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       refine ⟨by simp only [hqe]; omega, ?_⟩
       simp only [hqe, hstate]
       show (if 0 + 3*q.2 = ctl then _ else _) = false
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       show (match (0 + 3*q.2) % 3 with
             | 0 => decide ((0+3*q.2)/3 < bits+1) && Nat.testBit 0 ((0+3*q.2)/3)
             | 1 => _ | _ => false) = false
@@ -1104,7 +1104,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       refine ⟨by simp only [hqe]; omega, ?_⟩
       simp only [hqe, hstate]
       show (if 1 + 3*q.2 = ctl then _ else _) = _
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       show (match (1 + 3*q.2) % 3 with
             | 0 => _
             | 1 => decide ((1+3*q.2)/3 < bits+1)
@@ -1119,7 +1119,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       refine ⟨by simp only [hqe]; omega, ?_⟩
       simp only [hqe, hstate]
       show (if 2 + 3*q.2 = ctl then _ else _) = false
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       show (match (2 + 3*q.2) % 3 with | 0 => _ | 1 => _ | _ => false) = false
       rw [show (2 + 3*q.2) % 3 = 2 by omega]
     · -- CONTROL — returned UNCHANGED, which is the point of a controlled gate
@@ -1131,7 +1131,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       refine ⟨by simp only [hq1]; omega, ?_⟩
       simp only [hq1, hq2, hstate]
       show (if ctl = ctl then _ else _) = _
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
     · -- FLAG — the borrowed ancilla, RETURNED CLEAN
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = flag := by
@@ -1139,7 +1139,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       refine ⟨by simp only [hq1]; omega, ?_⟩
       simp only [hq1, hstate]
       show (if flag = ctl then _ else _) = false
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       exact adder_input_F_false_above bits _ flag (by omega)
 
 /-- **THE CONTROLLED ROW, BOUND TO THE FILE.** -/

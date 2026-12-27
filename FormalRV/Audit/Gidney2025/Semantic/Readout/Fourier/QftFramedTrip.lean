@@ -151,7 +151,7 @@ theorem stage_step (u : Nat) (hu : u < Q.w) (B : List Nat)
       unfold clab
       rw [labZ_named _ _ _ _ _ _ _ (by right; right; unfold Qr; dsimp only; omega)]
       unfold lab Qr; dsimp only
-      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)])
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)])
     C (sφ (dataW Q u)) (sπ (dataW Q u) (Q.cb + u))
     (fun k f _ w hw ↦ by
       unfold sπ
@@ -235,7 +235,7 @@ theorem kick_pair (u : Nat) (hu : u < Q.w) (f g : Nat → Bool)
       rw [kickFold_rest Q u f n _ (fun m hm ↦ by unfold kickR kickT; omega),
         kickFold_rest Q u g n _ (fun m hm ↦ by unfold kickR kickT; omega)]
       exact hfg n (by omega)
-    simp only [cifKappa, if_pos e1, ite_self, one_smul]
+    simp only [cifKappa, ite_eq_left e1, ite_self, one_smul]
     rfl
 
 theorem kick_rows (u : Nat) (hu : u < Q.w) (f g : Nat → Bool)
@@ -369,7 +369,7 @@ theorem trip_labels_clab (u M : Nat) (huw : u < Q.w)
       addAct Q.gradBase (Q.g - 2) (trunc Q.dim (kickAct Q u (clab Q u M i))) q = false := by
     intro q hq
     rw [hA.fixes _ q (by unfold OffGrad; omega)]
-    unfold trunc; rw [if_neg (by omega)]
+    unfold trunc; rw [ite_eq_right (by omega)]
   rw [trunc_of_high _ hhigh]
   exact trip_labZ (Qr Q M) (geo_r Q G M hM) u huw i.1 i.2.2.1 i.2.2.2
 

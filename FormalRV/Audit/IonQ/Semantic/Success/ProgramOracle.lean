@@ -67,7 +67,7 @@ theorem basisState_inner {Y : Type*} [Fintype Y] [DecidableEq Y] (y y' : Y) :
 theorem basisState_norm {Y : Type*} [Fintype Y] [DecidableEq Y] (y : Y) :
     ‖(basisState y : EuclideanSpace ℂ Y)‖ ≤ 1 := by
   have h := inner_self_eq_norm_sq (𝕜 := ℂ) (basisState y : EuclideanSpace ℂ Y)
-  rw [basisState_inner, if_pos rfl] at h
+  rw [basisState_inner, ite_eq_left rfl] at h
   have h1 : ‖(basisState y : EuclideanSpace ℂ Y)‖ ^ 2 = 1 := by
     rw [← h]; simp
   nlinarith [norm_nonneg (basisState y : EuclideanSpace ℂ Y)]
@@ -89,8 +89,8 @@ theorem prob_ideal_value {Y : Type*} [Fintype Y] [DecidableEq Y] (hr : 0 < r)
       basisState (⟨(x.1.val + d * x.2.val) % r, Nat.mod_lt _ hr⟩ : Fin r) := fun _ ↦ rfl
   rw [ho, ho, basisState_inner, basisState_inner]
   by_cases h : val e = val e'
-  · rw [if_pos h, if_pos (Fin.ext ((hval e e').mp h))]
-  · rw [if_neg h, if_neg (fun h' ↦ h ((hval e e').mpr (Fin.mk.inj h')))]
+  · rw [ite_eq_left h, ite_eq_left (Fin.ext ((hval e e').mp h))]
+  · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h ((hval e e').mpr (Fin.mk.inj h')))]
 
 open scoped Classical in
 /-- **The success bound for work states read through contractions.**  For each `ω`, work states

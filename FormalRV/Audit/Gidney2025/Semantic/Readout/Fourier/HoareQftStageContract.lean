@@ -230,7 +230,7 @@ theorem hadamard_stageVec (dim q : Nat) (hq : q < dim) (b : Bool) :
   have hhalf : (1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) * (((Real.sqrt 2 : ℝ) : ℂ) / 2)
       = 1 / 2 := by
     rw [div_mul_div_comm, one_mul, ← div_div, div_self hne]
-  cases b <;> simp only [Bool.false_eq_true, if_false, if_true, smul_add, smul_smul]
+  cases b <;> simp only [Bool.false_eq_true, ite_false, ite_true, smul_add, smul_smul]
   · rw [add_add_add_comm, ← add_smul, ← add_smul]
     have h1 : (1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) * (((Real.sqrt 2 : ℝ) : ℂ) / 2)
         + (1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) * (((Real.sqrt 2 : ℝ) : ℂ) / 2) = 1 := by
@@ -264,13 +264,13 @@ theorem stage_channel_pure (dim q mb : Nat) (hq : q < dim) (hmb : mb < dim) (hne
     rfl
   rw [hH, writeCell_pureOf dim q mb hq hmb, label_stage]
   cases b
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     congr 1
     funext i
     by_cases hi : i = mb
     · subst hi; simp [outLabel, label, update, Ne.symm hne]
     · simp [outLabel, update, hi]
-  · simp only [if_true]
+  · simp only [ite_true]
     congr 1
     funext i
     by_cases hi : i = mb
@@ -290,7 +290,7 @@ theorem amplitude_value (F : Nat) (c : Ctx) (r x : Nat) (hr : c.lookupVar "r" = 
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
   rw [amplitude, evalF_div_any]
   simp only [SExpr.evalF, hrx]
-  rw [if_neg (by norm_num)]
+  rw [ite_eq_right (by norm_num)]
   norm_num
 
 theorem amplitude_zero (F : Nat) (c : Ctx) (r : Nat) (hr : c.lookupVar "r" = (r : ℂ)) :

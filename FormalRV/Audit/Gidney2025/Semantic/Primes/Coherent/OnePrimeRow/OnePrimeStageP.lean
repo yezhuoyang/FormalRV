@@ -50,12 +50,12 @@ theorem oneLab_spect (v : String → Nat) (z y d e : Nat) (q : Nat) (hq : ¬ Reg
     oneLab v [] z y d e 0 0 q = z.testBit q := by
   unfold RegP at hq
   unfold oneLab
-  rw [if_neg (List.not_mem_nil), if_neg (fun h ↦ hq (Or.inl h)),
-    if_neg (fun h ↦ hq (Or.inr (Or.inl h))), if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inl h)))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inl h))))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))))]
+  rw [ite_eq_right (List.not_mem_nil), ite_eq_right (fun h ↦ hq (Or.inl h)),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inl h))), ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inl h)))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inl h))))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))))]
 
 theorem oneLab_reg (v : String → Nat) (z z' y d e : Nat) (q : Nat) (hq : RegP v q) :
     oneLab v [] z y d e 0 0 q = oneLab v [] z' y d e 0 0 q := by

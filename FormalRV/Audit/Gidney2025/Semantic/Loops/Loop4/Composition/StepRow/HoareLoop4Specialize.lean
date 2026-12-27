@@ -66,8 +66,8 @@ theorem delta_amplitude (c : Ctx) (v : String → Nat) (p q : Index)
     simp [amplitude, deltaCtx, ampCtx, Ctx.lookupAmp]
   rw [hh, delta]
   by_cases he : q = p
-  · rw [if_pos (by rw [he]), if_pos he]
-  · rw [if_neg (fun h ↦ he (encode_injective v q p hq hp h)), if_neg he]
+  · rw [ite_eq_left (by rw [he]), ite_eq_left he]
+  · rw [ite_eq_right (fun h ↦ he (encode_injective v q p hq hp h)), ite_eq_right he]
 
 theorem family_delta (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (w : Writer) (hw : isBasisWriter w = true)
@@ -76,9 +76,9 @@ theorem family_delta (F : Nat) (c : Ctx) (v : String → Nat)
       f_to_vec (v "dim") (basisOf gDefs F (context (deltaCtx c v p) p) w (fun _ ↦ false)) := by
   rw [family_vector F (deltaCtx c v p) v (ampCtx_values c v hv _) w hw,
     Finset.sum_eq_single p]
-  · rw [delta_amplitude c v p p hp hp, if_pos rfl, one_smul]
+  · rw [delta_amplitude c v p p hp hp, ite_eq_left rfl, one_smul]
   · intro q hq hne
-    rw [delta_amplitude c v p q hp hq, if_neg hne, zero_smul]
+    rw [delta_amplitude c v p q hp hq, ite_eq_right hne, zero_smul]
   · intro hn; exact absurd hp hn
 
 theorem lab0_of_cells (v : String → Nat) (h : Layout v) (a r : Nat) (f : Nat → Bool)

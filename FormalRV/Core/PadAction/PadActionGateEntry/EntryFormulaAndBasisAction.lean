@@ -33,7 +33,7 @@ theorem pad_u_apply_reindex {dim n : Nat} (h : n < dim)
         * M rM cM
         * (if rL = cL then (1:ℂ) else 0) := by
   unfold pad_u padEquiv
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   -- Goal: Matrix.reindex e e ((Iₙ(2^n) ⊗ₖ M) ⊗ₖ Iₙ(2^(dim-n-1))) (e ...) (e ...) = ...
   simp only [Matrix.reindex_apply, Matrix.submatrix_apply,
              Equiv.symm_apply_apply]
@@ -377,14 +377,14 @@ theorem pad_u_proj0_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
       = if f n then 0 else f_to_vec dim f := by
   by_cases hfn : f n
   · -- f n = true: kM = 1, proj0 annihilates
-    rw [if_pos hfn]
+    rw [ite_eq_left hfn]
     rw [f_to_vec_eq_basis_padEquiv dim n h f]
     have hkM : (⟨if f n then 1 else 0, by split_ifs <;> omega⟩ : Fin 2) = (1 : Fin 2) := by
       apply Fin.ext; simp [hfn]
     rw [hkM]
     exact pad_u_proj0_on_basis_vector_one h _ _
   · -- f n = false: kM = 0, proj0 keeps the state
-    rw [if_neg hfn]
+    rw [ite_eq_right hfn]
     conv_lhs => rw [f_to_vec_eq_basis_padEquiv dim n h f]
     have hkM : (⟨if f n then 1 else 0, by split_ifs <;> omega⟩ : Fin 2) = (0 : Fin 2) := by
       apply Fin.ext; simp [hfn]
@@ -400,7 +400,7 @@ theorem pad_u_proj1_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
       = if f n then f_to_vec dim f else 0 := by
   by_cases hfn : f n
   · -- f n = true: kM = 1, proj1 keeps the state
-    rw [if_pos hfn]
+    rw [ite_eq_left hfn]
     conv_lhs => rw [f_to_vec_eq_basis_padEquiv dim n h f]
     have hkM : (⟨if f n then 1 else 0, by split_ifs <;> omega⟩ : Fin 2) = (1 : Fin 2) := by
       apply Fin.ext; simp [hfn]
@@ -409,7 +409,7 @@ theorem pad_u_proj1_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     rw [← hkM]
     exact (f_to_vec_eq_basis_padEquiv dim n h f).symm
   · -- f n = false: kM = 0, proj1 annihilates
-    rw [if_neg hfn]
+    rw [ite_eq_right hfn]
     rw [f_to_vec_eq_basis_padEquiv dim n h f]
     have hkM : (⟨if f n then 1 else 0, by split_ifs <;> omega⟩ : Fin 2) = (0 : Fin 2) := by
       apply Fin.ext; simp [hfn]
@@ -439,13 +439,13 @@ theorem f_to_vec_CNOT_proved (n i j : Nat) (f : Nat → Bool)
   -- LHS now: (if f i then 0 else f_to_vec n f) + (if f i then f_to_vec n (update f j (!f j)) else 0)
   by_cases hfi : f i
   · -- f i = true: LHS = 0 + f_to_vec n (update f j (!f j)) = f_to_vec n (update f j (!f j))
-    rw [if_pos hfi, if_pos hfi]
+    rw [ite_eq_left hfi, ite_eq_left hfi]
     rw [zero_add]
     -- xor (f j) (f i) = xor (f j) true = !(f j)
     have hxor : xor (f j) (f i) = !f j := by simp [hfi]
     rw [hxor]
   · -- f i = false: LHS = f_to_vec n f + 0 = f_to_vec n f
-    rw [if_neg hfi, if_neg hfi]
+    rw [ite_eq_right hfi, ite_eq_right hfi]
     rw [add_zero]
     -- xor (f j) (f i) = xor (f j) false = f j
     have hxor : xor (f j) (f i) = f j := by simp [hfi]

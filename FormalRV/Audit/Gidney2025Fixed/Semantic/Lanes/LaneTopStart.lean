@@ -89,12 +89,12 @@ theorem start_invL :
       rw [hdim, uA_ne u "m" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
-            rw [hamp, α1, if_neg (by rw [Nat.add_mul_mod_self_left,
+            rw [hamp, α1, ite_eq_right (by rw [Nat.add_mul_mod_self_left,
               Nat.mod_eq_of_lt (Finset.mem_range.mp hz)]; exact hne), zero_smul])),
         Finset.smul_sum]
       refine Finset.sum_congr rfl (fun y _ ↦ ?_)
       dsimp only
-      rw [hamp, α1, if_pos (by simp), hz0, labA_L2' u hed hda]
+      rw [hamp, α1, ite_eq_left (by simp), hz0, labA_L2' u hed hda]
     rw [hv]
   have hin_names := a_in_namesL F cα (uA u) hwα hrα
   rw [hdim] at hin_names
@@ -149,11 +149,11 @@ theorem start_invL :
       rw [hdim, uA_ne u "m" (by decide), uA_ne u "maskBits" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
-            rw [hamp, α1, if_neg (by rw [Nat.add_mul_mod_self_left,
+            rw [hamp, α1, ite_eq_right (by rw [Nat.add_mul_mod_self_left,
               Nat.mod_eq_of_lt (Finset.mem_range.mp hz)]; exact hne), zero_div, zero_smul]))]
       refine Finset.sum_congr rfl (fun y _ ↦ ?_)
       dsimp only
-      rw [hamp, α1, if_pos (by simp), hz0, labA_L2' u hed hda, uA_ne u "P" (by decide),
+      rw [hamp, α1, ite_eq_left (by simp), hz0, labA_L2' u hed hda, uA_ne u "P" (by decide),
         uA_ne u "trunc" (by decide)]
       rfl
     rw [hv]

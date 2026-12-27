@@ -169,12 +169,12 @@ theorem phaseRelease_pair (dim q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q
     writeCell_pair_clean dim q r hq hr _ _
       (by simp [update, Ne.symm hqr, hf])
       (by simp [update, Ne.symm hqr, hg])]
-  simp only [update_eq, Bool.false_eq_true, Bool.true_eq_false, if_false, if_true,
+  simp only [update_eq, Bool.false_eq_true, Bool.true_eq_false, ite_false, ite_true,
     zero_smul, one_smul, c_eval_zero, smul_zero, add_zero, zero_add]
   rw [cif_pair_channel dim r hr _ _ _ hb, cif_pair_channel dim r hr _ _ _ hb]
   have hval (a : Nat → Bool) : update (update a q true) r true q = true := by
     simp [update, hqr]
-  simp only [cifKappa, cifSem, update_eq, Bool.false_eq_true, if_true, if_false,
+  simp only [cifKappa, cifSem, update_eq, Bool.false_eq_true, ite_true, ite_false,
     one_smul, hval, Bool.not_true, hx, smul_smul]
   congr 1
   congr 1

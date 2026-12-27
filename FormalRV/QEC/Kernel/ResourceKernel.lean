@@ -294,7 +294,7 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
   | alloc r =>
       simp only [step] at hstep
       by_cases hg : canAlloc M s r = true
-      · rw [if_pos hg] at hstep
+      · rw [ite_eq_left hg] at hstep
         cases hstep
         simp only [canAlloc, Bool.and_eq_true, decide_eq_true_eq] at hg
         obtain ⟨⟨⟨hd, hdg⟩, hp⟩, ha⟩ := hg
@@ -307,11 +307,11 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
         · simpa using hp
         · rw [used_alloc]; exact ha
         · exact hinv.seam
-      · rw [if_neg hg] at hstep; simp at hstep
+      · rw [ite_eq_right hg] at hstep; simp at hstep
   | free =>
       simp only [step] at hstep
       by_cases hf : canFree s = true
-      · rw [if_pos hf] at hstep
+      · rw [ite_eq_left hf] at hstep
         cases hstep
         simp only [canFree, Bool.and_eq_true, Bool.not_eq_true'] at hf
         refine ⟨pairwiseDisjoint_tail _ hinv.disj, ?_, ?_, ?_, ?_⟩
@@ -321,11 +321,11 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
           have ht := cellsOf_tail s.live
           simp only [used] at h ⊢; omega
         · intro h; exact absurd h (by rw [hf.1]; simp)
-      · rw [if_neg hf] at hstep; simp at hstep
+      · rw [ite_eq_right hf] at hstep; simp at hstep
   | request g =>
       simp only [step] at hstep
       by_cases hq : canRequest M s g = true
-      · rw [if_pos hq] at hstep
+      · rw [ite_eq_left hq] at hstep
         cases hstep
         simp only [canRequest, Bool.and_eq_true, decide_eq_true_eq,
                    Option.isNone_iff_eq_none] at hq
@@ -335,29 +335,29 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
         · simp only [used, grantCells] at ha ⊢
           rw [hnone] at ha; omega
         · intro _; simp
-      · rw [if_neg hq] at hstep; simp at hstep
+      · rw [ite_eq_right hq] at hstep; simp at hstep
   | merge ps =>
       simp only [step] at hstep
       by_cases hc : canMerge s ps = true
-      · rw [if_pos hc] at hstep
+      · rw [ite_eq_left hc] at hstep
         cases hstep
         simp only [canMerge, Bool.and_eq_true] at hc
         exact ⟨hinv.disj, hinv.grantOK, hinv.patches, hinv.area, fun _ => hc.1.1.2⟩
-      · rw [if_neg hc] at hstep; simp at hstep
+      · rw [ite_eq_right hc] at hstep; simp at hstep
   | extract r =>
       simp only [step] at hstep
       by_cases he : canExtract s r = true
-      · rw [if_pos he] at hstep
+      · rw [ite_eq_left he] at hstep
         cases hstep
         exact ⟨hinv.disj, hinv.grantOK, hinv.patches, hinv.area, hinv.seam⟩
-      · rw [if_neg he] at hstep; simp at hstep
+      · rw [ite_eq_right he] at hstep; simp at hstep
   | split =>
       simp only [step] at hstep
       by_cases hm : s.merging = true
-      · rw [if_pos hm] at hstep
+      · rw [ite_eq_left hm] at hstep
         cases hstep
         exact ⟨hinv.disj, hinv.grantOK, hinv.patches, hinv.area, by intro h; exact absurd h (by simp)⟩
-      · rw [if_neg hm] at hstep; simp at hstep
+      · rw [ite_eq_right hm] at hstep; simp at hstep
   | decode r =>
       simp only [step] at hstep
       cases hstep
@@ -375,7 +375,7 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
   | release =>
       simp only [step] at hstep
       by_cases hr : canRelease s = true
-      · rw [if_pos hr] at hstep
+      · rw [ite_eq_left hr] at hstep
         cases hstep
         simp only [canRelease, Bool.and_eq_true, Bool.not_eq_true'] at hr
         refine ⟨hinv.disj, ?_, hinv.patches, ?_, ?_⟩
@@ -383,7 +383,7 @@ theorem step_preserves (M : Device) (s s' : Kern) (op : QECOp)
         · have := hinv.area
           simp only [used, grantCells] at this ⊢; omega
         · intro h; exact absurd h (by rw [hr.2]; simp)
-      · rw [if_neg hr] at hstep; simp at hstep
+      · rw [ite_eq_right hr] at hstep; simp at hstep
 
 /-! ## §7. The scalability theorem.
 

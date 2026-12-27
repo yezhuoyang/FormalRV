@@ -54,7 +54,7 @@ theorem run_eigen {P I : Type*} [Fintype P]
   | cons i is ih =>
       simp only [run, List.map_cons, List.prod_cons]
       by_cases hb : chosen i = true
-      · simp only [hb, if_true]
+      · simp only [hb, ite_true]
         have hh : A *ᵥ (x i *ᵥ v) = (sign i * s) • (x i *ᵥ v) := by
           rw [Matrix.mulVec_mulVec, hc, Matrix.smul_mulVec,
             ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul, smul_smul]
@@ -108,13 +108,13 @@ theorem zx_sign (code : CodeBlock) (hc : checkCode code = true) (i j : Fin code.
         (-A).map GaussianInt.toComplex = -(A.map GaussianInt.toComplex) := by
       ext a b
       simp
-    simp only [if_true, neg_one_smul, hneg, Matrix.map_mul, zExact, xExact,
+    simp only [ite_true, neg_one_smul, hneg, Matrix.map_mul, zExact, xExact,
       exactSigned_correct]
     change Z code hc i * X code hc i = -(X code hc i * Z code hc i)
     rw [xz_same]
     ext a b
     simp
-  · simp only [if_neg hij, one_smul, Matrix.map_mul, zExact, xExact, exactSigned_correct]
+  · simp only [ite_eq_right hij, one_smul, Matrix.map_mul, zExact, xExact, exactSigned_correct]
     exact (xz_distinct code hc j i (Ne.symm hij)).symm
 
 private theorem sparse_fold (n : Nat) (xs : List (CodeOper × Nat)) (bits : Nat)
@@ -127,7 +127,7 @@ private theorem sparse_fold (n : Nat) (xs : List (CodeOper × Nat)) (bits : Nat)
   | cons e xs ih =>
       simp only [List.foldl_cons, run]
       by_cases hb : bits.testBit e.2 = true
-      · simp only [hb, if_true, ih, values_action]
+      · simp only [hb, ite_true, ih, values_action]
       · simp [hb, ih]
 
 private theorem run_map {P I J : Type*} [Fintype P] (f : I → J)

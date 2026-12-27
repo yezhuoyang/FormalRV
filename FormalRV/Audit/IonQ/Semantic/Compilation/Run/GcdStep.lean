@@ -88,8 +88,8 @@ theorem testBit_xorAll (c : Bool) {D V i : Nat} (hi : i < D) :
     (xorAll c D V).testBit i = xor (V.testBit i) c := by
   unfold xorAll
   cases c
-  · rw [if_neg Bool.false_ne_true, Bool.xor_false]
-  · rw [if_pos rfl, testBit_cmplN hi, Bool.xor_true]
+  · rw [ite_eq_right Bool.false_ne_true, Bool.xor_false]
+  · rw [ite_eq_left rfl, testBit_cmplN hi, Bool.xor_true]
 
 /-- **A register of `D` bits after the ascending chain of `CX` pairs**: shifted down by one,
 and complemented when its bottom bit was set. -/
@@ -101,18 +101,18 @@ theorem testBit_shrVal {D V i : Nat} (hi : i < D) :
       if i + 1 < D then xor (V.testBit 0) (V.testBit (i + 1)) else V.testBit 0 := by
   unfold shrVal
   by_cases hz : V.testBit 0 = true
-  · rw [if_pos hz, testBit_cmplN hi, Nat.testBit_shiftRight, Nat.testBit_mod_two_pow, hz]
+  · rw [ite_eq_left hz, testBit_cmplN hi, Nat.testBit_shiftRight, Nat.testBit_mod_two_pow, hz]
     by_cases h1 : i + 1 < D
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       simp [h1, Nat.add_comm 1 i]
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       simp [h1, Nat.add_comm 1 i]
   · have hz' : V.testBit 0 = false := by simpa using hz
-    rw [if_neg hz, Nat.testBit_shiftRight, Nat.testBit_mod_two_pow, hz']
+    rw [ite_eq_right hz, Nat.testBit_shiftRight, Nat.testBit_mod_two_pow, hz']
     by_cases h1 : i + 1 < D
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       simp [h1, Nat.add_comm 1 i]
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       simp [h1, Nat.add_comm 1 i]
 
 /-- The chain's word, when the register holds a number. -/
@@ -123,9 +123,9 @@ theorem shrW_val {b m : Nat} (g : Word) (V : Nat) (hV : ∀ i < m + 1, g (b + i)
   have h0 : g b = V.testBit 0 := hV 0 (by omega)
   rw [testBit_shrVal hi, h0]
   by_cases him : i < m
-  · rw [if_pos him, if_pos (by omega), show b + i + 1 = b + (i + 1) by omega,
+  · rw [ite_eq_left him, ite_eq_left (by omega), show b + i + 1 = b + (i + 1) by omega,
       hV (i + 1) (by omega)]
-  · rw [if_neg him, if_neg (by omega)]
+  · rw [ite_eq_right him, ite_eq_right (by omega)]
 
 /-! ## The comparison's placement -/
 
@@ -141,25 +141,25 @@ variable {tr aB bB cB zA : Nat}
 theorem gcdV_a {i : Nat} (hi : i < tr) : wA (gcdV tr aB bB cB zA) i = aB + i := by
   show gcdV tr aB bB cB zA (3 * i) = _
   unfold gcdV
-  rw [if_pos (by omega), tri_a]
+  rw [ite_eq_left (by omega), tri_a]
 
 theorem gcdV_b {i : Nat} (hi : i < tr) : wB (gcdV tr aB bB cB zA) i = bB + i := by
   show gcdV tr aB bB cB zA (3 * i + 1) = _
   unfold gcdV
-  rw [if_pos (by omega), tri_b]
+  rw [ite_eq_left (by omega), tri_b]
 
 theorem gcdV_c {i : Nat} (hi : i < tr) : wC (gcdV tr aB bB cB zA) i = cB + i := by
   show gcdV tr aB bB cB zA (3 * i + 2) = _
   unfold gcdV
-  rw [if_pos (by omega), tri_c]
+  rw [ite_eq_left (by omega), tri_c]
 
 theorem gcdV_z : gcdV tr aB bB cB zA (3 * tr) = zA := by
   unfold gcdV
-  rw [if_neg (by omega), Nat.sub_self, Nat.add_zero]
+  rw [ite_eq_right (by omega), Nat.sub_self, Nat.add_zero]
 
 theorem gcdV_m : gcdV tr aB bB cB zA (3 * tr + 1) = zA + 1 := by
   unfold gcdV
-  rw [if_neg (by omega), Nat.add_sub_cancel_left]
+  rw [ite_eq_right (by omega), Nat.add_sub_cancel_left]
 
 end GcdV
 
@@ -513,18 +513,18 @@ theorem testBit_shlVal {D V i : Nat} (hi : i < D) :
       if i = 0 then V.testBit (D - 1) else xor (V.testBit (D - 1)) (V.testBit (i - 1)) := by
   unfold shlVal
   by_cases ht : V.testBit (D - 1) = true
-  · rw [if_pos ht, testBit_cmplN hi, Nat.testBit_shiftLeft, ht]
+  · rw [ite_eq_left ht, testBit_cmplN hi, Nat.testBit_shiftLeft, ht]
     by_cases h0 : i = 0
-    · rw [if_pos h0]
+    · rw [ite_eq_left h0]
       simp [h0]
-    · rw [if_neg h0]
+    · rw [ite_eq_right h0]
       simp [show 1 ≤ i by omega]
   · have ht' : V.testBit (D - 1) = false := by simpa using ht
-    rw [if_neg ht, Nat.testBit_mod_two_pow, Nat.testBit_shiftLeft, ht']
+    rw [ite_eq_right ht, Nat.testBit_mod_two_pow, Nat.testBit_shiftLeft, ht']
     by_cases h0 : i = 0
-    · rw [if_pos h0]
+    · rw [ite_eq_left h0]
       simp [h0]
-    · rw [if_neg h0]
+    · rw [ite_eq_right h0]
       simp [hi, show 1 ≤ i by omega]
 
 /-- The descending chain's word, when the register holds a number. -/
@@ -537,13 +537,13 @@ theorem shlS_val {b m : Nat} (g : Word) (V : Nat) (hV : ∀ i < m + 1, g (b + i)
   by_cases h1 : b < u ∧ u ≤ b + m
   · have h2 := hV (u - 1 - b) (by omega)
     rw [show b + (u - 1 - b) = u - 1 by omega] at h2
-    rw [if_pos h1, seg_in (by omega) (by omega), testBit_shlVal (by omega), if_neg (by omega),
+    rw [ite_eq_left h1, seg_in (by omega) (by omega), testBit_shlVal (by omega), ite_eq_right (by omega),
       ht, Nat.add_sub_cancel, h2, show u - 1 - b = u - b - 1 by omega]
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h0 : u = b
-    · rw [if_pos h0, h0, seg_in (Nat.le_refl _) (by omega), Nat.sub_self,
-        testBit_shlVal (by omega), if_pos rfl, ht, Nat.add_sub_cancel]
-    · rw [if_neg h0, seg_out (by omega)]
+    · rw [ite_eq_left h0, h0, seg_in (Nat.le_refl _) (by omega), Nat.sub_self,
+        testBit_shlVal (by omega), ite_eq_left rfl, ht, Nat.add_sub_cancel]
+    · rw [ite_eq_right h0, seg_out (by omega)]
 
 /-- `u` after the swap of an inverse step is undone. -/
 def guU (zm : Bool) (U' W' : Nat) : Nat := if zm = true then W' else U'

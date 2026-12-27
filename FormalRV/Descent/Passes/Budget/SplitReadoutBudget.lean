@@ -130,14 +130,14 @@ theorem splitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nF wE L nA : Nat)
     have lm : ∀ s x, s ≠ "rv_m" → c.lookupVar s = x → cm.lookupVar s = x := by
       intro s x h1 h
       simp only [cm, lookupVar_withVar]
-      rw [if_neg (Ne.symm h1), h]
+      rw [ite_eq_right (Ne.symm h1), h]
     rw [evalF_sum_re, evalF_var_any, lm _ _ (by decide) hwe, toN_natCast]
     refine congrArg List.sum (List.map_congr_left fun i _ ↦ ?_)
     set ci := cm.withVar "rv_i" ((i : ℕ) : ℂ)
     have li : ∀ s x, s ≠ "rv_i" → cm.lookupVar s = x → ci.lookupVar s = x := by
       intro s x h1 h
       simp only [ci, lookupVar_withVar]
-      rw [if_neg (Ne.symm h1), h]
+      rw [ite_eq_right (Ne.symm h1), h]
     have hmod : SExpr.evalF de fuel ci
         (.mod (.add (.var "rv_i") (.mul (.var "rv_m") (.var "wExp"))) (.var "nA")) =
           (((i + m * wE) % nA : ℕ) : ℂ) :=
@@ -166,7 +166,7 @@ theorem splitBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nF wE L nA : Nat)
     have li : ∀ s x, s ≠ "rv_i" → c.lookupVar s = x → ci.lookupVar s = x := by
       intro s x h1 h
       simp only [ci, lookupVar_withVar]
-      rw [if_neg (Ne.symm h1), h]
+      rw [ite_eq_right (Ne.symm h1), h]
     have hmod : SExpr.evalF de fuel ci
         (.mod (.add (.mul (.var "numFullExp") (.var "wExp")) (.var "rv_i")) (.var "nA")) =
           (((i + nF * wE) % nA : ℕ) : ℂ) := by

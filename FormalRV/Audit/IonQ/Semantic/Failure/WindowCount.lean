@@ -245,7 +245,7 @@ theorem bad9_of (F : WinFacts P W) {qA qT : ZMod (2 ^ P.nb - P.K) × ZMod (2 ^ P
     apply h
     have hlt : ¬ 2 ^ P.nb ≤ c := by omega
     refine ⟨Or.inl hc, ?_⟩
-    rw [if_neg hlt, Nat.add_zero]
+    rw [ite_eq_right hlt, Nat.add_zero]
     exact Nat.mod_lt _ (Nat.two_pow_pos _)
   · rw [hs] at h
     by_cases hcK : c < P.K
@@ -255,7 +255,7 @@ theorem bad9_of (F : WinFacts P W) {qA qT : ZMod (2 ^ P.nb - P.K) × ZMod (2 ^ P
       have e : (c + (2 ^ P.nb - P.K)) % 2 ^ P.nb = c - P.K := by
         rw [Nat.mod_eq_sub_mod h2, Nat.mod_eq_of_lt (by omega)]; omega
       by_contra hlt
-      exact h ⟨Or.inr h2, by rw [if_pos h2, e]; omega⟩
+      exact h ⟨Or.inr h2, by rw [ite_eq_left h2, e]; omega⟩
 
 /-- `r ↦ p − r` reduced is injective on `[0, p)`. -/
 theorem rn_inj {a b : Nat} (ha : a < 2 ^ P.nb - P.K) (hb : b < 2 ^ P.nb - P.K)

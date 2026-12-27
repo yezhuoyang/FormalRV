@@ -136,7 +136,7 @@ theorem ok_pfFinish : GadgetOK Q D ae "iqPfFinish" := by
   obtain ⟨rfl, hL, ha, hn, hc, han, hca, hcn, hcb, hcD⟩ := hpre
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
   intro k hk
-  by_cases h : k + 2 ≤ lk "L" <;> simp only [h, if_true, if_false] <;> obl
+  by_cases h : k + 2 ≤ lk "L" <;> simp only [h, ite_true, ite_false] <;> obl
 
 include hQD in
 set_option maxHeartbeats 2000000 in

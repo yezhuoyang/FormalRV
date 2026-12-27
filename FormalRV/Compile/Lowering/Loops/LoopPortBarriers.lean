@@ -93,10 +93,10 @@ theorem accepted_repeat (index patch : IdxExpr) (markers : List (Option IdxExpr)
   cases h : passes index markers with
   | false => simp [h] at accepted
   | true =>
-      simp only [h, if_true] at accepted
+      simp only [h, ite_true] at accepted
       induction count with
       | zero => exact accepted
-      | succ count ih => simpa only [repeated, resolve_prefix, h, if_true] using ih
+      | succ count ih => simpa only [repeated, resolve_prefix, h, ite_true] using ih
 
 
 #verify_clean literal

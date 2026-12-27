@@ -66,7 +66,7 @@ theorem valN_mod (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     SExpr.evalF de fuel c (SExpr.mod a b) = ((x % y : Nat) : ℂ) := by
   have hyz : ((y : ℤ)) ≠ 0 := by exact_mod_cast hy.ne'
   simp only [SExpr.evalF, ha, hb, toI_natCast]
-  rw [if_neg hyz]
+  rw [ite_eq_right hyz]
   norm_cast
 
 /-- `>>` lowers to `Int.fdiv`, and `simp` will rewrite that to `Int./` before any bridge lemma
@@ -174,8 +174,8 @@ theorem valN_iteCmp_eq (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
     simp [cmpHolds]
   rw [hstep, hl, hr, hc]
   by_cases h : x = y
-  · rw [if_pos (by simp [h])]; exact hthen h
-  · rw [if_neg (by simp [h])]; exact helse h
+  · rw [ite_eq_left (by simp [h])]; exact hthen h
+  · rw [ite_eq_right (by simp [h])]; exact helse h
 
 /-- `//` AS A VALUE — floor division.
 
@@ -189,7 +189,7 @@ theorem valN_fdiv (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
     SExpr.evalF de fuel c (SExpr.fdiv a b) = ((x / y : Nat) : ℂ) := by
   have hyz : ((y : ℤ)) ≠ 0 := by exact_mod_cast hy.ne'
   simp only [SExpr.evalF, ha, hb, toI_natCast]
-  rw [if_neg hyz, ← Int.ofNat_fdiv]
+  rw [ite_eq_right hyz, ← Int.ofNat_fdiv]
   norm_cast
 
 /-- THE `≠`-TESTED CONDITIONAL AS A VALUE.
@@ -210,8 +210,8 @@ theorem valN_iteCmp_ne (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
     simp [cmpHolds]
   rw [hstep, hl, hr, hc]
   by_cases h : x = y
-  · rw [if_neg (by simp [h])]; exact helse h
-  · rw [if_pos (by simp [h])]; exact hthen h
+  · rw [ite_eq_right (by simp [h])]; exact helse h
+  · rw [ite_eq_left (by simp [h])]; exact hthen h
 
 /-! ### §8a `bit` — the corpus's one bit-extraction `define`, as a value
 
@@ -445,14 +445,14 @@ theorem testBit_xorNN (x y : Nat) :
       show Nat.testBit (xorNN m x y + (Nat.xor (bitN x m) (bitN y m)) * 2^m) j = _
       rw [bitN_xor_eq]
       by_cases hb : (Nat.testBit x m ^^ Nat.testBit y m) = true
-      · rw [if_pos hb, Nat.one_mul, Nat.add_comm]
+      · rw [ite_eq_left hb, Nat.one_mul, Nat.add_comm]
         by_cases hjm : j = m
         · subst hjm
           rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt, hb]
           rfl
         · rw [Nat.testBit_two_pow_add_gt (by omega : j < m), ih j (by omega)]
       · rw [Bool.not_eq_true] at hb
-        rw [if_neg (by simp [hb]), Nat.zero_mul, Nat.add_zero]
+        rw [ite_eq_right (by simp [hb]), Nat.zero_mul, Nat.add_zero]
         by_cases hjm : j = m
         · subst hjm
           rw [Nat.testBit_lt_two_pow hlt, hb]
@@ -497,11 +497,11 @@ theorem testBit_bitWord (b : Nat → Bool) :
       have hlt : bitWord b m < 2 ^ m := bitWord_lt b m
       rw [bitWord_succ]
       cases hb : b m
-      · rw [if_neg (by simp), Nat.add_zero]
+      · rw [ite_eq_right (by simp), Nat.add_zero]
         by_cases hjm : j = m
         · subst hjm; rw [Nat.testBit_lt_two_pow hlt, hb]
         · exact ih j (by omega)
-      · rw [if_pos (by simp), Nat.add_comm]
+      · rw [ite_eq_left (by simp), Nat.add_comm]
         by_cases hjm : j = m
         · subst hjm; rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt, hb]; rfl
         · rw [Nat.testBit_two_pow_add_gt (by omega : j < m)]; exact ih j (by omega)
@@ -676,14 +676,14 @@ theorem testBit_andNN (x y : Nat) :
       show Nat.testBit (andNN m x y + (bitN x m * bitN y m) * 2^m) j = _
       rw [bitN_and_eq]
       by_cases hb : (Nat.testBit x m && Nat.testBit y m) = true
-      · rw [if_pos hb, Nat.one_mul, Nat.add_comm]
+      · rw [ite_eq_left hb, Nat.one_mul, Nat.add_comm]
         by_cases hjm : j = m
         · subst hjm
           rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt, hb]
           rfl
         · rw [Nat.testBit_two_pow_add_gt (by omega : j < m), ih j (by omega)]
       · rw [Bool.not_eq_true] at hb
-        rw [if_neg (by simp [hb]), Nat.zero_mul, Nat.add_zero]
+        rw [ite_eq_right (by simp [hb]), Nat.zero_mul, Nat.add_zero]
         by_cases hjm : j = m
         · subst hjm
           rw [Nat.testBit_lt_two_pow hlt, hb]

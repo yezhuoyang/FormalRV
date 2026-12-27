@@ -91,7 +91,7 @@ theorem rowSupportFrom_ge (row : List Bool) :
   | cons b rest ih =>
     intro i j hj
     by_cases hb : b
-    · simp only [rowSupportFrom, hb, if_true] at hj
+    · simp only [rowSupportFrom, hb, ite_true] at hj
       rcases List.mem_cons.mp hj with h | h
       · exact h ▸ Nat.le_refl i
       · exact Nat.le_of_succ_le (ih (i + 1) j h)
@@ -108,7 +108,7 @@ theorem rowSupportFrom_lt (row : List Bool) :
     have hsucc : i + (b :: rest).length = (i + 1) + rest.length := by
       simp only [List.length_cons]; omega
     by_cases hb : b
-    · simp only [rowSupportFrom, hb, if_true] at hj
+    · simp only [rowSupportFrom, hb, ite_true] at hj
       rcases List.mem_cons.mp hj with h | h
       · subst h; simp only [List.length_cons]; omega
       · rw [hsucc]; exact ih (i + 1) j h
@@ -124,7 +124,7 @@ theorem rowSupportFrom_nodup (row : List Bool) :
   | cons b rest ih =>
     intro i
     by_cases hb : b
-    · simp only [rowSupportFrom, hb, if_true]
+    · simp only [rowSupportFrom, hb, ite_true]
       refine List.nodup_cons.mpr ⟨?_, ih (i + 1)⟩
       intro hmem
       have := rowSupportFrom_ge rest (i + 1) i hmem
@@ -157,7 +157,7 @@ theorem mem_rowSupportFrom (row : List Bool) :
     constructor
     · intro hj
       by_cases hb : b
-      · simp only [rowSupportFrom, hb, if_true] at hj
+      · simp only [rowSupportFrom, hb, ite_true] at hj
         rcases List.mem_cons.mp hj with h | h
         · refine ⟨0, by simp only [List.length_cons]; omega, by omega, by simp [hb]⟩
         · obtain ⟨k, hk, hjk, hread⟩ := (ih (i + 1) j).mp h
@@ -172,16 +172,16 @@ theorem mem_rowSupportFrom (row : List Bool) :
         subst hb
         have hji : j = i := by omega
         subst hji
-        simp only [rowSupportFrom, if_true]
+        simp only [rowSupportFrom, ite_true]
         exact List.mem_cons_self ..
       | succ k' =>
         have hmem : j ∈ rowSupportFrom rest (i + 1) := by
           refine (ih (i + 1) j).mpr ⟨k', ?_, by omega, by simpa using hread⟩
           simp only [List.length_cons] at hk; omega
         by_cases hb : b
-        · simp only [rowSupportFrom, hb, if_true]
+        · simp only [rowSupportFrom, hb, ite_true]
           exact List.mem_cons_of_mem _ hmem
-        · simpa only [rowSupportFrom, hb, if_false] using hmem
+        · simpa only [rowSupportFrom, hb, ite_false] using hmem
 
 /-- Membership in `rowSupport`: exactly the indices reading `true`. -/
 theorem mem_rowSupport (row : List Bool) (j : Nat) :

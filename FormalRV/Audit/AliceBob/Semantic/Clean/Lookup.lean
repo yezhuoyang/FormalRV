@@ -595,7 +595,7 @@ theorem powPars_at {A B : Nat} {P : Nat → Option Nat} {j : Nat} :
         intro e
         have := Nat.pow_right_injective (le_refl 2) (show 2 ^ j = 2 ^ m by omega)
         exact hj this
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       exact powPars_at (by omega)
 
 /-- Away from the power-of-two entries, `powPars` is `P`. -/
@@ -604,7 +604,7 @@ theorem powPars_of_ne {A B : Nat} {P : Nat → Option Nat} {x : Nat} :
   | 0, _ => rfl
   | m + 1, h => by
     simp only [powPars]
-    rw [if_neg (h m (by omega))]
+    rw [ite_eq_right (h m (by omega))]
     exact powPars_of_ne (fun j hj ↦ h j (by omega))
 
 /-- From `B + 2^m` on, `powPars` is `P`. -/
@@ -614,7 +614,7 @@ theorem powPars_of_ge {A B : Nat} {P : Nat → Option Nat} {x : Nat} :
   | m + 1, h => by
     simp only [powPars]
     have : 2 ^ m < 2 ^ (m + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     exact powPars_of_ge (by have := Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) (Nat.le_succ m); omega)
 
 /-- A power product keeps the wires outside its band at `0`. -/

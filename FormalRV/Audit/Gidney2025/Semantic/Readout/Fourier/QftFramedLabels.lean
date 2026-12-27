@@ -51,23 +51,23 @@ def labZ (Q : Inst) (z sd sr x k : Nat) : Nat → Bool :=
 theorem labZ_named (Q : Inst) (z sd sr x k i : Nat) (h : Named Q i) :
     labZ Q z sd sr x k i = lab Q sd sr x k i := by
   unfold labZ
-  rw [writeAll_apply, if_neg (fun hm ↦ ((mem_spectW Q i).mp hm).2 h)]
+  rw [writeAll_apply, ite_eq_right (fun hm ↦ ((mem_spectW Q i).mp hm).2 h)]
 
 theorem labZ_spect (Q : Inst) (z sd sr x k i : Nat) (hi : i < Q.dim) (h : ¬ Named Q i) :
     labZ Q z sd sr x k i = z.testBit i := by
   unfold labZ
-  rw [writeAll_apply, if_pos ((mem_spectW Q i).mpr ⟨hi, h⟩)]
+  rw [writeAll_apply, ite_eq_left ((mem_spectW Q i).mpr ⟨hi, h⟩)]
 
 theorem lab_high (Q : Inst) (G : Geo Q) (sd sr x k i : Nat) (hsr : sr ≤ Q.w) (hi : Q.dim ≤ i) :
     lab Q sd sr x k i = false := by
   have := G.grad_sep; have := G.base_cb; have := G.cb_dim
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- a map that leaves every wire of `P` alone keeps a label false above the register -/
 theorem writeAll_high (Q : Inst) (z : Nat) (L : Nat → Bool) (hL : ∀ i, Q.dim ≤ i → L i = false)
     (i : Nat) (hi : Q.dim ≤ i) : writeAll (spectW Q) z.testBit L i = false := by
-  rw [writeAll_apply, if_neg (fun hm ↦ by have := ((mem_spectW Q i).mp hm).1; omega), hL i hi]
+  rw [writeAll_apply, ite_eq_right (fun hm ↦ by have := ((mem_spectW Q i).mp hm).1; omega), hL i hi]
 
 /-! ### The label maps leave the spectators alone -/
 
@@ -263,10 +263,10 @@ theorem stage_lab (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x k : Nat)
     update (update (lab Q u u ((if hi then 2 ^ (Q.w - 1 - u) else 0) + x) k) (dataW Q u)
         (Q.r.testBit u)) (Q.cb + u) (Q.r.testBit u) = lab Q (u + 1) (u + 1) x k := by
   cases hi
-  · simp only [Bool.false_eq_true, if_false, zero_add]
+  · simp only [Bool.false_eq_true, ite_false, zero_add]
     rw [update_stage_lo Q G u hu x k hx, update_stage_self Q G u hu x k hx,
       update_stage_rec Q G u hu x k hx]
-  · simp only [if_true]
+  · simp only [ite_true]
     rw [update_stage_hi Q G u hu x k hx, update_stage_self Q G u hu x k hx,
       update_stage_rec Q G u hu x k hx]
 

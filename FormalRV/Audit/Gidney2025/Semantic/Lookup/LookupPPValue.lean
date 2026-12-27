@@ -53,12 +53,12 @@ theorem FixesOn_tblInner (addrBase : Nat) (tanf : Nat → Nat)
             (xor (g (posBase + posStride * j)) (g (ppBase + S))) := by
       funext g
       show (if FormalRV.Audit.Gidney2025.TableLoop.tblBit tanf tOff S j then _ else g) = _
-      rw [if_pos hb]
+      rw [ite_eq_left hb]
     rw [hunf]
     exact FixesOn_write _ _ _ (by omega)
   · intro g q _
     show (if FormalRV.Audit.Gidney2025.TableLoop.tblBit tanf tOff S j then _ else g) q = g q
-    rw [if_neg hb]
+    rw [ite_eq_right hb]
 
 theorem FixesOn_tblAll (addrBase : Nat) (tanf : Nat → Nat)
     (tOff ppBase posBase posStride W A : Nat) (hstride : 0 < posStride)

@@ -182,8 +182,8 @@ theorem instantiate_genv_congr {genv1 genv2 : GadgetEnv} {S : List String}
                 (.call (if isRev n then dropRev n else n) args m)) := by
           apply ih
           by_cases hm : m.isId = true
-          · rw [if_pos hm]; exact hbody
-          · rw [if_neg hm]
+          · rw [ite_eq_left hm]; exact hbody
+          · rw [ite_eq_right hm]
             cases hp : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip
                 (args.map (fun e ↦ GExpr.lit (e.eval env aenv))))) with
             | some c' => rw [Option.getD_some, callNames_place _ _ _ hp]; exact hbody

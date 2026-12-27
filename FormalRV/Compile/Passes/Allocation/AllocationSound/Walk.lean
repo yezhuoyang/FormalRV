@@ -67,7 +67,7 @@ theorem allocPhys_ok {w : String} {i : Iv} {L : Ledger}
     (h : ∀ j ∈ L.phys, j.empty = true ∨ j.2 ≤ i.1) :
     allocPhys w i L = .ok { L with phys := i :: L.phys, physLive := i :: L.physLive } := by
   unfold allocPhys
-  rw [if_pos]
+  rw [ite_eq_left]
   refine List.all_eq_true.mpr fun j hj ↦ ?_
   rcases h j hj with h1 | h1
   · simp [Iv.apart, h1]
@@ -77,7 +77,7 @@ theorem allocLog_ok {w : String} {i : Iv} {L : Ledger}
     (h : ∀ j ∈ L.log, j.empty = true ∨ j.2 ≤ i.1) :
     allocLog w i L = .ok { L with log := i :: L.log, logLive := i :: L.logLive } := by
   unfold allocLog
-  rw [if_pos]
+  rw [ite_eq_left]
   refine List.all_eq_true.mpr fun j hj ↦ ?_
   rcases h j hj with h1 | h1
   · simp [Iv.apart, h1]
@@ -88,12 +88,12 @@ theorem Iv.inside_self (i : Iv) : Iv.inside i i = true := by simp [Iv.inside]
 theorem usePhys_ok {w : String} {i : Iv} {L : Ledger} (h : i ∈ L.physLive) :
     usePhys w i L = .ok L := by
   unfold usePhys
-  rw [if_pos (List.any_eq_true.mpr ⟨i, h, Iv.inside_self i⟩)]
+  rw [ite_eq_left (List.any_eq_true.mpr ⟨i, h, Iv.inside_self i⟩)]
 
 theorem useLog_ok {w : String} {i : Iv} {L : Ledger} (h : ∃ j ∈ L.logLive, Iv.inside i j = true) :
     useLog w i L = .ok L := by
   unfold useLog
-  rw [if_pos (List.any_eq_true.mpr h)]
+  rw [ite_eq_left (List.any_eq_true.mpr h)]
 
 /-- Every logical-ancilla block a target names is live. -/
 def TargetLive (env : Env) (t : LTarget) (L : Ledger) : Prop :=
@@ -102,7 +102,7 @@ def TargetLive (env : Env) (t : LTarget) (L : Ledger) : Prop :=
 theorem useTarget_ok {w : String} {env : Env} {t : LTarget} {L : Ledger}
     (h : TargetLive env t L) : useTarget w env t L = .ok L := by
   unfold useTarget
-  rw [if_pos]
+  rw [ite_eq_left]
   refine List.all_eq_true.mpr fun f hf ↦ ?_
   by_cases hfam : f.1 = env.logicalFamily
   · obtain ⟨j, hj, hin⟩ := h f hf hfam
@@ -175,7 +175,7 @@ theorem portTarget_live {fam : String} {env : Env} {Γ : LState} {L : Ledger}
         rcases hg with rfl | hg
         · obtain ⟨s, hs⟩ := plookup_mem hp
           have := hgood.ports s patch hs
-          simp only [Env.ground, hlf, if_true]
+          simp only [Env.ground, hlf, ite_true]
           exact this
         · exact portTarget_live hfam hlf hgood ht' g (by simpa [Env.target] using hg) hgf
       · cases h

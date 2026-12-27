@@ -54,7 +54,7 @@ theorem signedPauli_sq (P : Pauli) (b : Bool) :
       = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   cases b
   · simp [Pauli.toMatrix_mul_self]
-  · rw [if_pos rfl, neg_mul_neg, Pauli.toMatrix_mul_self]
+  · rw [ite_eq_left rfl, neg_mul_neg, Pauli.toMatrix_mul_self]
 
 /-- **Idempotency**: `pauliProj P b` is a projector, `Π² = Π`. -/
 theorem pauliProj_idem (P : Pauli) (b : Bool) :
@@ -75,16 +75,16 @@ theorem pauliProj_herm (P : Pauli) (b : Bool) :
   unfold pauliProj
   have hhalf : star (1/2 : ℂ) = (1/2 : ℂ) := by norm_num
   cases b
-  · simp only [Bool.false_eq_true, if_false, Matrix.conjTranspose_smul,
+  · simp only [Bool.false_eq_true, ite_false, Matrix.conjTranspose_smul,
       Matrix.conjTranspose_add, Matrix.conjTranspose_one, pauli_conjTranspose, hhalf]
-  · simp only [if_true, Matrix.conjTranspose_smul, Matrix.conjTranspose_add,
+  · simp only [ite_true, Matrix.conjTranspose_smul, Matrix.conjTranspose_add,
       Matrix.conjTranspose_one, Matrix.conjTranspose_neg, pauli_conjTranspose, hhalf]
 
 /-- **Resolution of identity**: the two outcome projectors sum to `I`. -/
 theorem pauliProj_resolution (P : Pauli) :
     pauliProj P false + pauliProj P true = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   unfold pauliProj
-  simp only [Bool.false_eq_true, if_false, if_true]
+  simp only [Bool.false_eq_true, ite_false, ite_true]
   rw [smul_add, smul_add, ← add_assoc]
   rw [show (1/2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) + (1/2 : ℂ) • P.toMatrix
         + (1/2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) + (1/2 : ℂ) • (-P.toMatrix)
@@ -97,7 +97,7 @@ theorem pauliProj_resolution (P : Pauli) :
 theorem pauliProj_orthogonal (P : Pauli) :
     pauliProj P false * pauliProj P true = 0 := by
   unfold pauliProj
-  simp only [Bool.false_eq_true, if_false, if_true]
+  simp only [Bool.false_eq_true, ite_false, ite_true]
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   rw [Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.one_mul,
       Matrix.mul_one, Matrix.mul_neg, Pauli.toMatrix_mul_self]
@@ -176,7 +176,7 @@ theorem clifford_gadget_intertwine :
     corrOp Pauli.X * pauliProj Pauli.Z true
       = pauliProj Pauli.Z false * corrOp Pauli.X := by
   unfold pauliProj corrOp
-  simp only [Bool.false_eq_true, if_false, if_true]
+  simp only [Bool.false_eq_true, ite_false, ite_true]
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,

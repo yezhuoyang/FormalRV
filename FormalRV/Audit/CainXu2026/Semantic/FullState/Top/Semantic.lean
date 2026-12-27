@@ -396,7 +396,7 @@ theorem cx_top_semantic
       (topU4 (v "bits") (v "N") (v "pBase") (v "wBase") (v "expWire") (v "nA" + v "ehL")
         (v "ctrlWire") e j j').testBit q = false := by
     intro e j j' q h1 h2
-    rw [topU4_bit, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [topU4_bit, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   -- the eight statements compose
   have GT : TopGeom (v "dim") (v "bits") (v "cm") (v "N") (v "pBase") (v "wBase") (v "accBase")
       (v "addBase") (v "ancZone") (cxNZ v) (v "expWire") (v "recBase") (v "ctrlWire")
@@ -452,8 +452,8 @@ theorem cx_top_semantic
           (v "nA" + v "ehL") (v "ctrlWire") x.2 x.1.1 x.1.2))
       (fun x _ ↦ ⟨topOut5_lt T hdw hwa (by simp only [cxNZ]; omega) (by omega)
         (lt_of_bits (fun q hq ↦ by
-          rw [topU4_bit, if_neg (by omega), if_neg (by omega), if_neg (by omega),
-            if_neg (by omega)])), rfl⟩)
+          rw [topU4_bit, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+            ite_eq_right (by omega)])), rfl⟩)
     beta_reduce at h
     rw [cx_arith_eq T hN hcap hcover (by rw [hwidth] at hnwr; exact hnwr) hdw hwa
       (by simp only [cxNZ]; omega) (by omega) hq.cover,

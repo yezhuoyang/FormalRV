@@ -59,7 +59,7 @@ theorem blkFold_canon (u : Nat → ℂ) (c : Nat) (h : blkFold dim xw wE R0 nE u
   obtain ⟨z, _, hz⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
   have hzc : blkWord xw wE R0 nE 0 0 z = c := by
     by_contra hne
-    exact hz (if_neg hne)
+    exact hz (ite_eq_right hne)
   rw [← hzc, blkWord_idem]
 
 /-- **A branch is the branch of its folded amplitudes.** -/
@@ -71,7 +71,7 @@ theorem blkVec_fold (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (a r : Nat) 
   refine Finset.sum_congr rfl fun z hz ↦ ?_
   rw [Finset.sum_ite_eq (Finset.range (2 ^ dim)) (blkWord xw wE R0 nE 0 0 z)
       (fun c ↦ u z • word dim (blkWord xw wE R0 nE a r c)),
-    if_pos (Finset.mem_range.mpr (blkWord_lt hx hfit 0 0 (Finset.mem_range.mp hz))), blkWord_idem]
+    ite_eq_left (Finset.mem_range.mpr (blkWord_lt hx hfit 0 0 (Finset.mem_range.mp hz))), blkWord_idem]
 
 /-- The mass of an amplitude function: the squared norm of its folded amplitudes. -/
 noncomputable def blkMass (dim xw wE R0 nE : Nat) (u : Nat → ℂ) : ℝ :=
@@ -98,7 +98,7 @@ theorem blkVec_trace_canon (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (a r 
     rw [Finset.sum_eq_single c]
     · have hn : g c * star (g c) = ((Complex.normSq (g c) : ℝ) : ℂ) := by
         rw [Complex.star_def, Complex.mul_conj]
-      rw [word_inner dim (blkWord_lt hx hfit a r hc') (blkWord_lt hx hfit a r hc'), if_pos rfl,
+      rw [word_inner dim (blkWord_lt hx hfit a r hc') (blkWord_lt hx hfit a r hc'), ite_eq_left rfl,
         Matrix.trace_one, Fintype.card_fin, Nat.cast_one]
       simp only [smul_eq_mul, mul_one]
       exact hn
@@ -108,7 +108,7 @@ theorem blkVec_trace_canon (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (a r 
       · simp [hgc']
       · have hcan' := hg c' hgc'
         rw [word_inner dim (blkWord_lt hx hfit a r hc2') (blkWord_lt hx hfit a r hc'),
-          if_neg (fun h ↦ hne (by
+          ite_eq_right (fun h ↦ hne (by
             have := (blkWord_eq_iff xw wE R0 nE a r c' c).mp h
             rw [hcan', hcan] at this
             exact this))]

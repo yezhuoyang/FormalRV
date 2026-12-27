@@ -142,7 +142,7 @@ theorem cell_on_outerOf (dim q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q �
     intro h hhr
     rw [proj_true_on_f_to_vec dim q hq h]
     by_cases hhq : h q = true
-    · rw [if_pos hhq, if_pos hhq, f_to_vec_X_uc_eval dim r hr h,
+    · rw [ite_eq_left hhq, ite_eq_left hhq, f_to_vec_X_uc_eval dim r hr h,
         f_to_vec_X_uc_eval dim q hq]
       congr 1
       funext j
@@ -153,14 +153,14 @@ theorem cell_on_outerOf (dim q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q �
         · subst hjr
           simp [update, mvR, hjq, hhr, hhq]
         · simp [update, mvR, hjq, hjr]
-    · rw [if_neg hhq, if_neg hhq, Matrix.mul_zero, Matrix.mul_zero]
+    · rw [ite_eq_right hhq, ite_eq_right hhq, Matrix.mul_zero, Matrix.mul_zero]
   have hP0 : ∀ h : Nat → Bool, h r = false →
       proj q dim false * f_to_vec dim h = if h q then 0 else f_to_vec dim (mvR q r h) := by
     intro h hhr
     rw [proj_false_on_f_to_vec dim q hq h]
     by_cases hhq : h q = true
-    · rw [if_pos hhq, if_pos hhq]
-    · rw [if_neg hhq, if_neg hhq]
+    · rw [ite_eq_left hhq, ite_eq_left hhq]
+    · rw [ite_eq_right hhq, ite_eq_right hhq]
       congr 1
       funext j
       by_cases hjq : j = q
@@ -201,22 +201,22 @@ theorem mvAll_apply (rec : Nat) : ∀ (m : Nat), m ≤ rec → ∀ (h : Nat → 
       show mvR k (rec + k) (mvAll rec k h) j = _
       simp only [mvR]
       by_cases hjk : j = k
-      · rw [if_pos hjk, if_pos (show j < k + 1 by omega)]
-      · rw [if_neg hjk]
+      · rw [ite_eq_left hjk, ite_eq_left (show j < k + 1 by omega)]
+      · rw [ite_eq_right hjk]
         by_cases hjr : j = rec + k
-        · rw [if_pos hjr, ih (by omega) h k,
-            if_neg (show ¬ (k < k) by omega),
-            if_neg (show ¬ (rec ≤ k ∧ k < rec + k) by omega),
-            if_neg (show ¬ (j < k + 1) by omega),
-            if_pos (show rec ≤ j ∧ j < rec + (k + 1) by omega),
+        · rw [ite_eq_left hjr, ih (by omega) h k,
+            ite_eq_right (show ¬ (k < k) by omega),
+            ite_eq_right (show ¬ (rec ≤ k ∧ k < rec + k) by omega),
+            ite_eq_right (show ¬ (j < k + 1) by omega),
+            ite_eq_left (show rec ≤ j ∧ j < rec + (k + 1) by omega),
             show j - rec = k by omega]
-        · rw [if_neg hjr, ih (by omega) h j]
+        · rw [ite_eq_right hjr, ih (by omega) h j]
           by_cases h1 : j < k
-          · rw [if_pos h1, if_pos (show j < k + 1 by omega)]
-          · rw [if_neg h1, if_neg (show ¬ (j < k + 1) by omega)]
+          · rw [ite_eq_left h1, ite_eq_left (show j < k + 1 by omega)]
+          · rw [ite_eq_right h1, ite_eq_right (show ¬ (j < k + 1) by omega)]
             by_cases h2 : rec ≤ j ∧ j < rec + k
-            · rw [if_pos h2, if_pos (show rec ≤ j ∧ j < rec + (k + 1) by omega)]
-            · rw [if_neg h2, if_neg (show ¬ (rec ≤ j ∧ j < rec + (k + 1)) by omega)]
+            · rw [ite_eq_left h2, ite_eq_left (show rec ≤ j ∧ j < rec + (k + 1) by omega)]
+            · rw [ite_eq_right h2, ite_eq_right (show ¬ (rec ≤ j ∧ j < rec + (k + 1)) by omega)]
 
 /-- THE RECORD LOOP ON A BASIS OUTER PRODUCT.  ∀-parametric in `dim`, `rec`, `m`, `f`, `g`. -/
 theorem recLoop_outerOf (dim rec : Nat) : ∀ (m : Nat), m ≤ rec → rec + m ≤ dim →
@@ -228,7 +228,7 @@ theorem recLoop_outerOf (dim rec : Nat) : ∀ (m : Nat), m ≤ rec → rec + m �
   induction m with
   | zero =>
       intro _ _ f g _ _
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       rfl
   | succ k ih =>
       intro hk hfit f g hf hg
@@ -238,29 +238,29 @@ theorem recLoop_outerOf (dim rec : Nat) : ∀ (m : Nat), m ≤ rec → rec + m �
       show c_eval (FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC dim k (rec + k)) (c_eval (recLoop dim rec k) (outerOf dim f g)) = _
       rw [ih (by omega) (by omega) f g (fun i hi => hf i (by omega)) (fun i hi => hg i (by omega))]
       by_cases hagree : ∀ i, i < k → f i = g i
-      · rw [if_pos hagree]
+      · rw [ite_eq_left hagree]
         have hfr : mvAll rec k f (rec + k) = false := by
-          rw [mvAll_apply rec k (by omega) f (rec + k), if_neg (by omega), if_neg (by omega)]
+          rw [mvAll_apply rec k (by omega) f (rec + k), ite_eq_right (by omega), ite_eq_right (by omega)]
           exact hf k (by omega)
         have hgr : mvAll rec k g (rec + k) = false := by
-          rw [mvAll_apply rec k (by omega) g (rec + k), if_neg (by omega), if_neg (by omega)]
+          rw [mvAll_apply rec k (by omega) g (rec + k), ite_eq_right (by omega), ite_eq_right (by omega)]
           exact hg k (by omega)
         have hfk : mvAll rec k f k = f k := by
-          rw [mvAll_apply rec k (by omega) f k, if_neg (by omega), if_neg (by omega)]
+          rw [mvAll_apply rec k (by omega) f k, ite_eq_right (by omega), ite_eq_right (by omega)]
         have hgk : mvAll rec k g k = g k := by
-          rw [mvAll_apply rec k (by omega) g k, if_neg (by omega), if_neg (by omega)]
+          rw [mvAll_apply rec k (by omega) g k, ite_eq_right (by omega), ite_eq_right (by omega)]
         rw [cell_on_outerOf dim k (rec + k) hkd hrkd (by omega) _ _ hfr hgr, hfk, hgk]
         by_cases hfg : f k = g k
-        · rw [if_pos hfg, if_pos]
+        · rw [ite_eq_left hfg, ite_eq_left]
           · rfl
           · intro i hi
             rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
             · exact hagree i h
             · subst h; exact hfg
-        · rw [if_neg hfg, if_neg]
+        · rw [ite_eq_right hfg, ite_eq_right]
           intro hc
           exact hfg (hc k (by omega))
-      · rw [if_neg hagree, FormalRV.Framework.BaseCom.c_eval_zero, if_neg]
+      · rw [ite_eq_right hagree, FormalRV.Framework.BaseCom.c_eval_zero, ite_eq_right]
         intro hc
         exact hagree (fun i hi => hc i (by omega))
 
@@ -273,7 +273,7 @@ theorem recProj_on_f_to_vec (dim rec s : Nat) : ∀ (m : Nat), rec + m ≤ dim �
   induction m with
   | zero =>
       intro _ h
-      rw [show recProj dim rec 0 s = (1 : Square dim) from rfl, Matrix.one_mul, if_pos (by omega),
+      rw [show recProj dim rec 0 s = (1 : Square dim) from rfl, Matrix.one_mul, ite_eq_left (by omega),
         one_smul]
   | succ k ih =>
       intro hfit h
@@ -281,16 +281,16 @@ theorem recProj_on_f_to_vec (dim rec s : Nat) : ∀ (m : Nat), rec + m ≤ dim �
         Matrix.mul_smul, ih (by omega) h, smul_smul]
       by_cases h1 : ∀ i, i < k → h (rec + i) = s.testBit i
       · by_cases h2 : h (rec + k) = s.testBit k
-        · rw [if_pos h1, if_pos h2, one_mul,
-            if_pos (show ∀ i, i < k + 1 → h (rec + i) = s.testBit i from fun i hi => by
+        · rw [ite_eq_left h1, ite_eq_left h2, one_mul,
+            ite_eq_left (show ∀ i, i < k + 1 → h (rec + i) = s.testBit i from fun i hi => by
               rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | heq
               · exact h1 i hlt
               · subst heq; exact h2)]
-        · rw [if_pos h1, if_neg h2, zero_mul,
-            if_neg (show ¬ (∀ i, i < k + 1 → h (rec + i) = s.testBit i) from
+        · rw [ite_eq_left h1, ite_eq_right h2, zero_mul,
+            ite_eq_right (show ¬ (∀ i, i < k + 1 → h (rec + i) = s.testBit i) from
               fun hc => h2 (hc k (by omega)))]
-      · rw [if_neg h1, mul_zero,
-          if_neg (show ¬ (∀ i, i < k + 1 → h (rec + i) = s.testBit i) from
+      · rw [ite_eq_right h1, mul_zero,
+          ite_eq_right (show ¬ (∀ i, i < k + 1 → h (rec + i) = s.testBit i) from
             fun hc => h1 (fun i hi => hc i (by omega)))]
 
 theorem readsProb_pure (dim rec m s : Nat) (hfit : rec + m ≤ dim) (h : Nat → Bool) :
@@ -336,7 +336,7 @@ theorem testBit_ext (n x y : Nat) (hx : x < 2 ^ n) (hy : y < 2 ^ n)
 
 theorem bandAssign_low (n x i : Nat) (hi : i < n) : bandAssign 0 n x i = Nat.testBit x i := by
   simp only [bandAssign]
-  rw [if_pos (by omega), Nat.sub_zero]
+  rw [ite_eq_left (by omega), Nat.sub_zero]
 
 /-- THE LOOP MOVES THE BAND: `bandAssign 0 n x  ↦  bandAssign rec n x`. -/
 theorem mvAll_bandAssign (rec n x : Nat) (hnr : n ≤ rec) :
@@ -344,13 +344,13 @@ theorem mvAll_bandAssign (rec n x : Nat) (hnr : n ≤ rec) :
   funext j
   rw [mvAll_apply rec n hnr (bandAssign 0 n x) j]
   by_cases h1 : j < n
-  · rw [if_pos h1, (FormalRV.QParam.Ex1.bandAssign_off_band_zero rec n x j (by omega)).symm]
-  · rw [if_neg h1]
+  · rw [ite_eq_left h1, (FormalRV.QParam.Ex1.bandAssign_off_band_zero rec n x j (by omega)).symm]
+  · rw [ite_eq_right h1]
     by_cases h2 : rec ≤ j ∧ j < rec + n
-    · rw [if_pos h2, bandAssign_low n x (j - rec) (by omega)]
+    · rw [ite_eq_left h2, bandAssign_low n x (j - rec) (by omega)]
       simp only [bandAssign]
-      rw [if_pos (by omega)]
-    · rw [if_neg h2, FormalRV.QParam.Ex1.bandAssign_off_band_zero 0 n x j (by omega),
+      rw [ite_eq_left (by omega)]
+    · rw [ite_eq_right h2, FormalRV.QParam.Ex1.bandAssign_off_band_zero 0 n x j (by omega),
         FormalRV.QParam.Ex1.bandAssign_off_band_zero rec n x j (by omega)]
 
 /-! ## §5. The lane's headline -/
@@ -366,17 +366,17 @@ theorem pair_read (dim n rec s x y : Nat) (hnr : n ≤ rec) (hfit : rec + n ≤ 
       (fun i hi => FormalRV.QParam.Ex1.bandAssign_off_band_zero 0 n y (rec + i) (by omega))]
   by_cases hxy : x = y
   · subst hxy
-    rw [if_pos (fun _ _ => rfl), if_pos rfl, mvAll_bandAssign rec n x hnr, readsProb_pure _ _ _ _ hfit]
+    rw [ite_eq_left (fun _ _ => rfl), ite_eq_left rfl, mvAll_bandAssign rec n x hnr, readsProb_pure _ _ _ _ hfit]
     by_cases hxs : x = s
     · subst hxs
-      rw [if_pos rfl, if_pos]
+      rw [ite_eq_left rfl, ite_eq_left]
       intro i hi
       exact FormalRV.QParam.Ex1.bandAssign_band_bit rec n x i hi
-    · rw [if_neg hxs, if_neg]
+    · rw [ite_eq_right hxs, ite_eq_right]
       intro hc
       exact hxs (testBit_ext n x s hx hs
         (fun i hi => by rw [← FormalRV.QParam.Ex1.bandAssign_band_bit rec n x i hi]; exact hc i hi))
-  · rw [if_neg hxy, if_neg]
+  · rw [ite_eq_right hxy, ite_eq_right]
     · exact readsProb_zero
     · intro hc
       exact hxy (testBit_ext n x y hx hy (fun i hi => by
@@ -421,15 +421,15 @@ theorem readsProb_recLoop_superOf (dim n rec s : Nat) (hnr : n ≤ rec) (hfit : 
         pair_read dim n rec s x y hnr hfit hx hy hs]
       by_cases hxy : x = y
       · subst hxy
-        rw [if_pos rfl, if_pos rfl]
+        rw [ite_eq_left rfl, ite_eq_left rfl]
         by_cases hxs : x = s
-        · rw [if_pos hxs, if_pos hxs, mul_one]
-        · rw [if_neg hxs, if_neg hxs, mul_zero]
-      · rw [if_neg hxy, if_neg (fun hc => hxy hc.symm), mul_zero]
+        · rw [ite_eq_left hxs, ite_eq_left hxs, mul_one]
+        · rw [ite_eq_right hxs, ite_eq_right hxs, mul_zero]
+      · rw [ite_eq_right hxy, ite_eq_right (fun hc => hxy hc.symm), mul_zero]
     rw [Finset.sum_congr rfl hinner,
-      Finset.sum_eq_single_of_mem x hxmem (fun b _ hb => if_neg hb), if_pos rfl]
+      Finset.sum_eq_single_of_mem x hxmem (fun b _ hb => ite_eq_right hb), ite_eq_left rfl]
   rw [Finset.sum_congr rfl hstep,
-    Finset.sum_eq_single_of_mem s (Finset.mem_range.mpr hs) (fun b _ hb => if_neg hb), if_pos rfl]
+    Finset.sum_eq_single_of_mem s (Finset.mem_range.mpr hs) (fun b _ hb => ite_eq_right hb), ite_eq_left rfl]
 
 /-- The same number as a REAL squared modulus, which is the shape `groverProb` is stated in. -/
 theorem readsProb_recLoop_superOf_normSq (dim n rec s : Nat) (hnr : n ≤ rec)

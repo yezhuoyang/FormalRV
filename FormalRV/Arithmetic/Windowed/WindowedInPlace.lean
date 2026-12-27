@@ -35,7 +35,7 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 theorem encodeReg_high (base len x p : Nat) (hp : base + len ≤ p) :
     FormalRV.QParam.Ex1.bandAssign base len x p = false := by
   unfold FormalRV.QParam.Ex1.bandAssign
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 /-! ## §2. Writing a register: `writeReg` and the nonzero-accumulator input. -/
 

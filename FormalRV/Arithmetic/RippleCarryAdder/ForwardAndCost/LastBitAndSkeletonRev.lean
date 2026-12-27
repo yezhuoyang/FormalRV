@@ -251,11 +251,11 @@ theorem gidney_adder_bit_step_fwd_rev_eq_one (dim i : Nat)
     have e1 : gidney_adder_bit_step i =
         Gate.seq (Gate.CCX (read_idx i) (target_idx i) (carry_idx i))
                  (Gate.CX (carry_idx (i - 1)) (carry_idx i)) := by
-      unfold gidney_adder_bit_step; rw [if_neg hi0]
+      unfold gidney_adder_bit_step; rw [ite_eq_right hi0]
     have e2 : gidney_adder_bit_step_reverse i =
         Gate.seq (Gate.CX (carry_idx (i - 1)) (carry_idx i))
                  (Gate.CCX (read_idx i) (target_idx i) (carry_idx i)) := by
-      unfold gidney_adder_bit_step_reverse; rw [if_neg hi0]
+      unfold gidney_adder_bit_step_reverse; rw [ite_eq_right hi0]
     rw [e1, e2]
     -- Mirror the proof structure of `gidney_adder_bit_step_faithful_last_fwd_rev_id`.
     show (uc_eval (BaseUCom.CCX (read_idx i) (target_idx i) (carry_idx i) : BaseUCom dim)

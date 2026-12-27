@@ -39,7 +39,7 @@ theorem outside_cells (v : String → Nat) (q : Nat) (ho : Outside v q)
     rider, registers, controls, address, products, HoareLoop1CopyCells.wordCells,
     zeroBandCells, List.mem_append, List.mem_cons, List.mem_map, List.mem_range,
     List.map_append, List.map_map, Function.comp_def, List.not_mem_nil, or_false,
-    Bool.false_eq_true, if_false, Nat.one_mul] at hp
+    Bool.false_eq_true, ite_false, Nat.one_mul] at hp
   rcases hp with (rfl | ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩)) |
     (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩)
   · have hh := ho.helper; dsimp; unfold ModAddBackRow.flagW; omega
@@ -71,7 +71,7 @@ theorem writer_outside (F : Nat) (c : Ctx) (v : String → Nat)
   change writeBits (Band.wires gDefs F c (.one .q (.var "rslot")))
     (toN (SExpr.evalF gDefs F c (.var "m"))) _ q = f q
   rw [wires_one_q _ _ _ _ _ (valN_var _ _ _ _ _ (hv "rslot")),
-    HoareConstAddCoherent.writeBits_one_ite, if_neg ho.slot,
+    HoareConstAddCoherent.writeBits_one_ite, ite_eq_right ho.slot,
     HoareLoop3A2PostWriter.prepend_basis,
     HoareLoop3A2WriterAction.basis_off F c (common resultExpr) rfl _ q
       (common_not_mem F c v hv resultExpr q ho),

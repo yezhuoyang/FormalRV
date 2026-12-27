@@ -48,7 +48,7 @@ theorem testBit_swap1 {a b : Nat} (hab : a ≠ b) (z q : Nat) :
       (v := Nat.xor (getRegSN z q 1 1) (getRegSN z b 1 1)) (i := 0) one_pos one_pos
     simp only [Nat.mul_zero, Nat.add_zero] at h2
     rw [h1, h2, testBit_natXor, testBit_getRegSN, testBit_getRegSN]
-    simp only [if_pos, decide_eq_true (show 0 < 1 by omega), Bool.true_and, Nat.mul_zero,
+    simp only [ite_eq_left, decide_eq_true (show 0 < 1 by omega), Bool.true_and, Nat.mul_zero,
       Nat.add_zero]
     cases z.testBit q <;> cases z.testBit b <;> rfl
   by_cases hqb : q = b
@@ -60,11 +60,11 @@ theorem testBit_swap1 {a b : Nat} (hab : a ≠ b) (z q : Nat) :
       (v := Nat.xor (getRegSN z a 1 1) (getRegSN z q 1 1)) (q := q) one_pos
       (fun i hi ↦ by omega)
     simp only [Nat.mul_zero, Nat.add_zero] at h1
-    rw [h1, h2, testBit_natXor, testBit_getRegSN, testBit_getRegSN, if_neg hqa]
+    rw [h1, h2, testBit_natXor, testBit_getRegSN, testBit_getRegSN, ite_eq_right hqa]
     simp only [decide_eq_true (show 0 < 1 by omega), Bool.true_and, Nat.mul_zero, Nat.add_zero]
     cases z.testBit a <;> cases z.testBit q <;> rfl
   · rw [xorRegSN_off one_pos (fun i hi ↦ by omega), xorRegSN_off one_pos (fun i hi ↦ by omega),
-      if_neg hqa, if_neg hqb]
+      ite_eq_right hqa, ite_eq_right hqb]
 
 theorem swapRegSN_lt_one {dim a b w : Nat} (ha : a < dim) (hb : b < dim) (hw : w < 2 ^ dim) :
     swapRegSN w a 1 b 1 1 < 2 ^ dim := by
@@ -92,33 +92,33 @@ theorem shift_trips {base n s : Nat} (hs : 0 < s) (z : Nat) :
     simp only [foldWord, List.range_zero, List.foldl_nil, shiftBit, Nat.sub_zero]
     rw [testBit_setRegN]
     by_cases h1 : q < base + n
-    · rw [if_neg (by omega), if_pos h1]
+    · rw [ite_eq_right (by omega), ite_eq_left h1]
     · by_cases h2 : q < base + n + s
-      · rw [if_pos (by omega), if_neg h1, if_pos h2]; simp
-      · rw [if_neg (by omega), if_neg h1, if_neg h2, if_neg h2]
+      · rw [ite_eq_left (by omega), ite_eq_right h1, ite_eq_left h2]; simp
+      · rw [ite_eq_right (by omega), ite_eq_right h1, ite_eq_right h2, ite_eq_right h2]
   | succ t ih =>
     intro ht q
     rw [foldWord_succ, shiftStep, testBit_swap1 (by omega)]
     have ih' := ih (by omega)
     unfold shiftBit at ih' ⊢
     by_cases hqa : q = base + n - 1 - t
-    · rw [if_pos hqa, ih', if_neg (by omega), if_pos (by omega), if_neg (by omega),
-        if_pos (by omega)]
-    · rw [if_neg hqa]
+    · rw [ite_eq_left hqa, ih', ite_eq_right (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
+        ite_eq_left (by omega)]
+    · rw [ite_eq_right hqa]
       by_cases hqb : q = base + n - 1 - t + s
-      · rw [if_pos hqb, ih', if_pos (by omega), if_neg (by omega), if_neg (by omega),
-          if_pos (by omega)]
+      · rw [ite_eq_left hqb, ih', ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+          ite_eq_left (by omega)]
         congr 1; omega
-      · rw [if_neg hqb, ih']
+      · rw [ite_eq_right hqb, ih']
         by_cases h1 : q < base + n - (t + 1)
-        · rw [if_pos (by omega), if_pos h1]
-        · rw [if_neg h1]
+        · rw [ite_eq_left (by omega), ite_eq_left h1]
+        · rw [ite_eq_right h1]
           by_cases h2 : q < base + n - (t + 1) + s
-          · rw [if_pos h2, if_neg (by omega), if_pos (by omega)]
-          · rw [if_neg h2]
+          · rw [ite_eq_left h2, ite_eq_right (by omega), ite_eq_left (by omega)]
+          · rw [ite_eq_right h2]
             by_cases h3 : q < base + n + s
-            · rw [if_pos h3, if_neg (by omega), if_neg (by omega)]
-            · rw [if_neg h3, if_neg (by omega), if_neg (by omega)]
+            · rw [ite_eq_left h3, ite_eq_right (by omega), ite_eq_right (by omega)]
+            · rw [ite_eq_right h3, ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- the loop's word: the band moved up by `s`, the gap below it -/
 theorem shift_word {base n s : Nat} (hs : 0 < s) (z : Nat) :
@@ -127,18 +127,18 @@ theorem shift_word {base n s : Nat} (hs : 0 < s) (z : Nat) :
   apply Nat.eq_of_testBit_eq; intro q
   rw [shift_trips hs z n le_rfl q, shiftBit, testBit_setRegN, testBit_setRegN]
   by_cases h1 : q < base
-  · rw [if_pos (by omega), if_neg (by omega), if_neg (by omega)]
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+  · rw [ite_eq_right (by omega)]
     by_cases h2 : q < base + s
-    · rw [if_pos (by omega), if_pos (by omega), Nat.testBit_two_pow_mul]
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega), Nat.testBit_two_pow_mul]
       simp only [show ¬ (s ≤ q - base) by omega, decide_false, Bool.false_and]
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
       by_cases h3 : q < base + n + s
-      · rw [if_pos h3, if_pos (by omega), Nat.testBit_two_pow_mul, testBit_getRegN]
+      · rw [ite_eq_left h3, ite_eq_left (by omega), Nat.testBit_two_pow_mul, testBit_getRegN]
         simp only [decide_eq_true (show s ≤ q - base by omega),
           decide_eq_true (show q - base - s < n by omega), Bool.true_and]
         congr 1; omega
-      · rw [if_neg h3, if_neg (by omega), if_neg (by omega)]
+      · rw [ite_eq_right h3, ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-! ### The row -/
 

@@ -53,7 +53,7 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
   -- `Matrix.conjTranspose_smul` emits `star c`, the `outcomes` lane (and `Complex.mul_conj`)
   --   speak `starRingEnd ℂ`.  `starRingEnd_apply` is `rfl`, but converting ONCE here beats
   --   relying on `rw`'s closing `rfl` to see through the `DFunLike.coe`.
-  --   NO `classical`: it would make `if_pos` below synthesise `Classical.propDecidable` and
+  --   NO `classical`: it would make `ite_eq_left` below synthesise `Classical.propDecidable` and
   --   then `kabstract` could not match the goal's `List.decidableBAll`.
   simp only [starRingEnd_apply]
   -- (A) `|ψ⟩⟨ψ|` IS a double sum of outer products.
@@ -86,15 +86,15 @@ theorem bandReadsProb_of_sum_outer {ι : Type*}
       bandProj_mul_outerOf dim ws (fun j => Nat.testBit v j) (bas t) (bas t') hw
     rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, hproj]
     by_cases hA : ∀ p ∈ ws.zipIdx, bas t p.1 = Nat.testBit v p.2
-    · rw [if_pos hA, trace_outerOf_delta]
+    · rw [ite_eq_left hA, trace_outerOf_delta]
       by_cases hB : funbool_to_nat dim (bas t) = funbool_to_nat dim (bas t')
-      · rw [if_pos hB, if_pos (And.intro hA hB), mul_one]
+      · rw [ite_eq_left hB, ite_eq_left (And.intro hA hB), mul_one]
       · have hnAB : ¬ ((∀ p ∈ ws.zipIdx, bas t p.1 = Nat.testBit v p.2)
               ∧ funbool_to_nat dim (bas t) = funbool_to_nat dim (bas t')) := fun h => hB h.2
-        rw [if_neg hB, if_neg hnAB, mul_zero]
+        rw [ite_eq_right hB, ite_eq_right hnAB, mul_zero]
     · have hnAB : ¬ ((∀ p ∈ ws.zipIdx, bas t p.1 = Nat.testBit v p.2)
             ∧ funbool_to_nat dim (bas t) = funbool_to_nat dim (bas t')) := fun h => hA h.1
-      rw [if_neg hA, Matrix.trace_zero, mul_zero, if_neg hnAB]
+      rw [ite_eq_right hA, Matrix.trace_zero, mul_zero, ite_eq_right hnAB]
   -- (C) assemble: project through the double sum, then take the trace through it.
   unfold bandReadsProb
   rw [hexp, Matrix.mul_sum, Matrix.trace_sum]
@@ -125,8 +125,8 @@ theorem gram_eq_fibre_normSq {ι : Type} (S : Finset ι) (cf : ι → ℂ) (val 
         = (if val b = g w.val then (1 : ℂ) else 0) * star (cf b) := by
       rw [map_mul, starRingEnd_apply, starRingEnd_apply]
       by_cases hB : val b = g w.val
-      · rw [if_pos hB, star_one]
-      · rw [if_neg hB, star_zero]
+      · rw [ite_eq_left hB, star_one]
+      · rw [ite_eq_right hB, star_zero]
     rw [hcj]
     ring
   -- (2)  the `w`-sum of the two indicators is the "same value" indicator — EXISTENCE gives the
@@ -138,21 +138,21 @@ theorem gram_eq_fibre_normSq {ι : Type} (S : Finset ι) (cf : ι → ℂ) (val 
     intro a ha b hb
     by_cases hab : val a = val b
     · obtain ⟨w0, hw0⟩ := hrep a ha
-      rw [if_pos hab]
+      rw [ite_eq_left hab]
       refine (Finset.sum_eq_single_of_mem w0 (Finset.mem_univ w0) ?_).trans ?_
       · intro w _ hw
         have hne : ¬ (val a = g w.val) := fun hc => hw (hinj w w0 (hc.symm.trans hw0.symm))
-        rw [if_neg hne, zero_mul]
-      · rw [if_pos hw0.symm, if_pos (show val b = g w0.val from by rw [← hab]; exact hw0.symm),
+        rw [ite_eq_right hne, zero_mul]
+      · rw [ite_eq_left hw0.symm, ite_eq_left (show val b = g w0.val from by rw [← hab]; exact hw0.symm),
           one_mul]
     · -- the RHS is still an `ite`; `sum_eq_zero` cannot match it until `hab` collapses it,
       --   which is why the instance metavariable was stuck.
-      rw [if_neg hab]
+      rw [ite_eq_right hab]
       refine Finset.sum_eq_zero (fun w _ => ?_)
       by_cases hA : val a = g w.val
       · have hB : ¬ (val b = g w.val) := fun hc => hab (hA.trans hc.symm)
-        rw [if_neg hB, mul_zero]
-      · rw [if_neg hA, zero_mul]
+        rw [ite_eq_right hB, mul_zero]
+      · rw [ite_eq_right hA, zero_mul]
   -- (3)  assemble: expand, swap the `w` sum inwards, and count.
   symm
   rw [Finset.sum_congr rfl (fun w (_ : w ∈ (Finset.univ : Finset (Fin r))) => expand w),

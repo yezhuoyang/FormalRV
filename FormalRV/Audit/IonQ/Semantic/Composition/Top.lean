@@ -86,17 +86,17 @@ theorem flag_canonical (v : String → Nat) (nE : Nat) :
       3 * v "nb" + 9 + 2 * v "gM" + 2 * v "w0" + 1 + iqRb v
     omega
   by_cases h1 : iqR0 v ≤ q ∧ q < iqR0 v + nE
-  · rw [if_pos h1, Nat.zero_testBit, Nat.testBit_two_pow]
+  · rw [ite_eq_left h1, Nat.zero_testBit, Nat.testBit_two_pow]
     symm
     simp only [decide_eq_false_iff_not]
     omega
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : iqXw v ≤ q ∧ q < iqXw v + v "w0"
-    · rw [if_pos h2, Nat.zero_testBit, Nat.testBit_two_pow]
+    · rw [ite_eq_left h2, Nat.zero_testBit, Nat.testBit_two_pow]
       symm
       simp only [decide_eq_false_iff_not]
       omega
-    · rw [if_neg h2]
+    · rw [ite_eq_right h2]
 
 /-! ## The exact pairs of a model -/
 

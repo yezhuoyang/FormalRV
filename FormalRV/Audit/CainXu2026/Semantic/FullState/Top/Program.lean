@@ -171,15 +171,15 @@ theorem meQN_zone (T : Nat → Nat) {bits pb wb anz P az nZ ctrl xw nM wE wM nW 
   intro q
   simp only [testBit_setRegN, Nat.zero_testBit]
   by_cases h1 : ctrl ≤ q ∧ q < ctrl + 1
-  · rw [if_pos h1, if_pos h1]
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1]
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h2 : anz ≤ q ∧ q < az + nZ
     · have hq := hz q h2.1 h2.2
-      rw [if_pos (show anz ≤ q ∧ q < anz + (az + nZ - anz) by omega)]
+      rw [ite_eq_left (show anz ≤ q ∧ q < anz + (az + nZ - anz) by omega)]
       simp only [hq]
       split_ifs <;> rfl
-    · rw [if_neg (show ¬(anz ≤ q ∧ q < anz + (az + nZ - anz)) by omega),
-        if_neg (show ¬(az ≤ q ∧ q < az + nZ) by omega)]
+    · rw [ite_eq_right (show ¬(anz ≤ q ∧ q < anz + (az + nZ - anz)) by omega),
+        ite_eq_right (show ¬(az ≤ q ∧ q < az + nZ) by omega)]
       split_ifs <;> first | rfl | omega
 
 /-! ### The arithmetic reference -/

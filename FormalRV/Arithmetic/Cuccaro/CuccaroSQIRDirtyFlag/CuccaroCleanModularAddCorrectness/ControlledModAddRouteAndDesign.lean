@@ -217,7 +217,7 @@ theorem sqir_style_controlledModAddConst_gate_zero_clean
     rw [update_neq _ _ _ _ hcontrol_ne_flag.symm]
     -- cuccaro_input_F at 1 = false (since 1 < q_start = 2).
     unfold cuccaro_input_F
-    rw [if_pos (by omega : (1 : Nat) < 2)]
+    rw [ite_eq_left (by omega : (1 : Nat) < 2)]
   · -- controlIdx = control.
     rw [Gate.applyNat_I]
     exact update_eq _ _ _
@@ -327,7 +327,7 @@ theorem sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun
     rw [sqir_style_compareConst_candidate_flag_general bits 2 N x 1
           hN_pos hN h_x_lt hflag_out]
     have h_F1 : cuccaro_input_F 2 false 0 x 1 = false := by
-      unfold cuccaro_input_F; rw [if_pos (by omega : (1 : Nat) < 2)]
+      unfold cuccaro_input_F; rw [ite_eq_left (by omega : (1 : Nat) < 2)]
     rw [h_F1]
     exact decide_eq_false (Nat.not_le.mpr hx)
   · by_cases hq_ws : 2 ≤ q ∧ q < 2 + 2 * bits + 1

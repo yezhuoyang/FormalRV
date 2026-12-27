@@ -145,7 +145,7 @@ theorem seps (h : Layout v) :
 theorem lab0_rail0 (k : Nat) (hk : k < v "f" + 1) :
     lab0 v sp acc res (v "accBase" + 3 * k) = false := by
   unfold lab0
-  rw [if_pos (by simpa using onRail_at (v "accBase") 0 (v "f" + 1) k hk)]
+  rw [ite_eq_left (by simpa using onRail_at (v "accBase") 0 (v "f" + 1) k hk)]
 
 theorem lab0_rail1 (k : Nat) (hk : k < v "f" + 1) :
     lab0 v sp acc res (v "accBase" + (3 * k + 1)) = acc.testBit k := by
@@ -154,7 +154,7 @@ theorem lab0_rail1 (k : Nat) (hk : k < v "f" + 1) :
     unfold onRail; omega
   have h0 : ¬ onRail (v "accBase") 0 (v "f" + 1) (v "accBase" + (3 * k + 1)) := by
     unfold onRail; omega
-  rw [if_neg h0, if_pos h1, show railIdx (v "accBase") 1 (v "accBase" + (3 * k + 1)) = k by
+  rw [ite_eq_right h0, ite_eq_left h1, show railIdx (v "accBase") 1 (v "accBase" + (3 * k + 1)) = k by
     unfold railIdx; omega]
 
 theorem lab0_rail2 (k : Nat) (hk : k < v "f" + 2) :
@@ -166,7 +166,7 @@ theorem lab0_rail2 (k : Nat) (hk : k < v "f" + 2) :
     unfold onRail; omega
   have h2 : onRail (v "accBase") 2 (v "f" + 2) (v "accBase" + (3 * k + 2)) := by
     unfold onRail; omega
-  rw [if_neg h0, if_neg h1, if_pos h2]
+  rw [ite_eq_right h0, ite_eq_right h1, ite_eq_left h2]
 
 theorem flag_eq : flag v = v "accBase" + (3 * (v "f" + 1) + 2) := by
   simp only [flag, ModAddBackRow.flagW]
@@ -187,7 +187,7 @@ theorem lab0_res (h : Layout v) (k : Nat) (hk : k < v "W4" * v "w4") :
     unfold onRail; omega
   have h2 : ¬ onRail (v "accBase") 2 (v "f" + 2) (v "resBase" + 1 + 3 * k) := by
     unfold onRail; omega
-  rw [if_neg h0, if_neg h1, if_neg h2, if_pos (onRail_at (v "resBase") 1 _ k hk), railIdx_at]
+  rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_left (onRail_at (v "resBase") 1 _ k hk), railIdx_at]
 
 theorem lab0_addr (h : Layout v) (i : Nat) (hi : i < v "w4") :
     lab0 v sp acc res (v "addrBase" + i) = false := by
@@ -198,7 +198,7 @@ theorem lab0_addr (h : Layout v) (i : Nat) (hi : i < v "w4") :
   have h2 : ¬ onRail (v "accBase") 2 (v "f" + 2) (v "addrBase" + i) := by unfold onRail; omega
   have h3 : ¬ onRail (v "resBase") 1 (v "W4" * v "w4") (v "addrBase" + i) := by
     unfold onRail; omega
-  rw [if_neg h0, if_neg h1, if_neg h2, if_neg h3, if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_left ⟨by omega, by omega⟩]
 
 theorem lab0_pp (h : Layout v) (s : Nat) (hs : s < 2 ^ v "w4") :
     lab0 v sp acc res (v "ppBase" + s) = false := by
@@ -209,7 +209,7 @@ theorem lab0_pp (h : Layout v) (s : Nat) (hs : s < 2 ^ v "w4") :
   have h2 : ¬ onRail (v "accBase") 2 (v "f" + 2) (v "ppBase" + s) := by unfold onRail; omega
   have h3 : ¬ onRail (v "resBase") 1 (v "W4" * v "w4") (v "ppBase" + s) := by
     unfold onRail; omega
-  rw [if_neg h0, if_neg h1, if_neg h2, if_neg h3, if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
 
 theorem lab0_rec (h : Layout v) (q : Nat) (hq : v "cb" ≤ q ∧ q < v "cb" + stepSize v) :
     lab0 v sp acc res q = false := by
@@ -219,7 +219,7 @@ theorem lab0_rec (h : Layout v) (q : Nat) (hq : v "cb" ≤ q ∧ q < v "cb" + st
   have h1 : ¬ onRail (v "accBase") 1 (v "f" + 1) q := by unfold onRail; omega
   have h2 : ¬ onRail (v "accBase") 2 (v "f" + 2) q := by unfold onRail; omega
   have h3 : ¬ onRail (v "resBase") 1 (v "W4" * v "w4") q := by unfold onRail; omega
-  rw [if_neg h0, if_neg h1, if_neg h2, if_neg h3, if_neg (by omega), if_neg (by omega), if_pos hq]
+  rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hq]
 
 /-- a wire no band names -/
 def Outside (q : Nat) : Prop :=
@@ -232,7 +232,7 @@ def Outside (q : Nat) : Prop :=
 theorem lab0_out (q : Nat) (hq : Outside v q) : lab0 v sp acc res q = sp q := by
   obtain ⟨h0, h1, h2, h3, h4, h5, h6⟩ := hq
   unfold lab0
-  rw [if_neg h0, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6]
+  rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6]
 
 end Label
 
@@ -596,7 +596,7 @@ theorem g3_phase (h : Layout v) (m1 : Nat) :
 theorem g5_flag (h : Layout v) (m1 : Nat) :
     g5 v tanf sp acc res m1 (flag v) = wrapB v tanf acc res := by
   unfold g5
-  rw [update_apply, if_pos rfl, g4_flag v tanf sp acc res h m1, Bool.false_xor,
+  rw [update_apply, ite_eq_left rfl, g4_flag v tanf sp acc res h m1, Bool.false_xor,
     show v "accBase" + (3 * v "f" + 1) = v "accBase" + (3 * v "f" + 1) from rfl,
     g4_rail1 v tanf sp acc res h m1 (v "f") (by omega)]
   rfl
@@ -604,7 +604,7 @@ theorem g5_flag (h : Layout v) (m1 : Nat) :
 theorem g5_off (m1 q : Nat) (hq : q ≠ flag v) :
     g5 v tanf sp acc res m1 q = g4 v tanf sp acc res m1 q := by
   unfold g5
-  rw [update_apply, if_neg hq]
+  rw [update_apply, ite_eq_right hq]
 
 /-! ### the conditional add-back -/
 
@@ -682,8 +682,8 @@ theorem g6_off (h : Layout v) (m1 q : Nat) (hq : q < v "dim")
     (hfl : q ≠ flag v) (hrec : ¬ (nextBase v ≤ q ∧ q < nextBase v + v "f")) :
     g6 v tanf sp acc res m1 q = g5 v tanf sp acc res m1 q := by
   unfold g6 labOut labIn
-  rw [if_neg hreg, if_neg (fun hh ↦ hfl hh.2),
-    if_neg (by simpa using hrec), testBit_bitWord _ _ q hq]
+  rw [ite_eq_right hreg, ite_eq_right (fun hh ↦ hfl hh.2),
+    ite_eq_right (by simpa using hrec), testBit_bitWord _ _ q hq]
 
 theorem g6_addr (h : Layout v) (m1 i : Nat) (hi : i < v "w4") :
     g6 v tanf sp acc res m1 (v "addrBase" + i) = (addr v res).testBit i := by

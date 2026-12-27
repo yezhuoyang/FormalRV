@@ -95,10 +95,10 @@ theorem rw_active_coset_index_iff (activeHigh : Bool)
       _ _)
     (cosetEnc_lt _ _ _ _ _ _) (cosetEnc_lt _ _ _ _ _ _) (cosetEnc_lt _ _ _ _ _ _)]
   cases activeHigh
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     rw [cosetEnc_inj hP hcap hr hr' hi hi', cosetEnc_inj hP hcap hN hN hj hj']
     tauto
-  · simp only [if_true]
+  · simp only [ite_true]
     rw [cosetEnc_inj hP hcap hN hN hi hi', cosetEnc_inj hP hcap hr hr' hj hj']
     tauto
 

@@ -25,7 +25,7 @@ theorem selection_at (hd : Function.Injective destination) (j : Fin count) :
     selection p q destination used (destination j) = q (used j) := by
   classical
   have h : ∃ k, destination k = destination j := ⟨j, rfl⟩
-  simp only [selection, dif_pos h]
+  simp only [selection, dite_eq_left h]
   rw [hd h.choose_spec]
 
 theorem selection_outside (i : Fin source) (h : ¬∃ j, destination j = i) :

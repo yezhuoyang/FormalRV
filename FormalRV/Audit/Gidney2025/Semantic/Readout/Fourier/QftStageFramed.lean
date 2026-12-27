@@ -128,7 +128,7 @@ theorem amp_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) (z s x
   have h2 : SExpr.evalF gDefs F c (.lit 2) = ((2 : Nat) : ℂ) := evalF_lit_any _ _ _ _
   have h2' : ((2 : Nat) : ℂ) ≠ 0 := by norm_num
   rw [ampIn, evalF_div_any, evalF_mul_any, evalF_amp, idx_val F v c hc "s" z s hz hs,
-    evalF_omega, hsx, h2, if_neg h2', evalF_sqrt_any, h2, om]
+    evalF_omega, hsx, h2, ite_eq_right h2', evalF_sqrt_any, h2, om]
   norm_num
 
 theorem vec_in (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c) :
@@ -240,10 +240,10 @@ theorem had_pair (dim q : Nat) (hq : q < dim) (g : BasisFn) (s : Nat) (hs : s < 
     Matrix.mul_smul, uc_eval_H_eq, f_to_vec_H_proved dim q hq,
     update_eq, update_idem, t0, t1]
   interval_cases s
-  · simp only [om_zero, t0, smul_add, smul_smul, Bool.false_eq_true, if_false, if_true]
+  · simp only [om_zero, t0, smul_add, smul_smul, Bool.false_eq_true, ite_false, ite_true]
     match_scalars <;> field_simp <;> ring
-  · simp only [om_one_zero, om_one_one, t1, smul_add, smul_smul, Bool.false_eq_true, if_false,
-      if_true]
+  · simp only [om_one_zero, om_one_one, t1, smul_add, smul_smul, Bool.false_eq_true, ite_false,
+      ite_true]
     match_scalars <;> field_simp <;> ring
 
 theorem inLab_swap (dim q mb z : Nat) (hne : q ≠ mb) (b : Bool) :

@@ -78,7 +78,7 @@ theorem cf_aux_full_general_match
       show (if m = 0 then (p_prev, p_curr, q_prev, q_curr)
             else cf_aux_full k m (o%m) p_curr ((o/m)*p_curr + p_prev)
                                        q_curr ((o/m)*q_curr + q_prev)) = _
-      rw [if_neg h_m_pos.ne']]
+      rw [ite_eq_right h_m_pos.ne']]
     -- Step 2: Case split on o%m. If 0, mathlib terminates at K+1, contradicting
     -- h_not_term at K+k+1 ≥ K+1. If > 0, apply IH at k with shifted parameters.
     by_cases h_om : o % m = 0
@@ -101,7 +101,7 @@ theorem cf_aux_full_general_match
         -- With o%m = 0 and m > 0: euclidean_iter 1 o m = (m, 0), quotient = m/0 = 0.
         have h_iter_1 : euclidean_iter 1 o m = (m, 0) := by
           show (if m = 0 then (o, m) else euclidean_iter 0 m (o%m)) = _
-          rw [if_neg h_m_pos.ne', h_om]
+          rw [ite_eq_right h_m_pos.ne', h_om]
           rfl
         rw [h_iter_1] at h_eucl_1
         simp at h_eucl_1
@@ -146,7 +146,7 @@ theorem cf_aux_full_general_match
         -- euclidean_iter (i+1) o m = euclidean_iter i m (o%m) (since m > 0).
         have h_iter_shift : euclidean_iter (i+1) o m = euclidean_iter i m (o%m) := by
           show (if m = 0 then (o, m) else euclidean_iter i m (o%m)) = euclidean_iter i m (o%m)
-          rw [if_neg h_m_pos.ne']
+          rw [ite_eq_right h_m_pos.ne']
         rw [h_iter_shift] at h
         exact h
       -- Step (d): build h_not_term' at K+1+k = K+(k+1).

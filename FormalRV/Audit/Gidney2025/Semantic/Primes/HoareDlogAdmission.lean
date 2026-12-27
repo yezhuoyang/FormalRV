@@ -230,7 +230,7 @@ private theorem residue_product (T : HoareDlogTables.Tables) (j w y p i d cl g h
   intro k hk
   show T.gr i ^ dAtN T p j w i k (y / 2 ^ (k * w) % 2 ^ w) % T.pr i =
     winProd g h N w mx m k (y / 2 ^ (k * w) % 2 ^ w) % T.pr i
-  rw [dAtN, if_neg (Nat.not_le.mpr hi)]
+  rw [dAtN, ite_eq_right (Nat.not_le.mpr hi)]
   exact (ht k hk _ (Nat.mod_lt _ (Nat.two_pow_pos w))).2
 
 /-- The actual parsed residue is the product, modulo the prime, of the window products the

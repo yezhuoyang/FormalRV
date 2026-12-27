@@ -671,9 +671,9 @@ theorem transport (de : DefEnv) (S B : List String) (σ : List (String × SExpr)
   · intro d1 d2 hi j hj z
     refine ⟨hi.1.withVar j z, fun s hs hsS => ?_, fun s hs => ?_⟩
     · have hne : j ≠ s := fun e => hj (e ▸ hs)
-      rw [lookupVar_withVar, if_neg hne]; exact hi.2.1 s hs hsS
+      rw [lookupVar_withVar, ite_eq_right hne]; exact hi.2.1 s hs hsS
     · have hne : j ≠ s := fun e => hj (e ▸ hSB s hs)
-      rw [lookupVar_withVar, if_neg hne]; exact hi.2.2 s hs
+      rw [lookupVar_withVar, ite_eq_right hne]; exact hi.2.2 s hs
 
 /-- `transport` whose leaf values may also read the caller's arrays: every context the
 substitution visits keeps the caller's arrays -/
@@ -697,8 +697,8 @@ theorem transportA (de : DefEnv) (S B : List String) (σ : List (String × SExpr
   · intro d1 d2 hi j hj z
     refine ⟨hi.1.withVar j z, fun s hs hsS => ?_, fun s hs => ?_, hi.2.2.2⟩
     · have hne : j ≠ s := fun e => hj (e ▸ hs)
-      rw [lookupVar_withVar, if_neg hne]; exact hi.2.1 s hs hsS
+      rw [lookupVar_withVar, ite_eq_right hne]; exact hi.2.1 s hs hsS
     · have hne : j ≠ s := fun e => hj (e ▸ hSB s hs)
-      rw [lookupVar_withVar, if_neg hne]; exact hi.2.2.1 s hs
+      rw [lookupVar_withVar, ite_eq_right hne]; exact hi.2.2.1 s hs
 
 end FormalRV.Audit.Gidney2025.OnePrimeFramed.Subst

@@ -88,7 +88,7 @@ theorem arbitrary_loop_ports (count : FormalRV.Shor.Program.GateLang.GExpr)
     (env : Environment) (exports : List SymbolicPorts.Export)
     (tracked : ∀ c ∈ before, SymbolicPorts.Tracks env c.family exports c.addressing.ancilla) :
     ∀ c ∈ after, SymbolicPorts.Tracks env c.family exports c.addressing.ancilla := by
-  simpa only [body, positive_effect, EffectLoopEntry.ports, Bool.false_eq_true, if_false] using
+  simpa only [body, positive_effect, EffectLoopEntry.ports, Bool.false_eq_true, ite_false] using
     EffectLoopEntry.inferred_ports d env exports tracked
 
 theorem old_return_decodes :

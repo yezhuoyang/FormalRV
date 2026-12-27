@@ -33,7 +33,7 @@ macro "pl_branch " hh:term "," hs:term "," q:term : tactic => `(tactic| (
   simp (disch := omega) only [OnePrimeFramed.wb_skip1, OnePrimeFramed.wb_hit1,
     OnePrimeFramed.wb_skip3, OnePrimeFramed.wb_hit3, OnePrimeFramed.cl_skip1,
     OnePrimeFramed.cl_hit1, OnePrimeFramed.cl_skip3, OnePrimeFramed.cl_hit3,
-    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, if_pos, if_neg] <;>
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | hi_close $hh, $q | hi_close $hs, _))
 
 /-- a member's context: the spectator word, the exponent and the input accumulator -/
@@ -51,7 +51,7 @@ theorem pctx_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = 
 theorem pval_ne (u : String → Nat) (x : Nat × Nat × Nat) (s : String) (h : s ∉ ["z", "y", "s"]) :
     pval u x s = u s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [pval, Symbolic.Env.update, if_neg h.1, if_neg h.2.1, if_neg h.2.2]
+  simp only [pval, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2.1, ite_eq_right h.2.2]
 
 theorem pW_pval (u : String → Nat) (x : Nat × Nat × Nat) : pW (pval u x) = pW u := by
   simp [pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth, OnePrimeFramed.u3W,

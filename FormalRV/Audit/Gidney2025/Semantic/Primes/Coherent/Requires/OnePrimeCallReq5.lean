@@ -75,7 +75,7 @@ theorem ctx5_values (TB : Tables) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.
           · subst h5; rfl
           · by_cases h6 : "modulus" = s
             · subst h6; rfl
-            · rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+            · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
                 w5v_ne TB v s (by simp; exact ⟨Ne.symm h6, Ne.symm h5, Ne.symm h4, Ne.symm h3,
                   Ne.symm h2, Ne.symm h1⟩)]
 
@@ -96,7 +96,7 @@ theorem req5 : SProp'.holds HoareUnloop3Coherent.l3Defs FL
       (hs : s ∉ ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec"]) :
       Symbolic.Env.update (w5v TB v) "rec" m s = v s := by
     have h' : s ≠ "rec" := fun e => hs (by simp [e])
-    simp only [Symbolic.Env.update, if_neg h']
+    simp only [Symbolic.Env.update, ite_eq_right h']
     exact w5v_ne TB v s (fun hm => hs (by simp at hm ⊢; tauto))
   have hvv : ∀ s, s ∉ ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec"] →
       c5.lookupVar s = (v s : ℂ) := fun s hs => by rw [hw, hne s hs]

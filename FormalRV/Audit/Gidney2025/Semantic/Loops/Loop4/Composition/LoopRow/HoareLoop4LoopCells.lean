@@ -178,7 +178,7 @@ theorem input_cells (F : Nat) (c : Ctx) (v : String → Nat)
       (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (HoareLoop4Admission.size_value F c v hv)))
   simp only [input, resData, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
     HoareLoop4Window.addressBand, HoareLoop4Window.productBand, recordBand, vz, pp, ac, re, rr,
-    Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, if_false, if_true,
+    Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, ite_false, ite_true,
     Nat.add_zero]
 
 theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
@@ -199,7 +199,7 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (evalF_mul_nat _ _ _ _ _ _ _ (vv "W4") (vv "w4")) (vv "res")
   simp only [output, resData, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
     HoareLoop4Window.addressBand, HoareLoop4Window.productBand, vz, pp, ac, re,
-    Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, if_false, if_true,
+    Nat.add_sub_cancel_left, rail1, resW, rail0, ppZ, Bool.false_eq_true, ite_false, ite_true,
     Nat.add_zero]
 
 theorem later_end (v : String → Nat) : laterBands v (v "W4") = [] := by

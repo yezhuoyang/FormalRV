@@ -112,10 +112,10 @@ theorem rmPW_value (F Fq : Nat) (c : Ctx) (As : List SExpr)
     unfold rwMulPBody rmPN
     refine valN_iteCmp_eq _ _ _ _ _ _ _ (m % 2) 0 _ hm2 (evalF_lit_any _ _ _ _) (fun h ↦ ?_)
       (fun h ↦ ?_)
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact pa (F + 1) (F + 3 * ((bits + G - 1) / G - 1) + 10) (by omega) _ _ 1 _ _
         (x' "x" x rfl _) (inner _ _ _ _ (x' "y" y rfl) (x' "x" x rfl))
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       exact pa (F + 1) (F + 3 * ((bits + G - 1) / G - 1) + 10) (by omega) _ _ 0 _ _
         (x' "x" x rfl _) (x' "y" y rfl _)
   · rw [evalF_app_any newDefs (F + 3 * ((bits + G - 1) / G - 1) + 11) c "rwMulW" "rwMulW" _ _
@@ -125,10 +125,10 @@ theorem rmPW_value (F Fq : Nat) (c : Ctx) (As : List SExpr)
     unfold rwMulWBody rmWN
     refine valN_iteCmp_eq _ _ _ _ _ _ _ (m % 2) 0 _ hm2 (evalF_lit_any _ _ _ _) (fun h ↦ ?_)
       (fun h ↦ ?_)
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact pa (F + 1) (F + 3 * ((bits + G - 1) / G - 1) + 10) (by omega) _ _ 0 _ _
         (x' "y" y rfl _) (x' "x" x rfl _)
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       exact pa (F + 1) (F + 3 * ((bits + G - 1) / G - 1) + 10) (by omega) _ _ 1 _ _
         (x' "y" y rfl _) (inner _ _ _ _ (x' "x" x rfl) (x' "y" y rfl))
 

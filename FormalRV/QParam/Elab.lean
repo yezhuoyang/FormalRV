@@ -150,7 +150,7 @@ theorem elab_ite (p : GPred) (a b : Circ) :
 
 theorem elab_ite_true {p : GPred} (hp : p.eval env aenv = true) (a b : Circ) :
     elabAt genv aenv (f + 1) env (.ite p a b) = elabAt genv aenv f env a := by
-  rw [elab_ite, hp, if_pos rfl]
+  rw [elab_ite, hp, ite_eq_left rfl]
 
 theorem elab_ite_false {p : GPred} (hp : p.eval env aenv = false) (a b : Circ) :
     elabAt genv aenv (f + 1) env (.ite p a b) = elabAt genv aenv f env b := by
@@ -186,7 +186,7 @@ theorem elab_call {n : String} {d : GadgetDef}
       = elabAt genv aenv f env
           (if m.isId then d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))
            else (Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv)))))).getD (.call n args m)) := by
-  simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h]
+  simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, ite_false, h]
 
 /-- **THE REVERSED-CALL STEP** — the replacement for the deleted `elab_inv`, and a strictly
     better one.
@@ -224,7 +224,7 @@ theorem elab_call_rev {n : String} {d : GadgetDef}
       = Circ.reverse (elabAt genv aenv (f + 1) env (.call (dropRev n) args MapExpr.idM)) := by
   -- closes outright now: with the place-refusal fallback stripping the marker
   -- (`GateLang.lean` §9), both sides carry the SAME fallback term, so nothing is left to align.
-  simp only [elabAt, Circ.instantiate, hr, hd, if_true, Bool.false_eq_true, if_false, h]
+  simp only [elabAt, Circ.instantiate, hr, hd, ite_true, Bool.false_eq_true, ite_false, h]
 
 /-- **THE FORM CONSUMERS ACTUALLY REWRITE WITH** — `elab_call_rev` phrased on `Circ.callRev`,
     which is how a reversed call is WRITTEN.  Without this the rewrite cannot fire: the goal carries
@@ -254,7 +254,7 @@ theorem elab_call_idM {n : String} {d : GadgetDef}
     (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m)
       = elabAt genv aenv f env (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) := by
-  simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h, hm, if_true]
+  simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, ite_false, h, hm, ite_true]
 
 /-- **A PLACED CALL INLINES ITS PLACED BODY.** When the map is non-trivial and `Circ.place`
     succeeds, elaboration continues on the placed term — the placement has been REALISED as wire
@@ -265,8 +265,8 @@ theorem elab_call_placed {n : String} {d : GadgetDef}
     (hp : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) = some b)
     (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m) = elabAt genv aenv f env b := by
-  simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h, hm] at hp ⊢
-  simp only [Bool.false_eq_true, if_false, hp, Option.getD_some]
+  simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, ite_false, h, hm] at hp ⊢
+  simp only [Bool.false_eq_true, ite_false, hp, Option.getD_some]
 
 /-- **THE PLACEMENT-REFUSAL DEFECT, STATED RATHER THAN SILENT.**
 
@@ -288,7 +288,7 @@ theorem elab_call_place_refuses_is_the_identity {n : String} {d : GadgetDef}
   induction f with
   | zero => rfl
   | succ f ih =>
-      simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, if_false, h, hm, hp,
+      simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, ite_false, h, hm, hp,
         Option.getD_none]
       exact ih
 
@@ -376,7 +376,7 @@ theorem elab_cifPar_keep {v : String} {n c : GExpr} {q : GPred} {b : Circ}
           (.nonzero (GExpr.parTable v 0 ((List.range (n.eval env aenv)).map fun k =>
             if q.eval ((v, k) :: env) aenv then 1 else 0)))
           (elabAt genv aenv f env b) := by
-  rw [elab_cifPar, if_pos h]
+  rw [elab_cifPar, ite_eq_left h]
 
 theorem elab_cifPar_unroll {v : String} {n c : GExpr} {q : GPred} {b : Circ}
     (h : parKeeps v b = false) :
@@ -384,7 +384,7 @@ theorem elab_cifPar_unroll {v : String} {n c : GExpr} {q : GPred} {b : Circ}
       = unrollAsc (fun k => if q.eval ((v, k) :: env) aenv
              then .cif (.lit (c.eval ((v, k) :: env) aenv)) (elabAt genv aenv f ((v, k) :: env) b)
              else .skip) (n.eval env aenv) := by
-  rw [elab_cifPar, if_neg (by simp [h])]
+  rw [elab_cifPar, ite_eq_right (by simp [h])]
 
 /-! ### The peel rules — what induction on a loop bound uses -/
 
@@ -704,7 +704,7 @@ theorem mem_freeVars_subst_iff (v : String) (σ : List (String × GExpr))
           have hp := List.mem_of_find?_eq_some hf
           have hps : p.1 = s := by simpa using List.find?_some hf
           simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
-            if_false, List.mem_singleton]
+            ite_false, List.mem_singleton]
           exact ⟨fun h ↦ absurd h (hv p hp), fun h ↦ absurd (hps.trans h.symm) (hk p hp)⟩
   | lit _ => rfl
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb | pow a b iha ihb
@@ -1004,9 +1004,9 @@ theorem ground_of_elab :
       simp only [depth] at hn
       rw [elab_ite]
       cases hp : p.eval env aenv
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         exact ihb h.2 m (by omega) env
-      · simp only [if_true]
+      · simp only [ite_true]
         exact iha h.1 m (by omega) env
   | seq a b iha ihb =>
       intro h n hn env
@@ -1045,7 +1045,7 @@ theorem ground_of_elab :
             else .skip) (fun k => ?_) _
         cases hq : q.eval ((v, k) :: env) aenv
         · simp [isGround]
-        · simp only [if_true, isGround, Bool.and_eq_true]
+        · simp only [ite_true, isGround, Bool.and_eq_true]
           exact ⟨isLitE_lit _, ih h m hn _⟩
       · rw [elab_cifPar_keep _ _ _ _ hk]
         exact isGround_parNode v _ _ (fun k => q.eval ((v, k) :: env) aenv) _
@@ -1106,9 +1106,9 @@ theorem elab_saturates :
       simp only [depth] at hn
       rw [elab_ite, elab_ite]
       cases hp : p.eval env aenv
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         exact ihb h.2 m m' (by omega) (by omega) env
-      · simp only [if_true]
+      · simp only [ite_true]
         exact iha h.1 m m' (by omega) (by omega) env
   | seq a b iha ihb =>
       intro h n n' hn hnn' env
@@ -1351,10 +1351,10 @@ theorem elab_ge_of_ground (genv : GadgetEnv) (aenv : ArrEnv) :
               simp only [hfind] at h ⊢
               cases hrev : isRev n with
               | false =>
-                  simp only [hrev, Bool.false_eq_true, if_false] at h ⊢
+                  simp only [hrev, Bool.false_eq_true, ite_false] at h ⊢
                   exact ih _ env h g' hfg
               | true =>
-                  simp only [hrev, if_true] at h ⊢
+                  simp only [hrev, ite_true] at h ⊢
                   rw [isGround_reverse_eq] at h
                   exact congrArg Circ.reverse (ih _ env h g' hfg)
       | cif c b =>
@@ -1373,10 +1373,10 @@ theorem elab_ge_of_ground (genv : GadgetEnv) (aenv : ArrEnv) :
           rw [elab_ite, elab_ite] at *
           cases hp : p.eval env aenv with
           | false =>
-              simp only [hp, Bool.false_eq_true, if_false] at h ⊢
+              simp only [hp, Bool.false_eq_true, ite_false] at h ⊢
               exact ih b env h g' hfg
           | true =>
-              simp only [hp, if_true] at h ⊢
+              simp only [hp, ite_true] at h ⊢
               exact ih a env h g' hfg
       | seq a b =>
           rw [elab_seq, elab_seq] at *
@@ -1400,8 +1400,8 @@ theorem elab_ge_of_ground (genv : GadgetEnv) (aenv : ArrEnv) :
             refine unrollAsc_congr _ (fun k hk => ?_)
             have hc := isGround_unrollAsc_cell _ h k hk
             cases hq : q.eval ((v, k) :: env) aenv
-            · simp only [Bool.false_eq_true, if_false]
-            · simp only [hq, if_true, isGround, Bool.and_eq_true] at hc ⊢
+            · simp only [Bool.false_eq_true, ite_false]
+            · simp only [hq, ite_true, isGround, Bool.and_eq_true] at hc ⊢
               rw [ih b _ hc.2 g' hfg]
           · rw [elab_cifPar_keep _ _ _ _ hkp, elab_cifPar_keep _ _ _ _ hkp] at *
             simp only [isGround, Bool.and_eq_true] at h
@@ -1610,8 +1610,8 @@ theorem isGround_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) :
           simp only [groundAfter, Bool.and_eq_true] at h
           rw [elab_ite]
           cases hp : p.eval env aenv
-          · simp only [Bool.false_eq_true, if_false]; exact ih b h.2 env
-          · simp only [if_true]; exact ih a h.1 env
+          · simp only [Bool.false_eq_true, ite_false]; exact ih b h.2 env
+          · simp only [ite_true]; exact ih a h.1 env
       | cif c b =>
           rw [elab_cif]
           simp only [isGround, Bool.and_eq_true]
@@ -1641,7 +1641,7 @@ theorem isGround_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) :
                 else .skip) (fun k => ?_) _
             cases hq : q.eval ((v, k) :: env) aenv
             · simp [isGround]
-            · simp only [if_true, isGround, Bool.and_eq_true]
+            · simp only [ite_true, isGround, Bool.and_eq_true]
               exact ⟨isLitE_lit _, ih b h _⟩
           · rw [elab_cifPar_keep _ _ _ _ hkp]
             exact isGround_parNode v _ _ (fun k => q.eval ((v, k) :: env) aenv) _
@@ -1654,14 +1654,14 @@ theorem isGround_of_groundAfter (genv : GadgetEnv) (aenv : ArrEnv) :
           | some d =>
               rw [hfind] at h
               simp only [Bool.and_eq_true] at h
-              simp only [h.1, if_true]
+              simp only [h.1, ite_true]
               have hb : isGround (elabAt genv aenv f env
                   (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))))
                   = true := ih _ (groundAfter_substE genv f d.body _ h.2) env
               cases hrev : isRev n with
-              | false => simp only [Bool.false_eq_true, if_false]; exact hb
+              | false => simp only [Bool.false_eq_true, ite_false]; exact hb
               | true =>
-                  simp only [if_true]
+                  simp only [ite_true]
                   rw [isGround_reverse_eq]
                   exact hb
 

@@ -31,7 +31,7 @@ theorem ord_Order (a N : Nat) (h_pos : 0 < a) (h_lt : a < N)
     · exact Nat.totient_pos.mpr (by omega : 0 < N)
     · exact Nat.pow_totient_mod_eq_one h_N_ge_2 h_coprime
   unfold ord
-  rw [dif_pos h_exists]
+  rw [dite_eq_left h_exists]
   refine ⟨(Nat.find_spec h_exists).1, (Nat.find_spec h_exists).2, ?_⟩
   intros s h_s_pos h_s_lt h_eq
   have h_find_le : Nat.find h_exists ≤ s := Nat.find_min' h_exists ⟨h_s_pos, h_eq⟩

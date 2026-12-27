@@ -155,9 +155,9 @@ theorem norm_uc_eval_controlled_Rz_sub_one {dim : ℕ} (q t : ℕ)
   intro j
   unfold crzDiag
   by_cases h : nat_to_funbool dim j.val q ∧ nat_to_funbool dim j.val t
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact FormalRV.Framework.ApproxQFT.dropRotationError_le lam
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     simp [abs_nonneg lam]
 
 /-- **(C1) for the ladder's gates.**  `controlled_Rz` is diagonal with UNIMODULAR entries, hence
@@ -172,9 +172,9 @@ theorem norm_uc_eval_controlled_Rz_le_one {dim : ℕ} (q t : ℕ)
   intro j
   unfold crzDiag
   by_cases h : nat_to_funbool dim j.val q ∧ nat_to_funbool dim j.val t
-  · rw [if_pos h, Complex.norm_exp]
+  · rw [ite_eq_left h, Complex.norm_exp]
     simp
-  · rw [if_neg h]; simp
+  · rw [ite_eq_right h]; simp
 
 /-! ## §2. (C2) — the compiled ladder as a `List.prod`.
 
@@ -238,9 +238,9 @@ theorem norm_uc_eval_compileRot_le_one {dim : ℕ} (hd : 0 < dim) (c : ℕ) (r :
     ‖(uc_eval (compileRot c r : BaseUCom dim) : Square dim)‖ ≤ 1 := by
   unfold compileRot
   by_cases h : r.m < c
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact norm_uc_eval_controlled_Rz_le_one r.q r.t hwt.1 hwt.2.1 hwt.2.2 _
-  · rw [if_neg h, uc_eval_SKIP_eq_one hd]
+  · rw [ite_eq_right h, uc_eval_SKIP_eq_one hd]
     exact norm_one_le_one
 
 /-- **THE PER-POSITION COMPILER ERROR.**  At depth `m`, the cutoff-`c` compiler either KEEPS the
@@ -256,10 +256,10 @@ theorem norm_uc_eval_compileRot_sub_le {dim : ℕ} (hd : 0 < dim) (c c' : ℕ) (
         - uc_eval (compileRot c r : BaseUCom dim)‖
       ≤ (if r.m < c then 0 else Real.pi / 2 ^ r.m) := by
   unfold compileRot
-  rw [if_pos hc']
+  rw [ite_eq_left hc']
   by_cases h : r.m < c
-  · rw [if_pos h, if_pos h, sub_self, norm_zero]
-  · rw [if_neg h, if_neg h, uc_eval_SKIP_eq_one hd]
+  · rw [ite_eq_left h, ite_eq_left h, sub_self, norm_zero]
+  · rw [ite_eq_right h, ite_eq_right h, uc_eval_SKIP_eq_one hd]
     have hb := norm_uc_eval_controlled_Rz_sub_one (dim := dim) r.q r.t hwt.1 hwt.2.1 hwt.2.2
       (-(Real.pi / 2 ^ r.m))
     rwa [abs_neg, abs_of_nonneg (by positivity : (0:ℝ) ≤ Real.pi / 2 ^ r.m)] at hb

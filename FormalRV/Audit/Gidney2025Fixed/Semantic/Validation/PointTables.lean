@@ -186,13 +186,13 @@ theorem tanfR_at (i r : Nat) (hi : i ≤ 50064) (hr : r < 65536) :
     tanfR (i * 65536 + r) = tanfAt i r := by
   unfold tanfR
   rw [show (i * 65536 + r) / 65536 = i by omega, show (i * 65536 + r) % 65536 = r by omega,
-    if_pos hi]
+    ite_eq_left hi]
 
 theorem tanfR_lane (i r : Nat) (hi : 50064 < i) (hr : r < 65536) :
     tanfR (i * 65536 + r) = laneAt i r := by
   unfold tanfR
   rw [show (i * 65536 + r) / 65536 = i by omega, show (i * 65536 + r) % 65536 = r by omega,
-    if_neg (by omega)]
+    ite_eq_right (by omega)]
 
 /-- lane `k`'s tail table, `k < K - 1` -/
 theorem tab_tail (k j : Nat) (hk : k < 15) (hj : j < 506) :
@@ -203,7 +203,7 @@ theorem tab_tail (k j : Nat) (hk : k < 15) (hj : j < 506) :
   rw [show (50065 + k) * 65536 + j * 64 + s = (50065 + k) * 65536 + (j * 64 + s) by ring,
     tanfR_lane _ _ (by omega) (by omega)]
   unfold laneAt
-  rw [if_pos (show j * 64 + s < 32384 by omega), if_pos (show 50065 + k < 50080 by omega),
+  rw [ite_eq_left (show j * 64 + s < 32384 by omega), ite_eq_left (show 50065 + k < 50080 by omega),
     show (50065 + k - 50064) = k + 1 by omega, show (j * 64 + s) / 64 = j by omega,
     show (j * 64 + s) % 64 = s by omega]
 
@@ -215,7 +215,7 @@ theorem tab_zero (j : Nat) (hj : j < 506) :
   rw [show 50080 * 65536 + j * 64 + s = 50080 * 65536 + (j * 64 + s) by ring,
     tanfR_lane _ _ (by omega) (by omega)]
   unfold laneAt
-  rw [if_pos (show j * 64 + s < 32384 by omega), if_neg (by omega), if_pos rfl,
+  rw [ite_eq_left (show j * 64 + s < 32384 by omega), ite_eq_right (by omega), ite_eq_left rfl,
     show (j * 64 + s) % 64 = s by omega]
 
 /-- lane `k`'s first-trip table -/
@@ -226,8 +226,8 @@ theorem tab_first (k j : Nat) (hk : k < 16) (hj : j < 506) :
   rw [show (50081 + k) * 65536 + j * 64 + s = (50081 + k) * 65536 + (j * 64 + s) by ring,
     tanfR_lane _ _ (by omega) (by omega)]
   unfold laneAt
-  rw [if_pos (show j * 64 + s < 32384 by omega), if_neg (by omega), if_neg (by omega),
-    if_pos (show 50081 + k < 50097 by omega), show 50081 + k - 50081 = k by omega,
+  rw [ite_eq_left (show j * 64 + s < 32384 by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+    ite_eq_left (show 50081 + k < 50097 by omega), show 50081 + k - 50081 = k by omega,
     show (j * 64 + s) / 64 = j by omega, show (j * 64 + s) % 64 = s by omega]
 
 theorem tab_L1 (i j : Nat) (hj : j < 506) (hi : i ≤ 50064) :
@@ -236,7 +236,7 @@ theorem tab_L1 (i j : Nat) (hj : j < 506) (hi : i ≤ 50064) :
   have hs' : s < 64 := by simpa using hs
   rw [show i * 65536 + j * 64 + s = i * 65536 + (j * 64 + s) by omega, tanfR_at i _ hi (by omega)]
   unfold tanfAt
-  rw [if_pos (show j * 64 + s < 32384 by omega), show (j * 64 + s) / 64 = j by omega,
+  rw [ite_eq_left (show j * 64 + s < 32384 by omega), show (j * 64 + s) / 64 = j by omega,
     show (j * 64 + s) % 64 = s by omega]
 
 theorem tab_L3c (i : Nat) (hi : i ≤ 50064) :
@@ -245,8 +245,8 @@ theorem tab_L3c (i : Nat) (hi : i ≤ 50064) :
   have hs' : s < 64 := by simpa using hs
   rw [show i * 65536 + 32384 + s = i * 65536 + (32384 + s) by omega, tanfR_at i _ hi (by omega)]
   unfold tanfAt
-  rw [if_neg (show ¬ (32384 + s < 32384) by omega),
-    if_pos (show 32384 ≤ 32384 + s ∧ 32384 + s < 32448 by omega),
+  rw [ite_eq_right (show ¬ (32384 + s < 32384) by omega),
+    ite_eq_left (show 32384 ≤ 32384 + s ∧ 32384 + s < 32448 by omega),
     show 32384 + s - 32384 = s by omega]
 
 theorem tab_L3a (i q : Nat) (h1 : 14 ≤ q) (h2 : q < 49) (hi : i ≤ 50064) :
@@ -256,9 +256,9 @@ theorem tab_L3a (i q : Nat) (h1 : 14 ≤ q) (h2 : q < 49) (hi : i ≤ 50064) :
   rw [show i * 65536 + 32448 + q * 64 + s = i * 65536 + (32448 + q * 64 + s) by omega,
     tanfR_at i _ hi (by omega)]
   unfold tanfAt
-  rw [if_neg (show ¬ (32448 + q * 64 + s < 32384) by omega),
-    if_neg (show ¬ (32384 ≤ 32448 + q * 64 + s ∧ 32448 + q * 64 + s < 32448) by omega),
-    if_pos (show 33344 ≤ 32448 + q * 64 + s ∧ 32448 + q * 64 + s < 35584 by omega),
+  rw [ite_eq_right (show ¬ (32448 + q * 64 + s < 32384) by omega),
+    ite_eq_right (show ¬ (32384 ≤ 32448 + q * 64 + s ∧ 32448 + q * 64 + s < 32448) by omega),
+    ite_eq_left (show 33344 ≤ 32448 + q * 64 + s ∧ 32448 + q * 64 + s < 35584 by omega),
     show (32448 + q * 64 + s - 32448) / 64 = q by omega,
     show (32448 + q * 64 + s - 32448) % 64 = s by omega]
 
@@ -269,10 +269,10 @@ theorem tab_L3b (i q : Nat) (h1 : 56 ≤ q) (h2 : q < 196) (hi : i ≤ 50064) :
   rw [show i * 65536 + 35648 + q * 64 + s = i * 65536 + (35648 + q * 64 + s) by omega,
     tanfR_at i _ hi (by omega)]
   unfold tanfAt
-  rw [if_neg (show ¬ (35648 + q * 64 + s < 32384) by omega),
-    if_neg (show ¬ (32384 ≤ 35648 + q * 64 + s ∧ 35648 + q * 64 + s < 32448) by omega),
-    if_neg (show ¬ (33344 ≤ 35648 + q * 64 + s ∧ 35648 + q * 64 + s < 35584) by omega),
-    if_pos (show 39232 ≤ 35648 + q * 64 + s ∧ 35648 + q * 64 + s < 48192 by omega),
+  rw [ite_eq_right (show ¬ (35648 + q * 64 + s < 32384) by omega),
+    ite_eq_right (show ¬ (32384 ≤ 35648 + q * 64 + s ∧ 35648 + q * 64 + s < 32448) by omega),
+    ite_eq_right (show ¬ (33344 ≤ 35648 + q * 64 + s ∧ 35648 + q * 64 + s < 35584) by omega),
+    ite_eq_left (show 39232 ≤ 35648 + q * 64 + s ∧ 35648 + q * 64 + s < 48192 by omega),
     show (35648 + q * 64 + s - 35648) / 64 = q by omega,
     show (35648 + q * 64 + s - 35648) % 64 = s by omega]
 
@@ -283,19 +283,19 @@ theorem tab_L4 (i q : Nat) (h : q < 10) (hi : i ≤ 50064) :
   rw [show i * 65536 + 50112 + q * 32 + s = i * 65536 + (50112 + q * 32 + s) by omega,
     tanfR_at i _ hi (by omega)]
   unfold tanfAt
-  rw [if_neg (show ¬ (50112 + q * 32 + s < 32384) by omega),
-    if_neg (show ¬ (32384 ≤ 50112 + q * 32 + s ∧ 50112 + q * 32 + s < 32448) by omega),
-    if_neg (show ¬ (33344 ≤ 50112 + q * 32 + s ∧ 50112 + q * 32 + s < 35584) by omega),
-    if_neg (show ¬ (39232 ≤ 50112 + q * 32 + s ∧ 50112 + q * 32 + s < 48192) by omega),
-    if_pos (show 50112 ≤ 50112 + q * 32 + s ∧ 50112 + q * 32 + s < 50432 by omega),
+  rw [ite_eq_right (show ¬ (50112 + q * 32 + s < 32384) by omega),
+    ite_eq_right (show ¬ (32384 ≤ 50112 + q * 32 + s ∧ 50112 + q * 32 + s < 32448) by omega),
+    ite_eq_right (show ¬ (33344 ≤ 50112 + q * 32 + s ∧ 50112 + q * 32 + s < 35584) by omega),
+    ite_eq_right (show ¬ (39232 ≤ 50112 + q * 32 + s ∧ 50112 + q * 32 + s < 48192) by omega),
+    ite_eq_left (show 50112 ≤ 50112 + q * 32 + s ∧ 50112 + q * 32 + s < 50432 by omega),
     show (50112 + q * 32 + s - 50112) / 32 = q by omega,
     show (50112 + q * 32 + s - 50112) % 32 = s by omega]
 
 theorem hOfR_lo (base : Nat) (h : base % 65536 < 50112) : 2 ^ hOfR base = 8 := by
-  unfold hOfR; rw [if_neg (show ¬ (50112 ≤ base % 65536) by omega)]; rfl
+  unfold hOfR; rw [ite_eq_right (show ¬ (50112 ≤ base % 65536) by omega)]; rfl
 
 theorem hOfR_hi (base : Nat) (h : 50112 ≤ base % 65536) : 2 ^ hOfR base = 4 := by
-  unfold hOfR; rw [if_pos h]; rfl
+  unfold hOfR; rw [ite_eq_left h]; rfl
 
 /-- THE POINT'S CONTEXT: the point's variables, the constructed tables, the instance arrays,
 and the record base at the program's declared width `q: top = 3457`. -/

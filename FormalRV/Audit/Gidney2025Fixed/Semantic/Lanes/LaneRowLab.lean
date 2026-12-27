@@ -60,26 +60,26 @@ theorem labL_spE (z y e q : Nat) (he : ¬ (u "expBase" ≤ q ∧ q < u "expBase"
     labL u z y 0 e q = (lanes u).spE z e q := by
   unfold labL LaneSys.spE
   simp only [lanes]
-  rw [if_neg he]
+  rw [ite_eq_right he]
   by_cases h1 : u "dlogBase" ≤ q ∧ q < u "dlogBase" + 3 * (u "D" + 2)
-  · rw [if_pos h1, if_neg (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega), if_pos (Or.inl ⟨h1.1, by omega⟩)]
+  · rw [ite_eq_left h1, ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega), ite_eq_left (Or.inl ⟨h1.1, by omega⟩)]
     split_ifs <;> simp
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   by_cases h2 : u "dlogBase" + 3 * (u "D" + 2) ≤ q ∧ q < u "accBase"
-  · rw [if_pos h2, if_neg (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega), if_pos (Or.inl ⟨by omega, h2.2⟩)]
-  rw [if_neg h2]
+  · rw [ite_eq_left h2, ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega), ite_eq_left (Or.inl ⟨by omega, h2.2⟩)]
+  rw [ite_eq_right h2]
   by_cases h3 : u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)
-  · rw [if_pos h3, if_pos h3]
-  rw [if_neg h3, if_neg h3]
+  · rw [ite_eq_left h3, ite_eq_left h3]
+  rw [ite_eq_right h3, ite_eq_right h3]
   by_cases h4 : u "accBase" + 3 * (u "f" + 2) ≤ q ∧ q < u "top"
-  · rw [if_pos h4, if_pos (Or.inr (Or.inl h4))]
-  rw [if_neg h4]
+  · rw [ite_eq_left h4, ite_eq_left (Or.inr (Or.inl h4))]
+  rw [ite_eq_right h4]
   by_cases h5 : u "cb" ≤ q ∧ q < u "cb" + u "P" * pW u
-  · rw [if_pos h5, if_pos (Or.inr (Or.inr (Or.inl h5)))]
-  rw [if_neg h5]
+  · rw [ite_eq_left h5, ite_eq_left (Or.inr (Or.inr (Or.inl h5)))]
+  rw [ite_eq_right h5]
   by_cases h6 : u "recBase" ≤ q ∧ q < u "recTop"
-  · rw [if_pos h6, if_pos (Or.inr (Or.inr (Or.inr h6)))]
-  rw [if_neg h6, if_neg (show ¬ ((u "dlogBase" ≤ q ∧ q < u "accBase") ∨
+  · rw [ite_eq_left h6, ite_eq_left (Or.inr (Or.inr (Or.inr h6)))]
+  rw [ite_eq_right h6, ite_eq_right (show ¬ ((u "dlogBase" ≤ q ∧ q < u "accBase") ∨
     (u "accBase" + 3 * (u "f" + 2) ≤ q ∧ q < u "top") ∨
     (u "cb" ≤ q ∧ q < u "cb" + u "P" * pW u) ∨ (u "recBase" ≤ q ∧ q < u "recTop")) by omega)]
 
@@ -97,11 +97,11 @@ theorem spE_owned (t : Nat) (ht : t < u "P" / u "K") (z e q k : Nat)
   simp only [LaneTrips.trip_v, LaneTrips.trip_dl] at hat
   unfold LaneSys.spE
   simp only [trips, lanes] at hdl hat ⊢
-  rw [if_neg (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega)]
+  rw [ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega)]
   rcases hat with h | h | h
-  · rw [if_pos (Or.inl ⟨by omega, by omega⟩)]
-  · rw [if_pos (Or.inr (Or.inl h))]
-  · rw [if_pos (Or.inr (Or.inr (Or.inl h)))]
+  · rw [ite_eq_left (Or.inl ⟨by omega, by omega⟩)]
+  · rw [ite_eq_left (Or.inr (Or.inl h))]
+  · rw [ite_eq_left (Or.inr (Or.inr (Or.inl h)))]
 
 omit hu in
 /-- with every lane's register fresh, the master label is clean on every lane's wires -/
@@ -128,7 +128,7 @@ theorem labL_in (tanf : Nat → Nat) (z y e : Nat) (q : Nat) :
     have := Nat.mul_le_mul_right (u "dlogStride") (show 1 ≤ u "K" from hu.K_pos); omega
   by_cases he : u "expBase" ≤ q ∧ q < u "expBase" + u "m"
   · rw [mlab_exp ((trips u).trip (rest u) 0) tanf _ _ y _ q he]
-    unfold labL; rw [if_pos he]; rfl
+    unfold labL; rw [ite_eq_left he]; rfl
   rw [labL_spE z y e q he hd]
   cases ho : ((trips u).trip (rest u) 0).own q with
   | none => exact (mlab_none ((trips u).trip (rest u) 0) tanf _ _ y _ q he ho).symm
@@ -169,13 +169,13 @@ theorem spE_owned_tail (z e q k : Nat) (ho : (trips u).tail.own q = some k) :
   simp only [tailPre, lanes] at hr
   unfold LaneSys.spE
   simp only [lanes]
-  rw [if_neg (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by
+  rw [ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by
     rcases hr with h | h | h | h <;> omega)]
   rcases hr with h | h | h | h
-  · rw [if_pos (Or.inl ⟨by omega, by omega⟩)]
-  · rw [if_pos (Or.inr (Or.inl ⟨by omega, by omega⟩))]
-  · rw [if_pos (Or.inr (Or.inl ⟨by omega, by omega⟩))]
-  · rw [if_pos (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩)))]
+  · rw [ite_eq_left (Or.inl ⟨by omega, by omega⟩)]
+  · rw [ite_eq_left (Or.inr (Or.inl ⟨by omega, by omega⟩))]
+  · rw [ite_eq_left (Or.inr (Or.inl ⟨by omega, by omega⟩))]
+  · rw [ite_eq_left (Or.inr (Or.inr (Or.inr ⟨by omega, by omega⟩)))]
 
 /-- after the prime loop, the row label holding the last lane's dlog word is the tail's master
 label: every lane's register clean but the last, the main register -/
@@ -191,7 +191,7 @@ theorem labL_out (tanf : Nat → Nat) (z y e : Nat) (x0 : Nat → Nat)
   have hs0 : slot u (u "K" - 1) = 0 := by unfold slot; omega
   by_cases he : u "expBase" ≤ q ∧ q < u "expBase" + u "m"
   · rw [mlab_exp (trips u).tail tanf _ _ y _ q he]
-    unfold labL; rw [if_pos he]; rfl
+    unfold labL; rw [ite_eq_left he]; rfl
   by_cases hq : u "dlogBase" ≤ q ∧ q < u "dlogBase" + 3 * u "D"
   · -- the main register: the last lane's dlog rails
     have hq' : (trips u).tail.dl (u "K" - 1) ≤ q ∧
@@ -201,7 +201,7 @@ theorem labL_out (tanf : Nat → Nat) (z y e : Nat) (x0 : Nat → Nat)
       rw [hs0]; omega
     rw [mlab_dlog (trips u).tail LG tanf _ x0 y _ (u "K" - 1) q (by show _ < u "K"; omega) hq']
     unfold labL
-    rw [if_neg he, if_pos ⟨hq.1, by omega⟩]
+    rw [ite_eq_right he, ite_eq_left ⟨hq.1, by omega⟩]
     show _ = (if (q - (u "dlogBase" + slot u (u "K" - 1) * u "dlogStride")) % 3 = 1 then
       (x0 (u "K" - 1)).testBit ((q - (u "dlogBase" + slot u (u "K" - 1) * u "dlogStride")) / 3)
       else false)

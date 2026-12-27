@@ -75,7 +75,7 @@ theorem pad_ctrl_target_oob (dim m n : Nat) (A : Matrix (Fin 2) (Fin 2) ℂ)
     (hn : ¬n < dim) :
     pad_ctrl dim m n A = pad_u dim m proj0 := by
   unfold pad_ctrl
-  have h : pad_u dim n A = 0 := by unfold pad_u; rw [dif_neg hn]
+  have h : pad_u dim n A = 0 := by unfold pad_u; rw [dite_eq_right hn]
   rw [h, Matrix.mul_zero, add_zero]
 
 /-- Boundary case: when the control qubit is out of dim range, both
@@ -84,8 +84,8 @@ theorem pad_ctrl_control_oob (dim m n : Nat) (A : Matrix (Fin 2) (Fin 2) ℂ)
     (hm : ¬m < dim) :
     pad_ctrl dim m n A = 0 := by
   unfold pad_ctrl
-  have h0 : pad_u dim m proj0 = 0 := by unfold pad_u; rw [dif_neg hm]
-  have h1 : pad_u dim m proj1 = 0 := by unfold pad_u; rw [dif_neg hm]
+  have h0 : pad_u dim m proj0 = 0 := by unfold pad_u; rw [dite_eq_right hm]
+  have h1 : pad_u dim m proj1 = 0 := by unfold pad_u; rw [dite_eq_right hm]
   rw [h0, h1, Matrix.zero_mul, add_zero]
 
 /-- Edge case: when control and target are the same qubit, pad_ctrl

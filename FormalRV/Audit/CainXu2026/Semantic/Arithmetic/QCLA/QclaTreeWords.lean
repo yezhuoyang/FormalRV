@@ -239,17 +239,17 @@ theorem pTreeBit_value (de : DefEnv) (hd : PTreeDefs de) (n pv w : Nat) :
           have hF : F + n + (K + 1) = (F + n + K - 2 ^ (K + 1)) + (2 ^ (K + 1) + 1) := by omega
           rw [show pTreeBitB n pv (K + 1) w
               = pSpan pv (2 ^ (K + 1) * (w - pBase n K)) (2 ^ (K + 1)) from by
-                simp only [pTreeBitB, hin, and_self, if_true], hF]
+                simp only [pTreeBitB, hin, and_self, ite_true], hF]
           exact pAnd_value de hd pv (2 ^ (K + 1) * (w - pBase n K)) (2 ^ (K + 1))
             (F + n + K - 2 ^ (K + 1)) c' _ _ _ (hwidth _) (hvp _)
             (evalF_mul_nat _ _ _ _ _ _ _ (hwidth _) (hoff _))
         · intro hhi
           rw [show pTreeBitB n pv (K + 1) w = pTreeBitB n pv K w from by
-            simp only [pTreeBitB]; rw [if_neg (fun h => hhi h.2)]]
+            simp only [pTreeBitB]; rw [ite_eq_right (fun h => hhi h.2)]]
           exact hrec
       · intro hlo
         rw [show pTreeBitB n pv (K + 1) w = pTreeBitB n pv K w from by
-          simp only [pTreeBitB]; rw [if_neg (fun h => hlo h.1)]]
+          simp only [pTreeBitB]; rw [ite_eq_right (fun h => hlo h.1)]]
         exact hrec
 
 /-! ## §5 `pTreeWord(L, n, p)` is the word `pTreeWordN L n p` -/
@@ -302,12 +302,12 @@ theorem pTreeBitB_block (n p : Nat) :
       have hin : pBase n u + 1 ≤ pBase n u + r
           ∧ pBase n u + r + 1 ≤ pBase n u + n / 2 ^ (u + 1) := by
         omega
-      simp only [pTreeBitB, hin, and_self, if_true, Nat.add_sub_cancel_left]
+      simp only [pTreeBitB, hin, and_self, ite_true, Nat.add_sub_cancel_left]
     · have hlt : t < u := by omega
       have hb := block_below n t u hlt
       have hout : ¬ (pBase n u + 1 ≤ pBase n t + r ∧
           pBase n t + r + 1 ≤ pBase n u + n / 2 ^ (u + 1)) := by omega
-      simp only [pTreeBitB, hout, if_false]
+      simp only [pTreeBitB, hout, ite_false]
       exact pTreeBitB_block n p u t r hlt hr1 hr2
 
 /-- a wire in no block below level `L` reads `0` -/
@@ -316,7 +316,7 @@ theorem pTreeBitB_outside (n p : Nat) : ∀ (L w : Nat),
     pTreeBitB n p L w = false
   | 0, _, _ => rfl
   | u + 1, w, h => by
-    simp only [pTreeBitB, h u (Nat.lt_succ_self u), if_false]
+    simp only [pTreeBitB, h u (Nat.lt_succ_self u), ite_false]
     exact pTreeBitB_outside n p u w (fun t ht => h t (by omega))
 
 /-- the empty tree is the zero word -/

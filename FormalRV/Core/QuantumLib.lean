@@ -68,11 +68,11 @@ def basis_vector (n k : Nat) : Matrix (Fin n) (Fin 1) ℂ :=
 
 /-- `basis_vector` value at the matching index is 1. -/
 theorem basis_vector_apply_eq (n k : Nat) (i : Fin n) (j : Fin 1) (h : i.val = k) :
-    basis_vector n k i j = 1 := by rw [basis_vector_apply, if_pos h]
+    basis_vector n k i j = 1 := by rw [basis_vector_apply, ite_eq_left h]
 
 /-- `basis_vector` value at a non-matching index is 0. -/
 theorem basis_vector_apply_ne (n k : Nat) (i : Fin n) (j : Fin 1) (h : i.val ≠ k) :
-    basis_vector n k i j = 0 := by rw [basis_vector_apply, if_neg h]
+    basis_vector n k i j = 0 := by rw [basis_vector_apply, ite_eq_right h]
 
 /-! ## f_to_vec — basis state from a Boolean function -/
 
@@ -135,12 +135,12 @@ theorem f_to_vec_apply (n : Nat) (f : Nat → Bool) (i : Fin (2^n)) (j : Fin 1) 
 /-- `f_to_vec` value at the matching index is 1. -/
 theorem f_to_vec_apply_eq (n : Nat) (f : Nat → Bool) (i : Fin (2^n)) (j : Fin 1)
     (h : i.val = funbool_to_nat n f) : f_to_vec n f i j = 1 := by
-  rw [f_to_vec_apply, if_pos h]
+  rw [f_to_vec_apply, ite_eq_left h]
 
 /-- `f_to_vec` value at a non-matching index is 0. -/
 theorem f_to_vec_apply_ne (n : Nat) (f : Nat → Bool) (i : Fin (2^n)) (j : Fin 1)
     (h : i.val ≠ funbool_to_nat n f) : f_to_vec n f i j = 0 := by
-  rw [f_to_vec_apply, if_neg h]
+  rw [f_to_vec_apply, ite_eq_right h]
 
 /-- `f_to_vec 0` has only one entry (the trivial 1×1 column), and it's 1. -/
 theorem f_to_vec_zero_apply (f : Nat → Bool) (i : Fin (2^0)) (j : Fin 1) :
@@ -296,14 +296,14 @@ theorem kron_vec_of_basis_combine (a b : Nat) (x : Fin (2^a)) (y : Fin (2^b)) :
   by_cases hi : i = kron_vec_combine x y
   · rw [hi, kron_vec_high_combine, kron_vec_low_combine]; simp
   · have hi_val : (i : Nat) ≠ (kron_vec_combine x y : Nat) := fun h => hi (Fin.ext h)
-    rw [if_neg hi_val]
+    rw [ite_eq_right hi_val]
     by_cases hH : (kron_vec_high i : Nat) = (x : Nat)
     · by_cases hL : (kron_vec_low i : Nat) = (y : Nat)
       · exfalso; apply hi; apply kron_vec_high_low_inj
         · apply Fin.ext; rw [kron_vec_high_combine]; exact hH
         · apply Fin.ext; rw [kron_vec_low_combine]; exact hL
-      · rw [if_neg hL]; ring
-    · rw [if_neg hH]; ring
+      · rw [ite_eq_right hL]; ring
+    · rw [ite_eq_right hH]; ring
 
 /-- **Bit-vector block split for `funbool_to_nat`** (MSB-first): the first `a` bits are the high part
     (weight `2^b`), the next `b` bits the low part. -/
@@ -615,7 +615,7 @@ theorem kron_zeros_apply_zero (k : Nat) (h : 0 < 2^k := Nat.two_pow_pos k) :
 theorem kron_zeros_apply_ne_zero (k : Nat) (i : Fin (2^k)) (j : Fin 1)
     (h : i.val ≠ 0) : kron_zeros k i j = 0 := by
   unfold kron_zeros
-  rw [basis_vector_apply, if_neg h]
+  rw [basis_vector_apply, ite_eq_right h]
 
 @[simp] theorem funbool_to_nat_const_false (k : Nat) :
     funbool_to_nat k (fun _ => false) = 0 := funbool_to_nat_const_false_aux k
@@ -775,9 +775,9 @@ theorem probability_of_outcome_basis (n j k : Nat) (hj : j < n) (hk : k < n) :
       = if j = k then 1 else 0 := by
   by_cases h : j = k
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact probability_of_outcome_basis_self n j hj
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact probability_of_outcome_basis_orth n j k h
 
 /-- General Born-rule expansion: `prob φ ψ = |∑ i, conj(φ_i) · ψ_i|²` —

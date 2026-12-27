@@ -160,9 +160,9 @@ theorem bandAssign_bandIdx (n : Nat) (g : BasisFn) (hg : ∀ w, n ≤ w → g w 
   funext j
   simp only [FormalRV.QParam.Ex1.bandAssign]
   by_cases hj : j < n
-  · rw [if_pos ⟨by omega, by omega⟩, show j - 0 = j from by omega]
+  · rw [ite_eq_left ⟨by omega, by omega⟩, show j - 0 = j from by omega]
     exact testBit_bandIdx n g j hj
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_right (by omega)]
     exact (hg j (by omega)).symm
 
 /-! ## §D4 The X-masked `mcz` is the zero-reflection -/
@@ -208,8 +208,8 @@ theorem gd_midSpec (dim m0 anc : Nat) (hanc : m0+3 ≤ anc) (hdim : anc + (m0+3)
       mczMat_on_input_band dim m0 anc _ hanc hdim (bandIdx_lt _ _), Matrix.mul_smul, hw,
       xBand_act dim (m0+3) (by omega) (xbAct (m0+3) g), xbAct_involutive, zsmul_pm_one]
   by_cases hc : bandIdx (m0+3) (xbAct (m0+3) g) = 2 ^ (m0+3) - 1
-  · rw [if_pos hc, if_pos ((gd_sign_iff m0 g).mp hc)]
-  · rw [if_neg hc, if_neg (fun hcon => hc ((gd_sign_iff m0 g).mpr hcon))]
+  · rw [ite_eq_left hc, ite_eq_left ((gd_sign_iff m0 g).mp hc)]
+  · rw [ite_eq_right hc, ite_eq_right (fun hcon => hc ((gd_sign_iff m0 g).mpr hcon))]
 
 /-! ## §D5 The whole `groverDiffusion` matrix -/
 
@@ -637,8 +637,8 @@ theorem gd_midSpec_n2 (dim : Nat) (hdim : 2 ≤ dim) :
       simp only [Nat.zero_add] at ha hb
       exact ⟨by rw [h0, ha]; rfl, by rw [h1, hb]; rfl⟩
   by_cases hcc : xbAct 2 g 0 = true ∧ xbAct 2 g 1 = true
-  · rw [if_pos hcc, if_pos (hiff.mp hcc)]
-  · rw [if_neg hcc, if_neg (fun hcon => hcc (hiff.mpr hcon))]
+  · rw [ite_eq_left hcc, ite_eq_left (hiff.mp hcc)]
+  · rw [ite_eq_right hcc, ite_eq_right (fun hcon => hcc (hiff.mpr hcon))]
 
 theorem gdMat2_on_input_band (dim j : Nat) (hdim : 2 ≤ dim) (hj : j < 2 ^ 2) :
     gdMat2 dim * f_to_vec dim (FormalRV.QParam.Ex1.bandAssign 0 2 j)
@@ -707,7 +707,7 @@ theorem gdMid_flips_the_zero_word (dim m0 anc : Nat)
     gdMid dim (m0+3) m0 anc * f_to_vec dim (fun _ => false)
       = (-1 : ℂ) • f_to_vec dim (fun _ => false) := by
   rw [gd_midSpec dim m0 anc hanc hdim (fun _ => false) (fun _ _ => rfl), zsmul_pm_one,
-      if_pos (fun _ _ => rfl)]
+      ite_eq_left (fun _ _ => rfl)]
 
 /-- the flat amplitude family `α ≡ 1`, which the block's `∀α` binder admits. -/
 abbrev flatCtx (n j : Nat) : Ctx :=

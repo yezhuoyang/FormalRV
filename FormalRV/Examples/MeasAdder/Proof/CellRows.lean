@@ -56,7 +56,7 @@ theorem gidneyFirst_wires (de : DefEnv) (F : Nat) (c : Ctx) :
   have h0 : toN (SExpr.evalF de F c (SExpr.lit 0)) = 0 := by simp [SExpr.evalF, toN, toI]
   have h5 : toN (SExpr.evalF de F c (SExpr.lit 5)) = 5 := by simp [SExpr.evalF, toN, toI]
   have hsp : ((Space.q == Space.c) = false) := by decide
-  simp only [Band.wires, h0, h5, hsp, Bool.false_eq_true, if_false]
+  simp only [Band.wires, h0, h5, hsp, Bool.false_eq_true, ite_false]
   decide
 
 /-! ### the five-wire band write, read back -/
@@ -391,7 +391,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
       (ma_vInt_value F cc (SExpr.var "i") (SExpr.var "x") I jx (hvi (F+7)) (hvx (F+7)) hI1)
       p hp
     refine ⟨by omega, ?_⟩
-    simp only [hV, writeBits_range, if_pos hlt]
+    simp only [hV, writeBits_range, ite_eq_left hlt]
     exact hval.symm
   · -- the CHANNEL relabels
     have hin : basisOf maDefs (F+8) cc
@@ -404,7 +404,7 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     simp only [hV]
     set g := writeBits (List.range (3*I+5)) jx (fun _ => false) with hg
     have hgv : ∀ w, w < 3*I+5 → g w = Nat.testBit jx w := by
-      intro w hw; rw [hg, writeBits_range, if_pos hw]
+      intro w hw; rw [hg, writeBits_range, ite_eq_left hw]
     have gP : g (3*I)   = Nat.testBit jx (3*I)   := hgv _ (by omega)
     have gQ : g (3*I+1) = Nat.testBit jx (3*I+1) := hgv _ (by omega)
     have gA : g (3*I+2) = Nat.testBit jx (3*I+2) := hgv _ (by omega)
@@ -432,51 +432,51 @@ theorem gidneyInterior_correct (F : Nat) (c : Ctx) (dim I : Nat)
     -- the ancilla wire after the two writes into it; every later cell READS this
     have hf1A : f1 (3*I+2) = xor (Nat.testBit jx (3*I+2))
         (Nat.testBit jx (3*I) && Nat.testBit jx (3*I+1)) := by
-      simp only [hf1, update, eq_self_iff_true, if_true, gA, gP, gQ]
+      simp only [hf1, update, eq_self_iff_true, ite_true, gA, gP, gQ]
     have hf2A : f2 (3*I+2)
         = xor (xor (Nat.testBit jx (3*I+2)) (Nat.testBit jx (3*I) && Nat.testBit jx (3*I+1)))
               (Nat.testBit jx (3*(I-1)+2)) := by
-      simp only [hf2, update, eq_self_iff_true, if_true]
+      simp only [hf2, update, eq_self_iff_true, ite_true]
       rw [hf1A]
       congr 1
       simp only [hf1, update]
-      rw [if_neg nCA]
+      rw [ite_eq_right nCA]
       exact gC
     have hf3A : f3 (3*I+2) = f2 (3*I+2) := by
-      simp only [hf3, update]; rw [if_neg nAB']
+      simp only [hf3, update]; rw [ite_eq_right nAB']
     -- a wire OTHER than the three the gadget writes is carried through untouched
     have hother : ∀ k, ¬ (k = 3*I+2) → ¬ (k = 3*(I+1)) → f3 k = g k := by
       intro k h1 h2
-      simp only [hf3, update]; rw [if_neg h2]
-      simp only [hf2, update]; rw [if_neg h1]
-      simp only [hf1, update]; rw [if_neg h1]
+      simp only [hf3, update]; rw [ite_eq_right h2]
+      simp only [hf2, update]; rw [ite_eq_right h1]
+      simp only [hf1, update]; rw [ite_eq_right h1]
     have hfin : update f3 (3*(I+1)+1) (xor (f3 (3*(I+1)+1)) (f3 (3*I+2)))
         = writeBits (List.range (3*I+5)) (vIntNat I jx) (fun _ => false) := by
       funext k
       rw [writeBits_range]
       by_cases kB : k = 3*(I+1)+1
       · subst kB
-        rw [if_pos (by omega), vIntNat_bit_B I jx hI1, ← hf2A, ← hf3A]
-        simp only [update, eq_self_iff_true, if_true]
+        rw [ite_eq_left (by omega), vIntNat_bit_B I jx hI1, ← hf2A, ← hf3A]
+        simp only [update, eq_self_iff_true, ite_true]
         rw [hother _ (by omega) (by omega), gB]
-      · simp only [update, if_neg kB]
+      · simp only [update, ite_eq_right kB]
         by_cases kB' : k = 3*(I+1)
         · subst kB'
-          rw [if_pos (by omega), vIntNat_bit_B' I jx hI1, ← hf2A]
-          simp only [hf3, update, eq_self_iff_true, if_true]
+          rw [ite_eq_left (by omega), vIntNat_bit_B' I jx hI1, ← hf2A]
+          simp only [hf3, update, eq_self_iff_true, ite_true]
           simp only [hf2, update]
-          rw [if_neg (by omega : ¬ ((3*(I+1) : Nat) = 3*I+2))]
+          rw [ite_eq_right (by omega : ¬ ((3*(I+1) : Nat) = 3*I+2))]
           simp only [hf1, update]
-          rw [if_neg (by omega : ¬ ((3*(I+1) : Nat) = 3*I+2))]
+          rw [ite_eq_right (by omega : ¬ ((3*(I+1) : Nat) = 3*I+2))]
           rw [gB']
         · by_cases kA : k = 3*I+2
           · subst kA
-            rw [if_pos (by omega), vIntNat_bit_A I jx hI1, ← hf2A, ← hf3A]
+            rw [ite_eq_left (by omega), vIntNat_bit_A I jx hI1, ← hf2A, ← hf3A]
           · rw [hother k kA kB']
             by_cases hk : k < 3*I+5
-            · rw [if_pos hk, vIntNat_bit_other I jx k hI1 kA kB' kB]
+            · rw [ite_eq_left hk, vIntNat_bit_other I jx k hI1 kA kB' kB]
               exact hgv k hk
-            · rw [if_neg hk, hg, writeBits_range, if_neg hk]
+            · rw [ite_eq_right hk, hg, writeBits_range, ite_eq_right hk]
     rw [hfin]
     rfl
 
@@ -637,7 +637,7 @@ theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
       (ma_vLast_value F cc (SExpr.var "i") (SExpr.var "x") I jx (hvi (F+5)) (hvx (F+5)) hI1)
       p hp
     refine ⟨by omega, ?_⟩
-    simp only [hV, writeBits_range, if_pos hlt]
+    simp only [hV, writeBits_range, ite_eq_left hlt]
     exact hval.symm
   · have hin : basisOf maDefs (F+6) cc
         (Writer.ketE (SExpr.var "x")
@@ -649,7 +649,7 @@ theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
     simp only [hV]
     set g := writeBits (List.range (3*I+3)) jx (fun _ => false) with hg
     have hgv : ∀ w, w < 3*I+3 → g w = Nat.testBit jx w := by
-      intro w hw; rw [hg, writeBits_range, if_pos hw]
+      intro w hw; rw [hg, writeBits_range, ite_eq_left hw]
     have gP : g (3*I)   = Nat.testBit jx (3*I)   := hgv _ (by omega)
     have gQ : g (3*I+1) = Nat.testBit jx (3*I+1) := hgv _ (by omega)
     have gA : g (3*I+2) = Nat.testBit jx (3*I+2) := hgv _ (by omega)
@@ -668,16 +668,16 @@ theorem gidneyLast_correct (F : Nat) (c : Ctx) (dim I : Nat)
       rw [writeBits_range]
       by_cases kA : k = 3*I+2
       · subst kA
-        rw [if_pos (by omega), vLastNat_bit_A I jx hI1]
-        simp only [update, eq_self_iff_true, if_true]
-        simp only [hf1, update, eq_self_iff_true, if_true]
-        rw [if_neg nCA, gA, gP, gQ, gC]
-      · simp only [update, if_neg kA]
-        simp only [hf1, update, if_neg kA]
+        rw [ite_eq_left (by omega), vLastNat_bit_A I jx hI1]
+        simp only [update, eq_self_iff_true, ite_true]
+        simp only [hf1, update, eq_self_iff_true, ite_true]
+        rw [ite_eq_right nCA, gA, gP, gQ, gC]
+      · simp only [update, ite_eq_right kA]
+        simp only [hf1, update, ite_eq_right kA]
         by_cases hk : k < 3*I+3
-        · rw [if_pos hk, vLastNat_bit_other I jx k hI1 kA]
+        · rw [ite_eq_left hk, vLastNat_bit_other I jx k hI1 kA]
           exact hgv k hk
-        · rw [if_neg hk, hg, writeBits_range, if_neg hk]
+        · rw [ite_eq_right hk, hg, writeBits_range, ite_eq_right hk]
     rw [hfin]
     rfl
 

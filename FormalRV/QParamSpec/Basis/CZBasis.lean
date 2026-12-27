@@ -123,7 +123,7 @@ theorem czCellMat_on_basis (dim : Nat) (m : Bool) (a b : Nat)
       rw [f_to_vec_cz dim a b ha hb hne f, Bool.true_and]
   | false =>
       rw [show czCellMat dim false a b = (1 : Square dim) from rfl, Matrix.one_mul,
-        Bool.false_and, Bool.false_and, if_neg (by simp), one_smul]
+        Bool.false_and, Bool.false_and, ite_eq_right (by simp), one_smul]
 
 /-! ## §2b The lowering of one `CZ`
 

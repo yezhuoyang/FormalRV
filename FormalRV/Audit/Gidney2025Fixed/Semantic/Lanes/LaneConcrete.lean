@@ -571,7 +571,7 @@ theorem prime_loop (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
         exact ⟨by omega, by omega⟩)
     (fun t ht ↦ trip_rest hu t ht) Cs
     (fun k hk j hj a ha ↦ htabF k hk j hj a ha)
-    (fun t ht0 ht k hk ↦ if_neg (show ¬ t = 0 by omega))
+    (fun t ht0 ht k hk ↦ ite_eq_right (show ¬ t = 0 by omega))
     (fun t' t k' k htt ht hk' hk ↦ slots_order hu t' t k' k htt hk')
     (fun k hk q h1 h2 ↦ by
       have hk : k < u "K" := hk

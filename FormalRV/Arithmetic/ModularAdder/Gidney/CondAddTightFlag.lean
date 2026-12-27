@@ -39,8 +39,8 @@ theorem prepareConstRead_wt_at (D : Nat) : ∀ (bits c : Nat), 0 < D → 3 * bit
       show Gate.WellTyped D (Gate.seq _ _)
       refine ⟨ih c hD (by omega), ?_⟩
       by_cases hb : c.testBit k
-      · rw [if_pos hb]; show read_idx k < D; unfold read_idx; omega
-      · rw [if_neg hb]; exact hD
+      · rw [ite_eq_left hb]; show read_idx k < D; unfold read_idx; omega
+      · rw [ite_eq_right hb]; exact hD
 
 
 /-- the MASKED prep's tight bound.  Unlike `prepareConstRead` it also READS `flagIdx`, so the
@@ -58,9 +58,9 @@ theorem prepareMaskedConstRead_wt_at (D : Nat) :
       show Gate.WellTyped D (Gate.seq _ _)
       refine ⟨ih N flagIdx hD (by omega) hf (fun j hj => hdisj j (by omega)), ?_⟩
       by_cases hb : N.testBit k
-      · rw [if_pos hb]
+      · rw [ite_eq_left hb]
         exact ⟨hf, by unfold read_idx; omega, hdisj k (by omega)⟩
-      · rw [if_neg hb]; exact hD
+      · rw [ite_eq_right hb]; exact hD
 
 /-! ## §2 At a known flag value, the masked prep is the unmasked one
 
@@ -80,7 +80,7 @@ theorem prepareConstRead_zero_id :
       intro Z
       show Gate.applyNat (if (0 : Nat).testBit k then Gate.X (read_idx k) else Gate.I)
           (Gate.applyNat (prepareConstRead k 0) Z) = Z
-      rw [ih Z, Nat.zero_testBit, if_neg (by simp)]
+      rw [ih Z, Nat.zero_testBit, ite_eq_right (by simp)]
       rfl
 
 theorem masked_is_const_flag_true (flagIdx : Nat) :
@@ -106,12 +106,12 @@ theorem masked_is_const_flag_true (flagIdx : Nat) :
           (Gate.applyNat (prepareConstRead k N) Z)
       rw [hik, ← hY]
       by_cases hb : N.testBit k
-      · rw [if_pos hb, if_pos hb]
+      · rw [ite_eq_left hb, ite_eq_left hb]
         show update Y (read_idx k) (xor (Y (read_idx k)) (Y flagIdx))
             = update Y (read_idx k) (!Y (read_idx k))
         rw [hYflag]
         cases h : Y (read_idx k) <;> simp
-      · rw [if_neg hb, if_neg hb]
+      · rw [ite_eq_right hb, ite_eq_right hb]
 
 theorem masked_is_id_flag_false (flagIdx : Nat) :
     ∀ (bits N : Nat) (Z : Nat → Bool), Z flagIdx = false →
@@ -128,11 +128,11 @@ theorem masked_is_id_flag_false (flagIdx : Nat) :
           (Gate.applyNat (prepareMaskedConstRead k N flagIdx) Z) = Z
       rw [hik]
       by_cases hb : N.testBit k
-      · rw [if_pos hb]
+      · rw [ite_eq_left hb]
         show update Z (read_idx k) (xor (Z (read_idx k)) (Z flagIdx)) = Z
         rw [hZ, Bool.xor_false]
         exact update_self Z (read_idx k)
-      · rw [if_neg hb]; rfl
+      · rw [ite_eq_right hb]; rfl
 
 /-! ## §3 …so the conditional gate collapses onto `addConstGate` -/
 
@@ -146,7 +146,7 @@ theorem condAdd_is_addConst_at_known_flag (bits N flagIdx : Nat) (flag : Bool) (
   rw [Gate.applyNat_seq, Gate.applyNat_seq, Gate.applyNat_seq, Gate.applyNat_seq]
   cases flag with
   | true =>
-      rw [if_pos rfl, masked_is_const_flag_true flagIdx bits N Z hZ hdisj]
+      rw [ite_eq_left rfl, masked_is_const_flag_true flagIdx bits N Z hZ hdisj]
       set Y1 := Gate.applyNat (prepareConstRead bits N) Z with hY1
       have hY1flag : Y1 flagIdx = true := by
         rw [hY1, prepareConstRead_preserves_outside bits N Z flagIdx hdisj, hZ]

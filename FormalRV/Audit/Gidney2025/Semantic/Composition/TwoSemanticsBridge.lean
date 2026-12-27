@@ -81,8 +81,8 @@ theorem denote_dPhase_id (aenv : ArrEnv) :
       have h' := Bool.and_eq_true .. |>.mp h
       show (if p.eval env aenv then Circ.denote env aenv x s else Circ.denote env aenv y s).1 = s.1
       by_cases hp : p.eval env aenv
-      · rw [if_pos hp]; exact ihx h'.1 env s
-      · rw [if_neg hp]; exact ihy h'.2 env s
+      · rw [ite_eq_left hp]; exact ihx h'.1 env s
+      · rw [ite_eq_right hp]; exact ihy h'.2 env s
   | forRange v lo hi b ih =>
       intro h env s
       show ((List.range (hi.eval env aenv - lo.eval env aenv)).foldl
@@ -129,16 +129,16 @@ theorem dSem_denote_agree_at_mz (aenv : ArrEnv) (env : VarEnv) (q : GExpr)
             then Circ.denote env aenv (Circ.X q)
                    (f, fun j => if j = q.eval env aenv then f (q.eval env aenv) else cl j)
             else (f, fun j => if j = q.eval env aenv then f (q.eval env aenv) else cl j)).1 = _
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     split <;> rfl
   rw [hd, hr, Nat.zero_add]
   by_cases hq : f (q.eval env aenv)
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     funext j
     by_cases hj : j = q.eval env aenv
     · subst hj; simp [Function.update, hq]
     · simp [Function.update, hj]
-  · rw [if_neg hq]
+  · rw [ite_eq_right hq]
     funext j
     by_cases hj : j = q.eval env aenv
     · subst hj; simp [Function.update, hq]
@@ -180,9 +180,9 @@ theorem dSem_denote_agree_at_mxRz (aenv : ArrEnv) (env : VarEnv) (q : GExpr) (P 
               then Circ.denote env aenv (Circ.seq P (Circ.X q))
                      (f, fun j => if j = q.eval env aenv then f (q.eval env aenv) else cl j)
               else (f, fun j => if j = q.eval env aenv then f (q.eval env aenv) else cl j)).1
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   by_cases hq : f (q.eval env aenv)
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     show _ = (Circ.denote env aenv (Circ.X q) (Circ.denote env aenv P
                 (f, fun j => if j = q.eval env aenv then f (q.eval env aenv) else cl j))).1
     have hid := denote_dPhase_id aenv P hP env
@@ -196,7 +196,7 @@ theorem dSem_denote_agree_at_mxRz (aenv : ArrEnv) (env : VarEnv) (q : GExpr) (P 
     by_cases hj : j = q.eval env aenv
     · subst hj; simp [Function.update, hq]
     · simp [Function.update, hj]
-  · rw [if_neg hq]
+  · rw [ite_eq_right hq]
     funext j
     by_cases hj : j = q.eval env aenv
     · subst hj; simp [Function.update, hq]
@@ -235,8 +235,8 @@ theorem dSem_denote_agree_at_cif_when_slot_matches
       = (if cl (c.eval env aenv) then Circ.denote env aenv b (f, cl) else (f, cl)).1
   rw [hmatch]
   by_cases h : f (c.eval env aenv)
-  · rw [if_pos h, if_pos h]; exact hbody
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_left h, ite_eq_left h]; exact hbody
+  · rw [ite_eq_right h, ite_eq_right h]
 
 /-! ## §4. M4 step 3 — the slot/wire invariant, named
 

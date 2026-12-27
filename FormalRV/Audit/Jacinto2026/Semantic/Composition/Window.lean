@@ -38,9 +38,9 @@ theorem jc_addr (eB E sB Du cB : Nat) (hsc : sB + Du + 1 ≤ cB) (F : Nat → Bo
     uAddr eB F E + 2 ^ E * splitAddr (sB + ·) Du (sB + Du) (hotLab eB E cB F) =
       splitAddr (jcAw eB E sB) (E + Du) (sB + Du) F := by
   have hlo : addrOf (jcAw eB E sB) F E = uAddr eB F E :=
-    addrOf_wire_congr _ E (fun i hi ↦ by unfold jcAw; rw [if_pos hi])
+    addrOf_wire_congr _ E (fun i hi ↦ by unfold jcAw; rw [ite_eq_left hi])
   have hhi : addrOf (fun i ↦ jcAw eB E sB (E + i)) F Du = addrOf (sB + ·) F Du :=
-    addrOf_wire_congr _ Du (fun i hi ↦ by unfold jcAw; rw [if_neg (by omega), Nat.add_sub_cancel_left])
+    addrOf_wire_congr _ Du (fun i hi ↦ by unfold jcAw; rw [ite_eq_right (by omega), Nat.add_sub_cancel_left])
   have hhot : addrOf (sB + ·) (hotLab eB E cB F) Du = addrOf (sB + ·) F Du :=
     addrOf_congr (sB + ·) Du (fun i hi ↦ oneLab_off (by beta_reduce; omega))
   have hm : hotLab eB E cB F (sB + Du) = F (sB + Du) := oneLab_off (by omega)

@@ -337,11 +337,11 @@ def vM3 (I x : Nat) : Nat :=
 theorem vMIntNat_eq (I x : Nat) : vMIntNat I x = relNat (3*I+2) (vM3 I x) := rfl
 
 theorem vMIntNat_bit_carry (I x : Nat) : Nat.testBit (vMIntNat I x) (3*I+2) = false := by
-  rw [vMIntNat_eq, testBit_relNat, if_pos rfl]
+  rw [vMIntNat_eq, testBit_relNat, ite_eq_left rfl]
 
 theorem vMIntNat_bit_off (I x j : Nat) (hj : j ≠ 3*I+2) :
     Nat.testBit (vMIntNat I x) j = Nat.testBit (vM3 I x) j := by
-  rw [vMIntNat_eq, testBit_relNat, if_neg hj]
+  rw [vMIntNat_eq, testBit_relNat, ite_eq_right hj]
 
 /-! ### §14g The lowering, pinned by `rfl` -/
 
@@ -459,9 +459,9 @@ theorem gidneyMeasInteriorRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
   have hG3 : ∀ w, w < 3*I+5 →
       writeBits (List.range (3*I+5)) (vM3 I jx) (fun _ => false) w
         = Nat.testBit (vM3 I jx) w := by
-    intro w hw; rw [writeBits_range, if_pos hw]
+    intro w hw; rw [writeBits_range, ite_eq_left hw]
   have hslot : writeBits (List.range (3*I+5)) (vM3 I jx) (fun _ => false) CB = false := by
-    rw [writeBits_range, if_neg (by omega)]
+    rw [writeBits_range, ite_eq_right (by omega)]
   rw [hval]
   by_cases hpA : p.1 = 3*I+2
   · -- THE CARRY WIRE — the release calculus, verbatim

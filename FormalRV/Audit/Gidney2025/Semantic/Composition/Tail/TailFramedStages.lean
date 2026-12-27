@@ -360,7 +360,7 @@ theorem mzCell_zero (dim base stride cb k : Nat) (hq : base + stride * k < dim)
     c_eval (MzOutcomes.mzCell dim base stride cb k) (outerOf dim f g) = outerOf dim f g := by
   show c_eval (writeCell dim (cb + k) (base + stride * k))
     (c_eval (writeCell dim (base + stride * k) (cb + k)) (outerOf dim f g)) = _
-  rw [writeCell_pair_clean dim _ _ hq hr f g hfr hgr, hfq, hgq, if_pos rfl, one_smul,
+  rw [writeCell_pair_clean dim _ _ hq hr f g hfr hgr, hfq, hgq, ite_eq_left rfl, one_smul,
     show update f (cb + k) false = f from by rw [← hfr]; exact update_self f _,
     show update g (cb + k) false = g from by rw [← hgr]; exact update_self g _]
   have e := meas_skip_zero (cb + k) hr (Com.embedU (BaseUCom.X (base + stride * k))) f g hfr hgr

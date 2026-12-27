@@ -58,8 +58,8 @@ theorem final_off (dim k bits off ab pp tOff cb rOff b m : Nat)
   have hrail : ¬(off ≤ q ∧ q < off + 3 * (bits + 1)) := by omega
   have hflag : q ≠ off + ModAddBackRow.flagW bits := by unfold ModAddBackRow.flagW; omega
   have hrec : ¬(cb ≤ q ∧ q < cb + bits) := by omega
-  simp only [HoareModAddBackFamily.label, if_neg hs, HoareConstAddCoherent.labIn,
-    if_neg hrail, true_and, if_neg hflag, Nat.add_sub_cancel, if_neg hrec]
+  simp only [HoareModAddBackFamily.label, ite_eq_right hs, HoareConstAddCoherent.labIn,
+    ite_eq_right hrail, true_and, ite_eq_right hflag, Nat.add_sub_cancel, ite_eq_right hrec]
   rw [testBit_bitWord _ _ _ hfit]
   exact retained_off k bits off ab pp tOff tanf f hk hw hd ha hc q hq hp
 

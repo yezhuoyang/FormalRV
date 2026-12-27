@@ -106,7 +106,7 @@ theorem full_vector (F : Nat) (c : Ctx) (dim x : Nat) (e : SExpr)
   rw [toVec_of_isBasis _ _ _ _ _ rfl]
   apply f_to_vec_congr
   intro q hq
-  rw [fullBand, basisOf_range_eval _ _ _ _ _ _ _ _ hd he, if_pos hq]
+  rw [fullBand, basisOf_range_eval _ _ _ _ _ _ _ _ hd he, ite_eq_left hq]
 
 theorem input_vector (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v) :
     Ket.toVec defs (F + 2) c (v "dim") inputKet =

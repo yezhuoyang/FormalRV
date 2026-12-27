@@ -272,12 +272,12 @@ theorem evalF_max_zero_sub (de : DefEnv) (F : Nat) (c : Ctx) (a : SExpr) (av k :
       simp only [Complex.sub_re, Complex.natCast_re, Nat.cast_zero, Complex.zero_re]
       have h3 : ((k : ℕ) : ℝ) ≤ ((av : ℕ) : ℝ) := by exact_mod_cast h
       linarith
-    rw [if_pos hre, Nat.cast_sub h]
+    rw [ite_eq_left hre, Nat.cast_sub h]
   · have hre : ¬ ((0 : ℕ) : ℂ).re ≤ (((av : ℕ) : ℂ) - ((k : ℕ) : ℂ)).re := by
       simp only [Complex.sub_re, Complex.natCast_re, Nat.cast_zero, Complex.zero_re, not_le]
       have h3 : ((av : ℕ) : ℝ) < ((k : ℕ) : ℝ) := by exact_mod_cast (by omega : av < k)
       linarith
-    rw [if_neg hre, show av - k = 0 from by omega]
+    rw [ite_eq_right hre, show av - k = 0 from by omega]
 
 /-! ## The rows of the two reductions -/
 

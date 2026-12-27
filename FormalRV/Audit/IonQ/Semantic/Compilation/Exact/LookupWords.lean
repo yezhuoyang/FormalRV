@@ -54,7 +54,7 @@ theorem xorWord_off {c : Bool} {o1 o2 n1 n2 tx ty : Nat} (f : Word) {w : Nat}
     (h1 : ¬ (o1 ≤ w ∧ w < o1 + n1)) (h2 : ¬ (o2 ≤ w ∧ w < o2 + n2)) :
     xorWord c o1 o2 n1 n2 tx ty f w = f w := by
   simp only [xorWord]
-  rw [if_neg h1, if_neg h2]
+  rw [ite_eq_right h1, ite_eq_right h2]
 
 /-- Registers of no wire: no change. -/
 theorem xorWord_zero (c : Bool) (o1 o2 tx ty : Nat) (f : Word) :
@@ -80,20 +80,20 @@ theorem xorWord_bit1 {o1 o2 m1 m2 ctl tx ty : Nat} (f : Word)
     have e1 : xorWord (f ctl) o1 o2 (m1 + 1) m2 tx ty f (o1 + m1) =
         xor (f (o1 + m1)) (f ctl && tx.testBit m1) := by
       simp only [xorWord]
-      rw [if_pos (by omega), Nat.add_sub_cancel_left]
+      rw [ite_eq_left (by omega), Nat.add_sub_cancel_left]
     rw [e1]
     by_cases hb : tx.testBit m1 = true
-    · rw [if_pos hb, update_eq, hG _ (by omega) (by omega), hG _ (by omega) (by omega), hb,
+    · rw [ite_eq_left hb, update_eq, hG _ (by omega) (by omega), hG _ (by omega) (by omega), hb,
         Bool.and_true]
-    · rw [if_neg hb, hG _ (by omega) (by omega)]
+    · rw [ite_eq_right hb, hG _ (by omega) (by omega)]
       rw [Bool.not_eq_true] at hb
       rw [hb, Bool.and_false, Bool.xor_false]
   · have e1 : xorWord (f ctl) o1 o2 (m1 + 1) m2 tx ty f w =
         xorWord (f ctl) o1 o2 m1 m2 tx ty f w := by
       simp only [xorWord]
       by_cases h : o1 ≤ w ∧ w < o1 + m1
-      · rw [if_pos h, if_pos (by omega)]
-      · rw [if_neg h, if_neg (by omega)]
+      · rw [ite_eq_left h, ite_eq_left (by omega)]
+      · rw [ite_eq_right h, ite_eq_right (by omega)]
     rw [e1]
     split_ifs
     · rw [update_neq _ _ _ _ hw]
@@ -118,23 +118,23 @@ theorem xorWord_bit2 {o1 o2 m1 m2 ctl tx ty : Nat} (f : Word)
     have e1 : xorWord (f ctl) o1 o2 m1 (m2 + 1) tx ty f (o2 + m2) =
         xor (f (o2 + m2)) (f ctl && ty.testBit m2) := by
       simp only [xorWord]
-      rw [if_neg (by omega), if_pos (by omega), Nat.add_sub_cancel_left]
+      rw [ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel_left]
     rw [e1]
     by_cases hb : ty.testBit m2 = true
-    · rw [if_pos hb, update_eq, hG _ (by omega) (by omega), hG _ (by omega) (by omega), hb,
+    · rw [ite_eq_left hb, update_eq, hG _ (by omega) (by omega), hG _ (by omega) (by omega), hb,
         Bool.and_true]
-    · rw [if_neg hb, hG _ (by omega) (by omega)]
+    · rw [ite_eq_right hb, hG _ (by omega) (by omega)]
       rw [Bool.not_eq_true] at hb
       rw [hb, Bool.and_false, Bool.xor_false]
   · have e1 : xorWord (f ctl) o1 o2 m1 (m2 + 1) tx ty f w =
         xorWord (f ctl) o1 o2 m1 m2 tx ty f w := by
       simp only [xorWord]
       by_cases h1 : o1 ≤ w ∧ w < o1 + m1
-      · rw [if_pos h1, if_pos h1]
-      · rw [if_neg h1, if_neg h1]
+      · rw [ite_eq_left h1, ite_eq_left h1]
+      · rw [ite_eq_right h1, ite_eq_right h1]
         by_cases h : o2 ≤ w ∧ w < o2 + m2
-        · rw [if_pos h, if_pos (by omega)]
-        · rw [if_neg h, if_neg (by omega)]
+        · rw [ite_eq_left h, ite_eq_left (by omega)]
+        · rw [ite_eq_right h, ite_eq_right (by omega)]
     rw [e1]
     split_ifs
     · rw [update_neq _ _ _ _ hw]
@@ -146,7 +146,7 @@ theorem lookWord_frame {tx ty : Nat → Nat} {d n1 n2 addrB o1 o2 ctl cb : Nat} 
     (h2 : ¬ (o2 ≤ w ∧ w < o2 + n2)) :
     lookWord tx ty d n1 n2 addrB o1 o2 ctl cb o f w = f w := by
   simp only [lookWord, xorWord]
-  rw [if_neg hr, if_neg h1, if_neg h2]
+  rw [ite_eq_right hr, ite_eq_right h1, ite_eq_right h2]
 
 /-- The lookup's word reads its outcomes on its records only. -/
 theorem lookWord_congr {tx ty : Nat → Nat} {d n1 n2 addrB o1 o2 ctl cb : Nat}
@@ -166,7 +166,7 @@ theorem lookWord_zero (tx ty : Nat → Nat) (n1 n2 addrB o1 o2 ctl cb : Nat) (o 
       xorWord (f ctl) o1 o2 n1 n2 (tx 0) (ty 0) f := by
   funext w
   simp only [lookWord, regVal_zero, Nat.pow_zero, Nat.sub_self, Nat.add_zero]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 /-- **The lookup's word, its records apart**: the outputs XORed by the entries at the address
 under the control, over the word with the records written. -/
@@ -250,7 +250,7 @@ theorem look_step_word {tx ty txH tyH : Nat → Nat} {e n1 n2 addrB ancB o1 o2 c
   · subst hwr
     rw [update_eq]
     simp only [lookWord]
-    rw [if_pos (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   · rw [update_neq _ _ _ _ hwr]
     by_cases hwa : w = ancB + e
     · subst hwa
@@ -260,11 +260,11 @@ theorem look_step_word {tx ty txH tyH : Nat → Nat} {e n1 n2 addrB ancB o1 o2 c
       by_cases hb1 : cb ≤ w ∧ w < cb + (2 ^ e - 1)
       · rw [n4 w (by omega) (by omega) (by omega), n3 w hwa, hg2]
         simp only [lookWord]
-        rw [if_pos hb1, if_pos (by omega), if_pos (by omega)]
+        rw [ite_eq_left hb1, ite_eq_left (by omega), ite_eq_left (by omega)]
       · by_cases hb2 : cb + 2 ^ e - 1 ≤ w ∧ w < cb + 2 ^ e - 1 + (2 ^ e - 1)
         · rw [hg4]
           simp only [lookWord]
-          rw [if_pos hb2, if_pos (by omega), if_neg (by omega), if_pos (by omega)]
+          rw [ite_eq_left hb2, ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
           congr 1
           omega
         · by_cases ho1 : o1 ≤ w ∧ w < o1 + n1
@@ -272,30 +272,30 @@ theorem look_step_word {tx ty txH tyH : Nat → Nat} {e n1 n2 addrB ancB o1 o2 c
                 (tx (regVal addrB e g3)).testBit (w - o1)) := by
               rw [hg4]
               simp only [lookWord, xorWord]
-              rw [if_neg hb2, if_pos ho1]
+              rw [ite_eq_right hb2, ite_eq_left ho1]
             have e2 : g2 w = xor (g1 w) (g1 (ancB + e) &&
                 (txH (regVal addrB e g1)).testBit (w - o1)) := by
               rw [hg2]
               simp only [lookWord, xorWord]
-              rw [if_neg hb1, if_pos ho1]
+              rw [ite_eq_right hb1, ite_eq_left ho1]
             rw [e4, n3 w hwa, e2, n1' w hwa, a3, a1, bv3, bv1, hxH]
             simp only [lookWord, xorWord, regVal_succ]
-            rw [if_neg (by omega), if_pos ho1]
+            rw [ite_eq_right (by omega), ite_eq_left ho1]
             cases f ctl <;> cases f (addrB + e) <;> simp
           · by_cases ho2 : o2 ≤ w ∧ w < o2 + n2
             · have e4 : g4 w = xor (g3 w) (g3 (ancB + e) &&
                   (ty (regVal addrB e g3)).testBit (w - o2)) := by
                 rw [hg4]
                 simp only [lookWord, xorWord]
-                rw [if_neg hb2, if_neg ho1, if_pos ho2]
+                rw [ite_eq_right hb2, ite_eq_right ho1, ite_eq_left ho2]
               have e2 : g2 w = xor (g1 w) (g1 (ancB + e) &&
                   (tyH (regVal addrB e g1)).testBit (w - o2)) := by
                 rw [hg2]
                 simp only [lookWord, xorWord]
-                rw [if_neg hb1, if_neg ho1, if_pos ho2]
+                rw [ite_eq_right hb1, ite_eq_right ho1, ite_eq_left ho2]
               rw [e4, n3 w hwa, e2, n1' w hwa, a3, a1, bv3, bv1, hyH]
               simp only [lookWord, xorWord, regVal_succ]
-              rw [if_neg (by omega), if_neg ho1, if_pos ho2]
+              rw [ite_eq_right (by omega), ite_eq_right ho1, ite_eq_left ho2]
               cases f ctl <;> cases f (addrB + e) <;> simp
             · rw [n4 w hb2 ho1 ho2, n3 w hwa, n2' w hb1 ho1 ho2, n1' w hwa,
                 lookWord_frame _ _ (by omega) ho1 ho2]

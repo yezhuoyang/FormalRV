@@ -465,10 +465,10 @@ theorem measFreeB_toBaseCom {dim : Nat} (aenv : ArrEnv) :
             else b.toBaseCom aenv dim env off := rfl
       rw [hsplit] at h
       by_cases hp : p.eval env aenv = true
-      · rw [if_pos hp] at h; exact iha hf'.1 env off C h
+      · rw [ite_eq_left hp] at h; exact iha hf'.1 env off C h
       · simp only [Bool.not_eq_true] at hp
         rw [hp] at h
-        simp only [Bool.false_eq_true, if_false] at h
+        simp only [Bool.false_eq_true, ite_false] at h
         exact ihb hf'.2 env off C h
   | seq a b iha ihb =>
       intro hf env off C h
@@ -725,7 +725,7 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
           -- `unitaryFrag_reverse`.
           by_cases hrv : isRev n
           · show unitaryFrag (Circ.instantiate genv aenv _ env (Circ.call n args m)) = true
-            simp only [Circ.instantiate, hrv, if_true]
+            simp only [Circ.instantiate, hrv, ite_true]
             cases hfind : genv.find (dropRev n) with
             | none => simp only [hfind]; rfl
             | some d =>
@@ -737,7 +737,7 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
                   rw [unitaryFrag_substE]; exact hgenv d (List.mem_of_find?_eq_some hfind)
                 by_cases hm : m.isId = true
                 · simpa [hm] using hbody
-                · simp only [hm, Bool.false_eq_true, if_false]
+                · simp only [hm, Bool.false_eq_true, ite_false]
                   cases hpl : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                   | none => rfl
@@ -759,7 +759,7 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
                 exact hgenv d (List.mem_of_find?_eq_some hfind)
               by_cases hm : m.isId = true
               · simpa [hm] using hbody
-              · simp only [hm, Bool.false_eq_true, if_false]
+              · simp only [hm, Bool.false_eq_true, ite_false]
                 cases hpl : Circ.place (m.freeze env aenv)
                     (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with

@@ -567,7 +567,7 @@ theorem alloc_circOK {ae : ArrEnv} {dim D B R ancB mB mA : Nat} (hD : D ≤ ancB
       simp only [allocCircAt] at h0
       by_cases hs : sp = .cczState
       · subst hs
-        simp only [beq_self_eq_true, if_true, Option.map_eq_some_iff] at h0
+        simp only [beq_self_eq_true, ite_true, Option.map_eq_some_iff] at h0
         obtain ⟨c0, -, h0⟩ := h0
         simp only [Prod.mk.injEq] at h0
         obtain ⟨-, rfl, rfl⟩ := h0
@@ -577,7 +577,7 @@ theorem alloc_circOK {ae : ArrEnv} {dim D B R ancB mB mA : Nat} (hD : D ≤ ancB
           (by simp only [nexpr_eval]; omega) (by simp only [nexpr_eval]; omega)
         exact ⟨progOKB_circ hok h, hcm⟩
       · have hb : (sp == MagicSpecies.cczState) = false := by cases sp <;> simp_all
-        simp only [hb, Bool.false_eq_true, if_false, Option.map_eq_some_iff] at h0
+        simp only [hb, Bool.false_eq_true, ite_false, Option.map_eq_some_iff] at h0
         obtain ⟨c0, -, h0⟩ := h0
         simp only [Prod.mk.injEq] at h0
         obtain ⟨-, rfl, rfl⟩ := h0

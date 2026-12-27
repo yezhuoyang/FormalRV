@@ -123,7 +123,7 @@ theorem enter_unfold (env : Env) (g : Gadget) (args : List IdxExpr)
                    (((g.gformals.zip (args.map env.eval)).filterMap scalarOf).lookup
                      "rv_recbase").getD 0 } } := by
   unfold enter
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 theorem scalarOf_idx (name : String) (v : Nat) : scalarOf (.idx name, v) = some (name, v) := rfl
 
@@ -202,8 +202,8 @@ theorem get_bases_other (x : String) (hx : reserved x = false) (hd : x ≠ rvDat
   have n2 : "rv_logicalancillabase" ≠ x := fun h ↦ by rw [← h, h2] at hx; cases hx
   have n3 : "rv_synbase" ≠ x := fun h ↦ by rw [← h, h3] at hx; cases hx
   have n4 : "rv_recbase" ≠ x := fun h ↦ by rw [← h, h4] at hx; cases hx
-  simp only [List.cons_append, List.nil_append, Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hd), if_neg n1,
-    if_neg n2, if_neg n3, if_neg n4]
+  simp only [List.cons_append, List.nil_append, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hd), ite_eq_right n1,
+    ite_eq_right n2, ite_eq_right n3, ite_eq_right n4]
 
 theorem get_zip_map (f : IdxExpr → Nat) (x : String) :
     ∀ (params : List String) (args : List IdxExpr) (r : VarEnv) (σr : List (String × IdxExpr)),
@@ -223,7 +223,7 @@ theorem get_zip_map (f : IdxExpr → Nat) (x : String) :
           · exact h
         obtain ⟨a₁, h1, h2⟩ := get_zip_map f x ps as r σr (by simpa using hl) hx
         refine ⟨a₁, ?_, ?_⟩
-        · simp only [List.map_cons, List.zip_cons_cons, List.cons_append, Symbolic.ScalarEnv.get_cons, if_neg hp]
+        · simp only [List.map_cons, List.zip_cons_cons, List.cons_append, Symbolic.ScalarEnv.get_cons, ite_eq_right hp]
           exact h1
         · have hb : (p == x) = false := by simpa using hp
           simp only [List.zip_cons_cons, List.cons_append, List.find?_cons, hb]
@@ -252,7 +252,7 @@ include hA hvis hG in
 theorem qenv_global {x : String} (hx : x ∈ G) :
     ScalarEnv.get (env.vars ++ env.globals) x = ScalarEnv.get P x := by
   rw [hA.scalars x (hG x hx).1]
-  simp only [VContext.scope, Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm (hG x hx).2)]
+  simp only [VContext.scope, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm (hG x hx).2)]
   exact hvis x hx (hG x hx).2
 
 include hA hvis hglob hG in
@@ -320,16 +320,16 @@ theorem agrees_callee (vg : VGadget) (args : List IdxExpr) (δ : IdxExpr) (c : C
   simp only [calleeEnv, staticCtx, VContext.scope, hglob]
   by_cases hp : x ∈ vg.params
   · have hne : rvDatabase ≠ x := fun h ↦ hdb (h ▸ hp)
-    rw [Symbolic.ScalarEnv.get_cons, if_neg hne, List.append_assoc,
+    rw [Symbolic.ScalarEnv.get_cons, ite_eq_right hne, List.append_assoc,
       get_append_key x _ _ P (by rw [hkeys]; exact hp), hmap]
   · have hnk : x ∉ (vg.params.zip (args.map env.eval)).map Prod.fst := by rw [hkeys]; exact hp
     rw [List.append_assoc, get_append_notKey _ _ _ hnk]
     by_cases hd : x = rvDatabase
     · subst hd
-      simp only [List.cons_append, Symbolic.ScalarEnv.get_cons, if_true, hA.eval hδ]
+      simp only [List.cons_append, Symbolic.ScalarEnv.get_cons, ite_true, hA.eval hδ]
     · have hnk' : x ∉ (vg.params.zip (args.map vctx.eval)).map Prod.fst := by
         rw [← hmap, hkeys]; exact hp
-      rw [get_bases_other x hx hd, Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hd), get_append_notKey _ _ _ hnk']
+      rw [get_bases_other x hx hd, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hd), get_append_notKey _ _ _ hnk']
 
 end callee
 

@@ -74,7 +74,7 @@ lookups, with the wires' facts given. -/
 macro "run_simp" "[" ts:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
   `(tactic| simp only [exec, execC, nexpr_eval, nexpr_env, List.zip, List.zipWith,
     List.cons_append, List.nil_append, List.find?, beq_self_eq_true, Option.map_some,
-    Option.getD_some, WRun.bind_st, WState.setWord, ne_eq, not_false_eq_true, and_self, if_true,
+    Option.getD_some, WRun.bind_st, WState.setWord, ne_eq, not_false_eq_true, and_self, ite_true,
     $ts,*])
 
 /-! ## The forward sweep -/
@@ -193,10 +193,10 @@ theorem fwdProp_run {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (X Y : 
       rw [exec_ite]
       by_cases hk0 : k = 0
       · subst hk0
-        rw [if_neg (by simp [GPred.eval, nexpr_eval]),
+        rw [ite_eq_right (by simp [GPred.eval, nexpr_eval]),
           first_cell ae dim tape hr (by omega) (by omega) d _ s' hs', hw']
         exact congrArg (fun g ↦ WRun.st (s'.setWord g)) (first3 f hr.sep (by omega) (by omega))
-      · rw [if_pos (by simp [GPred.eval, nexpr_eval, hk0]),
+      · rw [ite_eq_left (by simp [GPred.eval, nexpr_eval, hk0]),
           interior_cell ae dim tape hr k (by omega) (by omega) (by omega) d _ _
             (by simp [nexpr_eval]) s' hs', hw']
         exact congrArg (fun g ↦ WRun.st (s'.setWord g))
@@ -554,7 +554,7 @@ theorem revSweep_run {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (hn : 
     rw [exec_ite]
     by_cases hi0 : n - 2 - k = 0
     · -- the first cell
-      rw [if_neg (by simp [GPred.eval, nexpr_eval, hi0])]
+      rw [ite_eq_right (by simp [GPred.eval, nexpr_eval, hi0])]
       have cell := revFirst_cell ae dim tape hr hn (by omega) (cb + k) hrl
         (fun j hj ↦ hrc.a j hj k hk) (fun j hj ↦ hrc.b j hj k hk) (fun j hj ↦ hrc.c j hj k hk)
         (d + 1)
@@ -586,7 +586,7 @@ theorem revSweep_run {V : Nat → Nat} {n m : Nat} (hr : Rails V n m dim) (hn : 
         rw [show n - (k + 1) = 1 by omega, h3 k hk, hi0]
         rfl
     · -- an interior cell
-      rw [if_pos (by simp [GPred.eval, nexpr_eval, hi0])]
+      rw [ite_eq_left (by simp [GPred.eval, nexpr_eval, hi0])]
       have cell := revInt_cell ae dim tape hr (n - 2 - k) (by omega) (by omega) (by omega)
         (cb + k) hrl (fun j hj ↦ hrc.a j hj k hk) (fun j hj ↦ hrc.b j hj k hk)
         (fun j hj ↦ hrc.c j hj k hk) (d + 1)

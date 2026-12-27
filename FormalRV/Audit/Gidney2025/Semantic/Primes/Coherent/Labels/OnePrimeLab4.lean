@@ -45,40 +45,40 @@ theorem u3_cadm (T : Tables) (w : String → Nat) (f : Nat → Bool) (hL : (recW
   unfold tpIn
   rw [writeBits_list _ hL]
   by_cases hW : q ∈ recWires (withU2 w 0)
-  · rw [if_pos hW, hrec q hW]
-  rw [if_neg hW, tpInIn_ite]
+  · rw [ite_eq_left hW, hrec q hW]
+  rw [ite_eq_right hW, tpInIn_ite]
   by_cases hZ : ZeroU3 w q
   · rw [hz q hq hZ]
     unfold ZeroU3 at hZ
     rcases hZ with hZ | hZ | hZ | hZ | hZ | hZ
-    · rw [if_pos hZ]
-    · simp (disch := omega) only [if_pos, if_neg, ite_self]
-    · simp only [if_pos hZ, ite_self]
+    · rw [ite_eq_left hZ]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    · simp only [ite_eq_left hZ, ite_self]
     · have h3 := Nat.mod_lt (q - w "helpBase") (show 0 < 3 by norm_num)
       rcases (show (q - w "helpBase") % 3 = 0 ∨ (q - w "helpBase") % 3 = 1 ∨
           (q - w "helpBase") % 3 = 2 by omega) with hm | hm | hm <;>
-        simp (disch := omega) only [if_pos, if_neg, ite_self]
-    · simp (disch := omega) only [if_pos, if_neg, ite_self]
-    · simp (disch := omega) only [if_pos, if_neg, ite_self]
+        simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   · unfold ZeroU3 at hZ
-    simp (disch := omega) only [if_neg]
+    simp (disch := omega) only [ite_eq_right]
     by_cases hr : w "resBase" + 1 ≤ q ∧ q < w "resBase" + 1 + 3 * RWn w ∧
         (q - (w "resBase" + 1)) % 3 = 0
-    · rw [if_pos hr]
+    · rw [ite_eq_left hr]
       obtain ⟨c, hc, rfl⟩ : ∃ c, c < RWn w ∧ q = w "resBase" + 1 + 3 * c :=
         ⟨(q - (w "resBase" + 1)) / 3, by omega, by omega⟩
       rw [hres c hc]
       congr 1
       omega
-    · rw [if_neg hr]
+    · rw [ite_eq_right hr]
       by_cases hd : w "dlogBase" + 1 ≤ q ∧ q < w "dlogBase" + 1 + 3 * (w "W3a" * w "w3") ∧
           (q - (w "dlogBase" + 1)) % 3 = 0
-      · rw [if_pos hd]
+      · rw [ite_eq_left hd]
         unfold canon3
         rw [testBit_bitWord _ _ _ (by omega)]
         congr 1
         omega
-      · rw [if_neg hd, if_pos ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
+      · rw [ite_eq_right hd, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
         exact testBit_bitWord _ _ _ hq
 
 /-- the canonical dlog word of a label whose dlog rail holds `d` -/
@@ -166,11 +166,11 @@ theorem u3_zero (r m q : Nat) (hZ : ZeroU3 w q) : oneLab v W z y d e r m q = fal
     unfold ZeroU3 at hZ
     rw [u3_flag v w W h R, R.help, R.ell, R.pp, R.w3, R.addr] at hZ
     omega
-  rw [if_neg hW]
+  rw [ite_eq_right hW]
   unfold ZeroU3 at hZ
   rw [u3_slot v w W h R, u3_flag v w W h R, R.help, R.ell, R.pp, R.w3, R.addr] at hZ
   rcases hZ with hZ | hZ | hZ | hZ | hZ | hZ <;>
-    simp (disch := omega) only [if_pos, if_neg, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
 
 /-- the master label holding the third loop's residue word and a reading is admitted by the
 reverse loop at that reading -/
@@ -185,7 +185,7 @@ theorem u3_adm (r k : Nat) (hk : w "rec" = k) (hr : r = oldN T (v "w3") (v "i") 
     (fun c hc ↦ ?_)
   · rw [R.recw] at hq ⊢
     unfold oneLab
-    rw [if_pos hq, hk]
+    rw [ite_eq_left hq, hk]
   · have hdl : ∀ c, c < w "W3a" * w "w3" →
         oneLab v W z y d e r k (w "dlogBase" + 1 + 3 * c) = d.testBit c := by
       intro c hc
@@ -194,7 +194,7 @@ theorem u3_adm (r k : Nat) (hk : w "rec" = k) (hr : r = oldN T (v "w3") (v "i") 
       have hn : v "dlogBase" + 1 + 3 * c ∉ W := fun hm ↦ by
         have := (u3_wpos v w W h R _ hm).1; omega
       unfold oneLab
-      rw [if_neg hn, if_neg (by omega), if_pos ⟨by omega, by omega⟩, if_pos (by omega)]
+      rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
       congr 1
       omega
     rw [canon3_dlog w _ d hdl, R.w3, R.i, R.W3a,
@@ -203,8 +203,8 @@ theorem u3_adm (r k : Nat) (hk : w "rec" = k) (hr : r = oldN T (v "w3") (v "i") 
     have hn : v "resBase" + 1 + 3 * c ∉ W := fun hm ↦ by
       have := (u3_wpos v w W h R _ hm).1; omega
     unfold oneLab
-    rw [if_neg hn]
-    simp (disch := omega) only [if_pos, if_neg]
+    rw [ite_eq_right hn]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1
     omega
 
@@ -234,84 +234,84 @@ theorem u3_move (r k : Nat) (hk : w "rec" = k) (hr2 : r < 2 ^ (v "ell" + 1)) (q 
       have := (u3_wpos v w W h R _ hm).1; omega
     rw [hf]
     unfold oneLab
-    rw [if_neg hn, if_neg (by omega), if_pos ⟨by omega, by omega⟩, if_pos (by omega)]
+    rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
     congr 1
     omega
   have hoff (q' : Nat) (hW : q' ∉ W) (hq' : ¬ (v "resBase" ≤ q' ∧ q' < v "helpBase")) :
       f q' = oneLab v W z y d e 0 k q' := by
     rw [hf]
     unfold oneLab
-    rw [if_neg hW, if_neg hW]
+    rw [ite_eq_right hW, ite_eq_right hW]
     split_ifs <;> rfl
   have hL : (recWires (withU2 w 0)).Nodup := R.recw ▸ R.nodup
   unfold tpOut
   rw [writeBits_list _ hL, R.recw]
   by_cases hW : q ∈ W
-  · rw [if_pos hW, hk]
+  · rw [ite_eq_left hW, hk]
     unfold oneLab
-    rw [if_pos hW]
-  rw [if_neg hW, tpOutIn_ite, u3_slot v w W h R, u3_flag v w W h R]
+    rw [ite_eq_left hW]
+  rw [ite_eq_right hW, tpOutIn_ite, u3_slot v w W h R, u3_flag v w W h R]
   simp only [R.dim, R.dlog, R.res, R.help, R.addr, R.pp, R.ell, R.w3, R.W3a]
   by_cases hs : q = rb v + (v "W3a" - 2) * v "W3b"
-  · rw [if_pos hs]
+  · rw [ite_eq_left hs]
     unfold oneLab
-    rw [if_neg hW]
-    simp (disch := omega) only [if_pos, if_neg]
-  rw [if_neg hs]
+    rw [ite_eq_right hW]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
+  rw [ite_eq_right hs]
   by_cases hhelp : v "helpBase" ≤ q ∧ q < v "top"
   · have hfq : f q = false := by
-      rw [hf]; unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
+      rw [hf]; unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
     have hrhs : oneLab v W z y d e 0 k q = false := by
-      unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
+      unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
     rw [hrhs]
-    simp (disch := omega) only [if_pos, if_neg, ite_self, Nat.sub_zero, hz' q hq, hfq]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self, Nat.sub_zero, hz' q hq, hfq]
   by_cases hres : v "resBase" ≤ q ∧ q < v "helpBase"
   · unfold oneLab
-    rw [if_neg hW]
+    rw [ite_eq_right hW]
     have h3 := Nat.mod_lt (q - v "resBase") (show 0 < 3 by norm_num)
     rcases (show (q - v "resBase") % 3 = 0 ∨ (q - v "resBase") % 3 = 1 ∨
         (q - v "resBase") % 3 = 2 by omega) with hm | hm | hm
-    · simp (disch := omega) only [if_pos, if_neg, Nat.sub_zero, Nat.zero_testBit]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero, Nat.zero_testBit]
       rw [hz' q hq, hf]
       unfold oneLab
-      rw [if_neg hW]
-      simp (disch := omega) only [if_pos, if_neg]
+      rw [ite_eq_right hW]
+      simp (disch := omega) only [ite_eq_left, ite_eq_right]
     · by_cases hlo : q < v "resBase" + 1 + 3 * RWn w
-      · simp (disch := omega) only [if_pos, if_neg, Nat.zero_testBit]
+      · simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.zero_testBit]
       · have hbit : r.testBit ((q - v "resBase") / 3) = false :=
           Nat.testBit_lt_two_pow (lt_of_lt_of_le hr2 (Nat.pow_le_pow_right (by norm_num)
             (by omega)))
-        simp (disch := omega) only [if_pos, if_neg, Nat.sub_zero, Nat.zero_testBit]
+        simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero, Nat.zero_testBit]
         rw [hz' q hq, hf]
         unfold oneLab
-        rw [if_neg hW]
-        simp (disch := omega) only [if_pos, if_neg, hbit]
-    · simp (disch := omega) only [if_pos, if_neg, Nat.sub_zero, Nat.zero_testBit]
+        rw [ite_eq_right hW]
+        simp (disch := omega) only [ite_eq_left, ite_eq_right, hbit]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero, Nat.zero_testBit]
       rw [hz' q hq, hf]
       unfold oneLab
-      rw [if_neg hW]
-      simp (disch := omega) only [if_pos, if_neg]
+      rw [ite_eq_right hW]
+      simp (disch := omega) only [ite_eq_left, ite_eq_right]
   by_cases hrail : v "dlogBase" + 1 ≤ q ∧ q < v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") ∧
       (q - (v "dlogBase" + 1)) % 3 = 0
   · have hcell : (q - (v "dlogBase" + 1)) / 3 < v "W3a" * v "w3" := by omega
-    simp (disch := omega) only [if_pos, if_neg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     rw [hd' _ hcell]
     unfold oneLab
-    rw [if_neg hW]
-    simp (disch := omega) only [if_pos, if_neg]
+    rw [ite_eq_right hW]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1
     omega
   by_cases hband : w "cb" ≤ q ∧ q < w "cb" + topW w
-  · simp (disch := omega) only [if_pos, if_neg]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     unfold oneLab
-    rw [if_neg hW]
-    simp (disch := omega) only [if_pos, if_neg]
+    rw [ite_eq_right hW]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   by_cases hhi : w "cb" + topW w ≤ q
-  · simp (disch := omega) only [if_pos, if_neg]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     rw [Nat.testBit_shiftRight, show w "cb" + topW w + (q - (w "cb" + topW w)) = q by omega,
       hz' q hq]
     exact hoff q hW hres
-  · simp (disch := omega) only [if_pos, if_neg, Nat.sub_zero]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, Nat.sub_zero]
     rw [hz' q hq]
     exact hoff q hW hres
 

@@ -103,7 +103,7 @@ theorem input_subset (v : String → Nat) (h : StepGuard v) (r addr b : Nat) :
   have hn := records_within_step v
   intro p hm
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hm
-  simp only [HoareLookupContract.owned, if_true, List.mem_append, strideWires,
+  simp only [HoareLookupContract.owned, ite_true, List.mem_append, strideWires,
     List.mem_map, List.mem_range, values, Nat.one_mul, HoareLookupWriters.records] at hq
   simp at hq
   rcases hq with ((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩
@@ -174,7 +174,7 @@ theorem frame_disjoint (v : String → Nat) (h : StepGuard v) (r b : Nat) :
   have hw := Nat.lt_two_pow_self (n := v "w4")
   rcases h with ⟨_, _, _, _, _, _, _, _, har, _, hap, _, _, _, hpt, htc, _, hpad⟩
   intro p hp hq
-  simp only [HoareLookupContract.owned, if_true, List.mem_append, strideWires,
+  simp only [HoareLookupContract.owned, ite_true, List.mem_append, strideWires,
     List.mem_map, List.mem_range, values, Nat.one_mul, HoareLookupWriters.records] at hq
   simp at hq
   rcases List.mem_append.mp hp with hp | hp

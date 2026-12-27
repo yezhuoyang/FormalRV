@@ -64,7 +64,7 @@ theorem correct
         before.prepare true species (ctx.index destination) := rfl
   constructor
   · simp only [SourceExecution.run, CanonicalPreparation.sourceLeaf, CanonicalPreparation.carrier,
-      dif_pos bounds, GuardedObservation.observe, DynamicReplay.tracked,
+      dite_eq_left bounds, GuardedObservation.observe, DynamicReplay.tracked,
       TargetExecution.densityLeaf, InventoryDeliveryModel.checked layout block delivery,
       List.map_cons, List.map_nil, hu]
     simp only [ObservedPreparationExecution.observeState, ObservedPreparationExecution.liftState,

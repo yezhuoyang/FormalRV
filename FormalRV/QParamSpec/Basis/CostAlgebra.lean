@@ -304,8 +304,8 @@ theorem sum_bitmask (C : Nat) (w : Nat) :
   | succ j ih =>
       rw [Finset.sum_range_succ, ih, popcN_succ, Nat.add_mul]
       by_cases hb : Nat.testBit C j
-      · rw [if_pos hb, if_pos hb, Nat.one_mul]
-      · rw [if_neg hb, if_neg hb, Nat.zero_mul]
+      · rw [ite_eq_left hb, ite_eq_left hb, Nat.one_mul]
+      · rw [ite_eq_right hb, ite_eq_right hb, Nat.zero_mul]
 
 /-- ANTI-VACUITY: the bridge really counts bits — `5 = 0b101` over 3 bits is 2, not 3 and not
     0 — and it saturates past the top set bit rather than growing with the trip count. -/

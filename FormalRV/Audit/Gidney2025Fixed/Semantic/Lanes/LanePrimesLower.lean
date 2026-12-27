@@ -991,7 +991,7 @@ theorem primes_call_lower (G : Nat) (cbE : GExpr) (hcb : cbE.eval env aenv = u "
       (fun k _ ↦ by
         show (if (0 : Nat) = 0 then (u "P" + u "K" + 1 + k) * u "primeStride" + u "offL1"
           else (k * (u "P" / u "K") + 0) * u "primeStride" + u "offL1") = _
-        rw [if_pos rfl]; ring)
+        rw [ite_eq_left rfl]; ring)
       (fun k _ ↦ by show u "cb" + (k * (u "P" / u "K") + 0) * pW u = _; ring)) ?_
   rw [elab_seq]
   refine toBaseCom_seq_some aenv _ env 0 _ _ _ _
@@ -1028,7 +1028,7 @@ theorem primes_call_lower (G : Nat) (cbE : GExpr) (hcb : cbE.eval env aenv = u "
       (fun j _ ↦ by
         show (if 1 + k = 0 then (u "P" + u "K" + 1 + j) * u "primeStride" + u "offL1"
           else (j * (u "P" / u "K") + (1 + k)) * u "primeStride" + u "offL1") = _
-        rw [if_neg (by omega)]; ring)
+        rw [ite_eq_right (by omega)]; ring)
       (fun j _ ↦ by show u "cb" + (j * (u "P" / u "K") + (1 + k)) * pW u = _; ring)) ?_
   exact rest_call_lower u TB aenv _ tb (hvrt (1 + k)) hu hT G _ (1 + k) _
     (p4_values u aenv env hvP (u "cb") (1 + k)) ht

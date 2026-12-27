@@ -97,7 +97,7 @@ theorem outerRelabel_control?_full_via_matrix {dim q : Nat} (hq : q < dim)
   simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
   cases hf : f q with
   | false => simp [hf]
-  | true => simp only [if_true, relabels_fixesWire hq C C' h g hrel f, hf]
+  | true => simp only [ite_true, relabels_fixesWire hq C C' h g hrel f, hf]
 
 /-- …and the `Gate` feed still lands: every well-typed `Gate` tree whose wires avoid `q`. -/
 theorem outerRelabel_control?_gate_via_matrix {dim q : Nat} (hq : q < dim) (G : Gate)
@@ -274,10 +274,10 @@ theorem two_term_not_basis {dim : Nat} (c d : ℂ) (fa fb fe : Nat → Bool)
     have hAfa : funbool_to_nat dim fa = funbool_to_nat dim fe := by rw [← hia]; exact hA
     have hB : (ib : Fin (2 ^ dim)).val ≠ funbool_to_nat dim fe := by
       rw [hib]; intro hb; exact hne (hAfa.trans hb.symm)
-    rw [if_neg hB] at eb
+    rw [ite_eq_right hB] at eb
     exact eb
   · refine Or.inl ?_
-    rw [if_neg hA] at ea
+    rw [ite_eq_right hA] at ea
     exact ea
 
 /-- the analogue of `ControlLift.negI_not_relabels_any` for a HADAMARD leaf: no relabel

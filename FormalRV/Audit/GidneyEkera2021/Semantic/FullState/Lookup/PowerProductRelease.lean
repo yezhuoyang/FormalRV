@@ -68,19 +68,19 @@ theorem ppr_margAction {dim k ab pp cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp +
       (getRegN z ab k).testBit j := by
     intro z j hj
     unfold pprPreN
-    rw [testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg (by omega),
+    rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega),
       testBit_getRegN, decide_eq_true hj, Bool.true_and]
   have hpre_pp : ∀ z S, S < 2 ^ k → (pprPreN ab pp k cb z).testBit (pp + S) =
       ppUpto (getRegN z ab k) S k := by
     intro z S hS
     unfold pprPreN
-    rw [testBit_setRegN, if_neg (by omega), testBit_setRegN, if_pos ⟨by omega, by omega⟩,
+    rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_left ⟨by omega, by omega⟩,
       show pp + S - pp = S by omega, testBit_ppWordN k _ S hS]
   have hpre_rec : ∀ z j, j < wsum (relW k) k → (pprPreN ab pp k cb z).testBit (cb + j) = false := by
     intro z j hj
     rw [hm] at hj
     unfold pprPreN
-    rw [testBit_setRegN, if_pos ⟨by omega, by omega⟩, Nat.zero_testBit]
+    rw [testBit_setRegN, ite_eq_left ⟨by omega, by omega⟩, Nat.zero_testBit]
   have hbits : ∀ z q, q < dim → relAct k ab pp (Nat.testBit (pprPreN ab pp k cb z)) q =
       (setRegN (pprQ pp k z) cb (cb + pprM k - cb) 0).testBit q := by
     intro z q _
@@ -90,14 +90,14 @@ theorem ppr_margAction {dim k ab pp cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp +
           (getRegN z ab k) (q - pp) hsep _ (by omega) (fun S hS ↦ hpre_pp z S hS)
           (fun j hj ↦ hpre_addr z j hj)]
       unfold pprQ
-      rw [testBit_setRegN, if_neg (by omega), testBit_setRegN, if_pos ⟨by omega, by omega⟩,
+      rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_left ⟨by omega, by omega⟩,
         Nat.zero_testBit]
     · rw [relAct_off k ab pp hsep _ q (fun ⟨S, hS, he⟩ ↦ hin ⟨by omega, by omega⟩)]
       unfold pprPreN pprQ
       by_cases hr : cb ≤ q ∧ q < cb + pprM k
-      · rw [testBit_setRegN, if_pos hr, testBit_setRegN, if_pos ⟨hr.1, by omega⟩]
-      · rw [testBit_setRegN, if_neg hr, testBit_setRegN, if_neg hin, testBit_setRegN,
-          if_neg (by omega), testBit_setRegN, if_neg hin]
+      · rw [testBit_setRegN, ite_eq_left hr, testBit_setRegN, ite_eq_left ⟨hr.1, by omega⟩]
+      · rw [testBit_setRegN, ite_eq_right hr, testBit_setRegN, ite_eq_right hin, testBit_setRegN,
+          ite_eq_right (by omega), testBit_setRegN, ite_eq_right hin]
   intro z z' _ _
   have hmix := FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix dim
     ((List.range (wsum (relW k) k)).map (fun j ↦ cb + j))

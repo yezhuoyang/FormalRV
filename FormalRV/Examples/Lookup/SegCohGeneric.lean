@@ -89,9 +89,9 @@ theorem branch0g (dim an ct ad tg : Nat)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim an han f]
   cases hfa : f an with
-  | true => simp only [if_pos, Matrix.mul_zero, smul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero, smul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [vUg_basis dim an ct ad tg han hct had htg h1 h2 h3 h4 h5 h6 f hfa,
         f_to_vec_H_uc_eval dim an han, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
         f_to_vec_CNOT_proved dim ct tg f hct htg h5]
@@ -99,7 +99,7 @@ theorem branch0g (dim an ct ad tg : Nat)
       rw [proj_false_on_f_to_vec dim an han (update (update f tg (xor (f tg) (f ct))) an false),
         proj_false_on_f_to_vec dim an han (update (update f tg (xor (f tg) (f ct))) an true),
         update_eq, update_eq]
-      simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
       rw [show update (update f tg (xor (f tg) (f ct))) an false
             = update f tg (xor (f tg) (f ct)) from by
           rw [show (false : Bool) = (update f tg (xor (f tg) (f ct))) an from by
@@ -119,9 +119,9 @@ theorem branch1g (dim an ct ad tg : Nat)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim an han f]
   cases hfa : f an with
-  | true => simp only [if_pos, Matrix.mul_zero, smul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero, smul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [vUg_basis dim an ct ad tg han hct had htg h1 h2 h3 h4 h5 h6 f hfa,
         f_to_vec_H_uc_eval dim an han, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
         f_to_vec_CNOT_proved dim ct tg f hct htg h5]
@@ -129,7 +129,7 @@ theorem branch1g (dim an ct ad tg : Nat)
       rw [proj_true_on_f_to_vec dim an han (update (update f tg (xor (f tg) (f ct))) an false),
         proj_true_on_f_to_vec dim an han (update (update f tg (xor (f tg) (f ct))) an true),
         update_eq, update_eq]
-      simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
       rw [bodyMg_basis dim an ct ad han hct had h1 (update f tg (xor (f tg) (f ct)))]
       rw [update_neq _ _ _ _ h5, update_neq _ _ _ _ h6,
         update_neq _ _ _ _ h4, hfa]
@@ -152,9 +152,9 @@ theorem recC3g (hct : ct < dim) (htg : tg < dim) (hr : r < dim) (h5 : ct ≠ tg)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [f_to_vec_CNOT_proved dim ct tg f hct htg h5,
         proj_false_on_f_to_vec dim r hr, update_neq _ _ _ _ hrt, hfr]
       simp
@@ -166,9 +166,9 @@ theorem recC4g (hct : ct < dim) (htg : tg < dim) (hr : r < dim) (h5 : ct ≠ tg)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [f_to_vec_CNOT_proved dim ct tg f hct htg h5,
         proj_true_on_f_to_vec dim r hr, update_neq _ _ _ _ hrt, hfr]
       simp
@@ -186,9 +186,9 @@ theorem recC1g (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < di
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       have hg : (update (update f tg (xor (f tg) (f ct))) an
             (!(update f tg (xor (f tg) (f ct))) an)) r = false := by
         rw [update_neq _ _ _ _ hra, update_neq _ _ _ _ hrt, hfr]
@@ -209,9 +209,9 @@ theorem recC2g (han : an < dim) (hct : ct < dim) (had : ad < dim) (htg : tg < di
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       have hg : (update (update f tg (xor (f tg) (f ct))) an
             (!(update f tg (xor (f tg) (f ct))) an)) r = false := by
         rw [update_neq _ _ _ _ hra, update_neq _ _ _ _ hrt, hfr]
@@ -329,7 +329,7 @@ theorem PR_CNOTg (dim w a b : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
   cases hfw : f w with
   | true => simp
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [f_to_vec_CNOT_proved dim a b f ha hb hab]
 
 theorem PR_CCXg (dim w a b c : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim) (hc : c < dim)
@@ -343,7 +343,7 @@ theorem PR_CCXg (dim w a b c : Nat) (hw : w < dim) (ha : a < dim) (hb : b < dim)
   cases hfw : f w with
   | true => simp
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [f_to_vec_CCX dim a b c f ha hb hc hab hac hbc]
 
 theorem XCov_blockComg (dim an ct ad r w : Nat)

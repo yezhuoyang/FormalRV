@@ -86,11 +86,11 @@ theorem clrN_setRegN_off (B : List Nat) (x E M v : Nat) (hB : ∀ w ∈ B, w < E
   intro q
   rw [testBit_clrN, testBit_setRegN, testBit_setRegN, testBit_clrN]
   by_cases hq : E ≤ q ∧ q < E + M
-  · rw [if_pos hq, if_pos hq]
+  · rw [ite_eq_left hq, ite_eq_left hq]
     split_ifs with h1
     · exact absurd (hB q h1) (by omega)
     · rfl
-  · rw [if_neg hq, if_neg hq]
+  · rw [ite_eq_right hq, ite_eq_right hq]
 
 theorem getRegN_clrN_off (B : List Nat) (x E M : Nat) (hB : ∀ w ∈ B, w < E ∨ E + M ≤ w) :
     getRegN (clrN B x) E M = getRegN x E M := by
@@ -114,7 +114,7 @@ theorem forget_comm_bandSup {dim E M : Nat} {C : BaseCom dim} (κ : Nat → Nat 
         (∀ w ∈ B, x.testBit w = x'.testBit w) := by
     intro x x' v v'
     have hoff : ∀ y u, ∀ w ∈ B, (setRegN y E M u).testBit w = y.testBit w := fun y u w hw ↦ by
-      rw [testBit_setRegN, if_neg (by have := hBE w hw; omega)]
+      rw [testBit_setRegN, ite_eq_right (by have := hBE w hw; omega)]
     constructor
     · intro h w hw; rw [← hoff x v w hw, ← hoff x' v' w hw]; exact h w hw
     · intro h w hw; rw [hoff x v w hw, hoff x' v' w hw]; exact h w hw

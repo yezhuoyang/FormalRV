@@ -258,8 +258,8 @@ theorem quarterXReduced_eq_junk {dim A rr r0 r1 : Nat}
     rw [this]
     cases b
     · simp [jointProj, halfProj, signOf, neg_smul, smul_neg, hZd]
-    · simp only [jointProj, halfProj, signOf, Bool.not_true, Bool.false_eq_true, if_false,
-        if_true, hZd, neg_smul, one_smul, smul_neg]
+    · simp only [jointProj, halfProj, signOf, Bool.not_true, Bool.false_eq_true, ite_false,
+        ite_true, hZd, neg_smul, one_smul, smul_neg]
       exact congrArg _ (congrArg _ (neg_neg _))
   have eXX : ∀ b, X * projX dim A b * X = projX dim A b := fun b ↦ by
     rw [projX, hXproj, ← hXd, Matrix.mul_assoc, hXX, Matrix.mul_one]

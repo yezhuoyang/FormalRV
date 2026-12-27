@@ -103,8 +103,8 @@ theorem generate_complete (code : CodeBlock) (dataCapacity active : Nat)
         (resolve code dataCapacity inventory ports i.val).get (hr i)) = c.selection := by
       funext i
       exact Option.some.inj ((Option.some_get (hr i)).trans (c.resolved i))
-    simp only [generate, dif_pos c.capacity, dif_pos hr]
-    simp only [he, dif_pos c.injective, Option.isSome_some]
+    simp only [generate, dite_eq_left c.capacity, dite_eq_left hr]
+    simp only [he, dite_eq_left c.injective, Option.isSome_some]
 
 variable {code : CodeBlock} {dataCapacity active : Nat} {inventory : List GroundFactor}
   {ports : PreparationExecution.Ports}

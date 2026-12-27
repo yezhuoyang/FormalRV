@@ -44,16 +44,16 @@ open FormalRV.Framework.LDPC
 theorem subMod (a b ℓ : Nat) (hb : b < ℓ) (ha : a < ℓ) :
     (a + ℓ - b) % ℓ = if b ≤ a then a - b else a + ℓ - b := by
   by_cases h : b ≤ a
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have : a + ℓ - b = (a - b) + ℓ := by omega
     rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-  · rw [if_neg h, Nat.mod_eq_of_lt (by omega)]
+  · rw [ite_eq_right h, Nat.mod_eq_of_lt (by omega)]
 
 /-- `(ℓ − e) mod ℓ` for `e < ℓ`: `0` if `e = 0`, else `ℓ − e` (modular negation). -/
 theorem negMod (e ℓ : Nat) (he : e < ℓ) : (ℓ - e) % ℓ = if e = 0 then 0 else ℓ - e := by
   by_cases h : e = 0
   · subst h; simp
-  · rw [if_neg h, Nat.mod_eq_of_lt (by omega)]
+  · rw [ite_eq_right h, Nat.mod_eq_of_lt (by omega)]
 
 /-! ## §2. The conjugate-membership bijection -/
 
@@ -486,8 +486,8 @@ theorem circulant_row_weight_monomial (ℓ k r : Nat) (hk : k < ℓ) (hr : r < �
   have hc : (k + r) % ℓ < ℓ := Nat.mod_lt _ hℓ
   have hmod : (k + r) % ℓ = if k + r < ℓ then k + r else k + r - ℓ := by
     by_cases h : k + r < ℓ
-    · rw [if_pos h, Nat.mod_eq_of_lt h]
-    · rw [if_neg h, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+    · rw [ite_eq_left h, Nat.mod_eq_of_lt h]
+    · rw [ite_eq_right h, Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
   rw [circulant_getD_row ℓ [k] r hr, Nat.mod_eq_of_lt hr, List.countP_map]
   have hpred : ∀ s ∈ List.range ℓ,
       (id ∘ fun s => List.contains [k] ((s + ℓ - r) % ℓ)) s = decide (s = (k + r) % ℓ) := by
@@ -559,7 +559,7 @@ theorem liftRow_weight_eq_nonzero_count (ℓ : Nat) (prow : List Circ) (r : Nat)
         simp
       · simp only [List.map_cons, List.sum_cons, List.countP_cons, ih hmt,
                    circulant_row_weight_monomial ℓ k r hk hr, List.isEmpty_cons,
-                   Bool.not_false, if_true]
+                   Bool.not_false, ite_true]
         omega
 
 /-- Rows of a lifted matrix are exactly the lifted `(ring row, sub-row)` pairs. -/

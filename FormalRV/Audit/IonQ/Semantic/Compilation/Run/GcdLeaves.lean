@@ -56,10 +56,10 @@ def cswapW (c : Bool) (aB bB k : Nat) (g : Word) : Word :=
 
 theorem cswapW_true (aB bB k : Nat) (g : Word) :
     cswapW true aB bB k g = seg bB k (fun i ↦ g (aB + i)) (seg aB k (fun i ↦ g (bB + i)) g) :=
-  if_pos rfl
+  ite_eq_left rfl
 
 theorem cswapW_false (aB bB k : Nat) (g : Word) : cswapW false aB bB k g = g :=
-  if_neg Bool.false_ne_true
+  ite_eq_right Bool.false_ne_true
 
 theorem cswapW_zero (c : Bool) (aB bB : Nat) (g : Word) : cswapW c aB bB 0 g = g := by
   cases c
@@ -126,9 +126,9 @@ theorem cswapW_val (c : Bool) {aB bB n : Nat} (g : Word) (A B : Nat)
       seg bB n (if c = true then A else B).testBit
         (seg aB n (if c = true then B else A).testBit g) := by
   cases c
-  · rw [cswapW_false, if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, seg_self hA,
+  · rw [cswapW_false, ite_eq_right Bool.false_ne_true, ite_eq_right Bool.false_ne_true, seg_self hA,
       seg_self hB]
-  · rw [cswapW_true, if_pos rfl, if_pos rfl, seg_congr hA, seg_congr hB]
+  · rw [cswapW_true, ite_eq_left rfl, ite_eq_left rfl, seg_congr hA, seg_congr hB]
 
 set_option maxHeartbeats 2000000 in
 /-- **`iqCswap(n, ctl, aB, bB)` on words**, called on the caller's wires: the registers on
@@ -216,16 +216,16 @@ theorem shrW_step (b k : Nat) (g : Word) :
   funext u
   by_cases h1 : u = b + k + 1
   · subst h1
-    rw [update_eq, shrW, seg_in (by omega) (by omega), if_neg (by omega)]
+    rw [update_eq, shrW, seg_in (by omega) (by omega), ite_eq_right (by omega)]
   · rw [update_neq _ _ _ _ h1]
     by_cases h0 : u = b + k
     · subst h0
-      rw [update_eq, shrW, seg_in (by omega) (by omega), if_pos (by omega),
+      rw [update_eq, shrW, seg_in (by omega) (by omega), ite_eq_left (by omega),
         Nat.add_sub_cancel_left]
     · rw [update_neq _ _ _ _ h0]
       by_cases hin : b ≤ u ∧ u < b + k
-      · rw [shrW, shrW, seg_in hin.1 (by omega), seg_in hin.1 (by omega), if_pos (by omega),
-          if_pos (by omega)]
+      · rw [shrW, shrW, seg_in hin.1 (by omega), seg_in hin.1 (by omega), ite_eq_left (by omega),
+          ite_eq_left (by omega)]
       · rw [shrW, shrW, seg_out (by omega), seg_out (by omega)]
 
 set_option maxHeartbeats 2000000 in
@@ -251,7 +251,7 @@ theorem shrLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String)
   simp only at hw'
   subst hw'
   have rk : shrW b k g (b + k) = g b := by
-    rw [shrW, seg_in (by omega) (by omega), if_neg (by omega)]
+    rw [shrW, seg_in (by omega) (by omega), ite_eq_right (by omega)]
   have rk1 : shrW b k g (b + k + 1) = g (b + k + 1) := by rw [shrW, seg_out (by omega)]
   obtain ⟨W1, hW1⟩ : ∃ W1 : Word,
       W1 = update (shrW b k g) (b + k) (xor (g b) (g (b + k + 1))) := ⟨_, rfl⟩
@@ -320,10 +320,10 @@ theorem shlLoop_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (v : String)
   have hi : m - 1 - j < m := by omega
   have rk : shlS b m j g (b + (m - 1 - j)) = g (b + (m - 1 - j)) := by
     unfold shlS
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   have rk1 : shlS b m j g (b + (m - 1 - j) + 1) = g (b + m) := by
     unfold shlS
-    rw [if_neg (by omega), if_pos (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   obtain ⟨W1, hW1⟩ : ∃ W1 : Word, W1 = update (shlS b m j g) (b + (m - 1 - j) + 1)
       (xor (g (b + m)) (g (b + (m - 1 - j)))) := ⟨_, rfl⟩
   have r1a : W1 (b + (m - 1 - j) + 1) = xor (g (b + m)) (g (b + (m - 1 - j))) := by

@@ -92,9 +92,9 @@ theorem axisMat_mk2_split (n c t : Nat) (kc kt : PKind) (hct : c ≠ t) :
   rw [opsMat_mul_pointwise n _ _ (fun i => by
     by_cases hc : c = i
     · right
-      rw [kindFn_single, if_neg (by omega)]
+      rw [kindFn_single, ite_eq_right (by omega)]
     · left
-      rw [kindFn_single, if_neg hc])]
+      rw [kindFn_single, ite_eq_right hc])]
   congr 1
   funext i
   rw [mulP, kindFn_single, kindFn_single]
@@ -103,8 +103,8 @@ theorem axisMat_mk2_split (n c t : Nat) (kc kt : PKind) (hct : c ≠ t) :
         else if t = i then pkindToBQ kt else Pauli.I := by
     unfold mk2
     by_cases hlt : c < t
-    · rw [if_pos hlt, kindFn_pair]
-    · rw [if_neg hlt, kindFn_pair]
+    · rw [ite_eq_left hlt, kindFn_pair]
+    · rw [ite_eq_right hlt, kindFn_pair]
       by_cases hc : c = i <;> by_cases ht : t = i
       · omega
       · simp [hc, ht]
@@ -184,7 +184,7 @@ theorem cnot_rots_denote (n c t : Nat) (hct : c ≠ t) (hc : c + 1 ≤ n) :
             (axisMat n [⟨c, .z⟩]))
       * rotOf (Rot.theta ⟨false, .piQuarter, mk2 c .z t .x⟩)
           (axisMat n (mk2 c .z t .x)) = _
-  simp only [Rot.theta, RAngle.val, if_true, Bool.false_eq_true, if_false]
+  simp only [Rot.theta, RAngle.val, ite_true, Bool.false_eq_true, ite_false]
   rw [axisMat_mk2_split n c t .z .x hct]
   exact rot_controlled_pauli hA hB hcomm
 

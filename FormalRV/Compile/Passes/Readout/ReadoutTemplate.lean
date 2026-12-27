@@ -60,7 +60,7 @@ theorem sum_readoutBranches :
     ∀ (σs : List (Matrix d d ℂ)) (b : Bool), (readoutBranches σs b).sum = projHalf σs.prod b
   | [], b => by
       cases b <;>
-        simp only [readoutBranches, Bool.false_eq_true, if_false, if_true, List.sum_cons,
+        simp only [readoutBranches, Bool.false_eq_true, ite_false, ite_true, List.sum_cons,
           List.sum_nil, add_zero, List.prod_nil, projHalf_norm, sgn_false, sgn_true] <;>
         module
   | σ :: rest, b => by
@@ -96,7 +96,7 @@ theorem branch_laws : ∀ (σs : List (Matrix d d ℂ)), Factors σs → ∀ (b 
     Pb ∈ readoutBranches σs b →
       Pb * Pb = Pb ∧ ∀ τ : Matrix d d ℂ, (∀ σ ∈ σs, τ * σ = σ * τ) → τ * Pb = Pb * τ
   | [], _, b, Pb, hPb => by
-      cases b <;> simp only [readoutBranches, Bool.false_eq_true, if_false, if_true,
+      cases b <;> simp only [readoutBranches, Bool.false_eq_true, ite_false, ite_true,
         List.mem_singleton, List.not_mem_nil] at hPb
       subst hPb
       exact ⟨Matrix.one_mul 1, fun τ _ ↦ by rw [Matrix.mul_one, Matrix.one_mul]⟩

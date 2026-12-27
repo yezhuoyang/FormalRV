@@ -44,7 +44,7 @@ theorem modNStepInv_init (w bits numWin y : Nat) :
   · show mulInputOf cuccaroAdder w bits numWin y
         (1 + 2 * w + (2 * bits + 1) + numWin * w) = false
     unfold mulInputOf FormalRV.QParam.Ex1.bandAssign
-    rw [if_neg (by unfold ulookup_ctrl_idx; omega), if_neg (by rw [hspan]; omega)]
+    rw [ite_eq_right (by unfold ulookup_ctrl_idx; omega), ite_eq_right (by rw [hspan]; omega)]
   · intro i hi
     rw [Nat.zero_testBit]
     exact mulInputOf_low cuccaroAdder w bits numWin y _

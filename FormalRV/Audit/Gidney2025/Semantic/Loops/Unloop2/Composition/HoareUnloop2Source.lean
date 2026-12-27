@@ -191,7 +191,7 @@ theorem trips (c : Ctx) (dim D cl modulus dlogBase cb : Nat)
       have := (memBk w).mp hw
       show labS dlogBase nk cbk _ _ w = u w
       unfold labS
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       exact testBit_bitWord _ _ _ (by omega)
     have hpi : ∀ u v, Meets L u → Meets L v → (∀ w, w < dim → w ∉ Bk → u w = v w) →
         ∀ w, w < dim → w ∉ Bk → pi u w = pi v w := by

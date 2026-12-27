@@ -333,7 +333,7 @@ theorem zeroPSwap_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
     · have hu' : u < bB + n - tau ∨ bB + n - tau + tau ≤ u := by omega
       have hu2 : ¬ (bB + n - tau ≤ u ∧ u < bB + n - tau + tau) := by omega
       rw [seg_out hu', hg3, hg4, hg1]
-      simp only [seg, hu2, if_false]
+      simp only [seg, hu2, ite_false]
   have r4reg : ∀ k < n, g4 (bB + k) = T.testBit k := fun k hk ↦ by
     seg_read [hg4]
     exact hT k hk

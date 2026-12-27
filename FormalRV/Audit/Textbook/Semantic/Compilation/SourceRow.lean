@@ -90,18 +90,18 @@ theorem shAssW_pins (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
       if m ≤ q ∧ q < m + bits then Nat.testBit R (q - m) else false := rfl
   rw [shAssW_cells de F cx dim m bits R hm hmb hd hR, hb]
   by_cases h1 : q < m
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_right (by omega)]
     refine List.mem_append_left _ (List.mem_append_left _
       (List.mem_map.mpr ⟨q, List.mem_range.mpr h1, ?_⟩))
     show (0 + 1 * q, false) = (q, false)
     rw [Nat.zero_add, Nat.one_mul]
   · by_cases h2 : q < m + bits
-    · rw [if_pos ⟨by omega, h2⟩]
+    · rw [ite_eq_left ⟨by omega, h2⟩]
       refine List.mem_append_left _ (List.mem_append_right _
         (List.mem_map.mpr ⟨q - m, List.mem_range.mpr (by omega), ?_⟩))
       show (m + 1 * (q - m), Nat.testBit R (q - m)) = (q, Nat.testBit R (q - m))
       rw [show m + 1 * (q - m) = q from by omega]
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
       refine List.mem_append_right _
         (List.mem_map.mpr ⟨q - (m + bits), List.mem_range.mpr (by omega), ?_⟩)
       show (m + bits + 1 * (q - (m + bits)), false) = (q, false)
@@ -209,7 +209,7 @@ theorem elaborated_semantic (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
       omega
     · simp only [Wadd, List.mem_cons, List.not_mem_nil, or_false] at hw
       simp only [bandAssign]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
   have heq := hrel _ hcl
   have htr : TracePres Cs :=
     source_tracePres (rec + m + m) hdim (gadgetsOK_of_b gadgets_ok)

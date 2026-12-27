@@ -54,11 +54,11 @@ theorem bandProj_eq_diagonal (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool)
   by_cases hij : i = j
   · subst j
     rw [Matrix.diagonal_apply_eq]
-    split_ifs at he ⊢ <;> simpa only [basis_vector_apply, if_pos rfl,
+    split_ifs at he ⊢ <;> simpa only [basis_vector_apply, ite_eq_left rfl,
       Matrix.zero_apply] using he
   · have hn : i.val ≠ j.val := fun h ↦ hij (Fin.ext h)
     rw [Matrix.diagonal_apply_ne _ hij]
-    split_ifs at he <;> simpa only [basis_vector_apply, if_neg hn,
+    split_ifs at he <;> simpa only [basis_vector_apply, ite_eq_right hn,
       Matrix.zero_apply] using he
 
 /-- A band reading sums the diagonal entries of exactly the compatible basis assignments. -/
@@ -129,9 +129,9 @@ private theorem selected_band_sum (dim base w : Nat) (ρ : DensityMat dim)
   by_cases he : ∃ v, v < 2 ^ w ∧ P v ∧
       ∀ j, j < w → nat_to_funbool dim i.val (base + j) = Nat.testBit v j
   · obtain ⟨v, hv, hpr, hp⟩ := he
-    rw [if_pos ⟨v, hv, hpr, hp⟩]
+    rw [ite_eq_left ⟨v, hv, hpr, hp⟩]
     rw [Finset.sum_eq_single v]
-    · rw [if_pos hpr, if_pos hp]
+    · rw [ite_eq_left hpr, ite_eq_left hp]
     · intro u hu huv
       by_cases hpu : ∀ j, j < w →
           nat_to_funbool dim i.val (base + j) = Nat.testBit u j
@@ -139,15 +139,15 @@ private theorem selected_band_sum (dim base w : Nat) (ρ : DensityMat dim)
           (Finset.mem_range.mp hu) hv hpu hp))
       · simp [hpu]
     · exact fun h ↦ False.elim (h (Finset.mem_range.mpr hv))
-  · rw [if_neg he]
+  · rw [ite_eq_right he]
     apply Finset.sum_eq_zero
     intro v hv
     by_cases hpr : P v
     · have hp : ¬ ∀ j, j < w →
           nat_to_funbool dim i.val (base + j) = Nat.testBit v j :=
         fun hp ↦ he ⟨v, Finset.mem_range.mp hv, hpr, hp⟩
-      rw [if_pos hpr, if_neg hp]
-    · rw [if_neg hpr]
+      rw [ite_eq_left hpr, ite_eq_right hp]
+    · rw [ite_eq_right hpr]
 
 /-- Each on-device basis state contributes once exactly when its full record-window reading
 satisfies the existing parsed predicate. The existential is a unique bounded reading. -/
@@ -248,7 +248,7 @@ theorem evalF_bandRead_eq_bitWord (de : DefEnv) (fuel : Nat) (c : Ctx)
   conv_lhs => rw [SExpr.evalF]
   simp only [hlo, hhi, evalF_lit_any, toN_natCast,
     Nat.add_sub_cancel_left, Nat.add_sub_cancel, Nat.div_one, Nat.reduceBEq,
-    Bool.false_eq_true, if_false, Nat.one_mul]
+    Bool.false_eq_true, ite_false, Nat.one_mul]
   rw [← bitWord_eq_foldl]
 
 /-- Reading an in-range subband after packing the full record window preserves its bits. -/

@@ -56,8 +56,8 @@ theorem sourceWindow_on_window (n w k y : Nat) (hn : 0 < n) (hy : y < 2 ^ n) :
       apply sum_congr rfl
       intro i hi
       by_cases hb : k * w + i < n
-      · rw [if_pos hb]
-      · rw [if_neg hb, hz i (mem_range.mp hi) hb, zero_mul]
+      · rw [ite_eq_left hb]
+      · rw [ite_eq_right hb, hz i (mem_range.mp hi) hb, zero_mul]
     _ = 2 ^ (k * w) * (∑ i ∈ range w,
         if (window w y k).testBit i then 2 ^ i else 0) := by
       rw [mul_sum]

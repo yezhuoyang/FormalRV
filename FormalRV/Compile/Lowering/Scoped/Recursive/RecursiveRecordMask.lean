@@ -81,7 +81,7 @@ theorem reenter (env : Environment) (effects : Flags) (summary : Summary)
       have same := congrFun (keeps.records reg effect) index
       cases found : RecordLedger.latest reg index actual with
       | none => simp
-      | some pair => simpa only [effect, Bool.false_eq_true, if_false, found,
+      | some pair => simpa only [effect, Bool.false_eq_true, ite_false, found,
           Option.orElse_some] using same.trans old
 
 theorem mask_twice (effects : Flags) (summary : Summary) :

@@ -245,7 +245,7 @@ theorem applyMat_X (n q : Nat) (hq : q < n) (i j : Fin (2 ^ n)) :
           Nat.testBit_two_pow]
       by_cases hkq : k = q
       · simp [hkq, Bool.xor_comm]
-      · rw [if_neg hkq, decide_eq_false (fun hh => hkq hh.symm)]
+      · rw [ite_eq_right hkq, decide_eq_false (fun hh => hkq hh.symm)]
         simp
     · have hi : (i : Nat).testBit k = false :=
         Nat.testBit_lt_two_pow (lt_of_lt_of_le i.isLt
@@ -261,7 +261,7 @@ theorem applyMat_X (n q : Nat) (hq : q < n) (i j : Fin (2 ^ n)) :
         Nat.testBit_two_pow]
     by_cases hkq : k = q
     · simp [hkq, Bool.xor_comm]
-    · rw [if_neg hkq, decide_eq_false (fun hh => hkq hh.symm)]
+    · rw [ite_eq_right hkq, decide_eq_false (fun hh => hkq hh.symm)]
       simp
 
 /-- **THE FIRST END-TO-END ROW vs `Gate.applyNat`**: at any wire `q < n`,
@@ -272,7 +272,7 @@ theorem xGate_rots_applyNat (n q : Nat) (hq : q < n) :
   show 1 * Rot.denote n ⟨false, .piHalf, [⟨q, .x⟩]⟩ = _
   rw [Matrix.one_mul]
   show rotOf (Rot.theta ⟨false, .piHalf, [⟨q, .x⟩]⟩) (axisMat n [⟨q, .x⟩]) = _
-  simp only [Rot.theta, RAngle.val, Bool.false_eq_true, if_false]
+  simp only [Rot.theta, RAngle.val, Bool.false_eq_true, ite_false]
   rw [rotOf_pi_div_two]
   congr 1
   ext i j
@@ -323,50 +323,50 @@ theorem applyMat_CX (n c t : Nat) (hct : c ≠ t) (ht : t < n)
     by_cases hk : k < n
     · rw [h k hk, Gate.applyNat_CX, update_apply]
       by_cases hcj : (j : Nat).testBit c
-      · rw [if_pos hcj]
+      · rw [ite_eq_left hcj]
         by_cases hkt : k = t
         · subst hkt
-          rw [if_pos rfl, Nat.testBit_xor, Nat.testBit_two_pow_self]
+          rw [ite_eq_left rfl, Nat.testBit_xor, Nat.testBit_two_pow_self]
           simp [hcj]
-        · rw [if_neg hkt, Nat.testBit_xor, Nat.testBit_two_pow,
+        · rw [ite_eq_right hkt, Nat.testBit_xor, Nat.testBit_two_pow,
               decide_eq_false (fun hh => hkt hh.symm)]
           simp
-      · rw [if_neg hcj]
+      · rw [ite_eq_right hcj]
         by_cases hkt : k = t
         · subst hkt
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           simp [hcj]
-        · rw [if_neg hkt]
+        · rw [ite_eq_right hkt]
     · have hi : (i : Nat).testBit k = false :=
         Nat.testBit_lt_two_pow (lt_of_lt_of_le i.isLt
           (Nat.pow_le_pow_right (by norm_num) (by omega)))
       have hj2 : (if (j : Nat).testBit c
           then (j : Nat) ^^^ 2 ^ t else (j : Nat)) < 2 ^ n := by
         by_cases hcj : (j : Nat).testBit c
-        · rw [if_pos hcj]
+        · rw [ite_eq_left hcj]
           exact Nat.xor_lt_two_pow j.isLt
             (Nat.pow_lt_pow_right (by norm_num) ht)
-        · rw [if_neg hcj]
+        · rw [ite_eq_right hcj]
           exact j.isLt
       rw [hi, Nat.testBit_lt_two_pow (lt_of_lt_of_le hj2
         (Nat.pow_le_pow_right (by norm_num) (by omega)))]
   · intro h k hk
     rw [h, Gate.applyNat_CX, update_apply]
     by_cases hcj : (j : Nat).testBit c
-    · rw [if_pos hcj]
+    · rw [ite_eq_left hcj]
       by_cases hkt : k = t
       · subst hkt
-        rw [if_pos rfl, Nat.testBit_xor, Nat.testBit_two_pow_self]
+        rw [ite_eq_left rfl, Nat.testBit_xor, Nat.testBit_two_pow_self]
         simp [hcj]
-      · rw [if_neg hkt, Nat.testBit_xor, Nat.testBit_two_pow,
+      · rw [ite_eq_right hkt, Nat.testBit_xor, Nat.testBit_two_pow,
             decide_eq_false (fun hh => hkt hh.symm)]
         simp
-    · rw [if_neg hcj]
+    · rw [ite_eq_right hcj]
       by_cases hkt : k = t
       · subst hkt
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         simp [hcj]
-      · rw [if_neg hkt]
+      · rw [ite_eq_right hkt]
 
 /-- **THE CX ROW, END-TO-END vs `Gate.applyNat`**: at any distinct wires
 `c, t < n`, the dictionary's three rotations denote the CNOT's Boolean

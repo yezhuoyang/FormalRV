@@ -97,7 +97,7 @@ theorem ro_actionN {dim n pb wb nM cb : Nat} (G : ROGeomN dim n pb wb cb) (z : N
     intro q
     simp only [p, roPN, testBit_setRegN, Nat.zero_testBit]
   have h := roChan dim ab cb n (fun k hk ↦ by omega) hfit n le_rfl (Nat.testBit p)
-    (fun i hi ↦ by rw [hpb, if_pos (by omega)])
+    (fun i hi ↦ by rw [hpb, ite_eq_left (by omega)])
   change c_eval _ (FormalRV.QParamSpec.BasisRail.pureOf dim (Nat.testBit p)) = _
   rw [h]
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ
@@ -108,10 +108,10 @@ theorem ro_actionN {dim n pb wb nM cb : Nat} (G : ROGeomN dim n pb wb cb) (z : N
   rw [testBit_setRegN]
   by_cases h1 : cb ≤ q ∧ q < cb + n
   · obtain ⟨i, rfl⟩ : ∃ i, q = cb + i := ⟨q - cb, by omega⟩
-    rw [roFold_slot ab cb n (fun a b ha hb ↦ by omega) n le_rfl _ i (by omega), if_pos h1,
-      hpb, if_neg (by omega), testBit_getRegN]
+    rw [roFold_slot ab cb n (fun a b ha hb ↦ by omega) n le_rfl _ i (by omega), ite_eq_left h1,
+      hpb, ite_eq_right (by omega), testBit_getRegN]
     simp [show i < n by omega]
-  · rw [if_neg h1, roFold_off ab cb n _ q (fun k hk ↦ by omega), hpb, if_neg h1]
+  · rw [ite_eq_right h1, roFold_off ab cb n _ q (fun k hk ↦ by omega), hpb, ite_eq_right h1]
 
 theorem ro_action {dim bits g L pb wb nM cb : Nat} (G : ROGeom dim bits g L pb wb nM cb)
     (z : Nat) :

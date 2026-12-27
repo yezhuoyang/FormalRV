@@ -63,8 +63,8 @@ theorem forgetRest_outerOf (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w < 
     · intro h w hw
       rw [testBit_bitWord _ _ _ (hrs w hw), testBit_bitWord _ _ _ (hrs w hw), h w hw]
   by_cases h : ∀ w ∈ rs, f w = g w
-  · rw [if_pos h, if_pos (e.mpr h)]
-  · rw [if_neg h, if_neg (fun h' ↦ h (e.mp h'))]
+  · rw [ite_eq_left h, ite_eq_left (e.mpr h)]
+  · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h (e.mp h'))]
 
 /-- forgetting clear wires of a pair changes nothing -/
 theorem forgetRest_outerOf_clear (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w < dim)
@@ -91,8 +91,8 @@ theorem forgetRest_outerOf_set (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, 
     intro q
     rw [testBit_clrN, testBit_clrN]
     by_cases hq : q ∈ rs
-    · rw [if_pos hq, if_pos hq]
-    · rw [if_neg hq, if_neg hq]
+    · rw [ite_eq_left hq, ite_eq_left hq]
+    · rw [ite_eq_right hq, ite_eq_right hq]
       by_cases hqd : q < dim
       · rw [testBit_bitWord _ _ _ hqd, testBit_bitWord _ _ _ hqd,
           update_neq _ _ _ _ (fun (e : q = w) ↦ hq (e ▸ hw)),
@@ -100,8 +100,8 @@ theorem forgetRest_outerOf_set (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, 
       · rw [FormalRV.QParamSpec.BasisRail.testBit_bitWord_high _ _ _ (by omega),
           FormalRV.QParamSpec.BasisRail.testBit_bitWord_high _ _ _ (by omega)]
   by_cases h : ∀ v ∈ rs, update f w true v = update g w true v
-  · rw [if_pos h, if_pos (hagree.mp h), hclr f, hclr g]
-  · rw [if_neg h, if_neg (fun h' ↦ h (hagree.mpr h')), zero_smul, zero_smul]
+  · rw [ite_eq_left h, ite_eq_left (hagree.mp h), hclr f, hclr g]
+  · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h (hagree.mpr h')), zero_smul, zero_smul]
 
 /-! ## The step -/
 
@@ -175,11 +175,11 @@ theorem tail_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (X Y : Nat → Bool)
   step_facts Ly
   rw [c_eval_useq, writeCell_pair_clean dim ctl rec (by omega) (by omega) X Y hXr hYr]
   by_cases hxy : X ctl = Y ctl
-  · rw [if_pos hxy, if_pos hxy, one_smul]
+  · rw [ite_eq_left hxy, ite_eq_left hxy, one_smul]
     cases hx : X ctl
     · rw [hx] at hxy
       rw [meas_false_pair (by omega) _ _ (by rw [update_at _ _ _ _ rfl])
-          (by rw [update_at _ _ _ _ rfl, ← hxy]), c_eval_skip, if_neg (by simp)]
+          (by rw [update_at _ _ _ _ rfl, ← hxy]), c_eval_skip, ite_eq_right (by simp)]
       have e1 : update X rec false = X := by
         conv_lhs => rw [← hXr]
         exact update_self X rec
@@ -190,10 +190,10 @@ theorem tail_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (X Y : Nat → Bool)
     · rw [hx] at hxy
       rw [meas_true_pair (by omega) _ _ (by rw [update_at _ _ _ _ rfl])
           (by rw [update_at _ _ _ _ rfl, ← hxy]), c_eval_useq, embedU_X_pair dim ctl (by omega),
-        one_smul, if_pos rfl]
+        one_smul, ite_eq_left rfl]
       simp only [update_neq _ _ _ _ (Ne.symm Ly.rec_ctl), hx, ← hxy, Bool.not_true]
       exact cmp_pair Ly.cmp _ _ hXc hYc
-  · rw [if_neg hxy, if_neg hxy, zero_smul, c_eval_zero]
+  · rw [ite_eq_right hxy, ite_eq_right hxy, zero_smul, c_eval_zero]
 
 theorem upd3 {X : Nat → Bool} (hne : rec ≠ ctl) (c : Bool) :
     update (update (update X ctl c) rec true) ctl false = update (update X rec true) ctl false := by
@@ -231,7 +231,7 @@ theorem rest_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (X Y : Nat → Bool)
       (by rw [upd3 hne]; exact hYc),
     tail_pair Ly _ _ (hr X true hXr) (hr Y true hYr) (by rw [upd3 hne]; exact hXc)
       (by rw [upd3 hne]; exact hYc)]
-  simp only [update_at _ _ _ _ rfl, upd3 hne, if_true, if_false, Bool.false_eq_true,
+  simp only [update_at _ _ _ _ rfl, upd3 hne, ite_true, ite_false, Bool.false_eq_true,
     Bool.true_eq_false, smul_zero, add_zero, zero_add]
 
 /-- the adder's output on a label with the control set to `a` -/
@@ -251,7 +251,7 @@ theorem addLab_clear (Ly : StepLay dim zB cB nL ctl r0 rec rc) {F : Nat → Bool
   rw [zWord_update_off (by omega), show addC ctl K (update F ctl a) = (if a then K else 0) by
     unfold addC; rw [update_at _ _ _ _ rfl]]
   by_cases hw : w = ctl
-  · rw [hw, update_at _ _ _ _ rfl, if_neg (by omega), hF]
+  · rw [hw, update_at _ _ _ _ rfl, ite_eq_right (by omega), hF]
   · rw [update_neq _ _ _ _ hw]
     simp only [Nat.add_zero]
     split_ifs <;> first | rfl | omega | (rw [update_neq _ _ _ _ hw])
@@ -260,17 +260,17 @@ theorem addLab_ctl (Ly : StepLay dim zB cB nL ctl r0 rec rc) (F : Nat → Bool) 
     addLab zB cB nL ctl K F a ctl = a := by
   step_facts Ly
   unfold addLab revLab
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), update_at _ _ _ _ rfl]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), update_at _ _ _ _ rfl]
 
 theorem addLab_off (Ly : StepLay dim zB cB nL ctl r0 rec rc) (F : Nat → Bool) (a : Bool) {w : Nat}
     (hz : w < zB ∨ zB + nL ≤ w) (hwc : w ≠ ctl) : addLab zB cB nL ctl K F a w = F w := by
   step_facts Ly
   unfold addLab revLab
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), update_neq _ _ _ _ hwc]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), update_neq _ _ _ _ hwc]
 
 theorem cosetLab_off {F : Nat → Bool} (a : Bool) {w : Nat} (hz : w < zB ∨ zB + nL ≤ w) :
     cosetLab zB nL K F a w = F w := by
-  unfold cosetLab; rw [if_neg (by omega)]
+  unfold cosetLab; rw [ite_eq_right (by omega)]
 
 /-- the coset label's register holds the sum -/
 theorem zWord_cosetLab {F : Nat → Bool} (a : Bool) (hv : (if a then K else 0) + zWord zB nL F < 2 ^ nL) :
@@ -278,7 +278,7 @@ theorem zWord_cosetLab {F : Nat → Bool} (a : Bool) (hv : (if a then K else 0) 
   have e : zWord zB nL (cosetLab zB nL K F a) =
       bitWord (((if a then K else 0) + zWord zB nL F).testBit) nL :=
     FormalRV.QParamSpec.Hoare.bitWord_congr _ _ nL (fun j hj ↦ by
-      unfold cosetLab; rw [if_pos (by omega), Nat.add_sub_cancel_left])
+      unfold cosetLab; rw [ite_eq_left (by omega), Nat.add_sub_cancel_left])
   rw [e, FormalRV.QParamSpec.Hoare.bitWord_testBit_lt hv]
 
 /-- the comparator reads the added branch: its sign is `(−1)^a` -/
@@ -291,10 +291,10 @@ theorem cmpSign_coset {F : Nat → Bool} (hK0 : 0 < K) (hK2 : 2 * K ≤ 2 ^ nL)
   rw [cin, hX, zWord_cosetLab a hv, ← FormalRV.QParamSpec.BasisCarryTree.testBit_add_top _ _ _
     (by omega) hv]
   cases a
-  · rw [Nat.testBit_lt_two_pow (by simp only [Bool.false_eq_true, if_false]; omega)]
+  · rw [Nat.testBit_lt_two_pow (by simp only [Bool.false_eq_true, ite_false]; omega)]
     rfl
   · have e : 2 ^ nL - K + ((if true = true then K else 0) + zWord zB nL F) =
-        2 ^ nL + zWord zB nL F := by simp only [if_true]; omega
+        2 ^ nL + zWord zB nL F := by simp only [ite_true]; omega
     rw [e, Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow (by omega)]
     exact FormalRV.Shor.ProgramAdapters.CircPairRail.rzPhase_neg_pi_true
 
@@ -398,7 +398,7 @@ theorem step_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 :
     fun ρ ↦ by simp only [stepCom, restCom, c_eval_useq]
   have hb := fun a b ↦ branch_pair Ly hK0 hK2 hF hG hFu hGu rs hrs hrsZ hRa hrec hRc hFr hGr a b
   rw [e, embedU_H_outer dim ctl (by omega) F G]
-  simp only [hF.1, hG.1, Bool.false_eq_true, if_false, one_mul, c_eval_add, c_eval_smul,
+  simp only [hF.1, hG.1, Bool.false_eq_true, ite_false, one_mul, c_eval_add, c_eval_smul,
     FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_add, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
     hb, Fintype.sum_bool, smul_add]
   abel

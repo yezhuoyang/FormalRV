@@ -266,7 +266,7 @@ theorem output_cells (F : Nat) (c : Ctx) (v : String → Nat)
   have pp := HoareLoop1Contract.range_zero F c _ _ _ _ (vv "ppBase") vp
   simp only [outputTemplate, writerCells_tensor, HoareLoop4Window.work_cells F c v hv,
     HoareLoop4Window.addressBand, HoareLoop4Window.productBand, vz, pp, ac, re,
-    Nat.add_sub_cancel_left, outputCells, Bool.false_eq_true, if_false, if_true, Nat.add_zero]
+    Nat.add_sub_cancel_left, outputCells, Bool.false_eq_true, ite_false, ite_true, Nat.add_zero]
 
 theorem state_output_split (v : String → Nat) (a r : Nat) (p : Nat × Bool) :
     p ∈ HoareLoop4Window.state v r a 0 ↔

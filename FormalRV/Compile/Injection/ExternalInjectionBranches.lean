@@ -88,7 +88,7 @@ theorem corrected_branch_quantum {n : Type*} [Fintype n]
         ((if b then C else 1) * (projHalf B b * (projHalf A a * W)))) ρ := by
   rw [guard, (branch_records A B C first second h _ a b).1]
   cases a <;>
-    simp only [Bool.false_eq_true, if_false, if_true, gate, Matrix.one_mul] <;>
+    simp only [Bool.false_eq_true, ite_false, ite_true, gate, Matrix.one_mul] <;>
     rw [branch_quantum A B C hA hB first second initial _ b W ρ] <;>
     simp [EncodingIsometry.encodeDensity, Matrix.conjTranspose_mul, Matrix.mul_assoc]
 

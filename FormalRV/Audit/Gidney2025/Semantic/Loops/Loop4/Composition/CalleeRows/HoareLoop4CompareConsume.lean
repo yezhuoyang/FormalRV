@@ -74,7 +74,7 @@ theorem phase_value (v : String → Nat) (tanf : Nat → Nat) (sp : Nat → Bool
     HoareCompareConsume.phase (v "f" + 1) true (index v tanf sp acc res m1) =
       comparisonPhase (v "f" + 1) (t2 v tanf res) (accOut v tanf acc res) := by
   unfold HoareCompareConsume.phase index
-  simp only [if_true, HoareCompareCoherent.pack_mod _ _ _ (t2_lt v tanf res),
+  simp only [ite_true, HoareCompareCoherent.pack_mod _ _ _ (t2_lt v tanf res),
     HoareCompareCoherent.pack_shr _ _ _ (t2_lt v tanf res)]
 
 theorem compare_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)

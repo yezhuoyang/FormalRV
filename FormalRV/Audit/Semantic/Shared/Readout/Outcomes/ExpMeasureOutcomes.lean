@@ -54,7 +54,7 @@ theorem em_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (N CB : Nat)
   have hhi : SExpr.evalF de F c ((SExpr.var "cb").add emNE) = ((CB + N : Nat) : ℂ) :=
     evalF_add_nat de F c _ _ CB N hCB hNE
   simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec,
-    beq_self_eq_true, if_pos, valN_toN hCB, valN_toN hhi, Nat.add_sub_cancel_left,
+    beq_self_eq_true, ite_eq_left, valN_toN hCB, valN_toN hhi, Nat.add_sub_cancel_left,
     Nat.zero_add]
 
 /-! ## §2  ★★★★★★★★ the Born column, at an arbitrary block. -/
@@ -97,7 +97,7 @@ theorem specOutcomes_of_expMeasure (b : SpecBlock) (de : DefEnv) (F : Nat) (c : 
   have hval : ∀ i : Nat, i < N → emFold EW CB RB N f (CB + i) = Nat.testBit e i := by
     intro i hi
     have h := (emFold_bands EW CB RB N e f hEC hRC hER hE hR hC N (le_refl N) i hi).2.2
-    rwa [if_pos hi] at h
+    rwa [ite_eq_left hi] at h
   -- ★ the shared endgame, cited rather than re-derived.
   exact FormalRV.Audit.DeterministicOutcomes.specOutcomes_deterministic
     b de F c dim CB N e

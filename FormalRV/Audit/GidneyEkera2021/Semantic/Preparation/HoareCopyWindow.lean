@@ -92,7 +92,7 @@ theorem cascade_update_disjoint (src tgt w : Nat)
   by_cases hq : ∃ j, j < w ∧ q = tgt + j
   · obtain ⟨j, hj, rfl⟩ := hq
     rw [cascFold_at src tgt _ w j hj hdisj, cascFold_at src tgt _ w j hj hdisj]
-    simp only [ht j hj, hs j hj, if_false]
+    simp only [ht j hj, hs j hj, ite_false]
   · have hoff : ∀ i, i < w → q ≠ tgt + i := by
       intro i hi he
       exact hq ⟨i, hi, he⟩

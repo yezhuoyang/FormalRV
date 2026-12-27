@@ -113,7 +113,7 @@ theorem ampIn_value (Q : Inst) (F : Nat) (c : Ctx) (z s x k : Nat)
     evalF_var_any, hk, evalF_mul_any, evalF_sqrt_any, evalF_sqrt_any,
     valN_pow gDefs (F + 2) c _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg),
     valN_pow gDefs (F + 2) c _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw),
-    if_neg (two_pow_cast_ne Q.g)]
+    ite_eq_right (two_pow_cast_ne Q.g)]
   simp only [Nat.sub_zero, Complex.natCast_re, Qr_w, Qr_g]
   push_cast
   ring_nf
@@ -420,7 +420,7 @@ theorem pamp_zero (Q : Inst) (G : Geo Q) (α : Nat → ℂ) (i : Idx) :
     pamp Q α 0 0 i = α (i.1 + 2 ^ Q.dim * i.2.1) * amp (Qr Q i.2.1) 0 i.2.2.1 i.2.2.2 := by
   have hg1 : 1 ≤ (Qr Q i.2.1).g := by have := G.g2; simp only [Qr_g]; omega
   unfold pamp HoareQftMeasureSteps.preAmp
-  rw [if_pos (by rw [pow_zero]; exact Nat.mod_one _), HoareQftMeasureState.kickWord_zero _ hg1,
+  rw [ite_eq_left (by rw [pow_zero]; exact Nat.mod_one _), HoareQftMeasureState.kickWord_zero _ hg1,
     Nat.cast_zero,
     HoareQftMeasureState.ω_zero, one_mul]
 
@@ -459,7 +459,7 @@ theorem vec_out (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (r : Nat
   rw [Nat.sub_self, pow_zero, Finset.sum_eq_single_of_mem r (Finset.mem_range.mpr hr)
     (fun s hs hne ↦ Finset.sum_eq_zero (fun x _ ↦ Finset.sum_eq_zero (fun k _ ↦ by
       unfold camp
-      rw [if_neg (by rw [Nat.mod_eq_of_lt (Finset.mem_range.mp hs)]; exact hne), zero_smul])))]
+      rw [ite_eq_right (by rw [Nat.mod_eq_of_lt (Finset.mem_range.mp hs)]; exact hne), zero_smul])))]
   simp only [Finset.sum_range_one]
   have h1 := h.bind "z" (by decide) (z : ℂ)
   rw [HoareQftMeasureValues.sum_toVec _ _ _ _ _ _ _ (2 ^ Q.g)
@@ -476,7 +476,7 @@ theorem vec_out (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : QV Q c) (r : Nat
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ rfl, basis_out G F h2 z k r hr hz hk hr2,
     ampOut_value Q F _ z r k h2.g h2.dim hz hr2 hk]
   unfold camp
-  rw [if_pos (Nat.mod_eq_of_lt hr)]
+  rw [ite_eq_left (Nat.mod_eq_of_lt hr)]
   rfl
 
 /-! ### The named wires -/

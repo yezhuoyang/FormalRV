@@ -85,8 +85,8 @@ theorem val_split (n1 n2 dlog a b : Nat) (ha : a < 2 ^ n1) (hb : b < 2 ^ n2) :
     calc _ = ∑ i ∈ Finset.range n1, (fun j ↦ if a.testBit j then 2 ^ j else 0) (n1 - 1 - i) := by
           refine Finset.sum_congr rfl fun i hi ↦ ?_
           have hi' := Finset.mem_range.mp hi
-          rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ hra, if_pos hi',
-            FormalRV.QParamSpec.CorpusShor.testBit_revN _ _ _ hi', if_pos hi']
+          rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ hra, ite_eq_left hi',
+            FormalRV.QParamSpec.CorpusShor.testBit_revN _ _ _ hi', ite_eq_left hi']
       _ = a := by rw [Finset.sum_range_reflect (fun j ↦ if a.testBit j then 2 ^ j else 0) n1,
             sum_testBit, Nat.mod_eq_of_lt ha]
   have h2 : (∑ j ∈ Finset.range n2,
@@ -100,9 +100,9 @@ theorem val_split (n1 n2 dlog a b : Nat) (ha : a < 2 ^ n1) (hb : b < 2 ^ n2) :
           refine Finset.sum_congr rfl fun j hj ↦ ?_
           have hj' := Finset.mem_range.mp hj
           rw [Nat.add_comm (FormalRV.QParamSpec.CorpusShor.revN n1 a),
-            Nat.testBit_two_pow_mul_add _ hra, if_neg (show ¬ (n1 + j < n1) by omega),
+            Nat.testBit_two_pow_mul_add _ hra, ite_eq_right (show ¬ (n1 + j < n1) by omega),
             show n1 + j - n1 = j by omega, FormalRV.QParamSpec.CorpusShor.testBit_revN _ _ _ hj',
-            if_neg (show ¬ (n1 + j < n1) by omega)]
+            ite_eq_right (show ¬ (n1 + j < n1) by omega)]
           by_cases hb' : b.testBit (n2 - 1 - j) <;> simp [hb']
       _ = dlog * b := by
           rw [Finset.sum_range_reflect (fun i ↦ if b.testBit i then 2 ^ i else 0) n2,
@@ -153,8 +153,8 @@ theorem ptData_testBit (v : String → Nat) {x y : Nat} (hx : x < 2 ^ (v "nb" + 
   rw [e, Nat.testBit_two_pow_mul_add _ hy]
   split_ifs with h1 h2
   · rfl
-  · rw [Nat.testBit_two_pow_mul_add _ hx, if_pos (by omega)]
-  · rw [Nat.testBit_two_pow_mul_add _ hx, if_neg (by omega), Nat.testBit_two_pow]
+  · rw [Nat.testBit_two_pow_mul_add _ hx, ite_eq_left (by omega)]
+  · rw [Nat.testBit_two_pow_mul_add _ hx, ite_eq_right (by omega), Nat.testBit_two_pow]
     exact decide_eq_decide.mpr ⟨fun h ↦ by omega, fun h ↦ by omega⟩
 
 /-- **A point's data determines the point.** -/
@@ -166,14 +166,14 @@ theorem ptData_inj (v : String → Nat) {x y x' y' : Nat} (hx : x < 2 ^ (v "nb" 
   refine ⟨Nat.eq_of_testBit_eq fun w ↦ ?_, Nat.eq_of_testBit_eq fun w ↦ ?_⟩
   · by_cases hw : w < v "nb" + 1
     · have := hb (w + (v "nb" + 1))
-      simpa only [if_neg (show ¬ (w + (v "nb" + 1) < v "nb" + 1) by omega),
-        if_pos (show w + (v "nb" + 1) < 2 * (v "nb" + 1) by omega), Nat.add_sub_cancel] using this
+      simpa only [ite_eq_right (show ¬ (w + (v "nb" + 1) < v "nb" + 1) by omega),
+        ite_eq_left (show w + (v "nb" + 1) < 2 * (v "nb" + 1) by omega), Nat.add_sub_cancel] using this
     · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num)
         (by omega))), Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hx' (Nat.pow_le_pow_right
         (by norm_num) (by omega)))]
   · by_cases hw : w < v "nb" + 1
     · have := hb w
-      simpa only [if_pos hw] using this
+      simpa only [ite_eq_left hw] using this
     · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hy (Nat.pow_le_pow_right (by norm_num)
         (by omega))), Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hy' (Nat.pow_le_pow_right
         (by norm_num) (by omega)))]
@@ -195,30 +195,30 @@ theorem firstNx_pt (aenv : ArrEnv) (v : String → Nat) (a : Nat)
   by_cases hw : w < iqQ v
   · rw [regVal_testBit 0 _ hw, Nat.zero_add]
     unfold firstBits
-    rw [if_neg (show ¬ (iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1)) by omega)]
+    rw [ite_eq_right (show ¬ (iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1)) by omega)]
     simp only [Nat.testBit_mod_two_pow, Nat.testBit_two_pow, decide_eq_true hw,
       decide_eq_true hcQ, Bool.true_and, decide_true]
     by_cases h1 : w < v "nb"
-    · rw [if_neg (by omega), if_pos h1, if_pos (by omega),
+    · rw [ite_eq_right (by omega), ite_eq_left h1, ite_eq_left (by omega),
         decide_eq_false (show ¬ (iqCtl v = w) by omega)]
       simp
     · by_cases h3 : v "nb" + 1 ≤ w ∧ w < v "nb" + 1 + v "nb"
-      · rw [if_pos h3, if_neg (by omega), if_pos (by omega),
+      · rw [ite_eq_left h3, ite_eq_right (by omega), ite_eq_left (by omega),
           decide_eq_false (show ¬ (iqCtl v = w) by omega)]
         simp
-      · rw [if_neg h3, if_neg h1]
+      · rw [ite_eq_right h3, ite_eq_right h1]
         by_cases h4 : w < v "nb" + 1
-        · rw [if_pos h4, Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hty
+        · rw [ite_eq_left h4, Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hty
             (Nat.pow_le_pow_right (by norm_num) (by omega))),
             decide_eq_false (show ¬ (iqCtl v = w) by omega)]
         · by_cases h5 : w < 2 * (v "nb" + 1)
-          · rw [if_neg h4, if_pos h5, Nat.testBit_eq_false_of_lt (lt_of_lt_of_le htx
+          · rw [ite_eq_right h4, ite_eq_left h5, Nat.testBit_eq_false_of_lt (lt_of_lt_of_le htx
               (Nat.pow_le_pow_right (by norm_num) (by omega))),
               decide_eq_false (show ¬ (iqCtl v = w) by omega)]
-          · rw [if_neg h4, if_neg h5]
+          · rw [ite_eq_right h4, ite_eq_right h5]
             exact decide_eq_decide.mpr ⟨fun h ↦ h.symm, fun h ↦ h.symm⟩
   · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (regVal_lt _ _ _)
-      (Nat.pow_le_pow_right (by norm_num) (by omega))), if_neg (by omega), if_neg (by omega),
+      (Nat.pow_le_pow_right (by norm_num) (by omega))), ite_eq_right (by omega), ite_eq_right (by omega),
       decide_eq_false (by omega)]
 
 /-! ## The affine sum is the group law -/
@@ -290,15 +290,15 @@ def tabAddr (v : String → Nat) (i : Nat) : Nat :=
 theorem tab_index (v : String → Nat) {k a : Nat} (ha : a < 2 ^ iqWid v k) :
     tabWin v (iqOff v k + a) = k ∧ tabAddr v (iqOff v k + a) = a := by
   rcases k with _ | m
-  · simp only [iqWid, if_pos] at ha
-    simp only [tabWin, tabAddr, iqOff, Nat.zero_add, if_pos ha, and_self]
-  · simp only [iqWid, Nat.add_one_ne_zero, if_false] at ha
+  · simp only [iqWid, ite_eq_left] at ha
+    simp only [tabWin, tabAddr, iqOff, Nat.zero_add, ite_eq_left ha, and_self]
+  · simp only [iqWid, Nat.add_one_ne_zero, ite_false] at ha
     have hge : ¬ (2 ^ v "w0" + m * 2 ^ v "wWin" + a < 2 ^ v "w0") := by omega
     have e : 2 ^ v "w0" + m * 2 ^ v "wWin" + a - 2 ^ v "w0" = a + 2 ^ v "wWin" * m := by
       rw [Nat.mul_comm]; omega
     have hd : (a + 2 ^ v "wWin" * m) / 2 ^ v "wWin" = m := by
       rw [Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt ha, Nat.zero_add]
-    simp only [tabWin, tabAddr, iqOff, if_neg hge, e, hd, Nat.add_mul_mod_self_left,
+    simp only [tabWin, tabAddr, iqOff, ite_eq_right hge, e, hd, Nat.add_mul_mod_self_left,
       Nat.mod_eq_of_lt ha, and_self]
 
 /-- **The paper's masked tables** as arrays: entry `iqOff k + a` of `Tx` and `Ty` holds the

@@ -155,7 +155,7 @@ theorem condFrame_implements (env : Env) (band : Band)
   intro t _
   simp only [runBody, stmt, selectors_one, Kernel.apply, Kernel.branch, State.config]
   by_cases hb : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
-  · simp only [hb, logicalOf, hP, if_true]; rfl
+  · simp only [hb, logicalOf, hP, ite_true]; rfl
   · simp only [Bool.not_eq_true] at hb
     simp only [hb]; rfl
 

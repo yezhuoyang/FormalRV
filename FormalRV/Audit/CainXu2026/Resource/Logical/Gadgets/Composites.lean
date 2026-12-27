@@ -753,14 +753,14 @@ theorem cPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         simp [GPred.eval, nexpr_eval, hcE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_true cxGadgets aenv (f + 1) _ hp,
-          FormalRV.QParam.elab_X, maskCell, if_pos hb]
+          FormalRV.QParam.elab_X, maskCell, ite_eq_left hb]
       rfl
     · have hp : (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval
           (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = false := by
         simp [GPred.eval, nexpr_eval, hcE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_false cxGadgets aenv (f + 1) _ hp,
-          FormalRV.QParam.elab_skip, maskCell, if_neg hb]
+          FormalRV.QParam.elab_skip, maskCell, ite_eq_right hb]
       rfl
   have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
@@ -804,14 +804,14 @@ theorem cPrepMasked_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         simp [GPred.eval, nexpr_eval, hcE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_true cxGadgets aenv (f + 1) _ hp,
-          FormalRV.QParam.elab_CX, maskCell, if_pos hb]
+          FormalRV.QParam.elab_CX, maskCell, ite_eq_left hb]
       rfl
     · have hp : (GPred.testBit (GExpr.lit (cstE.eval eenv aenv)) (GExpr.var "i")).eval
           (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = false := by
         simp [GPred.eval, nexpr_eval, hcE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_false cxGadgets aenv (f + 1) _ hp,
-          FormalRV.QParam.elab_skip, maskCell, if_neg hb]
+          FormalRV.QParam.elab_skip, maskCell, ite_eq_right hb]
       rfl
   have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := cxGadgets) (aenv := aenv) eenv lenv (f + 2) hfind

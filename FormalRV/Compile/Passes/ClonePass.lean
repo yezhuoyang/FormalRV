@@ -212,7 +212,7 @@ theorem eval_rename (o : String → String) (leaf : LeafAlgebra α) (hleaf : Lea
               obtain ⟨hp, hb⟩ := h
               by_cases hl : g'.params.length = args.length
               · have hl' : g.params.length = args.length := by rw [← hp]; exact hl
-                simp only [ht, hs, hl, hl', if_true]
+                simp only [ht, hs, hl, hl', ite_true]
                 have hc : ctx'.called g' args m = ctx'.called g args m := by
                   simp [Context.called, hp]
                 rw [hc, hb]

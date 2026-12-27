@@ -65,11 +65,11 @@ theorem cf_aux_full_q_inv :
         show (if m = 0 then (p_prev, p_curr, q_prev, q_curr)
               else cf_aux_full k m (o%m) p_curr ((o/m)*p_curr + p_prev)
                                           q_curr ((o/m)*q_curr + q_prev)) = _
-        rw [if_neg h_m]
+        rw [ite_eq_right h_m]
       have h_eucl_unfold :
           euclidean_iter (k+1) o m = euclidean_iter k m (o % m) := by
         show (if m = 0 then (o, m) else euclidean_iter k m (o % m)) = _
-        rw [if_neg h_m]
+        rw [ite_eq_right h_m]
       rw [h_cf_unfold, h_eucl_unfold]
       rw [ih m (o % m) p_curr ((o/m)*p_curr + p_prev) q_curr ((o/m)*q_curr + q_prev)]
       -- Goal: ((o/m)*q_curr + q_prev) * m + q_curr * (o%m) = q_curr * o + q_prev * m.
@@ -110,7 +110,7 @@ theorem eucl_iter_fib_bound :
       -- Unfold eucl_iter (j'+1) using m > 0.
       have h_unfold : euclidean_iter (j' + 1) o m = euclidean_iter j' m (o % m) := by
         show (if m = 0 then (o, m) else euclidean_iter j' m (o % m)) = _
-        rw [if_neg h_m_pos.ne']
+        rw [ite_eq_right h_m_pos.ne']
       rw [h_unfold] at h_term
       by_cases h_om_zero : o % m = 0
       · -- o%m = 0: only consistent with j' = 0 by minimality.
@@ -124,7 +124,7 @@ theorem eucl_iter_fib_bound :
           have h_min_1 := h_min 1 (by omega)
           have h_eucl_1 : euclidean_iter 1 o m = (m, 0) := by
             show (if m = 0 then (o, m) else euclidean_iter 0 m (o % m)) = _
-            rw [if_neg h_m_pos.ne', h_om_zero]; rfl
+            rw [ite_eq_right h_m_pos.ne', h_om_zero]; rfl
           rw [h_eucl_1] at h_min_1
           exact h_min_1 rfl
       · -- o%m > 0.
@@ -136,7 +136,7 @@ theorem eucl_iter_fib_bound :
           have h_shift : euclidean_iter j'' m (o % m) = euclidean_iter (j'' + 1) o m := by
             symm
             show (if m = 0 then (o, m) else euclidean_iter j'' m (o % m)) = _
-            rw [if_neg h_m_pos.ne']
+            rw [ite_eq_right h_m_pos.ne']
           rw [h_shift]
           exact h_min (j'' + 1) (by omega)
         -- IH at o%m: Fib(j' + 1) ≤ o%m.
@@ -153,7 +153,7 @@ theorem eucl_iter_fib_bound :
               = euclidean_iter j'' (o % m) (m % (o % m)) := by
             show (if (o % m) = 0 then (m, o%m) else
                   euclidean_iter j'' (o % m) (m % (o % m))) = _
-            rw [if_neg h_om_zero]
+            rw [ite_eq_right h_om_zero]
           rw [h_unfold_2] at h_term
           by_cases h_mm_zero : m % (o % m) = 0
           · -- m%(o%m) = 0: only consistent with j'' = 0 by minimality at level 2.
@@ -168,7 +168,7 @@ theorem eucl_iter_fib_bound :
               have h_eucl_1 : euclidean_iter 1 m (o % m) = (o % m, m % (o % m)) := by
                 show (if (o%m) = 0 then (m, o%m)
                       else euclidean_iter 0 (o % m) (m % (o % m))) = _
-                rw [if_neg h_om_zero]; rfl
+                rw [ite_eq_right h_om_zero]; rfl
               rw [h_eucl_1] at h_min_1
               exact h_min_1 h_mm_zero
           · -- m%(o%m) > 0. Apply IH at m%(o%m) < m.
@@ -184,7 +184,7 @@ theorem eucl_iter_fib_bound :
                 symm
                 show (if (o % m) = 0 then (m, o%m)
                       else euclidean_iter j''' (o % m) (m % (o % m))) = _
-                rw [if_neg h_om_zero]
+                rw [ite_eq_right h_om_zero]
               rw [h_shift_2]
               exact h_min_shift (j''' + 1) (by omega)
             -- IH at m%(o%m): Fib(j''+1) ≤ m%(o%m).
@@ -256,7 +256,7 @@ theorem eucl_iter_gcd_preserved :
       rw [h_eq]
     · have h_eq : euclidean_iter (d + 1) o m = euclidean_iter d m (o % m) := by
         show (if m = 0 then (o, m) else euclidean_iter d m (o % m)) = _
-        rw [if_neg h_m]
+        rw [ite_eq_right h_m]
       rw [h_eq, ih m (o % m)]
       -- Goal: gcd m (o%m) = gcd o m.
       rw [Nat.gcd_comm m (o % m), Nat.gcd_comm o m]
@@ -314,7 +314,7 @@ theorem euclidean_iter_succ_first_eq_prev_second :
     -- (eucl_iter 1 o m).1 = m, (eucl_iter 0 o m).2 = m.
     have h_eq : euclidean_iter 1 o m = euclidean_iter 0 m (o % m) := by
       show (if m = 0 then (o, m) else euclidean_iter 0 m (o % m)) = _
-      rw [if_neg h_m_pos.ne']
+      rw [ite_eq_right h_m_pos.ne']
     rw [h_eq]
     rfl
   | succ d ih =>
@@ -330,11 +330,11 @@ theorem euclidean_iter_succ_first_eq_prev_second :
     · -- m > 0. Unfold: (eucl_iter (d+1) o m) = (eucl_iter d m (o%m)).
       have h_eq_d1 : euclidean_iter (d + 1) o m = euclidean_iter d m (o % m) := by
         show (if m = 0 then (o, m) else euclidean_iter d m (o % m)) = _
-        rw [if_neg h_m]
+        rw [ite_eq_right h_m]
       have h_eq_d2 : euclidean_iter (d + 1 + 1) o m
                    = euclidean_iter (d + 1) m (o % m) := by
         show (if m = 0 then (o, m) else euclidean_iter (d + 1) m (o % m)) = _
-        rw [if_neg h_m]
+        rw [ite_eq_right h_m]
       rw [h_eq_d2, h_eq_d1]
       rw [h_eq_d1] at h_pos
       exact ih m (o % m) h_pos

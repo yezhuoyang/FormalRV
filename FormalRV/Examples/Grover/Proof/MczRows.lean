@@ -462,8 +462,8 @@ theorem gr_grvMcz_value (F : Nat) (c : Ctx) (n j : Nat)
         valN_var grDefs F c2 "x" j hc2x, valN_var grDefs F c2 "s" (2^n-1) hc2s]
     refine valN_iteCmp_eq grDefs F _ _ _ _ _ j (2^n-1) (if j = 2^n - 1 then 1 else 0)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
-    · intro h; rw [if_pos h]; exact evalF_lit_any _ _ _ _
-    · intro h; rw [if_neg h]; exact evalF_lit_any _ _ _ _
+    · intro h; rw [ite_eq_left h]; exact evalF_lit_any _ _ _ _
+    · intro h; rw [ite_eq_right h]; exact evalF_lit_any _ _ _ _
   rw [evalF_sub_any, evalF_mul_any, evalF_mul_any, gr_evalF_amp, gr_evalF_amp, hD,
       valN_var grDefs (F+1) c2 "x" j hc2x, valN_var grDefs (F+1) c2 "s" (2^n-1) hc2s,
       evalF_lit_any, toN_natCast, toN_natCast, hc2a]
@@ -525,8 +525,8 @@ theorem mczMat_on_input_band (dim m0 anc j : Nat)
   rw [mcz_mat_act dim m0 anc hanc (by omega)
         (writeBits (strideWires 0 1 (m0+3)) j (fun _ => false)), htop, hbot]
   by_cases hje : j = 2^(m0+3) - 1
-  · rw [if_pos ((mcz_sign_iff m0 j hjlt).mpr hje), if_pos hje]
-  · rw [if_neg (fun h => hje ((mcz_sign_iff m0 j hjlt).mp h)), if_neg hje]
+  · rw [ite_eq_left ((mcz_sign_iff m0 j hjlt).mpr hje), ite_eq_left hje]
+  · rw [ite_eq_right (fun h => hje ((mcz_sign_iff m0 j hjlt).mp h)), ite_eq_right hje]
 
 /-- ANTI-VACUITY: the sign really IS `-1` somewhere, so `mczMat` is not the identity and
     the row is not a fixed-point claim. -/
@@ -537,7 +537,7 @@ theorem mczMat_is_not_the_identity (dim m0 anc : Nat)
       = (-1 : ℂ)
         • f_to_vec dim (writeBits (strideWires 0 1 (m0+3)) (2^(m0+3)-1) (fun _ => false)) := by
   have h1 : 1 ≤ 2^(m0+3) := Nat.one_le_two_pow
-  rw [mczMat_on_input_band dim m0 anc (2^(m0+3)-1) hanc hdim (by omega), if_pos rfl]
+  rw [mczMat_on_input_band dim m0 anc (2^(m0+3)-1) hanc hdim (by omega), ite_eq_left rfl]
 
 /-- ANTI-VACUITY on the SPEC side: the parsed `ensures` amplitude really is the NEGATION of
     the `assumes` amplitude at the marked word — `grvMcz` is not the identity either. -/
@@ -547,7 +547,7 @@ theorem grvMcz_flips_the_marked_amplitude (F : Nat) (c : Ctx) (n : Nat)
     SExpr.evalF grDefs (F+3) c
         (SExpr.appFun "grvMcz" [SExpr.var "n", SExpr.var "α"] (SExpr.var "x"))
       = -(c.lookupAmp "α" (2^n - 1)) := by
-  rw [gr_grvMcz_value F c n (2^n - 1) hn hx, if_pos rfl]
+  rw [gr_grvMcz_value F c n (2^n - 1) hn hx, ite_eq_left rfl]
   push_cast
   ring
 
@@ -598,10 +598,10 @@ theorem mcz_branch (F : Nat) (dim m0 anc j : Nat) (cx : Ctx)
   rw [gr_evalF_amp, valN_var grDefs (F+3) cx "x" j hcxx, toN_natCast,
       gr_grvMcz_value F cx (m0+3) j hcxn hcxx]
   by_cases hje : j = 2^(m0+3) - 1
-  · rw [if_pos hje, if_pos hje, hje]
+  · rw [ite_eq_left hje, ite_eq_left hje, hje]
     push_cast
     ring
-  · rw [if_neg hje, if_neg hje]
+  · rw [ite_eq_right hje, ite_eq_right hje]
     push_cast
     ring
 
@@ -774,10 +774,10 @@ theorem mcz_branch_n2 (F : Nat) (dim anc j : Nat) (cx : Ctx)
   rw [gr_evalF_amp, valN_var grDefs (F+3) cx "x" j hcxx, toN_natCast,
       gr_grvMcz_value F cx 2 j hcxn hcxx]
   by_cases hje : j = 2^2 - 1
-  · rw [if_pos ((mcz_sign_iff2 j hjlt).mpr hje), if_pos hje, hje]
+  · rw [ite_eq_left ((mcz_sign_iff2 j hjlt).mpr hje), ite_eq_left hje, hje]
     push_cast
     ring
-  · rw [if_neg (fun h => hje ((mcz_sign_iff2 j hjlt).mp h)), if_neg hje]
+  · rw [ite_eq_right (fun h => hje ((mcz_sign_iff2 j hjlt).mp h)), ite_eq_right hje]
     push_cast
     ring
 

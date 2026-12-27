@@ -142,9 +142,9 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
       have hCsplit : (if p.eval env aenv then a.toBaseCom aenv dim env off
             else b.toBaseCom aenv dim env off) = some C := hC
       by_cases hp : p.eval env aenv
-      · rw [if_pos hp] at hCsplit
+      · rw [ite_eq_left hp] at hCsplit
         exact iha hf.1 env off (by simpa [wireOK, hp] using hw) C hCsplit
-      · rw [if_neg hp] at hCsplit
+      · rw [ite_eq_right hp] at hCsplit
         exact ihb hf.2 env off (by simpa [wireOK, hp] using hw) C hCsplit
   | seq a b iha ihb =>
       intro hlr env off hw C hC
@@ -198,10 +198,10 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
       cases hC
       refine comOK_foldl _ (List.range _) Com.cskip .cskip (fun k hk => ?_)
       by_cases hq : q.eval ((v, k) :: env) aenv = true
-      · rw [if_pos hq]
+      · rw [ite_eq_left hq]
         have hwk := hw k (List.mem_range.mp hk) hq
         exact .meas hwk.1 (ih hlb _ off hwk.2 _ (hcell k)) .cskip
-      · rw [if_neg hq]; exact .cskip
+      · rw [ite_eq_right hq]; exact .cskip
   | forRangeDown v hi b ih =>
       intro hlr env off hw C hC
       have hfb : lowerReady b = true := by

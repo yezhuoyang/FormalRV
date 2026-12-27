@@ -102,7 +102,7 @@ theorem scopeL_quarterX (genv : PPMGadgetEnv) (F bb : Nat) (am : AMap) (a m0 m1 
     frame_inline genv (F + 16) (.lit (bb + 1)) [] r.axis hq
   cases hn : r.neg <;>
     simp only [qxList, hn, List.cons_append, List.nil_append,
-      List.append_nil, if_true, if_false, Bool.false_eq_true, scopeL_cons genv _ _ e1,
+      List.append_nil, ite_true, ite_false, Bool.false_eq_true, scopeL_cons genv _ _ e1,
       scopeL_cons genv _ _ e2, scopeL_cons genv _ _ e3, scopeL_cons genv _ _ e4,
       scopeL_cons genv _ _ e5, scopeL_cons genv _ _ e6, scopeL_nil, Option.map_some]
 
@@ -150,18 +150,18 @@ theorem quarterX_allocated (m0 m1 : GExpr) (hm : m0 ≠ m1) (r : RotSym) :
     (by simp [NamedQuarterAllocation.after])
   cases hn : r.neg with
   | true =>
-    simpa only [qxList, hn, if_true, List.append_nil,
+    simpa only [qxList, hn, ite_true, List.append_nil,
       QParamPPMAST.seqAll, signedQuarterX, quarterXCom,
       afterPrep, NamedQuarterAllocation.afterJoint, NamedQuarterAllocation.after,
       nexpr_eval] using hp.app (hj.app (hx.app (h0.app h1)))
   | false =>
     have hf := frame_allocated cfg (NamedQuarterAllocation.after cfg st m0 m1) ae dim env r.axis
     have h := hp.app (hj.app (hx.app (h0.app (h1.app hf))))
-    simp only [qxList, hn, Bool.false_eq_true, if_false, List.cons_append,
+    simp only [qxList, hn, Bool.false_eq_true, ite_false, List.cons_append,
       List.nil_append, QParamPPMAST.seqAll]
     apply h.congr
     intro ρ
-    simpa only [signedQuarterX, hn, Bool.false_eq_true, if_false,
+    simpa only [signedQuarterX, hn, Bool.false_eq_true, ite_false,
       quarterXCom, afterPrep, NamedQuarterAllocation.afterJoint, NamedQuarterAllocation.after,
       nexpr_eval] using NamedQuarterAllocation.append_frame_channel _ _ _ _ _ _ ρ
 
@@ -347,12 +347,12 @@ theorem rotsSound_quarterX (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rma
     have hgn : (groundRot env ae r).neg = r.neg := rfl
     cases hn : r.neg with
     | true =>
-      simp only [signedQuarterX, hgn, hn, if_true, quarterXCom_eq, nexpr_eval, ← hPd]
+      simp only [signedQuarterX, hgn, hn, ite_true, quarterXCom_eq, nexpr_eval, ← hPd]
       exact quarterXCommand_channel dim A M rr _ _ P hres hPd' hPv (hnot A (by omega))
         (hnot M (by omega)) (hnot rr (by omega)) (hnot _ (by omega)) (hnot _ (by omega)) _ hF ρ
         hclean
     | false =>
-      simp only [signedQuarterX, hgn, hn, Bool.false_eq_true, if_false, quarterXCom_eq, nexpr_eval,
+      simp only [signedQuarterX, hgn, hn, Bool.false_eq_true, ite_false, quarterXCom_eq, nexpr_eval,
         ← hPd]
       exact quarterXCommand_frame_channel dim A M rr _ _ P hres hPd' hPv (hnot A (by omega))
         (hnot M (by omega)) (hnot rr (by omega)) (hnot _ (by omega)) (hnot _ (by omega)) _ hF ρ

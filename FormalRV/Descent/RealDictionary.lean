@@ -382,7 +382,7 @@ theorem revPerm_ne_one (n : Nat) (hn : 2 ≤ n) : revPerm n ≠ (1 : Square n) :
         (Nat.pow_le_pow_right (by norm_num) (by omega : 1 ≤ n - 1 - 0)))
     rw [show ((⟨1, h1⟩ : Fin (2 ^ n)) : Nat) = 1 from rfl, hzero] at hb
     exact absurd hb (by decide)
-  rw [if_neg hne] at hentry
+  rw [ite_eq_right hne] at hentry
   exact zero_ne_one hentry
 
 /-! ## §6. Gates. -/

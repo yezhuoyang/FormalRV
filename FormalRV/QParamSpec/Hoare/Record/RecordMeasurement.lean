@@ -39,7 +39,7 @@ theorem meas_as_branches {dim q : Nat} {A B : BaseCom dim}
     branch dim q 1 m (c_eval (if m.val = 0 then B else A) rho)
   rw [Fin.sum_univ_two]
   simp only [Fin.val_zero, Fin.val_one, ite_true,
-    if_neg (by decide : (1 : Nat) ≠ 0)]
+    ite_eq_right (by decide : (1 : Nat) ≠ 0)]
   rw [branch_one_commute hb, branch_one_commute ha]
   simp only [branch, projector_one]
   exact add_comm

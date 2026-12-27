@@ -54,12 +54,12 @@ theorem lookup_sound (accepted : resolve reg index exports = some (.bits .cRec b
     unfold resolve at accepted
     unfold groundLookup
     split at accepted <;> rename_i register
-    · rw [if_pos register]
+    · rw [ite_eq_left register]
       exact ih accepted
-    · rw [if_neg register]
+    · rw [ite_eq_right register]
       split at accepted <;> rename_i opaqueCase
       · simp at accepted
-      · rw [if_neg opaqueCase]
+      · rw [ite_eq_right opaqueCase]
         cases hc : NativePlanOperands.compare e.source index with
         | same law =>
           simp only [hc] at accepted

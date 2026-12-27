@@ -98,7 +98,7 @@ theorem channel (v : String → Nat) (h : Geometry v) (x : Nat) {I : Type}
     h.separated (f i) (f j) (hc i hi) (hc j hj) _ rfl]
   have he : ∀ k < v "W", f i (v "base" + v "stride" * k) =
       f j (v "base" + v "stride" * k) := fun k hk ↦ (hx i hi k hk).trans (hx j hj k hk).symm
-  simp only [if_pos he, one_smul]
+  simp only [ite_eq_left he, one_smul]
 
 #verify_clean channel
 end FormalRV.Audit.Gidney2025.HoareMzSpectatorFamily

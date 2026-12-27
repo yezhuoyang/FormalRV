@@ -60,12 +60,12 @@ theorem output_action (dim off bits cb : Nat) (f : Nat → Bool) (hw : 1 ≤ bit
       simpa only [Nat.add_assoc] using (final_carry off (bits - 1) f clean i (by omega)).symm
   rw [final_rest off (bits - 1) f clean q (fun i hi ↦ by omega)]
   unfold labOut labIn
-  rw [if_neg hd]
+  rw [ite_eq_right hd]
   by_cases hm : cb ≤ q ∧ q < cb + ((bits + 1) - 1)
-  · rw [if_pos hm]
+  · rw [ite_eq_left hm]
     obtain ⟨i, hi, rfl⟩ : ∃ i < bits, q = cb + i := ⟨q - cb, by omega, by omega⟩
     exact (hr i hi).symm
-  · rw [if_neg hm, testBit_bitWord f dim q hq]
+  · rw [ite_eq_right hm, testBit_bitWord f dim q hq]
 
 theorem row_on_action (F : Nat) (c : Ctx) (dim off bits cb : Nat)
     (hv : Values c dim off bits cb) (h : LayoutAt dim off bits cb)
@@ -114,9 +114,9 @@ theorem row_on_action_pair (F : Nat) (c : Ctx) (dim off bits cb : Nat)
   have hr (a : Bool → ℂ) : forgetRest dim rs (c_eval C (ik a * (ik a)ᴴ)) =
       forgetRest dim rs (ok a * (ok a)ᴴ) := by
     have step := row_on_action F c dim off bits cb hv h Finset.univ a lab
-      (fun b _ ↦ by cases b <;> simp only [lab, Bool.false_eq_true, if_false, if_true]
+      (fun b _ ↦ by cases b <;> simp only [lab, Bool.false_eq_true, ite_false, ite_true]
                     <;> assumption)
-      (fun b _ ↦ by cases b <;> simp only [lab, Bool.false_eq_true, if_false, if_true]
+      (fun b _ ↦ by cases b <;> simp only [lab, Bool.false_eq_true, ite_false, ite_true]
                     <;> assumption) rs hcover C row
     simpa only [superOf_eq_ket, ik, ok, LinearMap.sum_apply, LinearMap.smulRight_apply,
       LinearMap.proj_apply] using step

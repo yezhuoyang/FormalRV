@@ -236,10 +236,10 @@ theorem lowPow_value (de : DefEnv) (hd : GCTreeDefs de) (j : Nat) :
       refine valN_iteCmp_eq de (F + (K + 1)) cc _ _ _ _ (j % 2 ^ (K + 1)) 0 (lowPowN j (K + 1))
         (hmod _) (evalF_lit_any _ _ _ _) ?_ ?_
       · intro h0
-        rw [show lowPowN j (K + 1) = K + 1 from by simp only [lowPowN, h0, if_true]]
+        rw [show lowPowN j (K + 1) = K + 1 from by simp only [lowPowN, h0, ite_true]]
         exact hsucc _
       · intro hne
-        rw [show lowPowN j (K + 1) = lowPowN j K from by simp only [lowPowN, hne, if_false]]
+        rw [show lowPowN j (K + 1) = lowPowN j K from by simp only [lowPowN, hne, ite_false]]
         exact hrec
 
 theorem lowPowN_le (j : Nat) : ∀ e, lowPowN j e ≤ e
@@ -296,7 +296,7 @@ theorem gTreeBit_value (de : DefEnv) (hd : GCTreeDefs de) (L n pv gv j : Nat) (h
   refine valN_iteCmp_eq de (F + n + L + 2) cc _ _ _ _ j 0 (boolN (gTreeBitB L pv gv j))
     (hvj _) (evalF_lit_any _ _ _ _) ?_ ?_
   · intro h0
-    rw [show gTreeBitB L pv gv j = false from by simp only [gTreeBitB, h0, if_true]]
+    rw [show gTreeBitB L pv gv j = false from by simp only [gTreeBitB, h0, ite_true]]
     exact evalF_lit_any _ _ _ _
   intro hne
   have hj1 : 1 ≤ j := Nat.pos_of_ne_zero hne
@@ -316,7 +316,7 @@ theorem gTreeBit_value (de : DefEnv) (hd : GCTreeDefs de) (L n pv gv j : Nat) (h
   have hle : 2 ^ lowPowN j L ≤ n := le_trans (two_pow_lowPowN_le j L hj1) hj
   have hF : F + n + L + 2 = (F + n + L + 1 - 2 ^ lowPowN j L) + (2 ^ lowPowN j L + 1) := by omega
   rw [show gTreeBitB L pv gv j = gSpan pv gv (j - 2 ^ lowPowN j L) (2 ^ lowPowN j L) from by
-    simp only [gTreeBitB, hne, if_false], hF]
+    simp only [gTreeBitB, hne, ite_false], hF]
   exact gBlock_value de hd pv gv (j - 2 ^ lowPowN j L) (2 ^ lowPowN j L)
     (F + n + L + 1 - 2 ^ lowPowN j L) cc _ _ _ _ (hwidth _ (by omega)) (hvp _) (hvg _)
     (hoff _ (by omega))
@@ -388,7 +388,7 @@ theorem cTreeBit_value (de : DefEnv) (hd : GCTreeDefs de) (s n pv gv j : Nat) (h
   refine valN_iteCmp_eq de (F + 2 * n + 3) cc _ _ _ _ j 0 (boolN (cTreeBitB s n pv gv j))
     (hvj _) (evalF_lit_any _ _ _ _) ?_ ?_
   · intro h0
-    rw [show cTreeBitB s n pv gv j = false from by simp only [cTreeBitB, h0, if_true]]
+    rw [show cTreeBitB s n pv gv j = false from by simp only [cTreeBitB, h0, ite_true]]
     exact evalF_lit_any _ _ _ _
   intro hne
   have hlow : SExpr.evalF de (F + 2 * n + 3) cc (SExpr.app "lowPow" [.var "n", .var "j"])
@@ -399,12 +399,12 @@ theorem cTreeBit_value (de : DefEnv) (hd : GCTreeDefs de) (s n pv gv j : Nat) (h
     (evalF_add_nat _ _ _ _ _ _ _ hlow (evalF_lit_any _ _ _ _)) (hvs _) ?_ ?_
   · intro hle
     rw [show cTreeBitB s n pv gv j = gTreeBitB n pv gv j from by
-      simp only [cTreeBitB, hne, if_false, hle, if_true]]
+      simp only [cTreeBitB, hne, ite_false, hle, ite_true]]
     have := gTreeBit_value de hd n n pv gv j hj F cc _ _ _ _ (hvn _) (hvp _) (hvg _) (hvj _)
     rwa [show F + n + n + 3 = F + 2 * n + 3 from by omega] at this
   · intro hgt
     rw [show cTreeBitB s n pv gv j = gSpan pv gv 0 j from by
-      simp only [cTreeBitB, hne, if_false, hgt]]
+      simp only [cTreeBitB, hne, ite_false, hgt]]
     have hF : F + 2 * n + 3 = (F + 2 * n + 2 - j) + (j + 1) := by omega
     rw [hF]
     exact gBlock_value de hd pv gv 0 j (F + 2 * n + 2 - j) cc _ _ _ _ (hvj _) (hvp _) (hvg _)

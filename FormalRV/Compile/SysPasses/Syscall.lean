@@ -195,7 +195,7 @@ theorem step_mono {s t : St} (hle : Le s t) (o : Op) {s' : St} (h : step s o = s
       split at h
       · exact absurd h (by simp)
       · rename_i hc
-        rw [if_neg hc]
+        rw [ite_eq_right hc]
         simp only [Option.some.injEq] at h
         subst h
         exact ⟨_, rfl, ⟨rfl, keepGroup_mono g hr⟩⟩
@@ -204,7 +204,7 @@ theorem step_mono {s t : St} (hle : Le s t) (o : Op) {s' : St} (h : step s o = s
       rw [← hl]
       split at h
       · rename_i hc
-        rw [if_pos hc]
+        rw [ite_eq_left hc]
         simp only [Option.some.injEq] at h
         subst h
         exact ⟨_, rfl, ⟨rfl, keepGroup_mono g hr⟩⟩
@@ -214,7 +214,7 @@ theorem step_mono {s t : St} (hle : Le s t) (o : Op) {s' : St} (h : step s o = s
       rw [← hl]
       split at h
       · rename_i hc
-        rw [if_pos hc]
+        rw [ite_eq_left hc]
         simp only [Option.some.injEq] at h
         subst h
         exact ⟨_, rfl, ⟨rfl, Finset.insert_subset_insert _ (keepRoutes_mono qs hr)⟩⟩
@@ -226,7 +226,7 @@ theorem step_mono {s t : St} (hle : Le s t) (o : Op) {s' : St} (h : step s o = s
       · rename_i hc
         simp only [Option.some.injEq] at h
         subst h
-        rw [if_pos ⟨hc.1, hc.2.1, hr hc.2.2.1, hc.2.2.2⟩]
+        rw [ite_eq_left ⟨hc.1, hc.2.1, hr hc.2.2.1, hc.2.2.2⟩]
         exact ⟨t, rfl, ⟨hl, hr⟩⟩
       · exact absurd h (by simp)
   | use qs =>
@@ -234,7 +234,7 @@ theorem step_mono {s t : St} (hle : Le s t) (o : Op) {s' : St} (h : step s o = s
       rw [← hl]
       split at h
       · rename_i hc
-        rw [if_pos hc]
+        rw [ite_eq_left hc]
         simp only [Option.some.injEq] at h
         subst h
         exact ⟨t, rfl, ⟨hl, hr⟩⟩
@@ -244,7 +244,7 @@ theorem step_mono {s t : St} (hle : Le s t) (o : Op) {s' : St} (h : step s o = s
       rw [← hl]
       split at h
       · rename_i hc
-        rw [if_pos hc]
+        rw [ite_eq_left hc]
         simp only [Option.some.injEq] at h
         subst h
         exact ⟨_, rfl, ⟨rfl, keepGroup_mono w hr⟩⟩
@@ -258,7 +258,7 @@ theorem step_mono {s t : St} (hle : Le s t) (o : Op) {s' : St} (h : step s o = s
       rw [← hl]
       split at h
       · rename_i hc
-        rw [if_pos hc]
+        rw [ite_eq_left hc]
         simp only [Option.some.injEq] at h
         subst h
         exact ⟨_, rfl, ⟨rfl, Finset.empty_subset _⟩⟩

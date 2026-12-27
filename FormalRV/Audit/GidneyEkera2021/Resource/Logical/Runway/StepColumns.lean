@@ -50,7 +50,7 @@ qparmspec_def rsUnfold1 from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 theorem popcN_all_ones (n : Nat) : popcN (2 ^ n - 1) n = n := by
   unfold popcN
   rw [Finset.sum_congr rfl (fun k hk ↦ by
-    rw [Nat.testBit_two_pow_sub_one, decide_eq_true (Finset.mem_range.mp hk), if_pos rfl])]
+    rw [Nat.testBit_two_pow_sub_one, decide_eq_true (Finset.mem_range.mp hk), ite_eq_left rfl])]
   simp
 
 /-! ### Evaluating the resource defines -/

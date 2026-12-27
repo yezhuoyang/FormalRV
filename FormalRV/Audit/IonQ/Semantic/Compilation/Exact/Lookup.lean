@@ -71,14 +71,14 @@ theorem ite_cx_inv {gs : GadgetEnv} {env : VarEnv} {p : GPred} {a t : GExpr} {A 
   have h' := GAt.ite_iff.mp h
   by_cases hp : p.eval env ae = true
   · rw [hp] at h'
-    simp only [if_true] at h'
+    simp only [ite_true] at h'
     have e := GAt.toBaseCom_of_check (by simp [check, ha, ht, hat]) h'
     simp [Circ.toBaseCom] at e
-    rw [if_pos hp, ← e]
+    rw [ite_eq_left hp, ← e]
   · have hp' : p.eval env ae = false := by simpa using hp
     rw [hp'] at h'
-    simp only [Bool.false_eq_true, if_false] at h'
-    rw [if_neg hp, h'.skip_inv]
+    simp only [Bool.false_eq_true, ite_false] at h'
+    rw [ite_eq_right hp, h'.skip_inv]
 
 /-! ## Words -/
 
@@ -151,7 +151,7 @@ theorem leaf_computes {n o1 o2 ctl : Nat} (hctl : ctl < dim) (ho1 : o1 + n ≤ d
       intro _
       refine Computes.skip.relabel (fun _ h ↦ h) fun _ ↦ Or.inr ⟨(), fun f _ ↦ ⟨rfl, fun w _ ↦ ?_⟩⟩
       simp only [xorWord]
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   | succ m ih =>
       intro hm
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, hX m (by omega)]
@@ -163,13 +163,13 @@ theorem leaf_computes {n o1 o2 ctl : Nat} (hctl : ctl < dim) (ho1 : o1 + n ≤ d
         fun _ ↦ Or.inr ⟨(), fun f _ ↦ ⟨by simp, fun w _ ↦ ?_⟩⟩
       have g_ctl : xorWord (f ctl) o1 o2 m m tx ty f ctl = f ctl := by
         simp only [xorWord]
-        rw [if_neg (by omega), if_neg (by omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       have g_1 : xorWord (f ctl) o1 o2 m m tx ty f (o1 + m) = f (o1 + m) := by
         simp only [xorWord]
-        rw [if_neg (by omega), if_neg (by omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       have g_2 : xorWord (f ctl) o1 o2 m m tx ty f (o2 + m) = f (o2 + m) := by
         simp only [xorWord]
-        rw [if_neg (by omega), if_neg (by omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       show update (update (xorWord (f ctl) o1 o2 m m tx ty f) (o1 + m) _) (o2 + m) _ w = _
       rw [g_1, g_ctl, update_neq _ _ _ _ (by omega : o2 + m ≠ o1 + m),
         update_neq _ _ _ _ (by omega : ctl ≠ o1 + m), g_2, g_ctl]
@@ -177,13 +177,13 @@ theorem leaf_computes {n o1 o2 ctl : Nat} (hctl : ctl < dim) (ho1 : o1 + n ≤ d
       · subst hw2
         rw [update_eq]
         simp only [xorWord]
-        rw [if_neg (by omega), if_pos (by omega), Nat.add_sub_cancel_left]
+        rw [ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel_left]
       · rw [update_neq _ _ _ _ hw2]
         by_cases hw1 : w = o1 + m
         · subst hw1
           rw [update_eq]
           simp only [xorWord]
-          rw [if_pos (by omega), Nat.add_sub_cancel_left]
+          rw [ite_eq_left (by omega), Nat.add_sub_cancel_left]
         · rw [update_neq _ _ _ _ hw1]
           simp only [xorWord]
           split_ifs <;> first | rfl | omega
@@ -226,7 +226,7 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
         (GPred.nonzero (Symbolic.NExpr.var "d")) = false := by
       simp [GPred.eval, nexpr_eval]
     rw [hp] at hC1
-    simp only [Bool.false_eq_true, if_false] at hC1
+    simp only [Bool.false_eq_true, ite_false] at hC1
     obtain ⟨X, hX, rfl⟩ := GAt.forRange_iff.mp hC1
     have hn0 : (Symbolic.NExpr.var "n").eval
         (["d", "n", "addrB", "ancB", "o1", "o2", "ctl", "base", "tOff", "cb"].zip
@@ -254,7 +254,7 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
     refine (leaf_computes (by omega) (by omega) (by omega) hc1 hc2 h12 _ _ X hXk n le_rfl).relabel
       (fun _ _ ↦ trivial) fun _ ↦ Or.inr ⟨fun _ ↦ false, fun f _ ↦ ⟨by simp, fun w _ ↦ ?_⟩⟩
     simp only [qromWord, lookWord, regVal_zero]
-    rw [if_neg (by simp)]
+    rw [ite_eq_right (by simp)]
     rfl
   | succ e ih =>
     intro env as n addrB ancB o1 o2 ctl base tOff cb has hpre h1 h2 h12 C hC
@@ -278,7 +278,7 @@ theorem qrom2_computes (Q D : Nat) (hD : D ≤ dim) :
         (GPred.nonzero (Symbolic.NExpr.var "d")) = true := by
       simp [GPred.eval, nexpr_eval]
     rw [hp] at hC1
-    simp only [if_true] at hC1
+    simp only [ite_true] at hC1
     obtain ⟨A1, T1, hA1, hT1, rfl⟩ := hC1.seq_inv
     obtain ⟨A2, T2, hA2, hT2, rfl⟩ := hT1.seq_inv
     obtain ⟨A3, T3, hA3, hT3, rfl⟩ := hT2.seq_inv

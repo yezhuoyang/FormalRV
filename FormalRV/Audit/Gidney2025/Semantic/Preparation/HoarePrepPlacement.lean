@@ -114,7 +114,7 @@ theorem frame (masked : Bool) (dim off W d flag : Nat) (L : List (Nat × Bool))
   intro p hp
   rw [applyNat_shiftGate]
   by_cases hbase : off ≤ p.1
-  · rw [if_pos hbase]
+  · rw [ite_eq_left hbase]
     have hdis : ∀ i < W, p.1-off ≠ 3*i := by
       intro i hi; have := hread p hp i hi; omega
     cases masked with
@@ -126,7 +126,7 @@ theorem frame (masked : Bool) (dim off W d flag : Nat) (L : List (Nat × Bool))
       rw [show prepGate true W d flag = prepareMaskedConstRead W d flag from rfl,
         prepareMaskedConstRead_preserves_outside W d flag _ _ hdis, Nat.sub_add_cancel hbase]
       exact hf p hp
-  · rw [if_neg hbase]; exact hf p hp
+  · rw [ite_eq_right hbase]; exact hf p hp
 
 #verify_clean source_cells
 #verify_clean frame

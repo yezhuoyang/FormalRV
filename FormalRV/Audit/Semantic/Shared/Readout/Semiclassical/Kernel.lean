@@ -75,7 +75,7 @@ theorem rotPhase_partial (j : Nat) (y : Nat) :
       congr 1
       cases hb : y.testBit n
       · simp [bnat, ph_zero]
-      · simp only [if_true, bnat, mul_one]
+      · simp only [ite_true, bnat, mul_one]
         exact rot_factor n j (by omega)
 
 /-- **The rotations of stage `j` multiply to `ph (y mod 2^j) (j+1)`.** -/
@@ -89,7 +89,7 @@ theorem stage_phase (j y : Nat) :
   congr 1
   cases hb : y.testBit j
   · simp [bnat, ph_zero]
-  · simp only [bnat, if_true, mul_one]
+  · simp only [bnat, ite_true, mul_one]
     exact ph_half j
 
 /-- **The semiclassical readout's kernel is the coherent ladder's**:
@@ -108,7 +108,7 @@ theorem ladderAmp_eq (w z y : Nat) :
           if z.testBit w then ph (y % 2 ^ (w + 1)) (w + 1) else 1 := by
         cases hz : z.testBit w
         · simp [bnat, ph_zero]
-        · simp only [bnat, if_true, mul_one]
+        · simp only [bnat, ite_true, mul_one]
           conv_lhs => rw [← Nat.mod_add_div y (2 ^ (w + 1))]
           exact ph_shift _ _ _
       rw [hs]

@@ -40,10 +40,10 @@ section Seg
 
 variable {b n u : Nat} {a f : Nat → Bool}
 
-theorem seg_in (h1 : b ≤ u) (h2 : u < b + n) : seg b n a f u = a (u - b) := if_pos ⟨h1, h2⟩
+theorem seg_in (h1 : b ≤ u) (h2 : u < b + n) : seg b n a f u = a (u - b) := ite_eq_left ⟨h1, h2⟩
 
 theorem seg_out (h : u < b ∨ b + n ≤ u) : seg b n a f u = f u :=
-  if_neg (fun h' ↦ by omega)
+  ite_eq_right (fun h' ↦ by omega)
 
 theorem seg_at {i : Nat} (hi : i < n) : seg b n a f (b + i) = a i := by
   rw [seg_in (Nat.le_add_right b i) (by omega), Nat.add_sub_cancel_left]
@@ -80,7 +80,7 @@ theorem seg_one (c : Nat) (v : Bool) (f : Nat → Bool) : seg c 1 (fun _ ↦ v) 
 /-- A segment of no wire. -/
 theorem seg_zero : seg b 0 a f = f := by
   funext u
-  exact if_neg (by omega)
+  exact ite_eq_right (by omega)
 
 /-- A segment of values of the wires grows downward by one write. -/
 theorem seg_grow_down {φ : Nat → Bool} (hb : 1 ≤ b) :

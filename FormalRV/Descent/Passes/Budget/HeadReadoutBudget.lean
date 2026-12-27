@@ -108,7 +108,7 @@ theorem headBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nW wW w0 nb : Nat)
     have li : ∀ s x, s ≠ "rv_i" → c.lookupVar s = x → ci.lookupVar s = x := by
       intro s x h1 h
       simp only [ci, lookupVar_withVar]
-      rw [if_neg (Ne.symm h1), h]
+      rw [ite_eq_right (Ne.symm h1), h]
     have hmod : SExpr.evalF de fuel ci (.mod (.var "rv_i") (.add (.var "nb") (.lit 1))) =
         ((i % (nb + 1) : ℕ) : ℂ) :=
       evalF_mod_nat _ _ _ _ _ _ _ (Nat.succ_pos nb)
@@ -128,14 +128,14 @@ theorem headBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nW wW w0 nb : Nat)
     have lm : ∀ s x, s ≠ "rv_m" → c.lookupVar s = x → cm.lookupVar s = x := by
       intro s x h1 h
       simp only [cm, lookupVar_withVar]
-      rw [if_neg (Ne.symm h1), h]
+      rw [ite_eq_right (Ne.symm h1), h]
     rw [evalF_sum_re, evalF_var_any, lm _ _ (by decide) hww, toN_natCast]
     refine congrArg List.sum (List.map_congr_left fun i _ ↦ ?_)
     set ci := cm.withVar "rv_i" ((i : ℕ) : ℂ)
     have li : ∀ s x, s ≠ "rv_i" → cm.lookupVar s = x → ci.lookupVar s = x := by
       intro s x h1 h
       simp only [ci, lookupVar_withVar]
-      rw [if_neg (Ne.symm h1), h]
+      rw [ite_eq_right (Ne.symm h1), h]
     have hmod : SExpr.evalF de fuel ci
         (.mod (.add (.add (.var "rv_i") (.mul (.var "rv_m") (.var "wWin"))) (.var "w0"))
           (.add (.var "nb") (.lit 1))) = (((i + m * wW + w0) % (nb + 1) : ℕ) : ℂ) :=

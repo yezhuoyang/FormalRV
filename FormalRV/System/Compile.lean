@@ -228,7 +228,7 @@ theorem eval_vFree (v : String) (i : Nat) (env : String → Nat) :
   intro t
   induction t with
   | lit n => intro _; rfl
-  | var w => intro h; simp only [nexpr_eval, Symbolic.Env.update, if_neg h]
+  | var w => intro h; simp only [nexpr_eval, Symbolic.Env.update, ite_eq_right h]
   | add a b iha ihb => intro h; simp only [nexpr_eval, iha h.1, ihb h.2]
   | sub a b iha ihb => intro h; simp only [nexpr_eval, iha h.1, ihb h.2]
   | mul a b iha ihb => intro h; simp only [nexpr_eval, iha h.1, ihb h.2]
@@ -258,7 +258,7 @@ theorem spanCapCore_sound (v : String) (hi : IdxExpr) (env : String → Nat) (i 
       intro _
       by_cases h : w = v
       · subst h; simpa [spanCapCore, nexpr_eval, Symbolic.Env.update] using hle
-      · simp only [spanCapCore, nexpr_eval, Symbolic.Env.update, if_neg h]
+      · simp only [spanCapCore, nexpr_eval, Symbolic.Env.update, ite_eq_right h]
         exact Nat.le_refl _
   | add a b iha ihb => intro h; exact Nat.add_le_add (iha h.1) (ihb h.2)
   | sub a b iha _ => intro h; exact Nat.le_trans (Nat.sub_le _ _) (iha h.1)
@@ -316,7 +316,7 @@ theorem spanCapCore_vFree (v : String) (hi : IdxExpr) (hhi : vFree v hi) :
       intro _
       by_cases h : w = v
       · subst h; simpa [spanCapCore] using hhi
-      · simp only [spanCapCore, if_neg h]; exact h
+      · simp only [spanCapCore, ite_eq_right h]; exact h
   | add a b iha ihb => intro hp; exact ⟨iha hp.1, ihb hp.2⟩
   | sub a b iha _ => intro hp; exact iha hp.1
   | mul a b iha ihb => intro hp; exact ⟨iha hp.1, ihb hp.2⟩
@@ -346,7 +346,7 @@ theorem spanCapCore_powOK (v w : String) (hi : IdxExpr) (hhi : powOK w hi) :
       intro _
       by_cases h : u = v
       · simpa [spanCapCore, h] using hhi
-      · simp only [spanCapCore, if_neg h]; trivial
+      · simp only [spanCapCore, ite_eq_right h]; trivial
   | add a b iha ihb => intro hp; exact ⟨iha hp.1, ihb hp.2⟩
   | sub a b iha _ => intro hp; exact iha hp.1
   | mul a b iha ihb => intro hp; exact ⟨iha hp.1, ihb hp.2⟩

@@ -339,7 +339,7 @@ theorem osum_krausRun {FS : CReg → Nat → Prop} {f : Nat → Recs → KList d
         simp only [hs i List.mem_cons_self r q hq rec]
       rw [List.map_congr_left ih, epsRun_cons]
       by_cases hr : Same FS r rec
-      · simp only [hr, if_true]
+      · simp only [hr, ite_true]
         have h := sum_map_additive (epsRun W is) (epsRun_add is) (epsRun_zero is) (f i r)
           (fun q => sand q.2 Y)
         rw [h]

@@ -93,20 +93,20 @@ theorem opsMat_single (n : Nat) (w : Fin n) (p : FormalRV.BQCode.Pauli) :
   rw [← bits.symm_apply_apply i, ← bits.symm_apply_apply j, opsMat_bits]
   simp only [wireOp, Equiv.apply_symm_apply]
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ w)]
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   have hrest : ∏ v ∈ Finset.univ.erase w,
       (if (v : Nat) = (w : Nat) then p else FormalRV.BQCode.Pauli.I).toMatrix (bits i v) (bits j v) =
       ∏ v ∈ Finset.univ.erase w, (if bits i v = bits j v then (1 : ℂ) else 0) := by
     apply Finset.prod_congr rfl
     intro v hv
     have hne : (v : Nat) ≠ (w : Nat) := fun h ↦ (Finset.mem_erase.mp hv).1 (Fin.ext h)
-    rw [if_neg hne, pauliI_apply]
+    rw [ite_eq_right hne, pauliI_apply]
   rw [hrest, Finset.prod_boole]
   by_cases h : ∀ v, v ≠ w → bits i v = bits j v
-  · rw [if_pos h, if_pos (fun v hv ↦ h v (Finset.mem_erase.mp hv).1), mul_one]
+  · rw [ite_eq_left h, ite_eq_left (fun v hv ↦ h v (Finset.mem_erase.mp hv).1), mul_one]
   · have h2 : ¬ ∀ v ∈ Finset.univ.erase w, bits i v = bits j v :=
       fun h2 ↦ h (fun v hv ↦ h2 v (Finset.mem_erase.mpr ⟨hv, Finset.mem_univ _⟩))
-    rw [if_neg h, if_neg h2, mul_zero]
+    rw [ite_eq_right h, ite_eq_right h2, mul_zero]
 
 /-! ## §3. Summing against a single-wire operator -/
 
@@ -379,7 +379,7 @@ theorem Wiring.id_view (n : Nat) (R : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     · intro h; funext e; exact h e rfl
     · rintro rfl e _; rfl
   have hlift : ∀ x : Bits n, (Wiring.id n).lift x 0 = x := fun x ↦ rfl
-  simp only [Wiring.view, hz, and_self, if_true, hdead, Finset.sum_singleton, hlift,
+  simp only [Wiring.view, hz, and_self, ite_true, hdead, Finset.sum_singleton, hlift,
     Equiv.symm_apply_apply]
 
 
@@ -399,8 +399,8 @@ theorem Wiring.view_conjTranspose (ω : Wiring m m2) (R : Matrix (Fin (2 ^ m2)) 
   ext i j
   simp only [Wiring.view, Matrix.conjTranspose_apply]
   by_cases h : ω.ZeroOK (bits i) ∧ ω.ZeroOK (bits j)
-  · rw [if_pos h, if_pos ⟨h.2, h.1⟩, star_sum]
-  · rw [if_neg h, if_neg (fun h2 ↦ h ⟨h2.2, h2.1⟩), star_zero]
+  · rw [ite_eq_left h, ite_eq_left ⟨h.2, h.1⟩, star_sum]
+  · rw [ite_eq_right h, ite_eq_right (fun h2 ↦ h ⟨h2.2, h2.1⟩), star_zero]
 
 theorem Wiring.view_zero (ω : Wiring m m2) : ω.view 0 = 0 := by
   ext i j
@@ -511,7 +511,7 @@ theorem Wiring.killSrc_live (ω : Wiring m m2) (w v : Fin m) (hv : v ≠ w) :
     · exact ⟨e, he⟩
   · rintro ⟨e, he⟩
     refine ⟨e, ?_⟩
-    rw [if_neg (by rw [he]; simp [hv])]
+    rw [ite_eq_right (by rw [he]; simp [hv])]
     exact he
 
 theorem Wiring.killSrc_not_live_self (ω : Wiring m m2) (w : Fin m) : ¬ (ω.killSrc w).Live w := by
@@ -551,7 +551,7 @@ theorem Wiring.sum_dead_split (ω : Wiring m m2) {e : Fin m2} {w : Fin m} (he : 
     · rw [Function.update_of_ne hfe]
       apply ha
       simp only [Wiring.killSrc]
-      rw [if_neg]
+      rw [ite_eq_right]
       · exact hf
       · intro h
         exact hfe (ω.inj f e w h he)
@@ -628,23 +628,23 @@ theorem Wiring.reset0_view (ω : Wiring m m2) (w : Fin m) (R : Matrix (Fin (2 ^ 
       have := h w hw
       simpa using this
     by_cases hx : x w = 0 <;> by_cases hy : y w = 0
-    · rw [if_pos ⟨hx, hy⟩, Fin.sum_univ_two]
+    · rw [ite_eq_left ⟨hx, hy⟩, Fin.sum_univ_two]
       have h1 : ¬ (ω.ZeroOK (Function.update x w 1) ∧ ω.ZeroOK (Function.update y w 1)) :=
         fun h ↦ absurd (hzero x 1 h.1) (by decide)
-      rw [if_neg h1, add_zero]
+      rw [ite_eq_right h1, add_zero]
       have hx0 : Function.update x w 0 = x := by rw [← hx]; simp
       have hy0 : Function.update y w 0 = y := by rw [← hy]; simp
       rw [hx0, hy0]
-    · rw [if_neg (by tauto)]
-      rw [if_neg]
+    · rw [ite_eq_right (by tauto)]
+      rw [ite_eq_right]
       intro h
       exact hy (h.2 w hw)
-    · rw [if_neg (by tauto)]
-      rw [if_neg]
+    · rw [ite_eq_right (by tauto)]
+      rw [ite_eq_right]
       intro h
       exact hx (h.1 w hw)
-    · rw [if_neg (by tauto)]
-      rw [if_neg]
+    · rw [ite_eq_right (by tauto)]
+      rw [ite_eq_right]
       intro h
       exact hx (h.1 w hw)
 
@@ -715,7 +715,7 @@ theorem Wiring.killSrcs_src (ω : Wiring m m2) :
       | some v => if v ∈ ws then none else some v
       | none => none
   | [], f => by
-      simp only [Wiring.killSrcs, List.foldr_nil, List.not_mem_nil, if_false]
+      simp only [Wiring.killSrcs, List.foldr_nil, List.not_mem_nil, ite_false]
       cases ω.src f <;> rfl
   | w :: ws, f => by
       have ih := ω.killSrcs_src ws f
@@ -740,8 +740,8 @@ theorem Wiring.killSrcs_src_some (ω : Wiring m m2) {ws : List (Fin m)} {f : Fin
       rw [hsf] at h
       simp only at h
       by_cases hu : u ∈ ws
-      · rw [if_pos hu] at h; cases h
-      · rw [if_neg hu] at h
+      · rw [ite_eq_left hu] at h; cases h
+      · rw [ite_eq_right hu] at h
         cases h
         exact ⟨hu, rfl⟩
 
@@ -810,7 +810,7 @@ theorem Wiring.rebind_kill (ω : Wiring m m2) {k : Nat} {W2 : Fin k → Fin m2} 
     | none => none) = _
   cases hp : portOf W2 f with
   | some t =>
-      simp only [Wiring.rebindSrc, hp, List.mem_ofFn, exists_apply_eq_apply, if_true]
+      simp only [Wiring.rebindSrc, hp, List.mem_ofFn, exists_apply_eq_apply, ite_true]
       rw [Wiring.killSrcs_src, ← portOf_some hp, hfresh t]
   | none =>
       simp only [Wiring.rebindSrc, hp]
@@ -892,7 +892,7 @@ theorem ofFn_wireOp_apply (n : Nat) :
         ⟨fun h ↦ funext fun v ↦ h v (fun t ↦ t.elim0), fun h v _ ↦ h ▸ rfl⟩
       by_cases h : x = y
       · subst h; simp
-      · rw [if_neg (fun h2 ↦ h (hc.mp h2)),
+      · rw [ite_eq_right (fun h2 ↦ h (hc.mp h2)),
           Matrix.one_apply_ne (fun h2 ↦ h (bits.symm.injective h2))]
   | k + 1, W, hW, U, x, y => by
       have hW' : Function.Injective (fun t : Fin k ↦ W t.succ) :=
@@ -924,7 +924,7 @@ theorem ofFn_wireOp_apply (n : Nat) :
             exact fun h2 ↦ hv0 h2.symm
       simp only [hcond, mul_ite, mul_zero, ite_and]
       rw [Finset.sum_ite_eq']
-      simp only [Finset.mem_univ, if_true]
+      simp only [Finset.mem_univ, ite_true]
       split
       · rw [Fin.prod_univ_succ]
       · rfl
@@ -934,9 +934,9 @@ theorem sum_setW {n k : Nat} {W : Fin k → Fin n} (hW : Function.Injective W) (
     ∑ y : Bits n, (if (∀ v, (∀ t, W t ≠ v) → x v = y v) ∧ (∀ t, y (W t) = 0) then f y else 0) =
       f (setW W 0 x) := by
   rw [Finset.sum_eq_single (setW W 0 x)]
-  · rw [if_pos ⟨fun v hv ↦ (setW_off W 0 x hv).symm, fun t ↦ setW_port hW 0 x t⟩]
+  · rw [ite_eq_left ⟨fun v hv ↦ (setW_off W 0 x hv).symm, fun t ↦ setW_port hW 0 x t⟩]
   · intro y _ hy
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro ⟨h1, h2⟩
     exact hy (setW_ext hW (fun t ↦ h2 t) (fun v hv ↦ (h1 v hv).symm))
   · simp
@@ -970,11 +970,11 @@ theorem insertOp_apply {n k : Nat} {W : Fin k → Fin n} (hW : Function.Injectiv
       simp [h1, h2, h3]
   simp only [hterm]
   by_cases hA : (∀ v, (∀ t, W t ≠ v) → x v = y v) ∧ (∀ t, y (W t) = 0)
-  · rw [if_pos hA]
-    simp only [if_pos hA]
+  · rw [ite_eq_left hA]
+    simp only [ite_eq_left hA]
     rw [Finset.sum_ite_eq]
     simp
-  · rw [if_neg hA]
+  · rw [ite_eq_right hA]
     simp [hA]
 
 theorem resets_ofFn_apply (n : Nat) :
@@ -1017,14 +1017,14 @@ theorem resets_ofFn_apply (n : Nat) :
       · by_cases hrest : ∀ t : Fin k, x (W t.succ) = 0 ∧ y (W t.succ) = 0
         · have hall : ∀ t : Fin (k + 1), x (W t) = 0 ∧ y (W t) = 0 :=
             fun t ↦ Fin.cases h0 hrest t
-          rw [if_pos h0, if_pos hall]
-          simp only [if_pos hrest]
+          rw [ite_eq_left h0, ite_eq_left hall]
+          simp only [ite_eq_left hrest]
           symm
           rw [← (Fin.consEquiv (fun _ : Fin (k + 1) ↦ Fin 2)).sum_comp, Fintype.sum_prod_type]
           rfl
-        · rw [if_pos h0, if_neg (fun h ↦ hrest fun t ↦ h t.succ)]
+        · rw [ite_eq_left h0, ite_eq_right (fun h ↦ hrest fun t ↦ h t.succ)]
           simp [hrest]
-      · rw [if_neg h0, if_neg (fun h ↦ h0 (h 0))]
+      · rw [ite_eq_right h0, ite_eq_right (fun h ↦ h0 (h 0))]
 
 /-- **The preparation channel, entrywise**: the kets on the port, and the port traced out. -/
 theorem prepW_apply {n k : Nat} {W : Fin k → Fin n} (hW : Function.Injective W)
@@ -1054,7 +1054,7 @@ theorem prepW_apply {n k : Nat} {W : Fin k → Fin n} (hW : Function.Injective W
   simp only [hstar]
   rw [sum_setW hW y (fun j1 ↦ ψ (fun t ↦ x (W t)) *
     resets n (List.ofFn W) ρ (bits.symm (setW W 0 x)) (bits.symm j1) * star (ψ (fun t ↦ y (W t))))]
-  rw [resets_ofFn_apply n k W hW, if_pos (fun t ↦ ⟨setW_port hW 0 x t, setW_port hW 0 y t⟩)]
+  rw [resets_ofFn_apply n k W hW, ite_eq_left (fun t ↦ ⟨setW_port hW 0 x t, setW_port hW 0 y t⟩)]
   have hset : ∀ (z : Bits k) (u : Bits n), setW W z (setW W 0 u) = setW W z u := by
     intro z u
     apply setW_ext hW (fun t ↦ setW_port hW z _ t)
@@ -1137,19 +1137,19 @@ theorem wireOp_mul_apply {n : Nat} {w v : Fin n} (hwv : w ≠ v) (U V : Matrix (
   rw [Finset.sum_eq_single (y w)]
   · rw [Function.update_of_ne hwv.symm]
     by_cases h : ∀ u, u ≠ w → u ≠ v → x u = y u
-    · rw [if_pos h, if_pos]
+    · rw [ite_eq_left h, ite_eq_left]
       intro u hu
       by_cases huw : u = w
       · subst huw; simp
       · rw [Function.update_of_ne huw]; exact h u huw hu
-    · rw [if_neg h, if_neg, mul_zero]
+    · rw [ite_eq_right h, ite_eq_right, mul_zero]
       intro h2
       apply h
       intro u huw huv
       have := h2 u huv
       rwa [Function.update_of_ne huw] at this
   · intro c _ hc
-    rw [if_neg, mul_zero]
+    rw [ite_eq_right, mul_zero]
     intro h2
     have := h2 w hwv
     simp only [Function.update_self] at this
@@ -1338,7 +1338,7 @@ theorem Wiring.killSrcs_dead (ω : Wiring m m2) :
   | none => rfl
   | some v =>
       simp only
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hv
       exact h v hv ⟨f, hf⟩
 
@@ -1420,7 +1420,7 @@ theorem Wiring.clean_rebind (ω : Wiring m m2) {k : Nat} {W2 : Fin k → Fin m2}
           simp only [Wiring.rebindSrc, hp]
           rw [Wiring.killSrcs_src, hf]
           simp only
-          rw [if_neg]
+          rw [ite_eq_right]
           intro hm
           obtain ⟨t, ht⟩ := List.mem_ofFn.mp hm
           exact hw ⟨t, ht⟩

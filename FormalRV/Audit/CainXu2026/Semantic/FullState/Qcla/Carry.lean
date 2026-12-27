@@ -214,7 +214,7 @@ theorem getRegSN_setRegN_off {z b k v qb st n : Nat}
   intro i
   rw [testBit_getRegSN, testBit_getRegSN]
   by_cases hi : i < n
-  · rw [testBit_setRegN, if_neg (by have := h i hi; omega)]
+  · rw [testBit_setRegN, ite_eq_right (by have := h i hi; omega)]
   · simp [hi]
 
 theorem qb_off_qz {n qb st qz k : Nat} (hk : k ≤ n + 1)
@@ -850,7 +850,7 @@ theorem ci_P (z : Nat) : getRegSN (ciZp n qa qb st qz z) qb st n
   rw [testBit_getRegSN]
   by_cases hi : i < n
   · rw [decide_eq_true hi, Bool.true_and, ciZp, testBit_setRegN,
-      if_neg (fun h ↦ K.T.bz i hi (qb + st * i - qz) (by omega) (by omega)), ciX,
+      ite_eq_right (fun h ↦ K.T.bz i hi (qb + st * i - qz) (by omega) (by omega)), ciX,
       xorRegSN_at K.T.st0 hi, cmpP,
       FormalRV.QParamSpec.BasisRail.testBit_xorNN _ _ n i hi, ciV, testBit_getRegSN,
       decide_eq_true hi, Bool.true_and, Bool.xor_comm]
@@ -886,34 +886,34 @@ theorem ci_join_in (z : Nat) :
 /-! #### The three steps, band by band -/
 
 theorem m1_z0 (z : Nat) : (ciM1 n qa qb st qz qx z).testBit qz = false := by
-  rw [ciM1, KIn, testBit_setRegN, if_pos (by omega)]
+  rw [ciM1, KIn, testBit_setRegN, ite_eq_left (by omega)]
   simp
 
 theorem m1_zk (z k : Nat) (hk : k < n) :
     (ciM1 n qa qb st qz qx z).testBit (qz + 1 + k)
       = (ciU n qa st z &&& ciV n qb st z).testBit k := by
-  rw [ciM1, KIn, testBit_setRegN, if_neg (by omega), testBit_setRegN,
-    if_neg (fun h ↦ K.T.xz (qz + 1 + k - qx) (by omega) (k + 1) (by omega) (by omega)), ciZp,
-    testBit_setRegN, if_pos (by omega), show qz + 1 + k - (qz + 1) = k from by omega]
+  rw [ciM1, KIn, testBit_setRegN, ite_eq_right (by omega), testBit_setRegN,
+    ite_eq_right (fun h ↦ K.T.xz (qz + 1 + k - qx) (by omega) (k + 1) (by omega) (by omega)), ciZp,
+    testBit_setRegN, ite_eq_left (by omega), show qz + 1 + k - (qz + 1) = k from by omega]
 
 theorem m1_x (z w : Nat) (hw : w < n) : (ciM1 n qa qb st qz qx z).testBit (qx + w) = false := by
   rw [ciM1, KIn, testBit_setRegN,
-    if_neg (fun h ↦ K.T.xz w hw 0 (by omega) (by omega)), testBit_setRegN, if_pos (by omega)]
+    ite_eq_right (fun h ↦ K.T.xz w hw 0 (by omega) (by omega)), testBit_setRegN, ite_eq_left (by omega)]
   simp
 
 theorem m1_b (z i : Nat) (hi : i < n) :
     (ciM1 n qa qb st qz qx z).testBit (qb + st * i)
       = xor (z.testBit (qb + st * i)) ((ciU n qa st z - ciU n qa st z % 2).testBit i) := by
   rw [ciM1, KIn, testBit_setRegN,
-    if_neg (fun h ↦ K.T.bz i hi 0 (by omega) (by omega)), testBit_setRegN,
-    if_neg (fun h ↦ K.T.bx i hi (qb + st * i - qx) (by omega) (by omega)), ciZp, testBit_setRegN,
-    if_neg (fun h ↦ K.T.bz i hi (qb + st * i - qz) (by omega) (by omega)), ciX,
+    ite_eq_right (fun h ↦ K.T.bz i hi 0 (by omega) (by omega)), testBit_setRegN,
+    ite_eq_right (fun h ↦ K.T.bx i hi (qb + st * i - qx) (by omega) (by omega)), ciZp, testBit_setRegN,
+    ite_eq_right (fun h ↦ K.T.bz i hi (qb + st * i - qz) (by omega) (by omega)), ciX,
     xorRegSN_at K.T.st0 hi]
 
 theorem m1_off (z q : Nat) (hz : ¬ (qz ≤ q ∧ q < qz + n + 1)) (hx : ¬ (qx ≤ q ∧ q < qx + n))
     (hb : ∀ i, i < n → q ≠ qb + st * i) : (ciM1 n qa qb st qz qx z).testBit q = z.testBit q := by
-  rw [ciM1, KIn, testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg hx, ciZp,
-    testBit_setRegN, if_neg (by omega), ciX, xorRegSN_off K.T.st0 hb]
+  rw [ciM1, KIn, testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right hx, ciZp,
+    testBit_setRegN, ite_eq_right (by omega), ciX, xorRegSN_off K.T.st0 hb]
 
 theorem m1_a (z i : Nat) (hi : i < n) :
     (ciM1 n qa qb st qz qx z).testBit (qa + st * i) = (ciU n qa st z).testBit i := by
@@ -965,7 +965,7 @@ theorem ci_join_out (z : Nat) : ciM3 n qa qb st qz qx z = ciOut n qz qx z := by
   intro q
   rw [ciOut, testBit_setRegN, testBit_setRegN]
   by_cases hz : qz ≤ q ∧ q < qz + (n + 1)
-  · rw [if_pos hz]
+  · rw [ite_eq_left hz]
     by_cases h0 : q = qz
     · subst h0
       rw [m3_nz K z _ (fun k _ he ↦ by omega), m2_nb K z _
@@ -974,14 +974,14 @@ theorem ci_join_out (z : Nat) : ciM3 n qa qb st qz qx z = ciOut n qz qx z := by
     · obtain ⟨k, hk, rfl⟩ : ∃ k, k < n ∧ q = qz + 1 + 1 * k := ⟨q - qz - 1, by omega, by omega⟩
       rw [m3_zk K z k hk]
       simp
-  · rw [if_neg hz]
+  · rw [ite_eq_right hz]
     rw [m3_nz K z _ (fun k hk he ↦ hz ⟨by omega, by omega⟩)]
     by_cases hx : qx ≤ q ∧ q < qx + n
-    · rw [if_pos hx]
+    · rw [ite_eq_left hx]
       obtain ⟨w, hw, rfl⟩ : ∃ w, w < n ∧ q = qx + w := ⟨q - qx, by omega, by omega⟩
       rw [m2_nb K z _ (fun i hi he ↦ K.T.bx i hi w hw he.symm), m1_x K z w hw]
       simp
-    · rw [if_neg hx]
+    · rw [ite_eq_right hx]
       by_cases hb : ∃ i, i < n ∧ q = qb + st * i
       · obtain ⟨i, hi, rfl⟩ := hb
         exact m2_b K z i hi
@@ -1188,17 +1188,17 @@ theorem Shape.setQZ {z0 w k V : Nat} {fa fb fz fx : Nat → Bool} (hk : k ≤ n 
     Shape n qa qb st qz qx z0 (setRegN w qz k V) fa fb
       (fun j ↦ if j < k then V.testBit j else fz j) fx := by
   refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun j hj ↦ ?_, fun v hv ↦ ?_, fun q hq ↦ ?_⟩
-  · rw [testBit_setRegN, if_neg (fun hc ↦ K.az i hi (qa + st * i - qz) (by omega) (by omega)),
+  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.az i hi (qa + st * i - qz) (by omega) (by omega)),
       h.a i hi]
-  · rw [testBit_setRegN, if_neg (fun hc ↦ K.T.bz i hi (qb + st * i - qz) (by omega) (by omega)),
+  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.T.bz i hi (qb + st * i - qz) (by omega) (by omega)),
       h.b i hi]
   · rw [testBit_setRegN, Nat.add_sub_cancel_left]
     by_cases hjk : j < k
-    · rw [if_pos ⟨by omega, by omega⟩, if_pos hjk]
-    · rw [if_neg (by omega), if_neg hjk, h.z j hj]
-  · rw [testBit_setRegN, if_neg (fun hc ↦ K.T.xz v hv (qx + v - qz) (by omega) (by omega)),
+    · rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_left hjk]
+    · rw [ite_eq_right (by omega), ite_eq_right hjk, h.z j hj]
+  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.T.xz v hv (qx + v - qz) (by omega) (by omega)),
       h.x v hv]
-  · rw [testBit_setRegN, if_neg (fun hc ↦ hq.2.2.1 (q - qz) (by omega) (by omega)), h.o q hq]
+  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ hq.2.2.1 (q - qz) (by omega) (by omega)), h.o q hq]
 
 /-- a write into `[qx, qx + k)` -/
 theorem Shape.setQX {z0 w k V : Nat} {fa fb fz fx : Nat → Bool} (hk : k ≤ n)
@@ -1206,17 +1206,17 @@ theorem Shape.setQX {z0 w k V : Nat} {fa fb fz fx : Nat → Bool} (hk : k ≤ n)
     Shape n qa qb st qz qx z0 (setRegN w qx k V) fa fb fz
       (fun v ↦ if v < k then V.testBit v else fx v) := by
   refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun j hj ↦ ?_, fun v hv ↦ ?_, fun q hq ↦ ?_⟩
-  · rw [testBit_setRegN, if_neg (fun hc ↦ K.ax i hi (qa + st * i - qx) (by omega) (by omega)),
+  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.ax i hi (qa + st * i - qx) (by omega) (by omega)),
       h.a i hi]
-  · rw [testBit_setRegN, if_neg (fun hc ↦ K.T.bx i hi (qb + st * i - qx) (by omega) (by omega)),
+  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.T.bx i hi (qb + st * i - qx) (by omega) (by omega)),
       h.b i hi]
-  · rw [testBit_setRegN, if_neg (fun hc ↦ K.T.xz (qz + j - qx) (by omega) j hj (by omega)),
+  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ K.T.xz (qz + j - qx) (by omega) j hj (by omega)),
       h.z j hj]
   · rw [testBit_setRegN, Nat.add_sub_cancel_left]
     by_cases hvk : v < k
-    · rw [if_pos ⟨by omega, by omega⟩, if_pos hvk]
-    · rw [if_neg (by omega), if_neg hvk, h.x v hv]
-  · rw [testBit_setRegN, if_neg (fun hc ↦ hq.2.2.2 (q - qx) (by omega) (by omega)), h.o q hq]
+    · rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_left hvk]
+    · rw [ite_eq_right (by omega), ite_eq_right hvk, h.x v hv]
+  · rw [testBit_setRegN, ite_eq_right (fun hc ↦ hq.2.2.2 (q - qx) (by omega) (by omega)), h.o q hq]
 
 /-- `qclaInitG(m, qa, qb, st, qz)`'s word: generate bits into `qz + 1 …` -/
 theorem Shape.initG {z0 w m : Nat} {fa fb fz fx : Nat → Bool} (hm : m ≤ n)
@@ -1228,10 +1228,10 @@ theorem Shape.initG {z0 w m : Nat} {fa fb fz fx : Nat → Bool} (hm : m ≤ n)
   · rw [ccxWN_off Nat.one_pos (fun k hk he ↦ K.T.bz i hi (k + 1) (by omega) (by omega)),
       h.b i hi]
   · by_cases hin : 1 ≤ j ∧ j ≤ m
-    · rw [if_pos hin, show qz + j = qz + 1 + 1 * (j - 1) by omega,
+    · rw [ite_eq_left hin, show qz + j = qz + 1 + 1 * (j - 1) by omega,
         ccxWN_at Nat.one_pos (by omega), ← show qz + j = qz + 1 + 1 * (j - 1) by omega,
         h.z j hj, h.a (j - 1) (by omega), h.b (j - 1) (by omega)]
-    · rw [if_neg hin, ccxWN_off Nat.one_pos (fun k hk he ↦ hin ⟨by omega, by omega⟩), h.z j hj]
+    · rw [ite_eq_right hin, ccxWN_off Nat.one_pos (fun k hk he ↦ hin ⟨by omega, by omega⟩), h.z j hj]
   · rw [ccxWN_off Nat.one_pos (fun k hk he ↦ K.T.xz v hv (k + 1) (by omega) (by omega)),
       h.x v hv]
   · rw [ccxWN_off Nat.one_pos (fun k hk he ↦ hq.2.2.1 (k + 1) (by omega) (by omega)), h.o q hq]
@@ -1250,8 +1250,8 @@ theorem Shape.initP {z0 w m o : Nat} {fa fb fz fx : Nat → Bool} (hm : o + m �
         rw [tgt, show o + (i - o) = i by omega]
       have e' : qa + st * o + st * (i - o) = qa + st * i := by
         rw [add_assoc, ← mul_add, show o + (i - o) = i by omega]
-      rw [if_pos hin, e, cxWN_at hst (by omega), ← e, e', h.b i hi, h.a i hi]
-    · rw [if_neg hin, cxWN_off hst (fun k hk he ↦ ne_stride K hst (show i ≠ o + k by omega)
+      rw [ite_eq_left hin, e, cxWN_at hst (by omega), ← e, e', h.b i hi, h.a i hi]
+    · rw [ite_eq_right hin, cxWN_off hst (fun k hk he ↦ ne_stride K hst (show i ≠ o + k by omega)
         (by rw [he, tgt])), h.b i hi]
   · rw [cxWN_off hst (fun k hk he ↦ K.T.bz (o + k) (by omega) j hj (by rw [← tgt, ← he])),
       h.z j hj]
@@ -1270,9 +1270,9 @@ theorem Shape.sumIn {z0 w m : Nat} {fa fb fz fx : Nat → Bool} (hm : m + 1 ≤ 
   · rw [cxWN_off hst (fun k hk he ↦ K.ab i hi (1 + k) (by omega) (by rw [he, tgt])), h.a i hi]
   · by_cases hin : 1 ≤ i ∧ i ≤ m
     · have e : qb + st * i = qb + st + st * (i - 1) := by rw [tgt, show 1 + (i - 1) = i by omega]
-      rw [if_pos hin, e, cxWN_at hst (by omega), ← e,
+      rw [ite_eq_left hin, e, cxWN_at hst (by omega), ← e,
         show qz + 1 + 1 * (i - 1) = qz + i by omega, h.b i hi, h.z i (by omega)]
-    · rw [if_neg hin, cxWN_off hst (fun k hk he ↦ ne_stride K hst (show i ≠ 1 + k by omega)
+    · rw [ite_eq_right hin, cxWN_off hst (fun k hk he ↦ ne_stride K hst (show i ≠ 1 + k by omega)
         (by rw [he, tgt])), h.b i hi]
   · rw [cxWN_off hst (fun k hk he ↦ K.T.bz (1 + k) (by omega) j hj (by rw [← tgt, ← he])),
       h.z j hj]
@@ -1292,9 +1292,9 @@ theorem Shape.notB {z0 w m : Nat} {fa fb fz fx : Nat → Bool} (hm : m ≤ n)
   refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun j hj ↦ ?_, fun v hv ↦ ?_, fun q hq ↦ ?_⟩
   · rw [off _ (fun k hk he ↦ K.ab i hi k (by omega) he), h.a i hi]
   · by_cases hin : i < m
-    · rw [if_pos hin, xWN, testBit_natXor, testBit_maskN_at m qb st _ hst hb i hin, h.b i hi]
+    · rw [ite_eq_left hin, xWN, testBit_natXor, testBit_maskN_at m qb st _ hst hb i hin, h.b i hi]
       simp
-    · rw [if_neg hin, off _ (fun k hk he ↦ ne_stride K hst (show i ≠ k by omega) he), h.b i hi]
+    · rw [ite_eq_right hin, off _ (fun k hk he ↦ ne_stride K hst (show i ≠ k by omega) he), h.b i hi]
   · rw [off _ (fun k hk he ↦ K.T.bz k (by omega) j hj he.symm), h.z j hj]
   · rw [off _ (fun k hk he ↦ K.T.bx k (by omega) v hv he.symm), h.x v hv]
   · rw [off _ (fun k hk he ↦ hq.2.1 k (by omega) he), h.o q hq]
@@ -1308,8 +1308,8 @@ theorem Shape.xorB {z0 w m V : Nat} {fa fb fz fx : Nat → Bool} (hm : m ≤ n)
   refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun j hj ↦ ?_, fun v hv ↦ ?_, fun q hq ↦ ?_⟩
   · rw [xorRegSN_off hst (fun k hk he ↦ K.ab i hi k (by omega) he), h.a i hi]
   · by_cases hin : i < m
-    · rw [if_pos hin, xorRegSN_at hst hin, h.b i hi]
-    · rw [if_neg hin, xorRegSN_off hst (fun k hk he ↦ ne_stride K hst (show i ≠ k by omega) he),
+    · rw [ite_eq_left hin, xorRegSN_at hst hin, h.b i hi]
+    · rw [ite_eq_right hin, xorRegSN_off hst (fun k hk he ↦ ne_stride K hst (show i ≠ k by omega) he),
         h.b i hi]
   · rw [xorRegSN_off hst (fun k hk he ↦ K.T.bz k (by omega) j hj he.symm), h.z j hj]
   · rw [xorRegSN_off hst (fun k hk he ↦ K.T.bx k (by omega) v hv he.symm), h.x v hv]

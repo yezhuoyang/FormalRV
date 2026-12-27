@@ -42,8 +42,8 @@ theorem proj_comm_of_basisAct_id (dim q : Nat) (hq : q < dim) (M : Square dim)
       = if g q then 0 else f_to_vec dim g := proj_false_on_f_to_vec dim q hq g
   rw [Matrix.mul_assoc, Matrix.mul_assoc, hg, Matrix.mul_smul]
   by_cases hgq : g q = true
-  · rw [hp, if_pos hgq, smul_zero, Matrix.mul_zero]
-  · rw [hp, if_neg hgq, hg]
+  · rw [hp, ite_eq_left hgq, smul_zero, Matrix.mul_zero]
+  · rw [hp, ite_eq_right hgq, hg]
 
 theorem zeroAt_of_basisAct_id (dim q : Nat) (hq : q < dim) (hd : 0 < dim) (C : BaseCom dim)
     (u : BaseUCom dim) (hu : comUnitary C = some u) (φ : (Nat → Bool) → ℂ)

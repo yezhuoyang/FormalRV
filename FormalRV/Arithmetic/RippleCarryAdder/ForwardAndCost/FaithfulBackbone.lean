@@ -53,9 +53,9 @@ theorem gcount_gidney_adder_forward_with_propagation : ∀ n,
       show gcount (Gate.seq (gidney_adder_forward_with_propagation (n + 1))
                             (gidney_adder_bit_step_faithful_interior (n + 1)))
             = if (n + 2) = 0 then 0 else 4 * (n + 2) - 1
-      rw [if_neg (Nat.succ_ne_zero (n + 1))]
+      rw [ite_eq_right (Nat.succ_ne_zero (n + 1))]
       have ih := gcount_gidney_adder_forward_with_propagation (n + 1)
-      rw [if_neg (Nat.succ_ne_zero n)] at ih
+      rw [ite_eq_right (Nat.succ_ne_zero n)] at ih
       show gcount (gidney_adder_forward_with_propagation (n + 1))
             + gcount (gidney_adder_bit_step_faithful_interior (n + 1))
             = 4 * (n + 2) - 1
@@ -93,7 +93,7 @@ theorem gcount_gidney_adder_forward_faithful_full (n : Nat) :
                         (gidney_adder_bit_step_faithful_last (n + 1)))
         = 4 * (n + 2) - 3
   have hp := gcount_gidney_adder_forward_with_propagation (n + 1)
-  rw [if_neg (Nat.succ_ne_zero n)] at hp
+  rw [ite_eq_right (Nat.succ_ne_zero n)] at hp
   show gcount (gidney_adder_forward_with_propagation (n + 1))
         + gcount (gidney_adder_bit_step_faithful_last (n + 1))
         = 4 * (n + 2) - 3

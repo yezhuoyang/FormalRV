@@ -214,13 +214,13 @@ theorem djOracle_lower (dim : Nat) (env : VarEnv) (f : Nat) (nE aE : GExpr) (off
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = true from by
         show Nat.testBit (aE.eval env []) (0 + k) = true
         exact hb]
-      rw [if_pos rfl, if_pos hb, FormalRV.QParam.elab_CX]
+      rw [ite_eq_left rfl, ite_eq_left hb, FormalRV.QParam.elab_CX]
       rfl
     · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = false from by
         show Nat.testBit (aE.eval env []) (0 + k) = false
         simpa using hb]
-      rw [if_neg (by simp), if_neg hb, FormalRV.QParam.elab_skip]
+      rw [ite_eq_right (by simp), ite_eq_right hb, FormalRV.QParam.elab_skip]
       rfl) _
 
 /-- the spec side, pinned.  `assumes`' LEFT leaf is a RANGE band `q[0,n)`, not the `.one`
@@ -432,7 +432,7 @@ theorem djOracle_correct (F : Nat) (c : Ctx) (dim N A : Nat)
   have hgk : ∀ k, k < N → g k = Nat.testBit jx k := by
     intro k hk
     rw [hgdef, BasisRail.basisOf_range_eval primerDefs (F0+1) c' _ _ N jx k (hn _ _) (hxv _),
-        if_pos hk]
+        ite_eq_left hk]
   -- the CASCADE's eigenvalue
   obtain ⟨u', hu', hact⟩ := BasisRail.cnotCascade_minusAt dim N A hd hNdim g N hcell
   have huu : u' = u := Option.some_inj.mp (hu'.symm.trans hu)

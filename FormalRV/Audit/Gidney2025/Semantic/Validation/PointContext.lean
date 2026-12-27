@@ -102,10 +102,10 @@ theorem find_natEnv_off (S : List String) (s : String) (hs : s ∉ S) :
         rintro rfl
         exact hs (List.contains_iff_mem.mp hq)
       simp only [natEnv, List.map_cons, List.find?_cons, hne, List.filter_cons, hq,
-        Bool.not_true, Bool.false_eq_true, if_false] at ih ⊢
+        Bool.not_true, Bool.false_eq_true, ite_false] at ih ⊢
       exact ih
     · simp only [natEnv, List.map_cons, List.find?_cons, List.filter_cons, hq, Bool.not_false,
-        if_true] at ih ⊢
+        ite_true] at ih ⊢
       cases q.1 == s <;> simp only [ih]
 
 /-- two contexts of points whose variables agree off `S` (the same list once the names of `S`
@@ -164,22 +164,22 @@ theorem f3b1_lt {i : Nat} (hp : 0 < TB.pr i) (idx a : Nat) : f3b1 TB i idx a < T
 
 theorem f3b_c1 (i idx a : Nat) : f3b TB i (2 * idx + 1) a = f3b1 TB i idx a := by
   unfold f3b
-  rw [if_pos (show (2 * idx + 1) % 2 = 1 by omega), show (2 * idx + 1) / 2 = idx by omega]
+  rw [ite_eq_left (show (2 * idx + 1) % 2 = 1 by omega), show (2 * idx + 1) / 2 = idx by omega]
 
 theorem f3b_c0 (i idx a : Nat) :
     f3b TB i (2 * idx) a = (2 ^ 22 - (TB.pr i - f3b1 TB i idx a)) % 2 ^ 22 := by
   unfold f3b
-  rw [if_neg (show ¬ (2 * idx % 2 = 1) by omega), show 2 * idx / 2 = idx by omega]
+  rw [ite_eq_right (show ¬ (2 * idx % 2 = 1) by omega), show 2 * idx / 2 = idx by omega]
 
 theorem f3b1_lo (i t r a : Nat) (hr : r < 7) : f3b1 TB i (t * 14 + r) a = v3inv TB i t r a := by
   unfold f3b1
-  rw [if_pos (show (t * 14 + r) % 14 < 7 by omega), show (t * 14 + r) / 14 = t by omega,
+  rw [ite_eq_left (show (t * 14 + r) % 14 < 7 by omega), show (t * 14 + r) / 14 = t by omega,
     show (t * 14 + r) % 14 = r by omega]
 
 theorem f3b1_hi (i t r a : Nat) (hr : r < 7) :
     f3b1 TB i (t * 14 + 7 + r) a = (TB.pr i - v3a TB i t r a) % TB.pr i := by
   unfold f3b1
-  rw [if_neg (show ¬ ((t * 14 + 7 + r) % 14 < 7) by omega),
+  rw [ite_eq_right (show ¬ ((t * 14 + 7 + r) % 14 < 7) by omega),
     show (t * 14 + 7 + r) / 14 = t by omega, show (t * 14 + 7 + r) % 14 - 7 = r by omega]
 
 end blocks

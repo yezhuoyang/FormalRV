@@ -112,7 +112,7 @@ theorem restore_one (w : Fin dim) {x : Bool} {τ : DensityMat dim} (h : SuppAt d
   cases x with
   | false => simpa using hclean h
   | true =>
-    simp only [if_true]
+    simp only [ite_true]
     have h1 : SuppAt dim w false (conjBy (pad_u dim w σx) τ) := by
       have := suppAt_flip_tf w.isLt h
       rwa [conjBy, FormalRV.QParamPPM.LadderConjugation.padX_conjTranspose]
@@ -176,7 +176,7 @@ theorem wipe_view (hL : L.OK) {st : LinkSt} {ω : Wiring L.lw L.dim} (hω : Carr
     refine view_resets_dead _ _ _ fun w hw ↦ ?_
     have hl : ¬ ω.Live w := by simpa using (List.mem_filter.mp hw).2
     simp only [dataOut]
-    rw [dif_neg]
+    rw [dite_eq_right]
     rintro ⟨h1, h2⟩
     exact hl ⟨⟨w.val, h2⟩, (hω _ _).mpr (.inl ⟨rfl, h1⟩)⟩
   have hmem : ∀ w : Fin L.dim, w ∈ recordWires L ++ workWires L ↔ L.dc ≤ w.val := by
@@ -190,19 +190,19 @@ theorem wipe_view (hL : L.OK) {st : LinkSt} {ω : Wiring L.lw L.dim} (hω : Carr
     rw [Wiring.killSrcs_src]
     simp only [Wiring.id, Wiring.comp, hmem]
     by_cases he : L.dc ≤ e.val
-    · rw [if_pos he]
+    · rw [ite_eq_left he]
       cases hs : ω.src e with
       | none => rfl
       | some w =>
         rcases (hω _ _).mp hs with ⟨h1, h2⟩ | ⟨j, k, _, hw, _⟩
         · omega
         · simp only [Option.bind_some, dataOut]
-          rw [dif_neg (by omega)]
-    · rw [if_neg he]
+          rw [dite_eq_right (by omega)]
+    · rw [ite_eq_right he]
       have hs : ω.src e = some ⟨e.val, by omega⟩ := (hω _ _).mpr (.inl ⟨rfl, by simp only; omega⟩)
       rw [hs]
       simp only [Option.bind_some, dataOut]
-      rw [dif_pos ⟨by omega, e.isLt⟩]
+      rw [dite_eq_left ⟨by omega, e.isLt⟩]
   show rv L.dim (resets L.dim _ (rv L.dim τ)) = _
   rw [← hdead, h, view_comp, ← hcomp, ← Wiring.resets_view, Wiring.id_view]
 

@@ -224,12 +224,12 @@ theorem release_command (dim J cb k : Nat) :
   rw [MeasAdderShared.ncCell_eq_maCells]
   unfold branch
   by_cases h : J - k = 0
-  · rw [if_pos (by omega : J + 2 - 2 - k = 0), if_pos h]
+  · rw [ite_eq_left (by omega : J + 2 - 2 - k = 0), ite_eq_left h]
     show FormalRV.Examples.MeasAdder.maFirstRevComAt dim 0 (cb + k) =
       FormalRV.Examples.MeasAdder.maFirstRevCom dim (vals dim J cb k "cb")
     rw [vals_cb]
     rfl
-  · rw [if_neg (by omega : ¬(J + 2 - 2 - k = 0)), if_neg h]
+  · rw [ite_eq_right (by omega : ¬(J + 2 - 2 - k = 0)), ite_eq_right h]
     show FormalRV.Examples.MeasAdder.maIntRevComAt dim 0 (J + 2 - 2 - k) (cb + k) =
       FormalRV.Examples.MeasAdder.maIntRevCom dim (vals dim J cb k "i") (vals dim J cb k "cb")
     rw [vals_i, vals_cb, FormalRV.Examples.MeasAdder.maIntRevComAt_zero,
@@ -308,10 +308,10 @@ theorem basisOf_laneP (F n r off q : Nat) (c : Ctx) (e : SExpr) (v : Nat) (f : N
       if off ≤ q ∧ q < off + 3*n ∧ (q - off) % 3 = r then v.testBit ((q - off) / 3) else f q := by
   simp only [basisOf, band_wiresP F n r off c hn hb, valN_toN he]
   by_cases hq : off ≤ q ∧ q < off + 3*n ∧ (q - off) % 3 = r
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     have h := writeBits_stride_at (off + r) 3 v (by decide) n f ((q - off) / 3) (by omega)
     rwa [show off + r + 3 * ((q - off) / 3) = q by omega] at h
-  · rw [if_neg hq]
+  · rw [ite_eq_right hq]
     exact writeBits_stride_off (off + r) 3 v n f q (by intro i hi; omega)
 
 theorem basisOf_laneConstP (F n r off q : Nat) (c : Ctx) (f : Nat → Bool) (hr : r < 3)
@@ -320,11 +320,11 @@ theorem basisOf_laneConstP (F n r off q : Nat) (c : Ctx) (f : Nat → Bool) (hr 
       if off ≤ q ∧ q < off + 3*n ∧ (q - off) % 3 = r then false else f q := by
   simp only [basisOf, band_wiresP F n r off c hn hb]
   by_cases hq : off ≤ q ∧ q < off + 3*n ∧ (q - off) % 3 = r
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     apply foldl_setAtBit_mem
     simp only [strideWires, List.mem_map, List.mem_range]
     exact ⟨(q - off) / 3, by omega, by omega⟩
-  · rw [if_neg hq]
+  · rw [ite_eq_right hq]
     apply foldl_setAtC_notMem
     intro x hx
     simp only [strideWires, List.mem_map, List.mem_range] at hx
@@ -389,7 +389,7 @@ theorem member_wordP (F dim n cb off z a b : Nat) (c : Ctx) (h : Vals c dim n cb
       (memberCtx c z a b) (.var "cb") recEnd cb (cb + (n-1)) q f (valN_var _ _ _ _ _ hv.hcb) eR
   unfold inLP laneBit
   cases withRec
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     show basisOf gDefs F _ spectHi (basisOf gDefs F _ spectLoP (basisOf gDefs F _
       (.ketConst false (bandP 2)) (basisOf gDefs F _ (.ketE B (bandP 1)) (basisOf gDefs F _
         (.ketE (.var "a") (bandP 0)) (basisOf gDefs F _ lowW (fun _ ↦ false)))))) q = _
@@ -402,7 +402,7 @@ theorem member_wordP (F dim n cb off z a b : Nat) (c : Ctx) (h : Vals c dim n cb
       | (rw [shr_bit _ _ _ (by omega)])
       | (rw [Nat.sub_zero])
       | skip
-  · simp only [if_true]
+  · simp only [ite_true]
     show basisOf gDefs F _ spectHi (basisOf gDefs F _ recW (basisOf gDefs F _ spectLoP
       (basisOf gDefs F _ (.ketConst false (bandP 2)) (basisOf gDefs F _ (.ketE B (bandP 1))
         (basisOf gDefs F _ (.ketE (.var "a") (bandP 0))
@@ -461,11 +461,11 @@ theorem inWordP_bits (dim off n cb z a b q : Nat) (hq : q < dim) :
 theorem inWordP_clean (dim J cb off z a b : Nat) (hcb : off + 3*(J+2) ≤ cb)
     (hd : cb + (J+1) ≤ dim) : CleanP J cb off (inWordP dim off (J+2) cb z a b) := by
   refine ⟨fun j hj ↦ ?_, fun k hk ↦ ?_⟩
-  · rw [inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, if_neg (by omega), if_pos (by omega),
-      laneBit, show off + 3 * j + 2 - off = 3 * j + 2 by omega, if_neg (by omega),
-      if_neg (by omega)]
-  · rw [inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, if_neg (by omega), if_neg (by omega),
-      if_pos (by omega)]
+  · rw [inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, ite_eq_right (by omega), ite_eq_left (by omega),
+      laneBit, show off + 3 * j + 2 - off = 3 * j + 2 by omega, ite_eq_right (by omega),
+      ite_eq_right (by omega)]
+  · rw [inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_left (by omega)]
 
 /-- the adder's word map on the placed members -/
 theorem added_wordP (dim J cb off z a b : Nat) (hcb : off + 3*(J+2) ≤ cb)
@@ -484,36 +484,36 @@ theorem added_wordP (dim J cb off z a b : Nat) (hcb : off + 3*(J+2) ≤ cb)
     change addAct off J f q = _
     unfold inLP
     by_cases hlow : q < off
-    · rw [if_pos hlow, final_rest off J f hclean q (fun j hj ↦ by omega), hf,
-        inWordP_bits _ _ _ _ _ _ _ _ hqd, inLP, if_pos hlow]
-    rw [if_neg hlow]
+    · rw [ite_eq_left hlow, final_rest off J f hclean q (fun j hj ↦ by omega), hf,
+        inWordP_bits _ _ _ _ _ _ _ _ hqd, inLP, ite_eq_left hlow]
+    rw [ite_eq_right hlow]
     by_cases hq : q < off + 3*(J+2)
-    · rw [if_pos hq]
+    · rw [ite_eq_left hq]
       unfold laneBit
       by_cases h0 : (q - off) % 3 = 0
       · have e := final_read off J f hclean ((q - off) / 3) (by omega)
         rw [show off + 3 * ((q - off) / 3) = q by omega] at e
-        rw [e, hf, inWordP_bits _ _ _ _ _ _ _ _ hqd, inLP, if_neg hlow, if_pos hq, laneBit,
-          if_pos h0, if_pos h0]
+        rw [e, hf, inWordP_bits _ _ _ _ _ _ _ _ hqd, inLP, ite_eq_right hlow, ite_eq_left hq, laneBit,
+          ite_eq_left h0, ite_eq_left h0]
       · by_cases h1 : (q - off) % 3 = 1
         · have e := final_target_sum off J f hclean a b
             (fun j hj ↦ by
-              rw [hf, inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, if_neg (by omega),
-                if_pos (by omega), laneBit, show off + 3 * j - off = 3 * j by omega,
-                if_pos (by omega), show 3 * j / 3 = j by omega])
+              rw [hf, inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, ite_eq_right (by omega),
+                ite_eq_left (by omega), laneBit, show off + 3 * j - off = 3 * j by omega,
+                ite_eq_left (by omega), show 3 * j / 3 = j by omega])
             (fun j hj ↦ by
-              rw [hf, inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, if_neg (by omega),
-                if_pos (by omega), laneBit, show off + 3 * j + 1 - off = 3 * j + 1 by omega,
-                if_neg (by omega), if_pos (by omega), show (3 * j + 1) / 3 = j by omega])
+              rw [hf, inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, ite_eq_right (by omega),
+                ite_eq_left (by omega), laneBit, show off + 3 * j + 1 - off = 3 * j + 1 by omega,
+                ite_eq_right (by omega), ite_eq_left (by omega), show (3 * j + 1) / 3 = j by omega])
             ((q - off) / 3) (by omega)
           rw [show off + 3 * ((q - off) / 3) + 1 = q by omega] at e
-          rw [e, if_neg h0, if_pos h1, Nat.testBit_mod_two_pow, decide_eq_true (by omega),
+          rw [e, ite_eq_right h0, ite_eq_left h1, Nat.testBit_mod_two_pow, decide_eq_true (by omega),
             Bool.true_and]
         · have e := final_carry off J f hclean ((q - off) / 3) (by omega)
           rw [show off + 3 * ((q - off) / 3) + 2 = q by omega] at e
-          rw [e, if_neg h0, if_neg h1]
-    · rw [if_neg hq, final_rest off J f hclean q (fun j hj ↦ by omega), hf,
-        inWordP_bits _ _ _ _ _ _ _ _ hqd, inLP, if_neg hlow, if_neg hq]
+          rw [e, ite_eq_right h0, ite_eq_right h1]
+    · rw [ite_eq_right hq, final_rest off J f hclean q (fun j hj ↦ by omega), hf,
+        inWordP_bits _ _ _ _ _ _ _ _ hqd, inLP, ite_eq_right hlow, ite_eq_right hq]
   · have hp : 2 ^ dim ≤ 2 ^ q := Nat.pow_le_pow_right (by decide) (by omega)
     have hy : inWordP dim off (J+2) cb z a ((a + b) % 2 ^ (J+2)) < 2 ^ dim := bitWord_lt _ dim
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hlt hp),
@@ -676,11 +676,11 @@ theorem block_of_partsP (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
     refine Finset.sum_congr rfl (fun x _ ↦ ?_)
     by_cases hx : β x = 0
     · rw [hx, zero_smul, zero_smul]
-    · rw [repP, if_pos (hsupp x hx)]
+    · rw [repP, ite_eq_left (hsupp x hx)]
   have hlook : (ampCtx c α).lookupAmp "α" = α := funext (GEWordContract.ampCtx_amp c α)
   have hin : Ket.toVec gDefs F (ampCtx c α) dim (fam inWP) = wordKet dim (repP J cb off) β := by
     have e := fam_toVecP F dim (J+2) cb off (ampCtx c α) hv hba (by omega) hsep hfit false
-    simp only [Bool.false_eq_true, if_false, hlook] at e
+    simp only [Bool.false_eq_true, ite_false, hlook] at e
     rw [e, triple_sum (fun z a b ↦ α (enc dim (J+2) z a b) •
       word dim (inWordP dim off (J+2) cb z a b))]
     rw [collapse (triples dim (J+2)) amp wIn hwlt (fun x ↦ word dim x)]
@@ -688,7 +688,7 @@ theorem block_of_partsP (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
   have hout : Ket.toVec gDefs F (ampCtx c α) dim (fam outWP) =
       wordKet dim (fun x ↦ wkP J cb off (J+1) (repP J cb off x)) β := by
     have e := fam_toVecP F dim (J+2) cb off (ampCtx c α) hv hba (by omega) hsep hfit true
-    simp only [if_true, hlook] at e
+    simp only [ite_true, hlook] at e
     rw [e, triple_sum (fun z a b ↦ α (enc dim (J+2) z a b) •
       word dim (inWordP dim off (J+2) cb z a ((a + b) % 2 ^ (J+2))))]
     have hadd : ∀ p ∈ triples dim (J+2),
@@ -821,12 +821,12 @@ theorem release_commandP (dim J cb k off : Nat) :
   rw [MeasAdderShared.ncCell_eq_maCells]
   unfold branch
   by_cases h : J - k = 0
-  · rw [if_pos (by omega : J + 2 - 2 - k = 0), if_pos h]
+  · rw [ite_eq_left (by omega : J + 2 - 2 - k = 0), ite_eq_left h]
     show FormalRV.Examples.MeasAdder.maFirstRevComAt dim off (cb + k) =
       FormalRV.Examples.MeasAdder.maFirstRevComAt dim off
         (HoareAddNoCarryChain.vals dim J cb k "cb")
     rw [HoareAddNoCarryChain.vals_cb]
-  · rw [if_neg (by omega : ¬(J + 2 - 2 - k = 0)), if_neg h]
+  · rw [ite_eq_right (by omega : ¬(J + 2 - 2 - k = 0)), ite_eq_right h]
     show FormalRV.Examples.MeasAdder.maIntRevComAt dim off (J + 2 - 2 - k) (cb + k) =
       FormalRV.Examples.MeasAdder.maIntRevComAt dim off
         (HoareAddNoCarryChain.vals dim J cb k "i") (HoareAddNoCarryChain.vals dim J cb k "cb")
@@ -943,7 +943,7 @@ theorem fam_singleP (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
       ⟨Finset.mem_range.mpr ha, Finset.mem_range.mpr hb⟩⟩
   rw [Finset.sum_eq_single_of_mem (z, a, b) hmem (fun p hp hne ↦ ?_)]
   · rw [hα]
-    simp only [if_pos trivial, one_smul]
+    simp only [ite_eq_left trivial, one_smul]
   · rw [hα]
     have hp1 := Finset.mem_range.mp (Finset.mem_product.mp hp).1
     have hp2 := Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hp).2).1
@@ -951,7 +951,7 @@ theorem fam_singleP (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
       intro e
       obtain ⟨e1, e2, e3⟩ := enc_inj hp1 hz hp2 ha e
       exact hne (Prod.ext e1 (Prod.ext e2 e3))
-    simp only [if_neg hne', zero_smul]
+    simp only [ite_eq_right hne', zero_smul]
 
 /-- the basis cells of the row: the data lanes go from `(a, x, 0)` to `(a, (a+x) % 2^W, 0)`,
 read off the placed row at placement `0` and a one-member amplitude table (the member's
@@ -979,36 +979,36 @@ theorem cells_of_row (dim W cb a x : Nat) (c : Ctx) (hW : 2 ≤ W) (hcb : 3*W �
     intro q hq
     rw [inWordP_bits _ _ _ _ _ _ _ _ hq]
     unfold inLP
-    rw [if_neg (Nat.not_lt_zero q), Nat.zero_add, Nat.sub_zero]
+    rw [ite_eq_right (Nat.not_lt_zero q), Nat.zero_add, Nat.sub_zero]
     by_cases h3 : q < 3*W
-    · rw [if_pos h3]
+    · rw [ite_eq_left h3]
       unfold laneBit
       have hq3 : q / 3 < W := by omega
       by_cases h0 : q % 3 = 0
-      · rw [if_pos h0]
+      · rw [ite_eq_left h0]
         have e := hlane 0 a (q/3) (List.mem_append_left _
           (List.mem_append_left _ (List.mem_append_left _ (rail_mem W 0 a _ hq3))))
         rw [show 3 * (q/3) + 0 = q by omega] at e
         exact e.symm
       · by_cases h1 : q % 3 = 1
-        · rw [if_neg h0, if_pos h1]
+        · rw [ite_eq_right h0, ite_eq_left h1]
           have e := hlane 1 x (q/3) (List.mem_append_left _
             (List.mem_append_left _ (List.mem_append_right _ (rail_mem W 1 x _ hq3))))
           rw [show 3 * (q/3) + 1 = q by omega] at e
           exact e.symm
-        · rw [if_neg h0, if_neg h1]
+        · rw [ite_eq_right h0, ite_eq_right h1]
           have e := hlane 2 0 (q/3) (List.mem_append_left _
             (List.mem_append_right _ (rail_mem W 2 0 _ hq3)))
           rw [show 3 * (q/3) + 2 = q by omega, Nat.zero_testBit] at e
           exact e.symm
-    · rw [if_neg h3]
+    · rw [ite_eq_right h3]
       by_cases hr : cb ≤ q ∧ q < cb + (W-1)
-      · rw [if_pos hr]
+      · rw [ite_eq_left hr]
         have e := hf (q, false) (List.mem_append_right _
           ((mem_zeroBandCells _ _ _).mpr ⟨q - cb, by omega, by
             rw [show cb + (q - cb) = q by omega]⟩))
         exact e.symm
-      · rw [if_neg hr, hz_def, testBit_bitWord _ dim q hq]
+      · rw [ite_eq_right hr, hz_def, testBit_bitWord _ dim q hq]
   let ac : Ctx := { c with vars := [("dim", (dim : ℂ)), ("n", (W : ℂ)), ("cb", (cb : ℂ))] ++
     c.vars }
   have hv : Vals ac dim W cb :=
@@ -1040,13 +1040,13 @@ theorem cells_of_row (dim W cb a x : Nat) (c : Ctx) (hW : 2 ≤ W) (hcb : 3*W �
   have hin : Ket.toVec gDefs 0 (ampCtx ac0 α) dim (fam inWP) = f_to_vec dim f := by
     have e := fam_singleP 0 dim W cb 0 (ampCtx ac0 α) hva hba (by omega) (by omega) hfit z a x
       hz ha hx false hlook
-    simp only [Bool.false_eq_true, if_false] at e
+    simp only [Bool.false_eq_true, ite_false] at e
     rw [e, hword]
   set g := Nat.testBit (inWordP dim 0 W cb z a ((a + x) % 2 ^ W)) with hg
   have hout : Ket.toVec gDefs 0 (ampCtx ac0 α) dim (fam outWP) = f_to_vec dim g := by
     have e := fam_singleP 0 dim W cb 0 (ampCtx ac0 α) hva hba (by omega) (by omega) hfit z a x
       hz ha hx true hlook
-    simp only [if_true] at e
+    simp only [ite_true] at e
     rw [e]
     rfl
   have hA : addB.assumes = some { ket := fam inWP } := row_fieldsP.2.1
@@ -1077,15 +1077,15 @@ theorem cells_of_row (dim W cb a x : Nat) (c : Ctx) (hW : 2 ≤ W) (hcb : 3*W �
   have houtput : ∀ p ∈ HoareAddNoCarry.dataCells W a ((a + x) % 2 ^ W), g p.1 = p.2 := by
     intro p hp
     have hp3 := HoareAddNoCarry.dataCells_bound W a _ p hp
-    rw [hg, inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, if_neg (Nat.not_lt_zero _),
-      Nat.zero_add, if_pos hp3, Nat.sub_zero]
+    rw [hg, inWordP_bits _ _ _ _ _ _ _ _ (by omega), inLP, ite_eq_right (Nat.not_lt_zero _),
+      Nat.zero_add, ite_eq_left hp3, Nat.sub_zero]
     simp only [HoareAddNoCarry.dataCells, HoareAddNoCarry.rail, List.mem_append, List.mem_map,
       List.mem_range] at hp
     rcases hp with (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩ <;>
       simp only [laneBit]
-    · rw [if_pos (by omega), show (3 * i + 0) / 3 = i by omega]
-    · rw [if_neg (by omega), if_pos (by omega), show (3 * i + 1) / 3 = i by omega]
-    · rw [if_neg (by omega), if_neg (by omega), Nat.zero_testBit]
+    · rw [ite_eq_left (by omega), show (3 * i + 0) / 3 = i by omega]
+    · rw [ite_eq_right (by omega), ite_eq_left (by omega), show (3 * i + 1) / 3 = i by omega]
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega), Nat.zero_testBit]
   apply satCells_of_forgetRest _ _ hM (FormalRV.QParamSpec.BasisForget.restWires_lt _ _) hdis _
     (c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _))
   change satCells dim _ (forgetRest dim _ (c_eval (ConstAdders.addNoCarryCom dim W cb)

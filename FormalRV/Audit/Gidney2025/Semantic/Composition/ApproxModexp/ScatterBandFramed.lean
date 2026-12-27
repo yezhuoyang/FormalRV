@@ -88,7 +88,7 @@ def wire (A : Nat) (i : Nat) : Nat := A + 1 + 3 * i
 noncomputable def spect (dim z : Nat) : BasisFn := writeBits (List.range dim) z (fun _ ↦ false)
 
 theorem spect_at (dim z i : Nat) (hi : i < dim) : spect dim z i = z.testBit i := by
-  unfold spect; rw [writeBits_range, if_pos hi]
+  unfold spect; rw [writeBits_range, ite_eq_left hi]
 
 noncomputable def lin (dim A M z : Nat) : BasisFn := bandOverW (spect dim z) (wire A) M 0
 

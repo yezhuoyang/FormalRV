@@ -38,7 +38,7 @@ theorem values_insert {P : Type*} [DecidableEq P] (j : P) (c : GI) (xs : Sparse 
       by_cases hjk : j = k
       · subst k
         simp [insert, values, Pi.single_add, add_assoc]
-      · simp only [insert, if_neg hjk, values, ih]
+      · simp only [insert, ite_eq_right hjk, values, ih]
         abel
 
 def add {P : Type*} [DecidableEq P] : Sparse P → Sparse P → Sparse P

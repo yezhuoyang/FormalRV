@@ -27,7 +27,7 @@ theorem loaded_decode_off (we wm n es ss rb tOff base len : Nat) (T : Nat → Na
       decodeReg (fun i => base + i) len f := by
   apply decodeReg_congr
   intro i hi
-  exact if_neg (hdisj i hi)
+  exact ite_eq_right (hdisj i hi)
 
 /-- The target decoder sees precisely the fixed-width addition established by the cell. -/
 theorem loaded_decode_target (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
@@ -43,7 +43,7 @@ theorem loaded_decode_target (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
       intro i hi
       unfold loadedAddAction
       dsimp only
-      rw [if_pos (by omega), Nat.add_sub_cancel_left])
+      rw [ite_eq_left (by omega), Nat.add_sub_cancel_left])
   simpa only [Nat.mod_mod] using h
 
 /-- Exact loop invariant; every addend is evaluated on the original, preserved sources.
@@ -67,10 +67,10 @@ theorem loaded_fold_word (we wm n es src rb count : Nat) (off : Nat → Nat) (T 
       funext q
       simp only [List.range_zero, List.foldl_nil, range_zero, sum_empty, Nat.add_zero]
       by_cases hq : rb ≤ q ∧ q < rb + n
-      · rw [if_pos hq, Nat.mod_eq_of_lt (FormalRV.Arithmetic.decodeReg_lt_two_pow _ _ _)]
+      · rw [ite_eq_left hq, Nat.mod_eq_of_lt (FormalRV.Arithmetic.decodeReg_lt_two_pow _ _ _)]
         have h := FormalRV.Arithmetic.decodeReg_testBit (fun i => rb + i) n f (q - rb) (by omega)
         simpa only [Nat.add_sub_of_le hq.1] using h.symm
-      · rw [if_neg hq]
+      · rw [ite_eq_right hq]
   | succ k ih =>
       intro hk
       have hk' : k < count := by omega
@@ -84,7 +84,7 @@ theorem loaded_fold_word (we wm n es src rb count : Nat) (off : Nat → Nat) (T 
         intro i hi
         change ((List.range k).foldl _ f) (base + i) = _
         rw [hg]
-        exact if_neg (hd i hi)
+        exact ite_eq_right (hd i hi)
       have ht : decodeReg (fun i => rb + i) n G =
           (decodeReg (fun i => rb + i) n f +
             ∑ j ∈ range k, T (off j + (decodeReg (fun i => es + i) we f +
@@ -94,7 +94,7 @@ theorem loaded_fold_word (we wm n es src rb count : Nat) (off : Nat → Nat) (T 
         change ((List.range k).foldl _ f) (rb + i) = _
         rw [hg]
         dsimp only
-        rw [if_pos (by omega)]
+        rw [ite_eq_left (by omega)]
         simp only [Nat.add_sub_cancel_left, Nat.testBit_mod_two_pow, hi, decide_true,
           Bool.true_and]
       rw [List.range_succ, List.foldl_append]
@@ -104,12 +104,12 @@ theorem loaded_fold_word (we wm n es src rb count : Nat) (off : Nat → Nat) (T 
       unfold loadedAddAction
       rw [ht, hread es we he, hread (src + k * wm) wm (hs k hk'), sum_range_succ]
       by_cases hq : rb ≤ q ∧ q < rb + n
-      · rw [if_pos hq, if_pos hq]
+      · rw [ite_eq_left hq, ite_eq_left hq]
         simp only [Nat.mod_add_mod, Nat.add_assoc]
-      · rw [if_neg hq, if_neg hq]
+      · rw [ite_eq_right hq, ite_eq_right hq]
         change ((List.range k).foldl _ f) q = _
         rw [hg]
-        exact if_neg hq
+        exact ite_eq_right hq
 
 /-- A physical source window reads the corresponding slice of the declared source word.
 The caller's full-register writer also supplies zero padding beyond the significant bits. -/

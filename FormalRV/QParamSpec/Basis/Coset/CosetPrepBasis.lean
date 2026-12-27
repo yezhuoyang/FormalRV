@@ -74,16 +74,16 @@ theorem cosetGate_applyNat (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     rw [hf]
     simp only [FormalRV.QParam.Ex1.bandAssign]
     by_cases hic : i < cm
-    · rw [if_pos (by omega), show regBase + i - regBase = i from by omega]
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_left (by omega), show regBase + i - regBase = i from by omega]
+    · rw [ite_eq_right (by omega)]
       exact (Nat.testBit_lt_two_pow
         (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm
   have hfacc : ∀ i, i < bits → f (accBase + i) = false := by
     intro i hi
-    rw [hf]; simp only [FormalRV.QParam.Ex1.bandAssign]; rw [if_neg (by omega)]
+    rw [hf]; simp only [FormalRV.QParam.Ex1.bandAssign]; rw [ite_eq_right (by omega)]
   have hfadd : ∀ j, j ≤ bits → f (addBase + j) = false := by
     intro j hj
-    rw [hf]; simp only [FormalRV.QParam.Ex1.bandAssign]; rw [if_neg (by omega)]
+    rw [hf]; simp only [FormalRV.QParam.Ex1.bandAssign]; rw [ite_eq_right (by omega)]
   -- STAGE 1+2 — the multiplier, quoted
   obtain ⟨mr, ma, md, mc, _⟩ := mipAct_spec bits N Ninv regBase accBase addBase x cm
     hv hsrc hinv hNi hcmb hx f hfreg hfacc (fun j hj => hfadd j (by omega))
@@ -191,7 +191,7 @@ theorem cosetGate_term (bits cm N Ninv kOff regBase accBase addBase x : Nat)
     rw [cosetGate_off bits cm N Ninv kOff regBase accBase addBase hsrc hv hcmb _ w hout,
       mcEnc_off bits regBase accBase addBase _ w hsrc hv hout]
     simp only [FormalRV.QParam.Ex1.bandAssign]
-    rw [if_neg (by rcases hout with hA | ⟨hB, hC⟩ | ⟨hD, hE⟩ | hF <;> omega)]
+    rw [ite_eq_right (by rcases hout with hA | ⟨hB, hC⟩ | ⟨hD, hE⟩ | hF <;> omega)]
 
 
 /-! ## §4 The row, once, for both papers

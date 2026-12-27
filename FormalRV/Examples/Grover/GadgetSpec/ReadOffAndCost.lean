@@ -314,7 +314,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
         simpa [GPred.eval, nexpr_eval] using hb
       omega
     have hlit : (GExpr.lit (nE.eval env aenv)).eval env aenv = nE.eval env aenv := rfl
-    rw [if_pos hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+    rw [ite_eq_left hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
     -- the chain, at the fuel the two `elab_seq` steps leave it
     have hA : (elabAt groverGenv aenv (f + 6) env
         (Circ.call "andChain" [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)]
@@ -354,7 +354,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
       have h0 : (nE.eval env aenv - 2) = 0 := by
         simpa [GPred.eval, nexpr_eval] using hb
       omega
-    rw [if_neg hb, hn2]
+    rw [ite_eq_right hb, hn2]
     rfl
 
 /-! #### §13.5 The bands: uniform, and the `s`-dependent X-mask -/
@@ -422,13 +422,13 @@ theorem xMask_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) (sv : N
         simp only []
         rw [FormalRV.QParam.elab_ite]
         by_cases hk : sv.testBit k = true
-        · rw [if_pos (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
+        · rw [ite_eq_left (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
               (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-              simpa [GPred.eval, nexpr_eval] using hk), if_pos hk]
+              simpa [GPred.eval, nexpr_eval] using hk), ite_eq_left hk]
           rfl
-        · rw [if_neg (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
+        · rw [ite_eq_right (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
               (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
-              simpa [GPred.eval, nexpr_eval] using hk), if_neg hk]
+              simpa [GPred.eval, nexpr_eval] using hk), ite_eq_right hk]
           rfl)]
   simp [nexpr_eval, zeroBits]
 

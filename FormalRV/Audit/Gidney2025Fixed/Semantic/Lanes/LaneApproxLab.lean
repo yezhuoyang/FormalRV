@@ -57,15 +57,15 @@ theorem labAL_eq (u : String → Nat) (hres : u "resBase" ≤ u "dim")
   by_cases hq : q < u "dim"
   · rw [zc_testBit u z q hq]
     by_cases hl : inLane u q
-    · rw [if_pos hl]
+    · rw [ite_eq_left hl]
       unfold inLane at hl
       split_ifs <;> first | rfl | (exfalso; omega) | (simp; intro _; exact hl)
-    · rw [if_neg hl]
+    · rw [ite_eq_right hl]
       simp [hl]
   · have hz' : z.testBit q = false :=
       Nat.testBit_lt_two_pow (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) (by omega)))
     rw [zc_testBit_high u z q (by omega), hz']
     have hl : ¬ inLane u q := by unfold inLane; omega
-    rw [if_neg hl]
+    rw [ite_eq_right hl]
 
 end FormalRV.Audit.Gidney2025Fixed.Lanes

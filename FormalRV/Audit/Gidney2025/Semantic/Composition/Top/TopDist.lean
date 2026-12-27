@@ -56,8 +56,8 @@ theorem trace_keyBranch {dim : Nat} (ws : List Nat) (hws : ∀ w ∈ ws, w < dim
   refine Finset.sum_congr rfl (fun i _ ↦ ?_)
   rw [Matrix.diag_apply, HoareLoop3Coherent.keyBranch_apply ws hws M X i i]
   by_cases h : keyL ws (labelOf dim i) = M
-  · rw [if_pos ((HoareLoop3Coherent.key_pattern_iff ws _ M hM).mpr h), if_pos h]; ring
-  · rw [if_neg (fun h' ↦ h ((HoareLoop3Coherent.key_pattern_iff ws _ M hM).mp h')), if_neg h]
+  · rw [ite_eq_left ((HoareLoop3Coherent.key_pattern_iff ws _ M hM).mpr h), ite_eq_left h]; ring
+  · rw [ite_eq_right (fun h' ↦ h ((HoareLoop3Coherent.key_pattern_iff ws _ M hM).mp h')), ite_eq_right h]
     ring
 
 /-- an event on the key is the sum of its branches' traces -/
@@ -73,17 +73,17 @@ theorem event_branches {dim : Nat} (ws : List Nat) (hws : ∀ w ∈ ws, w < dim)
     split_ifs with hP
     · refine Finset.sum_congr rfl (fun i _ ↦ ?_)
       by_cases h : keyL ws (labelOf dim i) = M
-      · rw [if_pos h, if_pos ⟨h, hP⟩]
-      · rw [if_neg h, if_neg (fun h' ↦ h h'.1), Complex.zero_re]
-    · exact (Finset.sum_eq_zero (fun i _ ↦ if_neg (fun h' ↦ hP h'.2))).symm
+      · rw [ite_eq_left h, ite_eq_left ⟨h, hP⟩]
+      · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h h'.1), Complex.zero_re]
+    · exact (Finset.sum_eq_zero (fun i _ ↦ ite_eq_right (fun h' ↦ hP h'.2))).symm
   rw [Finset.sum_congr rfl hr, Finset.sum_comm]
   refine Finset.sum_congr rfl (fun i _ ↦ ?_)
   have hk : keyL ws (labelOf dim i) < 2 ^ ws.length := bitWord_lt _ _
   rw [Finset.sum_eq_single_of_mem (keyL ws (labelOf dim i)) (Finset.mem_range.mpr hk)
-    (fun M _ hne ↦ if_neg (fun h' ↦ hne h'.1.symm))]
+    (fun M _ hne ↦ ite_eq_right (fun h' ↦ hne h'.1.symm))]
   by_cases hP : P (keyL ws (labelOf dim i))
-  · rw [if_pos hP, if_pos ⟨rfl, hP⟩]
-  · rw [if_neg hP, if_neg (fun h' ↦ hP h'.2)]
+  · rw [ite_eq_left hP, ite_eq_left ⟨rfl, hP⟩]
+  · rw [ite_eq_right hP, ite_eq_right (fun h' ↦ hP h'.2)]
 
 /-- the key of the two readout words -/
 theorem keyL_Wr (Q : HoareQftMeasureState.Inst) (n : Nat) (f : Nat → Bool) :

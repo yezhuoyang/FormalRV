@@ -87,50 +87,50 @@ def lab (Q : Inst) (sd sr x k : Nat) (i : Nat) : Bool :=
 theorem lab_rail1 (Q : Inst) (sd sr x k j : Nat) (hj : j < Q.g) :
     lab Q sd sr x k (rail1 Q j) = k.testBit j := by
   unfold lab rail1
-  rw [if_pos ⟨by omega, by omega, by omega⟩]
+  rw [ite_eq_left ⟨by omega, by omega, by omega⟩]
   congr 1; omega
 
 theorem lab_rail0 (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < Q.g) :
     lab Q sd sr x k (rail0 Q j) = false := by
   have := G.grad_sep; have := G.base_cb
   unfold lab rail0
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem lab_rail2 (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < Q.g) :
     lab Q sd sr x k (rail2 Q j) = false := by
   have := G.grad_sep; have := G.base_cb
   unfold lab rail2
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem lab_data_lo (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < Q.w - sd) :
     lab Q sd sr x k (Q.base + j) = x.testBit j := by
   have := G.grad_sep
   unfold lab
-  rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
   congr 1; omega
 
 theorem lab_data_hi (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (h1 : Q.w - sd ≤ j)
     (h2 : j < Q.w) : lab Q sd sr x k (Q.base + j) = Q.r.testBit (Q.w - 1 - j) := by
   have := G.grad_sep
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
   congr 1; omega
 
 theorem lab_rec (Q : Inst) (G : Geo Q) (sd sr x k j : Nat) (hj : j < sr) :
     lab Q sd sr x k (Q.cb + j) = Q.r.testBit j := by
   have := G.grad_sep; have := G.base_cb
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
   congr 1; omega
 
 theorem lab_zero (Q : Inst) (sd sr x k i : Nat) (h1 : ∀ j, j < 3 * Q.g → i ≠ Q.gradBase + j)
     (h2 : ∀ j, j < Q.w → i ≠ Q.base + j) (h3 : ∀ j, j < sr → i ≠ Q.cb + j) :
     lab Q sd sr x k i = false := by
   unfold lab
-  rw [if_neg (fun h ↦ h1 (i - Q.gradBase) (by omega) (by omega)),
-    if_neg (fun h ↦ h2 (i - Q.base) (by omega) (by omega)),
-    if_neg (fun h ↦ h2 (i - Q.base) (by omega) (by omega)),
-    if_neg (fun h ↦ h3 (i - Q.cb) (by omega) (by omega))]
+  rw [ite_eq_right (fun h ↦ h1 (i - Q.gradBase) (by omega) (by omega)),
+    ite_eq_right (fun h ↦ h2 (i - Q.base) (by omega) (by omega)),
+    ite_eq_right (fun h ↦ h2 (i - Q.base) (by omega) (by omega)),
+    ite_eq_right (fun h ↦ h3 (i - Q.cb) (by omega) (by omega))]
 
 /-- the label does not read `k` away from rail 1 -/
 theorem lab_congr_k (Q : Inst) (sd sr x k k' i : Nat) (hi : ∀ j, j < Q.g → i ≠ rail1 Q j) :
@@ -138,7 +138,7 @@ theorem lab_congr_k (Q : Inst) (sd sr x k k' i : Nat) (hi : ∀ j, j < Q.g → i
   unfold lab
   by_cases h : Q.gradBase ≤ i ∧ i < Q.gradBase + 3 * Q.g ∧ (i - Q.gradBase) % 3 = 1
   · exact absurd (by unfold rail1; omega) (hi ((i - Q.gradBase) / 3) (by omega))
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 /-- the label does not read `x` away from the low data wires -/
 theorem lab_congr_x (Q : Inst) (sd sr x k x' i : Nat)
@@ -146,11 +146,11 @@ theorem lab_congr_x (Q : Inst) (sd sr x k x' i : Nat)
     lab Q sd sr x k i = lab Q sd sr x' k i := by
   unfold lab
   by_cases h1 : Q.gradBase ≤ i ∧ i < Q.gradBase + 3 * Q.g ∧ (i - Q.gradBase) % 3 = 1
-  · rw [if_pos h1, if_pos h1]
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1]
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h2 : Q.base ≤ i ∧ i < Q.base + (Q.w - sd)
     · exact absurd (by omega) (hi (i - Q.base) (by omega))
-    · rw [if_neg h2, if_neg h2]
+    · rw [ite_eq_right h2, ite_eq_right h2]
 
 
 /-- every wire is a rail cell, a data wire, a record, or outside the row -/
@@ -215,7 +215,7 @@ theorem testBit_sum_ite (F : Nat → Bool) : ∀ n j,
     have hlt := sum_ite_lt F n
     have ih := testBit_sum_ite F n j
     by_cases hF : F n = true
-    · rw [if_pos hF, add_comm]
+    · rw [ite_eq_left hF, add_comm]
       rcases Nat.lt_trichotomy j n with hj | rfl | hj
       · rw [Nat.testBit_two_pow_add_gt hj, ih]
         simp [hj, Nat.lt_succ_of_lt hj]
@@ -225,7 +225,7 @@ theorem testBit_sum_ite (F : Nat → Bool) : ∀ n j,
         rw [pow_succ] at h2
         rw [Nat.testBit_lt_two_pow (by omega)]
         simp; omega
-    · rw [if_neg hF, add_zero, ih]
+    · rw [ite_eq_right hF, add_zero, ih]
       by_cases hj : j = n
       · subst hj; simp [hF]
       · by_cases hjn : j < n
@@ -250,16 +250,16 @@ theorem a_eq_bits (Q : Inst) (u : Nat) (hg : 1 ≤ Q.g) :
       have : aBit Q u (Q.g - 1 - 0) = false := by
         simp only [aBit, Bool.and_eq_false_iff, decide_eq_false_iff_not]
         left; omega
-      rw [if_pos rfl, this]
+      rw [ite_eq_left rfl, this]
       simp
     · have : aBit Q u (Q.g - 1 - d) = Q.r.testBit (u - d) := by
         simp only [aBit, hkt]
         rw [decide_eq_true (by omega), Bool.true_and]
         congr 1; omega
-      rw [if_neg hd0, this, bitN]
+      rw [ite_eq_right hd0, this, bitN]
       by_cases hb : Q.r.testBit (u - d) = true
-      · rw [if_pos hb, if_pos hb, one_mul]; congr 1; omega
-      · rw [if_neg hb, if_neg hb, zero_mul]
+      · rw [ite_eq_left hb, ite_eq_left hb, one_mul]; congr 1; omega
+      · rw [ite_eq_right hb, ite_eq_right hb, zero_mul]
   · intro d hd hnd
     rw [Finset.mem_range] at hd hnd
     have : aBit Q u (Q.g - 1 - d) = false := by
@@ -358,12 +358,12 @@ theorem kickAct_spec (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (f : Nat �
       rw [hcell]
       refine ⟨fun i hi ↦ ?_, fun m hm ↦ ?_⟩
       · dsimp only
-        rw [if_neg (hi n (by omega))]
+        rw [ite_eq_right (hi n (by omega))]
         exact ih1 i (fun m hm ↦ hi m (by omega))
       · dsimp only
         by_cases hmn : m = n
-        · subst hmn; rw [if_pos rfl]
-        · rw [if_neg (fun h ↦ hmn (kickT_inj Q u m n (by omega) (by omega) h))]
+        · subst hmn; rw [ite_eq_left rfl]
+        · rw [ite_eq_right (fun h ↦ hmn (kickT_inj Q u m n (by omega) (by omega) h))]
           exact ih2 m (by omega)
   exact key _ le_rfl
 
@@ -514,8 +514,8 @@ theorem ω_half (Q : Inst) (hg : 1 ≤ Q.g) : ω Q (-(2 ^ (Q.g - 1) : ℕ)) = -1
 theorem ω_sign (Q : Inst) (hg : 1 ≤ Q.g) (b : Bool) :
     ω Q (-((if b then 1 else 0) * 2 ^ (Q.g - 1) : ℕ)) = if b then (-1 : ℂ) else 1 := by
   cases b
-  · simp only [Bool.false_eq_true, if_false, zero_mul, Nat.cast_zero, neg_zero, ω_zero]
-  · simp only [if_true, one_mul]
+  · simp only [Bool.false_eq_true, ite_false, zero_mul, Nat.cast_zero, neg_zero, ω_zero]
+  · simp only [ite_true, one_mul]
     exact ω_half Q hg
 
 /-! ### the phase word `P` -/
@@ -588,7 +588,7 @@ theorem lab_next_data : lab Q (u + 1) u x k (dataW Q u) = Q.r.testBit u := by
 theorem lab_next_rec : lab Q (u + 1) u x k (Q.cb + u) = false := by
   have := G.grad_sep; have := G.base_cb
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- away from the stage wire, the stage-`u` label at `x` is the next label at `x` -/
 theorem lab_stage_lo_off (i : Nat) (hi : i ≠ dataW Q u) :
@@ -597,18 +597,18 @@ theorem lab_stage_lo_off (i : Nat) (hi : i ≠ dataW Q u) :
   unfold dataW at hi
   unfold lab
   by_cases h1 : Q.gradBase ≤ i ∧ i < Q.gradBase + 3 * Q.g ∧ (i - Q.gradBase) % 3 = 1
-  · rw [if_pos h1, if_pos h1]
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1]
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h2 : Q.base ≤ i ∧ i < Q.base + (Q.w - (u + 1))
-    · rw [if_pos h2, if_pos ⟨h2.1, by omega⟩]
-    · rw [if_neg h2]
+    · rw [ite_eq_left h2, ite_eq_left ⟨h2.1, by omega⟩]
+    · rw [ite_eq_right h2]
       by_cases h3 : Q.base ≤ i ∧ i < Q.base + (Q.w - u)
       · exact absurd (by omega) hi
-      · rw [if_neg h3]
+      · rw [ite_eq_right h3]
         by_cases h4 : Q.base + (Q.w - u) ≤ i ∧ i < Q.base + Q.w
-        · rw [if_pos h4, if_pos ⟨by omega, h4.2⟩]
-        · rw [if_neg h4,
-            if_neg (show ¬ (Q.base + (Q.w - (u + 1)) ≤ i ∧ i < Q.base + Q.w) by omega)]
+        · rw [ite_eq_left h4, ite_eq_left ⟨by omega, h4.2⟩]
+        · rw [ite_eq_right h4,
+            ite_eq_right (show ¬ (Q.base + (Q.w - (u + 1)) ≤ i ∧ i < Q.base + Q.w) by omega)]
 
 /-- away from the stage wire, the stage-`u` label at `2^p + x` is the next label at `x` -/
 theorem lab_stage_hi_off (i : Nat) (hi : i ≠ dataW Q u) :
@@ -617,19 +617,19 @@ theorem lab_stage_hi_off (i : Nat) (hi : i ≠ dataW Q u) :
   unfold dataW at hi
   unfold lab
   by_cases h1 : Q.gradBase ≤ i ∧ i < Q.gradBase + 3 * Q.g ∧ (i - Q.gradBase) % 3 = 1
-  · rw [if_pos h1, if_pos h1]
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1]
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h2 : Q.base ≤ i ∧ i < Q.base + (Q.w - (u + 1))
-    · rw [if_pos h2, if_pos ⟨h2.1, by omega⟩]
+    · rw [ite_eq_left h2, ite_eq_left ⟨h2.1, by omega⟩]
       exact testBit_add_top _ _ _ hx (by omega)
-    · rw [if_neg h2]
+    · rw [ite_eq_right h2]
       by_cases h3 : Q.base ≤ i ∧ i < Q.base + (Q.w - u)
       · exact absurd (by omega) hi
-      · rw [if_neg h3]
+      · rw [ite_eq_right h3]
         by_cases h4 : Q.base + (Q.w - u) ≤ i ∧ i < Q.base + Q.w
-        · rw [if_pos h4, if_pos ⟨by omega, h4.2⟩]
-        · rw [if_neg h4,
-            if_neg (show ¬ (Q.base + (Q.w - (u + 1)) ≤ i ∧ i < Q.base + Q.w) by omega)]
+        · rw [ite_eq_left h4, ite_eq_left ⟨by omega, h4.2⟩]
+        · rw [ite_eq_right h4,
+            ite_eq_right (show ¬ (Q.base + (Q.w - (u + 1)) ≤ i ∧ i < Q.base + Q.w) by omega)]
 
 theorem update_stage_lo (b : Bool) :
     update (lab Q u u x k) (dataW Q u) b = update (lab Q (u + 1) u x k) (dataW Q u) b := by
@@ -661,17 +661,17 @@ theorem update_stage_rec :
   · rw [update_neq _ _ _ _ hi]
     unfold lab
     by_cases h1 : Q.gradBase ≤ i ∧ i < Q.gradBase + 3 * Q.g ∧ (i - Q.gradBase) % 3 = 1
-    · rw [if_pos h1, if_pos h1]
-    · rw [if_neg h1, if_neg h1]
+    · rw [ite_eq_left h1, ite_eq_left h1]
+    · rw [ite_eq_right h1, ite_eq_right h1]
       by_cases h2 : Q.base ≤ i ∧ i < Q.base + (Q.w - (u + 1))
-      · rw [if_pos h2, if_pos h2]
-      · rw [if_neg h2, if_neg h2]
+      · rw [ite_eq_left h2, ite_eq_left h2]
+      · rw [ite_eq_right h2, ite_eq_right h2]
         by_cases h3 : Q.base + (Q.w - (u + 1)) ≤ i ∧ i < Q.base + Q.w
-        · rw [if_pos h3, if_pos h3]
-        · rw [if_neg h3, if_neg h3]
+        · rw [ite_eq_left h3, ite_eq_left h3]
+        · rw [ite_eq_right h3, ite_eq_right h3]
           by_cases h4 : Q.cb ≤ i ∧ i < Q.cb + u
-          · rw [if_pos h4, if_pos ⟨h4.1, by omega⟩]
-          · rw [if_neg h4, if_neg (by omega)]
+          · rw [ite_eq_left h4, ite_eq_left ⟨h4.1, by omega⟩]
+          · rw [ite_eq_right h4, ite_eq_right (by omega)]
 
 end stage
 

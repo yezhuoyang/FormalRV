@@ -139,11 +139,11 @@ theorem adder_step (masked : Bool) (dim W cb flag s a x : Nat) (c : Ctx)
   have hfit := state_fit masked dim W cb flag s a x true h
   have hd := hc ρ (satCells_of_sub _ _ _ hfit (by
     intro p hp
-    simpa only [state, tail, inputCells, dataCells, read_rail, if_true,
+    simpa only [state, tail, inputCells, dataCells, read_rail, ite_true,
       List.mem_append, or_assoc] using Or.inr hp) ρ hρ)
   have hflag := hf ρ (satCells_of_sub _ _ _ hfit (by
     intro p hp
-    simp only [state, tail, if_true, List.mem_append] at *
+    simp only [state, tail, ite_true, List.mem_append] at *
     aesop) ρ hρ)
   have hall := satCells_append hflag hd
   apply satCells_of_sub dim (flags masked flag s ++ dataCells W a ((a+x)%2^W)) _ ?_ ?_ _ hall
@@ -151,7 +151,7 @@ theorem adder_step (masked : Bool) (dim W cb flag s a x : Nat) (c : Ctx)
     exact (List.mem_append.mp hp).elim (flags_fit _ _ _ _ _ _ h p)
       (fun hp ↦ (dataCells_bound _ _ _ p hp).trans_le h.data_fit)
   · intro p hp
-    simpa only [state, tail, Bool.false_eq_true, if_false, List.append_nil, dataCells, read_rail,
+    simpa only [state, tail, Bool.false_eq_true, ite_false, List.append_nil, dataCells, read_rail,
       List.mem_append, or_assoc] using hp
 
 theorem xor_zero_mod (W d : Nat) : xorNN W 0 d = d%2^W := by

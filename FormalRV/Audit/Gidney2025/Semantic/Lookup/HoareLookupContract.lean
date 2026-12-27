@@ -50,7 +50,7 @@ theorem writer_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (h : Layout v) (fresh : Bool) :
     Writer.wires gDefs F c (writer fresh) = spectList v ++ owned v fresh := by
   obtain ⟨hA, hP, hZ, hR, hLo, hHi⟩ := band_values F c v hv h
-  cases fresh <;> simp only [writer, Bool.false_eq_true, if_false, if_true, lpInput,
+  cases fresh <;> simp only [writer, Bool.false_eq_true, ite_false, ite_true, lpInput,
     lpPre, lpPost, lpSpect, lpSpectLo, lpSpectHi, lpAddrW, lpPPW, Writer.wires, hA, hP, hZ, hR,
     hLo, hHi, owned, spectList, List.append_nil, List.append_assoc]
 
@@ -101,7 +101,7 @@ theorem mem_owned (v : String → Nat) (fresh : Bool) (q : Nat) :
       (∃ j < 2 ^ v "a", v "ppBase" + j = q) ∨
       (fresh = true ∧ ∃ j < records v, v "cb" + j = q) := by
   cases fresh <;>
-    simp only [owned, Bool.false_eq_true, if_false, if_true, List.append_nil, List.mem_append,
+    simp only [owned, Bool.false_eq_true, ite_false, ite_true, List.append_nil, List.mem_append,
       strideWires, List.mem_map, List.mem_range, Nat.one_mul, false_and, or_false, true_and,
       or_assoc]
 
@@ -155,7 +155,7 @@ theorem post_rest_mem (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
       v "cb" ≤ q ∧ q < recEnd v := by
   have hre : recEnd v = v "cb" + records v := rfl
   have hm := family_mem F c v hv h false q
-  simp only [writer, Bool.false_eq_true, if_false] at hm
+  simp only [writer, Bool.false_eq_true, ite_false] at hm
   simp only [restWires, List.mem_filter, List.mem_range, decide_eq_true_eq]
   rw [hm, List.mem_append, mem_spectList]
   constructor

@@ -86,7 +86,7 @@ theorem toyWindow2Case3Gate_aboveLayoutFalse
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   rw [h_F0_b0, h_F0_b1, h_F0_flag]
   simp only [Bool.and_self, Bool.false_xor]
   -- Step 3: reorder updates to bring flagIdx innermost.

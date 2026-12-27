@@ -83,9 +83,9 @@ theorem spectatorFactors_vec (dim : Nat) (ws : List Nat) (hn : ws.Nodup)
     cases hbit : f q with
     | false =>
       have hself : f' = f := by simpa only [f', hbit] using update_self f q
-      simp only [Bool.false_eq_true, if_false, pad_u_one hqdim, Matrix.one_mul, hself]
+      simp only [Bool.false_eq_true, ite_false, pad_u_one hqdim, Matrix.one_mul, hself]
     | true =>
-      rw [if_pos rfl, pad_u_σx_on_f_to_vec dim q hqdim]
+      rw [ite_eq_left rfl, pad_u_σx_on_f_to_vec dim q hqdim]
       have hself : update f' q (!(f' q)) = f := by
         simp only [f', update_eq, Bool.not_false, update_idem]
         simpa only [hbit] using update_self f q

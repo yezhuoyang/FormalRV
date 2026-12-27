@@ -76,15 +76,15 @@ private theorem normalValue_fresh (v : String → Nat) (h : Layout v) (p w q : N
   have he : v "expWire" ≤ exponentStop v := by simp [exponentStop]
   have hr : v "cb" ≤ recordStop v := by simp [recordStop]
   unfold normalValue tensorValue
-  simp only [Bool.true_and, Bool.false_and, Bool.false_eq_true, if_false, decide_eq_true_eq]
+  simp only [Bool.true_and, Bool.false_and, Bool.false_eq_true, ite_false, decide_eq_true_eq]
   by_cases hrec : v "cb" ≤ q ∧ q < recordStop v
   · have hlast : ¬ (recordStop v ≤ q ∧ q < v "dim") := by omega
-    simp only [if_neg hlast, if_pos hrec]
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega),
-      if_neg (by omega), if_neg (by omega), if_neg (by omega),
-      if_neg (by omega), if_neg (by omega), if_neg (by omega),
-      if_neg (by omega), if_neg (by omega)]
-  · simp only [if_neg hrec]
+    simp only [ite_eq_right hlast, ite_eq_left hrec]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega), ite_eq_right (by omega)]
+  · simp only [ite_eq_right hrec]
 
 private theorem normalValue_nondata (v : String → Nat) (h : Layout v)
     (p w p' w' q : Nat)
@@ -92,7 +92,7 @@ private theorem normalValue_nondata (v : String → Nat) (h : Layout v)
     (hw : ¬ (v "wBase" ≤ q ∧ q < v "wBase" + (2 * v "bits" + 1))) :
     normalValue v p w true q = normalValue v p' w' false q := by
   rw [normalValue_fresh v h p w q]
-  simp only [normalValue, tensorValue, hp, hw, if_false]
+  simp only [normalValue, tensorValue, hp, hw, ite_false]
 
 #verify_clean normalValue_fresh
 #verify_clean normalValue_nondata

@@ -58,11 +58,11 @@ theorem rdCell_pair (q r : Nat) (hq : q < dim) (hr : r < dim) (hqr : q ≠ r) (a
       (by simp [update, Ne.symm hqr, hb]),
     writeCell_pair_clean dim q r hq hr _ _ (by simp [update, Ne.symm hqr, ha])
       (by simp [update, Ne.symm hqr, hb])]
-  simp only [update_eq, Bool.false_eq_true, Bool.true_eq_false, if_false, if_true,
+  simp only [update_eq, Bool.false_eq_true, Bool.true_eq_false, ite_false, ite_true,
     zero_smul, smul_zero, add_zero, zero_add, one_smul, smul_smul, mul_one]
   rw [Finset.sum_range_succ, Finset.sum_range_one]
   simp only [show (0 : Nat).testBit 0 = false from rfl, show (1 : Nat).testBit 0 = true from rfl,
-    sgnB, Bool.false_and, Bool.true_and, Bool.false_eq_true, if_false]
+    sgnB, Bool.false_and, Bool.true_and, Bool.false_eq_true, ite_false]
   congr 1
   · congr 1; ring
   · congr 1; split_ifs <;> ring
@@ -155,9 +155,9 @@ theorem reads_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + N
     refine Finset.sum_congr rfl (fun y hy ↦ ?_)
     have hy := Finset.mem_range.mp hy
     have hlow : ∀ i, i < n → (s + 2 ^ n * y).testBit i = s.testBit i := fun i hi ↦ by
-      rw [testBit_top hs hy, if_pos hi]
+      rw [testBit_top hs hy, ite_eq_left hi]
     have htop : (s + 2 ^ n * y).testBit n = y.testBit 0 := by
-      rw [testBit_top hs hy, if_neg (by omega), if_pos rfl]
+      rw [testBit_top hs hy, ite_eq_right (by omega), ite_eq_left rfl]
     rw [smul_smul]
     simp only [setS, sgnS, htop, setS_congr pos cb _ (s + 2 ^ n * y) s n hlow,
       sgnS_congr pos _ (s + 2 ^ n * y) s n hlow, hoff f s _ hposn, hoff g s _ hposn]
@@ -289,14 +289,14 @@ theorem corrsX_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + 
     show c_eval (crX (pos n) (cb + n)) (c_eval (corrsX pos cb dim n) _) = _
     rw [ih, crX, cif_pair_channel dim (cb + n) (by omega) _ _ _
       (embedU_X_pair dim (pos n) (hpos n (by omega)))]
-    simp only [cifKappa, cifSem, hra, hrb, if_true, clrP]
+    simp only [cifKappa, cifSem, hra, hrb, ite_true, clrP]
     cases hsn : s.testBit n
     · have ea : update (clrP pos a n) (pos n) false = clrP pos a n := by
         rw [← hpa.trans hsn]; exact update_self _ _
       have eb : update (clrP pos b n) (pos n) false = clrP pos b n := by
         rw [← hpb.trans hsn]; exact update_self _ _
-      simp only [Bool.false_eq_true, if_false, one_smul, ea, eb]
-    · simp only [if_true, hpa, hpb, hsn, Bool.not_true, one_smul]
+      simp only [Bool.false_eq_true, ite_false, one_smul, ea, eb]
+    · simp only [ite_true, hpa, hpb, hsn, Bool.not_true, one_smul]
 
 end Corr
 
@@ -420,9 +420,9 @@ theorem mix_sum (hcbd : cb + N ≤ dim) :
     have hs := Finset.mem_range.mp hs
     rw [Finset.sum_range_succ, Finset.sum_range_one]
     have hlow : ∀ y', y' < 2 → ∀ i, i < n → (s + 2 ^ n * y').testBit i = s.testBit i :=
-      fun y' hy' i hi ↦ by rw [testBit_top hs hy', if_pos hi]
+      fun y' hy' i hi ↦ by rw [testBit_top hs hy', ite_eq_left hi]
     have htop : ∀ y', y' < 2 → (s + 2 ^ n * y').testBit n = y'.testBit 0 := fun y' hy' ↦ by
-      rw [testBit_top hs hy', if_neg (by omega), if_pos rfl]
+      rw [testBit_top hs hy', ite_eq_right (by omega), ite_eq_left rfl]
     simp only [recS, recS_congr cb _ _ s n (hlow 0 (by omega)),
       recS_congr cb _ _ s n (hlow 1 (by omega)), htop 0 (by omega), htop 1 (by omega),
       show (0 : Nat).testBit 0 = false from rfl, show (1 : Nat).testBit 0 = true from rfl,
@@ -626,7 +626,7 @@ theorem uppOmega_wprod {kL kH pl ph tv : Nat} {tb : Nat → Nat} (hcbd : cb + W 
         ← ih (by omega)]
       unfold bitN
       rw [hra n (by omega), hrb n (by omega)]
-      cases s.testBit n <;> simp only [Bool.false_eq_true, if_false, if_true, zero_mul, one_mul,
+      cases s.testBit n <;> simp only [Bool.false_eq_true, ite_false, ite_true, zero_mul, one_mul,
         pow_zero, mul_one, star_mul']
       ring
   unfold uppOmega parN

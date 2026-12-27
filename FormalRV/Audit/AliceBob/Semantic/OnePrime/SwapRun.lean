@@ -48,7 +48,7 @@ theorem one_rail1 (k : Nat) (hk : k < v "D" + 2) :
   have := h.exp_dlog
   have hn : v "dlogBase" + 3 * k + 1 ∉ Wl := fun hm ↦ hWl _ hm ⟨by omega, by omega⟩
   unfold oneLab
-  rw [if_neg hn, if_neg (by omega), if_pos ⟨by omega, by omega⟩, if_pos (by omega)]
+  rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
   congr 1
   omega
 
@@ -71,10 +71,10 @@ theorem swap_oneLab (q : Nat) :
       · have hn : q ∉ Wl := fun hm ↦ hWl q hm hq
         have hx : ¬ (v "expBase" ≤ q ∧ q < v "expBase" + v "m") := by omega
         unfold oneLab
-        simp only [if_neg hn, if_neg hx, if_pos hq]
+        simp only [ite_eq_right hn, ite_eq_right hx, ite_eq_left hq]
         by_cases hr : (q - v "dlogBase") % 3 = 1
-        · rw [if_pos hr, if_pos hr, testBit_parkBit_off (by omega) (by omega)]
-        · rw [if_neg hr, if_neg hr]
+        · rw [ite_eq_left hr, ite_eq_left hr, testBit_parkBit_off (by omega) (by omega)]
+        · rw [ite_eq_right hr, ite_eq_right hr]
       · exact one_off_dlog v Wl z y d e r m _ q hq
 
 end label

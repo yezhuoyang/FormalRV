@@ -88,8 +88,8 @@ theorem l2fix_is_condAdd (cl md y n : Nat) :
       = l2fixNat cl md y n := by
   unfold l2fixNat
   by_cases hb : y.testBit n
-  · rw [if_pos hb, if_pos hb]
-  · rw [if_neg hb, if_neg hb, Nat.add_zero,
+  · rw [ite_eq_left hb, ite_eq_left hb]
+  · rw [ite_eq_right hb, ite_eq_right hb, Nat.add_zero,
         Nat.mod_eq_of_lt (Nat.mod_lt _ (by positivity))]
     have hle : y % 2 ^ n ≤ y := Nat.mod_le _ _
     omega
@@ -157,9 +157,9 @@ theorem u2borrow_is_condAdd (cl md x n : Nat) (hthr : l2thrNat cl md n < 2 ^ n) 
       = u2borrowNat cl md x n := by
   unfold u2borrowNat
   by_cases hb : x.testBit n
-  · rw [if_pos hb, if_pos hb,
+  · rw [ite_eq_left hb, ite_eq_left hb,
       addConst_eq_sub_core (x % 2 ^ n) (2 ^ n) (l2thrNat cl md n) hthr]
-  · rw [if_neg hb, if_neg hb, Nat.add_zero,
+  · rw [ite_eq_right hb, ite_eq_right hb, Nat.add_zero,
       Nat.mod_eq_of_lt (Nat.mod_lt _ (by positivity))]
     have hle : x % 2 ^ n ≤ x := Nat.mod_le _ _
     omega
@@ -200,7 +200,7 @@ example : (0 + (4 - 6)) % 4 ≠ (0 + 4 - 6 % 4) % 4 := by decide
 /-- CONTROL.  §4's false branch really does depend on the reduction. -/
 example (cl md : Nat) : l2fixNat cl md 4 0 = 4 := by
   unfold l2fixNat
-  rw [if_neg (by decide : ¬ (4 : Nat).testBit 0 = true)]
+  rw [ite_eq_right (by decide : ¬ (4 : Nat).testBit 0 = true)]
 
 end AntiVacuity
 

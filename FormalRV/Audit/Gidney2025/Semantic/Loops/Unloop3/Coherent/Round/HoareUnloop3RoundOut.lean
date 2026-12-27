@@ -81,71 +81,71 @@ theorem lab4_eq (q : Nat) (hq : q < v "dim") :
     hLabB_ite]
   unfold updRes isRes
   by_cases c1 : slotB0 (vbOf v ms) ≤ q ∧ q < slotB0 (vbOf v ms) + vbOf v ms "W3b"
-  · rw [if_pos c1, if_neg (by omega), ← zB.ms _ (by omega),
+  · rw [ite_eq_left c1, ite_eq_right (by omega), ← zB.ms _ (by omega),
       show slotB0 (vbOf v ms) + (q - slotB0 (vbOf v ms)) = q by omega]
-  rw [if_neg c1]
+  rw [ite_eq_right c1]
   by_cases c2 : q = flag (vbOf v ms)
-  · rw [if_pos c2, if_neg (by omega), c2, zB.flg]
-  rw [if_neg c2]
+  · rw [ite_eq_left c2, ite_eq_right (by omega), c2, zB.flg]
+  rw [ite_eq_right c2]
   by_cases c3 : vbOf v ms "helpBase" + 2 ≤ q ∧
       q < vbOf v ms "helpBase" + 2 + 3 * (vbOf v ms "ell" + 1) ∧
       (q - (vbOf v ms "helpBase" + 2)) % 3 = 0
-  · rw [if_pos c3, if_neg (by omega)]
+  · rw [ite_eq_left c3, ite_eq_right (by omega)]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c3.1 c3.2.1 c3.2.2
     rw [he, zB.r2 _ hi]
-  rw [if_neg c3]
+  rw [ite_eq_right c3]
   by_cases c4 : vbOf v ms "helpBase" + 1 ≤ q ∧
       q < vbOf v ms "helpBase" + 1 + 3 * (vbOf v ms "ell" + 1) ∧
       (q - (vbOf v ms "helpBase" + 1)) % 3 = 0
-  · rw [if_pos c4, if_neg (by omega), Nat.zero_testBit]
+  · rw [ite_eq_left c4, ite_eq_right (by omega), Nat.zero_testBit]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c4.1 c4.2.1 c4.2.2
     rw [he, e1, zA.r1 _ (by omega)]
-  rw [if_neg c4]
+  rw [ite_eq_right c4]
   by_cases c5 : vbOf v ms "helpBase" ≤ q ∧ q < vbOf v ms "helpBase" + 3 * (vbOf v ms "ell" + 1) ∧
       (q - vbOf v ms "helpBase") % 3 = 0
-  · rw [if_pos c5, if_neg (by omega)]
+  · rw [ite_eq_left c5, ite_eq_right (by omega)]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c5.1 c5.2.1 c5.2.2
     rw [he, zB.r0 _ hi]
-  rw [if_neg c5]
+  rw [ite_eq_right c5]
   by_cases c6 : vbOf v ms "ppBase" ≤ q ∧ q < vbOf v ms "ppBase" + 2 ^ (2 * vbOf v ms "w3")
-  · rw [if_pos c6, if_neg (by omega)]
+  · rw [ite_eq_left c6, ite_eq_right (by omega)]
     exact at_off f _ q c6.1 (zB.pp _ (by omega))
-  rw [if_neg c6]
+  rw [ite_eq_right c6]
   by_cases c7 : vbOf v ms "addrBase" ≤ q ∧ q < vbOf v ms "addrBase" + 2 * vbOf v ms "w3"
-  · rw [if_pos c7, if_neg (by omega)]
+  · rw [ite_eq_left c7, ite_eq_right (by omega)]
     exact at_off f _ q c7.1 (zB.addr _ (by omega))
-  rw [if_neg c7]
+  rw [ite_eq_right c7]
   by_cases c8 : vbOf v ms "resBase" + 1 ≤ q ∧
       q < vbOf v ms "resBase" + 1 + 3 * (vbOf v ms "W3b" * vbOf v ms "w3") ∧
       (q - (vbOf v ms "resBase" + 1)) % 3 = 0
-  · rw [if_pos c8, if_pos (by omega), e2]
-  rw [if_neg c8]
+  · rw [ite_eq_left c8, ite_eq_left (by omega), e2]
+  rw [ite_eq_right c8]
   by_cases c9 : dlogLo (vbOf v ms) ≤ q ∧ q < dlogLo (vbOf v ms) + 3 * vbOf v ms "w3" ∧
       (q - dlogLo (vbOf v ms)) % 3 = 0
-  · rw [if_pos c9, if_neg (by omega)]
+  · rw [ite_eq_left c9, ite_eq_right (by omega)]
     have hw := M.win ((q - dlogLo v) / 3) (by omega)
     rw [show dlogLo v + 3 * ((q - dlogLo v) / 3) = q by omega] at hw
     rw [hd, hw]
-  rw [if_neg c9]
+  rw [ite_eq_right c9]
   by_cases c10 : hEnd (vbOf v ms) ≤ q ∧ q < hEnd (vbOf v ms) + (vbOf v ms "dim" - hEnd (vbOf v ms))
-  · rw [if_pos c10, Nat.testBit_shiftRight,
+  · rw [ite_eq_left c10, Nat.testBit_shiftRight,
       show hEnd (vbOf v ms) + (q - hEnd (vbOf v ms)) = q by omega, testBit_bitWord _ _ _ hq,
-      l3 q hq, if_neg (by push Not; intro k hk; omega), if_neg (by push Not; intro k hk; omega),
-      if_neg (by omega)]
-  rw [if_neg c10]
+      l3 q hq, ite_eq_right (by push Not; intro k hk; omega), ite_eq_right (by push Not; intro k hk; omega),
+      ite_eq_right (by omega)]
+  rw [ite_eq_right c10]
   by_cases c11 : 0 ≤ q ∧ q < 0 + vbOf v ms "cb"
-  · rw [if_pos c11, Nat.sub_zero, testBit_bitWord _ _ _ hq, l3 q hq]
+  · rw [ite_eq_left c11, Nat.sub_zero, testBit_bitWord _ _ _ hq, l3 q hq]
     by_cases r1 : ∃ k < v "ell" + 1, q = v "resBase" + 1 + 3 * k
     · obtain ⟨k, hk, rfl⟩ := r1
-      rw [if_pos ⟨k, hk, rfl⟩, if_pos (by omega)]
-    rw [if_neg r1, if_neg (by push Not; intro k hk; omega)]
-    rw [if_neg]
+      rw [ite_eq_left ⟨k, hk, rfl⟩, ite_eq_left (by omega)]
+    rw [ite_eq_right r1, ite_eq_right (by push Not; intro k hk; omega)]
+    rw [ite_eq_right]
     rintro ⟨s1, s2, s3⟩
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ s1 s2 s3
     rcases hRc with hR | hR
     · exact c8 ⟨by omega, by omega, by omega⟩
     · exact r1 ⟨_, by omega, he⟩
-  rw [if_neg c11, if_neg (by omega)]
+  rw [ite_eq_right c11, ite_eq_right (by omega)]
   exact at_off f _ q (by omega) (zB.band _ (by omega))
 
 /-- The vent's sign on the member after HalfA: the record count on `old`. -/

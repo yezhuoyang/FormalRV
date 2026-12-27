@@ -44,17 +44,17 @@ theorem l3_cadm (w : String → Nat) (f : Nat → Bool)
   · rw [hz q hq hZ]
     unfold Zero3 at hZ
     rcases hZ with hZ | hZ | hZ | hZ | hZ | hZ <;>
-      simp (disch := omega) only [if_pos, if_neg, ite_self]
+      simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   · unfold Zero3 at hZ
-    simp (disch := omega) only [if_neg]
+    simp (disch := omega) only [ite_eq_right]
     by_cases hr : w "dlogBase" + 1 ≤ q ∧ q < w "dlogBase" + 1 + 3 * (w "W3a" * w "w3") ∧
         (q - (w "dlogBase" + 1)) % 3 = 0
-    · rw [if_pos hr]
+    · rw [ite_eq_left hr]
       unfold canon3
       rw [testBit_bitWord _ _ _ (by omega)]
       congr 1
       omega
-    · rw [if_neg hr, if_pos ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
+    · rw [ite_eq_right hr, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
       exact testBit_bitWord _ _ _ hq
 
 /-- a word written on a list of distinct wires, read at a wire -/
@@ -142,19 +142,19 @@ theorem l3_zero (q : Nat) (hZ : Zero3 w q) :
   have := Nat.two_pow_pos (2 * v "w3")
   unfold oneLab
   by_cases hW : q ∈ givenW w
-  · rw [if_pos hW, Nat.zero_testBit]
-  rw [if_neg hW]
+  · rw [ite_eq_left hW, Nat.zero_testBit]
+  rw [ite_eq_right hW]
   unfold Zero3 at hZ
   rw [R.recb, R.cb, R.pp, R.w3, R.addr, R.help, R.res] at hZ
   rcases hZ with hZ | hZ | hZ | hZ | hZ | hZ <;>
-    simp (disch := omega) only [if_pos, if_neg, ite_self, Nat.zero_testBit]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self, Nat.zero_testBit]
 
 /-- the master label off the residue band and the given records does not read those words -/
 theorem one_off_res (r r' m m' q : Nat) (hW : q ∉ givenW w)
     (hq : ¬ (v "resBase" ≤ q ∧ q < v "helpBase")) :
     oneLab v (givenW w) z y d e r m q = oneLab v (givenW w) z y d e r' m' q := by
   unfold oneLab
-  rw [if_neg hW, if_neg hW]
+  rw [ite_eq_right hW, ite_eq_right hW]
   split_ifs <;> rfl
 
 /-- at reading `k` the third loop's output label at its canonical member is the master label
@@ -181,7 +181,7 @@ theorem l3_move (k py : Nat) (hpy : py < 2 ^ (v "ell" + 1)) (q : Nat) (hq : q < 
       have := wpos_top v w h R _ hm; omega
     rw [hf]
     unfold oneLab
-    rw [if_neg hn, if_neg (by omega), if_pos ⟨by omega, by omega⟩, if_pos (by omega)]
+    rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
     congr 1
     omega
   have hend : endN w = cb4 v := by
@@ -191,58 +191,58 @@ theorem l3_move (k py : Nat) (hpy : py < 2 ^ (v "ell" + 1)) (q : Nat) (hq : q < 
   by_cases hmz : mzB w ≤ q ∧ q < mzB w + (v "ell" + 1)
   · have hnW : q ∉ givenW w := fun hm ↦ by
       rcases R.wpos q hm with h1 | h1 <;> omega
-    rw [if_pos hmz]
+    rw [ite_eq_left hmz]
     unfold oneLab
-    rw [if_neg hnW]
-    simp (disch := omega) only [if_pos, if_neg]
-  rw [if_neg hmz]
+    rw [ite_eq_right hnW]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
+  rw [ite_eq_right hmz]
   by_cases hW : q ∈ givenW w
-  · rw [if_pos hW]
+  · rw [ite_eq_left hW]
     unfold oneLab
-    rw [if_pos hW]
-  rw [if_neg hW]
+    rw [ite_eq_left hW]
+  rw [ite_eq_right hW]
   by_cases hlow : q < cb3 v
   · by_cases hres : v "resBase" ≤ q ∧ q < v "helpBase"
     · unfold oneLab
-      rw [if_neg hW]
+      rw [ite_eq_right hW]
       by_cases hhi : v "resBase" + 3 * (v "ell" + 1) ≤ q
       · have hbit : py.testBit ((q - v "resBase") / 3) = false :=
           Nat.testBit_lt_two_pow (lt_of_lt_of_le hpy (Nat.pow_le_pow_right (by norm_num)
             (by omega)))
-        simp (disch := omega) only [if_pos, if_neg, hbit, ite_self]
+        simp (disch := omega) only [ite_eq_left, ite_eq_right, hbit, ite_self]
       · have h3 := Nat.mod_lt (q - v "resBase") (show 0 < 3 by norm_num)
         rcases (show (q - v "resBase") % 3 = 0 ∨ (q - v "resBase") % 3 = 1 ∨
             (q - v "resBase") % 3 = 2 by omega) with hm | hm | hm
-        · simp (disch := omega) only [if_pos, if_neg]
-        · simp (disch := omega) only [if_pos, if_neg]
+        · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+        · simp (disch := omega) only [ite_eq_left, ite_eq_right]
           congr 1
           omega
-        · simp (disch := omega) only [if_pos, if_neg]
+        · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     · by_cases hband : (v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ (2 * v "w3")) ∨
           (v "addrBase" ≤ q ∧ q < v "addrBase" + 2 * v "w3") ∨
           (v "helpBase" ≤ q ∧ q < v "helpBase" + (v "addrBase" - v "helpBase"))
       · unfold oneLab
-        rw [if_neg hW]
-        rcases hband with hb' | hb' | hb' <;> simp (disch := omega) only [if_pos, if_neg]
+        rw [ite_eq_right hW]
+        rcases hband with hb' | hb' | hb' <;> simp (disch := omega) only [ite_eq_left, ite_eq_right]
       · by_cases hrail : v "dlogBase" + 1 ≤ q ∧ q < v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") ∧
             (q - (v "dlogBase" + 1)) % 3 = 0
         · have hcell : (q - (v "dlogBase" + 1)) / 3 < v "W3a" * v "w3" := by omega
-          simp (disch := omega) only [if_pos, if_neg]
+          simp (disch := omega) only [ite_eq_left, ite_eq_right]
           rw [hd' _ hcell]
           unfold oneLab
-          rw [if_neg hW]
-          simp (disch := omega) only [if_pos, if_neg]
+          rw [ite_eq_right hW]
+          simp (disch := omega) only [ite_eq_left, ite_eq_right]
           congr 1
           omega
-        · simp (disch := omega) only [if_pos, if_neg]
+        · simp (disch := omega) only [ite_eq_left, ite_eq_right]
           rw [Nat.sub_zero, hz' q hq, hf]
           exact one_off_res v w h R z y d e 0 py 0 k q hW hres
   · by_cases hmid : q < cb4 v
-    · simp (disch := omega) only [if_pos, if_neg]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
       unfold oneLab
-      rw [if_neg hW]
-      simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
+      rw [ite_eq_right hW]
+      simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
       rw [Nat.testBit_div_two_pow, show q - cb4 v + cb4 v = q by omega, hz' q hq, hf]
       exact one_off_res v w h R z y d e 0 py 0 k q hW (by omega)
 

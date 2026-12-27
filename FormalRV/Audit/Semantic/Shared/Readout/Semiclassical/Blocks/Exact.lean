@@ -82,9 +82,9 @@ theorem blkVec_indicator (a r : Nat) (u : Nat → ℂ) (z : Nat) (hz : z < 2 ^ d
     blkVec dim xw wE R0 nE a r u = κ • word dim (blkWord xw wE R0 nE a r z) := by
   unfold blkVec
   rw [Finset.sum_eq_single z]
-  · rw [hu z hz, if_pos rfl]
+  · rw [hu z hz, ite_eq_left rfl]
   · intro b hb hbz
-    rw [hu b (Finset.mem_range.mp hb), if_neg hbz, zero_smul]
+    rw [hu b (Finset.mem_range.mp hb), ite_eq_right hbz, zero_smul]
   · intro h
     exact absurd (Finset.mem_range.mpr hz) h
 
@@ -100,17 +100,17 @@ theorem blkBlock_indicator (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (K : 
   intro c hc
   unfold blkBlock
   by_cases hcan : blkWord xw wE R0 nE 0 0 c = c
-  · rw [if_pos hcan, blkVec_indicator a 0 u z hz κ hu, Matrix.mul_smul, hK, smul_smul,
+  · rw [ite_eq_left hcan, blkVec_indicator a 0 u z hz κ hu, Matrix.mul_smul, hK, smul_smul,
       wordAmp_smul, wordAmp_word (blkWord_lt hx hfit a 0 hc) (blkWord_lt hx hfit a 0 hz')]
     by_cases hcz : c = z'
-    · rw [if_pos (by rw [hcz]), if_pos hcz, mul_one, mul_comm]
-    · rw [if_neg, if_neg hcz, mul_zero]
+    · rw [ite_eq_left (by rw [hcz]), ite_eq_left hcz, mul_one, mul_comm]
+    · rw [ite_eq_right, ite_eq_right hcz, mul_zero]
       intro h
       apply hcz
       have h2 := (blkWord_eq_iff xw wE R0 nE a 0 c z').mp h
       rw [hcan, hc'] at h2
       exact h2
-  · rw [if_neg hcan, if_neg]
+  · rw [ite_eq_right hcan, ite_eq_right]
     intro h
     exact hcan (by rw [h]; exact hc')
 
@@ -121,12 +121,12 @@ theorem blkFold_indicator (u : Nat → ℂ) (z : Nat) (hz : z < 2 ^ dim)
     blkFold dim xw wE R0 nE u c = if c = z then κ else 0 := by
   unfold blkFold
   rw [Finset.sum_eq_single z]
-  · rw [hcan, hu z hz, if_pos rfl]
+  · rw [hcan, hu z hz, ite_eq_left rfl]
     by_cases h : z = c
-    · rw [if_pos h, if_pos h.symm]
-    · rw [if_neg h, if_neg (fun h' ↦ h h'.symm)]
+    · rw [ite_eq_left h, ite_eq_left h.symm]
+    · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h h'.symm)]
   · intro b hb hbz
-    rw [hu b (Finset.mem_range.mp hb), if_neg hbz]
+    rw [hu b (Finset.mem_range.mp hb), ite_eq_right hbz]
     split_ifs <;> rfl
   · intro h
     exact absurd (Finset.mem_range.mpr hz) h

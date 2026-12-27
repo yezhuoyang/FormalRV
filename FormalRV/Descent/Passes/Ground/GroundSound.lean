@@ -570,7 +570,7 @@ theorem choose_fn {α : Type} [Inhabited α] {n : Nat} {P : Nat → α → Prop}
     (h : ∀ k < n, ∃ a, P k a) : ∃ f : Nat → α, ∀ k < n, P k (f k) := by
   classical
   refine ⟨fun k ↦ if hk : k < n then Classical.choose (h k hk) else default, fun k hk ↦ ?_⟩
-  simp only [hk, dif_pos]
+  simp only [hk, dite_eq_left]
   exact Classical.choose_spec (h k hk)
 
 omit gs in

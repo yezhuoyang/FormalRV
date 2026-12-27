@@ -39,7 +39,7 @@ theorem window_bit (w j x i : Nat) (hi : i < w) :
 theorem stable_shape (v : String → Nat) (x r : Nat) : stable v x r =
     ((exponent v x ++ address v 0) ++ (residue v r ++ products v)) ++ padding v := by
   simp only [stable, core, HoareLoop3InitState.records, Bool.false_eq_true,
-    if_false, List.append_nil]
+    ite_false, List.append_nil]
 
 theorem stable_fit (v : String → Nat) (h : Layout v) (x r : Nat) :
     ∀ p ∈ stable v x r, p.1 < v "dim" := by

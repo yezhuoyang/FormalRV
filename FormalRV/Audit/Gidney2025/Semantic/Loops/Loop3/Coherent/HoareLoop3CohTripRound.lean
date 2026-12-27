@@ -119,18 +119,18 @@ theorem swap_label (u M z d : Nat) (hu : u < v "W3a" - 2) (q : Nat) (hq : q < v 
     rw [piS_res v h _ i hi]
     unfold labAt labSw
     rw [writeBits_notMem _ _ _ _ (hlow _ (by omega)), writeBits_notMem _ _ _ _ (hlow _ (by omega)),
-      rail1W, HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), labR,
-      HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩, hfin]
+      rail1W, HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩, hfin]
     congr 1; omega
   by_cases c2 : ∃ i < v "ell" + 1, q = v "helpBase" + 1 + 3 * i
   · obtain ⟨i, hi, rfl⟩ := c2
     rw [piS_help v h _ i hi]
     unfold labAt labSw
     rw [writeBits_notMem _ _ _ _ (hlow _ (by omega)), writeBits_notMem _ _ _ _ (hlow _ (by omega)),
-      rail1W, HoareConstAddCoherent.writeBits_ite3, if_neg (by omega),
-      HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩, labR,
-      HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩]
+      rail1W, HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega),
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩, labR,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩]
     congr 1; omega
   push Not at c1 c2
   rw [piS_off v h _ q hq c1 c2]
@@ -144,7 +144,7 @@ theorem swap_label (u M z d : Nat) (hu : u < v "W3a" - 2) (q : Nat) (hq : q < v 
   have n2 : ¬ (v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * (v "ell" + 1) ∧
       (q - (v "resBase" + 1)) % 3 = 0) := fun ⟨a1, a2, a3⟩ ↦
     c1 ((q - (v "resBase" + 1)) / 3) (by omega) (by omega)
-  rw [if_neg n1, if_neg n1, if_neg n2, if_neg n2]
+  rw [ite_eq_right n1, ite_eq_right n1, ite_eq_right n2, ite_eq_right n2]
 
 end swaplabel
 
@@ -214,7 +214,7 @@ theorem labSw_rail (u M z d : Nat) (hu : u < v "W3a" - 2) (b : Nat) (hb : b < v 
   have hpw := Nat.two_pow_pos (2 * v "w3")
   unfold labSw
   rw [writeBits_notMem _ _ _ _ (low_notMem_recW v h u (v "W3b") _ hu le_rfl (by omega)), rail1W,
-    HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩]
+    HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩]
   congr 1; omega
 
 /-- The swapped label meets the readout's admission with rail word `betaU`. -/
@@ -237,9 +237,9 @@ theorem mx_adm (u M z d : Nat) (hu : u < v "W3a" - 2) (hd : d < 2 ^ (v "W3a" * v
     unfold labSw
     rw [writeBits_notMem _ _ _ _ (fun hm ↦ by
         rcases recW_where v h u (v "W3b") hu le_rfl _ hm with h1 | h1 <;> omega),
-      rail1W, HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), labR,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
-    simp (disch := omega) only [if_pos, if_neg, ite_self]
+      rail1W, HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   · change k < v "ell" + 1 at hk
     change labSw T v u M z d (v "helpBase" + 1 + 3 * k) = _
     rw [labSw_rail F c v hv h aenv ht T hT hold u M z d hu k hk]
@@ -252,10 +252,10 @@ theorem mx_adm (u M z d : Nat) (hu : u < v "W3a" - 2) (hd : d < 2 ^ (v "W3a" * v
     rw [canon_dlog v h u hu _ i hi]
     unfold labSw
     rw [writeBits_notMem _ _ _ _ (hlow _ (by omega)), rail1W,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), labR,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
     have hq : v "dlogBase" + 1 + 3 * i < v "dim" := by have := h.product_fit; omega
-    simp (disch := omega) only [if_pos, if_neg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1; omega
 
 /-- The readout's branch at reading `m` moves the swapped label to the next trip's label. -/
@@ -278,20 +278,20 @@ theorem mx_label (u M m z d : Nat) (hu : u < v "W3a" - 2)
   by_cases hr : ∃ k < v "ell" + 1, q = HoareLoop3RoundCalls.recordBase v (u + 2) + k
   · obtain ⟨k, hk, rfl⟩ := hr
     rw [HoareXReadoutInstrument.branch_record _ _ _ _ _ _ k hk, mxW,
-      HoareConstAddCoherent.writeBits_ite1, if_pos ⟨by omega, by omega⟩]
+      HoareConstAddCoherent.writeBits_ite1, ite_eq_left ⟨by omega, by omega⟩]
     congr 1; omega
   by_cases hd : ∃ k < v "ell" + 1, q = v "helpBase" + 1 + 3 * k
   · obtain ⟨k, hk, rfl⟩ := hd
     rw [HoareXReadoutInstrument.branch_data _ _ _ _ _ _ (by norm_num)
         (fun a b ha hb ↦ by omega) k hk, mxW,
-      HoareConstAddCoherent.writeBits_ite1, if_neg (by omega),
+      HoareConstAddCoherent.writeBits_ite1, ite_eq_right (by omega),
       writeBits_notMem _ _ _ _ (hlow _ (by omega)), rail1W,
-      HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩,
       Nat.zero_testBit]
   push Not at hr hd
   rw [HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _ hd hr, mxW,
     HoareConstAddCoherent.writeBits_ite1,
-    if_neg (fun ⟨a1, a2⟩ ↦ hr (q - HoareLoop3RoundCalls.recordBase v (u + 2)) (by omega)
+    ite_eq_right (fun ⟨a1, a2⟩ ↦ hr (q - HoareLoop3RoundCalls.recordBase v (u + 2)) (by omega)
       (by omega))]
   unfold labSw
   apply FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.writeBits_congr_at
@@ -299,7 +299,7 @@ theorem mx_label (u M m z d : Nat) (hu : u < v "W3a" - 2)
       (q - (v "helpBase" + 1)) % 3 = 0) := fun ⟨a1, a2, a3⟩ ↦
     hd ((q - (v "helpBase" + 1)) / 3) (by omega) (by omega)
   rw [rail1W, HoareConstAddCoherent.writeBits_ite3, HoareConstAddCoherent.writeBits_ite3,
-    if_neg n1, if_neg n1]
+    ite_eq_right n1, ite_eq_right n1]
 
 end mxlabel
 

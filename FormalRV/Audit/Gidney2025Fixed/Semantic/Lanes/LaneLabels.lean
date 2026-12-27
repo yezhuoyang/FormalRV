@@ -55,8 +55,8 @@ def vk (k : Nat) : String → Nat :=
 theorem vk_ne (k : Nat) (s : String) (h : s ∉ ["dlogBase", "addrBase", "ppBase", "tOff", "cb"]) :
     L.vk k s = L.v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [vk, Symbolic.Env.update, if_neg h.1, if_neg h.2.1, if_neg h.2.2.1, if_neg h.2.2.2.1,
-    if_neg h.2.2.2.2]
+  simp only [vk, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2.1, ite_eq_right h.2.2.1, ite_eq_right h.2.2.2.1,
+    ite_eq_right h.2.2.2.2]
 
 @[simp] theorem vk_dlog (k : Nat) : L.vk k "dlogBase" = L.dl k := by simp [vk, Symbolic.Env.update]
 @[simp] theorem vk_addr (k : Nat) : L.vk k "addrBase" = L.ad k := by simp [vk, Symbolic.Env.update]
@@ -212,7 +212,7 @@ theorem laneLab_exp (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat �
   have hlab : lab (L.vk k) tanf sp (x0 k) y (jv k) q = y.testBit (q - L.v "expBase") := by
     unfold lab
     simp only [LaneSys.vk_exp, LaneSys.vk_m]
-    rw [if_pos he]
+    rw [ite_eq_left he]
   unfold LaneSys.laneLab
   cases cp with
   | none => exact hlab
@@ -232,12 +232,12 @@ theorem mlab_view (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat →
   by_cases he : L.Exp q
   · rw [laneLab_exp L LG tanf _ x0 y jv cp hcp k q hk he]
     unfold LaneSys.mlab
-    rw [if_pos (show L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m" from he)]
+    rw [ite_eq_left (show L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m" from he)]
   by_cases hr : L.Reg k q
   · have hown : L.own q = some k := (LG.own_some q k).mpr ⟨hk, hr⟩
     rw [laneLab_on L LG tanf _ sp x0 y jv cp hcp k q hk (Or.inl hr)]
     unfold LaneSys.mlab
-    rw [if_neg (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he), hown]
+    rw [ite_eq_right (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he), hown]
   · exact laneLab_off L LG tanf _ x0 y jv cp hcp k q hk hr he
 
 include LG in
@@ -252,15 +252,15 @@ theorem mlab_move (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat →
   by_cases he : L.Exp q
   · rw [laneLab_exp L LG tanf _ x0 y _ cp hcp k q hk he]
     unfold LaneSys.mlab
-    rw [if_pos (show L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m" from he)]
+    rw [ite_eq_left (show L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m" from he)]
   by_cases hr : L.Reg k q
   · have hown : L.own q = some k := (LG.own_some q k).mpr ⟨hk, hr⟩
     rw [laneLab_on L LG tanf _ sp x0 y _ cp hcp k q hk (Or.inl hr)]
     unfold LaneSys.mlab
-    rw [if_neg (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he), hown]
+    rw [ite_eq_right (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he), hown]
   · rw [laneLab_off L LG tanf _ x0 y _ cp hcp k q hk hr he]
     unfold LaneSys.mlab
-    rw [if_neg (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he), if_neg (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he)]
+    rw [ite_eq_right (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he), ite_eq_right (show ¬ (L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m") from he)]
     match h : L.own q with
     | none => rfl
     | some k' =>

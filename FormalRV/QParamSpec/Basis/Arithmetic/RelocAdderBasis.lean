@@ -83,10 +83,10 @@ theorem relocate_cuccaro_trip (accBase addBase n k : Nat)
   refine ⟨?_, ?_, ?_⟩
   · by_cases h0 : k = 0
     · subst h0
-      simp only [Nat.mul_zero, Nat.add_zero, if_pos rfl]
+      simp only [Nat.mul_zero, Nat.add_zero, ite_eq_left rfl]
       unfold FormalRV.Arithmetic.relocate
       split_ifs <;> omega
-    · rw [if_neg h0]
+    · rw [ite_eq_right h0]
       unfold FormalRV.Arithmetic.relocate
       split_ifs <;> omega
   · unfold FormalRV.Arithmetic.relocate
@@ -277,7 +277,7 @@ theorem relocMajGt_eq (n accBase addBase k : Nat) :
   unfold relocMajGt
   by_cases h : k = 0
   · subst h; simp
-  · rw [if_neg h, if_neg h, show addBase + k - 1 = addBase + (k - 1) from by omega]
+  · rw [ite_eq_right h, ite_eq_right h, show addBase + k - 1 = addBase + (k - 1) from by omega]
 
 /-- the same for `relocUmaGt`, at the REVERSED index `n-1-k`. -/
 theorem relocUmaGt_eq (n accBase addBase k : Nat) :
@@ -287,8 +287,8 @@ theorem relocUmaGt_eq (n accBase addBase k : Nat) :
           (accBase + (n - 1 - k)) (addBase + (n - 1 - k)) := by
   unfold relocUmaGt
   by_cases h : n - 1 - k = 0
-  · rw [if_pos h, if_pos h, h]; simp
-  · rw [if_neg h, if_neg h,
+  · rw [ite_eq_left h, ite_eq_left h, h]; simp
+  · rw [ite_eq_right h, ite_eq_right h,
         show addBase + n - 2 - k = addBase + (n - 1 - k - 1) from by omega,
         show accBase + n - 1 - k = accBase + (n - 1 - k) from by omega,
         show addBase + n - 1 - k = addBase + (n - 1 - k) from by omega]
@@ -381,25 +381,25 @@ theorem relocAdder_wellTyped (dim n accBase addBase : Nat)
       (FormalRV.Framework.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
         (ascGate (relocUmaGt n accBase addBase) n)) := by
   -- `Gate.WellTyped` and `cuccaro_MAJ` are both `def`s that whnf, so the anonymous constructor
-  --   reaches the six wire facts directly; `simp only […, if_pos, if_neg]` does NOT fire (those
+  --   reaches the six wire facts directly; `simp only […, ite_eq_left, ite_eq_right]` does NOT fire (those
   --   need their hypothesis as an argument) and leaves the goal in a shape `refine` cannot match.
   refine ⟨ascGate_wellTyped _ (by omega) n (fun k hk => ?_),
           ascGate_wellTyped _ (by omega) n (fun k hk => ?_)⟩
   · rw [relocMajGt_eq]
     by_cases h0 : k = 0
     · subst h0
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact ⟨⟨by omega, by omega, by omega⟩, ⟨by omega, by omega, by omega⟩,
              by omega, by omega, by omega, by omega, by omega, by omega⟩
-    · rw [if_neg h0]
+    · rw [ite_eq_right h0]
       exact ⟨⟨by omega, by omega, by omega⟩, ⟨by omega, by omega, by omega⟩,
              by omega, by omega, by omega, by omega, by omega, by omega⟩
   · rw [relocUmaGt_eq]
     by_cases h0 : n - 1 - k = 0
-    · rw [if_pos h0]
+    · rw [ite_eq_left h0]
       exact ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
              ⟨by omega, by omega, by omega⟩, by omega, by omega, by omega⟩
-    · rw [if_neg h0]
+    · rw [ite_eq_right h0]
       exact ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
              ⟨by omega, by omega, by omega⟩, by omega, by omega, by omega⟩
 
@@ -412,9 +412,9 @@ theorem encReloc_setAt (n accBase addBase x y : Nat) (hv : accBase + n ≤ addBa
   unfold setAt
   by_cases hw : w = addBase + n
   · subst hw
-    simp only [beq_self_eq_true, if_true]
+    simp only [beq_self_eq_true, ite_true]
     exact (encReloc_carry n accBase addBase x y hv).symm
-  · simp only [beq_iff_eq, if_neg hw]
+  · simp only [beq_iff_eq, ite_eq_right hw]
 
 /-! ### §12c′ The lowering, over an arbitrary gadget table
 
@@ -471,16 +471,16 @@ theorem relocMajChain_lower_gen {aenv : ArrEnv}
   unfold relocMajGt
   by_cases hk : k = 0
   · subst hk
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + 0) :: env) aenv = true := by
       simp [GPred.eval, nexpr_eval]
-    rw [FormalRV.QParam.elab_ite, hp, if_pos rfl, hcell0]
+    rw [FormalRV.QParam.elab_ite, hp, ite_eq_left rfl, hcell0]
     simp only [Nat.zero_add]
     rfl
-  · rw [if_neg hk]
+  · rw [ite_eq_right hk]
     have hp : (GPred.isZero (GExpr.var "k")).eval (("k", 0 + k) :: env) aenv = false := by
       simp [GPred.eval, nexpr_eval, hk]
-    rw [FormalRV.QParam.elab_ite, hp, if_neg (by decide), hcellK k]
+    rw [FormalRV.QParam.elab_ite, hp, ite_eq_right (by decide), hcellK k]
     simp only [Nat.zero_add]
     rfl
 
@@ -542,20 +542,20 @@ theorem relocUmaChainRev_lower_gen {aenv : ArrEnv}
   intro k
   unfold relocUmaGt
   by_cases hk : n - 1 - k = 0
-  · rw [if_pos hk]
+  · rw [ite_eq_left hk]
     have hp : (GPred.isZero
         (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k"))).eval
         (("k", 0 + k) :: env) aenv = true := by
       simp [GPred.eval, nexpr_eval, hk]
-    rw [FormalRV.QParam.elab_ite, hp, if_pos rfl, hcellB k]
+    rw [FormalRV.QParam.elab_ite, hp, ite_eq_left rfl, hcellB k]
     simp only [Nat.zero_add]
     rfl
-  · rw [if_neg hk]
+  · rw [ite_eq_right hk]
     have hp : (GPred.isZero
         (GExpr.sub (GExpr.sub (GExpr.lit n) (GExpr.lit 1)) (GExpr.var "k"))).eval
         (("k", 0 + k) :: env) aenv = false := by
       simp [GPred.eval, nexpr_eval, hk]
-    rw [FormalRV.QParam.elab_ite, hp, if_neg (by decide), hcellK k]
+    rw [FormalRV.QParam.elab_ite, hp, ite_eq_right (by decide), hcellK k]
     simp only [Nat.zero_add]
     rfl
 

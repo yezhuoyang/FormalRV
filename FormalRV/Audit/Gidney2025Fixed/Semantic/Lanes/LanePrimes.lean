@@ -326,14 +326,14 @@ theorem trip_dlog (n : Nat) (hn : n < R.Lp) (k : Nat) (hk : k < PT.base.K) (y : 
       (by simp (disch := decide) only [LaneSys.vr_ne]; exact hy)
     have hx : PT.x0In R TB n y k = dAf TB (PT.base.vr R k n) y := by
       unfold x0In dAf
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       unfold dAf1
       simp only [LaneSys.vr_i]
       simp (disch := decide) only [LaneSys.vr_ne]
       congr 2
       funext j a
       unfold dPrevN
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       congr 1; omega
     rw [hx, ← hD1]
     unfold D1
@@ -342,10 +342,10 @@ theorem trip_dlog (n : Nat) (hn : n < R.Lp) (k : Nat) (hk : k < PT.base.K) (y : 
     rw [hW1]
     refine dl_congr _ _ ?_ ?_ ?_ ?_ _ _ _ _
     · simp only [LaneSys.vk_w1, w1v, Symbolic.Env.update]
-      simp (disch := decide) only [LaneSys.vr_ne, if_neg]; rfl
+      simp (disch := decide) only [LaneSys.vr_ne, ite_eq_right]; rfl
     · simp only [LaneSys.vk_D, w1v, Symbolic.Env.update]
       simp (disch := decide) only [LaneSys.vr_ne]; rfl
-    · simp only [LaneSys.vk_tOff, w1v, Symbolic.Env.update, if_true]
+    · simp only [LaneSys.vk_tOff, w1v, Symbolic.Env.update, ite_true]
       simp only [LaneSys.vr_i]
       simp (disch := decide) only [LaneSys.vr_ne]
       exact htO n h0 hn k hk
@@ -492,13 +492,13 @@ theorem trip_step (n : Nat) (hn : n < R.Lp) {κ : Type} (T : Finset κ) (a : κ 
   have hsp : ∀ x ∈ T, ∀ q, PT.base.v "dim" ≤ q →
       PT.base.spE (zf x) (PT.eIn R TB (yf x) (sf x) n) q = false := fun x hx q hq ↦ by
     unfold LaneSys.spE
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     exact Nat.testBit_lt_two_pow (lt_of_lt_of_le (hT x hx).1
       (Nat.pow_le_pow_right (by norm_num) hq))
   have hbf : ∀ x ∈ T, ∀ i, i < PT.base.v "w1" →
       PT.base.spE (zf x) (PT.eIn R TB (yf x) (sf x) n) (buf + i) = false := fun x _ i hi ↦ by
     unfold LaneSys.spE
-    rw [if_neg (by omega), if_pos (Or.inr (Or.inl ⟨by omega, by omega⟩))]
+    rw [ite_eq_right (by omega), ite_eq_left (Or.inr (Or.inl ⟨by omega, by omega⟩))]
   -- the trip's first loop
   have I1 := trip_stage (PT.trip R n) (LG n hn) buf fb (BG n hn) hexp hfbd F c hv aenv hfb hfbc
     (PT.Bin R n) (fun w hw ↦ by
@@ -572,13 +572,13 @@ theorem lane_trips_inv (hLp : 0 < R.Lp) {κ : Type} (T : Finset κ) (a : κ → 
         (fun _ ↦ 0) none)
       (c_eval (PT.trips R TB buf aenv tb n) ρ)
   | 0, _ => by
-    have hs : PT.sys R 0 = PT.trip R 0 := by unfold LaneTrips.sys; rw [if_pos hLp]
+    have hs : PT.sys R 0 = PT.trip R 0 := by unfold LaneTrips.sys; rw [ite_eq_left hLp]
     have hx : PT.x0In R TB 0 = fun _ _ ↦ 0 := by funext y k; simp [LaneTrips.x0In]
     rw [hs, hx]
     exact I
   | n + 1, hn => by
     have IH := lane_trips_inv hLp T a zf yf sf hT ρ I n (by omega)
-    have hs : PT.sys R n = PT.trip R n := by unfold LaneTrips.sys; rw [if_pos (by omega)]
+    have hs : PT.sys R n = PT.trip R n := by unfold LaneTrips.sys; rw [ite_eq_left (by omega)]
     rw [hs] at IH
     rw [PT.trips_succ R TB buf aenv tb n ρ]
     exact trip_step PT R TB aenv tb buf fb LG LGt BG hexp hfbd F c hv hfb hfbcb hbuf RG Cs htabF
@@ -628,7 +628,7 @@ theorem lane_primes (hLp : 0 < R.Lp) (hK : 0 < PT.base.K)
       (c_eval (PT.primesCmd R TB buf aenv tb) ρ) := by
   have I1 := lane_trips_inv PT R TB aenv tb buf fb LG LGt BG hexp hfbd F c hv hfb hfbcb hbuf RG
     Cs htabF htO hslT hrct hLp T a zf yf sf hT ρ I R.Lp le_rfl
-  have hs : PT.sys R R.Lp = PT.tail := by unfold LaneTrips.sys; rw [if_neg (by omega)]
+  have hs : PT.sys R R.Lp = PT.tail := by unfold LaneTrips.sys; rw [ite_eq_right (by omega)]
   rw [hs] at I1
   have RG0 := RG 0 hLp
   have := RG0.top_cb; have := RG0.cb_rec; have := RG0.recTop_dim; have := RG0.rb3_in
@@ -637,13 +637,13 @@ theorem lane_primes (hLp : 0 < R.Lp) (hK : 0 < PT.base.K)
   have hsp : ∀ x ∈ T, ∀ q, PT.base.v "dim" ≤ q →
       PT.base.spE (zf x) (PT.eIn R TB (yf x) (sf x) R.Lp) q = false := fun x hx q hq ↦ by
     unfold LaneSys.spE
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     exact Nat.testBit_lt_two_pow (lt_of_lt_of_le (hT x hx).1
       (Nat.pow_le_pow_right (by norm_num) hq))
   have hbf : ∀ x ∈ T, ∀ i, i < PT.base.v "w1" →
       PT.base.spE (zf x) (PT.eIn R TB (yf x) (sf x) R.Lp) (buf + i) = false := fun x _ i hi ↦ by
     unfold LaneSys.spE
-    rw [if_neg (by omega), if_pos (Or.inr (Or.inl ⟨by omega, by omega⟩))]
+    rw [ite_eq_right (by omega), ite_eq_left (Or.inr (Or.inl ⟨by omega, by omega⟩))]
   have I2 := trip_stage PT.tail LGt buf fb BGt hexp hfbd F c hv aenv hfb hfbct (PT.Bin R R.Lp)
     (fun w hw ↦ by
       obtain ⟨t', ht', k', hk', h⟩ := (PT.mem_Bin R LG w R.Lp le_rfl).mp hw
@@ -674,7 +674,7 @@ theorem lane_primes (hLp : 0 < R.Lp) (hK : 0 < PT.base.K)
       (dAtN TB (PT.base.v "P") (PT.base.v "W1") (PT.base.v "w1") ((k + 1) * R.Lp - 1)) %
         2 ^ PT.base.v "D" := by
     unfold LaneTrips.x0In dAf1
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     simp only [LaneSys.vr_i]
     simp (disch := decide) only [LaneSys.vr_ne]
     congr 3
@@ -714,7 +714,7 @@ theorem lane_primes (hLp : 0 < R.Lp) (hK : 0 < PT.base.K)
       simp [dAtN, dPrevN]
     rw [hws, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hxlt]
     unfold LaneTrips.x0In
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
 
 end Chain
 

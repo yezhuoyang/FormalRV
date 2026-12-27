@@ -870,7 +870,7 @@ theorem stepSched_serial (bound w : Nat) (hw : w < bound) (st : SchedSt) (b : Bo
         rcases foldl_modify_cases (st.ready.getD w 0 + 1) s st.ready q with h | h
         · rw [h]
         · rw [h]; exact Nat.le_trans (hdom q) (Nat.le_succ _)
-      · rw [hrw, if_neg hif]
+      · rw [hrw, ite_eq_right hif]
         show (st.counts.push 1).toList = _
         rw [Array.toList_push, hcnt, ← List.replicate_succ']
       · rw [hrw]; simp

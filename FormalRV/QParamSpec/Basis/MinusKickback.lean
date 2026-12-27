@@ -43,9 +43,9 @@ theorem cnot_minusAt (dim b c : Nat) (hb : b < dim) (hc : c < dim) (hbc : b ≠ 
   simp only [minusAt, Matrix.mul_add, Matrix.mul_smul,
     f_to_vec_CNOT_proved dim b c _ hb hc hbc, update_eq, hb0, hb1, update_idem]
   by_cases h : f b
-  · simp only [h, if_pos, Bool.false_xor, Bool.true_xor, Bool.not_true]
+  · simp only [h, ite_eq_left, Bool.false_xor, Bool.true_xor, Bool.not_true]
     module
-  · simp only [h, Bool.false_xor, Bool.true_xor, Bool.not_false, Bool.false_eq_true, if_false]
+  · simp only [h, Bool.false_xor, Bool.true_xor, Bool.not_false, Bool.false_eq_true, ite_false]
     module
 
 /-- …and a `Z` on the SAME control wire does exactly the same thing. -/

@@ -200,14 +200,14 @@ theorem ppInner_fold (addrBase ppBase i k : Nat) (hik : i < k) (hsep : addrBase 
       refine ⟨fun w hw => ?_, fun s hs => ?_⟩
       · rw [hstep]
         show update _ _ _ w = _
-        rw [update, if_neg (hw n (by omega)), ihoff w (fun s hs => hw s (by omega))]
+        rw [update, ite_eq_right (hw n (by omega)), ihoff w (fun s hs => hw s (by omega))]
       · rw [hstep]
         by_cases hsn : s = n
         · subst hsn
           show update _ _ _ (ppBase + (1 + s) + 2 ^ i) = _
-          rw [update, if_pos rfl, hT, hR, hA]
+          rw [update, ite_eq_left rfl, hT, hR, hA]
         · show update _ _ _ (ppBase + (1 + s) + 2 ^ i) = _
-          rw [update, if_neg (by omega), ihat s (by omega)]
+          rw [update, ite_eq_right (by omega), ihat s (by omega)]
 
 /-- a selector that selects NOTHING is satisfied by every address. -/
 theorem ppUpto_zero (a : Nat) : ∀ m : Nat, ppUpto a 0 m = true := by
@@ -242,11 +242,11 @@ theorem ppOuter_step (addrBase ppBase k a t : Nat) (hik : 1 + t < k)
   set g1 : BasisFn := update g (ppBase + 2 ^ i)
       (xor (g (ppBase + 2 ^ i)) (g (addrBase + i))) with hg1
   have hg1top : g1 (ppBase + 2 ^ i) = Nat.testBit a i := by
-    rw [hg1, update, if_pos rfl, hhigh (2 ^ i) (le_refl _) (by omega),
+    rw [hg1, update, ite_eq_left rfl, hhigh (2 ^ i) (le_refl _) (by omega),
         haddr i (by omega)]
     simp
   have hg1off : ∀ w : Nat, w ≠ ppBase + 2 ^ i → g1 w = g w := by
-    intro w hw; rw [hg1, update, if_neg hw]
+    intro w hw; rw [hg1, update, ite_eq_right hw]
   obtain ⟨hoff, hat⟩ := ppInner_fold addrBase ppBase i k (by omega) hsep g1 (2 ^ i - 1) (by omega)
   show _ ∧ _ ∧ _
   refine ⟨?_, ?_, ?_⟩
@@ -378,21 +378,21 @@ theorem ppPrefix_bands (addrBase ppBase k a : Nat) (hk : 0 < k)
     · -- `hz 0` reads `g (ppBase + 0)`; the goal has already normalised it to `g ppBase`.
       have h0 : g ppBase = false := by have := hz 0 (by omega); simpa using this
       show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (ppBase + 0) = _
-      rw [update, if_neg (by omega), update, if_pos (by omega), h0]
+      rw [update, ite_eq_right (by omega), update, ite_eq_left (by omega), h0]
       show (!false) = ppUpto a 0 1
       rw [ppUpto_zero]
       rfl
     · show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (ppBase + 1) = _
-      rw [update, if_pos rfl, update, if_neg (by omega), update, if_neg (by omega),
+      rw [update, ite_eq_left rfl, update, ite_eq_right (by omega), update, ite_eq_right (by omega),
           hz 1 (by omega), haddr0]
       show (false ^^ Nat.testBit a 0) = ppUpto a 1 1
       show _ = (ppUpto a 1 0 && (!Nat.testBit 1 0 || Nat.testBit a 0))
       simp [ppUpto]
   · show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (ppBase + S) = _
-    rw [update, if_neg (by omega), update, if_neg (by omega)]
+    rw [update, ite_eq_right (by omega), update, ite_eq_right (by omega)]
     exact hz S hSk
   · show update (update g ppBase (!g ppBase)) (ppBase + 1) _ (addrBase + j) = _
-    rw [update, if_neg (by omega), update, if_neg (by omega)]
+    rw [update, ite_eq_right (by omega), update, ite_eq_right (by omega)]
     exact haddr j hj
 
 /-! ### §6f The lowering — two nested `toBaseCom_unrollAsc`, and the re-indexing made explicit -/

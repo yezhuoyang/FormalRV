@@ -67,14 +67,14 @@ def lidx (u : String → Nat) (y e : Nat) : Fin (2 ^ u "dim") :=
 theorem L2_exp (u : String → Nat) (y e k : Nat) (hk : k < u "m") :
     L2 u y e (u "expBase" + k) = y.testBit k := by
   unfold L2
-  rw [if_pos ⟨by omega, by omega⟩, show u "expBase" + k - u "expBase" = k by omega]
+  rw [ite_eq_left ⟨by omega, by omega⟩, show u "expBase" + k - u "expBase" = k by omega]
 
 /-- a label reads its word on the accumulator rail -/
 theorem L2_acc (u : String → Nat) (N : TopNum u) (y e k : Nat) (hk : k < u "f" + 1) :
     L2 u y e (u "accBase" + (3 * k + 1)) = e.testBit k := by
   have hed := N.expDlog; have hda := N.dlogAcc
   unfold L2
-  rw [if_neg (by omega), if_pos ⟨by omega, by omega, by omega, by omega⟩,
+  rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega, by omega, by omega⟩,
     show (u "accBase" + (3 * k + 1) - u "accBase") / 3 = k by omega]
 
 /-- a label holds its exponent and its accumulator word: the index is injective on exponents of
@@ -118,14 +118,14 @@ theorem wordKet_apply (u : String → Nat) (e : Nat × Nat → Nat)
     refine sum_congr rfl fun x _ => ?_
     rw [Matrix.smul_apply, f_to_vec_apply, smul_eq_mul]
     by_cases hx : lidx u x.1 (e x) = i
-    · rw [if_pos hx, if_pos (by rw [← hx]; rfl), mul_one]
-    · rw [if_neg hx, if_neg (fun h' => hx (Fin.ext h'.symm)), mul_zero]
+    · rw [ite_eq_left hx, ite_eq_left (by rw [← hx]; rfl), mul_one]
+    · rw [ite_eq_right hx, ite_eq_right (fun h' => hx (Fin.ext h'.symm)), mul_zero]
   rw [hterm]
   split_ifs with hi
   · obtain ⟨x, hx, rfl⟩ := mem_image.mp hi
-    rw [sum_eq_single_of_mem x hx (fun z hz hne => if_neg fun h' => hne (hinj hz hx h')),
-      if_pos rfl]
-  · exact sum_eq_zero fun x hx => if_neg fun h' => hi (mem_image.mpr ⟨x, hx, h'⟩)
+    rw [sum_eq_single_of_mem x hx (fun z hz hne => ite_eq_right fun h' => hne (hinj hz hx h')),
+      ite_eq_left rfl]
+  · exact sum_eq_zero fun x hx => ite_eq_right fun h' => hi (mem_image.mpr ⟨x, hx, h'⟩)
 
 /-- the weight of one member of the masked state -/
 theorem normSq_c0 (u : String → Nat) :

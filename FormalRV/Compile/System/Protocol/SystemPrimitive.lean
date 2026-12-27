@@ -53,7 +53,7 @@ theorem axis_data_reindex (n q : Nat) (kind : PKind) (hq : q < n) :
   change opsMat (n + 1) (kindFn [⟨q, kind⟩])
       (surgeryIndex n (i, a)) (surgeryIndex n (j, b)) =
     opsMat n (kindFn [⟨q, kind⟩]) i j * (1 : Matrix (Fin 2) (Fin 2) ℂ) a b
-  rw [opsMat_highBit, kindFn_single, if_neg (by omega),
+  rw [opsMat_highBit, kindFn_single, ite_eq_right (by omega),
     FormalRV.BQCode.Pauli.toMatrix_I_eq_one]
 
 /-- An axis on the fresh high wire acts only on the canonical check tensor factor. -/
@@ -66,13 +66,13 @@ theorem axis_check_reindex (n : Nat) (kind : PKind) :
       _ = opsMat n (fun _ => FormalRV.BQCode.Pauli.I) := by
         apply opsMat_congr
         intro i hi
-        rw [kindFn_single, if_neg (by omega)]
+        rw [kindFn_single, ite_eq_right (by omega)]
       _ = 1 := opsMat_one n
   ext ⟨i, a⟩ ⟨j, b⟩
   change opsMat (n + 1) (kindFn [⟨n, kind⟩])
       (surgeryIndex n (i, a)) (surgeryIndex n (j, b)) =
     (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) i j * (pkindToBQ kind).toMatrix a b
-  rw [opsMat_highBit, hprefix, kindFn_single, if_pos rfl]
+  rw [opsMat_highBit, hprefix, kindFn_single, ite_eq_left rfl]
 
 /-- Remove only the proved rotation dictionary's common phase to expose the independent
 Boolean CNOT matrix. The control and target are distinct, declared in-range wires. -/

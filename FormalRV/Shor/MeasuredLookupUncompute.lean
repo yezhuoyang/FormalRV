@@ -123,7 +123,7 @@ theorem measBit_branch1_basis {dim : Nat} (q : Nat) (hq : q < dim)
       = (Real.sqrt 2 / 2 : ℂ) • f_to_vec dim (update f q false) := by
   rw [f_to_vec_H_uc_eval dim q hq f, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
       proj_true_on_f_to_vec dim q hq, proj_true_on_f_to_vec dim q hq]
-  simp only [update_eq, Bool.false_eq_true, if_true, if_false, smul_zero, zero_add]
+  simp only [update_eq, Bool.false_eq_true, ite_true, ite_false, smul_zero, zero_add]
   rw [Matrix.mul_smul, hP (update f q true), hφ f true]
   rw [Matrix.mul_smul, Matrix.mul_smul, f_to_vec_X_uc_eval dim q hq (update f q true)]
   simp only [update_idem, update_eq, Bool.not_true]

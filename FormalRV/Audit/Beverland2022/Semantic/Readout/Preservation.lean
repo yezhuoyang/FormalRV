@@ -51,7 +51,7 @@ theorem beverland_prepared_admission
     simp only [mrPreN, mrClrN, Nat.one_mul, testBit_setRegN, topU4_bit, Nat.zero_testBit]
     split_ifs <;> first | rfl | omega | simp_all
   · intro r
-    simp (disch := omega) only [topU4_bit, if_neg]
+    simp (disch := omega) only [topU4_bit, ite_eq_right]
 
 /-- At every visited cell index, the mathematical reference window has the required
 reversed bit of the first or second exponent, including a straddled window. Relating

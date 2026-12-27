@@ -60,11 +60,11 @@ theorem quarter_inline (gs : PPMGadgetEnv) (fuel : Nat) (base a : GExpr) (am : A
   have hx := axis_anc am a base .x
   have hy : (MagicSpecies.yState == MagicSpecies.cczState) = false := rfl
   cases hn : r.neg <;>
-    simp only [quarterRot, hn, Bool.false_eq_true, if_false, if_true,
+    simp only [quarterRot, hn, Bool.false_eq_true, ite_false, ite_true,
       List.append_nil, List.cons_append, List.nil_append, QParamPPMAST.seqAll,
       inlineAt, hy, hp, hj, hx, Option.bind_eq_bind, Option.pure_def, Option.bind_some, next,
       addIndex_lit_beq, ne_eq, one_ne_zero, not_false_eq_true, readsAnc_frameP_data hq,
-      beq_self_eq_true, Bool.true_and, Bool.false_and, Bool.and_false, Bool.false_eq_true, if_false]
+      beq_self_eq_true, Bool.true_and, Bool.false_and, Bool.and_false, Bool.false_eq_true]
 
 theorem injection_inline (gs : PPMGadgetEnv) (fuel : Nat) (base a b c : GExpr)
     (am : AMap) (r : RotSym) (hq : ∀ f ∈ r.axis, f.reg = .q) :
@@ -78,12 +78,12 @@ theorem injection_inline (gs : PPMGadgetEnv) (fuel : Nat) (base a b c : GExpr)
   have hy : (MagicSpecies.yState == MagicSpecies.cczState) = false := rfl
   have ht : (MagicSpecies.tState == MagicSpecies.cczState) = false := rfl
   cases hn : r.neg <;>
-    simp only [injectTRot, quarterRot, hn, Bool.false_eq_true, if_false, if_true,
+    simp only [injectTRot, quarterRot, hn, Bool.false_eq_true, ite_false, ite_true,
       List.append_nil, List.cons_append, List.nil_append, QParamPPMAST.seqAll,
       inlineAt, hy, ht, hp, hj, hx, hjAll, axis_anc,
       Option.bind_eq_bind, Option.pure_def, Option.bind_some, next,
       addIndex_lit_beq, ne_eq, one_ne_zero, not_false_eq_true, readsAnc_frameP_data hq,
-      beq_self_eq_true, Bool.true_and, Bool.false_and, Bool.and_false, Bool.false_eq_true, if_false]
+      beq_self_eq_true, Bool.true_and, Bool.false_and, Bool.and_false, Bool.false_eq_true]
 
 #verify_clean axis_data
 #verify_clean quarter_inline

@@ -105,7 +105,7 @@ theorem prob_partial_meas_smul_right
       = Complex.normSq c * prob_partial_meas ψ φ := by
   unfold prob_partial_meas
   by_cases h_dvd : m_dim ∣ full_dim
-  · rw [dif_pos h_dvd, dif_pos h_dvd]
+  · rw [dite_eq_left h_dvd, dite_eq_left h_dvd]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl ?_
     intro y _
@@ -117,7 +117,7 @@ theorem prob_partial_meas_smul_right
       refine Finset.sum_congr rfl ?_
       intros; ring]
     rw [Complex.normSq_mul]
-  · rw [dif_neg h_dvd, dif_neg h_dvd]
+  · rw [dite_eq_right h_dvd, dite_eq_right h_dvd]
     ring
 
 /-- **`normSq` of `1/√r`** as a real cast: `‖1/√r‖² = 1/r`. Used to

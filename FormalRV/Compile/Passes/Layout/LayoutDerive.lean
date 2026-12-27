@@ -65,14 +65,14 @@ theorem firstCount_eq {α : Type*} [BEq α] [LawfulBEq α] :
       rw [firstCount_eq (r :: S) R]
       by_cases hr : S.contains r = true
       · have hrm : r ∈ S := by simpa using hr
-        rw [if_pos hr, Nat.zero_add, List.filter_cons, if_neg (by simp [hrm])]
+        rw [ite_eq_left hr, Nat.zero_add, List.filter_cons, ite_eq_right (by simp [hrm])]
         congr 2
         apply List.filter_congr
         intro x _
         by_cases hx : x = r
         · subst hx; simp [hrm]
         · simp [hx]
-      · rw [if_neg hr, List.filter_cons, if_pos (by simpa using hr), List.eraseDups_cons,
+      · rw [ite_eq_right hr, List.filter_cons, ite_eq_left (by simpa using hr), List.eraseDups_cons,
           List.length_cons, List.filter_filter, Nat.add_comm]
         congr 3
         apply List.filter_congr
@@ -134,9 +134,9 @@ theorem eval_foldl_firstStep (env : Env) (f : LFactor) : ∀ (seen : List LFacto
         simp only [firstStep]
         split_ifs with h1 h2 h2
         · rw [Env.eval_mul, Env.eval_sub, Env.eval_lit, eval_eqE,
-            if_pos ((blockKey_eq env f g).mp h2).2]
+            ite_eq_left ((blockKey_eq env f g).mp h2).2]
           simp
-        · rw [Env.eval_mul, Env.eval_sub, Env.eval_lit, eval_eqE, if_neg (fun h ↦
+        · rw [Env.eval_mul, Env.eval_sub, Env.eval_lit, eval_eqE, ite_eq_right (fun h ↦
             h2 ((blockKey_eq env f g).mpr ⟨h1, h⟩))]
           simp
         · exact absurd ((blockKey_eq env f g).mp h2).1 h1
@@ -208,7 +208,7 @@ theorem bracket_eval (p : GPred) (σ : VarEnv) (aenv : ArrEnv) :
       have := Nat.mod_lt (c.eval σ aenv / 2 ^ k.eval σ aenv) (by decide : 2 > 0)
       by_cases h : c.eval σ aenv / 2 ^ k.eval σ aenv % 2 = 1
       · simp [h]
-      · simp only [h, decide_false, Bool.false_eq_true, if_false]
+      · simp only [h, decide_false, Bool.false_eq_true, ite_false]
         omega
 
 /-! ## §3. The layout function -/

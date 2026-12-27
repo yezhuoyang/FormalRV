@@ -42,7 +42,7 @@ def mulInputOf (A : Adder) (w bits numWin y : Nat) : Nat → Bool := fun p =>
 theorem mulInputOf_ctrl (A : Adder) (w bits numWin y : Nat) :
     mulInputOf A w bits numWin y ulookup_ctrl_idx = true := by
   unfold mulInputOf
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- `mulInputOf` reads `false` at every non-control position below the
     y-register (`p < yBase = 1 + 2w + A.span bits`). -/
@@ -50,7 +50,7 @@ theorem mulInputOf_low (A : Adder) (w bits numWin y p : Nat)
     (hp0 : p ≠ ulookup_ctrl_idx) (hpy : p < 1 + 2 * w + A.span bits) :
     mulInputOf A w bits numWin y p = false := by
   unfold mulInputOf FormalRV.QParam.Ex1.bandAssign
-  rw [if_neg hp0, if_neg (by omega)]
+  rw [ite_eq_right hp0, ite_eq_right (by omega)]
 
 /-- Off the control qubit, `mulInputOf` is the `FormalRV.QParam.Ex1.bandAssign` encoding of `y`. -/
 theorem mulInputOf_eq_encodeReg (A : Adder) (w bits numWin y p : Nat)
@@ -58,7 +58,7 @@ theorem mulInputOf_eq_encodeReg (A : Adder) (w bits numWin y p : Nat)
     mulInputOf A w bits numWin y p
       = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y p := by
   unfold mulInputOf
-  rw [if_neg hp]
+  rw [ite_eq_right hp]
 
 /-! ## §2. Decoding a register holding the bits of `M`: `decodeReg = M % 2^n`.
 

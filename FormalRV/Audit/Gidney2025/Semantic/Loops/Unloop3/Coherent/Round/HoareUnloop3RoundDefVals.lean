@@ -202,9 +202,9 @@ theorem l3Wrap_app_value (k F : Nat) (c : Ctx) (K W I J H R : SExpr) (w i j h r 
   unfold wrapN
   by_cases hc : (r % 2 ^ (k * w) * T.gr i ^ (h * 2 ^ (j * w))) % T.pr i <
       (T.pr i - HoareLoop3TableAgreement.contribution T w i j k (h * 2 ^ w + r / 2 ^ (k * w) % 2 ^ w)) % T.pr i
-  · rw [if_pos hc, if_pos (by simp [cmpHolds]; exact_mod_cast hc)]
+  · rw [ite_eq_left hc, ite_eq_left (by simp [cmpHolds]; exact_mod_cast hc)]
     exact evalF_lit_any _ _ _ 1
-  · rw [if_neg hc, if_neg (by simp [cmpHolds]; exact_mod_cast (not_lt.mp hc))]
+  · rw [ite_eq_right hc, ite_eq_right (by simp [cmpHolds]; exact_mod_cast (not_lt.mp hc))]
     exact evalF_lit_any _ _ _ 0
 
 /-! ### `l3ResW` and `l3RecPos` -/
@@ -236,8 +236,8 @@ theorem l3ResW_app_value (F : Nat) (c : Ctx) (B W E : SExpr) (b w e : Nat)
   rw [evalF_iteCmp_any, hbw, he1]
   unfold resWN
   by_cases hc : b * w < e + 1
-  · rw [if_pos hc, if_pos (by simp [cmpHolds]; exact_mod_cast hc)]
-  · rw [if_neg hc, if_neg (by simp [cmpHolds]; exact_mod_cast (not_lt.mp hc))]
+  · rw [ite_eq_left hc, ite_eq_left (by simp [cmpHolds]; exact_mod_cast hc)]
+  · rw [ite_eq_right hc, ite_eq_right (by simp [cmpHolds]; exact_mod_cast (not_lt.mp hc))]
 
 theorem recPos_body : l3Defs.find? (fun p ↦ p.1 == "l3RecPos") =
     some ("l3RecPos", ⟨["t", "wW", "WA", "WB", "lW", "recB", "cbF"], [],
@@ -308,9 +308,9 @@ theorem l3RecPos_app_value (F : Nat) (c : Ctx) (T W A B E R C : SExpr) (t w a b 
   rw [evalF_iteCmp_any, vt, hAB]
   unfold recPosN
   by_cases hc : t < (a - 2) * b
-  · rw [if_pos hc, if_pos (by simp [cmpHolds]; exact_mod_cast hc)]
+  · rw [ite_eq_left hc, ite_eq_left (by simp [cmpHolds]; exact_mod_cast hc)]
     exact evalF_add_nat _ _ _ _ _ _ _ vr vt
-  · rw [if_neg hc, if_neg (by simp [cmpHolds]; exact_mod_cast (not_lt.mp hc))]
+  · rw [ite_eq_right hc, ite_eq_right (by simp [cmpHolds]; exact_mod_cast (not_lt.mp hc))]
     have htd := valN_sub l3Defs F cc _ _ _ _ vt hAB (by omega)
     exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ vc hpw) h2w

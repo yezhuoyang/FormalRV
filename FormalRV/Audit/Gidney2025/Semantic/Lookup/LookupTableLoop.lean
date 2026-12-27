@@ -121,33 +121,33 @@ theorem tbl_inner_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W S :
       refine ⟨fun w hw => ?_, fun j hj => ?_⟩
       · rw [hstep, hIf n]
         by_cases hb : tblBit tanf tOff S n = true
-        · rw [if_pos hb]
+        · rw [ite_eq_left hb]
           show update _ _ _ w = _
-          rw [update, if_neg (hw n (by omega))]
+          rw [update, ite_eq_right (hw n (by omega))]
           exact ihoff w (fun j hj => hw j (by omega))
-        · rw [if_neg hb]
+        · rw [ite_eq_right hb]
           exact ihoff w (fun j hj => hw j (by omega))
       · rw [hstep]
         by_cases hjn : j = n
         · subst hjn
           rw [hIf j]
           by_cases hb : tblBit tanf tOff S j = true
-          · rw [if_pos hb]
+          · rw [ite_eq_left hb]
             show update _ _ _ (posBase + posStride * j) = _
-            rw [update, if_pos rfl, hT, hR, hb]
+            rw [update, ite_eq_left rfl, hT, hR, hb]
             simp
           · have hb' : tblBit tanf tOff S j = false := by simpa using hb
-            rw [if_neg hb, hT, hb']
+            rw [ite_eq_right hb, hT, hb']
             simp
         · rw [hIf n]
           by_cases hb : tblBit tanf tOff S n = true
-          · rw [if_pos hb]
+          · rw [ite_eq_left hb]
             show update _ _ _ (posBase + posStride * j) = _
-            rw [update, if_neg (fun h => hjn (by
+            rw [update, ite_eq_right (fun h => hjn (by
               have hmm : posStride * j = posStride * n := by omega
               exact Nat.eq_of_mul_eq_mul_left hstride hmm))]
             exact ihat j (by omega)
-          · rw [if_neg hb]; exact ihat j (by omega)
+          · rw [ite_eq_right hb]; exact ihat j (by omega)
 
 
 /-! ## §3.  The outer fold — the loop accumulates.

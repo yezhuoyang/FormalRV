@@ -1000,7 +1000,7 @@ theorem costN?_isSome_of_lowers :
       show (if pe.eval env aenv then Circ.costN? n env aenv ba
             else Circ.costN? n env aenv bb).isSome = true
       cases hp : pe.eval env aenv
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         refine ihb n env off C ?_ hn
         rw [show (Circ.ite pe ba bb).toBaseCom aenv dim env off
               = bb.toBaseCom aenv dim env off from by
@@ -1008,7 +1008,7 @@ theorem costN?_isSome_of_lowers :
                     else bb.toBaseCom aenv dim env off) = _
               rw [hp]; rfl] at hC
         exact hC
-      · simp only [if_true]
+      · simp only [ite_true]
         refine iha n env off C ?_ hn
         rw [show (Circ.ite pe ba bb).toBaseCom aenv dim env off
               = ba.toBaseCom aenv dim env off from by

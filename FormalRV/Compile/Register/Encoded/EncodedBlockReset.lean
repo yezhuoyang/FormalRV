@@ -32,7 +32,7 @@ theorem trace_resource_left (E : Matrix P S ℂ) (ρ : Matrix (S × L) (S × L) 
   ext i j
   simp only [partialTrace, encodeDensity, Matrix.mul_apply, Fintype.sum_prod_type,
     Matrix.kroneckerMap_apply, Matrix.conjTranspose_apply, Matrix.one_apply,
-    ite_mul, mul_one, mul_zero, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, if_true,
+    ite_mul, mul_one, mul_zero, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true,
     apply_ite, star_zero, Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl

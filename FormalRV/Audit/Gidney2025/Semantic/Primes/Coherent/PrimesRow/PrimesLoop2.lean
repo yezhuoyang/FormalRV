@@ -43,12 +43,12 @@ theorem labU_spect (z y d e q : Nat) (hq : ¬ RegU u cbk rbk q) :
     labU u cbk rbk z y d e q = z.testBit q := by
   unfold RegU at hq
   unfold labU
-  rw [if_neg (fun h ↦ hq (Or.inl h)), if_neg (fun h ↦ hq (Or.inr (Or.inl h))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inl h)))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inl h))))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))))]
+  rw [ite_eq_right (fun h ↦ hq (Or.inl h)), ite_eq_right (fun h ↦ hq (Or.inr (Or.inl h))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inl h)))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inl h))))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))))]
 
 /-- on the region a label ignores its spectator word, and the clean records from `cbk` and `rbk`
 on are clean from `cb` and `recBase` on -/
@@ -57,20 +57,20 @@ theorem labU_reg (cb rB z z' y d e q : Nat) (hc : cb ≤ cbk) (hr : rB ≤ rbk)
     labU u cbk rbk z y d e q = labU u cb rB z' y d e q := by
   unfold labU
   by_cases h1 : u "expBase" ≤ q ∧ q < u "expBase" + u "m"
-  · simp only [if_pos h1]
-  rw [if_neg h1, if_neg h1]
+  · simp only [ite_eq_left h1]
+  rw [ite_eq_right h1, ite_eq_right h1]
   by_cases h2 : u "dlogBase" ≤ q ∧ q < u "dlogBase" + 3 * (u "D" + 2)
-  · simp only [if_pos h2]
-  rw [if_neg h2, if_neg h2]
+  · simp only [ite_eq_left h2]
+  rw [ite_eq_right h2, ite_eq_right h2]
   by_cases h3 : u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)
-  · simp only [if_pos h3]
-  rw [if_neg h3, if_neg h3]
+  · simp only [ite_eq_left h3]
+  rw [ite_eq_right h3, ite_eq_right h3]
   by_cases h4 : u "resBase" ≤ q ∧ q < u "helpBase"
-  · simp only [if_pos h4]
-  rw [if_neg h4, if_neg h4]
+  · simp only [ite_eq_left h4]
+  rw [ite_eq_right h4, ite_eq_right h4]
   by_cases h5 : u "helpBase" ≤ q ∧ q < u "top"
-  · simp only [if_pos h5]
-  rw [if_neg h5, if_neg h5]
+  · simp only [ite_eq_left h5]
+  rw [ite_eq_right h5, ite_eq_right h5]
   have hreg : (cbk ≤ q ∧ q < u "cb" + u "P" * pW u) ∨ (rbk ≤ q ∧ q < u "recTop") := by
     unfold RegU at hq
     rcases hq with h | h | h | h | h | h | h
@@ -90,9 +90,9 @@ theorem labU_off (z y d e d' e' q : Nat)
       (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)))) :
     labU u cbk rbk z y d e q = labU u cbk rbk z y d' e' q := by
   unfold labU
-  rw [if_neg (fun h ↦ hq (Or.inl h)), if_neg (fun h ↦ hq (Or.inl h)),
-    if_neg (fun h ↦ hq (Or.inr (Or.inl h))), if_neg (fun h ↦ hq (Or.inr (Or.inl h))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr h))), if_neg (fun h ↦ hq (Or.inr (Or.inr h)))]
+  rw [ite_eq_right (fun h ↦ hq (Or.inl h)), ite_eq_right (fun h ↦ hq (Or.inl h)),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inl h))), ite_eq_right (fun h ↦ hq (Or.inr (Or.inl h))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr h))), ite_eq_right (fun h ↦ hq (Or.inr (Or.inr h)))]
 
 end lab
 
@@ -123,9 +123,9 @@ theorem words_glab (x : Nat × Nat × Nat) (hy : x.2.1 < 2 ^ u "m") :
     beta_reduce
     try simp only [glab, labU]
     first
-      | (rw [if_pos ⟨by omega, by omega⟩]; congr 1; omega)
-      | (rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩,
-          if_pos ⟨by omega, by omega⟩]; congr 1; omega)
+      | (rw [ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega)
+      | (rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
+          ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega)
 
 omit hk in
 /-- a loop label's region words are members of the prime's family: the accumulator word is a

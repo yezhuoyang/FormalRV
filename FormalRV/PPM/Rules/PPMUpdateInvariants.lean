@@ -248,7 +248,7 @@ theorem pair_commutes
       ∨ (x = g1.mul g_anti ∧ g1.commutes P = false) := by
     rw [hx]; by_cases hb1 : b1
     · left; simp [hb1]
-    · simp only [hb1, Bool.false_eq_true, if_false]
+    · simp only [hb1, Bool.false_eq_true, ite_false]
       cases hg1P : g1.commutes P with
       | true => right; left; exact ⟨by simp, rfl⟩
       | false => right; right; exact ⟨by simp, rfl⟩
@@ -256,7 +256,7 @@ theorem pair_commutes
       ∨ (y = g2.mul g_anti ∧ g2.commutes P = false) := by
     rw [hy]; by_cases hb2 : b2
     · left; simp [hb2]
-    · simp only [hb2, Bool.false_eq_true, if_false]
+    · simp only [hb2, Bool.false_eq_true, ite_false]
       cases hg2P : g2.commutes P with
       | true => right; left; exact ⟨by simp, rfl⟩
       | false => right; right; exact ⟨by simp, rfl⟩

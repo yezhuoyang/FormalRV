@@ -201,16 +201,16 @@ theorem O1 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim a ha f]
   cases hfa : f a with
-  | true => simp only [if_pos, Matrix.mul_zero, smul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero, smul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [cxU_basis dim d a ha n f hne hlt, hfa, Bool.false_xor,
         f_to_vec_H_uc_eval dim a ha, update_eq, update_idem, update_idem,
         show update f a false = f from by rw [← hfa, update_self]]
       rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
         proj_false_on_f_to_vec dim a ha f, hfa,
         proj_false_on_f_to_vec dim a ha (update f a true), update_eq]
-      simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
       rfl
 
 /-- **THE `|1⟩` BRANCH IS THE INPUT WITH THE Rz-CASCADE'S SIGN AND THE ANCILLA FLIPPED.**
@@ -225,16 +225,16 @@ theorem O2 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim a ha f]
   cases hfa : f a with
-  | true => simp only [if_pos, Matrix.mul_zero, smul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero, smul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [cxU_basis dim d a ha n f hne hlt, hfa, Bool.false_xor,
         f_to_vec_H_uc_eval dim a ha, update_eq, update_idem, update_idem,
         show update f a false = f from by rw [← hfa, update_self]]
       rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
         proj_true_on_f_to_vec dim a ha f, hfa,
         proj_true_on_f_to_vec dim a ha (update f a true), update_eq]
-      simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
       rw [rzU_basis dim d n f hlt, Matrix.mul_smul, f_to_vec_X_uc_eval dim a ha, hfa,
         smul_smul, h2_def]
       simp only [Bool.not_false]
@@ -271,9 +271,9 @@ theorem O4 (hcb : cb < dim) :
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [f_to_vec_X_uc_eval dim cb hcb, proj_true_on_f_to_vec dim cb hcb, update_eq, hfc]
       simp
 
@@ -285,9 +285,9 @@ theorem O5 (hcb : cb < dim) :
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [f_to_vec_X_uc_eval dim cb hcb, proj_false_on_f_to_vec dim cb hcb, update_eq, hfc]
       simp
 
@@ -298,9 +298,9 @@ theorem O6 (hcb : cb < dim) :
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [proj_true_on_f_to_vec dim cb hcb, hfc]
       simp
 
@@ -315,9 +315,9 @@ theorem O7 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [rzU_basis dim d n f hlt, Matrix.mul_smul, f_to_vec_X_uc_eval dim a ha,
         Matrix.mul_smul, proj_false_on_f_to_vec dim cb hcb,
         update_neq _ _ _ _ (Ne.symm hacb), hfc]
@@ -532,13 +532,13 @@ theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < di
     refine forgetRest_of_support dim [w] _ (outer_conjTranspose _) (fun v hv => ?_)
     have hvw : v = w := by simpa using hv
     subst hvw
-    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim v hw, hzw, if_neg (by simp)]
+    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim v hw, hzw, ite_eq_right (by simp)]
   have h2 : forgetRest dim [w] (f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ)
       = f_to_vec dim (fun _ => false) * (f_to_vec dim (fun _ => false))ᴴ := by
     refine forgetRest_of_support dim [w] _ (outer_conjTranspose _) (fun v hv => ?_)
     have hvw : v = w := by simpa using hv
     subst hvw
-    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim v hw, if_neg (by simp)]
+    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim v hw, ite_eq_right (by simp)]
   rw [h1, h2]
   exact pure_flip_ne dim u hu
 
@@ -608,7 +608,7 @@ theorem foldl_setAt_pairs (v : Nat) :
   | p :: t, f, w, h => by
       rw [List.foldl_cons, foldl_setAt_pairs v t _ w (fun q hq => h q (List.mem_cons_of_mem _ hq))]
       show (if w == p.1 then _ else f w) = f w
-      rw [if_neg (by simpa using Ne.symm (h p (by simp)))]
+      rw [ite_eq_right (by simpa using Ne.symm (h p (by simp)))]
 
 /-- **A WIRE OUTSIDE THE BAND IS UNTOUCHED BY THE BAND'S WRITE.** -/
 theorem writeBits_of_not_mem (ws : List Nat) (v : Nat) (f : BasisFn) (w : Nat) (h : w ∉ ws) :

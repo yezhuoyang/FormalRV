@@ -99,7 +99,7 @@ theorem lowerRot_denote_free (n : Nat) (r : Rot) (a c : Nat)
             = (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) from rfl,
           Matrix.one_mulVec]
       cases hneg : r.neg <;>
-        simp only [hang, Bool.false_eq_true, if_false, if_true,
+        simp only [hang, Bool.false_eq_true, ite_false, ite_true,
           RAngle.val, rotScalar] <;>
         [rw [rotOf_pi]; rw [rotOf_neg_pi]] <;>
         rw [show (-1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ)
@@ -114,7 +114,7 @@ theorem lowerRot_denote_free (n : Nat) (r : Rot) (a c : Nat)
           Matrix.one_mul]
       show (axisMat n r.axis).mulVec ψ = _
       cases hneg : r.neg <;>
-        simp only [hang, hneg, Bool.false_eq_true, if_false, if_true,
+        simp only [hang, hneg, Bool.false_eq_true, ite_false, ite_true,
           RAngle.val, rotScalar] <;>
         [rw [rotOf_pi_div_two]; rw [rotOf_neg_pi_div_two]] <;>
         rw [smul_mulVec, smul_smul] <;>
@@ -161,10 +161,10 @@ theorem lowerRot_denote_eighth (n : Nat) (r : Rot)
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   cases hneg : r.neg with
   | false =>
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       rw [xorParity_single, getD_two_snd]
       cases ho₁ : ω outs.length <;> cases ho₂ : ω (outs.length + 1) <;>
-        simp only [Bool.false_eq_true, if_false, if_true]
+        simp only [Bool.false_eq_true, ite_false, ite_true]
       · rw [tBlock_branch_00 n r.axis hs hw hk ψ, Matrix.mulVec_smul,
             show axisMat (n + 1) ([] : PauliProduct) = 1 from
               opsMat_one (n + 1), Matrix.one_mulVec]
@@ -178,11 +178,11 @@ theorem lowerRot_denote_eighth (n : Nat) (r : Rot)
             mulVec_axis_tensorHigh' n r.axis hs hw,
             Matrix.mulVec_mulVec, axisMat_mul_self, Matrix.one_mulVec]
   | true =>
-      simp only [if_true]
+      simp only [ite_true]
       rw [xorParity_pair, getD_two_fst, getD_two_snd]
       cases ho₁ : ω outs.length <;> cases ho₂ : ω (outs.length + 1) <;>
         simp only [Bool.false_eq_true, Bool.xor_false, Bool.xor_true,
-          Bool.not_false, Bool.not_true, if_false, if_true]
+          Bool.not_false, Bool.not_true, ite_false, ite_true]
       · rw [tBlockNeg_branch_00 n r.axis hs hw hk ψ, Matrix.mulVec_smul,
             show axisMat (n + 1) ([] : PauliProduct) = 1 from
               opsMat_one (n + 1), Matrix.one_mulVec]
@@ -232,7 +232,7 @@ theorem lowerRot_denote_quarter (n : Nat) (r : Rot)
   simp only [hang, RAngle.val]
   cases hneg : r.neg with
   | false =>
-      simp only [Bool.false_eq_true, if_false, List.append_nil]
+      simp only [Bool.false_eq_true, ite_false, List.append_nil]
       simp only [progDenote, stmtDenote, PPMStmt.binds, List.replicate,
         List.length_append, List.length_cons, List.length_nil,
         Matrix.one_mul]
@@ -240,7 +240,7 @@ theorem lowerRot_denote_quarter (n : Nat) (r : Rot)
           ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
       cases ho₁ : ω outs.length <;> cases ho₂ : ω (outs.length + 1) <;>
         (try simp only [Bool.false_eq_true, Bool.xor_false, Bool.xor_true,
-          Bool.not_false, Bool.not_true, if_false, if_true, one_mul])
+          Bool.not_false, Bool.not_true, ite_false, ite_true, one_mul])
       · rw [sBlock_branch_00 n r.axis hs hw hk ψ, Matrix.mulVec_smul,
             show axisMat (n + 1) ([] : PauliProduct) = 1 from
               opsMat_one (n + 1), Matrix.one_mulVec]
@@ -254,7 +254,7 @@ theorem lowerRot_denote_quarter (n : Nat) (r : Rot)
             show axisMat (n + 1) ([] : PauliProduct) = 1 from
               opsMat_one (n + 1), Matrix.one_mulVec]
   | true =>
-      simp only [if_true, List.cons_append, List.nil_append]
+      simp only [ite_true, List.cons_append, List.nil_append]
       simp only [progDenote, stmtDenote, PPMStmt.binds, List.replicate,
         List.length_append, List.length_cons, List.length_nil,
         Matrix.one_mul]
@@ -263,7 +263,7 @@ theorem lowerRot_denote_quarter (n : Nat) (r : Rot)
           ← Matrix.mulVec_mulVec]
       cases ho₁ : ω outs.length <;> cases ho₂ : ω (outs.length + 1) <;>
         (try simp only [Bool.false_eq_true, Bool.xor_false, Bool.xor_true,
-          Bool.not_false, Bool.not_true, if_false, if_true])
+          Bool.not_false, Bool.not_true, ite_false, ite_true])
       · rw [sBlock_branch_00 n r.axis hs hw hk ψ, Matrix.mulVec_smul,
             show axisMat (n + 1) ([] : PauliProduct) = 1 from
               opsMat_one (n + 1), Matrix.one_mulVec, Matrix.mulVec_smul,

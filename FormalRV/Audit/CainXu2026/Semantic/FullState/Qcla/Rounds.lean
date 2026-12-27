@@ -205,22 +205,22 @@ theorem pLevel_tree_step (n qb st qx s b z : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
   obtain ⟨hb, hx, hw⟩ := pLevelWN_tree n qb st qx s pv b
     (setRegN z qx n (sel b (pTreeWordN s n pv) (pTreeWordN (s - 1) n pv))) hst hs1 hbx
     (fun i hi ↦ by
-      rw [testBit_setRegN, if_neg (hoff i hi), testBit_getRegSN, decide_eq_true hi,
+      rw [testBit_setRegN, ite_eq_right (hoff i hi), testBit_getRegSN, decide_eq_true hi,
         Bool.true_and])
-    (fun v hv ↦ by rw [testBit_setRegN, if_pos (by omega), Nat.add_sub_cancel_left])
+    (fun v hv ↦ by rw [testBit_setRegN, ite_eq_left (by omega), Nat.add_sub_cancel_left])
   apply Nat.eq_of_testBit_eq
   intro q
   by_cases hq : qx ≤ q ∧ q < qx + n
   · obtain ⟨v, hv, rfl⟩ : ∃ v, v < n ∧ q = qx + v := ⟨q - qx, by omega, by omega⟩
-    rw [hx v hv, testBit_setRegN, if_pos hq, Nat.add_sub_cancel_left]
-  · rw [testBit_setRegN, if_neg hq]
+    rw [hx v hv, testBit_setRegN, ite_eq_left hq, Nat.add_sub_cancel_left]
+  · rw [testBit_setRegN, ite_eq_right hq]
     by_cases hw' : pxWin n qb st qx q
     · rcases hw' with ⟨i, hi, rfl⟩ | ⟨v, hv, rfl⟩
       · rw [hb i hi, testBit_getRegSN, decide_eq_true hi, Bool.true_and]
       · exact absurd ⟨by omega, by omega⟩ hq
-    · rw [hw q hw', testBit_setRegN, if_neg hq]
+    · rw [hw q hw', testBit_setRegN, ite_eq_right hq]
 
-theorem sel_zero (hi lo : Nat) : sel 0 hi lo = lo := if_neg (by decide)
+theorem sel_zero (hi lo : Nat) : sel 0 hi lo = lo := ite_eq_right (by decide)
 /-- `m` ascending levels build tree `m` on the zeroed `qx` band -/
 theorem pRounds_fold (n qb st qx z : Nat) (hst : 0 < st)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v) :
@@ -530,12 +530,12 @@ theorem zframe_bits (n lg qb st qz qx z T : Nat)
     ∧ (∀ v, v < n → (Zn n lg qb st qz qx z T).testBit (qx + v)
         = (pTreeWordN (lg - 1) n (getRegSN z qb st n)).testBit v) := by
   refine ⟨fun i hi ↦ ?_, fun j hj ↦ ?_, fun v hv ↦ ?_⟩
-  · rw [Zn, Xn, testBit_setRegN, if_neg (fun h ↦ hbz i hi (qb + st * i - qz) (by omega)
-      (by omega)), testBit_setRegN, if_neg (fun h ↦ hbx i hi (qb + st * i - qx) (by omega)
+  · rw [Zn, Xn, testBit_setRegN, ite_eq_right (fun h ↦ hbz i hi (qb + st * i - qz) (by omega)
+      (by omega)), testBit_setRegN, ite_eq_right (fun h ↦ hbx i hi (qb + st * i - qx) (by omega)
       (by omega)), testBit_getRegSN, decide_eq_true hi, Bool.true_and]
-  · rw [Zn, testBit_setRegN, if_pos (by omega), Nat.add_sub_cancel_left]
-  · rw [Zn, Xn, testBit_setRegN, if_neg (fun h ↦ hxz v hv (qx + v - qz) (by omega) (by omega)),
-      testBit_setRegN, if_pos (by omega), Nat.add_sub_cancel_left]
+  · rw [Zn, testBit_setRegN, ite_eq_left (by omega), Nat.add_sub_cancel_left]
+  · rw [Zn, Xn, testBit_setRegN, ite_eq_right (fun h ↦ hxz v hv (qx + v - qz) (by omega) (by omega)),
+      testBit_setRegN, ite_eq_left (by omega), Nat.add_sub_cancel_left]
 
 /-- a word map that keeps `qb`/`qx`, writes `T'` into `qz`, and keeps every wire off its
 window, carries `Zn z T` to `Zn z T'` -/
@@ -555,11 +555,11 @@ theorem zframe_eq (n lg qb st qz qx z T T' w : Nat)
   by_cases hq : pzxWin n qb st qz qx q
   · rcases hq with ⟨i, hi, rfl⟩ | ⟨j, hj, rfl⟩ | ⟨v, hv, rfl⟩
     · rw [hb i hi, rb i hi]
-    · rw [hz j hj, Zn, testBit_setRegN, if_pos (by omega), Nat.add_sub_cancel_left]
+    · rw [hz j hj, Zn, testBit_setRegN, ite_eq_left (by omega), Nat.add_sub_cancel_left]
     · rw [hx v hv, rx v hv]
   · rw [hw q hq, Zn, Zn, testBit_setRegN, testBit_setRegN,
-      if_neg (fun h ↦ hq (Or.inr (Or.inl ⟨q - qz, by omega, by omega⟩))),
-      if_neg (fun h ↦ hq (Or.inr (Or.inl ⟨q - qz, by omega, by omega⟩)))]
+      ite_eq_right (fun h ↦ hq (Or.inr (Or.inl ⟨q - qz, by omega, by omega⟩))),
+      ite_eq_right (fun h ↦ hq (Or.inr (Or.inl ⟨q - qz, by omega, by omega⟩)))]
 
 /-- the frame the G rows start from: the carry-in wire cleared, the generate read in place -/
 theorem gIn_eq (n lg qb st qz qx z : Nat)
@@ -571,17 +571,17 @@ theorem gIn_eq (n lg qb st qz qx z : Nat)
   rw [Zn, testBit_setRegN, testBit_setRegN]
   by_cases h0 : q = qz
   · subst h0
-    rw [if_pos (by omega), if_pos (by omega), Nat.sub_self, gTreeWordN,
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), Nat.sub_self, gTreeWordN,
       testBit_bitWord _ _ _ (by omega), gTreeBitB_wire0]
     simp
   · by_cases hin : qz ≤ q ∧ q < qz + (n + 1)
-    · rw [if_neg (by omega), if_pos hin, gTreeWordN, testBit_bitWord _ _ _ (by omega),
+    · rw [ite_eq_right (by omega), ite_eq_left hin, gTreeWordN, testBit_bitWord _ _ _ (by omega),
         gTreeBitB_init _ _ _ (by omega), testBit_getRegN, decide_eq_true (by omega),
         Bool.true_and, Xn, testBit_setRegN,
-        if_neg (fun h ↦ hxz (q - qx) (by omega) (q - qz) (by omega) (by omega))]
+        ite_eq_right (fun h ↦ hxz (q - qx) (by omega) (q - qz) (by omega) (by omega))]
       congr 1
       omega
-    · rw [if_neg (by omega), if_neg hin]
+    · rw [ite_eq_right (by omega), ite_eq_right hin]
 
 /-! ### One G or C level on the frame -/
 

@@ -39,7 +39,7 @@ theorem satisfiesKetStab_basis_of_agrees (de : DefEnv) (fuel dim : Nat) (c : Ctx
     intro q hq
     by_cases hr : q ∈ restWires dim (Ket.wires de fuel c k)
     · simp [clearOn, hr]
-    · simp only [clearOn, if_neg hr]
+    · simp only [clearOn, ite_eq_right hr]
       exact ha q hq (mem_of_not_mem_restWires _ _ _ hq hr)
   exact congrArg (fun v ↦ v * vᴴ) he
 

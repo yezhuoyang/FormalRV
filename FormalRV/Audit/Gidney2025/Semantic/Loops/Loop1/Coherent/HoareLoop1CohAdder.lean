@@ -47,29 +47,29 @@ theorem member_self (dim J cb off x : Nat) (hx : x < 2 ^ dim) (hc : CleanP J cb 
   · rw [inWordP_bits _ _ _ _ _ _ _ _ hq]
     unfold inLP
     by_cases h1 : q < off
-    · rw [if_pos h1]
-    · rw [if_neg h1]
+    · rw [ite_eq_left h1]
+    · rw [ite_eq_right h1]
       by_cases h2 : q < off + 3 * (J + 2)
-      · rw [if_pos h2]
+      · rw [ite_eq_left h2]
         unfold laneBit laneWord
         have hi : (q - off) / 3 < J + 2 := by omega
         by_cases h0 : (q - off) % 3 = 0
-        · rw [if_pos h0, testBit_bitWord _ _ _ hi,
+        · rw [ite_eq_left h0, testBit_bitWord _ _ _ hi,
             show off + 3 * ((q - off) / 3) + 0 = q by omega]
         · by_cases h1' : (q - off) % 3 = 1
-          · rw [if_neg h0, if_pos h1', testBit_bitWord _ _ _ hi,
+          · rw [ite_eq_right h0, ite_eq_left h1', testBit_bitWord _ _ _ hi,
               show off + 3 * ((q - off) / 3) + 1 = q by omega]
-          · rw [if_neg h0, if_neg h1']
+          · rw [ite_eq_right h0, ite_eq_right h1']
             have e := hc.1 ((q - off) / 3) (by omega)
             rw [show off + 3 * ((q - off) / 3) + 2 = q by omega] at e
             exact e.symm
-      · rw [if_neg h2]
+      · rw [ite_eq_right h2]
         by_cases h3 : cb ≤ q ∧ q < cb + (J + 2 - 1)
-        · rw [if_pos h3]
+        · rw [ite_eq_left h3]
           have e := hc.2 (q - cb) (by omega)
           rw [show cb + (q - cb) = q by omega] at e
           exact e.symm
-        · rw [if_neg h3]
+        · rw [ite_eq_right h3]
   · have hp : 2 ^ dim ≤ 2 ^ q := Nat.pow_le_pow_right (by decide) (by omega)
     rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le
         (show inWordP dim off (J + 2) cb x _ _ < 2 ^ dim from bitWord_lt _ dim) hp),
@@ -101,14 +101,14 @@ theorem famLin_single (dim off n cb : Nat) (g : Nat → Nat → Nat) (z a b : Na
     ⟨Finset.mem_range.mpr hz, Finset.mem_product.mpr
       ⟨Finset.mem_range.mpr ha, Finset.mem_range.mpr hb⟩⟩
   rw [Finset.sum_eq_single_of_mem (z, a, b) hmem (fun p hp hne ↦ ?_)]
-  · simp only [if_pos trivial, one_smul]
+  · simp only [ite_eq_left trivial, one_smul]
   · have hp1 := Finset.mem_range.mp (Finset.mem_product.mp hp).1
     have hp2 := Finset.mem_range.mp (Finset.mem_product.mp (Finset.mem_product.mp hp).2).1
     have hne' : enc dim n p.1 p.2.1 p.2.2 ≠ enc dim n z a b := by
       intro e
       obtain ⟨e1, e2, e3⟩ := enc_inj hp1 hz hp2 ha e
       exact hne (Prod.ext e1 (Prod.ext e2 e3))
-    simp only [if_neg hne', zero_smul]
+    simp only [ite_eq_right hne', zero_smul]
 
 /-- the record band as a filter of the register -/
 def recF (dim cb k : Nat) : List Nat :=
@@ -164,14 +164,14 @@ theorem word_pair (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
       famLin dim off n cb (fun _ b ↦ b) α := by
     intro α
     have e := fam_toVecP F dim n cb off (ampCtx c' α) (hva α) (hba α) (by omega) hcb hd false
-    simp only [Bool.false_eq_true, if_false, hlook] at e
+    simp only [Bool.false_eq_true, ite_false, hlook] at e
     rw [e]
     rfl
   have hout : ∀ α, Ket.toVec gDefs F (ampCtx c' α) dim (fam outWP) =
       famLin dim off n cb (fun a b ↦ (a + b) % 2 ^ n) α := by
     intro α
     have e := fam_toVecP F dim n cb off (ampCtx c' α) (hva α) (hba α) (by omega) hcb hd true
-    simp only [if_true, hlook] at e
+    simp only [ite_true, hlook] at e
     rw [e]
     rfl
   have hrest : ∀ α, restWires dim (Ket.wires gDefs F (ampCtx c' α) (fam outWP)) =

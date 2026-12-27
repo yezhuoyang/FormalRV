@@ -58,7 +58,7 @@ theorem state_consistent (v : String → Nat) (h : StepLayout v) (x y ad b : Nat
     dataCellsAt, dataCells, rail, rider, registers, controls, address, products, records,
     wordCells, zeroBandCells, List.mem_append, List.mem_cons, List.mem_map, List.mem_range,
     List.map_append, List.map_map, Function.comp_def, List.not_mem_nil, or_false,
-    if_true, Nat.zero_testBit, Nat.one_mul] at hm hn
+    ite_true, Nat.zero_testBit, Nat.one_mul] at hm hn
   rcases hm with (rfl | ((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩)) |
     (((⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) |
     (⟨i, hi, rfl⟩ | rfl)

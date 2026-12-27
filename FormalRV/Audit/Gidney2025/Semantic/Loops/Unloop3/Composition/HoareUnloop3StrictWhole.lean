@@ -36,11 +36,11 @@ theorem encoded_correction_le (bits p a s : Nat) (hp : p ≤ 2 ^ bits)
   have hbit : (a + (2 ^ (bits + 1) - p)).testBit bits = true := by
     simp [Nat.testBit, Nat.shiftRight_eq_div_pow, hdiv]
   dsimp only
-  rw [hword, Nat.mod_eq_of_lt hb, hbit, decide_eq_true ha, if_pos ha]
+  rw [hword, Nat.mod_eq_of_lt hb, hbit, decide_eq_true ha, ite_eq_left ha]
   refine ⟨rfl, ?_⟩
   unfold result wrap
   rw [hbit]
-  simp only [if_true, one_mul]
+  simp only [ite_true, one_mul]
   rw [show a + (2 ^ (bits + 1) - p) + p = 2 ^ (bits + 1) + a by omega,
     Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)]
   omega
@@ -78,11 +78,11 @@ theorem strict_wrap_sign (bits p a s : Nat) (hp : p ≤ 2 ^ bits) (ha : a < p) (
     by_cases has : a < s <;> simp [has]
   rw [ho, hw']
   by_cases has : a < s
-  · simp only [if_pos has]
-    rw [if_neg (by omega)]
+  · simp only [ite_eq_left has]
+    rw [ite_eq_right (by omega)]
     norm_num
-  · simp only [if_neg has]
-    rw [if_pos (by omega)]
+  · simp only [ite_eq_right has]
+    rw [ite_eq_left (by omega)]
     norm_num
 
 /-- The reading weight of a statement-15 reading at a saved record bit: the selected reading
@@ -373,7 +373,7 @@ theorem s14gL_offB (v : String → Nat) (h : Layout v) (r r' : Fin (2 ^ (v "ell"
     unfold bandWidth; unfold release; omega
   have hfix : ¬ (w = release v + 2 * v "ell" + 1 + v "ell") := by omega
   unfold s14gL label HoareConstAddCoherent.labIn
-  simp only [if_neg hfix]
+  simp only [ite_eq_right hfix]
   split_ifs <;> first
     | rfl
     | rw [testBit_bitWord _ _ _ hw, testBit_bitWord _ _ _ hw,
@@ -569,26 +569,26 @@ theorem band_agree (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (q : R15 
         else if w = fixup v + 1 then xor (m.val.testBit 0) (u (v "cb" + v "rOff"))
         else false := by
     by_cases h1 : w < release v + 2 * v "ell" + 1
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       obtain ⟨k, hk, rfl⟩ : ∃ k < v "ell" + 1, w = release v + v "ell" + k :=
         ⟨w - (release v + v "ell"), by omega, by omega⟩
       unfold s14LabelL
       rw [update_neq _ _ _ _ (by omega)]
       rw [show release v + v "ell" + k - (release v + v "ell") = k by omega]
       exact addback_readout_record v h _ _ _ _ k hk
-    rw [if_neg h1]
+    rw [ite_eq_right h1]
     by_cases h2 : w = fixup v
     · subst h2
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       unfold s14LabelL
       rw [update_neq _ _ _ _ (by omega)]
       exact (addback_flag_cells v h _ r.val _ m.val).1
-    rw [if_neg h2]
+    rw [ite_eq_right h2]
     by_cases h3 : w = fixup v + 1
     · subst h3
-      rw [if_pos rfl, (s14LabelL_facts v h r m _).1,
+      rw [ite_eq_left rfl, (s14LabelL_facts v h r m _).1,
         hku _ hsd (by omega) (by omega)]
-    rw [if_neg h3]
+    rw [ite_eq_right h3]
     -- only the second readout's records remain, clean before statement 15
     have hm2 : records v + 4 * v "ell" + 4 ≤ w ∧ w < records v + 5 * v "ell" + 5 := by omega
     obtain ⟨k, hk, hwk⟩ : ∃ k < v "ell" + 1, w = records v + 4 * v "ell" + 4 + k :=
@@ -765,9 +765,9 @@ theorem step_pure (htable : ∀ n, table n = 0) (sTab : Nat → Nat)
   refine Finset.sum_congr rfl (fun x' hx' ↦ ?_)
   by_cases hsx : lab x (v "cb" + v "rOff") = lab x' (v "cb" + v "rOff")
   · have ht := fun q ↦ hterm q x x' hx hx' hsx
-    simp only [ht, sv, if_pos hsx]
+    simp only [ht, sv, ite_eq_left hsx]
     rw [← Finset.sum_smul, ← Finset.mul_sum, ← Finset.sum_mul, readW_sum]
-  · simp only [sv, if_neg hsx, zero_mul, mul_zero, zero_smul, Finset.sum_const_zero]
+  · simp only [sv, ite_eq_right hsx, zero_mul, mul_zero, zero_smul, Finset.sum_const_zero]
 
 end
 

@@ -74,7 +74,7 @@ theorem modMultConstGateAux_correct
           have h_tb : (m / 2^k) % 2 = 1 := by
             rw [Nat.testBit_eq_decide_div_mod_eq] at h_bit
             exact of_decide_eq_true h_bit
-          simp only [if_true]
+          simp only [ite_true]
           rw [h_decomp, h_tb, Nat.one_mul, Nat.mul_add]
           rw [show x + (a * (m % 2 ^ k) + a * 2 ^ k)
                 = (x + a * (m % 2 ^ k)) + a * 2 ^ k from by ring]
@@ -84,7 +84,7 @@ theorem modMultConstGateAux_correct
             rw [Nat.testBit_eq_decide_div_mod_eq] at h_bit
             have h := of_decide_eq_false h_bit
             omega
-          rw [if_neg (by decide : ¬((false : Bool) = true))]
+          rw [ite_eq_right (by decide : ¬((false : Bool) = true))]
           rw [h_decomp, h_tb, Nat.zero_mul, Nat.add_zero]
 
 /-- **Modular multiplier correctness.**  When `m < 2^multBits`, the

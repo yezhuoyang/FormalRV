@@ -148,7 +148,7 @@ theorem out_label (a : Nat → ℂ) (m : Nat) (f : Nat → Bool) (hf : Meets (st
       (fun hq' ↦ ((HoareLoop3A2PostWriter.writer_mem _ c' _ hv' hlay' q).mp hq').2
         (by rw [eC, hrc]; exact hs))]
     unfold stepOut
-    rw [if_neg (by omega), if_neg (by unfold isRail1; omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by unfold isRail1; omega)]
     symm
     apply mem_stepCells_of V f hf (q, false)
     right; right
@@ -164,15 +164,15 @@ theorem out_label (a : Nat → ℂ) (m : Nat) (f : Nat → Bool) (hf : Meets (st
     rw [HoareLoop3A2WriterAction.output_action _ c' _ hv' (stepOut V aenv m f) hcells q
       (by rw [eD]; exact hq) hs, eR]
     by_cases hq1 : q = V "rslot"
-    · rw [if_pos hq1]
+    · rw [ite_eq_left hq1]
       unfold stepOut
-      rw [if_pos hq1]
+      rw [ite_eq_left hq1]
       rfl
-    rw [if_neg hq1]
+    rw [ite_eq_right hq1]
     split_ifs with hw'
     · rfl
     · unfold stepOut
-      rw [if_neg hq1, if_neg]
+      rw [ite_eq_right hq1, ite_eq_right]
       · show (bitWord f (V "dim")).testBit q = f q
         exact testBit_bitWord f _ q hq
       · intro hr1
@@ -247,7 +247,7 @@ theorem step_rest (a : Nat → ℂ) (m : Nat) :
   · have := HoareLoop3StepCells.recordCount_eq V g; have := g.slot; have := g.slot_dim
     simp only [HoareLoop3State.recordCount, HoareModAddBackDelta.values] at *
     simp only [show ("dim" = "m") = False by decide, show ("cb" = "m") = False by decide,
-      show ("w3" = "m") = False by decide, show ("ell" = "m") = False by decide, if_false]
+      show ("w3" = "m") = False by decide, show ("ell" = "m") = False by decide, ite_false]
     omega
   · intro w hw
     have ho := HoareLoop3A2Footprint.output_rest (HoareLoop3StepValue.fuel Q V) (reading cs a m)

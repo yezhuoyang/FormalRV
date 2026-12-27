@@ -233,7 +233,7 @@ theorem f_to_vec_CCX_prefix_14 (dim a b c : Nat)
   congr 1
   · congr 1; simp
   · congr 1
-    simp only [if_true]
+    simp only [ite_true]
     ring
 
 

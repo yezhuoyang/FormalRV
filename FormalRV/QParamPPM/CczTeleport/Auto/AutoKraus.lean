@@ -71,7 +71,7 @@ theorem autoK_rv {a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim}
   unfold autoK autoKW measKG pairK frW readP
   simp only [rv_mul, rv_zIf, rv_zR, rv_xR, rv_zzR, rv_autoPrepW hxy hxz hyz, paulis_z1,
     paulis_x, paulis_zz hcz, paulis_zz hby, paulis_zz hax, ifD, rv_ifte]
-  cases ma <;> cases mb <;> cases mc <;> simp only [Matrix.mul_assoc, if_true, if_false,
+  cases ma <;> cases mb <;> cases mc <;> simp only [Matrix.mul_assoc, ite_true, ite_false,
     Bool.false_eq_true, Bool.true_and, Bool.and_true, Bool.false_and, Bool.and_false, rv_one,
     rv_zW, Idx.ma, Idx.mb, Idx.mc, Idx.sx, Idx.sy, Idx.sz]
 

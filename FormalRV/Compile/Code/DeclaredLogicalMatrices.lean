@@ -45,7 +45,7 @@ theorem selected_x (code : CodeBlock) (hc : checkCode code = true) (i : Fin code
   obtain ⟨c, _, _, hl⟩ := checkCode_sound code hc
   have hi : i.val < code.logX.length := by have := (checkCode_basis code hc).1; omega
   have h := hl i.val i.isLt .x
-  simp only [logicalValid, selectedLogical, i.isLt, if_true, basisOper, List.getElem?_eq_getElem hi,
+  simp only [logicalValid, selectedLogical, i.isLt, ite_true, basisOper, List.getElem?_eq_getElem hi,
     Option.bind_some] at h ⊢
   cases hv : supportValid code.n code.logX[i.val] <;>
     simp [signedCodeOper, hv, xWord] at h ⊢
@@ -55,7 +55,7 @@ theorem selected_z (code : CodeBlock) (hc : checkCode code = true) (i : Fin code
   obtain ⟨c, _, _, hl⟩ := checkCode_sound code hc
   have hi : i.val < code.logZ.length := by have := (checkCode_basis code hc).2.1; omega
   have h := hl i.val i.isLt .z
-  simp only [logicalValid, selectedLogical, i.isLt, if_true, basisOper] at h ⊢
+  simp only [logicalValid, selectedLogical, i.isLt, ite_true, basisOper] at h ⊢
   cases hv : supportValid code.n code.logZ[i.val] <;>
     simp [signedCodeOper, hv, zWord, hi] at h ⊢
 

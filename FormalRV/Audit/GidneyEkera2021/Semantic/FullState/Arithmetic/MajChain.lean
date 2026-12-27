@@ -252,45 +252,45 @@ theorem majInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
     · subst h0
       rw [majA_zero]
       unfold majInv
-      rw [if_pos rfl, if_pos rfl, hc, carryB_zero]
+      rw [ite_eq_left rfl, ite_eq_left rfl, hc, carryB_zero]
     · rw [majA_pos n addBase k h0]
       unfold majInv
-      rw [if_neg (show ¬(addBase + (k - 1) = addBase + n) by omega),
-        if_neg (show ¬(accBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < accBase + n) by omega),
-        if_pos (show addBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < addBase + n by omega),
-        if_neg (show ¬(addBase + (k - 1) - addBase + 1 < k) by omega),
-        if_pos (show addBase + (k - 1) - addBase + 1 = k by omega)]
+      rw [ite_eq_right (show ¬(addBase + (k - 1) = addBase + n) by omega),
+        ite_eq_right (show ¬(accBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < accBase + n) by omega),
+        ite_eq_left (show addBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < addBase + n by omega),
+        ite_eq_right (show ¬(addBase + (k - 1) - addBase + 1 < k) by omega),
+        ite_eq_left (show addBase + (k - 1) - addBase + 1 = k by omega)]
   have hB : majInv n accBase addBase x y k f (accBase + k) = x.testBit k := by
     unfold majInv
-    rw [if_neg (show ¬(accBase + k = addBase + n) by omega),
-      if_pos (show accBase ≤ accBase + k ∧ accBase + k < accBase + n by omega),
-      if_neg (show ¬(accBase + k - accBase < k) by omega), hx k hk]
+    rw [ite_eq_right (show ¬(accBase + k = addBase + n) by omega),
+      ite_eq_left (show accBase ≤ accBase + k ∧ accBase + k < accBase + n by omega),
+      ite_eq_right (show ¬(accBase + k - accBase < k) by omega), hx k hk]
   have hC : majInv n accBase addBase x y k f (addBase + k) = y.testBit k := by
     unfold majInv
-    rw [if_neg (show ¬(addBase + k = addBase + n) by omega),
-      if_neg (show ¬(accBase ≤ addBase + k ∧ addBase + k < accBase + n) by omega),
-      if_pos (show addBase ≤ addBase + k ∧ addBase + k < addBase + n by omega),
-      if_neg (show ¬(addBase + k - addBase + 1 < k) by omega),
-      if_neg (show ¬(addBase + k - addBase + 1 = k) by omega), hy k hk]
+    rw [ite_eq_right (show ¬(addBase + k = addBase + n) by omega),
+      ite_eq_right (show ¬(accBase ≤ addBase + k ∧ addBase + k < accBase + n) by omega),
+      ite_eq_left (show addBase ≤ addBase + k ∧ addBase + k < addBase + n by omega),
+      ite_eq_right (show ¬(addBase + k - addBase + 1 < k) by omega),
+      ite_eq_right (show ¬(addBase + k - addBase + 1 = k) by omega), hy k hk]
   funext q
   unfold majSpec
   by_cases qc : q = addBase + k
   · subst qc
     rw [FormalRV.Framework.update_eq, hA, hB, hC, majority_carry]
     unfold majInv
-    rw [if_neg (show ¬(addBase + k = addBase + n) by omega),
-      if_neg (show ¬(accBase ≤ addBase + k ∧ addBase + k < accBase + n) by omega),
-      if_pos (show addBase ≤ addBase + k ∧ addBase + k < addBase + n by omega),
-      if_neg (show ¬(addBase + k - addBase + 1 < k + 1) by omega),
-      if_pos (show addBase + k - addBase + 1 = k + 1 by omega)]
+    rw [ite_eq_right (show ¬(addBase + k = addBase + n) by omega),
+      ite_eq_right (show ¬(accBase ≤ addBase + k ∧ addBase + k < accBase + n) by omega),
+      ite_eq_left (show addBase ≤ addBase + k ∧ addBase + k < addBase + n by omega),
+      ite_eq_right (show ¬(addBase + k - addBase + 1 < k + 1) by omega),
+      ite_eq_left (show addBase + k - addBase + 1 = k + 1 by omega)]
   rw [FormalRV.Framework.update_neq _ _ _ _ qc]
   by_cases qb : q = accBase + k
   · subst qb
     rw [FormalRV.Framework.update_eq, hB, hC]
     unfold majInv
-    rw [if_neg (show ¬(accBase + k = addBase + n) by omega),
-      if_pos (show accBase ≤ accBase + k ∧ accBase + k < accBase + n by omega),
-      if_pos (show accBase + k - accBase < k + 1 by omega), Nat.add_sub_cancel_left]
+    rw [ite_eq_right (show ¬(accBase + k = addBase + n) by omega),
+      ite_eq_left (show accBase ≤ accBase + k ∧ accBase + k < accBase + n by omega),
+      ite_eq_left (show accBase + k - accBase < k + 1 by omega), Nat.add_sub_cancel_left]
   rw [FormalRV.Framework.update_neq _ _ _ _ qb]
   by_cases qa : q = majA n addBase k
   · subst qa
@@ -299,20 +299,20 @@ theorem majInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
     · subst h0
       rw [majA_zero, carryB_zero]
       unfold majInv
-      rw [if_pos rfl, if_neg (show ¬(0 + 1 = 0) by omega)]
+      rw [ite_eq_left rfl, ite_eq_right (show ¬(0 + 1 = 0) by omega)]
       all_goals cases y.testBit 0 <;> rfl
     · rw [majA_pos n addBase k h0]
       unfold majInv
-      rw [if_neg (show ¬(addBase + (k - 1) = addBase + n) by omega),
-        if_neg (show ¬(accBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < accBase + n) by omega),
-        if_pos (show addBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < addBase + n by omega),
-        if_pos (show addBase + (k - 1) - addBase + 1 < k + 1 by omega),
+      rw [ite_eq_right (show ¬(addBase + (k - 1) = addBase + n) by omega),
+        ite_eq_right (show ¬(accBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < accBase + n) by omega),
+        ite_eq_left (show addBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < addBase + n by omega),
+        ite_eq_left (show addBase + (k - 1) - addBase + 1 < k + 1 by omega),
         show addBase + (k - 1) - addBase + 1 = k by omega]
   rw [FormalRV.Framework.update_neq _ _ _ _ qa]
   have qa' : q ≠ (if k = 0 then addBase + n else addBase + (k - 1)) := by
     by_cases h0 : k = 0
-    · rw [if_pos h0]; rw [h0, majA_zero] at qa; exact qa
-    · rw [if_neg h0]; rw [majA_pos n addBase k h0] at qa; exact qa
+    · rw [ite_eq_left h0]; rw [h0, majA_zero] at qa; exact qa
+    · rw [ite_eq_right h0]; rw [majA_pos n addBase k h0] at qa; exact qa
   unfold majInv
   split_ifs at qa' ⊢ <;> first | rfl | (exfalso; omega)
 
@@ -341,14 +341,14 @@ theorem chainN_bit {n accBase addBase : Nat} (hsep : accBase + n ≤ addBase) (w
   rw [testBit_setRegN, testBit_setRegN, testBit_setRegN]
   by_cases h1 : q = addBase + n
   · subst h1
-    rw [if_pos (show addBase + n ≤ addBase + n ∧ addBase + n < addBase + n + 1 by omega),
-      if_pos rfl, Nat.sub_self]
+    rw [ite_eq_left (show addBase + n ≤ addBase + n ∧ addBase + n < addBase + n + 1 by omega),
+      ite_eq_left rfl, Nat.sub_self]
     unfold bitN
     cases (getRegN w addBase n).testBit 0 <;> decide
-  rw [if_neg (show ¬(addBase + n ≤ q ∧ q < addBase + n + 1) by omega), if_neg h1]
+  rw [ite_eq_right (show ¬(addBase + n ≤ q ∧ q < addBase + n + 1) by omega), ite_eq_right h1]
   by_cases h2 : accBase ≤ q ∧ q < accBase + n
-  · rw [if_neg (show ¬(addBase ≤ q ∧ q < addBase + n) by omega), if_pos h2, if_pos h2]
-  rw [if_neg h2, if_neg h2]
+  · rw [ite_eq_right (show ¬(addBase ≤ q ∧ q < addBase + n) by omega), ite_eq_left h2, ite_eq_left h2]
+  rw [ite_eq_right h2, ite_eq_right h2]
 
 /-- the bits after all `n` trips -/
 theorem majInv_final {n accBase addBase : Nat} (hpos : 0 < n) (w q : Nat)
@@ -362,20 +362,20 @@ theorem majInv_final {n accBase addBase : Nat} (hpos : 0 < n) (w q : Nat)
       else w.testBit q := by
   unfold majInv
   by_cases h1 : q = addBase + n
-  · rw [if_pos h1, if_pos h1, if_neg (show ¬(n = 0) by omega)]
-  rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1, ite_eq_right (show ¬(n = 0) by omega)]
+  rw [ite_eq_right h1, ite_eq_right h1]
   by_cases h2 : accBase ≤ q ∧ q < accBase + n
-  · rw [if_pos h2, if_pos h2, if_pos (show q - accBase < n by omega)]
+  · rw [ite_eq_left h2, ite_eq_left h2, ite_eq_left (show q - accBase < n by omega)]
     exact (Nat.testBit_xor _ _ _).symm
-  rw [if_neg h2, if_neg h2]
+  rw [ite_eq_right h2, ite_eq_right h2]
   by_cases h3 : addBase ≤ q ∧ q < addBase + n
-  · rw [if_pos h3, if_pos h3, middleN, testBit_bitWord _ n _ (show q - addBase < n by omega)]
+  · rw [ite_eq_left h3, ite_eq_left h3, middleN, testBit_bitWord _ n _ (show q - addBase < n by omega)]
     by_cases h4 : q - addBase + 1 < n
-    · rw [if_pos h4]
+    · rw [ite_eq_left h4]
     · have e : q - addBase + 1 = n := by omega
-      rw [if_neg h4, if_pos e]
+      rw [ite_eq_right h4, ite_eq_left e]
       simp only [e, Nat.testBit_lt_two_pow hy, Bool.xor_false]
-  · rw [if_neg h3, if_neg h3]
+  · rw [ite_eq_right h3, ite_eq_right h3]
 
 theorem chain_bits {dim n accBase addBase : Nat} (L : Layout dim n accBase addBase) (w : Nat)
     (hc : w.testBit (addBase + n) = false) :
@@ -436,10 +436,10 @@ theorem chain_cell_elab (F n accBase addBase k : Nat) (aenv : ArrEnv) (env : Var
   rw [FormalRV.QParam.elab_ite]
   by_cases hk : k = 0
   · subst hk
-    rw [if_pos (by rfl)]
+    rw [ite_eq_left (by rfl)]
     exact call3_args "cuccaroMAJ" ⟨_, rfl⟩ rfl (F + 3) aenv _ _ _ _ _
       (by simp [nexpr_eval, majA])
-  · rw [if_neg (by simp [GPred.eval, nexpr_eval, hk])]
+  · rw [ite_eq_right (by simp [GPred.eval, nexpr_eval, hk])]
     exact call3_args "cuccaroMAJ" ⟨_, rfl⟩ rfl (F + 3) aenv _ _ _ _ _
       (by simp [nexpr_eval, majA, hk]; omega)
 
@@ -512,7 +512,7 @@ theorem chain_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
       have hpre := hloop.pre (fun z ↦ setRegN z (addBase + n) 1 0)
         (fun z hz ↦ setRegN_lt hz (by have := L.fits; omega))
       have hcz : ∀ z, (setRegN z (addBase + n) 1 0).testBit (addBase + n) = false := by
-        intro z; rw [testBit_setRegN, if_pos (by omega)]; simp
+        intro z; rw [testBit_setRegN, ite_eq_left (by omega)]; simp
       intro z z' hz hz'
       rw [hpre z z' hz hz']
       simp only [chain_bits L _ (hcz z), chain_bits L _ (hcz z')]

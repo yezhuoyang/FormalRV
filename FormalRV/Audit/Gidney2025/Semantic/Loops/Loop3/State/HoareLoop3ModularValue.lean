@@ -33,7 +33,7 @@ theorem subtract_addback (bits p t b : Nat) (hp : p ≤ 2 ^ bits)
   have htpos : 0 < t := by omega
   rw [Nat.mod_eq_of_lt (by omega : 2 ^ (bits + 1) - t < 2 ^ (bits + 1))]
   by_cases hsmall : b < t
-  · rw [if_pos hsmall, Nat.mod_eq_of_lt (by omega :
+  · rw [ite_eq_left hsmall, Nat.mod_eq_of_lt (by omega :
       2 ^ (bits + 1) - t + b < 2 ^ (bits + 1))]
     have hdiv : (2 ^ (bits + 1) - t + b) / 2 ^ bits = 1 :=
       Nat.div_eq_of_lt_le (by omega) (by omega)
@@ -45,7 +45,7 @@ theorem subtract_addback (bits p t b : Nat) (hp : p ≤ 2 ^ bits)
   · have hz' : (2 ^ (bits + 1) - t + b) % 2 ^ (bits + 1) = b - t := by
       rw [show 2 ^ (bits + 1) - t + b = 2 ^ (bits + 1) + (b - t) by omega,
         Nat.add_mod_left, Nat.mod_eq_of_lt (by omega : b - t < 2 ^ (bits + 1))]
-    rw [if_neg hsmall, hz']
+    rw [ite_eq_right hsmall, hz']
     simp [result, wrap, Nat.testBit_eq_false_of_lt (by omega : b - t < 2 ^ bits),
       Nat.mod_eq_of_lt (by omega : b - t < 2 ^ (bits + 1))]
 
@@ -63,9 +63,9 @@ theorem positive_contribution (bits p q b : Nat) (hp : p ≤ 2 ^ bits)
   have ht : p - q < p := by omega
   rw [Nat.mod_eq_of_lt ht]
   by_cases hsmall : b < p - q
-  · rw [if_pos hsmall, Nat.mod_eq_of_lt (by omega : b + q < p)]
+  · rw [ite_eq_left hsmall, Nat.mod_eq_of_lt (by omega : b + q < p)]
     omega
-  · rw [if_neg hsmall, Nat.mod_eq_sub_mod (by omega : p ≤ b + q),
+  · rw [ite_eq_right hsmall, Nat.mod_eq_sub_mod (by omega : p ≤ b + q),
       Nat.mod_eq_of_lt (by omega : b + q - p < p)]
     omega
 

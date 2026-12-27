@@ -81,12 +81,12 @@ theorem toffoli3_agree {W : List Nat} (hW : ∀ w ∈ W, w < dim) {c a b t s : N
   have hct' : update f t (xor (f t) (f a && f b)) c = f c := update_neq _ _ _ _ hct
   rw [hct']
   cases hfc : f c
-  · simp only [if_false, add_zero, Bool.false_eq_true]
+  · simp only [ite_false, add_zero, Bool.false_eq_true]
     congr 1
     funext k
     simp only [update]
     split_ifs <;> simp_all
-  · simp only [if_true, zero_add]
+  · simp only [ite_true, zero_add]
     congr 1
     funext k
     simp only [update]

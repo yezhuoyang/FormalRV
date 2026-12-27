@@ -46,7 +46,7 @@ theorem req5 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
       (hs : s ∉ ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec"]) :
       Symbolic.Env.update (w5v TB v) "rec" m s = v s := by
     have h' : s ≠ "rec" := fun e => hs (by simp [e])
-    simp only [Symbolic.Env.update, if_neg h']
+    simp only [Symbolic.Env.update, ite_eq_right h']
     exact w5v_ne TB v s (fun hm => hs (by simp at hm ⊢; tauto))
   have hvv : ∀ s, s ∉ ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec"] →
       c5.lookupVar s = (v s : ℂ) := fun s hs => by rw [hw, hne s hs]

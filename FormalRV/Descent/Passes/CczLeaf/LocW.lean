@@ -475,13 +475,13 @@ theorem W_selectRunR (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof 
           · simp at hmc
           · rfl
         subst hccz
-        simp only [if_true] at hmc
+        simp only [ite_true] at hmc
         obtain ⟨hrs, -, -, -⟩ := matchCcz_spec hmc
         have hax' : ∀ x ∈ cczRotsSym a b c ++ rest, AxisOK ae D env off x.axis :=
           fun x hx ↦ hax x (hrs ▸ hx)
         have e : selectRunR true tof d read (fuel + 1) (r :: rs) =
             .cczTel a b c :: selectRunR true tof d read fuel rest := by
-          simp only [selectRunR, hmx, if_true, hmc]
+          simp only [selectRunR, hmx, ite_true, hmc]
         rw [e]
         simp only [blockList]
         have op : ∀ u, (⟨false, .lit 3, [⟨u, .z, .q⟩]⟩ : RotSym) ∈ cczRotsSym a b c →
@@ -503,12 +503,12 @@ theorem W_selectRunR (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof 
           cases hc : tof.cat
           · simp [hc] at hmh
           · rfl
-        simp only [hcat, if_true] at hmh
+        simp only [hcat, ite_true] at hmh
         obtain ⟨hrs, hsel, -, -⟩ := matchH_spec hmh
         have hax' : ∀ x ∈ qz :: qx :: rest, AxisOK ae D env off x.axis := fun x hx ↦ hax x (hrs ▸ hx)
         have e : selectRunR ccz tof d read (fuel + 1) (r :: rs) =
             .quarter qz :: .quarterX qx :: selectRunR ccz tof d read fuel rest := by
-          simp only [selectRunR, hmx, hmc, hcat, if_true, hmh]
+          simp only [selectRunR, hmx, hmc, hcat, ite_true, hmh]
         rw [e]
         simp only [blockList]
         have hq : W genv ae D env off ((Tmpl.quarter qz).inst (.add σ.anc (.lit n))
@@ -531,7 +531,7 @@ theorem W_selectRunR (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof 
           cases hc : tof.cat
           · simp [hc] at hmp
           · rfl
-        simp only [hcat, if_true] at hmp hmh
+        simp only [hcat, ite_true] at hmp hmh
         obtain ⟨c, t, u, z, hsix, hrs, -, -⟩ := matchCxPair_spec hmp
         have hax' : ∀ x ∈ [⟨false, .lit 2, [⟨c, .z, .q⟩, ⟨t, .x, .q⟩]⟩, z,
             ⟨true, .lit 2, [⟨t, .x, .q⟩]⟩, ⟨false, .lit 2, [⟨c, .z, .q⟩, ⟨u, .x, .q⟩]⟩,
@@ -553,7 +553,7 @@ theorem W_selectRunR (env : VarEnv) (off : Nat) (σ : Cursor) (ccz : Bool) (tof 
           · exact fun f hf ↦ hB f (by simp at hf ⊢; exact Or.inr hf)
         have e : selectRunR ccz tof d read (fuel + 1) (r :: rs) =
             six.map select ++ selectRunR ccz tof d read fuel rest := by
-          simp only [selectRunR, hmx, hmc, hcat, if_true, hmh, hmp]
+          simp only [selectRunR, hmx, hmc, hcat, ite_true, hmh, hmp]
         rw [e]
         exact W_selects env off σ six n mn hsixax (W_selectRunR env off σ ccz tof d read fuel rest
           _ _ (fun x hx ↦ hax' x (by simp [hx])))

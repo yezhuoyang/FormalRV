@@ -48,7 +48,7 @@ theorem setProj_sum {dim : Nat} {ι : Type} (adm : Nat → Prop) (S : Finset ι)
   classical
   rw [Matrix.mul_sum]
   refine Finset.sum_congr rfl (fun i hi ↦ ?_)
-  rw [Matrix.mul_smul, setProj_word dim adm (hu i hi).1, if_pos (hu i hi).2, one_smul]
+  rw [Matrix.mul_smul, setProj_word dim adm (hu i hi).1, ite_eq_left (hu i hi).2, one_smul]
 
 /-- **The window's Hadamards and multiplication on the branch family.** -/
 theorem step_HM {dim : Nat} (H M : BaseCom dim) (inH : Nat → Nat) (outH : Nat → Vec dim)

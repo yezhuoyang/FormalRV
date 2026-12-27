@@ -50,7 +50,7 @@ noncomputable def construct (d : Derivation gadgets budget fuel ctx input tree)
       refine ⟨_, .range moved ?_ ih₂.derivation⟩
       intro i bound
       have bound' : i < ctx.environment.eval hi - ctx.environment.eval lo := bound
-      simpa only [moved, dif_pos bound'] using (ih₁ i bound').derivation
+      simpa only [moved, dite_eq_left bound'] using (ih₁ i bound').derivation
   | call resolved body continuation ih₁ ih₂ =>
       exact ⟨_, .call (TargetCallFrame.resolved _ _ _ _ _ _ resolved outer)
         ih₁.derivation ih₂.derivation⟩

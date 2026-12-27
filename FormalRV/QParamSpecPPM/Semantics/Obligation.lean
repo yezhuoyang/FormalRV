@@ -107,7 +107,7 @@ theorem ctxOfEnv_lookupVar (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (s : Strin
   | cons p ps ih =>
       by_cases h : (p.1 == s) = true
       · simp [List.find?_cons, h]
-      · simp only [List.find?_cons, h, Bool.false_eq_true, if_false]
+      · simp only [List.find?_cons, h, Bool.false_eq_true, ite_false]
         simpa [h] using ih
 
 /-- **PPM PROGRAM ⊨ SPEC.**

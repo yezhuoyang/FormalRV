@@ -60,8 +60,8 @@ theorem output_products (v : String → Nat) (aenv : ArrEnv) (h : StepLayout v)
   rw [uncopied_off v _ _ (by right; omega)]
   simp only [HoareModAddBackFamily.label, HoareLoop3A2Parameters.persistent v h,
     HoareConstAddCoherent.labIn, true_and, Nat.add_sub_cancel]
-  simp only [show v "ppBase" + i ≠ v "rslot" by omega, if_false]
-  rw [if_neg (by omega), if_neg (by unfold ModAddBackRow.flagW; omega), if_neg (by omega)]
+  simp only [show v "ppBase" + i ≠ v "rslot" by omega, ite_false]
+  rw [ite_eq_right (by omega), ite_eq_right (by unfold ModAddBackRow.flagW; omega), ite_eq_right (by omega)]
   rw [testBit_bitWord _ _ _ (by omega), core_eq]
   apply retained_products (2 * v "w3") (v "ell") (v "helpBase") (v "addrBase")
     (v "ppBase") (v "tOff") ad (arrAt aenv "Tanf") (copied v f)

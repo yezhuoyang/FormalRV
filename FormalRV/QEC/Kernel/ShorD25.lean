@@ -193,7 +193,7 @@ theorem iqft_merges (R A T : Nat) :
       = sumOver 0 R (fun i => i * 2) := by
     show sumOver ((IdxExpr.lit 0).eval (shorEnv R A T))
       ((IdxExpr.var "R").eval (shorEnv R A T) - (IdxExpr.lit 0).eval (shorEnv R A T)) _ = _
-    simp only [nexpr_eval, shorEnv, Nat.sub_zero, if_pos]
+    simp only [nexpr_eval, shorEnv, Nat.sub_zero, ite_eq_left]
     exact congrArg _ (funext huni)
   rw [hbody]
   have := sumOver_double R 0

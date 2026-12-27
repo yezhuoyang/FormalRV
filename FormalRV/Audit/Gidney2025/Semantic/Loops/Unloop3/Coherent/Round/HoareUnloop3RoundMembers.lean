@@ -128,7 +128,7 @@ theorem rdR_members (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w) :
     rw [Finset.sum_eq_single x]
     · simp
     · intro q' hq' hne
-      rw [Pi.single_apply, if_neg (fun he ↦ hne (encR_injective F c w aenv tb hv ht hb T hT hS hr
+      rw [Pi.single_apply, ite_eq_right (fun he ↦ hne (encR_injective F c w aenv tb hv ht hb T hT hS hr
         q' x hq' hx he)), zero_smul]
     · intro hn; exact absurd hx hn
   simp only [vInR, vOutR, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,

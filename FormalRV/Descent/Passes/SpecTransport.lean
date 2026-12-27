@@ -159,11 +159,11 @@ theorem obs_eventProj (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp') (w : Na
     intro v _
     rw [bandProj_eq_diagonal dim _ _ hws]
     by_cases ha : acc v
-    · rw [if_pos ha]
+    · rw [ite_eq_left ha]
       congr 1
       funext i
       simp only [window_pattern_iff, match_, ha, true_and]
-    · rw [if_neg ha]
+    · rw [ite_eq_right ha]
       simp [ha]
   rw [he]
   refine obs_diagonal _ (fun i ↦ ?_)
@@ -172,16 +172,16 @@ theorem obs_eventProj (de : DefEnv) (fuel : Nat) (c : Ctx) (pr : SProp') (w : Na
   · obtain ⟨v, hv, hav, hmv⟩ := hex
     right
     rw [Finset.sum_eq_single v]
-    · rw [if_pos ⟨hav, hmv⟩]
+    · rw [ite_eq_left ⟨hav, hmv⟩]
     · intro u hu huv
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨-, hmu⟩
       exact huv (window_unique _ _ _ u v (Finset.mem_range.mp hu) hv hmu hmv)
     · exact fun h ↦ absurd (Finset.mem_range.mpr hv) h
   · left
     apply Finset.sum_eq_zero
     intro v hv
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro ⟨hav, hmv⟩
     exact hex ⟨v, Finset.mem_range.mp hv, hav, hmv⟩
 

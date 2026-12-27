@@ -140,9 +140,9 @@ theorem lowersTo_maskCell {dim : Nat} (hd : 0 < dim) (aenv : ArrEnv) (env envL :
     rw [hsE, FormalRV.QParam.Ex1.eval_var_cons_self, Nat.zero_add]
   rw [FormalRV.QParam.elab_ite, hp]
   by_cases hb : Nat.testBit s k
-  · rw [if_pos hb, if_pos hb, FormalRV.QParam.elab_skip]
+  · rw [ite_eq_left hb, ite_eq_left hb, FormalRV.QParam.elab_skip]
     exact lowersTo_skip hd aenv envL off
-  · rw [if_neg hb, if_neg hb]
+  · rw [ite_eq_right hb, ite_eq_right hb]
     exact lowersTo_Xcell aenv env envL f off k
 
 /-! ## §4. The three bands of the program -/
@@ -389,8 +389,8 @@ theorem grover_iterate_lowering_is_the_L1_product
         = (if y = s then -(α y) else α y) := by
     intro y hy
     by_cases hyy : y = s
-    · rw [if_pos ((hone y (Finset.mem_range.mp hy)).mpr hyy), if_pos hyy]
-    · rw [if_neg (fun hc => hyy ((hone y (Finset.mem_range.mp hy)).mp hc)), if_neg hyy]
+    · rw [ite_eq_left ((hone y (Finset.mem_range.mp hy)).mpr hyy), ite_eq_left hyy]
+    · rw [ite_eq_right (fun hc => hyy ((hone y (Finset.mem_range.mp hy)).mp hc)), ite_eq_right hyy]
   refine superOf_congr _ _ _ _ (fun x hx => ?_)
   simp only [Finset.sum_congr rfl hsum, hsum x hx]
 

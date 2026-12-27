@@ -171,13 +171,13 @@ theorem rwPiece_value (de : DefEnv)
   apply valN_if_lt _ _ _ _ _ _ _ (p + 1) P _
     (evalF_add_nat _ _ _ _ _ _ _ (v "p" p rfl _) (evalF_lit_any _ _ _ _)) (v "pc" P rfl _)
   · intro h
-    rw [if_pos h]
+    rw [ite_eq_left h]
     exact evalF_add_nat _ _ _ _ _ _ _ (valN_mod _ _ _ _ _ _ _ hU
       (valN_pow _ _ _ _ _ 2 G (evalF_lit_any _ _ _ _) (v "gSep" G rfl _)) (Nat.two_pow_pos _))
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 G (evalF_lit_any _ _ _ _) (v "gSep" G rfl _))
         (rwDigit_value de hd (F + 3) c' _ _ _ t cm p (v "cc" t rfl _) (v "cm" cm rfl _)
           (v "p" p rfl _)))
-  · intro h; rw [if_neg h]; exact hU
+  · intro h; rw [ite_eq_right h]; exact hU
 
 theorem foldl_pieces (G cm P g t : Nat) : ∀ n,
     (List.range n).foldl (fun acc p ↦ acc + rwPieceN G cm P g t p * 2 ^ (p * (G + cm))) 0 =

@@ -72,9 +72,9 @@ theorem tblInnerCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase p
       = pureOf dim (tblInner tanf tOff ppBase posBase posStride S j g) := by
   unfold tblInnerCom tblInner
   by_cases h : tblBit tanf tOff S j
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     exact c_eval_cx_pure dim (ppBase + S) (posBase + posStride * j) hc ht hne g
-  · rw [if_neg h, if_neg h]; rfl
+  · rw [ite_eq_right h, ite_eq_right h]; rfl
 
 /-- one outer trip acts as `tblOuter`. -/
 theorem tblOuterCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase posStride W S : Nat)
@@ -130,7 +130,7 @@ theorem tbl_cell_lower (dim tOff ppBase posBase posStride S j gf : Nat) (pbE poE
     rw [hto, hS, hj]
   rw [tblCellCirc, FormalRV.QParam.elab_ite, hguard, tblInnerCom, tblBit_eq_testBit]
   by_cases h : Nat.testBit (arrAt aenv "Tanf" (tOff + S)) j
-  · rw [if_pos h, if_pos h, FormalRV.QParam.elab_CX]
+  · rw [ite_eq_left h, ite_eq_left h, FormalRV.QParam.elab_CX]
     have h1 : (pbE.add (GExpr.var "S")).eval eenv aenv = ppBase + S := by
       show pbE.eval eenv aenv + (GExpr.var "S").eval eenv aenv = _
       rw [hpb, hS]
@@ -141,7 +141,7 @@ theorem tbl_cell_lower (dim tOff ppBase posBase posStride S j gf : Nat) (pbE poE
       rw [hpo, hps, hj]
     rw [h1, h2]
     exact toBaseCom_CX aenv dim venv _ _
-  · rw [if_neg h, if_neg h]; rfl
+  · rw [ite_eq_right h, ite_eq_right h]; rfl
 
 /-- **THE INNER LOOP LOWERS TO `tblOuterCom`.** -/
 theorem tbl_inner_lower (dim tOff ppBase posBase posStride W S gf : Nat) (WE pbE poE psE toE : GExpr) (aenv : ArrEnv)

@@ -95,7 +95,7 @@ theorem targetIndex_bound (n : Nat) (layout : Layout) (withSurgery : Bool)
     index < n + if withSurgery then 1 else 0 := by
   rcases site with ⟨reg, i⟩
   cases withSurgery <;> cases reg <;> simp only [targetIndex, Bool.false_eq_true,
-    false_and, true_and, if_false, if_true] at accepted ⊢
+    false_and, true_and, ite_false, ite_true] at accepted ⊢
   all_goals first
     | contradiction
     | (split at accepted <;> simp_all <;> omega)

@@ -360,14 +360,14 @@ theorem testBit_majWordN (B u v : Nat) :
       show Nat.testBit (majWordN m u v 0 + (Nat.xor (carryAtN m u v 0) (bitN u m)) * 2^m) j = _
       rw [majWord_cell_eq B u v m]
       by_cases hb : (cuccaro_carry (cuccaro_input_F B false u v) B m ^^ Nat.testBit u m) = true
-      · rw [if_pos hb, Nat.one_mul, Nat.add_comm]
+      · rw [ite_eq_left hb, Nat.one_mul, Nat.add_comm]
         by_cases hjm : j = m
         · subst hjm
           rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt, hb]
           rfl
         · rw [Nat.testBit_two_pow_add_gt (by omega : j < m), ih j (by omega)]
       · rw [Bool.not_eq_true] at hb
-        rw [if_neg (by simp [hb]), Nat.zero_mul, Nat.add_zero]
+        rw [ite_eq_right (by simp [hb]), Nat.zero_mul, Nat.add_zero]
         by_cases hjm : j = m
         · subst hjm
           rw [Nat.testBit_lt_two_pow hlt, hb]
@@ -415,7 +415,7 @@ theorem wires_top (de : DefEnv) (F : Nat) (c : Ctx) (B N : Nat)
   have hsp : ((Space.q == Space.c) = false) := by decide
   simp only [Band.wires,
     valN_toN (evalF_add_nat _ _ _ _ _ B (2*N) hb (evalF_mul_nat _ _ _ _ _ 2 N (evalF_lit_any _ _ _ _) hn)),
-    hsp, Bool.false_eq_true, if_false]
+    hsp, Bool.false_eq_true, ite_false]
   simp
 
 theorem testBit_zero_of_bool (b : Bool) : Nat.testBit (if b then 1 else 0) 0 = b := by
@@ -627,32 +627,32 @@ theorem majChain_post_basisOf (F : Nat) (cc : Ctx) (B N ju jv : Nat)
         (B + 2*N) (Nat.testBit (carryAtN N ju jv 0) 0) w = _
   by_cases htop : w = B + 2*N
   · subst htop
-    simp only [setAt, beq_self_eq_true, if_true]
+    simp only [setAt, beq_self_eq_true, ite_true]
     rw [carryAtN_eq_cuccaro_carry B ju jv N, testBit_zero_of_bool,
         cuccaro_maj_chain_at_top_carry N B f0]
   · have hb1 : ((w == (B + 2*N)) = false) := by simp [htop]
-    simp only [setAt, hb1, Bool.false_eq_true, if_false]
+    simp only [setAt, hb1, Bool.false_eq_true, ite_false]
     by_cases hlo : w < B
     · rw [writeBits_stride_off (B+1) 2 _ N _ w (fun i _ => by omega),
           writeBits_stride_off B 2 _ N _ w (fun i _ => by omega),
           cuccaro_maj_chain_frame_below N B f0 w hlo, hf0]
       unfold cuccaro_input_F
-      rw [if_pos hlo]
+      rw [ite_eq_left hlo]
     · by_cases hhi : B + 2*N + 1 ≤ w
       · rw [writeBits_stride_off (B+1) 2 _ N _ w (fun i _ => by omega),
             writeBits_stride_off B 2 _ N _ w (fun i _ => by omega),
             cuccaro_maj_chain_frame_above N B f0 w hhi, hf0]
         unfold cuccaro_input_F
-        rw [if_neg hlo]
+        rw [ite_eq_right hlo]
         simp only []
         by_cases hi0 : w - B = 0
         · omega
-        · rw [if_neg hi0]
+        · rw [ite_eq_right hi0]
           by_cases hpar : (w - B) % 2 = 1
-          · rw [if_pos hpar,
+          · rw [ite_eq_left hpar,
                 Nat.testBit_lt_two_pow (lt_of_lt_of_le hvl
                   (Nat.pow_le_pow_right (by omega) (by omega)))]
-          · rw [if_neg hpar,
+          · rw [ite_eq_right hpar,
                 Nat.testBit_lt_two_pow (lt_of_lt_of_le hul
                   (Nat.pow_le_pow_right (by omega) (by omega)))]
       · -- inside the band, and not the top wire

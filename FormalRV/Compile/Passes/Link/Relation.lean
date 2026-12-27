@@ -76,7 +76,7 @@ theorem killSrcs_src_iff {m m2 : Nat} (ω : Wiring m m2) (ws : List (Fin m)) (e 
         cases Option.some.inj h
         exact ⟨rfl, hk⟩
     · rintro ⟨rfl, hk⟩
-      rw [if_neg hk]
+      rw [ite_eq_right hk]
 
 theorem carries_weaken {st st' : LinkSt} {ω : Wiring L.lw L.dim} (hω : Carries L st ω)
     (hpm : ∀ j k, st'.pm j = some k → st.pm j = some k) (q : Density L.lw)

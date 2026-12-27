@@ -261,7 +261,7 @@ theorem gradBound_le (de : DefEnv) (fuel : Nat) (c : Ctx) (g : Nat)
   have hi0 : ci.lookupVar "rv_i" = ((i : ℕ) : ℂ) := by simp [ci, lookupVar_withVar]
   have hgi : ci.lookupVar "gradBits" = (g : ℂ) := by
     simp only [ci, lookupVar_withVar]
-    rw [if_neg (by decide), hg]
+    rw [ite_eq_right (by decide), hg]
   have hi1 : SExpr.evalF de fuel ci (.add (.var "rv_i") (.lit 1)) = ((i + 1 : ℕ) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (by rw [evalF_var_any, hi0]) (by rw [evalF_lit_any])
   have hidx : SExpr.evalF de fuel ci

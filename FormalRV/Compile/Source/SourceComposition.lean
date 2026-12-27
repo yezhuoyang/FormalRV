@@ -104,10 +104,10 @@ noncomputable def Derivation.plan
   | seq a b ha hb => rw [expansion] at *; exact .seq ha hb
   | embed inside ih => rw [expansion] at *; exact ih
   | iteTrue selected inside ih =>
-      rw [expansion, SourceExecution.expandBody, selected, if_pos rfl]
+      rw [expansion, SourceExecution.expandBody, selected, ite_eq_left rfl]
       simpa only [expansion] using ih
   | iteFalse selected inside ih =>
-      rw [expansion, SourceExecution.expandBody, selected, if_neg Bool.false_ne_true]
+      rw [expansion, SourceExecution.expandBody, selected, ite_eq_right Bool.false_ne_true]
       simpa only [expansion] using ih
   | range cursors target steps ih =>
       rw [expansion]

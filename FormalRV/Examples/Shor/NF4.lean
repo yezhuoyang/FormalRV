@@ -74,9 +74,9 @@ theorem ofPost_at_zero (a N m : Nat) :
     FormalRV.SQIRPort.OF_post a N 0 m = if a % N = 1 then 1 else 0 := by
   unfold FormalRV.SQIRPort.OF_post
   by_cases ha : a % N = 1
-  · rw [if_pos ha, show 2 * m + 2 = (2 * m + 1) + 1 from rfl]
+  · rw [ite_eq_left ha, show 2 * m + 2 = (2 * m + 1) + 1 from rfl]
     exact ofPost'_at_zero_trivial a N m ha (2 * m + 1)
-  · rw [if_neg ha]; exact ofPost'_at_zero_nontrivial a N m ha _
+  · rw [ite_eq_right ha]; exact ofPost'_at_zero_nontrivial a N m ha _
 
 /-! §B  Reading the record band off the input state.
 
@@ -184,7 +184,7 @@ theorem successProb_cskip (dim : Nat) (env : VarEnv) (hw : LayoutOK dim env) (r 
       = if (0 : Nat) = y then (1 : ℝ) else 0 := by
     intro y; rw [recProb_input, recValue_input_zero dim env hw]
   simp only [hrp, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq, if_pos (Finset.mem_range.mpr (by positivity : 0 < 2 ^ look env "m"))]
+  rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_range.mpr (by positivity : 0 < 2 ^ look env "m"))]
 
 /-! §D  Arithmetic side conditions. -/
 
@@ -233,7 +233,7 @@ theorem shor_S_cskip_iff (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
     have hzero : FormalRV.SQIRPort.r_found 0 (look env "m") r (look env "a") (look env "N")
         = 0 := by
       unfold FormalRV.SQIRPort.r_found
-      rw [ofPost_at_zero, if_neg hne, if_neg (by omega : ¬ (0 = r))]
+      rw [ofPost_at_zero, ite_eq_right hne, ite_eq_right (by omega : ¬ (0 = r))]
     rw [hzero] at hbound
     exact absurd hbound (not_le.mpr (div_pos kappa_pos hpowpos))
   · intro ha r hOrd
@@ -246,7 +246,7 @@ theorem shor_S_cskip_iff (dim : Nat) (env : VarEnv) (hw : shor_W dim env) :
     have hone : FormalRV.SQIRPort.r_found 0 (look env "m") 1 (look env "a") (look env "N")
         = 1 := by
       unfold FormalRV.SQIRPort.r_found
-      rw [ofPost_at_zero, if_pos ha, if_pos rfl]
+      rw [ofPost_at_zero, ite_eq_left ha, ite_eq_left rfl]
     rw [hone, div_le_one hpowpos]
     exact le_trans kappa_le_one hpow
 
@@ -321,7 +321,7 @@ theorem witness_order : FormalRV.SQIRPort.Order (look witnessEnv "a") 1 (look wi
 theorem witness_prob_is_one : shorSuccessProb 20 witnessEnv Com.cskip 1 = 1 := by
   rw [successProb_cskip 20 witnessEnv witnessEnv_layout 1]
   unfold FormalRV.SQIRPort.r_found
-  rw [ofPost_at_zero, if_pos witnessEnv_is_degenerate, if_pos rfl]
+  rw [ofPost_at_zero, ite_eq_left witnessEnv_is_degenerate, ite_eq_left rfl]
 
 /-! §G  **THE DISCHARGE.** -/
 

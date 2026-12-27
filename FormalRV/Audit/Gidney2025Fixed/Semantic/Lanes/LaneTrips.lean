@@ -110,8 +110,8 @@ theorem mlab_next (R : RestLay) (t : Nat) (RG : RestGeo L R t)
   have hclean (q : Nat) (hq : (L.v "cb" ≤ q ∧ q < L.v "cb" + L.v "P" * pW L.v) ∨
       (L.v "recBase" ≤ q ∧ q < L.v "recTop")) (he : ¬ L.Exp q) : L.spE z e q = false := by
     unfold LaneSys.spE
-    rw [if_neg (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 * (L.v "f" + 2)) by omega),
-      if_pos (Or.inr (Or.inr hq))]
+    rw [ite_eq_right (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 * (L.v "f" + 2)) by omega),
+      ite_eq_left (Or.inr (Or.inr hq))]
   by_cases he : L.Exp q
   · rw [mlab_exp L tanf _ x0 y _ q he]
     have he' : L'.Exp q := by unfold LaneSys.Exp at he ⊢; rw [hv]; exact he

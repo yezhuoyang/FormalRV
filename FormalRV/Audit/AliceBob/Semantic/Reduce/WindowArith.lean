@@ -128,12 +128,12 @@ theorem window_fix (cl md y n : Nat) (hcl : cl ≤ n) :
   have hlow : y % 2 ^ (s + cl) = lo + 2 ^ s * (h % 2 ^ cl) := low_split s cl y
   have hM : (2 : Nat) ^ (s + cl) = 2 ^ s * 2 ^ cl := by rw [Nat.pow_add]
   by_cases hb : y.testBit (s + cl)
-  · rw [if_pos hb, if_pos hb, hhigh, hlow, hM]
+  · rw [ite_eq_left hb, ite_eq_left hb, hhigh, hlow, hM]
     have hsum : lo + 2 ^ s * (h % 2 ^ cl) + md * 2 ^ s = lo + 2 ^ s * (h % 2 ^ cl + md) := by
       rw [Nat.mul_add, Nat.mul_comm md]; omega
     rw [hsum, split_mod _ _ _ _ hS hlo, Nat.mul_add]
     omega
-  · rw [if_neg hb, if_neg hb, Nat.add_zero, Nat.mod_eq_of_lt (Nat.mod_lt _ (Nat.two_pow_pos cl))]
+  · rw [ite_eq_right hb, ite_eq_right hb, Nat.add_zero, Nat.mod_eq_of_lt (Nat.mod_lt _ (Nat.two_pow_pos cl))]
     have hle : h % 2 ^ cl ≤ h := Nat.mod_le _ _
     have : h - h % 2 ^ cl + h % 2 ^ cl = h := by omega
     rw [this]
@@ -177,7 +177,7 @@ theorem window_borrow (cl md x n : Nat) (hcl : cl ≤ n) (hmd : md < 2 ^ cl) :
   have hlow : x % 2 ^ (s + cl) = lo + 2 ^ s * (h % C) := low_split s cl x
   have hM : (2 : Nat) ^ (s + cl) = 2 ^ s * C := by rw [Nat.pow_add]
   by_cases hb : x.testBit (s + cl)
-  · rw [if_pos hb, if_pos hb, hhigh, hlow]
+  · rw [ite_eq_left hb, ite_eq_left hb, hhigh, hlow]
     have hthr : md * 2 ^ s % 2 ^ (s + cl) = md * 2 ^ s := by
       apply Nat.mod_eq_of_lt
       rw [hM, Nat.mul_comm md]
@@ -191,7 +191,7 @@ theorem window_borrow (cl md x n : Nat) (hcl : cl ≤ n) (hmd : md < 2 ^ cl) :
       omega
     rw [hsum, split_mod _ _ _ _ hS hlo, Nat.mul_add]
     omega
-  · rw [if_neg hb, if_neg hb, Nat.add_zero, Nat.mod_eq_of_lt (Nat.mod_lt _ (Nat.two_pow_pos cl))]
+  · rw [ite_eq_right hb, ite_eq_right hb, Nat.add_zero, Nat.mod_eq_of_lt (Nat.mod_lt _ (Nat.two_pow_pos cl))]
     have hle : h % C ≤ h := Nat.mod_le _ _
     have : h - h % C + h % C = h := by omega
     rw [this]

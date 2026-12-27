@@ -61,7 +61,7 @@ theorem input_label (dim off bits cb rOff b : Nat) (f : Nat → Bool)
   by_cases hr : q = cb + rOff
   · subst q
     simpa [label] using hh.persistent
-  · rw [label, if_neg hr]
+  · rw [label, ite_eq_right hr]
     exact hs q hq
 
 theorem output_facts (dim off bits cb rOff z b m : Nat)
@@ -72,18 +72,18 @@ theorem output_facts (dim off bits cb rOff z b m : Nat)
   intro p hmem
   rcases List.mem_cons.mp hmem with rfl | hmem
   · simp only [label, labIn, flagW, Nat.zero_testBit, true_and]
-    simp (disch := omega) only [if_pos, if_neg, ite_true]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hmem
   simp only [dataCells, rail, List.mem_append, List.mem_map, List.mem_range] at hq
   rcases hq with (⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩
   · simp only [label, labIn, Nat.zero_testBit, Nat.add_zero]
-    simp (disch := omega) only [if_pos, if_neg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · simp only [label, labIn]
-    simp (disch := omega) only [if_pos, if_neg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1
     omega
   · simp only [label, labIn, Nat.zero_testBit]
-    simp (disch := omega) only [if_pos, if_neg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 theorem output_fit (dim off bits cb rOff b : Nat) (h : Layout dim off bits cb rOff) :
     ∀ p ∈ output off bits b, p.1 < dim := by

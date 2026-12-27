@@ -57,7 +57,7 @@ theorem column_eigen (code : CodeBlock) (hc : checkCode code = true)
       simp
     · simp [hi]
   rw [hf, selected_sign _ _ _ (List.nodup_finRange _),
-    if_pos (List.mem_finRange i), mul_one] at he
+    ite_eq_left (List.mem_finRange i), mul_one] at he
   exact he
 
 private theorem differing_bit {k : Nat} (a b : Fin (2 ^ k)) (hab : a ≠ b) :

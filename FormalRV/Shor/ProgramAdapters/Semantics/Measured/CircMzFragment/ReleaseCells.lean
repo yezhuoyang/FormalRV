@@ -46,7 +46,7 @@ theorem isMz_mz (q : GExpr) : isMz (Circ.mz q) = some q := by
   show (if Circ.seq (Circ.measure q q) (Circ.cif q (Circ.X q)) = Circ.mz q then some q else none)
       = some q
   have h : Circ.seq (Circ.measure q q) (Circ.cif q (Circ.X q)) = Circ.mz q := rfl
-  rw [h, if_pos rfl]
+  rw [h, ite_eq_left rfl]
 
 /-- Inversion: the recogniser fires only on the shipped cell. -/
 theorem isMz_eq_some {c : Circ} {q : GExpr} (h : isMz c = some q) : c = Circ.mz q := by
@@ -69,7 +69,7 @@ def isMx : Circ -> Option GExpr
 
 theorem isMx_mx (q : GExpr) : isMx (Circ.seq (Circ.H q) (Circ.mz q)) = some q := by
   show (if Circ.mz q = Circ.mz q then some q else none) = some q
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 theorem isMx_eq_some {c : Circ} {q : GExpr} (h : isMx c = some q) :
     c = Circ.seq (Circ.H q) (Circ.mz q) := by
@@ -107,7 +107,7 @@ def isMxRz : Circ → Option (GExpr × Circ)
 
 theorem isMxRz_mxRzCell (q : GExpr) (P : Circ) : isMxRz (mxRzCell q P) = some (q, P) := by
   show (if mxRzCell q P = mxRzCell q P then some (q, P) else none) = some (q, P)
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- Inversion: the recogniser fires only on a literal `mx_rz` cell. -/
 theorem isMxRz_eq_some {c : Circ} {q : GExpr} {P : Circ} (h : isMxRz c = some (q, P)) :
@@ -134,7 +134,7 @@ theorem isMz_none_of_mxRzCell (q : GExpr) (P : Circ) : isMz (mxRzCell q P) = non
 theorem isMx_none_of_mxRzCell (q : GExpr) (P : Circ) : isMx (mxRzCell q P) = none := by
   show (if Circ.seq (Circ.measure q q) (Circ.cif q (Circ.seq P (Circ.X q))) = Circ.mz q
         then some q else none) = none
-  refine if_neg ?_
+  refine ite_eq_right ?_
   intro h
   have h2 : Circ.cif q (Circ.seq P (Circ.X q)) = Circ.cif q (Circ.X q) := by
     have := h; injection this
@@ -321,12 +321,12 @@ theorem rz_channel_pureOf (dim : Nat) (j : Nat) (hj : j < dim) (lam : ℝ) (f : 
     (if f j then Complex.exp ((lam : ℂ) * Complex.I) else 1) ?_
     (f_to_vec_Rz_uc_eval dim j hj lam f)
   by_cases h : f j
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     show Complex.exp ((lam : ℂ) * Complex.I) * (starRingEnd ℂ) (Complex.exp ((lam : ℂ) * Complex.I))
       = 1
     rw [← Complex.exp_conj, ← Complex.exp_add]
     simp
-  · rw [if_neg h]; simp
+  · rw [ite_eq_right h]; simp
 
 /-- …AND SO IS A CONTROLLED PHASE.  `Circ.ctrl q (.Rz t k)` — the language's `CZ`/`cphase` —
 lowers to `BaseUCom.controlled_Rz`, which `QPE.controlled_Rz_acts_on_basis_correct` shows scales a
@@ -342,12 +342,12 @@ theorem cphase_channel_pureOf (dim : Nat) (cq ct : Nat) (hq : cq < dim) (ht : ct
     (if f cq ∧ f ct then Complex.exp ((lam : ℂ) * Complex.I) else 1) ?_
     (FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim cq ct hq ht hqt lam f)
   by_cases h : f cq ∧ f ct
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     show Complex.exp ((lam : ℂ) * Complex.I) * (starRingEnd ℂ) (Complex.exp ((lam : ℂ) * Complex.I))
       = 1
     rw [← Complex.exp_conj, ← Complex.exp_add]
     simp
-  · rw [if_neg h]; simp
+  · rw [ite_eq_right h]; simp
 
 /-! ## §4c. The phase layer's channel — proved on its own
 
@@ -402,15 +402,15 @@ theorem pSafe_channel_id (dim : Nat) :
       have hs' : (if p.eval env aenv then pSafe dim off x env aenv
                   else pSafe dim off y env aenv) := hs
       by_cases hpe : p.eval env aenv = true
-      · rw [if_pos hpe] at hs'
+      · rw [ite_eq_left hpe] at hs'
         obtain ⟨C, hC, hv⟩ := ihx hp'.1 aenv env off hs'
         refine ⟨C, ?_, hv⟩
         show (if p.eval env aenv then x.toBaseCom aenv dim env off
               else y.toBaseCom aenv dim env off) = _
-        rw [if_pos hpe]; exact hC
+        rw [ite_eq_left hpe]; exact hC
       · simp only [Bool.not_eq_true] at hpe
         rw [hpe] at hs'
-        simp only [Bool.false_eq_true, if_false] at hs'
+        simp only [Bool.false_eq_true, ite_false] at hs'
         obtain ⟨C, hC, hv⟩ := ihy hp'.2 aenv env off hs'
         refine ⟨C, ?_, hv⟩
         show (if p.eval env aenv then x.toBaseCom aenv dim env off
@@ -479,7 +479,7 @@ theorem cifPhase_channel_pureOf (dim j : Nat) (hj : j < dim) (A : BaseCom dim)
     c_eval (Com.meas j A Com.cskip) (pureOf dim f) = pureOf dim f := by
   rw [c_eval_meas_pureOf dim j hj A Com.cskip f]
   by_cases h : f j
-  · rw [if_pos h, hA]
+  · rw [ite_eq_left h, hA]
   · simp only [Bool.not_eq_true] at h; rw [h]; rfl
 
 /-! ## §6. The `mx_rz` cell
@@ -547,11 +547,11 @@ theorem mxOnBranch (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
   have hbb : b * star b = 1 / 2 := by
     rw [hb]
     by_cases h : f j
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact hneg _ FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
     · simp only [Bool.not_eq_true] at h
       rw [h]
-      simp only [Bool.false_eq_true, if_false, one_mul]
+      simp only [Bool.false_eq_true, ite_false, one_mul]
       exact FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
   rw [show c_eval (Com.embedU (BaseUCom.H j : BaseUCom dim)) (pureOf dim f)
         = (a • v0 + b • v1) * (a • v0 + b • v1)ᴴ by
@@ -632,7 +632,7 @@ theorem mxRzCell_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
         (c_eval (Com.embedU (BaseUCom.H (q.eval env aenv) : BaseUCom dim)) (pureOf dim f))) = _
   rw [resetCell_after_H_pureOf dim (q.eval env aenv) hq f,
     c_eval_meas_pureOf dim (q.eval env aenv) hq _ Com.cskip (update f (q.eval env aenv) false),
-    if_neg (by rw [update_eq]; simp)]
+    ite_eq_right (by rw [update_eq]; simp)]
   rfl
 
 end FormalRV.Shor.ProgramAdapters.CircMzFragment

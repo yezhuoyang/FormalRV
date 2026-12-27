@@ -44,8 +44,8 @@ theorem modmult_step_state_eq
   have hacc'_lt_N : acc' < N := by
     rw [hacc'_def]
     by_cases h : m.testBit j
-    · rw [if_pos h]; exact Nat.mod_lt _ hN_pos
-    · rw [if_neg h]; exact hacc
+    · rw [ite_eq_left h]; exact Nat.mod_lt _ hN_pos
+    · rw [ite_eq_right h]; exact hacc
   have hacc'_lt : acc' < 2^bits := Nat.lt_of_lt_of_le hacc'_lt_N hN
   -- Case split on q.
   by_cases hq_above : q ≥ 2 + 2 * bits + 1 + bits
@@ -53,8 +53,8 @@ theorem modmult_step_state_eq
     rw [modmult_step_above_layout_false bits N a j m acc q hbits hj hq_above]
     -- RHS: modmult_input_F bits m acc' q = false (above layout).
     unfold modmult_input_F
-    rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1)]
-    rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
+    rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1)]
+    rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
   · push_neg at hq_above
     by_cases hq_in_mult : q ≥ 2 + 2 * bits + 1
     · -- Multiplier register.  q = mult_control_idx bits k where k = q - (2 + 2*bits + 1).
@@ -84,7 +84,7 @@ theorem modmult_step_state_eq
         rw [modmult_step_carry_in_restored bits N a j m acc hbits hN_pos hN hN2 hj hacc]
         -- RHS: modmult_input_F bits m acc' 2 = cuccaro_input_F at q_start = false.
         unfold modmult_input_F
-        rw [if_pos (by omega : (2 : Nat) < 2 + 2 * bits + 1)]
+        rw [ite_eq_left (by omega : (2 : Nat) < 2 + 2 * bits + 1)]
         exact (cuccaro_input_F_at_c_in 2 false 0 acc').symm
       -- q ≥ 3, q ≤ 2 + 2*bits.
       -- Determine parity of (q - 2): if (q - 2) is odd, target bit; if even, read bit.
@@ -100,7 +100,7 @@ theorem modmult_step_state_eq
         -- Value = 0.testBit (bits - 1) = false.
         have h_eq : (2 + 2 * bits : Nat) = 2 + 2 * (bits - 1) + 2 := by omega
         unfold modmult_input_F
-        rw [if_pos (by omega : (2 + 2 * bits : Nat) < 2 + 2 * bits + 1)]
+        rw [ite_eq_left (by omega : (2 + 2 * bits : Nat) < 2 + 2 * bits + 1)]
         rw [h_eq, cuccaro_input_F_at_a 2 (bits - 1) false 0 acc']
         exact (Nat.zero_testBit _).symm
       -- q ∈ [3, 2*bits + 1].  Parity dispatch.
@@ -112,7 +112,7 @@ theorem modmult_step_state_eq
         rw [modmult_step_target_bit bits N a j m acc ((q - 3) / 2)
               hbits hN_pos hN hN2 hj hacc hi_lt]
         unfold modmult_input_F
-        rw [if_pos (by omega : 2 + 2 * ((q - 3) / 2) + 1 < 2 + 2 * bits + 1)]
+        rw [ite_eq_left (by omega : 2 + 2 * ((q - 3) / 2) + 1 < 2 + 2 * bits + 1)]
         exact (cuccaro_input_F_at_b 2 ((q - 3) / 2) false 0 acc').symm
       · -- q even: q = 2 + 2*i + 2 for i = (q-4)/2 < bits.
         have h_q_even : q % 2 = 0 := by omega
@@ -122,7 +122,7 @@ theorem modmult_step_state_eq
         rw [modmult_step_read_bit bits N a j m acc ((q - 4) / 2)
               hbits hN_pos hN hN2 hj hacc hi_lt]
         unfold modmult_input_F
-        rw [if_pos (by omega : 2 + 2 * ((q - 4) / 2) + 2 < 2 + 2 * bits + 1)]
+        rw [ite_eq_left (by omega : 2 + 2 * ((q - 4) / 2) + 2 < 2 + 2 * bits + 1)]
         rw [cuccaro_input_F_at_a 2 ((q - 4) / 2) false 0 acc']
         exact (Nat.zero_testBit _).symm
 
@@ -156,16 +156,16 @@ theorem modmult_step_state_eq_qstart
   have hacc'_lt_N : acc' < N := by
     rw [hacc'_def]
     by_cases h : m.testBit j
-    · rw [if_pos h]; exact Nat.mod_lt _ hN_pos
-    · rw [if_neg h]; exact hacc
+    · rw [ite_eq_left h]; exact Nat.mod_lt _ hN_pos
+    · rw [ite_eq_right h]; exact hacc
   have hacc'_lt : acc' < 2^bits := Nat.lt_of_lt_of_le hacc'_lt_N hN
   by_cases hq_above : q ≥ q_start + 2 * bits + 1 + bits
   · -- Above layout.
     rw [modmult_step_above_layout_false_qstart bits q_start N a j flagPos m acc q
           hbits hj hq_above h_flag_lt_qstart]
     unfold mult_input_F_qstart
-    rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1)]
-    rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
+    rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1)]
+    rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
   · push_neg at hq_above
     by_cases hq_in_mult : q ≥ q_start + 2 * bits + 1
     · -- Multiplier register.
@@ -190,25 +190,25 @@ theorem modmult_step_state_eq_qstart
           rw [h_fl]
           -- RHS: mult_input_F_qstart at flagPos = false (workspace branch, q < q_start).
           unfold mult_input_F_qstart
-          rw [if_pos (by omega : flagPos < q_start + 2 * bits + 1)]
+          rw [ite_eq_left (by omega : flagPos < q_start + 2 * bits + 1)]
           unfold cuccaro_input_F
-          rw [if_pos h_flag_lt_qstart]
+          rw [ite_eq_left h_flag_lt_qstart]
         · -- q ≠ flagPos and q < q_start: use untouched_pos.
           have h_q_out : q < q_start ∨ q_start + 2 * bits + 1 ≤ q := Or.inl hq_below
           have h_q_ne_ctrl_j : q ≠ mult_control_idx_qstart bits q_start j := by
             unfold mult_control_idx_qstart; omega
           have h_input_false : mult_input_F_qstart bits q_start m acc q = false := by
             unfold mult_input_F_qstart
-            rw [if_pos (by omega : q < q_start + 2 * bits + 1)]
+            rw [ite_eq_left (by omega : q < q_start + 2 * bits + 1)]
             unfold cuccaro_input_F
-            rw [if_pos hq_below]
+            rw [ite_eq_left hq_below]
           rw [modmult_step_at_untouched_pos_qstart bits q_start N a j flagPos m acc q
                 hj h_input_false h_q_out hq_flag h_q_ne_ctrl_j]
           -- RHS: mult_input_F_qstart at q (with acc') = false.
           unfold mult_input_F_qstart
-          rw [if_pos (by omega : q < q_start + 2 * bits + 1)]
+          rw [ite_eq_left (by omega : q < q_start + 2 * bits + 1)]
           unfold cuccaro_input_F
-          rw [if_pos hq_below]
+          rw [ite_eq_left hq_below]
       · -- q ≥ q_start, q < q_start + 2 * bits + 1.  Cuccaro workspace.
         push_neg at hq_below
         by_cases hq_qs : q = q_start
@@ -217,7 +217,7 @@ theorem modmult_step_state_eq_qstart
           rw [modmult_step_carry_in_restored_qstart bits q_start N a j flagPos m acc
                 hbits hN_pos hN hN2 hj hacc h_flag_lt_qstart]
           unfold mult_input_F_qstart
-          rw [if_pos (by omega : q_start < q_start + 2 * bits + 1)]
+          rw [ite_eq_left (by omega : q_start < q_start + 2 * bits + 1)]
           exact (cuccaro_input_F_at_c_in q_start false 0 acc').symm
         · by_cases hq_top : q = q_start + 2 * bits
           · -- top carry.
@@ -228,7 +228,7 @@ theorem modmult_step_state_eq_qstart
             rw [h_tc]
             have h_eq : (q_start + 2 * bits : Nat) = q_start + 2 * (bits - 1) + 2 := by omega
             unfold mult_input_F_qstart
-            rw [if_pos (by omega : (q_start + 2 * bits : Nat) < q_start + 2 * bits + 1)]
+            rw [ite_eq_left (by omega : (q_start + 2 * bits : Nat) < q_start + 2 * bits + 1)]
             rw [h_eq, cuccaro_input_F_at_a q_start (bits - 1) false 0 acc']
             exact (Nat.zero_testBit _).symm
           · -- q ∈ (q_start, q_start + 2*bits).  Parity dispatch on (q - q_start).
@@ -241,7 +241,7 @@ theorem modmult_step_state_eq_qstart
                     ((q - q_start - 1) / 2) hbits hN_pos hN hN2 hj hacc hi_lt
                     h_flag_lt_qstart dim h_workspace h_dim_covers_mult]
               unfold mult_input_F_qstart
-              rw [if_pos (by omega : q_start + 2 * ((q - q_start - 1) / 2) + 1
+              rw [ite_eq_left (by omega : q_start + 2 * ((q - q_start - 1) / 2) + 1
                                       < q_start + 2 * bits + 1)]
               exact (cuccaro_input_F_at_b q_start ((q - q_start - 1) / 2) false 0 acc').symm
             · -- Even offset: q = q_start + 2*i + 2 with i = (q - q_start - 2) / 2.
@@ -253,7 +253,7 @@ theorem modmult_step_state_eq_qstart
                     ((q - q_start - 2) / 2) hbits hN_pos hN hN2 hj hacc hi_lt
                     h_flag_lt_qstart dim h_workspace h_dim_covers_mult]
               unfold mult_input_F_qstart
-              rw [if_pos (by omega : q_start + 2 * ((q - q_start - 2) / 2) + 2
+              rw [ite_eq_left (by omega : q_start + 2 * ((q - q_start - 2) / 2) + 2
                                       < q_start + 2 * bits + 1)]
               rw [cuccaro_input_F_at_a q_start ((q - q_start - 2) / 2) false 0 acc']
               exact (Nat.zero_testBit _).symm
@@ -346,7 +346,7 @@ theorem mult_input_target_decode_qstart
     intro i hi
     unfold mult_input_F_qstart
     have h1 : q_start + 2 * i + 1 < q_start + 2 * bits + 1 := by omega
-    rw [if_pos h1]
+    rw [ite_eq_left h1]
     exact cuccaro_input_F_at_b q_start i false 0 acc
   rw [h_eq]
   exact Nat.mod_eq_of_lt hacc

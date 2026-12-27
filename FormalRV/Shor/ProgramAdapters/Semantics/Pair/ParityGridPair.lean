@@ -66,10 +66,10 @@ theorem parCell_pair (dim : Nat) (m : Bool) (r x y : Nat) (hr : r < dim) (hx : x
   cases m with
   | false => simp [parCell, ind]
   | true =>
-    rw [parCell, if_pos rfl, cif_pair_channel dim r hr (czCom dim x y) id
+    rw [parCell, ite_eq_left rfl, cif_pair_channel dim r hr (czCom dim x y) id
       (fun a b ↦ (-1 : ℂ) ^ ind (a x && a y) * (-1 : ℂ) ^ ind (b x && b y))
       (fun a b ↦ czCom_pair dim x y hx hy hxy a b) a b]
-    simp only [cifKappa, cifSem, hab, if_true, id]
+    simp only [cifKappa, cifSem, hab, ite_true, id]
     cases hb : b r <;> simp [ind]
 
 /-- an ascending fold of cells that each sign a pair signs it by the sum -/
@@ -235,7 +235,7 @@ theorem parCell_pair_any (dim : Nat) (m : Bool) (r x y : Nat) (hr : r < dim) (hx
   cases m with
   | false => simp [parCell]
   | true =>
-    rw [parCell, if_pos rfl, cif_pair_channel dim r hr (czCom dim x y) id (czKappa x y)
+    rw [parCell, ite_eq_left rfl, cif_pair_channel dim r hr (czCom dim x y) id (czKappa x y)
       (fun a b ↦ czCom_pair dim x y hx hy hxy a b) a b]
     simp [cifSem]
 
@@ -347,7 +347,7 @@ theorem mppKappa_agree (msk : Nat → Nat → Nat → Bool) (pl ph cb W nL nH : 
     Finset.prod_congr rfl (fun k hk ↦ ?_)))
   have e := hab k (Finset.mem_range.mp hk)
   unfold cifKappa czKappa
-  rw [if_pos e, ← e]
+  rw [ite_eq_left e, ← e]
   cases msk k i j <;> cases a (cb + k) <;> simp [ind]
 
 /-- the coefficient reads the two labels only on the grid's wires and its records -/

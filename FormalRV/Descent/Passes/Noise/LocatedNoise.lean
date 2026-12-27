@@ -786,8 +786,8 @@ theorem withLoc_agree (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) :
   simp only [locNames, List.mem_cons, List.not_mem_nil, or_false, not_or] at hs
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hs
   simp only [withLoc, lookupVar_withVar]
-  rw [if_neg (Ne.symm h1), if_neg (Ne.symm h2), if_neg (Ne.symm h3), if_neg (Ne.symm h4),
-    if_neg (Ne.symm h5), if_neg (Ne.symm h6)]
+  rw [ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3), ite_eq_right (Ne.symm h4),
+    ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h6)]
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
 theorem withLoc_lookups (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) :

@@ -91,7 +91,7 @@ theorem vWord_phi (ctx : VContext) (o : Operand) :
       cases hN : N.lookup f.lfam with
       | none =>
           simp only [VContext.eval, NExpr.eval, Nat.mul_one, Nat.add_zero]
-          rw [if_neg (fun h ↦ Nat.lt_irrefl _ h.1)]
+          rw [ite_eq_right (fun h ↦ Nat.lt_irrefl _ h.1)]
       | some nf =>
           simp only [VContext.eval, NExpr.eval, wireE, Nat.mul_one, Nat.add_zero]
           by_cases hh : nf.lo + f.patch.eval ctx.scope ctx.aenv * nf.k +

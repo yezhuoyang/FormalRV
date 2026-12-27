@@ -129,12 +129,12 @@ theorem eh_nonzero_good_probability_ge_sixth (ℓ m d : ℕ)
     intro j hj
     by_cases hs : j = 2 ^ m
     · subst j
-      simp only [if_true]
+      simp only [ite_true]
       have h := ehProb_ge_two_thirds_of_zero ℓ m d (2 ^ m)
         (kPair ℓ m d (2 ^ m)) hdlt (special_word_residue_zero ℓ m d hℓ hm)
       dsimp only [b]
       nlinarith
-    · simp only [hs, if_false, add_zero]
+    · simp only [hs, ite_false, add_zero]
       exact ehProb_ge_third_of_good ℓ m d j (kPair ℓ m d j) hℓ hm hdlt
         (kPair_good ℓ m d j (Finset.mem_of_mem_erase hj))
   have hsum : ((S.card : ℝ) + 1) * b ≤
@@ -200,13 +200,13 @@ theorem eh_nonzero_good_event_ge_sixth (ℓ m d : ℕ)
       have hex := (Finset.mem_filter.mp hjG).2
       have hk : kPair ℓ m d j < 2 ^ ℓ := by
         unfold kPair
-        rw [dif_pos hex]
+        rw [dite_eq_left hex]
         exact hex.choose_spec.1
       have hgood := kPair_good ℓ m d j hjG
       have hj0 := (Finset.mem_erase.mp hj).1
       have hpred : EHGoodPair m ℓ d j (kPair ℓ m d j) ∧ j ≠ 0 := ⟨hgood, hj0⟩
       have h := Finset.single_le_sum (fun k _ => hnn j k) (Finset.mem_range.mpr hk)
-      simpa only [f, if_pos hpred] using h
+      simpa only [f, ite_eq_left hpred] using h
     _ ≤ ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ), f j k := by
       apply Finset.sum_le_sum_of_subset_of_nonneg
       · intro j hj

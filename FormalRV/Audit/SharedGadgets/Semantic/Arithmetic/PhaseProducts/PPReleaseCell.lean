@@ -170,10 +170,10 @@ theorem Frames_relUndoAct (Bw addrBase ppBase i : Nat)
       = update (update g (ppBase + 2 ^ i) (xor (g (ppBase + 2 ^ i)) (g (addrBase + i)))) s b
   have h1 : (update g s b) (ppBase + 2 ^ i) = g (ppBase + 2 ^ i) := by
     show (if ppBase + 2 ^ i = s then b else g (ppBase + 2 ^ i)) = _
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   have h2 : (update g s b) (addrBase + i) = g (addrBase + i) := by
     show (if addrBase + i = s then b else g (addrBase + i)) = _
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   rw [h1, h2]
   exact FormalRV.Framework.update_comm g s (ppBase + 2 ^ i) b _ (by omega)
 
@@ -195,7 +195,7 @@ theorem Frames_relUndoAll (k addrBase ppBase : Nat) (haddr : addrBase + k ≤ pp
   have hread : (update (actFold (relUndoAct addrBase ppBase) k g) s b) ppBase
       = actFold (relUndoAct addrBase ppBase) k g ppBase := by
     show (if ppBase = s then b else _) = _
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   rw [hread]
   exact FormalRV.Framework.update_comm _ s ppBase b _ (by omega)
 

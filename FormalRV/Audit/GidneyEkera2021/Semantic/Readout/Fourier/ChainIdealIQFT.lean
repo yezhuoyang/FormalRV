@@ -333,7 +333,7 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
                         (.var "a")).neg)
                 / SExpr.evalF geDefs (F + 2) cc ((SExpr.lit 2).pow (.var "nA")))) from by
         conv_lhs => rw [SExpr.evalF]]
-    rw [hpow2A (F + 2), hKA, if_neg hneA, ph]
+    rw [hpow2A (F + 2), hKA, ite_eq_right hneA, ph]
     congr 1
     push_cast
     ring
@@ -358,7 +358,7 @@ theorem giqft_eval_COEF (F : Nat) (cc : Ctx) (wExp expWire numMults nA ev av bv 
                         (.var "b")).neg)
                 / SExpr.evalF geDefs (F + 2) cc ((SExpr.lit 2).pow giqftNB))) from by
         conv_lhs => rw [SExpr.evalF]]
-    rw [hpow2B (F + 2), hKB, if_neg hneB, ph]
+    rw [hpow2B (F + 2), hKB, ite_eq_right hneB, ph]
     congr 1
     push_cast
     ring

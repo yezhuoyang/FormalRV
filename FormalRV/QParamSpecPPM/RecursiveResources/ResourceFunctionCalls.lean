@@ -113,7 +113,7 @@ theorem Functions.apply_operation_value (f : Functions) (de : DefEnv) (body : QP
   unfold Functions.apply Counts.Value
   rw [evalF_app_any _ _ _ _ _ _ _ hm, evalF_app_any _ _ _ _ _ _ _ hf,
     evalF_app_any _ _ _ _ _ _ _ ht]
-  simp only [hav, noSynthesis, Bool.false_eq_true, if_false, evalF_lit_any, Nat.cast_zero]
+  simp only [hav, noSynthesis, Bool.false_eq_true, ite_false, evalF_lit_any, Nat.cast_zero]
   exact ⟨hv.1, hv.2.1, hv.2.2.1, trivial⟩
 
 #verify_clean arguments_value

@@ -65,7 +65,7 @@ theorem leaf_lipschitz (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrE
   | 3 =>
     cases hn : r.neg with
     | true =>
-      simp only [PrimitiveRotation.junk, leafFactor, hd, hn, if_true]
+      simp only [PrimitiveRotation.junk, leafFactor, hd, hn, ite_true]
       exact negative_lipschitz dim (HCompilation.ancilla cfg env ae site 0) (HCompilation.record cfg st env ae 0)
         (HCompilation.record cfg st env ae 1) (HCompilation.record cfg st env ae 2)
         (HCompilation.ancilla cfg env ae site 1) (HCompilation.record cfg st env ae 3)
@@ -73,7 +73,7 @@ theorem leaf_lipschitz (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrE
         (HCompilation.ancilla cfg env ae site 2) (HCompilation.record cfg st env ae 6)
         (HCompilation.record cfg st env ae 7) (HCompilation.record cfg st env ae 8) σ τ
     | false =>
-      simp only [PrimitiveRotation.junk, leafFactor, hd, hn, Bool.false_eq_true, if_false]
+      simp only [PrimitiveRotation.junk, leafFactor, hd, hn, Bool.false_eq_true, ite_false]
       exact positive_lipschitz dim (HCompilation.ancilla cfg env ae site 0) (HCompilation.record cfg st env ae 0)
         (HCompilation.record cfg st env ae 1) (HCompilation.record cfg st env ae 2)
         (HCompilation.ancilla cfg env ae site 1) (HCompilation.record cfg st env ae 3)

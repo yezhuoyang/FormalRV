@@ -48,12 +48,12 @@ def UppKeep (W pb ps sl ss cb z z' : Nat) : Prop :=
 theorem uppPreN_keep {W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat} {q : Nat}
     (hq : ∀ m, m < W → q ≠ posWireN pb ps sl ss m) (hc : ¬ (cb ≤ q ∧ q < cb + W)) (z : Nat) :
     (uppPreN W pb ps sl ss kL kH pl ph tv cb tb z).testBit q = z.testBit q := by
-  rw [uppPreN, testBit_posSetN_off _ _ _ _ _ _ _ q hq, testBit_setRegN, if_neg hc]
+  rw [uppPreN, testBit_posSetN_off _ _ _ _ _ _ _ q hq, testBit_setRegN, ite_eq_right hc]
 
 theorem uppOutN_keep {W pb ps sl ss cb : Nat} {q : Nat}
     (hq : ∀ m, m < W → q ≠ posWireN pb ps sl ss m) (hc : ¬ (cb ≤ q ∧ q < cb + W)) (z : Nat) :
     (uppOutN W pb ps sl ss cb z).testBit q = z.testBit q := by
-  rw [uppOutN, testBit_setRegN, if_neg (fun h ↦ hc ⟨h.1, by omega⟩), uppQN,
+  rw [uppOutN, testBit_setRegN, ite_eq_right (fun h ↦ hc ⟨h.1, by omega⟩), uppQN,
     testBit_posSetN_off _ _ _ _ _ _ _ q hq]
 
 /-- the loop's pre and post word maps have the same fibres -/
@@ -86,8 +86,8 @@ theorem upp_fibres {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat
     · have hq' : ∀ m, m < W → q ≠ posWireN pb ps sl ss m := fun m hm he ↦ hq ⟨m, hm, he⟩
       by_cases hc : cb ≤ q ∧ q < cb + W
       · rw [uppPreN, uppPreN, testBit_posSetN_off _ _ _ _ _ _ _ q hq',
-          testBit_posSetN_off _ _ _ _ _ _ _ q hq', testBit_setRegN, testBit_setRegN, if_pos hc,
-          if_pos hc]
+          testBit_posSetN_off _ _ _ _ _ _ _ q hq', testBit_setRegN, testBit_setRegN, ite_eq_left hc,
+          ite_eq_left hc]
       · rw [uppPreN_keep hq' hc z, uppPreN_keep hq' hc z']
         exact hk q hq' hc
   have out_of : UppKeep W pb ps sl ss cb z z' →
@@ -96,12 +96,12 @@ theorem upp_fibres {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat
     apply Nat.eq_of_testBit_eq
     intro q
     by_cases hc : cb ≤ q ∧ q < cb + W
-    · rw [uppOutN, uppOutN, testBit_setRegN, testBit_setRegN, if_pos ⟨hc.1, by omega⟩,
-        if_pos ⟨hc.1, by omega⟩]
+    · rw [uppOutN, uppOutN, testBit_setRegN, testBit_setRegN, ite_eq_left ⟨hc.1, by omega⟩,
+        ite_eq_left ⟨hc.1, by omega⟩]
     · by_cases hq : ∃ m, m < W ∧ q = posWireN pb ps sl ss m
       · obtain ⟨m, hm, rfl⟩ := hq
         rw [uppOutN, uppOutN, testBit_setRegN, testBit_setRegN,
-          if_neg (fun h ↦ hc ⟨h.1, by omega⟩), if_neg (fun h ↦ hc ⟨h.1, by omega⟩), uppQN, uppQN,
+          ite_eq_right (fun h ↦ hc ⟨h.1, by omega⟩), ite_eq_right (fun h ↦ hc ⟨h.1, by omega⟩), uppQN, uppQN,
           testBit_posSetN_at _ _ _ _ _ _ _ _ G.hinj hm,
           testBit_posSetN_at _ _ _ _ _ _ _ _ G.hinj hm]
       · have hq' : ∀ m, m < W → q ≠ posWireN pb ps sl ss m := fun m hm he ↦ hq ⟨m, hm, he⟩
@@ -189,7 +189,7 @@ theorem upp_semantic (F dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat →
       simp [hccd, ampCtx, Ctx.withVar, Ctx.lookupVar]
     have hrb' : cc.recBase = cb := hrb
     have hwires : Band.wires newDefs (F + 2 * W + 5) cc (.one .c (.var "i")) = [cb + j] := by
-      simp only [Band.wires, valN_toN (valN_var _ _ _ _ _ hiv), hrb', beq_self_eq_true, if_true]
+      simp only [Band.wires, valN_toN (valN_var _ _ _ _ _ hiv), hrb', beq_self_eq_true, ite_true]
     have hsm : ∀ (k : ℂ) (A : DensityMat dim) (v : Nat),
         bandReadsProb dim [cb + j] v (k • A) = k * bandReadsProb dim [cb + j] v A :=
       fun k A v ↦ by simp only [bandReadsProb, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]

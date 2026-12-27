@@ -194,8 +194,8 @@ theorem leavesOK_singleF {callOK callOK' : VContext → String → List IdxExpr 
       intro vctx hin h
       simp only [LeavesOK, Layout.LeavesOK] at h ⊢
       split
-      · rename_i hp; rw [if_pos hp] at h; exact iha vctx (hin.1 _ _ hp) h
-      · rename_i hp; rw [if_neg hp] at h
+      · rename_i hp; rw [ite_eq_left hp] at h; exact iha vctx (hin.1 _ _ hp) h
+      · rename_i hp; rw [ite_eq_right hp] at h
         exact ihb vctx (hin.2 _ _ (by simpa using hp)) h
   | guard site b ih =>
       intro vctx hin h

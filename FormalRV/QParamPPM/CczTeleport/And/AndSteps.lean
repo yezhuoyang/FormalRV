@@ -126,10 +126,10 @@ theorem writes_val : ∀ (L : List MeasItem), (recsOf L).Nodup → ∀ (o : Outs
       have hx := hT x.2 ((mem_recsOf_cons x L _).mpr (Or.inl rfl))
       by_cases e : w = x.2
       · subst e
-        simp only [valOf, if_true]
+        simp only [valOf, ite_true]
         exact writes_other L o.2 hnd'.1 (flip_supp_self hx.1 o.1 hx.2)
       · have hwL : w ∈ recsOf L := ((mem_recsOf_cons x L w).mp hw).resolve_left e
-        simp only [valOf, if_neg e]
+        simp only [valOf, ite_eq_right e]
         refine writes_val L hnd'.2 o.2 (fun r hr ↦ ?_) w hwL
         have hr' := hT r ((mem_recsOf_cons x L r).mpr (Or.inr hr))
         exact ⟨hr'.1, flip_supp_other (fun (e' : x.2 = r) ↦ hnd'.1 (e' ▸ hr)) _ _ hr'.2⟩
@@ -231,10 +231,10 @@ theorem block_one (r : Nat) (B : BaseCom dim) (C : Square dim)
       (if b then J ∘ G else G) (conjBy (ifD b C * K) T) := by
   rw [cond_one r B b (hG.supp hrJ _ (suppAt_conjBy _ (hK.proj _) hT))]
   cases b
-  · simp only [Bool.false_eq_true, if_false, ifD, Matrix.one_mul]
+  · simp only [Bool.false_eq_true, ite_false, ifD, Matrix.one_mul]
   · have hc : CleanOn dim WB (G (conjBy K T)) := fun w hw ↦
       hG.supp (hWBJ w hw) false (suppAt_conjBy _ ((hKB w hw).proj false) (hTB w hw))
-    simp only [if_true, ifD]
+    simp only [ite_true, ifD]
     rw [hB _ hc, hG.conj hCJ, conjBy_mul]
     rfl
 

@@ -94,22 +94,22 @@ hypothesis, and reading them off makes the shared shape visible. -/
 
 theorem l2fix_pos (cl md y n : Nat) (hb : Nat.testBit y n = true) :
     l2fixNat cl md y n = lowRepl (2 ^ n) y ((y % 2 ^ n + l2thrNat cl md n) % 2 ^ n) := by
-  simp only [l2fixNat, hb, if_true]
+  simp only [l2fixNat, hb, ite_true]
   rfl
 
 theorem l2fix_neg (cl md y n : Nat) (hb : Nat.testBit y n = false) :
     l2fixNat cl md y n = y := by
-  simp only [l2fixNat, hb, Bool.false_eq_true, if_false]
+  simp only [l2fixNat, hb, Bool.false_eq_true, ite_false]
 
 theorem u2borrow_pos (cl md x n : Nat) (hb : Nat.testBit x n = true) :
     u2borrowNat cl md x n
       = lowRepl (2 ^ n) x ((x % 2 ^ n + 2 ^ n - l2thrNat cl md n % 2 ^ n) % 2 ^ n) := by
-  simp only [u2borrowNat, hb, if_true]
+  simp only [u2borrowNat, hb, ite_true]
   rfl
 
 theorem u2borrow_neg (cl md x n : Nat) (hb : Nat.testBit x n = false) :
     u2borrowNat cl md x n = x := by
-  simp only [u2borrowNat, hb, Bool.false_eq_true, if_false]
+  simp only [u2borrowNat, hb, Bool.false_eq_true, ite_false]
 
 theorem l2sub_lowRepl (cl md x n : Nat) :
     l2subNat cl md x n

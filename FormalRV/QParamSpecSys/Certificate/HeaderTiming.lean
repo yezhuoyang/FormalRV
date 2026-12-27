@@ -65,7 +65,7 @@ theorem read_complete {header : SysHeader} {timing : SysParams}
   rcases entries with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
   simp only [read, candidate, hold, h1, h2, h3, h4, h5, h6, h7, h8,
     Option.bind_eq_bind, Option.bind_some, pure]
-  simp only [matching, if_true]
+  simp only [matching, ite_true]
 
 theorem read_iff (header : SysHeader) (timing : SysParams) :
     read header = some timing ↔ VerifiedResources.timingMatchesHeader timing header = true :=

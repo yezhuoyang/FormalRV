@@ -124,8 +124,8 @@ theorem Ptw_prepareConstRead : ∀ (n c : Nat), Ptw (Gate.applyNat (prepareConst
       have hstep : Ptw
           (Gate.applyNat (if c.testBit p then Gate.X (read_idx p) else Gate.I)) := by
         by_cases hb : c.testBit p
-        · rw [if_pos hb]; exact Ptw_applyNat_X (read_idx p)
-        · rw [if_neg hb]; exact Ptw_applyNat_I
+        · rw [ite_eq_left hb]; exact Ptw_applyNat_X (read_idx p)
+        · rw [ite_eq_right hb]; exact Ptw_applyNat_I
       -- BOTH factors must be given: with `_ _` the higher-order unifier takes the
       --   trivial solution `F := fun f => f` and the composite fails to type-check.
       exact Ptw_comp (Gate.applyNat (prepareConstRead p c))
@@ -236,8 +236,8 @@ theorem CngOC_prepareMaskedConstRead (flag : Nat) (hflag : ∀ m, flag ≠ carry
       have hstep : CngOC
           (Gate.applyNat (if N.testBit p then Gate.CX flag (read_idx p) else Gate.I)) := by
         by_cases hb : N.testBit p
-        · rw [if_pos hb]; exact CngOC_applyNat_CX flag (read_idx p) hflag
-        · rw [if_neg hb]; exact CngOC_applyNat_I
+        · rw [ite_eq_left hb]; exact CngOC_applyNat_CX flag (read_idx p) hflag
+        · rw [ite_eq_right hb]; exact CngOC_applyNat_I
       exact CngOC_comp (Gate.applyNat (prepareMaskedConstRead p N flag))
         (Gate.applyNat (if N.testBit p then Gate.CX flag (read_idx p) else Gate.I)) (ih N) hstep
 
@@ -330,8 +330,8 @@ theorem CngOCW_prepareMaskedConstRead (W flag : Nat)
       have hstep : CngOCW W
           (Gate.applyNat (if N.testBit p then Gate.CX flag (read_idx p) else Gate.I)) := by
         by_cases hb : N.testBit p
-        · rw [if_pos hb]; exact CngOCW_applyNat_CX W flag (read_idx p) hflag
-        · rw [if_neg hb]; exact CngOCW_applyNat_I W
+        · rw [ite_eq_left hb]; exact CngOCW_applyNat_CX W flag (read_idx p) hflag
+        · rw [ite_eq_right hb]; exact CngOCW_applyNat_I W
       exact CngOCW_comp W (Gate.applyNat (prepareMaskedConstRead p N flag))
         (Gate.applyNat (if N.testBit p then Gate.CX flag (read_idx p) else Gate.I)) (ih N) hstep
 

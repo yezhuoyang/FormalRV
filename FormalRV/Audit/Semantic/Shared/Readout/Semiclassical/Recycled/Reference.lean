@@ -119,7 +119,7 @@ theorem qpeRegs_succ (m : Nat) (x : (Nat × Nat) × Nat) (a : Nat) (hx : x.2 < 2
           (qpeRegs T P G L cm N wE wM nW tSize m x).2 a m nW tSize) := by
   have hlow := rsStateN_low T P G L wE wM nW tSize (cosetEnc G cm P N 1 x.1.1)
     (cosetEnc G cm P N 0 x.1.2) m (x.2 + 2 ^ (m * wE) * a) x.2 (fun j hj ↦ by
-      rw [FormalRV.QParamSpec.QftInv.tb_band x.2 a (m * wE) j hx, if_pos hj])
+      rw [FormalRV.QParamSpec.QftInv.tb_band x.2 a (m * wE) j hx, ite_eq_left hj])
   have hwin : ((x.2 + 2 ^ (m * wE) * a) >>> (m * wE)) % 2 ^ wE = a := by
     rw [Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
       Nat.div_eq_of_lt hx, zero_add, Nat.mod_eq_of_lt ha]
@@ -149,7 +149,7 @@ theorem semiAmp_iqft (Pcm nA nE v : Nat) (x : (Nat × Nat) × Nat) (hA : nA ≤ 
     refine Finset.prod_congr rfl (fun p hp ↦ ?_)
     have hp' := Finset.mem_range.mp hp
     unfold semiBit recWord
-    rw [Nat.mod_eq_of_lt hp', if_pos hp']
+    rw [Nat.mod_eq_of_lt hp', ite_eq_left hp']
   have hhigh : ∏ i ∈ Finset.range (nE - nA), semiBit nA (nA + i) (x.2.testBit (nA + i)) v =
       (Real.sqrt 2 / 2 : ℂ) ^ (nE - nA) * ladderAmp (nE - nA) (x.2 / 2 ^ nA) (v / 2 ^ nA) := by
     unfold ladderAmp
@@ -158,7 +158,7 @@ theorem semiAmp_iqft (Pcm nA nE v : Nat) (x : (Nat × Nat) × Nat) (hA : nA ≤ 
     refine Finset.prod_congr rfl (fun i hi ↦ ?_)
     have hi' := Finset.mem_range.mp hi
     unfold semiBit recWord
-    rw [if_neg (by omega),
+    rw [ite_eq_right (by omega),
       show (nA + i) % nA = i by rw [Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)],
       Nat.testBit_div_two_pow, Nat.add_comm i nA]
   have hsplit : ∏ p ∈ Finset.range nE, semiBit nA p (x.2.testBit p) v =
@@ -281,7 +281,7 @@ theorem qpe_band_read {dim : Nat} (LY : QPELayout p1 p2 PL xw wE R0 nE) (hK : K 
       FormalRV.QParamSpec.BasisBandFibreProbability.bandReadsProb_eq_fibre_sum dim _ v
         (ixSet Pcm nE) _ _ (fun _ ↦ r) (fun x ↦ regCode PL (regsF x)) (2 ^ PL * 2 ^ PL) hws
         (fun x _ ↦ band_holds_iff R0 nE r v _ (fun j hj ↦ by
-          rw [qpeWord_bit, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]) hr' hv)
+          rw [qpeWord_bit, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]) hr' hv)
         (fun a _ b _ ↦ by
           rw [word_label_iff (hlt _ _) (hlt _ _)]
           constructor
@@ -293,11 +293,11 @@ theorem qpe_band_read {dim : Nat} (LY : QPELayout p1 p2 PL xw wE R0 nE) (hK : K 
         (fun x _ ↦ regCode_lt (hregs x).1 (hregs x).2)]
     by_cases hrv : r = v
     · subst hrv
-      rw [if_pos rfl, Finset.filter_true_of_mem (fun _ _ ↦ rfl)]
-    · rw [if_neg hrv, Finset.filter_false_of_mem (fun _ _ ↦ hrv)]
+      rw [ite_eq_left rfl, Finset.filter_true_of_mem (fun _ _ ↦ rfl)]
+    · rw [ite_eq_right hrv, Finset.filter_false_of_mem (fun _ _ ↦ hrv)]
       simp
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq' (Finset.range (2 ^ nE)) v,
-    if_pos (Finset.mem_range.mpr hv)]
+    ite_eq_left (Finset.mem_range.mpr hv)]
 
 end Reads
 
@@ -358,7 +358,7 @@ theorem ge_band_read {dimV xwV ctrlV : Nat} (regsF : (Nat × Nat) × Nat → Nat
       (ixSet Pcm nE ×ˢ Finset.range (2 ^ nE)) _ _ (fun a ↦ a.2) (fun a ↦ regCode PL (regsF a.1))
       (2 ^ PL * 2 ^ PL) hws
       (fun a ha ↦ band_holds_iff xwV nE a.2 v _ (fun j hj ↦ by
-        rw [hbit, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left])
+        rw [hbit, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left])
         (Finset.mem_range.mp (Finset.mem_product.mp ha).2) hv)
       (fun a _ b _ ↦ by
         rw [word_label_iff (hlt _ _) (hlt _ _)]
@@ -371,7 +371,7 @@ theorem ge_band_read {dimV xwV ctrlV : Nat} (regsF : (Nat × Nat) × Nat → Nat
             intro i
             by_cases hi : i < nE
             · have := hq (xwV + i)
-              rw [hbit, hbit, if_pos ⟨by omega, by omega⟩, if_pos ⟨by omega, by omega⟩,
+              rw [hbit, hbit, ite_eq_left ⟨by omega, by omega⟩, ite_eq_left ⟨by omega, by omega⟩,
                 Nat.add_sub_cancel_left] at this
               exact this
             · have ha2 := Finset.mem_range.mp (Finset.mem_product.mp ‹a ∈ _›).2
@@ -384,10 +384,10 @@ theorem ge_band_read {dimV xwV ctrlV : Nat} (regsF : (Nat × Nat) × Nat → Nat
             · by_cases hi : i < PL
               · have := hq (pb + i)
                 rw [hbit, hbit] at this
-                simp only [if_neg (show ¬ (xwV ≤ pb + i ∧ pb + i < xwV + nE) by omega),
-                  if_neg (show ¬ (ctrlV ≤ pb + i ∧ pb + i < ctrlV + 1) by omega),
-                  if_neg (show ¬ (wb ≤ pb + i ∧ pb + i < wb + PL) by omega),
-                  if_pos (show pb ≤ pb + i ∧ pb + i < pb + PL by omega),
+                simp only [ite_eq_right (show ¬ (xwV ≤ pb + i ∧ pb + i < xwV + nE) by omega),
+                  ite_eq_right (show ¬ (ctrlV ≤ pb + i ∧ pb + i < ctrlV + 1) by omega),
+                  ite_eq_right (show ¬ (wb ≤ pb + i ∧ pb + i < wb + PL) by omega),
+                  ite_eq_left (show pb ≤ pb + i ∧ pb + i < pb + PL by omega),
                   Nat.add_sub_cancel_left] at this
                 exact this
               · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (hregs a.1).1
@@ -397,9 +397,9 @@ theorem ge_band_read {dimV xwV ctrlV : Nat} (regsF : (Nat × Nat) × Nat → Nat
             · by_cases hi : i < PL
               · have := hq (wb + i)
                 rw [hbit, hbit] at this
-                simp only [if_neg (show ¬ (xwV ≤ wb + i ∧ wb + i < xwV + nE) by omega),
-                  if_neg (show ¬ (ctrlV ≤ wb + i ∧ wb + i < ctrlV + 1) by omega),
-                  if_pos (show wb ≤ wb + i ∧ wb + i < wb + PL by omega),
+                simp only [ite_eq_right (show ¬ (xwV ≤ wb + i ∧ wb + i < xwV + nE) by omega),
+                  ite_eq_right (show ¬ (ctrlV ≤ wb + i ∧ wb + i < ctrlV + 1) by omega),
+                  ite_eq_left (show wb ≤ wb + i ∧ wb + i < wb + PL by omega),
                   Nat.add_sub_cancel_left] at this
                 exact this
               · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (hregs a.1).2
@@ -417,7 +417,7 @@ theorem ge_band_read {dimV xwV ctrlV : Nat} (regsF : (Nat × Nat) × Nat → Nat
   congr 2
   rw [Finset.sum_filter, Finset.sum_product]
   refine Finset.sum_congr rfl (fun x _ ↦ ?_)
-  rw [Finset.sum_ite_eq' (Finset.range (2 ^ nE)) v, if_pos (Finset.mem_range.mpr hv)]
+  rw [Finset.sum_ite_eq' (Finset.range (2 ^ nE)) v, ite_eq_left (Finset.mem_range.mpr hv)]
 
 end GE
 

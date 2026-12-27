@@ -147,7 +147,7 @@ theorem toyWindow2Case1Gate_correct
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   -- After the X-flip, the state at b1Idx is !b1; at b0Idx is b0; at flagIdx is false.
   rw [h_F0_b1]
   -- Now reads on (update F0 b1Idx (!b1)):
@@ -171,7 +171,7 @@ theorem toyWindow2Case1Gate_correct
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   rw [h_F1_b0, h_F1_b1, h_F1_flag]
   simp only [Bool.false_xor]
   -- Merge the double-update at b1Idx via update_idem.
@@ -268,7 +268,7 @@ theorem toyWindow2Case2Gate_correct
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   rw [h_F1_b0, h_F1_b1, h_F1_flag]
   simp only [Bool.false_xor]
   -- For the case-2 gate, the b0Idx update sequence is:

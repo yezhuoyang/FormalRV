@@ -839,7 +839,7 @@ theorem cifKappa_records (rec n : Nat) (s : Nat → (Nat → Bool) → ℂ) (f g
   refine Finset.prod_congr rfl (fun b hb ↦ ?_)
   have e := hfg b (Finset.mem_range.mp hb)
   unfold cifKappa
-  rw [if_pos e, ← e]
+  rw [ite_eq_left e, ← e]
   cases f (rec + b) <;> simp
 
 open GidneyEkera2021.SemanticProof (ppUpto_congr)
@@ -971,7 +971,7 @@ theorem addback_readout_record (v : String → Nat) (h : Layout v) (f : Nat → 
   have hq : release v + v "ell" + k < v "dim" :=
     recMx1_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
   simp only [label, HoareConstAddCoherent.labIn, ModAddBackRow.flagW]
-  simp (disch := omega) only [if_neg]
+  simp (disch := omega) only [ite_eq_right]
   rw [testBit_bitWord _ _ _ hq]
   exact HoareXReadoutInstrument.branch_record _ _ _ _ _ f k hk
 

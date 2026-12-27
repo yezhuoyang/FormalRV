@@ -220,7 +220,7 @@ theorem zcell_substE_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrE
       ((GExpr.lit 0).subst (loopSubst v))) .skip)).toBaseCom aenv (v "dim") venv 0 = _
   rw [elab_ite, hguard]
   by_cases h : (arrAt aenv "Tanf" (v "tOff" + j * 2 ^ v "w1" + S)).testBit b
-  · rw [if_pos h, if_pos h, elab_Rz]
+  · rw [ite_eq_left h, ite_eq_left h, elab_Rz]
     have h1 : ((GExpr.add (.var "ppBase") (.var "S")).subst (loopSubst v)).eval eenv aenv
         = v "ppBase" + S := by
       show ((GExpr.var "ppBase").subst (loopSubst v)).eval eenv aenv +
@@ -232,7 +232,7 @@ theorem zcell_substE_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrE
       (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit 0).eval venv aenv)))
       (0 + (GExpr.lit (v "ppBase" + S)).eval venv aenv))) = _
     simp only [nexpr_eval, pow_zero, div_one, Nat.zero_add]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
     rfl
 
 /-- the substituted vent loop -/

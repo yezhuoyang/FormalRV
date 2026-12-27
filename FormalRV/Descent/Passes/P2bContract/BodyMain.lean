@@ -109,10 +109,10 @@ theorem body_rel (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true)
         obtain ⟨nbx, nby⟩ := nobind_ite hnb
         rw [GAt.ite_iff] at hP
         cases hpr : pr.eval env ae
-        · simp only [hpr, Bool.false_eq_true, if_false] at hP hwin
+        · simp only [hpr, Bool.false_eq_true, ite_false] at hP hwin
           obtain ⟨Y, hY, ry⟩ := ih env off cwE ancE W y y' P hy hcall.2 nby hwin hW hc hcW hP
           exact ⟨Y, GAt.ite_iff.mpr (by simpa [hpr] using hY), ry⟩
-        · simp only [hpr, if_true] at hP hwin
+        · simp only [hpr, ite_true] at hP hwin
           obtain ⟨X, hX, rx⟩ := ih env off cwE ancE W x x' P hx hcall.1 nbx hwin hW hc hcW hP
           exact ⟨X, GAt.ite_iff.mpr (by simpa [hpr] using hX), rx⟩
     | forRange v lo hi hb =>

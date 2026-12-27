@@ -79,17 +79,17 @@ theorem cuccaro_target_val_testBit
     · subst hi_eq
       unfold cuccaro_target_val
       by_cases hv : f (q + 2 * i + 1)
-      · rw [if_pos hv, Nat.add_comm, Nat.testBit_two_pow_add_eq,
+      · rw [ite_eq_left hv, Nat.add_comm, Nat.testBit_two_pow_add_eq,
             Nat.testBit_lt_two_pow hTn_lt, hv]; rfl
-      · rw [if_neg hv, Nat.add_zero, Nat.testBit_lt_two_pow hTn_lt]
+      · rw [ite_eq_right hv, Nat.add_zero, Nat.testBit_lt_two_pow hTn_lt]
         cases hh : f (q + 2 * i + 1)
         · rfl
         · exact absurd hh hv
     · have hi_lt : i < n := by omega
       unfold cuccaro_target_val
       by_cases hv : f (q + 2 * n + 1)
-      · rw [if_pos hv, Nat.add_comm, Nat.testBit_two_pow_add_gt hi_lt, ih i hi_lt]
-      · rw [if_neg hv, Nat.add_zero, ih i hi_lt]
+      · rw [ite_eq_left hv, Nat.add_comm, Nat.testBit_two_pow_add_gt hi_lt, ih i hi_lt]
+      · rw [ite_eq_right hv, Nat.add_zero, ih i hi_lt]
 
 /-- Each read bit `i < bits` of `cuccaro_read_val bits q f` reads back the state
 bit at `q + 2i + 2`. -/
@@ -104,17 +104,17 @@ theorem cuccaro_read_val_testBit
     · subst hi_eq
       unfold cuccaro_read_val
       by_cases hv : f (q + 2 * i + 2)
-      · rw [if_pos hv, Nat.add_comm, Nat.testBit_two_pow_add_eq,
+      · rw [ite_eq_left hv, Nat.add_comm, Nat.testBit_two_pow_add_eq,
             Nat.testBit_lt_two_pow hTn_lt, hv]; rfl
-      · rw [if_neg hv, Nat.add_zero, Nat.testBit_lt_two_pow hTn_lt]
+      · rw [ite_eq_right hv, Nat.add_zero, Nat.testBit_lt_two_pow hTn_lt]
         cases hh : f (q + 2 * i + 2)
         · rfl
         · exact absurd hh hv
     · have hi_lt : i < n := by omega
       unfold cuccaro_read_val
       by_cases hv : f (q + 2 * n + 2)
-      · rw [if_pos hv, Nat.add_comm, Nat.testBit_two_pow_add_gt hi_lt, ih i hi_lt]
-      · rw [if_neg hv, Nat.add_zero, ih i hi_lt]
+      · rw [ite_eq_left hv, Nat.add_comm, Nat.testBit_two_pow_add_gt hi_lt, ih i hi_lt]
+      · rw [ite_eq_right hv, Nat.add_zero, ih i hi_lt]
 
 /-! ## Carry / sum-bit extensionality (carries depend only on lower indices). -/
 

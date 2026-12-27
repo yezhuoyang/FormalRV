@@ -72,10 +72,10 @@ theorem source_family {ι : Type} (F : Nat) (c : Ctx) (off n cb dim : Nat)
     intro phased p hp
     rw [mem_indices] at hp
     cases phased
-    · simp only [Bool.false_eq_true, if_false]
+    · simp only [Bool.false_eq_true, ite_false]
       exact input_basis (F + 1) _ dim off n cb (contextI_values ca dim off n cb hv' p) h p.1 p.2
         (contextI_z _ _) (contextI_x _ _) hp.1
-    · simp only [if_true]
+    · simp only [ite_true]
       exact output_basis (F + 1) _ dim off n cb (contextI_values ca dim off n cb hv' p) h p.1 p.2
         (contextI_z _ _) (contextI_x _ _) hp.1
   have hvin : Ket.toVec gDefs (F + 1) ca dim (family false) =
@@ -88,7 +88,7 @@ theorem source_family {ι : Type} (F : Nat) (c : Ctx) (off n cb dim : Nat)
           f_to_vec dim (lab off n cb p.1 p.2) := by
       intro p hp
       rw [hbasis false p hp, coeff, hamp]
-      simp only [Bool.false_eq_true, if_false, mul_one]
+      simp only [Bool.false_eq_true, ite_false, mul_one]
     rw [Finset.sum_congr rfl hstep, sum_collectAmplitude S (indices dim n) α key (encode dim)
       hkey hinj]
     exact Finset.sum_congr rfl (fun x hx ↦ by rw [hlab x hx])
@@ -103,7 +103,7 @@ theorem source_family {ι : Type} (F : Nat) (c : Ctx) (off n cb dim : Nat)
             f_to_vec dim (lab off n cb p.1 p.2)) := by
       intro p hp
       rw [hbasis true p hp, coeff, hamp]
-      simp only [if_true, SemigroupAction.mul_smul]
+      simp only [ite_true, SemigroupAction.mul_smul]
     rw [Finset.sum_congr rfl hstep, sum_collectAmplitude S (indices dim n) α key (encode dim)
       hkey hinj]
     refine Finset.sum_congr rfl (fun x hx ↦ ?_)

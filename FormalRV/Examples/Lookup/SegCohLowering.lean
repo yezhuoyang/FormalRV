@@ -163,7 +163,7 @@ theorem segLeafCell_elab (W posB posS segL segS ctl base tOff : Nat) (env : VarE
           (((GExpr.lit W).sub (GExpr.lit 1)).sub (GExpr.var "j"))) = true
       rw [hrow, hbit, h0]
       rfl
-    rw [segLeafCell, elab_ite_true _ _ _ _ hp, if_pos hlast, elab_CX]
+    rw [segLeafCell, elab_ite_true _ _ _ _ hp, ite_eq_left hlast, elab_CX]
     congr 1
     show GExpr.lit ((posB + segS * ((W - 1 - (0 + k)) / segL))
         + posS * ((W - 1 - (0 + k)) % segL)) = GExpr.lit posB
@@ -182,7 +182,7 @@ theorem segLeafCell_elab (W posB posS segL segS ctl base tOff : Nat) (env : VarE
       refine Nat.testBit_eq_false_of_lt ?_
       calc (1 : Nat) < 2 ^ 1 := by norm_num
         _ ≤ 2 ^ (W - 1 - k) := Nat.pow_le_pow_right (by norm_num) h1
-    rw [segLeafCell, elab_ite_false _ _ _ _ hp, if_neg hlast, elab_skip]
+    rw [segLeafCell, elab_ite_false _ _ _ _ hp, ite_eq_right hlast, elab_skip]
 
 /-- **THE LEAF ELABORATES TO THE ONE-`CX` UNROLLING.** -/
 theorem segLeaf_elab (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv) (aenv : ArrEnv)
@@ -234,9 +234,9 @@ theorem segLeaf_lowering (W posB posS segL segS ctl base tOff dim : Nat) (env : 
     W' (fun k hk => by
       show (if k + 1 = W' + 1 then Circ.CX (GExpr.lit ctl) (GExpr.lit posB) else Circ.skip)
           = Circ.skip
-      rw [if_neg (show ¬ (k + 1 = W' + 1) by omega)])
+      rw [ite_eq_right (show ¬ (k + 1 = W' + 1) by omega)])
   refine ⟨Com.useq S (Com.embedU (BaseUCom.CNOT ctl posB)), ?_, ?_⟩
-  · rw [unrollAsc_succ, if_pos rfl]
+  · rw [unrollAsc_succ, ite_eq_left rfl]
     show (match (unrollAsc _ W').toBaseCom aenv dim env 0,
             (Circ.CX (GExpr.lit ctl) (GExpr.lit posB)).toBaseCom aenv dim env 0 with
           | some x, some y => some (Com.useq x y)
@@ -254,8 +254,8 @@ theorem segLeaf_ground (W posB posS segL segS ctl base tOff : Nat) (env : VarEnv
   rw [segLeaf_elab W posB posS segL segS ctl base tOff env aenv f hT]
   refine isGround_unrollAsc (fun k => ?_) W
   by_cases h : k + 1 = W
-  · rw [if_pos h]; rfl
-  · rw [if_neg h]; rfl
+  · rw [ite_eq_left h]; rfl
+  · rw [ite_eq_right h]; rfl
 
 /-! ## §3 The step — one unfolding of the body at a symbolic depth
 

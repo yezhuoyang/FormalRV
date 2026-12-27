@@ -406,7 +406,7 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
           · simp at hmc
           · rfl
         subst hccz
-        simp only [if_true] at hmc
+        simp only [ite_true] at hmc
         obtain ⟨hrs, hab, hac, hbc⟩ := matchCcz_spec hmc
         have hrl : rest.length ≤ fuel := by
           have := congrArg List.length hrs
@@ -425,7 +425,7 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
         simp only [wire, PReg.offset] at ha hb hc
         have e : selectRunR true tof d read (fuel + 1) (r :: rs) =
             .cczTel a b c :: selectRunR true tof d read fuel rest := by
-          simp only [selectRunR, hmx, if_true, hmc]
+          simp only [selectRunR, hmx, ite_true, hmc]
         rw [e, hrs]
         simp only [blockList, Tmpl.inst, Tmpl.anc, Tmpl.recs]
         exact ⟨_, Inst.seqAll_cons ⟨_, inst_ccz genv ae env 0 _ _ a b c⟩ hi2, _,
@@ -441,7 +441,7 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
           cases hc : tof.cat
           · simp [hc] at hmh
           · rfl
-        simp only [hcat, if_true] at hmh
+        simp only [hcat, ite_true] at hmh
         obtain ⟨hrs, hsel, hqc, hqe⟩ := matchH_spec hmh
         have hrl : rest.length ≤ fuel := by
           have := congrArg List.length hrs
@@ -453,7 +453,7 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
           fuel rest (n + 1 + 1) (mn + 2 + 2) hrl (fun x hx ↦ hax' x (by simp [hx]))
         have e : selectRunR ccz tof d read (fuel + 1) (r :: rs) =
             .quarter qz :: .quarterX qx :: selectRunR ccz tof d read fuel rest := by
-          simp only [selectRunR, hmx, hmc, hcat, if_true, hmh]
+          simp only [selectRunR, hmx, hmc, hcat, ite_true, hmh]
         rw [e, hrs]
         have hqx : ∃ G, Inst genv ae env (QParamPPMAST.seqAll
               (blockList σ (n + 1) (mn + 2) (.quarterX qx :: selectRunR ccz tof d read fuel rest)))
@@ -475,7 +475,7 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
           cases hc : tof.cat
           · simp [hc] at hmp
           · rfl
-        simp only [hcat, if_true] at hmp hmh
+        simp only [hcat, ite_true] at hmp hmh
         obtain ⟨c, t, u, z, hsix, hrs, hz, hzd⟩ := matchCxPair_spec hmp
         have hrl : rest.length ≤ fuel := by
           have := congrArg List.length hrs
@@ -505,7 +505,7 @@ theorem mixed_acc_withR (hcert : SynthCert genv ae dim D Bmax Rmax pol eps) (cfg
           (fun x hx ↦ hax' x (by simp [hx]))
         have e : selectRunR ccz tof d read (fuel + 1) (r :: rs) =
             six.map select ++ selectRunR ccz tof d read fuel rest := by
-          simp only [selectRunR, hmx, hmc, hcat, if_true, hmh, hmp]
+          simp only [selectRunR, hmx, hmc, hcat, ite_true, hmh, hmp]
         rw [e]
         obtain ⟨G, hi, G', hv, hsound⟩ :=
           acc_selects_append hcert cfg hL env σ six n mn hsixax ⟨G2, hi2, G2', hv2, h2⟩

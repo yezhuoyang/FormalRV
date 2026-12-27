@@ -56,9 +56,9 @@ theorem labA_off (u : String → Nat) (z y d e d' e' q : Nat)
       (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)))) :
     labA u z y d e q = labA u z y d' e' q := by
   unfold labA
-  rw [if_neg (fun h ↦ hq (Or.inl h)), if_neg (fun h ↦ hq (Or.inl h)),
-    if_neg (fun h ↦ hq (Or.inr (Or.inl h))), if_neg (fun h ↦ hq (Or.inr (Or.inl h))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr h))), if_neg (fun h ↦ hq (Or.inr (Or.inr h)))]
+  rw [ite_eq_right (fun h ↦ hq (Or.inl h)), ite_eq_right (fun h ↦ hq (Or.inl h)),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inl h))), ite_eq_right (fun h ↦ hq (Or.inr (Or.inl h))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr h))), ite_eq_right (fun h ↦ hq (Or.inr (Or.inr h)))]
 
 /-- on the prime loop's region, its label is the master label -/
 theorem labU_labA (u : String → Nat) (L : ALay u) (z y d e q : Nat)
@@ -130,7 +130,7 @@ theorem lin_labA (u : String → Nat) (L : ALay u) (z y q : Nat) (hq : q < u "di
   · obtain ⟨i, hi, rfl⟩ := hb
     rw [FormalRV.QParam.Ex1W.bandOverW_at _ _ _ _ i hi (wire_inj _ _), Nat.zero_testBit]
     unfold labA wire
-    rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
     split_ifs <;> simp
   · rw [FormalRV.QParam.Ex1W.bandOverW_off _ _ _ _ q (fun i hi he ↦ hb ⟨i, hi, he⟩),
       FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hq,
@@ -148,8 +148,8 @@ theorem lout_labA (u : String → Nat) (L : ALay u) (z y s q : Nat) (hs : s < 2 
   · obtain ⟨i, hi, rfl⟩ := hb
     rw [FormalRV.QParam.Ex1W.bandOverW_at _ _ _ _ i hi (wire_inj _ _)]
     unfold labA wire
-    rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩,
-      if_pos ⟨by omega, by omega⟩]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
+      ite_eq_left ⟨by omega, by omega⟩]
     congr 1; omega
   · rw [FormalRV.QParam.Ex1W.bandOverW_off _ _ _ _ q (fun i hi he ↦ hb ⟨i, hi, he⟩),
       FormalRV.Audit.Gidney2025.ScatterBandFramed.spect_at _ _ _ hq,

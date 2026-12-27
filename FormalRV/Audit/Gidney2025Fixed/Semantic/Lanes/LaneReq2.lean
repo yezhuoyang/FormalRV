@@ -53,18 +53,18 @@ theorem ag9 (c : Ctx) (u : String → Nat) (k t : Nat) : Ag S9 (cL c u k t) c :=
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
   simp only [S9, List.mem_cons, List.not_mem_nil, or_false, not_or] at hs
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hs
-  simp only [cL, lookupVar_withVar, if_neg (Ne.symm h1), if_neg (Ne.symm h2), if_neg (Ne.symm h3),
-    if_neg (Ne.symm h4), if_neg (Ne.symm h5), if_neg (Ne.symm h6), if_neg (Ne.symm h7),
-    if_neg (Ne.symm h8), if_neg (Ne.symm h9)]
+  simp only [cL, lookupVar_withVar, ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3),
+    ite_eq_right (Ne.symm h4), ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h6), ite_eq_right (Ne.symm h7),
+    ite_eq_right (Ne.symm h8), ite_eq_right (Ne.symm h9)]
 
 theorem ag8 (c : Ctx) (u : String → Nat) (k t : Nat) :
     Ag S8 (cL c u k t) (c.withVar "i" ((k * (u "P" / u "K") + t : Nat) : ℂ)) := by
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
   simp only [S8, List.mem_cons, List.not_mem_nil, or_false, not_or] at hs
   obtain ⟨h1, h2, h3, h4, h5, h7, h8, h9⟩ := hs
-  simp only [cL, lookupVar_withVar, if_neg (Ne.symm h1), if_neg (Ne.symm h2), if_neg (Ne.symm h3),
-    if_neg (Ne.symm h4), if_neg (Ne.symm h5), if_neg (Ne.symm h7), if_neg (Ne.symm h8),
-    if_neg (Ne.symm h9)]
+  simp only [cL, lookupVar_withVar, ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3),
+    ite_eq_right (Ne.symm h4), ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h7), ite_eq_right (Ne.symm h8),
+    ite_eq_right (Ne.symm h9)]
   rfl
 
 theorem envOK8 : OnePrimeFramed.Subst.envOK gDefs S8 = true := by decide

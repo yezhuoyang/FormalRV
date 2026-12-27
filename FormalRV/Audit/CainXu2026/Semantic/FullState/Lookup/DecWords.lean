@@ -65,8 +65,8 @@ theorem testBit_bitMask (z x m k : Nat) :
     (bitN z x * (2 ^ m - 1)).testBit k = (z.testBit x && decide (k < m)) := by
   unfold bitN
   by_cases h : z.testBit x
-  · rw [if_pos h, Nat.one_mul, Nat.testBit_two_pow_sub_one, h, Bool.true_and]
-  · rw [if_neg h, Nat.zero_mul, Nat.zero_testBit]
+  · rw [ite_eq_left h, Nat.one_mul, Nat.testBit_two_pow_sub_one, h, Bool.true_and]
+  · rw [ite_eq_right h, Nat.zero_mul, Nat.zero_testBit]
     simp [h]
 
 /-! ### The copy band's value -/

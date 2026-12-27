@@ -51,10 +51,10 @@ theorem tcount_leafCopyFrom (sel : Nat) (word : Nat → Nat) (w : Nat) (k : Nat)
                     seq (leafCopyFrom sel word w m) (Gate.CX sel (word m))
                   else leafCopyFrom sel word w m) = 0
     by_cases hb : w.testBit m
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       show tcount (leafCopyFrom sel word w m) + tcount (Gate.CX sel (word m)) = 0
       rw [ih]; rfl
-    · rw [if_neg hb]; exact ih
+    · rw [ite_eq_right hb]; exact ih
 
 /-- The full leaf copy has T-count 0. -/
 theorem tcount_leafCopy (sel : Nat) (word : Nat → Nat) (nWord w : Nat) :
@@ -150,8 +150,8 @@ theorem wellTyped_leafCopyFrom (nWord dim sel : Nat) (word : Nat → Nat) (w : N
               seq (leafCopyFrom sel word w m) (Gate.CX sel (word m))
             else leafCopyFrom sel word w m)
     by_cases hb : w.testBit m
-    · rw [if_pos hb]; exact ⟨ih (by omega), hsel, hword m hm, hne m hm⟩
-    · rw [if_neg hb]; exact ih (by omega)
+    · rw [ite_eq_left hb]; exact ⟨ih (by omega), hsel, hword m hm, hne m hm⟩
+    · rw [ite_eq_right hb]; exact ih (by omega)
 
 /-! ### Tree well-typedness
 

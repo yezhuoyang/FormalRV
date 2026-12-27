@@ -44,9 +44,9 @@ theorem wellTyped_avoids (dim q : Nat) (hq : dim ≤ q) :
 theorem applyNat_avoids (q : Nat) :
     ∀ (g : Gate) (f : Nat → Bool), Avoids q g → Gate.applyNat g f q = f q
   | Gate.I, f, _ => rfl
-  | Gate.X t, f, h => by simp only [Gate.applyNat, update]; rw [if_neg h]
-  | Gate.CX c t, f, h => by simp only [Gate.applyNat, update]; rw [if_neg h.2]
-  | Gate.CCX a b c, f, h => by simp only [Gate.applyNat, update]; rw [if_neg h.2.2]
+  | Gate.X t, f, h => by simp only [Gate.applyNat, update]; rw [ite_eq_right h]
+  | Gate.CX c t, f, h => by simp only [Gate.applyNat, update]; rw [ite_eq_right h.2]
+  | Gate.CCX a b c, f, h => by simp only [Gate.applyNat, update]; rw [ite_eq_right h.2.2]
   | Gate.seq g₁ g₂, f, h => by
       show Gate.applyNat g₂ (Gate.applyNat g₁ f) q = f q
       rw [applyNat_avoids q g₂ _ h.2]; exact applyNat_avoids q g₁ f h.1
@@ -104,12 +104,12 @@ theorem controlGate_applyNat (dim flag anc : Nat) :
       simp only [controlGate, Gate.applyNat]
       cases f flag
       · simp only [Bool.xor_false]; exact update_self f t
-      · simp only [Bool.xor_true, if_true]
+      · simp only [Bool.xor_true, ite_true]
   | Gate.CX c t, _, _, _, _, f, _ => by
       simp only [controlGate, Gate.applyNat]
       cases f flag
       · simp only [Bool.false_and, Bool.xor_false]; exact update_self f t
-      · simp only [Bool.true_and, if_true]
+      · simp only [Bool.true_and, ite_true]
   | Gate.CCX a b t, hwt, hfa, haa, hne, f, hanc => by
       obtain ⟨_, _, _, hab, hat, hbt⟩ := hwt
       obtain ⟨hfla, hflb, hflt⟩ := hfa
@@ -133,8 +133,8 @@ theorem controlGate_applyNat (dim flag anc : Nat) :
       show Gate.applyNat (controlGate flag anc g₂) (Gate.applyNat (controlGate flag anc g₁) f)
         = if f flag then Gate.applyNat g₂ (Gate.applyNat g₁ f) else f
       by_cases hff : f flag
-      · rw [hIH1, if_pos hff, hIH2, hflag1, if_pos hff, if_pos hff]
-      · rw [hIH1, if_neg hff, hIH2f, if_neg hff, if_neg hff]
+      · rw [hIH1, ite_eq_left hff, hIH2, hflag1, ite_eq_left hff, ite_eq_left hff]
+      · rw [hIH1, ite_eq_right hff, hIH2f, ite_eq_right hff, ite_eq_right hff]
 
 /-- **`controlGate` is well-typed** at the same `dim`. -/
 theorem controlGate_wellTyped (dim flag anc : Nat) (hflag : flag < dim) (hanc : anc < dim) :

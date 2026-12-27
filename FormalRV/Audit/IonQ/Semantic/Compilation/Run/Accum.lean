@@ -89,11 +89,11 @@ theorem acc_inv (sg w rr X Y : Nat) :
   have hY := Nat.mod_lt Y hP
   unfold accVal
   by_cases h0 : sg = 0
-  · rw [if_pos h0, if_neg (by omega)]
+  · rw [ite_eq_left h0, ite_eq_right (by omega)]
     unfold cmplN
     rw [key_mod _ _ _ hP, Nat.mod_eq_of_lt (by omega)]
     omega
-  · rw [if_neg h0, if_pos (by omega)]
+  · rw [ite_eq_right h0, ite_eq_left (by omega)]
     unfold cmplN
     rw [key_mod _ _ _ hP, Nat.mod_eq_of_lt (a := 2 ^ (w + rr) - 1 - Y % 2 ^ (w + rr)) (by omega)]
     omega
@@ -221,10 +221,10 @@ theorem accIte_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (e : GExpr) (sg : 
   rw [exec_ite, hp]
   unfold accVal
   by_cases hz : sg = 0
-  · rw [if_pos (by simp [hz]), if_pos hz]
+  · rw [ite_eq_left (by simp [hz]), ite_eq_left hz]
     exact padAdd_run ae dim tape d env W a0 x0 w rr sA tW cB zB cb h0 hx0 hn lay X Y s hs hX hY
       hC hZ hR
-  · rw [if_neg (by simp [hz]), if_neg hz]
+  · rw [ite_eq_right (by simp [hz]), ite_eq_right hz]
     exact padSub_run ae dim tape d env W a1 a2 a3 x1 x2 x3 w rr sA tW cB zB cb h1 hW1 h2 hx2 h3
       hW3 hn lay X Y s hs hX hY hC hZ hR
 

@@ -76,7 +76,7 @@ theorem label_spect (v : String → Nat) (t : Nat → Nat) (p : Index) (q : Nat)
     (ht : ∀ i < v "n", q ≠ v "tBase" + v "tStride" * i) :
     label v t p q = p.1.testBit q := by
   rw [label, writeBits_stride_off _ _ _ _ _ _ ht, writeBits_stride_off _ _ _ _ _ _ hc,
-    writeBits_range, if_pos hq]
+    writeBits_range, ite_eq_left hq]
 
 theorem packed_lt (n x y : Nat) (hx : x < 2 ^ n) (hy : y < 2 ^ n) :
     x + 2 ^ n * y < 2 ^ (2 * n) := by

@@ -93,7 +93,7 @@ theorem Invariant.write (valid : Invariant env ctx base state cursor)
     ?_, valid.reserved⟩
   have pushed := valid.records.push (entry := .scalar entry) (taken := fun _ _ ↦ taken) executes
   cases taken <;> simpa only [State.write, RecordFamilies.writes, SymbolicRecordLookup.writes,
-    Bool.false_eq_true, if_false, if_true, RecordLedger.apply, List.foldr_cons, List.foldr_nil,
+    Bool.false_eq_true, ite_false, ite_true, RecordLedger.apply, List.foldr_cons, List.foldr_nil,
     Cursor.write] using pushed
 
 theorem Invariant.writeFamily (valid : Invariant env ctx base state cursor)

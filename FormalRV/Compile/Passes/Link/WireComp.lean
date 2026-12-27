@@ -78,19 +78,19 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
   simp only [Wiring.view, Equiv.apply_symm_apply]
   by_cases hx : (Wiring.comp η ω).ZeroOK (bits i) ∧ (Wiring.comp η ω).ZeroOK (bits j)
   swap
-  · rw [if_neg hx]
+  · rw [ite_eq_right hx]
     split
     · rename_i hy
       refine Finset.sum_eq_zero fun a ha ↦ ?_
       have hd := (Finset.mem_filter.mp ha).2
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨h1, h2⟩
       exact hx ⟨(hz _).mpr ⟨hy.1, ((hin _ a hd).mp h1).1⟩,
         (hz _).mpr ⟨hy.2, ((hin _ a hd).mp h2).1⟩⟩
     · rfl
   · have hi := (hz _).mp hx.1
     have hj := (hz _).mp hx.2
-    rw [if_pos hx, if_pos ⟨hi.1, hj.1⟩]
+    rw [ite_eq_left hx, ite_eq_left ⟨hi.1, hj.1⟩]
     have hcond : ∀ a, η.DeadOK a → ((ω.ZeroOK (η.lift (bits i) a) ∧ ω.ZeroOK (η.lift (bits j) a)) ↔
         ∀ w, ¬ ω.Live w → a w = 0) := fun a ha ↦ by
       rw [hin _ a ha, hin _ a ha]
@@ -119,18 +119,18 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
       simpa [Wiring.lift, h1] using hp.1.1 w (by simp [h2])
     · intro c hc
       simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      refine ⟨⟨fun w hw ↦ ?_, fun w hl ↦ dif_neg hl⟩, fun e he ↦ ?_⟩
+      refine ⟨⟨fun w hw ↦ ?_, fun w hl ↦ dite_eq_right hl⟩, fun e he ↦ ?_⟩
       · by_cases hl : ω.Live w
-        · refine (dif_pos hl).trans (hc _ ?_)
+        · refine (dite_eq_left hl).trans (hc _ ?_)
           simp only [Wiring.comp, hl.choose_spec, Option.bind_some, hw]
-        · exact dif_neg hl
-      · exact if_neg fun h ↦ by simp [h] at he
+        · exact dite_eq_right hl
+      · exact ite_eq_right fun h ↦ by simp [h] at he
     · rintro ⟨a, b⟩ hp
       simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and] at hp
       refine Prod.ext (funext fun w ↦ ?_) (funext fun e ↦ ?_)
       · by_cases hl : ω.Live w
-        · simp only [dif_pos hl, Wiring.lift, hl.choose_spec]
-        · simp only [dif_neg hl]; exact (hp.1.2 w hl).symm
+        · simp only [dite_eq_left hl, Wiring.lift, hl.choose_spec]
+        · simp only [dite_eq_right hl]; exact (hp.1.2 w hl).symm
       · cases he : ω.src e with
         | none => simp [Wiring.lift, he]
         | some w => simpa [he] using (hp.2 e (by simp [he])).symm
@@ -140,7 +140,7 @@ theorem view_comp (η : Wiring k m) (ω : Wiring m m2)
       | none => simp [Wiring.lift, he]
       | some w =>
         have hl : ω.Live w := ⟨e, he⟩
-        simp only [Wiring.lift, he, dif_pos hl]
+        simp only [Wiring.lift, he, dite_eq_left hl]
         rw [ω.inj _ _ _ hl.choose_spec he]
     · rintro ⟨a, b⟩ _; rfl
 

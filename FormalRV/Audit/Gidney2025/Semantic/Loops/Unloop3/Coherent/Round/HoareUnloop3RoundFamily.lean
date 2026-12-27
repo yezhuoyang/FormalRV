@@ -148,18 +148,18 @@ theorem lab3_eq (q : Nat) (hq : q < v "dim") :
   have hrh := L.res_help2
   by_cases c1 : ∃ k < v "ell" + 1, q = v "resBase" + 1 + 3 * k
   · obtain ⟨k, hk, rfl⟩ := c1
-    rw [if_pos ⟨k, hk, rfl⟩, piS_res v hT h _ k hk,
+    rw [ite_eq_left ⟨k, hk, rfl⟩, piS_res v hT h _ k hk,
       lab1_rail v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres k hk]
     congr 1; omega
-  rw [if_neg c1]
+  rw [ite_eq_right c1]
   by_cases c2 : ∃ k < v "ell" + 1, q = v "helpBase" + 1 + 3 * k
   · obtain ⟨k, hk, rfl⟩ := c2
-    rw [if_pos ⟨k, hk, rfl⟩, piS_help v hT h _ k hk,
+    rw [ite_eq_left ⟨k, hk, rfl⟩, piS_help v hT h _ k hk,
       lab1_off v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres _ (by omega)
         (fun i hi ↦ by omega),
       hres k (by have := (RWn_ge v).2; omega)]
     congr 1; omega
-  rw [if_neg c2]
+  rw [ite_eq_right c2]
   push Not at c1 c2
   rw [piS_off v hT h _ q hq c1 c2,
     lab1_off v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres q hq c2]
@@ -174,7 +174,7 @@ theorem lab3_xW : xW (vbOf v ms) (piS v (piA v tanf f)) = x := by
   intro t ht
   dsimp only
   rw [lab3_eq v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres _ (by omega),
-    if_neg (by push Not; intro k hk; omega), if_neg (by push Not; intro k hk; omega)]
+    ite_eq_right (by push Not; intro k hk; omega), ite_eq_right (by push Not; intro k hk; omega)]
 
 theorem lab3_rW : rW (vbOf v ms) (piS v (piA v tanf f)) = old := by
   have hh := h.all
@@ -190,8 +190,8 @@ theorem lab3_rW : rW (vbOf v ms) (piS v (piA v tanf f)) = old := by
   dsimp only
   rw [lab3_eq v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres _ (by omega)]
   by_cases c1 : ∃ k < v "ell" + 1, v "resBase" + 1 + 3 * t = v "resBase" + 1 + 3 * k
-  · rw [if_pos c1]; congr 1; omega
-  rw [if_neg c1, if_neg (by push Not; intro k hk; omega),
+  · rw [ite_eq_left c1]; congr 1; omega
+  rw [ite_eq_right c1, ite_eq_right (by push Not; intro k hk; omega),
     hres t (by have := (RWn_ge v).1; omega)]
   push Not at c1
   have ht' : v "ell" + 1 ≤ t := by

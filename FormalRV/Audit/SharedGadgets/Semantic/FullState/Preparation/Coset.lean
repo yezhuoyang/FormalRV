@@ -63,8 +63,8 @@ theorem coset_branch {bits cm reg acc add : Nat} (hra : reg + bits ≤ acc)
     simp only [testBit_getRegN, testBit_setRegN, Nat.testBit_mod_two_pow]
     by_cases hj : j < bits
     · by_cases hjc : j < cm
-      · rw [if_pos (show reg ≤ reg + j ∧ reg + j < reg + cm by omega), Nat.add_sub_cancel_left]
-      · rw [if_neg (show ¬(reg ≤ reg + j ∧ reg + j < reg + cm) by omega)]
+      · rw [ite_eq_left (show reg ≤ reg + j ∧ reg + j < reg + cm by omega), Nat.add_sub_cancel_left]
+      · rw [ite_eq_right (show ¬(reg ≤ reg + j ∧ reg + j < reg + cm) by omega)]
         have hP0 : P.testBit (reg + j) = false := by
           have := congrArg (fun w ↦ Nat.testBit w j) hr
           simp only [testBit_getRegN, decide_eq_true hj, Bool.true_and, Nat.zero_testBit] at this

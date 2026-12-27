@@ -161,7 +161,7 @@ theorem upp_row_lib
       (.prCmp (.one .c (.var "i")) (.lit 1) .eq (.div (.lit 1) (.lit 2)))
     simp only [OutcomesOnData]
     intro w hw
-    simp only [Band.wires, beq_self_eq_true, if_true, List.mem_singleton] at hw
+    simp only [Band.wires, beq_self_eq_true, ite_true, List.mem_singleton] at hw
     have hrbc : (bctx c i α).recBase = cb := hrb
     rw [hw, hrbc, evalF_var_any, bctx_i, toN_natCast]
     have := hpre.2.2.2
@@ -300,7 +300,7 @@ theorem unl_row_lib
     rw [ho, GEFullStatePilot.unl_outcomes]
     simp only [OutcomesOnData]
     intro w hw
-    simp only [Band.wires, beq_self_eq_true, if_true, List.mem_singleton] at hw
+    simp only [Band.wires, beq_self_eq_true, ite_true, List.mem_singleton] at hw
     have hrbc : (bctx c i α).recBase = cb := hrb
     rw [hw, hrbc, evalF_var_any, bctx_i, toN_natCast]
     have h1 := hpre.2.2.2.2.2.1

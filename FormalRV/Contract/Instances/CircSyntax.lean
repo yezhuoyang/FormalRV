@@ -341,11 +341,11 @@ theorem mem_wires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c : GExp
   · rintro (hw | ⟨k, hk, hw⟩)
     · exact Or.inl hw
     · by_cases hq : q.eval ((v, k) :: env) aenv = true
-      · rw [if_pos hq, List.mem_cons] at hw; exact Or.inr ⟨k, hk, hq, hw⟩
-      · rw [if_neg hq] at hw; simp at hw
+      · rw [ite_eq_left hq, List.mem_cons] at hw; exact Or.inr ⟨k, hk, hq, hw⟩
+      · rw [ite_eq_right hq] at hw; simp at hw
   · rintro (hw | ⟨k, hk, hq, hw⟩)
     · exact Or.inl hw
-    · exact Or.inr ⟨k, hk, by rw [if_pos hq, List.mem_cons]; exact hw⟩
+    · exact Or.inr ⟨k, hk, by rw [ite_eq_left hq, List.mem_cons]; exact hw⟩
 
 /-! ### `writeWires` — the same inversions, for the target-only footprint
 
@@ -398,10 +398,10 @@ theorem mem_writeWires_cifPar (env : VarEnv) (aenv : ArrEnv) (v : String) (n c :
   constructor
   · rintro ⟨k, hk, hw⟩
     by_cases hq : q.eval ((v, k) :: env) aenv = true
-    · rw [if_pos hq] at hw; exact ⟨k, hk, hq, hw⟩
-    · rw [if_neg hq] at hw; simp at hw
+    · rw [ite_eq_left hq] at hw; exact ⟨k, hk, hq, hw⟩
+    · rw [ite_eq_right hq] at hw; simp at hw
   · rintro ⟨k, hk, hq, hw⟩
-    exact ⟨k, hk, by rw [if_pos hq]; exact hw⟩
+    exact ⟨k, hk, by rw [ite_eq_left hq]; exact hw⟩
 
 /-! ### `WritesAbove` — a half-space bound on the driven wires
 
@@ -730,7 +730,7 @@ theorem instantiate_call (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : 
     Circ.instantiate genv aenv (fuel + 1) env (.call n args MapExpr.idM)
       = Circ.instantiate genv aenv fuel env
           (g.body.substE (g.params.zip (args.map (fun (e : GExpr) => GExpr.lit (e.eval env aenv))))) := by
-  simp only [Circ.instantiate, hr, Bool.false_eq_true, if_false, hg]
+  simp only [Circ.instantiate, hr, Bool.false_eq_true, ite_false, hg]
   rfl
 
 theorem instantiate_ite_pos (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
@@ -738,14 +738,14 @@ theorem instantiate_ite_pos (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env
     Circ.instantiate genv aenv (fuel + 1) env (.ite p a b)
       = Circ.instantiate genv aenv fuel env a := by
   show (if p.eval env aenv then _ else _) = _
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 theorem instantiate_ite_neg (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
     (p : GPred) (a b : Circ) (h : ¬ (p.eval env aenv = true)) :
     Circ.instantiate genv aenv (fuel + 1) env (.ite p a b)
       = Circ.instantiate genv aenv fuel env b := by
   show (if p.eval env aenv then _ else _) = _
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 theorem instantiate_X (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (q : GExpr) :
     Circ.instantiate genv aenv (fuel + 1) env (.X q) = .X (.lit (q.eval env aenv)) := rfl
@@ -860,10 +860,10 @@ theorem confinedIn_ite (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat → Prop)
   intro w hw
   by_cases h : pe.eval env aenv = true
   · rw [show (Circ.ite pe a b).wires env aenv = a.wires env aenv from by
-          simp only [Circ.wires]; rw [if_pos h]] at hw
+          simp only [Circ.wires]; rw [ite_eq_left h]] at hw
     exact ha w hw
   · rw [show (Circ.ite pe a b).wires env aenv = b.wires env aenv from by
-          simp only [Circ.wires]; rw [if_neg h]] at hw
+          simp only [Circ.wires]; rw [ite_eq_right h]] at hw
     exact hb w hw
 
 theorem confinedIn_cif (env : VarEnv) (aenv : ArrEnv) (S : Cfg → Nat → Prop) (c : Cfg)

@@ -359,7 +359,7 @@ theorem mcz_chain_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : 
           ⨾ Circ.callRev "andChain"
               [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
         (Circ.CZ (.lit 0) (.lit 1)))).toBaseCom aenv dim envL off) = _
-    rw [FormalRV.QParam.elab_ite, if_pos hbr]
+    rw [FormalRV.QParam.elab_ite, ite_eq_left hbr]
     show ((elabAt groverGenv aenv (fu + 5 + 1 + 1) env
       (Circ.call "andChain" [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM
         ⨾ Circ.ctrl (((GExpr.lit (ancE.eval env aenv)).add
@@ -404,7 +404,7 @@ theorem mcz_cz_arm {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (fu off : Nat
           ⨾ Circ.callRev "andChain"
               [.lit (nE.eval env aenv), .lit (ancE.eval env aenv)] MapExpr.idM)
         (Circ.CZ (.lit 0) (.lit 1)))).toBaseCom aenv dim envL off) = _
-    rw [FormalRV.QParam.elab_ite, if_neg hbr]
+    rw [FormalRV.QParam.elab_ite, ite_eq_right hbr]
     exact kick_lowered_eq (dim := dim) aenv env envL (fu + 5) off (GExpr.lit 0) (GExpr.lit 1)
 
 def gDirty : Nat → Bool
@@ -457,7 +457,7 @@ theorem mcz_masked_body_is_not_a_MidSpec (dim : Nat) (hdim : 4 < dim) :
     intro i hi
     interval_cases i <;> rfl
   have hmid := hMid (FormalRV.Examples.Grover.Spec.L1.maskPerm 0 (fun _ => false) 3 gDirty)
-  rw [if_pos hband, hact, neg_one_zsmul] at hmid
+  rw [ite_eq_left hband, hact, neg_one_zsmul] at hmid
   have h2 : (2 : ℂ) • f_to_vec dim
       (FormalRV.Examples.Grover.Spec.L1.maskPerm 0 (fun _ => false) 3 gDirty) = 0 := by
     rw [two_smul]
@@ -523,11 +523,11 @@ theorem conjUpto_maskPerm_all_zero (base n : Nat) (h2 : 2 ≤ n) (g : Nat → Bo
   · intro hc i hi
     have hb := hc i hi
     simp only [maskPerm] at hb
-    rw [if_pos ⟨by omega, by omega, trivial⟩] at hb
+    rw [ite_eq_left ⟨by omega, by omega, trivial⟩] at hb
     simpa using hb
   · intro hc i hi
     simp only [maskPerm]
-    rw [if_pos ⟨by omega, by omega, trivial⟩, hc i hi]
+    rw [ite_eq_left ⟨by omega, by omega, trivial⟩, hc i hi]
     rfl
 
 /-! ## §M2. `MidSpec`, restricted to the labels the diffusion actually feeds it -/
@@ -557,10 +557,10 @@ theorem midSpecOffBandZero_of_basisAct {dim base n : Nat} {M : Square dim}
   have hgv : M * f_to_vec dim g = signFlip mark g • f_to_vec dim g := h g
   rw [hgv]
   by_cases hmk : mark g = true
-  · rw [show signFlip mark g = (-1 : ℂ) from by simp [signFlip, hmk], if_pos ((hm g hg).mp hmk)]
+  · rw [show signFlip mark g = (-1 : ℂ) from by simp [signFlip, hmk], ite_eq_left ((hm g hg).mp hmk)]
     simp
   · rw [show signFlip mark g = (1 : ℂ) from by simp [signFlip, hmk],
-      if_neg (fun hc => hmk ((hm g hg).mpr hc))]
+      ite_eq_right (fun hc => hmk ((hm g hg).mpr hc))]
     simp
 
 /-! ## §M3. The diffusion half, replayed against the restricted spec
@@ -579,18 +579,18 @@ theorem mid_on_bandSpan_clean (dim base n : Nat) (Dmid : Square dim)
       ((if y = 0 then (2 : ℂ) * c 0 else 0) • f_to_vec dim (bandAssign base n y))
       = ((2 : ℂ) * c 0) • f_to_vec dim (bandAssign base n 0) := by
     rw [Finset.sum_eq_single 0]
-    · rw [if_pos rfl]
-    · intro b _ hne; rw [if_neg hne, zero_smul]
+    · rw [ite_eq_left rfl]
+    · intro b _ hne; rw [ite_eq_right hne, zero_smul]
     · intro h; exact absurd (Finset.mem_range.mpr hpos) h
   rw [Matrix.mul_sum, ← hone, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl (fun y hy => ?_)
   rw [Matrix.mul_smul, hDmid _ (bandAssign_off_band_zero base n y)]
   by_cases hy0 : y = 0
   · subst hy0
-    rw [if_pos ((bandZero_iff base n 0 hpos).mpr rfl), if_pos rfl]
+    rw [ite_eq_left ((bandZero_iff base n 0 hpos).mpr rfl), ite_eq_left rfl]
     module
-  · rw [if_neg (fun hcon => hy0 ((bandZero_iff base n y (Finset.mem_range.mp hy)).mp hcon)),
-      if_neg hy0]
+  · rw [ite_eq_right (fun hcon => hy0 ((bandZero_iff base n y (Finset.mem_range.mp hy)).mp hcon)),
+      ite_eq_right hy0]
     module
 
 theorem diffusion_from_bandSpan_clean (dim base n : Nat) (hfit : base + n ≤ dim)
@@ -702,7 +702,7 @@ theorem midSpecOffBandZero_of_masked_gadget {dim base anc n : Nat}
       maskPerm base (fun _ => false) n g (base + anc + j) = false := by
     intro j hj
     simp only [maskPerm]
-    rw [if_neg (fun hcon => absurd hcon.2.1 (by omega))]
+    rw [ite_eq_right (fun hcon => absurd hcon.2.1 (by omega))]
     exact hg _ (fun hcon => absurd hcon.2 (by omega))
   show mark (maskPerm base (fun _ => false) n g) = true ↔ _
   rw [hmark _ hclean, conjUpto_maskPerm_all_zero base n h2 g]
@@ -757,7 +757,7 @@ theorem mcz_masked_marks_exactly_one {base anc n : Nat} {mark : (Nat → Bool) �
       maskPerm base (Nat.testBit s) n (bandAssign base n x) (base + anc + j) = false := by
     intro j hj
     simp only [maskPerm]
-    rw [if_neg (fun hcon => absurd hcon.2.1 (by omega))]
+    rw [ite_eq_right (fun hcon => absurd hcon.2.1 (by omega))]
     exact bandAssign_off_band_zero base n x _ (fun hcon => absurd hcon.2 (by omega))
   rw [hmark _ hclean, conjUpto_band_iff base n h2]
   exact masked_marks_exactly_one base n s x hs hx
@@ -815,8 +815,8 @@ theorem grover_iterate_mcz_forall_n (hBS : BandSpan) {dim : Nat} (aenv : ArrEnv)
     have hone := mcz_masked_marks_exactly_one (base := base) (anc := ancE.eval env aenv)
       h2 hna hmark s y hs (Finset.mem_range.mp hy)
     by_cases hyy : y = s
-    · rw [if_pos (hone.mpr hyy), if_pos hyy]
-    · rw [if_neg (fun hc => hyy (hone.mp hc)), if_neg hyy]
+    · rw [ite_eq_left (hone.mpr hyy), ite_eq_left hyy]
+    · rw [ite_eq_right (fun hc => hyy (hone.mp hc)), ite_eq_right hyy]
   refine superOf_congr _ _ _ _ (fun x hx => ?_)
   simp only [Finset.sum_congr rfl hsum, hsum x hx]
 
@@ -861,7 +861,7 @@ theorem control_restriction_is_strict (dim : Nat) (hdim : 4 < dim) :
   have hclean : ∀ j, j ≤ 0 → maskPerm 0 (fun _ => false) 3 g (0 + 4 + j) = false := by
     intro j hj
     simp only [maskPerm]
-    rw [if_neg (fun hcon => absurd hcon.2.1 (by omega))]
+    rw [ite_eq_right (fun hcon => absurd hcon.2.1 (by omega))]
     exact hg _ (fun hcon => absurd hcon.2 (by omega))
   show mczMark 0 4 0 (maskPerm 0 (fun _ => false) 3 g) = true ↔ _
   rw [mczMark_eq_conjUpto 0 4 0 (by omega) _ hclean]
@@ -877,7 +877,7 @@ theorem control_midSpecOffBandZero_not_identity (dim base n : Nat) :
     intro i hi
     rw [bandAssign_band_bit base n 0 i hi, Nat.zero_testBit]
   have hz := h (bandAssign base n 0) (bandAssign_off_band_zero base n 0)
-  rw [Matrix.one_mul, if_pos hband, neg_one_zsmul] at hz
+  rw [Matrix.one_mul, ite_eq_left hband, neg_one_zsmul] at hz
   have h2 : (2 : ℂ) • f_to_vec dim (bandAssign base n 0) = 0 := by
     rw [two_smul]
     nth_rewrite 2 [hz]

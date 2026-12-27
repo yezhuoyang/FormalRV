@@ -165,7 +165,7 @@ theorem correct_histories (d : Lowered cfg depth serial before source output)
           · simp only [tree]
             rw [selected_spine env serial index _ _ _ count]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              if_true, chosen] using replay
+              ite_true, chosen] using replay
           · intro c member
             exact equivalent.scoped_sparse (ScopedChoiceContext.left_return
               (validAfter c member) leftPorts leftRecords rightOrder.2.2.2)
@@ -196,7 +196,7 @@ theorem correct_histories (d : Lowered cfg depth serial before source output)
           · simp only [tree]
             rw [selected_spine env serial index _ _ _ count]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              Bool.false_eq_true, if_false, chosen] using replay
+              Bool.false_eq_true, ite_false, chosen] using replay
           · intro c member
             exact equivalent.scoped_sparse
               (ScopedChoiceContext.right_return (validAfter c member) rightPorts rightRecords)

@@ -180,9 +180,9 @@ theorem complAt_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
       rcases hcase with hv | hv | hv | hv
       · seg_read [hg3]
       · seg_read [hg3]
-        rw [testBit_complVal, if_pos (by omega)]
+        rw [testBit_complVal, ite_eq_left (by omega)]
       · seg_read [hg3, hg2, hg1]
-        rw [testBit_complVal, if_neg (by omega)]
+        rw [testBit_complVal, ite_eq_right (by omega)]
       · seg_read [hg3, hg2, hg1]
   -- the run, statement by statement
   rw [exec_seq]

@@ -61,7 +61,7 @@ theorem amplitude_fiber (c : Ctx) (dim bits m : Nat) {I : Type} (S : Finset I)
     amplitude (reading c (fiberAmp dim S a canon) m) dim k =
       ∑ i ∈ S.filter (fun i ↦ canon i = k), a i := by
   change (reading c (fiberAmp dim S a canon) m).lookupAmp "α" (encode dim k) = _
-  simp only [reading, Ctx.lookupAmp, List.find?_cons, beq_self_eq_true, if_true,
+  simp only [reading, Ctx.lookupAmp, List.find?_cons, beq_self_eq_true, ite_true,
     Option.map_some, Option.getD_some]
   exact fiber_encode dim bits S a canon hcan k hk
 
@@ -84,7 +84,7 @@ theorem prepared_input (F : Nat) (c : Ctx) (v : String → Nat)
     a _ (inputLabel v) canon hcan (fun _ _ ↦ rfl)]
   apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro k hk
-  simp only [coeff, Bool.false_eq_true, if_false, mul_one]
+  simp only [coeff, Bool.false_eq_true, ite_false, mul_one]
   exact amplitude_fiber c _ _ m S a canon hcan k hk
 
 theorem prepared_output (F : Nat) (c : Ctx) (v : String → Nat)

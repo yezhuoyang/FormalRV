@@ -80,7 +80,7 @@ theorem writeCell_superOf {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → �
       superOf dim S α (fun x ↦ update (F x) r b) := by
   refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_map dim S α F _ (fun f ↦ update f r b) (fun x hx y hy ↦ ?_)
   rw [writeCell_pair_clean dim q r hq hr _ _ (hFr x hx) (hFr y hy), hFq x hx, hFq y hy,
-    if_pos rfl, one_smul]
+    ite_eq_left rfl, one_smul]
 
 /-! ### the kickback cells -/
 
@@ -275,9 +275,9 @@ theorem amp_split (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x : Nat)
   obtain ⟨hP1, hP2⟩ := P_split Q u hu x hx
   constructor
   · unfold preAmp kickWord
-    rw [testBit_low_top _ _ hx, if_neg Bool.false_ne_true, Nat.cast_zero, ω_zero, one_mul]
+    rw [testBit_low_top _ _ hx, ite_eq_right Bool.false_ne_true, Nat.cast_zero, ω_zero, one_mul]
   · unfold preAmp kickWord amp
-    rw [testBit_top _ _ hx, if_pos rfl, hP2, hP1]
+    rw [testBit_top _ _ hx, ite_eq_left rfl, hP2, hP1]
     have : ω Q (a Q u) * ω Q (-((term Q u + P Q (u + 1) x : ℕ) : ℤ) - k) =
         (if Q.r.testBit u then (-1 : ℂ) else 1) * ω Q (-(P Q (u + 1) x : ℤ) - k) := by
       rw [← ω_sign Q (by omega) (Q.r.testBit u), ← ω_add, ← ω_add]
@@ -326,15 +326,15 @@ theorem H_pair (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (x : Nat)
     update_stage_lo Q G u hu x k hx, update_stage_lo Q G u hu x k hx,
     update_stage_hi Q G u hu x k hx, update_stage_hi Q G u hu x k hx,
     amp_succ Q u hu x k (P_split Q u hu x hx).1, H_combine]
-  rw [if_neg Bool.false_ne_true, if_pos rfl]
+  rw [ite_eq_right Bool.false_ne_true, ite_eq_left rfl]
   cases hb : Q.r.testBit u
   · have hv := update_stage_self Q G u hu x k hx
     rw [hb] at hv
-    rw [if_neg Bool.false_ne_true, hv]
+    rw [ite_eq_right Bool.false_ne_true, hv]
     module
   · have hv := update_stage_self Q G u hu x k hx
     rw [hb] at hv
-    rw [if_pos rfl, hv]
+    rw [ite_eq_left rfl, hv]
     module
 
 theorem H_vec (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) :

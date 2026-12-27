@@ -265,7 +265,7 @@ theorem coef_val (F : Nat) :
                 * SExpr.evalF de (F + 3) cc (((SExpr.app "rev" [zcE, .var "wExp"]).mul valE).neg)
                 / SExpr.evalF de (F + 3) cc ((SExpr.lit 2).pow (iqrLAD.add (.var "wExp"))))) from by
         conv_lhs => rw [SExpr.evalF]]
-    rw [hN2, hK, if_neg hne, ph]
+    rw [hN2, hK, ite_eq_right hne, ph]
     congr 1
     push_cast
     ring
@@ -368,7 +368,7 @@ theorem fullKet2_toVecF (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
     (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (evalF_lit_any _ _ _ _)
-    (valN_var _ _ _ _ _ hd'), if_pos (by omega), Nat.sub_zero]
+    (valN_var _ _ _ _ _ hd'), ite_eq_left (by omega), Nat.sub_zero]
 
 theorem iqr_req {de : DefEnv} {fu : Nat} {c : Ctx} {dim w E m nA : Nat}
     (h : IQRParamsAt c w E m nA) (hd : c.lookupVar "dim" = (dim : ℂ))

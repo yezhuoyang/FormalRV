@@ -97,13 +97,13 @@ theorem round_measures (P : Matrix n n ℂ) :
 
 theorem proj_idem (P : Matrix n n ℂ) (h : P * P = 1) (s : Bool) :
     proj s P * proj s P = proj s P := by
-  cases s <;> simp only [proj, Bool.false_eq_true, if_false, if_true, smul_mul_smul_comm,
+  cases s <;> simp only [proj, Bool.false_eq_true, ite_false, ite_true, smul_mul_smul_comm,
     add_mul, mul_add, sub_mul, mul_sub, h, one_mul, mul_one] <;>
     ext i j <;> simp [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply] <;> ring
 
 theorem proj_orth (P : Matrix n n ℂ) (h : P * P = 1) :
     proj false P * proj true P = 0 := by
-  simp only [proj, Bool.false_eq_true, if_false, if_true, smul_mul_smul_comm, add_mul, mul_sub,
+  simp only [proj, Bool.false_eq_true, ite_false, ite_true, smul_mul_smul_comm, add_mul, mul_sub,
     h, one_mul, mul_one]
   ext i j; simp [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply]; ring
 

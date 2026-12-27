@@ -179,7 +179,7 @@ theorem dict_embed_of_not_placed {o : GExpr} {b : Circ} (hne : ∀ g as, b ≠ .
   cases b with
   | call g as m =>
       have hm : m ≠ .idM := fun h => hne g as (by rw [h])
-      simp only [dict, hm, if_false]
+      simp only [dict, hm, ite_false]
   | _ => rfl
 
 /-- Every derivation is computed by `dict`. -/
@@ -229,10 +229,10 @@ theorem Dict_of_dict : ∀ {c : Circ} {R : RotIR}, dict c = some R → Dict c R 
       | call g as m =>
           by_cases hm : m = .idM
           · subst hm
-            simp only [dict, if_true, Option.some.injEq] at h
+            simp only [dict, ite_true, Option.some.injEq] at h
             subst h
             exact .placedCall o g as
-          · simp only [dict, hm, if_false, Option.map_eq_some_iff] at h
+          · simp only [dict, hm, ite_false, Option.map_eq_some_iff] at h
             obtain ⟨B, hb, rfl⟩ := h
             exact .embed (ih hb) (by intro g' as' he; cases he; exact hm rfl)
       | _ =>
@@ -424,7 +424,7 @@ def select (r : RotSym) : Tmpl :=
 theorem Select_select (r : RotSym) : Select r (select r) := by
   unfold select
   by_cases hc : closedE r.exp = true
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     generalize hn : r.exp.eval [] [] = n
     match n, hn with
     | 0, hn => exact .phase hc hn
@@ -432,7 +432,7 @@ theorem Select_select (r : RotSym) : Select r (select r) := by
     | 2, hn => exact .quarter hc hn
     | 3, hn => exact .inject hc hn
     | n + 4, hn => exact .synthDeep hc (by omega)
-  · rw [if_neg hc]
+  · rw [ite_eq_right hc]
     exact .synthOpen (by simpa using hc)
 
 theorem Select.deterministic {r : RotSym} {t : Tmpl} (h : Select r t) : t = select r := by
@@ -442,7 +442,7 @@ theorem Select.deterministic {r : RotSym} {t : Tmpl} (h : Select r t) : t = sele
   | quarter hc h => simp [select, hc, h]
   | inject hc h => simp [select, hc, h]
   | synthDeep hc h =>
-      simp only [select, hc, if_true]
+      simp only [select, hc, ite_true]
       obtain ⟨n, hn⟩ : ∃ n, r.exp.eval [] [] = n + 4 := ⟨r.exp.eval [] [] - 4, by omega⟩
       rw [hn]
       split <;> first | rfl | omega
@@ -666,7 +666,7 @@ theorem selectRunF_false (d : PauliAlgebra.DistinctWires) :
   | n + 1, r :: rs, h => by
       have ih := selectRunF_false d n rs (by simp at h; omega)
       simp only [selectRunF] at ih
-      simp only [selectRunF, selectRunR, TofForm.window, TofForm.cat, Bool.false_eq_true, if_false,
+      simp only [selectRunF, selectRunR, TofForm.window, TofForm.cat, Bool.false_eq_true, ite_false,
         List.map_cons, ih]
 
 /-- Without the options, `selectRun` is the per-rotation map. -/

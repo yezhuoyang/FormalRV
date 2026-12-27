@@ -42,13 +42,13 @@ theorem input_exact (F : Nat) (c : Ctx) (v : String → Nat)
   have vv (n : String) := valN_var gDefs F c n (v n) (hv n)
   simp only [basisOf, wires_range_q _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "dim"),
     Nat.sub_zero, valN_toN (vv "z"), HoareConstAddCoherent.writeBits_ite1, Nat.zero_add]
-  rw [if_pos (show 0 ≤ q ∧ q < v "dim" from ⟨Nat.zero_le _, hq⟩), hz,
+  rw [ite_eq_left (show 0 ≤ q ∧ q < v "dim" from ⟨Nat.zero_le _, hq⟩), hz,
     testBit_bitWord f (v "dim") q hq]
 
 theorem retained_subset (v : String → Nat) (x y ad b : Nat) :
     ∀ p ∈ state v false x y ad b, p ∈ state v true x y ad b := by
   intro p hp
-  simp only [state, Bool.false_eq_true, if_false, if_true, List.append_nil,
+  simp only [state, Bool.false_eq_true, ite_false, ite_true, List.append_nil,
     List.mem_append] at hp ⊢
   tauto
 
@@ -76,7 +76,7 @@ theorem output_meets (F : Nat) (c : Ctx) (v : String → Nat)
   change writeBits (Band.wires gDefs F c (.one .q (.var "rslot")))
     (toN (SExpr.evalF gDefs F c (.var "m"))) _ p.1 = p.2
   rw [wires_one_q _ _ _ _ _ (valN_var _ _ _ _ _ (hv "rslot")),
-    HoareConstAddCoherent.writeBits_one_ite, if_neg hne,
+    HoareConstAddCoherent.writeBits_one_ite, ite_eq_right hne,
     HoareLoop3A2PostWriter.prepend_basis]
   exact basisOf_meets gDefs F c (common resultExpr) rfl hcons _ p
     ((common_mem F c v hv _ b hb p).mpr hp)

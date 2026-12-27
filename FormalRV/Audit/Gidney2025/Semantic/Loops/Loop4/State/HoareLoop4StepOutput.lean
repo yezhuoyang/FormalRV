@@ -51,7 +51,7 @@ theorem g16_next (q : Nat) (hq : nextBase v ≤ q ∧ q < fixSlot v) :
     g11_off v tanf sp a r h m1 m m2 q hm (fun i hi ↦ by omega) (fun i hi ↦ by omega),
     g7_off v tanf sp a r m1 m q (by rw [flag_eq]; omega) (by omega)]
   unfold g6 HoareConstAddCoherent.labOut HoareConstAddCoherent.labIn
-  rw [if_neg (by omega), if_neg (by rw [flagW_eq]; omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by rw [flagW_eq]; omega), ite_eq_left (by omega)]
 
 theorem g16_outside (q : Nat) (hdim : q < v "dim")
     (hreg : ¬ (v "accBase" ≤ q ∧ q < v "accBase" + 3 * (v "f" + 1)))
@@ -78,23 +78,23 @@ theorem g16_outLabel (q : Nat) (hdim : q < v "dim") :
   by_cases h1 : mx1Base v ≤ q ∧ q < nextBase v
   · have hk : q - mx1Base v < v "f" + 1 := by omega
     have he : q = mx1Base v + (q - mx1Base v) := by omega
-    rw [outLabel, if_pos h1, g16_off v tanf sp a r h m1 m m2 q hm (fun i hi ↦ by omega), he,
+    rw [outLabel, ite_eq_left h1, g16_off v tanf sp a r h m1 m m2 q hm (fun i hi ↦ by omega), he,
       g11_mx1 v tanf sp a r h m1 m m2 _ hm hk]
     simp only [Nat.add_sub_cancel_left]
   by_cases hf : q = fixSlot v
   · subst q
-    rw [outLabel, if_neg h1, if_pos rfl,
+    rw [outLabel, ite_eq_right h1, ite_eq_left rfl,
       g16_off v tanf sp a r h m1 m m2 _ hm (fun i hi ↦ by omega),
       g11_off v tanf sp a r h m1 m m2 _ hm (fun i hi ↦ by omega) (fun i hi ↦ by omega),
       g7_fix]
   by_cases h2 : mx2Base v ≤ q ∧ q < relBase v
   · have hk : q - mx2Base v < v "f" + 1 := by omega
     have he : q = mx2Base v + (q - mx2Base v) := by omega
-    rw [outLabel, if_neg h1, if_neg hf, if_pos h2,
+    rw [outLabel, ite_eq_right h1, ite_eq_right hf, ite_eq_left h2,
       g16_off v tanf sp a r h m1 m m2 q hm (fun i hi ↦ by omega), he,
       g11_mx2 v tanf sp a r h m1 m m2 _ hk]
     simp only [Nat.add_sub_cancel_left]
-  rw [outLabel, if_neg h1, if_neg hf, if_neg h2]
+  rw [outLabel, ite_eq_right h1, ite_eq_right hf, ite_eq_right h2]
   by_cases ha : v "addrBase" ≤ q ∧ q < v "addrBase" + v "w4"
   · obtain ⟨i, hi, rfl⟩ : ∃ i, i < v "w4" ∧ q = v "addrBase" + i :=
       ⟨q - v "addrBase", by omega, by omega⟩
@@ -129,7 +129,7 @@ theorem g16_outLabel (q : Nat) (hdim : q < v "dim") :
   have hn1 : ¬ onRail (v "accBase") 1 (v "f" + 1) q := by
     unfold onRail
     omega
-  simp only [lab0, if_neg hn1]
+  simp only [lab0, ite_eq_right hn1]
 
 end Labels
 
@@ -160,9 +160,9 @@ theorem outLabel_away (sp : Nat → Bool) (a r m1 m m2 q : Nat) (hq : q ∉ reco
   have hn : ¬ (v "cb" ≤ q ∧ q < v "cb" + stepSize v) :=
     fun hh ↦ hq ((mem_records v q).mpr hh)
   have hg := bands v h
-  simp only [outLabel, if_neg (show ¬ (mx1Base v ≤ q ∧ q < nextBase v) by omega),
-    if_neg (show q ≠ fixSlot v by omega),
-    if_neg (show ¬ (mx2Base v ≤ q ∧ q < relBase v) by omega)]
+  simp only [outLabel, ite_eq_right (show ¬ (mx1Base v ≤ q ∧ q < nextBase v) by omega),
+    ite_eq_right (show q ≠ fixSlot v by omega),
+    ite_eq_right (show ¬ (mx2Base v ≤ q ∧ q < relBase v) by omega)]
 
 theorem forget_final_label {ι : Type} (tanf : Nat → Nat) (S : Finset ι) (α : ι → ℂ)
     (sp : ι → Nat → Bool) (a r : ι → Nat) (m1 m m2 : Nat) (hm : m < 2) :
@@ -274,10 +274,10 @@ theorem outLabel_mx1 (sp : Nat → Bool) (a r m1 m m2 : Nat) :
   · have hk : q - mx1Base v < v "f" + 1 := by omega
     have he : q = mx1Base v + (q - mx1Base v) := by omega
     rw [he, bandOverW_at _ _ _ _ _ hk (fun i j hi hj hh ↦ Nat.add_left_cancel hh)]
-    simp only [outLabel, if_pos (show mx1Base v ≤ mx1Base v + (q - mx1Base v) ∧
+    simp only [outLabel, ite_eq_left (show mx1Base v ≤ mx1Base v + (q - mx1Base v) ∧
       mx1Base v + (q - mx1Base v) < nextBase v by omega), Nat.add_sub_cancel_left]
   · rw [bandOverW_off _ _ _ _ q (fun i hi ↦ by omega)]
-    simp only [outLabel, if_neg hq]
+    simp only [outLabel, ite_eq_right hq]
 
 theorem outLabel_mx2 (sp : Nat → Bool) (a r m1 m2 : Nat) :
     outLabel v sp a r m1 1 m2 =
@@ -289,14 +289,14 @@ theorem outLabel_mx2 (sp : Nat → Bool) (a r m1 m2 : Nat) :
     have he : q = mx2Base v + (q - mx2Base v) := by omega
     rw [he, bandOverW_at _ _ _ _ _ hk (fun i j hi hj hh ↦ Nat.add_left_cancel hh)]
     simp only [outLabel,
-      if_neg (show ¬ (mx1Base v ≤ mx2Base v + (q - mx2Base v) ∧
+      ite_eq_right (show ¬ (mx1Base v ≤ mx2Base v + (q - mx2Base v) ∧
         mx2Base v + (q - mx2Base v) < nextBase v) by omega),
-      if_neg (show mx2Base v + (q - mx2Base v) ≠ fixSlot v by omega),
-      if_pos (show mx2Base v ≤ mx2Base v + (q - mx2Base v) ∧
+      ite_eq_right (show mx2Base v + (q - mx2Base v) ≠ fixSlot v by omega),
+      ite_eq_left (show mx2Base v ≤ mx2Base v + (q - mx2Base v) ∧
         mx2Base v + (q - mx2Base v) < relBase v by omega),
-      Nat.one_ne_zero, if_false, Nat.add_sub_cancel_left]
+      Nat.one_ne_zero, ite_false, Nat.add_sub_cancel_left]
   · rw [bandOverW_off _ _ _ _ q (fun i hi ↦ by omega)]
-    simp only [outLabel, if_neg hq]
+    simp only [outLabel, ite_eq_right hq]
 
 theorem sum_mx1 {ι : Type} (S : Finset ι) (α : ι → ℂ)
     (sp : ι → Nat → Bool) (a r : ι → Nat) (m m2 : Nat) :
@@ -315,7 +315,7 @@ theorem sum_mx1 {ι : Type} (S : Finset ι) (α : ι → ℂ)
   · intro k hk; omega
   · intro i j hi hj hh; exact Nat.add_left_cancel hh
   · intro x hx k hk
-    simp only [outLabel, if_pos (show mx1Base v ≤ mx1Base v + k ∧
+    simp only [outLabel, ite_eq_left (show mx1Base v ≤ mx1Base v + k ∧
       mx1Base v + k < nextBase v by omega), Nat.zero_testBit]
 
 theorem sum_mx2 {ι : Type} (S : Finset ι) (α : ι → ℂ)
@@ -335,11 +335,11 @@ theorem sum_mx2 {ι : Type} (S : Finset ι) (α : ι → ℂ)
   · intro k hk; omega
   · intro i j hi hj hh; exact Nat.add_left_cancel hh
   · intro x hx k hk
-    simp only [outLabel, if_neg (show ¬ (mx1Base v ≤ mx2Base v + k ∧
+    simp only [outLabel, ite_eq_right (show ¬ (mx1Base v ≤ mx2Base v + k ∧
         mx2Base v + k < nextBase v) by omega),
-      if_neg (show mx2Base v + k ≠ fixSlot v by omega),
-      if_pos (show mx2Base v ≤ mx2Base v + k ∧ mx2Base v + k < relBase v by omega),
-      Nat.one_ne_zero, if_false, Nat.zero_testBit]
+      ite_eq_right (show mx2Base v + k ≠ fixSlot v by omega),
+      ite_eq_left (show mx2Base v ≤ mx2Base v + k ∧ mx2Base v + k < relBase v by omega),
+      Nat.one_ne_zero, ite_false, Nat.zero_testBit]
 
 end Sums
 

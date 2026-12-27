@@ -93,19 +93,19 @@ theorem gateOK_of_three {x y z : Nat} (hx : x < bd) (hy : y < bd) (hz : z < bd) 
 
 theorem SrcEv.X {q : GExpr} (h : off + q.eval env ae < bd) (hR : R (off + q.eval env ae)) :
     SrcEv gs ae bd wt R (n + 1) env off (.X q) :=
-  srcEv_succ fun _ _ ↦ ⟨([off + q.eval env ae], true), by simp only [srcChk, gateOK_of_one h, if_true],
+  srcEv_succ fun _ _ ↦ ⟨([off + q.eval env ae], true), by simp only [srcChk, gateOK_of_one h, ite_true],
     fun _ ↦ rfl, fun w hw ↦ by rw [List.mem_singleton.mp hw]; exact hR⟩
 
 theorem SrcEv.H {q : GExpr} (h : off + q.eval env ae < bd) (hR : R (off + q.eval env ae)) :
     SrcEv gs ae bd wt R (n + 1) env off (.H q) :=
-  srcEv_succ fun _ _ ↦ ⟨([off + q.eval env ae], true), by simp only [srcChk, gateOK_of_one h, if_true],
+  srcEv_succ fun _ _ ↦ ⟨([off + q.eval env ae], true), by simp only [srcChk, gateOK_of_one h, ite_true],
     fun _ ↦ rfl, fun w hw ↦ by rw [List.mem_singleton.mp hw]; exact hR⟩
 
 theorem SrcEv.CX {a b : GExpr} (ha : off + a.eval env ae < bd) (hb : off + b.eval env ae < bd)
     (hab : a.eval env ae ≠ b.eval env ae) (Ra : R (off + a.eval env ae))
     (Rb : R (off + b.eval env ae)) : SrcEv gs ae bd wt R (n + 1) env off (.CX a b) :=
   srcEv_succ fun _ _ ↦ ⟨([off + a.eval env ae, off + b.eval env ae], true),
-    by simp only [srcChk, gateOK_of_two ha hb (by omega), if_true], fun _ ↦ rfl, fun w hw ↦ by
+    by simp only [srcChk, gateOK_of_two ha hb (by omega), ite_true], fun _ ↦ rfl, fun w hw ↦ by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
       rcases hw with rfl | rfl
       · exact Ra
@@ -117,7 +117,7 @@ theorem SrcEv.CCX {a b t : GExpr} (ha : off + a.eval env ae < bd) (hb : off + b.
     (Ra : R (off + a.eval env ae)) (Rb : R (off + b.eval env ae)) (Rt : R (off + t.eval env ae)) :
     SrcEv gs ae bd wt R (n + 1) env off (.CCX a b t) :=
   srcEv_succ fun _ _ ↦ ⟨([off + a.eval env ae, off + b.eval env ae, off + t.eval env ae], true),
-    by simp only [srcChk, gateOK_of_three ha hb ht (by omega) (by omega) (by omega), if_true],
+    by simp only [srcChk, gateOK_of_three ha hb ht (by omega) (by omega) (by omega), ite_true],
     fun _ ↦ rfl, fun w hw ↦ by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
       rcases hw with rfl | rfl | rfl
@@ -129,7 +129,7 @@ theorem SrcEv.measure {q k : GExpr} (hq : off + q.eval env ae < bd) (hk : k.eval
     (Rq : R (off + q.eval env ae)) (Rk : R (k.eval env ae)) :
     SrcEv gs ae bd wt R (n + 1) env off (.measure q k) :=
   srcEv_succ fun _ _ ↦ ⟨([off + q.eval env ae, k.eval env ae], true),
-    by simp only [srcChk, gateOK_of_one hq, gateOK_of_one hk, Bool.and_self, if_true], fun _ ↦ rfl,
+    by simp only [srcChk, gateOK_of_one hq, gateOK_of_one hk, Bool.and_self, ite_true], fun _ ↦ rfl,
     fun w hw ↦ by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
       rcases hw with rfl | rfl
@@ -192,8 +192,8 @@ theorem SrcEv.ite {p : GPred} {x y : Circ}
     SrcEv gs ae bd wt R (n + 1) env off (.ite p x y) :=
   srcEv_succ fun F hF ↦ by
     cases hp : p.eval env ae with
-    | true => simpa only [srcChk, hp, if_true] using hx hp F hF
-    | false => simpa only [srcChk, hp, Bool.false_eq_true, if_false] using hy hp F hF
+    | true => simpa only [srcChk, hp, ite_true] using hx hp F hF
+    | false => simpa only [srcChk, hp, Bool.false_eq_true, ite_false] using hy hp F hF
 
 theorem SrcEv.forRange {v : String} {lo hi : GExpr} {b : Circ}
     (h : ∀ k < hi.eval env ae - lo.eval env ae,

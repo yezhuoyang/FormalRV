@@ -47,7 +47,7 @@ def state (off W cb flag s a x : Nat) (fresh : Bool) :=
 theorem state_data (off W cb flag s a x : Nat) (fresh : Bool) :
     state off W cb flag s a x fresh =
       ((off+flag,s.testBit 0)::dataCellsAt off W a x) ++ records W cb fresh := by
-  simp only [state, tail, shiftCells, flags, if_true, List.map_append,
+  simp only [state, tail, shiftCells, flags, ite_true, List.map_append,
     List.map_cons, List.map_nil, List.nil_append, HoareConstAddChain.read_rail,
     dataCellsAt, dataCells, List.cons_append, List.append_assoc]
 
@@ -136,7 +136,7 @@ theorem adder_step (dim off W cb flag s a x : Nat) (c : Ctx)
         subst p; dsimp; omega)
   rw [hn,hn1] at hframe
   rw [state_data,state_data]
-  simp only [records,if_true,Bool.false_eq_true,if_false,List.append_nil]
+  simp only [records,ite_true,Bool.false_eq_true,ite_false,List.append_nil]
   intro ρ hρ
   have hfit := state_fit dim off W cb flag s a x true h
   rw [state_data] at hfit

@@ -178,7 +178,7 @@ theorem lkCoh_row_of_lkSeg_row_generic
       = ((1 : Nat) : ℂ) := by
     intro j
     simp only [SExpr.evalF, hsegC]
-    rw [lookupVar_withVar, if_neg (by decide), lookupVar_withVar, if_pos rfl]
+    rw [lookupVar_withVar, ite_eq_right (by decide), lookupVar_withVar, ite_eq_left rfl]
   have hubit : ∀ j : Nat,
       Nat.testBit (toN (SExpr.evalF de fuel (segC.withVar "k" ((j : Nat) : ℂ)) (SExpr.var "u"))) 0
         = true := by
@@ -194,7 +194,7 @@ theorem lkCoh_row_of_lkSeg_row_generic
       have huf : SExpr.evalF de f (segC.withVar "k" ((j : Nat) : ℂ)) (SExpr.var "u")
           = ((1 : Nat) : ℂ) := by
         simp only [SExpr.evalF, hsegC]
-        rw [lookupVar_withVar, if_neg (by decide), lookupVar_withVar, if_pos rfl]
+        rw [lookupVar_withVar, ite_eq_right (by decide), lookupVar_withVar, ite_eq_left rfl]
       simp only [FormalRV.Examples.Lookup.SegCohD2Run.xorE, xorECoh, List.map_cons, List.map_nil, SExpr.evalF, huf,
         Nat.cast_one, one_mul]
     rw [hstep]
@@ -225,7 +225,7 @@ theorem lkCoh_row_of_lkSeg_row_generic
   have hagree : CtxAgreeOff ["u"] segC cohC := by
     refine ⟨?_, rfl, rfl, rfl, rfl⟩
     intro s hs
-    rw [hsegC, lookupVar_withVar, if_neg]
+    rw [hsegC, lookupVar_withVar, ite_eq_right]
     intro hcon
     exact hs (by simp [← hcon])
   have hfy : FreshOff ["u"] (Ket.varsOf (sumKet (.var "y") true)) :=

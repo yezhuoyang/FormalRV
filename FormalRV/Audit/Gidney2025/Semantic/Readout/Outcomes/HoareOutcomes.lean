@@ -169,7 +169,7 @@ theorem mzDescending_kills_distinct (dim W base stride cb : Nat)
   classical
   rw [mzDescending_pair dim W base stride cb hst hwd hcd hsep f g hf hg _ rfl]
   obtain ⟨k, hk, hne⟩ := hdiff
-  rw [if_neg (fun h ↦ hne (h k hk)), zero_smul]
+  rw [ite_eq_right (fun h ↦ hne (h k hk)), zero_smul]
 
 /-- Clean record support suffices to reset the source band in an arbitrary surrounding
 state. No basis preparation, independence, or purity is assumed. -/

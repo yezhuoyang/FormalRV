@@ -41,13 +41,13 @@ theorem cosetLab_eq (zB nL K : Nat) (F : Nat → Bool) (a : Bool) :
 
 theorem bandUpd_off {zB nL : Nat} (F : Nat → Bool) (v : Nat) {w : Nat}
     (hw : w < zB ∨ zB + nL ≤ w) : bandUpd zB nL F v w = F w := by
-  unfold bandUpd; rw [if_neg (by omega)]
+  unfold bandUpd; rw [ite_eq_right (by omega)]
 
 theorem zWord_bandUpd {zB nL : Nat} (F : Nat → Bool) {v : Nat} (hv : v < 2 ^ nL) :
     zWord zB nL (bandUpd zB nL F v) = v := by
   have e : zWord zB nL (bandUpd zB nL F v) = bitWord v.testBit nL :=
     FormalRV.QParamSpec.Hoare.bitWord_congr _ _ nL (fun j hj ↦ by
-      unfold bandUpd; rw [if_pos (by omega), Nat.add_sub_cancel_left])
+      unfold bandUpd; rw [ite_eq_left (by omega), Nat.add_sub_cancel_left])
   rw [e, FormalRV.QParamSpec.Hoare.bitWord_testBit_lt hv]
 
 theorem bandUpd_bandUpd {zB nL : Nat} (F : Nat → Bool) (u v : Nat) :
@@ -65,7 +65,7 @@ theorem sum_range_two_pow_succ {M : Type*} [AddCommMonoid M] (h : Nat → M) (m 
     ∑ J ∈ Finset.range (2 ^ (m + 1)), h J =
       ∑ j ∈ Finset.range (2 ^ m), ∑ a : Bool, h (j + if a then 2 ^ m else 0) := by
   rw [pow_succ, mul_two, Finset.sum_range_add]
-  simp only [Fintype.sum_bool, if_true, Bool.false_eq_true, if_false, Nat.add_zero,
+  simp only [Fintype.sum_bool, ite_true, Bool.false_eq_true, ite_false, Nat.add_zero,
     Finset.sum_add_distrib]
   rw [add_comm]
   congr 1
@@ -161,7 +161,7 @@ theorem cLab_step {zB nL N : Nat} (F : Nat → Bool) {j m : Nat} (hv : zWord zB 
       cLab zB nL N F (j + if a then 2 ^ m else 0) := by
   rw [cosetLab_eq, zWord_cLab F hv, cLab, cLab, bandUpd_bandUpd]
   congr 1
-  cases a <;> simp only [if_true, Bool.false_eq_true, if_false] <;> ring
+  cases a <;> simp only [ite_true, Bool.false_eq_true, ite_false] <;> ring
 
 /-- **The semiclassical coset preparation, on label pairs**: on a pair whose register value is
 below `N` and whose control and carries are clear, `m' ≤ m` steps leave, every record forgotten,
@@ -300,7 +300,7 @@ theorem bitWord_cLab {dim zB nL N z : Nat} (j : Nat) (hz : z < 2 ^ dim) (hd : zB
   rw [testBit_setRegN]
   by_cases hq : q < dim
   · rw [testBit_bitWord _ _ _ hq, cLab, bandUpd, zWord_testBit]
-  · rw [FormalRV.QParamSpec.BasisRail.testBit_bitWord_high _ _ _ (by omega), if_neg (by omega),
+  · rw [FormalRV.QParamSpec.BasisRail.testBit_bitWord_high _ _ _ (by omega), ite_eq_right (by omega),
       Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
 /-- **The semiclassical coset preparation, on words**: on a pair of words whose register value

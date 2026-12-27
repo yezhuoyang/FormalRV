@@ -76,13 +76,13 @@ theorem single_sound (ctx : Context) (sites : List Nat) (source : Nat → Entry)
           have takenHere := executes site (by simp) certain
           have equal := Except.ok.inj accepted
           rw [← equal]
-          simp only [List.flatMap_cons, cell, takenHere, if_true, List.singleton_append,
-            RecordLedger.latest, RecordLedger.sameKey, Nat.add_zero, hit, and_self, if_true]
+          simp only [List.flatMap_cons, cell, takenHere, ite_true, List.singleton_append,
+            RecordLedger.latest, RecordLedger.sameKey, Nat.add_zero, hit, and_self]
         · cases accepted
       · rename_i miss
         have tail := ih (fun s member ↦ executes s (by simp [member])) accepted
         cases outcome : taken 0 site <;>
-          simpa only [List.flatMap_cons, cell, outcome, Bool.false_eq_true, if_false, if_true,
+          simpa only [List.flatMap_cons, cell, outcome, Bool.false_eq_true, ite_false, ite_true,
             List.nil_append, List.singleton_append, RecordLedger.latest, RecordLedger.sameKey,
             Nat.add_zero, miss] using tail
 

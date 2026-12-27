@@ -334,7 +334,7 @@ theorem mcz_supports_pos (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
   have hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true := by
     simp only [GPred.eval, nexpr_eval, bne_iff_ne, ne_eq]
     omega
-  rw [if_pos hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
+  rw [ite_eq_left hb, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
   have hA : opSupports env aenv off [] deps
       (elabAt groverGenv aenv (f + 6) env
         (Circ.call "andChain" [GExpr.lit (nE.eval env aenv), GExpr.lit (ancE.eval env aenv)]
@@ -382,7 +382,7 @@ theorem mcz_supports_two (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GEx
   have hb : ¬ (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true := by
     simp only [GPred.eval, nexpr_eval, bne_iff_ne, ne_eq, not_not]
     omega
-  rw [if_neg hb]
+  rw [ite_eq_right hb]
   rfl
 
 theorem mcz_two_no_toffoli (off : Nat) (deps : List Nat) :
@@ -634,11 +634,11 @@ theorem xMask_supports (aenv : ArrEnv) (env : VarEnv) (f off : Nat) (deps : List
   refine cliffBand_supports env aenv off [] deps _ _ (fun k _ => ?_)
   rw [FormalRV.QParam.elab_ite]
   by_cases hk : sv.testBit k = true
-  · rw [if_pos (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
+  · rw [ite_eq_left (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
         simpa [GPred.eval, nexpr_eval] using hk)]
     exact ⟨[], rfl, CliffOnly_nil⟩
-  · rw [if_neg (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
+  · rw [ite_eq_right (show ¬ (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval
         (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv = true from by
         simpa [GPred.eval, nexpr_eval] using hk)]
     exact ⟨[(false, (off + ((GExpr.lit 0).eval env aenv + k)) :: deps)], rfl,

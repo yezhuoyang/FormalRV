@@ -227,7 +227,7 @@ theorem labAt_low (u k M z d q : Nat) (hu : u < v "W3a" - 2) (hk : k ≤ v "W3b"
     labAt T v u k M z d q = labR v (residue T v u d) z d q := by
   unfold labAt
   rw [writeBits_notMem _ _ _ _ (low_notMem_recW v h u k q hu hk hq)]
-  rw [rail1W, HoareConstAddCoherent.writeBits_ite3, if_neg (by
+  rw [rail1W, HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by
     rintro ⟨h1, h2, h3⟩
     exact hr ((q - (v "helpBase" + 1)) / 3) (by omega) (by omega))]
 
@@ -267,13 +267,13 @@ theorem step_words (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     change i < v "w3" at hi
     change labAt T v u k M z d (v "dlogBase" + 3 * ((u + 2) * v "w3") + 1 + 3 * i) = _
     rw [labAt_low F c v hv h aenv ht T hT hold u k M z d _ hu hk.le (by omega) (fun i' _ ↦ by omega),
-      labR, HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
+      labR, HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
     have hs := h.local_before_persistent
     unfold HoareLoop3Layout.localEnd at hs
-    simp (disch := omega) only [if_neg]
+    simp (disch := omega) only [ite_eq_right]
     rw [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
     change _ = (decide (i < v "w3") && _)
-    rw [decide_eq_true hi, Bool.true_and, if_pos ⟨by omega, by omega, by omega⟩]
+    rw [decide_eq_true hi, Bool.true_and, ite_eq_left ⟨by omega, by omega, by omega⟩]
     congr 1; omega
   · apply (FormalRV.QParamSpec.Hoare.bitWord_eq_iff _ _ _ (Nat.mod_lt _ (Nat.two_pow_pos _))).mpr
     intro i hi
@@ -285,10 +285,10 @@ theorem step_words (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     change _ = (decide (i < v "w3") && _)
     rw [decide_eq_true hi, Bool.true_and]
     by_cases hlo : k * v "w3" + i < v "ell" + 1
-    · rw [if_pos ⟨by omega, by omega, by omega⟩]
+    · rw [ite_eq_left ⟨by omega, by omega, by omega⟩]
       congr 1; omega
-    · rw [if_neg (by omega), lab0_ite]
-      simp (disch := omega) only [if_pos, if_neg, ite_self]
+    · rw [ite_eq_right (by omega), lab0_ite]
+      simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
       symm
       apply Nat.testBit_lt_two_pow
       calc residue T v u d < 2 ^ (v "ell" + 1) := hr2
@@ -299,7 +299,7 @@ theorem step_words (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") :
     change labAt T v u k M z d (v "helpBase" + (3 * i + 1)) = _
     unfold labAt
     rw [writeBits_notMem _ _ _ _ (low_notMem_recW v h u k _ hu hk.le (by omega)), rail1W,
-      HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩]
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩]
     congr 1; omega
 
 end step
@@ -404,22 +404,22 @@ theorem step_label (u k M z d s : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b")
   unfold stepOut
   rw [hrs]
   by_cases hq : q = HoareLoop3Layout.slot v (u + 2) k
-  · rw [if_pos hq, if_pos hq]
-  · rw [if_neg hq, if_neg hq]
+  · rw [ite_eq_left hq, ite_eq_left hq]
+  · rw [ite_eq_right hq, ite_eq_right hq]
     by_cases hr1 : isRail1 (stepV v u k) q
     · have hr1' : v "helpBase" ≤ q ∧ q < v "helpBase" + 3 * (v "ell" + 1) ∧
           (q - v "helpBase") % 3 = 1 := hr1
-      rw [if_pos hr1, hres, writeBits_notMem _ _ _ _
+      rw [ite_eq_left hr1, hres, writeBits_notMem _ _ _ _
         (low_notMem_recW v h u k q hu hk.le (by omega)), rail1W,
-        HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩, hhb]
+        HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩, hhb]
       congr 1; omega
     · have hr1' : ¬ (v "helpBase" ≤ q ∧ q < v "helpBase" + 3 * (v "ell" + 1) ∧
           (q - v "helpBase") % 3 = 1) := hr1
-      rw [if_neg hr1]
+      rw [ite_eq_right hr1]
       unfold labAt
       apply FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.writeBits_congr_at
       rw [rail1W, HoareConstAddCoherent.writeBits_ite3, HoareConstAddCoherent.writeBits_ite3]
-      simp (disch := omega) only [if_neg]
+      simp (disch := omega) only [ite_eq_right]
 
 end step2
 
@@ -485,7 +485,7 @@ theorem amp_step (T : Tables) (v : String → Nat) (u k M d : Nat) (hk : k < v "
   have hn1 : (recW v u (k + 1)).length = (recW v u k).length + 1 := by
     rw [recW_length, recW_length]; omega
   have hc : coefT T v (recW v u k).length d = borrowAt T v u k d := by
-    rw [recW_length, tripsW_length, coefT_at T v u k d (by unfold tripLen; omega), if_pos hk]
+    rw [recW_length, tripsW_length, coefT_at T v u k d (by unfold tripLen; omega), ite_eq_left hk]
   have htop : (M.testBit (recW v u k).length).toNat = M / 2 ^ (recW v u k).length := by
     rw [Nat.toNat_testBit]
     apply Nat.mod_eq_of_lt
@@ -524,7 +524,7 @@ theorem amp_mx (T : Tables) (v : String → Nat) (u M d : Nat) (f : Nat → Bool
     intro b hb
     have hb' := Finset.mem_range.mp hb
     rw [Nat.testBit_div_two_pow, hf b hb', Nat.add_comm b, hn, Nat.add_assoc,
-      coefT_at T v u (v "W3b" + b) d (by unfold tripLen; omega), if_neg (by omega),
+      coefT_at T v u (v "W3b" + b) d (by unfold tripLen; omega), ite_eq_right (by omega),
       Nat.add_sub_cancel_left]
   rw [tripsW_succ_length]
   unfold ampAt mxPhi

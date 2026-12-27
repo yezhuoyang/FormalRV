@@ -123,7 +123,7 @@ the wire at `q + 2*bits` holds `decide (N ≤ x)`.  So the row needs no new math
 two's-complement trick nor the carry-out identity.  Three bridges make the fit exact:
 
 * `pcFold_eq_gateCom` — the corpus's `pcCell` fold is `gateCom dim (cuccaro_prepareConstRead …)`.
-  `cond` is a `match`, not an `if`: `rw [hb]` on the scrutinee; `if_pos` does not fire.
+  `cond` is a `match`, not an `if`: `rw [hb]` on the scrutinee; `ite_eq_left` does not fire.
 * `prepareConstRead_involutive` — it is a wall of `X`s, so statement 5 undoes statement 1.
 * `prepareConstRead_within` — `gWithin`, so §12d applies to the whole forward gate.
 
@@ -191,8 +191,8 @@ theorem sh_cmpGE_value (F : Nat) (c : Ctx) (X Y : SExpr) (x y : Nat)
   set c' : Ctx := { c with vars := [("x", (x:ℂ)), ("y", (y:ℂ))] ++ c.vars } with hc'
   refine valN_iteCmp_le shDefs F c' _ _ _ _ y x (cmpGEN x y)
     (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
-  · intro h; rw [show cmpGEN x y = 1 by unfold cmpGEN; rw [if_pos h]]; exact evalF_lit_any _ _ _ _
-  · intro h; rw [show cmpGEN x y = 0 by unfold cmpGEN; rw [if_neg h]]; exact evalF_lit_any _ _ _ _
+  · intro h; rw [show cmpGEN x y = 1 by unfold cmpGEN; rw [ite_eq_left h]]; exact evalF_lit_any _ _ _ _
+  · intro h; rw [show cmpGEN x y = 0 by unfold cmpGEN; rw [ite_eq_right h]]; exact evalF_lit_any _ _ _ _
 
 theorem testBit_cmpGEN (x y : Nat) : Nat.testBit (cmpGEN x y) 0 = decide (y ≤ x) := by
   unfold cmpGEN
@@ -495,9 +495,9 @@ theorem pmF_eq_prep (B C CT bits : Nat) (g : BasisFn)
     rw [pmF_at B C CT bits g j hj hCT,
         cuccaro_prepareConstRead_at_read bits B _ j hj]
     by_cases hg : g CT
-    · rw [if_pos hg, hg]; simp
+    · rw [ite_eq_left hg, hg]; simp
     · simp only [Bool.not_eq_true] at hg
-      rw [hg, if_neg (by simp)]
+      rw [hg, ite_eq_right (by simp)]
       simp
   · push_neg at hq
     rw [pmF_off B C CT bits g q (fun i hi => hq i hi),
@@ -512,31 +512,31 @@ abbrev tcNeff (C bits jd : Nat) : Nat := if Nat.testBit jd 0 then C else 2^bits
 theorem tcNeff_pos (C bits jd : Nat) (hC0 : 0 < C) : 0 < tcNeff C bits jd := by
   unfold tcNeff
   by_cases h : Nat.testBit jd 0
-  · rw [if_pos h]; exact hC0
-  · rw [if_neg h]; exact Nat.two_pow_pos bits
+  · rw [ite_eq_left h]; exact hC0
+  · rw [ite_eq_right h]; exact Nat.two_pow_pos bits
 
 theorem tcNeff_le (C bits jd : Nat) (hCb : C ≤ 2^bits) : tcNeff C bits jd ≤ 2^bits := by
   unfold tcNeff
   by_cases h : Nat.testBit jd 0
-  · rw [if_pos h]; exact hCb
-  · rw [if_neg h]
+  · rw [ite_eq_left h]; exact hCb
+  · rw [ite_eq_right h]
 
 theorem tcNeff_sel (C bits jd : Nat) :
     (if Nat.testBit jd 0 then 2^bits - C else 0) = 2^bits - tcNeff C bits jd := by
   unfold tcNeff
   by_cases h : Nat.testBit jd 0
-  · rw [if_pos h, if_pos h]
-  · rw [if_neg h, if_neg h]; omega
+  · rw [ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h]; omega
 
 theorem tcNeff_bit (C bits jd ju : Nat) (hjd : jd < 2) (hju : ju < 2^bits) :
     Nat.testBit (jd * cmpGEN ju C) 0 = decide (tcNeff C bits jd ≤ ju) := by
   unfold tcNeff
   interval_cases jd
-  · rw [show Nat.testBit 0 0 = false from rfl, if_neg (by simp)]
+  · rw [show Nat.testBit 0 0 = false from rfl, ite_eq_right (by simp)]
     simp only [Nat.zero_mul]
     rw [show Nat.testBit 0 0 = false from rfl, eq_comm, decide_eq_false_iff_not]
     omega
-  · rw [show Nat.testBit 1 0 = true from rfl, if_pos (by simp), Nat.one_mul, testBit_cmpGEN]
+  · rw [show Nat.testBit 1 0 = true from rfl, ite_eq_left (by simp), Nat.one_mul, testBit_cmpGEN]
 
 /-! ## the pins -/
 

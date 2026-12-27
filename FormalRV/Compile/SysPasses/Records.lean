@@ -89,7 +89,7 @@ theorem read_bit_written_once {b e : ℕ} {reads writes : List Band}
   have h := hr.hits x
   by_cases c : b ≤ x ∧ x < e
   · rw [hw.hits, hr.hits]; simp [c]
-  · rw [if_neg c] at h; omega
+  · rw [ite_eq_right c] at h; omega
 
 /-- A bit written in the group is read by exactly one decode of the group. -/
 theorem written_bit_read_once {b e : ℕ} {reads writes : List Band}
@@ -159,7 +159,7 @@ theorem batches_chained (base count L : ℕ) (hL : 1 ≤ L) :
         have : count = 0 := by omega
         simp [batchTrips, this] at hv
       have h2 : v ≤ (count - 1) / L := by
-        simp only [batchTrips, h1, if_true] at hv; omega
+        simp only [batchTrips, h1, ite_true] at hv; omega
       have h3 : v * L ≤ count - 1 := by
         calc v * L ≤ ((count - 1) / L) * L := Nat.mul_le_mul_right L h2
           _ ≤ count - 1 := Nat.div_mul_le_self _ _
@@ -174,7 +174,7 @@ theorem batches_chained (base count L : ℕ) (hL : 1 ≤ L) :
         have e : ((count - 1) / L + 1) * L = (count - 1) / L * L + L := Nat.succ_mul _ L
         omega
       have e2 : batchTrips count L = (count - 1) / L + 1 := by
-        simp only [batchTrips, h1, if_true]; omega
+        simp only [batchTrips, h1, ite_true]; omega
       rw [e2]; omega
     · have : count = 0 := by omega
       simp [this]

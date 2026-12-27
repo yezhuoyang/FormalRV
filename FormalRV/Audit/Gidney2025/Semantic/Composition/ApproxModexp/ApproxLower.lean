@@ -108,7 +108,7 @@ theorem tail_lower' (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv
     refine EnvLower.inst_env_congr gGadgets RT RT_closed aenv (G + 29) env env2 _ WT hcW
       (EnvLower.callsIn_sub hcall0 (fun p hp ↦ by rw [hcA] at hp; exact hp)) (fun s hs ↦ ?_)
     have hne : s ≠ "cb" := fun h ↦ by subst h; revert hs; decide
-    simp only [env2, EnvLower.get_cons, if_neg (Ne.symm hne)]
+    simp only [env2, EnvLower.get_cons, ite_eq_right (Ne.symm hne)]
   have hg : groundAfter gGadgets 25 (.call "tailAfterPrimes" [.lit (v "cb")] .idM) = true :=
     tail_ground
   have hground : FormalRV.QParam.isGround (elabAt gGadgets aenv (G + 30) env2

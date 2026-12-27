@@ -185,7 +185,7 @@ theorem instOver_inv : ∀ (ks : List Nat) (g : Nat → Option (List QParamPPMAS
       refine ⟨fun j ↦ if j = k then x else L j, fun j hj ↦ ?_, ?_⟩
       · by_cases hjk : j = k
         · subst hjk; simp [hx]
-        · simp only [hjk, if_false]
+        · simp only [hjk, ite_false]
           exact hL j (by simpa [hjk] using hj)
       · rw [← h]
         simp only [List.flatMap_cons]
@@ -194,7 +194,7 @@ theorem instOver_inv : ∀ (ks : List Nat) (g : Nat → Option (List QParamPPMAS
         by_cases hjk : j = k
         · subst hjk
           have := (hL j hj).symm.trans hx
-          simp only [if_true]
+          simp only [ite_true]
           exact Option.some.inj this
         · simp [hjk]
 
@@ -211,7 +211,7 @@ theorem Inst.call {genv : PPMGadgetEnv} {ae : ArrEnv} {env : VarEnv} {name : Str
   obtain ⟨f, hf⟩ := hx
   refine ⟨f + 1, ?_⟩
   simp only [inst, Option.bind_eq_bind, hg, Option.bind_some, har, bne_self_eq_false,
-    Bool.false_eq_true, if_false, hp, hf]
+    Bool.false_eq_true, ite_false, hp, hf]
   cases s <;> rfl
 
 theorem normApp_seqAll_one (p : QParamPPMAST) (h : leavesOf p = [p]) : normApp p = p := by
@@ -286,8 +286,8 @@ theorem inst_normApp (genv : PPMGadgetEnv) (ae : ArrEnv) :
         show Inst _ ae env (.ite c (normApp a) (normApp b)) G
         refine Inst.ite ?_
         split at h
-        · rw [if_pos (by assumption)]; exact ih env a G h
-        · rw [if_neg (by assumption)]; exact ih env b G h
+        · rw [ite_eq_left (by assumption)]; exact ih env a G h
+        · rw [ite_eq_right (by assumption)]; exact ih env b G h
     | forRange v lo hi b =>
         simp only [inst] at h
         obtain ⟨L, hL, rfl⟩ := instOver_inv _ _ G h

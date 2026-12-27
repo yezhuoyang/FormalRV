@@ -203,7 +203,7 @@ theorem fam_complete {ι : Type} (S : Finset ι) (a : ι → ℂ) (L : ι → Na
           (c_eval (MzOutcomes.mzChain (u "dim") (u "accBase" + 1) 3 (mzB u) (u "f" + 1)) ρ0))) = σ
   intro I htr
   have hsum := event_branches (W6 u) (W6_lt u N) (fun _ ↦ True) σ
-  simp only [if_true] at hsum
+  simp only [ite_true] at hsum
   rw [W6_length] at hsum
   calc ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")), ∑ i, Complex.normSq (famVec u S a L M i 0)
       = ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")),

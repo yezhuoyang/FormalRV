@@ -426,9 +426,9 @@ theorem phase_body_value (Q : Inst) (F : Nat) (c : Ctx) (x : Nat)
         evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ huu) (evalF_lit_any _ _ _ _)]
       simp only [Complex.natCast_re]
       by_cases hle : Q.g ≤ u + 1
-      · rw [if_pos (by exact_mod_cast hle)]
+      · rw [ite_eq_left (by exact_mod_cast hle)]
         exact_mod_cast (min_eq_left hle).symm
-      · rw [if_neg (by exact_mod_cast hle)]
+      · rw [ite_eq_right (by exact_mod_cast hle)]
         exact_mod_cast (min_eq_right (by omega)).symm
     · intro d hd
       have hdg : d < Q.g := lt_of_lt_of_le hd (Nat.min_le_left _ _)
@@ -447,9 +447,9 @@ theorem phase_body_value (Q : Inst) (F : Nat) (c : Ctx) (x : Nat)
       refine valN_iteCmp_eq gDefs (F + 1) _ _ _ _ _ d 0 _ (valN_var _ _ _ _ _ hdd)
         (evalF_lit_any _ _ _ _) (fun h0 ↦ ?_) (fun hne ↦ ?_)
       · dsimp only
-        rw [if_pos h0]; exact evalF_lit_any _ _ _ _
+        rw [ite_eq_left h0]; exact evalF_lit_any _ _ _ _
       · dsimp only
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
         exact evalF_mul_nat _ _ _ _ _ _ _
           (gBit_app_value F _ _ _ Q.r (u - d) (valN_var _ _ _ _ _ hrd)
             (valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hud) (valN_var _ _ _ _ _ hdd) hdu))
@@ -541,7 +541,7 @@ theorem inAmp_value (Q : Inst) (F : Nat) (c : Ctx) (x k : Nat)
     phase_value Q F c x hw hg hr hx hg1, evalF_var_any, hk, evalF_mul_any, evalF_sqrt_any, evalF_sqrt_any,
     valN_pow gDefs (F + 2) c _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg),
     valN_pow gDefs (F + 2) c _ _ 2 Q.w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw),
-    if_neg (two_pow_cast_ne Q.g), div_eq_mul_one_div]
+    ite_eq_right (two_pow_cast_ne Q.g), div_eq_mul_one_div]
   simp only [Nat.sub_zero, Complex.natCast_re]
   push_cast
   ring_nf
@@ -553,7 +553,7 @@ theorem outAmp_value (Q : Inst) (F : Nat) (c : Ctx) (k : Nat)
   unfold amp nrm ω
   rw [P_top Q Q.w le_rfl, outAmp, evalF_div_any, evalF_omega, evalF_neg_any, evalF_var_any, hk,
     evalF_sqrt_any, valN_pow gDefs (F + 2) c _ _ 2 Q.g (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hg),
-    if_neg (two_pow_cast_ne Q.g), div_eq_mul_one_div]
+    ite_eq_right (two_pow_cast_ne Q.g), div_eq_mul_one_div]
   simp only [Nat.sub_self, pow_zero, Real.sqrt_one, Complex.ofReal_one, one_mul, Nat.cast_zero,
     neg_zero, zero_sub, Complex.natCast_re]
   push_cast
@@ -669,31 +669,31 @@ theorem out_basis (Q : Inst) (G : Geo Q) (F : Nat) (c : Ctx) (h : Vals Q c) (k :
   rcases classify Q G i with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ |
     ⟨j, hj, rfl⟩ | ho
   · unfold labE
-    rw [if_neg (by unfold rail0; omega), lab_rail0 Q G _ _ _ _ _ hj,
+    rw [ite_eq_right (by unfold rail0; omega), lab_rail0 Q G _ _ _ _ _ hj,
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by unfold rail0; omega),
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by unfold rail0; omega)]
   · unfold labE
-    rw [if_neg (by unfold rail1; omega), lab_rail1 Q _ _ _ _ _ hj,
+    rw [ite_eq_right (by unfold rail1; omega), lab_rail1 Q _ _ _ _ _ hj,
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by unfold rail1; omega),
       show rail1 Q j = Q.gradBase + 1 + 3 * j by unfold rail1; ring,
       writeBits_stride_at _ _ _ (by norm_num) _ _ _ hj]
   · unfold labE
-    rw [if_neg (by unfold rail2; omega), lab_rail2 Q G _ _ _ _ _ hj,
+    rw [ite_eq_right (by unfold rail2; omega), lab_rail2 Q G _ _ _ _ _ hj,
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by unfold rail2; omega),
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by unfold rail2; omega)]
   · unfold labE
-    rw [if_neg (by omega), lab_data_hi Q G _ _ _ _ _ (by omega) hj,
+    rw [ite_eq_right (by omega), lab_data_hi Q G _ _ _ _ _ (by omega) hj,
       show Q.base + j = Q.base + 1 * j by ring, writeBits_stride_at _ _ _ (by norm_num) _ _ _ hj,
       revN_testBit Q j hj]
   · unfold labE
     rw [writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by omega),
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by omega)]
     by_cases hjw : j < Q.w
-    · rw [if_pos ⟨by omega, by omega⟩]
-    · rw [if_neg (by omega), lab_zero Q _ _ _ _ _ (fun i hi ↦ by omega) (fun i hi ↦ by omega)
+    · rw [ite_eq_left ⟨by omega, by omega⟩]
+    · rw [ite_eq_right (by omega), lab_zero Q _ _ _ _ _ (fun i hi ↦ by omega) (fun i hi ↦ by omega)
         (fun i hi ↦ by omega)]
   · unfold labE
-    rw [if_neg (fun h ↦ ho.record (i - Q.cb) (by omega) (by omega)),
+    rw [ite_eq_right (fun h ↦ ho.record (i - Q.cb) (by omega) (by omega)),
       lab_zero Q _ _ _ _ _ ho.grad ho.data (fun i hi ↦ ho.record i (by omega)),
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by have := ho.data i hi; omega),
       writeBits_stride_off _ _ _ _ _ _ (fun i hi ↦ by

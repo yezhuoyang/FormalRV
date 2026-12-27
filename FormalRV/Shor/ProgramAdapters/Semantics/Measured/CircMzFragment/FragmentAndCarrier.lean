@@ -223,9 +223,9 @@ theorem pSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
       show (if p.eval env aenv then pSafeB dim off x env aenv else pSafeB dim off y env aenv) = true
         ↔ (if p.eval env aenv then pSafe dim off x env aenv else pSafe dim off y env aenv)
       by_cases hp : p.eval env aenv = true
-      · rw [if_pos hp, if_pos hp]; exact ihx off env aenv
+      · rw [ite_eq_left hp, ite_eq_left hp]; exact ihx off env aenv
       · simp only [Bool.not_eq_true] at hp
-        rw [hp]; simp only [Bool.false_eq_true, if_false]; exact ihy off env aenv
+        rw [hp]; simp only [Bool.false_eq_true, ite_false]; exact ihy off env aenv
   | forRange v lo hi b ih =>
       intro off env aenv
       show ((0 < dim) && (List.range (hi.eval env aenv - lo.eval env aenv)).all
@@ -349,9 +349,9 @@ theorem dSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
       show (if p.eval env aenv then dSafeB dim off x env aenv else dSafeB dim off y env aenv) = true
         ↔ (if p.eval env aenv then dSafe dim off x env aenv else dSafe dim off y env aenv)
       by_cases hp : p.eval env aenv = true
-      · rw [if_pos hp, if_pos hp]; exact ihx off env aenv
+      · rw [ite_eq_left hp, ite_eq_left hp]; exact ihx off env aenv
       · simp only [Bool.not_eq_true] at hp
-        rw [hp]; simp only [Bool.false_eq_true, if_false]; exact ihy off env aenv
+        rw [hp]; simp only [Bool.false_eq_true, ite_false]; exact ihy off env aenv
   | forRange v lo hi b ih =>
       intro off env aenv
       show ((0 < dim) && (List.range (hi.eval env aenv - lo.eval env aenv)).all
@@ -472,7 +472,7 @@ theorem dSafe_ite_of {p : GPred} {a b : Circ}
     dSafe dim off (Circ.ite p a b) env aenv := by
   show (if p.eval env aenv then _ else _)
   by_cases h : p.eval env aenv = true
-  · rw [if_pos h]; exact ha
+  · rw [ite_eq_left h]; exact ha
   · simp only [Bool.not_eq_true] at h; rw [h]; simpa using hb
 
 /-- The classical-feedback arm: bound the GUARD WIRE, then the body.

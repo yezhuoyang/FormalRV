@@ -234,7 +234,7 @@ theorem exec_call {g : String} {dfn : GadgetDef} (hf : gs.find g = some dfn)
         (dfn.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env)
         (fun w ↦ W (x.eval ((idxVar, w) :: env) ae)) s := by
   show execC gs ae dim pl tape (exec gs ae dim pl tape d) (.call g args (.gen x)) env W s = _
-  simp only [execC, hr, hp, hf, and_self, if_true]
+  simp only [execC, hr, hp, hf, and_self, ite_true]
 
 /-- **A call placed by `#i` runs its callee's body on the caller's wires.** -/
 theorem exec_call_id {g : String} {dfn : GadgetDef} (hf : gs.find g = some dfn)
@@ -351,7 +351,7 @@ theorem exec_X (hs : s.pend = none) (q : GExpr) (hq : W (q.eval env ae) < dim) :
     exec gs ae dim pl tape (d + 1) (.X q) env W s =
       .st (s.setWord (update s.word (W (q.eval env ae)) (!s.word (W (q.eval env ae))))) := by
   show execC gs ae dim pl tape _ (.X q) env W s = _
-  simp only [execC, hs, hq, and_self, if_true]
+  simp only [execC, hs, hq, and_self, ite_true]
 
 theorem exec_CX (hs : s.pend = none) (a t : GExpr) (ha : W (a.eval env ae) < dim)
     (ht : W (t.eval env ae) < dim) (hat : W (a.eval env ae) ≠ W (t.eval env ae)) :
@@ -359,7 +359,7 @@ theorem exec_CX (hs : s.pend = none) (a t : GExpr) (ha : W (a.eval env ae) < dim
       .st (s.setWord (update s.word (W (t.eval env ae))
         (xor (s.word (W (t.eval env ae))) (s.word (W (a.eval env ae)))))) := by
   show execC gs ae dim pl tape _ (.CX a t) env W s = _
-  simp only [execC, hs, ha, ht, hat, ne_eq, not_false_eq_true, and_self, if_true]
+  simp only [execC, hs, ha, ht, hat, ne_eq, not_false_eq_true, and_self, ite_true]
 
 theorem exec_CCX (hs : s.pend = none) (a b t : GExpr) (ha : W (a.eval env ae) < dim)
     (hb : W (b.eval env ae) < dim) (ht : W (t.eval env ae) < dim)
@@ -370,7 +370,7 @@ theorem exec_CCX (hs : s.pend = none) (a b t : GExpr) (ha : W (a.eval env ae) < 
         (xor (s.word (W (t.eval env ae)))
           (s.word (W (a.eval env ae)) && s.word (W (b.eval env ae)))))) := by
   show execC gs ae dim pl tape _ (.CCX a b t) env W s = _
-  simp only [execC, hs, ha, hb, ht, hab, hat, hbt, ne_eq, not_false_eq_true, and_self, if_true]
+  simp only [execC, hs, ha, hb, ht, hab, hat, hbt, ne_eq, not_false_eq_true, and_self, ite_true]
 
 /-- A `Z`: the sign of the wire. -/
 theorem exec_Z (hs : s.pend = none) (q k : GExpr) (hk : k.eval env ae = 0)
@@ -378,7 +378,7 @@ theorem exec_Z (hs : s.pend = none) (q k : GExpr) (hk : k.eval env ae = 0)
     exec gs ae dim pl tape (d + 1) (.Rz q k) env W s =
       .st (s.scale (sgn (s.word (W (q.eval env ae))))) := by
   show execC gs ae dim pl tape _ (.Rz q k) env W s = _
-  simp only [execC, hs, hq, and_self, if_true, hk, rzPhase_zero]
+  simp only [execC, hs, hq, and_self, ite_true, hk, rzPhase_zero]
   rfl
 
 /-- A controlled `Z`: the sign of the two wires' AND. -/
@@ -388,7 +388,7 @@ theorem exec_CZ (hs : s.pend = none) (a t k : GExpr) (hk : k.eval env ae = 0)
     exec gs ae dim pl tape (d + 1) (.ctrl a (.Rz t k)) env W s =
       .st (s.scale (sgn (s.word (W (a.eval env ae)) && s.word (W (t.eval env ae))))) := by
   show execC gs ae dim pl tape _ (.ctrl a (.Rz t k)) env W s = _
-  simp only [execC, hs, ha, ht, hat, ne_eq, not_false_eq_true, and_self, if_true, hk,
+  simp only [execC, hs, ha, ht, hat, ne_eq, not_false_eq_true, and_self, ite_true, hk,
     rzPhase_zero]
   congr 2
   cases s.word (W (a.eval env ae)) <;> cases s.word (W (t.eval env ae)) <;> simp [sgn]
@@ -409,17 +409,17 @@ theorem exec_guardPhase (hs : s.pend = none) (k : GExpr) (fix : Circ)
   cases hs
   rw [exec_cif]
   unfold guardStep
-  simp only [and_self, hk, if_true, WState.step]
+  simp only [and_self, hk, ite_true, WState.step]
   constructor
   · intro hL
-    rw [if_neg (fun e ↦ hL e.symm)]
+    rw [ite_eq_right (fun e ↦ hL e.symm)]
   · intro hL
     have hL' : f (k.eval env ae) = tape n := hL.symm
-    rw [if_pos hL']
+    rw [ite_eq_left hL']
     by_cases ht : tape n = true
-    · rw [if_pos ht, hfix _ rfl, hL', if_pos ht]
+    · rw [ite_eq_left ht, hfix _ rfl, hL', ite_eq_left ht]
       rfl
-    · rw [if_neg ht, hL', if_neg ht, mul_one]
+    · rw [ite_eq_right ht, hL', ite_eq_right ht, mul_one]
 
 /-! ## A wire released by measurement -/
 
@@ -451,32 +451,32 @@ theorem exec_releaseBy (hs : s.pend = none) (q k : GExpr) (body : Circ)
   have hH : exec gs ae dim pl tape (d + 1) (.H q) env W ⟨c, f, none, n⟩ =
       .st ⟨c, f, some (W (q.eval env ae)), n⟩ := by
     show execC gs ae dim pl tape _ (.H q) env W _ = _
-    simp only [execC, hq, and_self, if_true]
+    simp only [execC, hq, and_self, ite_true]
   have hM : exec gs ae dim pl tape (d + 1) (.measure q k) env W
       ⟨c, f, some (W (q.eval env ae)), n⟩ =
       .st ⟨c * ((Real.sqrt 2 / 2 : ℂ) * sgn (tape n && f (W (q.eval env ae)))),
         update (update f (W (q.eval env ae)) (tape n)) (k.eval env ae) (tape n), none,
         n + 1⟩ := by
     show execC gs ae dim pl tape _ (.measure q k) env W _ = _
-    simp only [execC, measStep, hq, hk, hqk, ne_eq, not_false_eq_true, and_self, if_true, hrec,
+    simp only [execC, measStep, hq, hk, hqk, ne_eq, not_false_eq_true, and_self, ite_true, hrec,
       Bool.false_xor]
     congr 3
     by_cases ht : tape n = true <;> by_cases hfq : f (W (q.eval env ae)) = true <;>
       simp [sgn, ht, hfq]
   rw [exec_seq, hH, WRun.bind_st, exec_seq, hM, WRun.bind_st, exec_cif]
   unfold guardStep
-  simp only [and_self, hk, if_true, update_eq, WState.step]
+  simp only [and_self, hk, ite_true, update_eq, WState.step]
   constructor
   · intro hL
     have hL' : ¬ tape n = tape (n + 1) := fun e ↦ hL e.symm
-    rw [if_neg hL']
+    rw [ite_eq_right hL']
   · intro hL
     have hL' : tape n = tape (n + 1) := hL.symm
-    rw [if_pos hL']
+    rw [ite_eq_left hL']
     by_cases ht : tape n = true
     · have ht1 : tape (n + 1) = true := by rw [← hL']; exact ht
-      rw [if_pos ht1, hbody _ rfl]
-      simp only [WRun.st.injEq, WState.mk.injEq, ht, if_true, and_true]
+      rw [ite_eq_left ht1, hbody _ rfl]
+      simp only [WRun.st.injEq, WState.mk.injEq, ht, ite_true, and_true]
       refine ⟨by ring, ?_⟩
       funext w
       by_cases hw : w = W (q.eval env ae)
@@ -488,8 +488,8 @@ theorem exec_releaseBy (hs : s.pend = none) (q k : GExpr) (body : Circ)
         · simp [update_neq _ _ _ _ hw, update_neq _ _ _ _ hw2]
     · have ht0 : tape n = false := by simpa using ht
       have ht1 : ¬ tape (n + 1) = true := by rw [← hL']; exact ht
-      rw [if_neg ht1]
-      simp only [ht0, Bool.false_eq_true, if_false, mul_one]
+      rw [ite_eq_right ht1]
+      simp only [ht0, Bool.false_eq_true, ite_false, mul_one]
 
 /-- **A wire released by measurement, with a correction.**  The body under the record is a
 correction `fix` that only multiplies the coefficient, by `φ` of the word, then the flip of the

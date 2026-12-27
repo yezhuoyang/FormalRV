@@ -439,7 +439,7 @@ theorem sqir_style_controlledModAddConst_candidate_workspace_control_false
   · -- flag at 1 = false.
     rw [update_neq _ _ _ _ hcontrol_ne_flag.symm]
     unfold cuccaro_input_F
-    rw [if_pos (by omega : (1 : Nat) < 2)]
+    rw [ite_eq_left (by omega : (1 : Nat) < 2)]
   · -- controlIdx = false.
     exact update_eq _ _ _
 

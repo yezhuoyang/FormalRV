@@ -50,16 +50,16 @@ theorem load_mono (ops : List TOp) (τ σ : ℕ) (h : ∀ o ∈ ops, active o τ
       have hx := h x List.mem_cons_self
       unfold load at ih' ⊢
       by_cases hτ : active x τ
-      · simp only [List.filter_cons, decide_eq_true hτ, decide_eq_true (hx hτ), if_true,
+      · simp only [List.filter_cons, decide_eq_true hτ, decide_eq_true (hx hτ), ite_true,
           List.map_cons, List.sum_cons]
         omega
       · by_cases hσ : active x σ
-        · simp only [List.filter_cons, decide_eq_false hτ, decide_eq_true hσ, if_true,
+        · simp only [List.filter_cons, decide_eq_false hτ, decide_eq_true hσ, ite_true,
             List.map_cons, List.sum_cons]
-          simp only [Bool.false_eq_true, if_false]
+          simp only [Bool.false_eq_true, ite_false]
           omega
         · simp only [List.filter_cons, decide_eq_false hτ, decide_eq_false hσ,
-            Bool.false_eq_true, if_false]
+            Bool.false_eq_true, ite_false]
           exact ih'
 
 /-- A nonempty list has an operation with the latest start. -/

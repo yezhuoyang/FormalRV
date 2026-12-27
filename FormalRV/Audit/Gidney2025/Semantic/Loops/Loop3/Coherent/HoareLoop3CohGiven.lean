@@ -80,13 +80,13 @@ theorem tripsW_eq_map (v : String → Nat) (n : Nat) :
       intro r hr
       have hr' := List.mem_range.mp hr
       simp only [Function.comp_apply]
-      rw [stagePos_at v n r (by unfold tripLen; omega), if_pos hr']
+      rw [stagePos_at v n r (by unfold tripLen; omega), ite_eq_left hr']
     · unfold mxW strideWires
       apply List.map_congr_left
       intro b hb
       have hb' := List.mem_range.mp hb
       simp only [Function.comp_apply]
-      rw [stagePos_at v n (v "W3b" + b) (by unfold tripLen; omega), if_neg (by omega)]
+      rw [stagePos_at v n (v "W3b" + b) (by unfold tripLen; omega), ite_eq_right (by omega)]
       omega
 
 #verify_clean nRec_eq
@@ -103,14 +103,14 @@ include h
 theorem recPos_slot (t : Nat) (ht : t < savedN v) : recPosV v t = v "recBase" + t := by
   unfold recPosV HoareUnloop3Coherent.recPosN
   unfold savedN at ht
-  rw [if_pos ht]
+  rw [ite_eq_left ht]
 
 theorem recPos_mx (n b : Nat) (hn : n < v "W3a" - 2) (hb : b < v "ell" + 1) :
     recPosV v (savedN v + n * (v "ell" + 1) + b) =
       HoareLoop3RoundCalls.recordBase v (n + 2) + b := by
   have hpw := Nat.lt_two_pow_self (n := 2 * v "w3")
   unfold recPosV HoareUnloop3Coherent.recPosN
-  rw [if_neg (by unfold savedN; omega)]
+  rw [ite_eq_right (by unfold savedN; omega)]
   have e1 : savedN v + n * (v "ell" + 1) + b - (v "W3a" - 2) * v "W3b" =
       b + n * (v "ell" + 1) := by unfold savedN; omega
   rw [e1, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hb, Nat.zero_add,

@@ -333,7 +333,7 @@ theorem codeModelM_logical_cons (x : GroundFactor) (l : List GroundFactor)
       some (observable width ⟨[px], parentPaulisM T width place [x]⟩) := by
     simp only [codeModelM, interpretM, List.mapM_cons, List.mapM_nil, hpx, Option.bind_eq_bind,
       Option.bind_some, Option.pure_def, Option.map_some]
-    rw [if_pos]
+    rw [ite_eq_left]
     simp only [quantumCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
       List.mem_singleton, forall_eq, List.pairwise_singleton, and_true]
     exact ⟨hrx, fun g hg ↦ ⟨(hpar g (mem_parentPaulisM hsub₁ hg)).1,
@@ -341,7 +341,7 @@ theorem codeModelM_logical_cons (x : GroundFactor) (l : List GroundFactor)
   have hl : (codeModelM T width place deliver).logical l =
       some (observable width ⟨ps, parentPaulisM T width place l⟩) := by
     simp only [codeModelM, interpretM, hps, Option.map_some]
-    rw [if_pos]
+    rw [ite_eq_left]
     simp only [quantumCheck, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
     exact ⟨⟨hrs, hcs⟩, fun g hg ↦ ⟨(hpar g (mem_parentPaulisM hsub₂ hg)).1,
       (hpar g (mem_parentPaulisM hsub₂ hg)).2.2⟩⟩
@@ -405,22 +405,22 @@ theorem segFind_disjoint : ∀ (segs : List Seg) (F G : String) (nbF kbF nbG kbG
   | t :: r, F, G, nbF, kbF, nbG, kbG, sF, sG, hFG, hF, hG => by
       by_cases htF : t.name = F
       · have htG : t.name ≠ G := fun h ↦ hFG (htF ▸ h)
-        simp only [segFind, htF, if_true] at hF
-        simp only [segFind, htG, if_false, Option.map_eq_some_iff] at hG
+        simp only [segFind, htF, ite_true] at hF
+        simp only [segFind, htG, ite_false, Option.map_eq_some_iff] at hG
         obtain ⟨⟨x1, x2, x3⟩, -, hx⟩ := hG
         simp only [Prod.mk.injEq] at hF hx
         obtain ⟨rfl, -, rfl⟩ := hF
         obtain ⟨rfl, -, -⟩ := hx
         left; omega
       · by_cases htG : t.name = G
-        · simp only [segFind, htG, if_true] at hG
-          simp only [segFind, htF, if_false, Option.map_eq_some_iff] at hF
+        · simp only [segFind, htG, ite_true] at hG
+          simp only [segFind, htF, ite_false, Option.map_eq_some_iff] at hF
           obtain ⟨⟨x1, x2, x3⟩, -, hx⟩ := hF
           simp only [Prod.mk.injEq] at hG hx
           obtain ⟨rfl, -, rfl⟩ := hG
           obtain ⟨rfl, -, -⟩ := hx
           right; omega
-        · simp only [segFind, htF, htG, if_false, Option.map_eq_some_iff] at hF hG
+        · simp only [segFind, htF, htG, ite_false, Option.map_eq_some_iff] at hF hG
           obtain ⟨⟨x1, x2, x3⟩, hxF, hx⟩ := hF
           obtain ⟨⟨y1, y2, y3⟩, hyG, hy⟩ := hG
           simp only [Prod.mk.injEq] at hx hy
@@ -455,18 +455,18 @@ theorem multiPlace_disjoint (data : List Seg) (anc : CodeBlock) (ca : Nat) :
     rcases ha' with ⟨hG, hb'⟩ | ⟨hG, nb', kb', s', hs', hb'⟩
   · -- two ancilla blocks
     subst hF; subst hG
-    simp only [multiCode, if_true, Option.some.injEq] at hT hT'
+    simp only [multiCode, ite_true, Option.some.injEq] at hT hT'
     subst hT; subst hT'
     have hbb : b ≠ b' := fun h ↦ hne (by rw [h])
-    simp only [if_true]
+    simp only [ite_true]
     have := block_wire_ne hbb hi hi'
     omega
   · -- ancilla, data
     subst hF
-    simp only [multiCode, if_true, Option.some.injEq] at hT
-    simp only [if_true, hG, if_false, hs']
+    simp only [multiCode, ite_true, Option.some.injEq] at hT
+    simp only [ite_true, hG, ite_false, hs']
     have := (segFind_bound data G nb' kb' s' hs').1
-    simp only [multiCode, hG, if_false, hs', Option.map_some, Option.some.injEq] at hT'
+    simp only [multiCode, hG, ite_false, hs', Option.map_some, Option.some.injEq] at hT'
     subst hT'
     have : s'.code.n * b' + i' < s'.code.n * s'.count := by
       calc s'.code.n * b' + i' < s'.code.n * b' + s'.code.n := by omega
@@ -475,10 +475,10 @@ theorem multiPlace_disjoint (data : List Seg) (anc : CodeBlock) (ca : Nat) :
     omega
   · -- data, ancilla
     subst hG
-    simp only [multiCode, if_true, Option.some.injEq] at hT'
-    simp only [if_true, hF, if_false, hs]
+    simp only [multiCode, ite_true, Option.some.injEq] at hT'
+    simp only [ite_true, hF, ite_false, hs]
     have := (segFind_bound data F nb kb s hs).1
-    simp only [multiCode, hF, if_false, hs, Option.map_some, Option.some.injEq] at hT
+    simp only [multiCode, hF, ite_false, hs, Option.map_some, Option.some.injEq] at hT
     subst hT
     have : s.code.n * b + i < s.code.n * s.count := by
       calc s.code.n * b + i < s.code.n * b + s.code.n := by omega
@@ -486,9 +486,9 @@ theorem multiPlace_disjoint (data : List Seg) (anc : CodeBlock) (ca : Nat) :
         _ ≤ s.code.n * s.count := Nat.mul_le_mul_left _ hb
     omega
   · -- two data blocks
-    simp only [hF, hG, if_false, hs, hs']
-    simp only [multiCode, hF, if_false, hs, Option.map_some, Option.some.injEq] at hT
-    simp only [multiCode, hG, if_false, hs', Option.map_some, Option.some.injEq] at hT'
+    simp only [hF, hG, ite_false, hs, hs']
+    simp only [multiCode, hF, ite_false, hs, Option.map_some, Option.some.injEq] at hT
+    simp only [multiCode, hG, ite_false, hs', Option.map_some, Option.some.injEq] at hT'
     subst hT; subst hT'
     have bound (s : Seg) (b i : Nat) (hb : b < s.count) (hi : i < s.code.n) :
         s.code.n * b + i < s.code.n * s.count := by

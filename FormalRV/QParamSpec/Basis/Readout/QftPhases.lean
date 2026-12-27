@@ -56,8 +56,8 @@ theorem revBitsN_eq_fb (n x : Nat) : ∀ k, k ≤ n →
       have he2 : n - 1 - m = n - (m+1) := by omega
       rw [he2]
       by_cases hb : Nat.testBit x m
-      · rw [if_pos hb]; ring
-      · rw [if_neg hb]; ring
+      · rw [ite_eq_left hb]; ring
+      · rw [ite_eq_right hb]; ring
 
 theorem revN_eq_bitReverseVal (n x : Nat) : revN n x = bitReverseVal n x := by
   unfold revN bitReverseVal
@@ -156,8 +156,8 @@ theorem tb_band (y W i t : Nat) (hy : y < 2 ^ i) :
     Nat.testBit (y + 2 ^ i * W) t
       = if t < i then Nat.testBit y t else Nat.testBit W (t - i) := by
   by_cases h : t < i
-  · rw [if_pos h, tb_lo y W i t h]
-  · rw [if_neg h, show t = i + (t - i) from by omega, tb_hi y W i _ hy]
+  · rw [ite_eq_left h, tb_lo y W i t h]
+  · rw [ite_eq_right h, show t = i + (t - i) from by omega, tb_hi y W i _ hy]
     congr 1
     omega
 

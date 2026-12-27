@@ -34,8 +34,8 @@ theorem read_apply (writes : List Write) (initial : Map) (i : Nat) :
       change (if i = w.source then some w.port else apply rest initial i) =
         (if i = w.source then some w.port else apply rest (fun _ ↦ none) i).or (initial i)
       by_cases same : i = w.source
-      · simp only [if_pos same, Option.some_or]
-      · simpa only [if_neg same] using ih
+      · simp only [ite_eq_left same, Option.some_or]
+      · simpa only [ite_eq_right same] using ih
 
 theorem filter_apply (writes : List Write) (predicate : Nat → Bool) (initial : Map) (i : Nat) :
     apply (writes.filter (fun w ↦ predicate w.source)) initial i =
@@ -49,8 +49,8 @@ theorem filter_apply (writes : List Write) (predicate : Nat → Bool) (initial :
           simp [selected, PortHistory.apply, PortHistory.bind] at ih ⊢
         exact ih
       · cases selected : predicate w.source <;>
-          simp only [List.filter_cons, selected, Bool.false_eq_true, if_false, if_true,
-            PortHistory.apply, List.foldr_cons, PortHistory.bind, if_neg same] at ih ⊢ <;>
+          simp only [List.filter_cons, selected, Bool.false_eq_true, ite_false, ite_true,
+            PortHistory.apply, List.foldr_cons, PortHistory.bind, ite_eq_right same] at ih ⊢ <;>
           exact ih
 
 theorem pack_valid (env : Environment) (family : String) (markers : List (Option IdxExpr))
@@ -76,10 +76,10 @@ theorem pack_read (env : Environment) (markers : List (Option IdxExpr))
         history (pack env rest writes)) initial i = _
       rw [PortHistory.apply_append, filter_apply]
       cases selected : accepts env marker i with
-      | false => simpa only [selected, Bool.false_eq_true, if_false, List.any_cons,
+      | false => simpa only [selected, Bool.false_eq_true, ite_false, List.any_cons,
           Bool.false_or] using ih
       | true =>
-          simp only [selected, if_true, List.any_cons, Bool.true_or]
+          simp only [selected, ite_true, List.any_cons, Bool.true_or]
           rw [read_apply, ih, read_apply writes initial i]
           cases apply writes (fun _ ↦ none) i <;>
             cases rest.any (fun m ↦ accepts env m i) <;> simp

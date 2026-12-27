@@ -130,16 +130,16 @@ theorem band_agree (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (q : R15 
         if w < nextBase v then r.val.testBit (w - (recordBase v + v "f"))
         else if w = fixSlot v then m.val.testBit 0 else false := by
     by_cases h1 : w < nextBase v
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       obtain ⟨k, hk, rfl⟩ : ∃ k < v "f" + 1, w = recordBase v + v "f" + k :=
         ⟨w - (recordBase v + v "f"), by omega, by omega⟩
       rw [show recordBase v + v "f" + k - (recordBase v + v "f") = k by omega]
       exact addback_readout_record v h _ _ _ _ k hk
-    rw [if_neg h1]
+    rw [ite_eq_right h1]
     by_cases h2 : w = fixSlot v
-    · rw [if_pos h2, h2]
+    · rw [ite_eq_left h2, h2]
       exact (addback_flag_cells v h _ r.val _ m.val).1
-    rw [if_neg h2]
+    rw [ite_eq_right h2]
     obtain ⟨k, hk, hwk⟩ : ∃ k < v "f" + 1, w = mx2Base v + k :=
       ⟨w - (mx2Base v), by omega, by omega⟩
     subst hwk

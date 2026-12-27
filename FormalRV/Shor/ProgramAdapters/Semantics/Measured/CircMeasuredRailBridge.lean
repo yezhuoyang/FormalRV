@@ -85,8 +85,8 @@ theorem proj_pureOf (dim n : Nat) (hn : n < dim) (b : Bool) (f : Nat → Bool) :
     simp [Matrix.mul_assoc]
   rw [hsplit]
   by_cases h : f n = b
-  · rw [if_pos h, f_to_vec_proj_eq dim n hn b f h, pureOf]
-  · rw [if_neg h, f_to_vec_proj_neq dim n hn b f h]
+  · rw [ite_eq_left h, f_to_vec_proj_eq dim n hn b f h, pureOf]
+  · rw [ite_eq_right h, f_to_vec_proj_neq dim n hn b f h]
     simp
 
 /-! ## §2. Measurement is an `if`, not a sum -/
@@ -98,9 +98,9 @@ theorem c_eval_meas_pureOf (dim n : Nat) (hn : n < dim) (A B : BaseCom dim) (f :
       = if f n then c_eval A (pureOf dim f) else c_eval B (pureOf dim f) := by
   rw [c_eval_meas, proj_pureOf dim n hn true f, proj_pureOf dim n hn false f]
   by_cases h : f n = true
-  · rw [if_pos h, if_pos h, if_neg (by simp [h]), c_eval_zero, add_zero]
+  · rw [ite_eq_left h, ite_eq_left h, ite_eq_right (by simp [h]), c_eval_zero, add_zero]
   · simp only [Bool.not_eq_true] at h
-    rw [if_neg (by simp [h]), if_pos h, if_neg (by simp [h]), c_eval_zero, zero_add]
+    rw [ite_eq_right (by simp [h]), ite_eq_left h, ite_eq_right (by simp [h]), c_eval_zero, zero_add]
 
 /-- **A BARE Z-MEASUREMENT IS THE IDENTITY ON A BASIS STATE.**  This is the fact that makes the
 whole measured column tractable: a `Com.meas` with two `cskip` branches is semantically invisible on
@@ -140,11 +140,11 @@ theorem writeCell_pureOf (dim j r : Nat) (hj : j < dim) (hr : r < dim) (f : Nat 
   show c_eval (Com.meas j (Com.embedU (BaseUCom.X r)) Com.cskip) (pureOf dim f) = _
   rw [c_eval_meas_pureOf dim j hj _ _ f]
   by_cases h : f j = true
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     exact FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf dim _ f _
       (f_to_vec_X_uc_eval dim r hr f)
   · simp only [Bool.not_eq_true] at h
-    rw [if_neg (by simp [h]), if_neg (by simp [h])]
+    rw [ite_eq_right (by simp [h]), ite_eq_right (by simp [h])]
     rfl
 
 /-- **THE RESET CELL** — the write cell whose record wire IS the measured wire: measure `j`, and put
@@ -159,9 +159,9 @@ theorem resetCell_pureOf (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
   rw [show resetCell dim j = writeCell dim j j from rfl, writeCell_pureOf dim j j hj hj f]
   congr 1
   by_cases h : f j = true
-  · rw [if_pos h, h]; rfl
+  · rw [ite_eq_left h, h]; rfl
   · simp only [Bool.not_eq_true] at h
-    rw [if_neg (by simp [h])]
+    rw [ite_eq_right (by simp [h])]
     funext i
     by_cases hi : i = j
     · subst hi; rw [update_eq]; exact h
@@ -179,14 +179,14 @@ theorem writeCell_pair_pureOf (dim j r : Nat) (hj : j < dim) (hr : r < dim) (hne
   show c_eval (writeCell dim r j) (c_eval (writeCell dim j r) (pureOf dim f)) = _
   rw [writeCell_pureOf dim j r hj hr f]
   by_cases h : f j = true
-  · rw [if_pos h, writeCell_pureOf dim r j hr hj _]
+  · rw [ite_eq_left h, writeCell_pureOf dim r j hr hj _]
     have h1 : update f r (!f r) r = true := by rw [update_eq, hrec]; rfl
-    rw [if_pos h1]
+    rw [ite_eq_left h1]
     have h2 : update f r (!f r) j = f j := update_neq f r j _ (Ne.symm hne)
     rw [h2, h, hrec]
     rfl
   · simp only [Bool.not_eq_true] at h
-    rw [if_neg (by simp [h]), writeCell_pureOf dim r j hr hj f, if_neg (by simp [hrec])]
+    rw [ite_eq_right (by simp [h]), writeCell_pureOf dim r j hr hj f, ite_eq_right (by simp [hrec])]
     rw [h]
     congr 1
     funext i
@@ -502,9 +502,9 @@ theorem cif_channel_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat
   refine ⟨_, CircBaseComBridge.cif_toBaseCom dim aenv env off c b B hb, ?_⟩
   rw [c_eval_meas_pureOf dim _ hc B Com.cskip f]
   by_cases h : f (c.eval env aenv) = true
-  · rw [if_pos h, if_pos h]; exact hB
+  · rw [ite_eq_left h, ite_eq_left h]; exact hB
   · simp only [Bool.not_eq_true] at h
-    rw [if_neg (by simp [h]), if_neg (by simp [h])]
+    rw [ite_eq_right (by simp [h]), ite_eq_right (by simp [h])]
     rfl
 
 /-- **THE GUARD-OFF FORM.**  When the record slot is clear the conditional is the identity
@@ -572,8 +572,8 @@ theorem measure_then_cif_fires (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
       CircBaseComBridge.cif_toBaseCom dim aenv env off rec b B hb]
   · show c_eval (Com.meas (rec.eval env aenv) B Com.cskip)
         (c_eval (writeCell dim (off + q.eval env aenv) (rec.eval env aenv)) (pureOf dim f)) = _
-    rw [writeCell_pureOf dim _ _ hq hr f, if_pos hset, hrec, Bool.not_false,
-      c_eval_meas_pureOf dim _ hr B Com.cskip _, if_pos (update_eq f (rec.eval env aenv) true)]
+    rw [writeCell_pureOf dim _ _ hq hr f, ite_eq_left hset, hrec, Bool.not_false,
+      c_eval_meas_pureOf dim _ hr B Com.cskip _, ite_eq_left (update_eq f (rec.eval env aenv) true)]
 
 /-- **THE ATTRIBUTABLE NEGATIVE CONTROL.**  Same program, same record contract, measured qubit
 CLEAR ⇒ the body does not run and the state is untouched.  So the firing above is caused by the
@@ -598,8 +598,8 @@ theorem measure_then_cif_skips (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
       CircBaseComBridge.cif_toBaseCom dim aenv env off rec b B hb]
   · show c_eval (Com.meas (rec.eval env aenv) B Com.cskip)
         (c_eval (writeCell dim (off + q.eval env aenv) (rec.eval env aenv)) (pureOf dim f)) = _
-    rw [writeCell_pureOf dim _ _ hq hr f, if_neg (by simp [hclear]),
-      c_eval_meas_pureOf dim _ hr B Com.cskip f, if_neg (by simp [hrec])]
+    rw [writeCell_pureOf dim _ _ hq hr f, ite_eq_right (by simp [hclear]),
+      c_eval_meas_pureOf dim _ hr B Com.cskip f, ite_eq_right (by simp [hrec])]
     rfl
 
 /-! ## §9. The `H` fragment
@@ -678,11 +678,11 @@ theorem resetCell_after_H_pureOf (dim j : Nat) (hj : j < dim) (f : Nat → Bool)
   have hbb : b * star b = 1 / 2 := by
     rw [hb]
     by_cases h : f j
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact hneg _ FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
     · simp only [Bool.not_eq_true] at h
       rw [h]
-      simp only [Bool.false_eq_true, if_false, one_mul]
+      simp only [Bool.false_eq_true, ite_false, one_mul]
       exact FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
   -- the two projected branches, each a pure outer product
   have hP1 : proj j dim true * ((a • v0 + b • v1) * (a • v0 + b • v1)ᴴ) * (proj j dim true)ᴴ

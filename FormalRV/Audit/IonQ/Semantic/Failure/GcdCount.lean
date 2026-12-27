@@ -284,7 +284,7 @@ theorem card_mulBad (F : GcdFacts P) {fix : Nat} {z : Bool} {α β : ZMod (2 ^ P
   have hKN := F.KN
   have := Nat.two_pow_pos (P.nb - P.del)
   have hdb := card_mul_val_le β (fun B ↦ ¬ DoubleExact P.nb P.kap P.K B)
-    (fun _ h ↦ h (by unfold DoubleExact; rw [if_pos (Nat.two_pow_pos _)]; omega))
+    (fun _ h ↦ h (by unfold DoubleExact; rw [ite_eq_left (Nat.two_pow_pos _)]; omega))
   cases z
   · refine (card_le_card (t := (univ.filter (fun c ↦ c ≠ 0 ∧
         (fun B ↦ ¬ DoubleExact P.nb P.kap P.K B) (c * β).val)) ∪
@@ -563,9 +563,9 @@ theorem mulGen (F : GcdFacts P) {u : Nat} (hR : RecExact P.nb P.gPad P.gTr P.K P
   refine ⟨fun h ↦ g0 ⟨h.1, ?_⟩, fun ha h0 ↦ g1 ha ?_, fun hf ha h0 ↦ g2 hf ha ?_⟩
   · rw [h.1, h.2, zero_mul, neg_zero, ite_self, add_zero] at hr
     exact hr.symm
-  · rw [if_neg (by simp [ha]), h0, zero_mul] at hr
+  · rw [ite_eq_right (by simp [ha]), h0, zero_mul] at hr
     linear_combination -hr
-  · rw [if_pos ha] at hr
+  · rw [ite_eq_left ha] at hr
     linear_combination h0 - hr
 
 /-- **A division whose record is exact and generic fails on at most `1 + (nS − 1)·betaD` of the

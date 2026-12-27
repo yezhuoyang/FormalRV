@@ -141,11 +141,11 @@ theorem stmtDenote_tensorHigh (n : Nat) (outs : List Bool) (b : Bool)
       simp only [stmtLow, Bool.and_eq_true, decide_eq_true_eq] at hst
       simp only [stmtDenote]
       by_cases hp : xorParity outs sel = true
-      · simp only [hp, if_true]
+      · simp only [hp, ite_true]
         rw [projHalf_mulVec, projHalf_mulVec,
             mulVec_axis_tensorHigh' n Pt hst.1.1.1 hst.1.1.2 α β ψ,
             ← tensorHigh_vec_smul, ← tensorHigh_vec_add, ← tensorHigh_vec_smul]
-      · simp only [hp, Bool.false_eq_true, if_false]
+      · simp only [hp, Bool.false_eq_true, ite_false]
         rw [projHalf_mulVec, projHalf_mulVec,
             mulVec_axis_tensorHigh' n Pe hst.1.2 hst.2 α β ψ,
             ← tensorHigh_vec_smul, ← tensorHigh_vec_add, ← tensorHigh_vec_smul]
@@ -156,7 +156,7 @@ theorem stmtDenote_tensorHigh (n : Nat) (outs : List Bool) (b : Bool)
       simp only [stmtDenote]
       by_cases h1 : xorParity outs sel1 = true <;>
         by_cases h2 : xorParity outs sel2 = true <;>
-        simp only [h1, h2, Bool.false_eq_true, if_true, if_false] <;>
+        simp only [h1, h2, Bool.false_eq_true, ite_true, ite_false] <;>
         rw [projHalf_mulVec, projHalf_mulVec] <;>
         [rw [mulVec_axis_tensorHigh' n P11 hst.1.2 hst.2 α β ψ];
          rw [mulVec_axis_tensorHigh' n P10 hst.1.1.1.2 hst.1.1.2 α β ψ];
@@ -173,17 +173,17 @@ theorem stmtDenote_tensorHigh (n : Nat) (outs : List Bool) (b : Bool)
       simp only [stmtLow, Bool.and_eq_true, decide_eq_true_eq] at hst
       simp only [stmtDenote]
       by_cases hp : xorParity outs par = true
-      · rw [if_pos hp, if_pos hp]
+      · rw [ite_eq_left hp, ite_eq_left hp]
         exact mulVec_axis_tensorHigh' n thn hst.1.1.1 hst.1.1.2 α β ψ
-      · rw [if_neg hp, if_neg hp]
+      · rw [ite_eq_right hp, ite_eq_right hp]
         exact mulVec_axis_tensorHigh' n els hst.1.2 hst.2 α β ψ
   | correctQ mons thn els =>
       simp only [stmtLow, Bool.and_eq_true, decide_eq_true_eq] at hst
       simp only [stmtDenote]
       by_cases hp : qParity outs mons = true
-      · rw [if_pos hp, if_pos hp]
+      · rw [ite_eq_left hp, ite_eq_left hp]
         exact mulVec_axis_tensorHigh' n thn hst.1.1.1 hst.1.1.2 α β ψ
-      · rw [if_neg hp, if_neg hp]
+      · rw [ite_eq_right hp, ite_eq_right hp]
         exact mulVec_axis_tensorHigh' n els hst.1.2 hst.2 α β ψ
   | useT q =>
       simp only [stmtDenote]

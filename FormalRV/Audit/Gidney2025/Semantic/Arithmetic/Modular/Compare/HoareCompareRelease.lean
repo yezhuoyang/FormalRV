@@ -195,7 +195,7 @@ theorem legacy_pair (a b : Bool) :
   rw [hforward, cx_inert 11 5 8 (by decide) (by decide) (by decide) _ _ rfl rfl,
     embedU_Rz_pair 11 8 (by decide)]
   simp only [witness, show (8 : Nat) ≠ 3 by decide, show (8 : Nat) ≠ 9 by decide,
-    show (8 : Nat) ≠ 10 by decide, if_false, rzPhase, Bool.false_eq_true,
+    show (8 : Nat) ≠ 10 by decide, ite_false, rzPhase, Bool.false_eq_true,
     star_one, mul_one, one_smul]
   rw [cx_inert 11 5 8 (by decide) (by decide) (by decide) _ _ rfl rfl]
   change c_eval (maFirstRevComAt 11 0 10)
@@ -216,11 +216,11 @@ theorem forget_pair (a b r s : Bool) :
   change c_eval _ (c_eval _ (outerOf 11 (witness a r s) (witness b r s))) = _
   rw [resetCell_pair 11 9 (by decide)]
   simp only [show witness a r s 9 = r from rfl, show witness b r s 9 = r from rfl,
-    if_true, one_smul]
+    ite_true, one_smul]
   rw [(witness_update a r s).1, (witness_update b r s).1,
     resetCell_pair 11 10 (by decide)]
   simp only [show witness a false s 10 = s from rfl, show witness b false s 10 = s from rfl,
-    if_true, one_smul]
+    ite_true, one_smul]
   rw [(witness_update a false s).2.2.1, (witness_update b false s).2.2.1]
 
 /-- The actual two-bit comparator destroys the off-diagonal between (a,b)=(0,0) and (2,0).
@@ -229,7 +229,7 @@ theorem legacy_loses_pair :
     c_eval forgetRecords (c_eval legacyCommand
       (outerOf 11 (witness false false false) (witness true false false))) = 0 := by
   rw [legacy_pair]
-  simp only [Bool.false_eq_true, if_false, neg_mul, one_mul,
+  simp only [Bool.false_eq_true, ite_false, neg_mul, one_mul,
     c_eval_add, c_eval_smul, forget_pair]
   module
 
@@ -287,7 +287,7 @@ theorem output_after_forget : c_eval forgetRecords (c_eval legacyCommand input) 
     (16 / 25 : ℂ) • outerOf 11 (witness true false false) (witness true false false) := by
   rw [input_expand]
   simp only [c_eval_add, c_eval_smul, legacy_data_pair, Bool.false_eq_true, Bool.true_eq_false,
-    if_true, if_false, smul_zero, add_zero]
+    ite_true, ite_false, smul_zero, add_zero]
 
 theorem output_differs : c_eval forgetRecords (c_eval legacyCommand input) ≠ input := by
   intro he
@@ -375,7 +375,7 @@ theorem corrected_pair (a b : Bool) :
   rw [hforward, cx_inert 11 5 8 (by decide) (by decide) (by decide) _ _ rfl rfl,
     embedU_Rz_pair 11 8 (by decide)]
   simp only [witness, show (8 : Nat) ≠ 3 by decide, show (8 : Nat) ≠ 9 by decide,
-    show (8 : Nat) ≠ 10 by decide, if_false, rzPhase, Bool.false_eq_true,
+    show (8 : Nat) ≠ 10 by decide, ite_false, rzPhase, Bool.false_eq_true,
     star_one, mul_one, one_smul]
   rw [cx_inert 11 5 8 (by decide) (by decide) (by decide) _ _ rfl rfl,
     corrected_last_pair, c_eval_add, c_eval_smul, c_eval_smul,

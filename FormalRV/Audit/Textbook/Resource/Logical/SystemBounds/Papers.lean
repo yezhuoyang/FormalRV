@@ -243,35 +243,35 @@ theorem evalB_substND (comb : Cost → Cost → Cost) (old new : CostExpr)
   | lit c =>
       intro env aenv
       by_cases h : CostExpr.lit c = old
-      · have hs : substND old new (CostExpr.lit c) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.lit c) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.lit c) = CostExpr.lit c := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
   | rzAt k =>
       intro env aenv
       by_cases h : CostExpr.rzAt k = old
-      · have hs : substND old new (CostExpr.rzAt k) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.rzAt k) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.rzAt k) = CostExpr.rzAt k := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
   | crzAt k =>
       intro env aenv
       by_cases h : CostExpr.crzAt k = old
-      · have hs : substND old new (CostExpr.crzAt k) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.crzAt k) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.crzAt k) = CostExpr.crzAt k := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
   | add a b iha ihb =>
       intro env aenv
       by_cases h : CostExpr.add a b = old
-      · have hs : substND old new (CostExpr.add a b) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.add a b) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.add a b)
             = CostExpr.add (substND old new a) (substND old new b) := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
         show a.evalB comb env aenv + b.evalB comb env aenv
             = (substND old new a).evalB comb env aenv + (substND old new b).evalB comb env aenv
@@ -279,11 +279,11 @@ theorem evalB_substND (comb : Cost → Cost → Cost) (old new : CostExpr)
   | iteE p a b iha ihb =>
       intro env aenv
       by_cases h : CostExpr.iteE p a b = old
-      · have hs : substND old new (CostExpr.iteE p a b) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.iteE p a b) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.iteE p a b)
             = CostExpr.iteE p (substND old new a) (substND old new b) := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
         show comb (a.evalB comb env aenv) (b.evalB comb env aenv)
             = comb ((substND old new a).evalB comb env aenv)
@@ -293,19 +293,19 @@ theorem evalB_substND (comb : Cost → Cost → Cost) (old new : CostExpr)
       intro env aenv
       by_cases h : CostExpr.sum v lo hi b = old
       · have hs : substND old new (CostExpr.sum v lo hi b) = new := by
-          simp only [substND, if_pos h]
+          simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.sum v lo hi b) = CostExpr.sum v lo hi b := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
   | sumDown v hi b ih =>
       intro env aenv
       by_cases h : CostExpr.sumDown v hi b = old
       · have hs : substND old new (CostExpr.sumDown v hi b) = new := by
-          simp only [substND, if_pos h]
+          simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.sumDown v hi b) = CostExpr.sumDown v hi b := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.evalB_substND
@@ -321,35 +321,35 @@ theorem evalFloorR_substND (old new : CostExpr)
   | lit c =>
       intro env aenv
       by_cases h : CostExpr.lit c = old
-      · have hs : substND old new (CostExpr.lit c) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.lit c) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.lit c) = CostExpr.lit c := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
   | rzAt k =>
       intro env aenv
       by_cases h : CostExpr.rzAt k = old
-      · have hs : substND old new (CostExpr.rzAt k) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.rzAt k) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.rzAt k) = CostExpr.rzAt k := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
   | crzAt k =>
       intro env aenv
       by_cases h : CostExpr.crzAt k = old
-      · have hs : substND old new (CostExpr.crzAt k) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.crzAt k) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.crzAt k) = CostExpr.crzAt k := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
   | add a b iha ihb =>
       intro env aenv
       by_cases h : CostExpr.add a b = old
-      · have hs : substND old new (CostExpr.add a b) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.add a b) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.add a b)
             = CostExpr.add (substND old new a) (substND old new b) := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
         show a.evalFloorR env aenv + b.evalFloorR env aenv
             = (substND old new a).evalFloorR env aenv + (substND old new b).evalFloorR env aenv
@@ -357,11 +357,11 @@ theorem evalFloorR_substND (old new : CostExpr)
   | iteE p a b iha ihb =>
       intro env aenv
       by_cases h : CostExpr.iteE p a b = old
-      · have hs : substND old new (CostExpr.iteE p a b) = new := by simp only [substND, if_pos h]
+      · have hs : substND old new (CostExpr.iteE p a b) = new := by simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.iteE p a b)
             = CostExpr.iteE p (substND old new a) (substND old new b) := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
         show p.floorCombine (a.evalFloorR env aenv) (b.evalFloorR env aenv)
             = p.floorCombine ((substND old new a).evalFloorR env aenv)
@@ -371,19 +371,19 @@ theorem evalFloorR_substND (old new : CostExpr)
       intro env aenv
       by_cases h : CostExpr.sum v lo hi b = old
       · have hs : substND old new (CostExpr.sum v lo hi b) = new := by
-          simp only [substND, if_pos h]
+          simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.sum v lo hi b) = CostExpr.sum v lo hi b := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
   | sumDown v hi b ih =>
       intro env aenv
       by_cases h : CostExpr.sumDown v hi b = old
       · have hs : substND old new (CostExpr.sumDown v hi b) = new := by
-          simp only [substND, if_pos h]
+          simp only [substND, ite_eq_left h]
         rw [hs, h]; exact hval env aenv
       · have hs : substND old new (CostExpr.sumDown v hi b) = CostExpr.sumDown v hi b := by
-          simp only [substND, if_neg h]
+          simp only [substND, ite_eq_right h]
         rw [hs]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.evalFloorR_substND

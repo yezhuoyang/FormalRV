@@ -476,7 +476,7 @@ theorem input_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (
       (v "cb" ≤ q ∧ q < v "cb" + v "W1" * recordStride v) ∨
       (v "cb" + v "W1" * recordStride v ≤ q ∧ q < v "dim") ∨ v "dim" ≤ q by omega) with
     h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 /-- the source's result at the family context -/
@@ -549,7 +549,7 @@ theorem output_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) 
       (v "cb" ≤ q ∧ q < v "cb" + v "W1" * recordStride v) ∨
       (v "cb" + v "W1" * recordStride v ≤ q ∧ q < v "dim") ∨ v "dim" ≤ q by omega) with
     h | h | h | h | h | h | h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 /-! ## §5 The family as a density -/
@@ -956,8 +956,8 @@ theorem delta_amplitude (c : Ctx) (v : String → Nat) (z y x0 : Nat)
     simp [amplitude, deltaCtx, ampCtx, Ctx.lookupAmp]
   rw [hamp, delta]
   by_cases h : p = (z, y, x0)
-  · rw [if_pos (by rw [h]), if_pos h]
-  · rw [if_neg (fun e ↦ h (encode_injective v p _ hp hm e)), if_neg h]
+  · rw [ite_eq_left (by rw [h]), ite_eq_left h]
+  · rw [ite_eq_right (fun e ↦ h (encode_injective v p _ hp hm e)), ite_eq_right h]
 
 /-- the family at the one-label amplitude is that label's basis vector -/
 theorem family_delta (F : Nat) (c : Ctx) (v : String → Nat)
@@ -968,9 +968,9 @@ theorem family_delta (F : Nat) (c : Ctx) (v : String → Nat)
         (basisOf gDefs F (context (deltaCtx c v z y x0) (z, y, x0)) w (fun _ ↦ false)) := by
   rw [family_vector F (deltaCtx c v z y x0) v (ampCtx_values c v hv _) w hw,
     Finset.sum_eq_single (z, y, x0)]
-  · rw [delta_amplitude c v z y x0 hm _ hm, if_pos rfl, one_smul]
+  · rw [delta_amplitude c v z y x0 hm _ hm, ite_eq_left rfl, one_smul]
   · intro p hp hne
-    rw [delta_amplitude c v z y x0 hm p hp, if_neg hne, zero_smul]
+    rw [delta_amplitude c v z y x0 hm p hp, ite_eq_right hne, zero_smul]
   · intro h; exact absurd hm h
 
 /-- a basis input agreeing with the `assumes` cells IS the one-label member of the family at

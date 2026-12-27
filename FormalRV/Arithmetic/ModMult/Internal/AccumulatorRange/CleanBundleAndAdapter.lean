@@ -88,13 +88,13 @@ theorem modmult_inplace_candidate_clean
 theorem mult_input_F_shifted_below_bits
     (bits x acc q : Nat) (hq : q < bits) :
     mult_input_F_shifted bits x acc q = false := by
-  unfold mult_input_F_shifted; rw [if_pos hq]
+  unfold mult_input_F_shifted; rw [ite_eq_left hq]
 
 theorem mult_input_F_shifted_above_bits
     (bits x acc q : Nat) (hq : bits ≤ q) :
     mult_input_F_shifted bits x acc q
       = modmult_input_F bits x acc (q - bits) := by
-  unfold mult_input_F_shifted; rw [if_neg (Nat.not_lt.mpr hq)]
+  unfold mult_input_F_shifted; rw [ite_eq_right (Nat.not_lt.mpr hq)]
 
 theorem mult_input_F_shifted_at_shifted_control_bit
     (bits x acc k : Nat) (hk : k < bits) :
@@ -236,15 +236,15 @@ theorem cuccaro_input_F_zero_at_workspace
     cuccaro_input_F 2 false 0 0 q = false := by
   unfold cuccaro_input_F
   by_cases h_lt : q < 2
-  · rw [if_pos h_lt]
-  · rw [if_neg h_lt]
+  · rw [ite_eq_left h_lt]
+  · rw [ite_eq_right h_lt]
     set i := q - 2
     by_cases hi_0 : i = 0
-    · rw [if_pos hi_0]
-    · rw [if_neg hi_0]
+    · rw [ite_eq_left hi_0]
+    · rw [ite_eq_right hi_0]
       by_cases hi_odd : i % 2 = 1
-      · rw [if_pos hi_odd]; exact Nat.zero_testBit _
-      · rw [if_neg hi_odd]; exact Nat.zero_testBit _
+      · rw [ite_eq_left hi_odd]; exact Nat.zero_testBit _
+      · rw [ite_eq_right hi_odd]; exact Nat.zero_testBit _
 
 /-- **Adapter correctness: `encodeDataZeroAnc → mult_input_F_shifted`.** -/
 theorem encode_to_mult_adapter_correct
@@ -314,7 +314,7 @@ theorem encode_to_mult_adapter_correct
         rw [h_eq, encodeDataZeroAnc_anc hx h_anc_idx_lt]
         -- RHS: q - bits ∈ [0, 2*bits + 3).  In workspace.
         unfold modmult_input_F
-        rw [if_pos (by rw [h_offB_val] at hq_below_offB; omega
+        rw [ite_eq_left (by rw [h_offB_val] at hq_below_offB; omega
                       : bits + (q - bits) - bits < 2 + 2 * bits + 1)]
         rw [show bits + (q - bits) - bits = q - bits from by omega]
         exact (cuccaro_input_F_zero_at_workspace (q - bits) (Or.inr trivial)).symm
@@ -323,9 +323,9 @@ theorem encode_to_mult_adapter_correct
         have h_q_minus_eq : bits + (q - bits) - bits = q - bits := by omega
         have h_RHS_false : modmult_input_F bits x 0 (q - bits) = false := by
           unfold modmult_input_F
-          rw [if_neg (by rw [h_offB_val] at hq_below_offB; omega
+          rw [ite_eq_right (by rw [h_offB_val] at hq_below_offB; omega
                         : ¬ q - bits < 2 + 2 * bits + 1)]
-          rw [if_neg (by rw [h_offB_val] at hq_below_offB; omega
+          rw [ite_eq_right (by rw [h_offB_val] at hq_below_offB; omega
                         : ¬ q - bits < 2 + 2 * bits + 1 + bits)]
         rw [h_RHS_false]
         rw [show q = bits + (q - bits) from by omega]

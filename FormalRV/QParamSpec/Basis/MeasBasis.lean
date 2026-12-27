@@ -79,26 +79,26 @@ theorem emCell_basis (dim q c t : Nat) (hq : q < dim) (hc : c < dim) (ht : t < d
   rw [c_eval_meas_pure dim q hq _ _ f]
   unfold emAct
   by_cases hfq : f q = true
-  · rw [if_pos hfq]
-    simp only [hfq, if_true]
+  · rw [ite_eq_left hfq]
+    simp only [hfq, ite_true]
     rw [c_eval_x_pure dim c hc f, c_eval_meas_pure dim c hc _ _ _]
     by_cases h1 : (update f c (!f c)) c = true
-    · rw [if_pos h1, if_pos h1]
+    · rw [ite_eq_left h1, ite_eq_left h1]
       show c_eval (Com.embedU (BaseUCom.X q)) (c_eval (Com.embedU (BaseUCom.CNOT q t)) _) = _
       rw [c_eval_cx_pure dim q t hq ht hqt _, c_eval_x_pure dim q hq _]
-    · rw [if_neg h1, if_neg h1]; rfl
+    · rw [ite_eq_right h1, ite_eq_right h1]; rfl
   · simp only [Bool.not_eq_true] at hfq
-    rw [if_neg (by simp [hfq])]
-    simp only [hfq, Bool.false_eq_true, if_false]
+    rw [ite_eq_right (by simp [hfq])]
+    simp only [hfq, Bool.false_eq_true, ite_false]
     show c_eval (Com.meas c _ _) (pureOf dim f) = _
     rw [c_eval_meas_pure dim c hc _ _ f]
     by_cases h1 : f c = true
-    · rw [if_pos h1, if_pos h1]
+    · rw [ite_eq_left h1, ite_eq_left h1]
       show c_eval (Com.embedU (BaseUCom.X q)) (c_eval (Com.embedU (BaseUCom.CNOT q t)) _) = _
       rw [c_eval_cx_pure dim q t hq ht hqt _, c_eval_x_pure dim q hq _]
       -- the earlier `simp only [hfq]` normalised the RIGHT side only.
       rw [hfq]
-    · rw [if_neg h1, if_neg h1]; rfl
+    · rw [ite_eq_right h1, ite_eq_right h1]; rfl
 
 /-! ## §3 What the cell does, from a clean slot
 
@@ -172,7 +172,7 @@ theorem emFold_bands (EW CB RB N e : Nat) (f : BasisFn)
   | zero =>
       intro _ i hi
       rw [emFold_zero]
-      simp only [Nat.not_lt_zero, if_false]
+      simp only [Nat.not_lt_zero, ite_false]
       exact ⟨hE i hi, hR i hi, hC i hi⟩
   | succ n ih =>
       intro hn i hi
@@ -194,31 +194,31 @@ theorem emFold_bands (EW CB RB N e : Nat) (f : BasisFn)
       · subst hin
         refine ⟨?_, ?_, ?_⟩
         · rw [emAct_src (EW + i) (CB + i) (RB + i) g hgCn
-              (fun h => hEC i i hi hi h) (fun h => hER i i hi hi h), if_pos (by omega)]
+              (fun h => hEC i i hi hi h) (fun h => hER i i hi hi h), ite_eq_left (by omega)]
         · rw [emAct_tgt (EW + i) (CB + i) (RB + i) g hgCn hgRn
               (fun h => hEC i i hi hi h) (fun h => hER i i hi hi h)
-              (fun h => hRC i i hi hi h.symm), if_pos (by omega), hgEn]
+              (fun h => hRC i i hi hi h.symm), ite_eq_left (by omega), hgEn]
         · rw [emAct_slot (EW + i) (CB + i) (RB + i) g hgCn
               (fun h => hEC i i hi hi h) (fun h => hRC i i hi hi h.symm),
-            if_pos (by omega), hgEn]
+            ite_eq_left (by omega), hgEn]
       · have hne : i ≠ n := hin
         refine ⟨?_, ?_, ?_⟩
         · rw [emAct_off (EW + n) (CB + n) (RB + n) g (EW + i)
               (by omega) (fun h => hEC i n hi hnN h) (fun h => hER i n hi hnN h), ihE]
           by_cases h : i < n
-          · rw [if_pos h, if_pos (by omega)]
-          · rw [if_neg h, if_neg (by omega)]
+          · rw [ite_eq_left h, ite_eq_left (by omega)]
+          · rw [ite_eq_right h, ite_eq_right (by omega)]
         · rw [emAct_off (EW + n) (CB + n) (RB + n) g (RB + i)
               (fun h => hER n i hnN hi h.symm) (fun h => hRC i n hi hnN h) (by omega), ihR]
           by_cases h : i < n
-          · rw [if_pos h, if_pos (by omega)]
-          · rw [if_neg h, if_neg (by omega)]
+          · rw [ite_eq_left h, ite_eq_left (by omega)]
+          · rw [ite_eq_right h, ite_eq_right (by omega)]
         · rw [emAct_off (EW + n) (CB + n) (RB + n) g (CB + i)
               (fun h => hEC n i hnN hi h.symm) (by omega)
               (fun h => hRC n i hnN hi h.symm), ihC]
           by_cases h : i < n
-          · rw [if_pos h, if_pos (by omega)]
-          · rw [if_neg h, if_neg (by omega)]
+          · rw [ite_eq_left h, ite_eq_left (by omega)]
+          · rw [ite_eq_right h, ite_eq_right (by omega)]
 
 /-- …and a wire OFF all three bands never moves. -/
 theorem emFold_off (EW CB RB N : Nat) (f : BasisFn) (w : Nat)
@@ -443,13 +443,13 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem EW 1 N q hq
       refine ⟨by simp only [hqe]; have := hEd q.2 hlt; omega, ?_⟩
       simp only [hqe, show EW + 1 * q.2 = EW + q.2 from by omega]
-      rw [(hband q.2 hlt).1, if_pos hlt]
+      rw [(hband q.2 hlt).1, ite_eq_left hlt]
     · simp only [List.mem_map] at hp
       obtain ⟨q, hq, rfl⟩ := hp
       obtain ⟨hlt, hqe⟩ := stride_zipIdx_mem RB 1 N q hq
       refine ⟨by simp only [hqe]; have := hRd q.2 hlt; omega, ?_⟩
       simp only [hqe, show RB + 1 * q.2 = RB + q.2 from by omega]
-      rw [(hband q.2 hlt).2.1, if_pos hlt]
+      rw [(hband q.2 hlt).2.1, ite_eq_left hlt]
   · rw [henc, hCeq]
     exact emLoop_basis dim EW CB RB N hEd hCd hRd (fun k hk => hER k k hk hk) enc
 

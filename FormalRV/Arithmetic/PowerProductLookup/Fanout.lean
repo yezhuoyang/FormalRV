@@ -54,12 +54,12 @@ theorem pplWF_cell_leaf (ct wb ws W tv mv F k : Nat) (env : VarEnv) (aenv : ArrE
     simp only [leafTgt, Nat.zero_mul, Nat.add_zero,
       Nat.mod_eq_of_lt (show W - 1 - k < W + 1 by omega)]
   by_cases hb : Nat.testBit (arrAt aenv "T" (tv + mv)) (W - 1 - k) = true
-  · rw [wfCell, elab_ite_true _ _ _ _ (by rw [hp]; exact hb), if_pos hb, elab_CX, ht]
+  · rw [wfCell, elab_ite_true _ _ _ _ (by rw [hp]; exact hb), ite_eq_left hb, elab_CX, ht]
     congr 1
     change GExpr.lit (wb + ws * (W - 1 - (0 + k))) = _
     rw [Nat.zero_add]
   · rw [wfCell, elab_ite_false _ _ _ _ (by rw [hp]; exact Bool.eq_false_iff.mpr hb),
-      if_neg hb, elab_skip]
+      ite_eq_right hb, elab_skip]
 
 /-- Every prefix of the source-derived loop lowers to the existing leaf channel. -/
 theorem pplWF_prefix_lower (dim ct wb ws W tv mv F n : Nat)

@@ -173,17 +173,17 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
       modmult_input_F bits ju jv x = cuccaro_input_F 2 false 0 jv x := by
     intro x hx
     show (if x < 2 + 2*bits + 1 then _ else _) = _
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
   have hmmU : ∀ x, 2*bits+3 <= x -> x < 3*bits+3 ->
       modmult_input_F bits ju jv x = Nat.testBit ju (x - (2*bits+3)) := by
     intro x h1 h2
     show (if x < 2 + 2*bits + 1 then _ else if x < 2 + 2*bits + 1 + bits then _ else _) = _
-    rw [if_neg (by omega), if_pos (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_left (by omega)]
     congr 1; omega
   have hmmOut : ∀ x, 3*bits+3 <= x -> modmult_input_F bits ju jv x = false := by
     intro x h1
     show (if x < 2 + 2*bits + 1 then _ else if x < 2 + 2*bits + 1 + bits then _ else _) = _
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   -- the LHS: the u band is OFF for every wire below 2*bits+3
   have hUoff : ∀ (G : BasisFn) x, x < 2*bits+3 ->
       writeBits (strideWires (2*bits+3) 1 bits) ju G x = G x := by
@@ -212,10 +212,10 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
     show _ = cuccaro_input_F 2 false 0 jv (3 + 2*j)
     have : cuccaro_input_F 2 false 0 jv (3 + 2*j) = Nat.testBit jv j := by
       show (if 3 + 2*j < 2 then _ else _) = _
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
       have h1 : 3 + 2*j - 2 = 2*j + 1 := by omega
       simp only [h1]
-      rw [if_neg (by omega), if_pos (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_left (by omega)]
       congr 1; omega
     rw [this]
   · have he : 2 + 2*j + 2 = 4 + 2*j := by omega
@@ -227,9 +227,9 @@ theorem modMulConst_basisOf (F : Nat) (c : Ctx) (bits ju jv : Nat)
     show false = cuccaro_input_F 2 false 0 jv (4 + 2*j)
     have h1 : 4 + 2*j - 2 = 2*j + 2 := by omega
     show false = (if 4 + 2*j < 2 then _ else _)
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     simp only [h1]
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     simp
   · by_cases hlt : q < 3*bits+3
     · obtain ⟨j, hj, rfl⟩ : ∃ j, j < bits ∧ q = (2*bits+3) + 1*j :=
@@ -282,8 +282,8 @@ theorem modmult_step_gate_wellTyped_tight (bits N a j dim : Nat)
       ((a * 2^j) % N) (mult_control_idx bits j) 1)
   unfold sqir_style_controlledModAddConst_gate
   by_cases hz : (a * 2^j) % N = 0
-  · rw [if_pos hz]; show 0 < dim; omega
-  · rw [if_neg hz]
+  · rw [ite_eq_left hz]; show 0 < dim; omega
+  · rw [ite_eq_right hz]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · exact sqir_conditionalAddConstGate_wellTyped bits 2 _ (mult_control_idx bits j) dim
         (by omega) (by rw [hmc]; omega) (by intro i hi; rw [hmc]; omega)
@@ -324,41 +324,41 @@ The binder bounds arrive as `ju < toN (evalF ((lit 2).pow (var "bits")))`, NOT a
 /-! point values of `modmult_input_F`, one per band of the corpus's writer -/
 theorem mmI_lt2 (bits ju w q : Nat) (h : q < 2) : modmult_input_F bits ju w q = false := by
   show (if q < 2 + 2*bits + 1 then _ else _) = _
-  rw [if_pos (by omega)]; show cuccaro_input_F 2 false 0 w q = false; simp [cuccaro_input_F, h]
+  rw [ite_eq_left (by omega)]; show cuccaro_input_F 2 false 0 w q = false; simp [cuccaro_input_F, h]
 
 theorem mmI_carry (bits ju w : Nat) : modmult_input_F bits ju w 2 = false := by
   show (if 2 < 2 + 2*bits + 1 then _ else _) = _
-  rw [if_pos (by omega)]; simp [cuccaro_input_F]
+  rw [ite_eq_left (by omega)]; simp [cuccaro_input_F]
 
 theorem mmI_odd (bits ju w j : Nat) (hj : j < bits) :
     modmult_input_F bits ju w (3 + 2*j) = Nat.testBit w j := by
   show (if 3 + 2*j < 2 + 2*bits + 1 then _ else _) = _
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   show cuccaro_input_F 2 false 0 w (3 + 2*j) = _
   show (if 3 + 2*j < 2 then _ else _) = _
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   have h1 : 3 + 2*j - 2 = 2*j + 1 := by omega
   simp only [h1]
-  rw [if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   congr 1; omega
 
 theorem mmI_even (bits ju w j : Nat) (hj : j < bits) :
     modmult_input_F bits ju w (4 + 2*j) = false := by
   show (if 4 + 2*j < 2 + 2*bits + 1 then _ else _) = _
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   show cuccaro_input_F 2 false 0 w (4 + 2*j) = _
   show (if 4 + 2*j < 2 then _ else _) = _
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   have h1 : 4 + 2*j - 2 = 2*j + 2 := by omega
   simp only [h1]
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   simp
 
 theorem mmI_u (bits ju w j : Nat) (hj : j < bits) :
     modmult_input_F bits ju w ((2*bits+3) + 1*j) = Nat.testBit ju j := by
   show (if (2*bits+3) + 1*j < 2 + 2*bits + 1 then _ else
         if (2*bits+3) + 1*j < 2 + 2*bits + 1 + bits then _ else _) = _
-  rw [if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   congr 1; omega
 
 /-- the corpus's `modMulConst` writer, GENERALISED over the accumulator's value expression. -/
@@ -683,7 +683,7 @@ theorem modMulInPlace_basisOf (F : Nat) (c : Ctx) (bits ju : Nat)
           hEoff _ q (by intro i hi; omega), hOoff _ q (by intro i hi; omega)]
       show false = _
       show _ = (if q < 2 + 2*bits + 1 then _ else if q < 2 + 2*bits + 1 + bits then _ else _)
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 set_option maxHeartbeats 4000000 in
 theorem modMulInPlace_correct (F : Nat) (c : Ctx) (dim bits N a ainv : Nat)

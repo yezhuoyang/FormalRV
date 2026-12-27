@@ -233,8 +233,8 @@ theorem A_Ite {env aenv off} {p : GPred} {a b : Circ}
     AgreesAt env aenv off (.ite p a b) := by
   show (if p.eval env aenv then _ else _) = (if p.eval env aenv then _ else _)
   by_cases hp : p.eval env aenv = true
-  · rw [if_pos hp, if_pos hp]; exact ha
-  · rw [if_neg hp, if_neg hp]; exact hb
+  · rw [ite_eq_left hp, ite_eq_left hp]; exact ha
+  · rw [ite_eq_right hp, ite_eq_right hp]; exact hb
 
 theorem A_ForRange {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}
     (hb : ∀ k, AgreesAt ((v, lo.eval env aenv + k) :: env) aenv off b) :
@@ -359,8 +359,8 @@ theorem R_Ite {env aenv off} {p : GPred} {a b : Circ} {ra rb : List Rot}
     RotsAt env aenv off (.ite p a b) (if p.eval env aenv then ra else rb) := by
   show (if p.eval env aenv then _ else _) = _
   by_cases hp : p.eval env aenv = true
-  · rw [if_pos hp, if_pos hp]; exact ha
-  · rw [if_neg hp, if_neg hp]; exact hb
+  · rw [ite_eq_left hp, ite_eq_left hp]; exact ha
+  · rw [ite_eq_right hp, ite_eq_right hp]; exact hb
 
 /-! ### §1.4 The loop rules.
 
@@ -665,7 +665,7 @@ rotation tier rather than extending it. -/
 theorem R_Mz_kills_branch (n q : Nat) (hq : q < n) (ω : Nat → Bool) (outs : List Bool)
     (x : Fin (2 ^ n)) (hω : ω outs.length ≠ (x : Nat).testBit q) :
     (progDenote n ω outs (lowerMz outs.length q)).mulVec (Pi.single x (1 : ℂ)) = 0 := by
-  rw [lowerMz_denote_basis n q hq ω outs x, if_neg hω, zero_smul]
+  rw [lowerMz_denote_basis n q hq ω outs x, ite_eq_right hω, zero_smul]
 
 /- `[R-MzSweep]`, the SWEEP composed with `progDenote_append'`, is `lowerMzList_denote_basis`
 (Shor/EGatePPMLowering). -/

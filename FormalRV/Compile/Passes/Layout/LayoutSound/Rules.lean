@@ -280,7 +280,7 @@ theorem factsHold_bind {env : Env} {F : List Fact} {v : String} (hv : v ∉ fact
       rw [hag.eval (e := lo) (fun x hx ↦ hsub x (by simp [Fact.freeVars, hx])),
         hag.eval (e := hi) (fun x hx ↦ hsub x (by simp [Fact.freeVars, hx])),
         hag.eval (e := .var w) (fun x hx ↦ hsub x (by
-          simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true, if_false,
+          simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true, ite_false,
             List.mem_singleton] at hx
           simp [Fact.freeVars, hx]))]
       exact hf'

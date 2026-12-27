@@ -122,7 +122,7 @@ theorem withNoise_agree (c : Ctx) (pL pT : ℝ) (xL xT : ℂ) :
   simp only [noiseNames, List.mem_cons, List.not_mem_nil, or_false, not_or] at hs
   obtain ⟨h1, h2, h3, h4⟩ := hs
   simp only [withNoise, lookupVar_withVar]
-  rw [if_neg (Ne.symm h1), if_neg (Ne.symm h2), if_neg (Ne.symm h3), if_neg (Ne.symm h4)]
+  rw [ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3), ite_eq_right (Ne.symm h4)]
 
 open FormalRV.QParamSpec.QParamSpec.CtxCongr in
 theorem withNoise_lookups (c : Ctx) (pL pT : ℝ) (xL xT : ℂ) :

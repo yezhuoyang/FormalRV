@@ -141,20 +141,20 @@ theorem tp_family (a : Nat × Nat → ℂ) :
         else f q := by
     by_cases hd : ∃ k < w "ell" + 1, q = w "resBase" + 1 + 3 * k
     · obtain ⟨k, hk, rfl⟩ := hd
-      rw [if_pos ⟨k, hk, rfl⟩, brX, HoareXReadoutInstrument.branch_data _ _ _ _ _ _ (by decide)
+      rw [ite_eq_left ⟨k, hk, rfl⟩, brX, HoareXReadoutInstrument.branch_data _ _ _ _ _ _ (by decide)
         hsep k hk]
-    rw [if_neg hd]
+    rw [ite_eq_right hd]
     by_cases hr : ∃ k < w "ell" + 1, q = HoareUnloop3TopLowering.base w + w "ell" + 1 + k
     · obtain ⟨k, hk, rfl⟩ := hr
-      rw [if_pos ⟨k, hk, rfl⟩, brX, HoareXReadoutInstrument.branch_record _ _ _ _ _ _ k hk,
+      rw [ite_eq_left ⟨k, hk, rfl⟩, brX, HoareXReadoutInstrument.branch_record _ _ _ _ _ _ k hk,
         Nat.zero_testBit]
-    rw [if_neg hr]
+    rw [ite_eq_right hr]
     push Not at hd hr
     rw [brX, HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _ hd hr]
   have hkeep : ∀ f, Adm f → ∀ q ∈ K, brX w 0 f q = f q := by
     intro f _ q hq
     have := (inK q).mp hq
-    rw [brAt, if_neg (by rintro ⟨k, hk, rfl⟩; omega), if_neg (by rintro ⟨k, hk, rfl⟩; omega)]
+    rw [brAt, ite_eq_right (by rintro ⟨k, hk, rfl⟩; omega), ite_eq_right (by rintro ⟨k, hk, rfl⟩; omega)]
   have hpi : ∀ f f', Adm f → Adm f' → (∀ q, q < w "dim" → q ∉ K → f q = f' q) →
       ∀ q, q < w "dim" → q ∉ K → brX w 0 f q = brX w 0 f' q := by
     intro f f' _ _ hag q hq hn

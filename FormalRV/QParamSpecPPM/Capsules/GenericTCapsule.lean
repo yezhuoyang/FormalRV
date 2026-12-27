@@ -99,7 +99,7 @@ theorem positive (r : RotSym) (hn : r.neg = false) (he : r.exp.eval env aenv = 3
   intro ρ hρ
   rw [ideal_eighth aenv dim env cfg.ancBase cfg.dataOff r he hq hd hv,
     injection_positive_eq cfg st aenv dim env a b c r hn]
-  simp only [hn, Bool.false_eq_true, if_false]
+  simp only [hn, Bool.false_eq_true, ite_false]
   exact positive_channel dim A B M s₀ s₁ s₂ s₃ s₄ s₅
     (groundAxis cfg.ancBase cfg.dataOff aenv env r.axis) ha hb hPd hPv
     (fun w hw ↦ hPs w (hsep w hw)) hfresh _ hF ρ hρ
@@ -130,7 +130,7 @@ theorem negative (r : RotSym) (hn : r.neg = true) (he : r.exp.eval env aenv = 3)
   intro ρ hρ
   rw [ideal_eighth aenv dim env cfg.ancBase cfg.dataOff r he hq hd hv,
     injection_negative_channel cfg st aenv dim env a b c r hn]
-  simp only [hn, if_true]
+  simp only [hn, ite_true]
   exact negative_channel dim A B C M s₀ s₁ s₂ s₃ s₄ s₅ s₆ s₇ s₈
     (groundAxis cfg.ancBase cfg.dataOff aenv env r.axis) ha hb hc hPd hPv
     (fun w hw ↦ hPs w (hsep w hw)) hfresh hfutureA hfutureB _ hF ρ hρ

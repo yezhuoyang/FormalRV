@@ -123,7 +123,7 @@ theorem mod_add_state_eq_when_control_false_on_Case3Input
   have hacc_lt : acc < 2^bits := Nat.lt_of_lt_of_le hacc hN
   have h_flag_eq_zero : flagIdx = 0 := by omega
   have h_F_flag : cuccaro_input_F 2 false 0 acc flagIdx = false := by
-    unfold cuccaro_input_F; rw [if_pos h_flag_lo]
+    unfold cuccaro_input_F; rw [ite_eq_left h_flag_lo]
   have h_F_self : update (cuccaro_input_F 2 false 0 acc) flagIdx false
                 = cuccaro_input_F 2 false 0 acc := by
     funext p
@@ -180,7 +180,7 @@ theorem mod_add_state_eq_when_control_false_on_Case3Input
         hbits hN_pos hN hN2 hc hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim
     rw [h_clean]
     unfold cuccaro_input_F
-    rw [if_pos (by omega : (1:Nat) < 2)]
+    rw [ite_eq_left (by omega : (1:Nat) < 2)]
   by_cases hq_0 : q = 0
   · subst hq_0
     exact absurd h_flag_eq_zero.symm hq_flag

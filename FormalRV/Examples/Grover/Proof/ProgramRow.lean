@@ -185,9 +185,9 @@ theorem kz_xMask_C {dim q : Nat} (env envL : VarEnv) (g : Nat) (nE sE : GExpr)
   rw [FormalRV.QParam.elab_ite]
   by_cases hb : (GPred.testBit sE (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env [] + i) :: env) [] = true
-  · rw [if_pos hb, FormalRV.QParam.elab_skip]
+  · rw [ite_eq_left hb, FormalRV.QParam.elab_skip]
     exact kz_skip [] envL 0
-  · rw [if_neg hb, FormalRV.QParam.elab_X]
+  · rw [ite_eq_right hb, FormalRV.QParam.elab_X]
     refine kz_X [] envL 0 _ ?_
     have hh := h i (by omega)
     show q ≠ 0 + (0 + i)

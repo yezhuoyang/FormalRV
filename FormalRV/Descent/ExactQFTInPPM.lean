@@ -270,7 +270,7 @@ theorem denoteSeq_cpRungRots (n d x y : Nat) (hxy : x < y) (hy : y < n) :
         * denote n ⟨true, ⟨d + 2⟩, [⟨x, PKind.z⟩]⟩ = _
   rw [Matrix.one_mul]
   simp only [FormalRV.Descent.RotN.denote, RotN.theta, RAngleN.val, Bool.false_eq_true,
-    if_false, if_true]
+    ite_false, ite_true]
   rw [axisMat_single_z_diag n x hx, axisMat_single_z_diag n y hy,
       axisMat_zz_diag n x y hxy hy]
   simp only [rotOf_diagonal, Matrix.diagonal_mul_diagonal]
@@ -291,7 +291,7 @@ theorem denoteSeq_cpRungRots (n d x y : Nat) (hxy : x < y) (hy : y < n) :
   by_cases bt : (m : Nat).testBit x <;>
     by_cases bt' : (m : Nat).testBit y <;>
       simp only [bt, bt', Bool.false_eq_true, Bool.and_true, Bool.and_false,
-        if_true, reduceIte, mul_one, Complex.ofReal_neg, neg_mul,
+        ite_true, reduceIte, mul_one, Complex.ofReal_neg, neg_mul,
         sub_neg_eq_add, mul_neg, neg_neg] <;>
       simp only [hA, hB, phaseC_add] <;>
       (congr 1; linarith [quarter_angle d])

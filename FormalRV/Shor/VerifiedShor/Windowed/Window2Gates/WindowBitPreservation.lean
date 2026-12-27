@@ -86,7 +86,7 @@ theorem toyWindow2Case3Gate_preserves_b0Idx
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   rw [h_input_b0, h_input_b1, h_input_flag]
   -- xor false (true && true) = true.
   simp only [Bool.and_self, Bool.false_xor]
@@ -148,7 +148,7 @@ theorem toyWindow2Case3Gate_restores_flagIdx
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   -- Inner state values (after mod-add ∘ CCX1 applied to input).
   -- We prove (a) MA b0Idx = true, (b) MA b1Idx = true, (c) MA flagIdx = true.
   -- Each follows the same skeleton as in `_preserves_b0Idx`.
@@ -273,7 +273,7 @@ theorem toyWindow2Case3Gate_preserves_b1Idx
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   rw [h_input_b0, h_input_b1, h_input_flag]
   simp only [Bool.and_self, Bool.false_xor]
   rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]

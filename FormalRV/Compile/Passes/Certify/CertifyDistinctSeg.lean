@@ -82,7 +82,7 @@ theorem place_eq {a : Address} {c : CodeBlock} (h : S.code anc a.1 = some c) (i 
   · have hb := S.bound _ _ _ _ hf
     refine ⟨?_, ?_⟩
     · simp [SegLay.place, SegLay.lo, hF, hf]
-    · simp only [SegLay.lo, SegLay.count, hF, if_false, hf, Option.map_some, Option.getD_some]
+    · simp only [SegLay.lo, SegLay.count, hF, ite_false, hf, Option.map_some, Option.getD_some]
       omega
 
 end SegLay
@@ -107,16 +107,16 @@ theorem SegLay.family_apart {a b : Address} {ca' cb : CodeBlock} (ha : S.code an
   · exact absurd (hFa.trans hFb.symm) hne
   · have hbd := S.bound _ _ _ _ hfb
     right
-    simp only [SegLay.lo, SegLay.count, hFa, hFb, if_true, if_false, hfb, Option.map_some,
+    simp only [SegLay.lo, SegLay.count, hFa, hFb, ite_true, ite_false, hfb, Option.map_some,
       Option.getD_some]
     omega
   · have hbd := S.bound _ _ _ _ hfa
     left
-    simp only [SegLay.lo, SegLay.count, hFa, hFb, if_true, if_false, hfa, Option.map_some,
+    simp only [SegLay.lo, SegLay.count, hFa, hFb, ite_true, ite_false, hfa, Option.map_some,
       Option.getD_some]
     omega
   · have hap := S.apart _ _ _ _ _ _ _ _ hne hfa hfb
-    simp only [SegLay.lo, SegLay.count, hFa, hFb, if_false, hfa, hfb, Option.map_some,
+    simp only [SegLay.lo, SegLay.count, hFa, hFb, ite_false, hfa, hfb, Option.map_some,
       Option.getD_some]
     exact hap
 

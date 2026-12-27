@@ -82,11 +82,11 @@ theorem modexpAcc_eq_pow_revBitsN (m N a : Nat) (hN : 1 < N) (x : Nat) :
             else modexpAcc m N a k x)
           = a ^ (revBitsN k m x + (bitN x k) * 2 ^ (m - 1 - k)) % N
       by_cases hb : Nat.testBit x k
-      · rw [if_pos hb, ih]
-        simp only [mcpCst, bitN, if_pos hb, one_mul]
+      · rw [ite_eq_left hb, ih]
+        simp only [mcpCst, bitN, ite_eq_left hb, one_mul]
         rw [← Nat.mul_mod, ← pow_add, Nat.add_comm (2 ^ (m - 1 - k)) (revBitsN k m x)]
-      · rw [if_neg hb, ih]
-        simp only [bitN, if_neg hb, zero_mul, Nat.add_zero]
+      · rw [ite_eq_right hb, ih]
+        simp only [bitN, ite_eq_right hb, zero_mul, Nat.add_zero]
 
 /-- The `k = m` instance — the form the coefficient read-off actually consumes. -/
 theorem modexpAcc_eq_pow_revN (m N a : Nat) (hN : 1 < N) (x : Nat) :
@@ -457,13 +457,13 @@ theorem character_vector_orthonormal (r : Nat) (hr : 0 < r) (k k' : Fin r) :
       = if k = k' then (1 : ℂ) else 0 := by
   by_cases h : k = k'
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have h_eq : (∑ j : Fin r, starRingEnd ℂ (character_vector r k j) * character_vector r k j)
         = ∑ j : Fin r, (Complex.normSq (character_vector r k j) : ℂ) :=
       Finset.sum_congr rfl (fun j _ => by rw [mul_comm]; exact Complex.mul_conj _)
     rw [h_eq]
     exact_mod_cast character_vector_diagonal_norm_sum r hr k
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact character_vector_orthogonality r hr k k' h
 
 /-- **DISCRETE PARSEVAL FOR THE `ℤ/r` CHARACTER FAMILY.**
@@ -706,7 +706,7 @@ theorem readsProb_recLoop_labels {ι : Type} (dim rec m v : Nat)
                         = funbool_to_nat dim (mvAll rec m (F b)) then (1 : ℂ) else 0))) := by
   have hmv : ∀ (h : Nat → Bool) (i : Nat), i < m → mvAll rec m h (rec + i) = h i := by
     intro h i hi
-    rw [mvAll_apply rec m hmr h (rec + i), if_neg (by omega), if_pos (by omega),
+    rw [mvAll_apply rec m hmr h (rec + i), ite_eq_right (by omega), ite_eq_left (by omega),
       show rec + i - rec = i from by omega]
   rw [← superOf_eq_ket dim S cf F]
   show readsProb dim rec m v (c_eval (recLoop dim rec m)
@@ -718,17 +718,17 @@ theorem readsProb_recLoop_labels {ι : Type} (dim rec m v : Nat)
   rw [c_eval_smul, readsProb_smul,
     recLoop_outerOf dim rec m hmr hfit (F a) (F b) (hclean a ha) (hclean b hb)]
   by_cases hag : ∀ i, i < m → F a i = F b i
-  · rw [if_pos hag, if_pos hag, one_mul,
+  · rw [ite_eq_left hag, ite_eq_left hag, one_mul,
       readsProb_outerOf dim rec m v hfit (mvAll rec m (F a)) (mvAll rec m (F b))]
     by_cases hbd : ∀ i, i < m → F a i = Nat.testBit v i
     · have hbd' : ∀ i, i < m → mvAll rec m (F a) (rec + i) = Nat.testBit v i :=
         fun i hi => by rw [hmv (F a) i hi]; exact hbd i hi
-      rw [if_pos hbd, if_pos hbd']
+      rw [ite_eq_left hbd, ite_eq_left hbd']
     · have hbd' : ¬ ∀ i, i < m → mvAll rec m (F a) (rec + i) = Nat.testBit v i := by
         intro hc
         exact hbd (fun i hi => by rw [← hmv (F a) i hi]; exact hc i hi)
-      rw [if_neg hbd, if_neg hbd']
-  · rw [if_neg hag, if_neg hag, readsProb_zero]
+      rw [ite_eq_right hbd, ite_eq_right hbd']
+  · rw [ite_eq_right hag, ite_eq_right hag, readsProb_zero]
     ring
 
 /-- Step A on a PAIR family — the shape the post-IQFT state actually has (control branch `x`,
@@ -824,7 +824,7 @@ theorem shData_index_iff (dim rec m bits z u u' : Nat)
     have hkey := hagree (m + j) hj3
     rw [mvAll_apply rec m hmr (mcpState m bits z u) (m + j),
       mvAll_apply rec m hmr (mcpState m bits z u') (m + j)] at hkey
-    simp only [if_neg hj1, if_neg hj2] at hkey
+    simp only [ite_eq_right hj1, ite_eq_right hj2] at hkey
     rw [← mcpState_above m bits z u j, ← mcpState_above m bits z u' j]
     exact hkey
   · rintro rfl
@@ -928,7 +928,7 @@ theorem shorRecordRead_eq_fibre_sum (dim rec m bits N aa r v : Nat)
     by_cases hyeq : y = revN m v
     · -- do NOT `subst hyeq`: the rest of this branch is written in `y`, and substituting it
       --   away leaves every later reference dangling.  Rewrite the `ite` instead.
-      rw [if_pos hyeq]
+      rw [ite_eq_left hyeq]
       refine Finset.sum_congr rfl (fun x' hx' => ?_)
       refine (Finset.sum_eq_single_of_mem y hy ?_).trans ?_
       · intro y' hy'mem hne
@@ -936,7 +936,7 @@ theorem shorRecordRead_eq_fibre_sum (dim rec m bits N aa r v : Nat)
         have hnd : ¬ (∀ i, i < m → shLabel m bits N aa x y i = shLabel m bits N aa x' y' i) :=
           fun hc => hne ((shControl_agree_iff m bits (modexpAcc m N aa m x)
             (modexpAcc m N aa m x') y y' hylt hy'lt).mp hc).symm
-        rw [if_neg hnd]
+        rw [ite_eq_right hnd]
         ring
       · have hdeph : ∀ i, i < m → shLabel m bits N aa x y i = shLabel m bits N aa x' y i :=
           (shControl_agree_iff m bits (modexpAcc m N aa m x) (modexpAcc m N aa m x')
@@ -949,14 +949,14 @@ theorem shorRecordRead_eq_fibre_sum (dim rec m bits N aa r v : Nat)
           (Nat.le_add_left m rec) hdim (by omega)
           (modexpAcc_lt_two_pow m N aa bits x hN hNb)
           (modexpAcc_lt_two_pow m N aa bits x' hN hNb)
-        rw [if_pos hdeph, if_pos hband, one_mul, one_mul]
+        rw [ite_eq_left hdeph, ite_eq_left hband, one_mul, one_mul]
         by_cases hdiag :
             funbool_to_nat dim (mvAll (rec + m) m (shLabel m bits N aa x y))
               = funbool_to_nat dim (mvAll (rec + m) m (shLabel m bits N aa x' y))
         -- the RHS still names `revN m v` where this branch works in `y`; `hyeq` closes the gap.
-        · rw [if_pos hdiag, if_pos (hiff.mp hdiag), hyeq]
-        · rw [if_neg hdiag, if_neg (fun hc => hdiag (hiff.mpr hc)), hyeq]
-    · rw [if_neg hyeq]
+        · rw [ite_eq_left hdiag, ite_eq_left (hiff.mp hdiag), hyeq]
+        · rw [ite_eq_right hdiag, ite_eq_right (fun hc => hdiag (hiff.mpr hc)), hyeq]
+    · rw [ite_eq_right hyeq]
       refine Finset.sum_eq_zero (fun x' _ => Finset.sum_eq_zero (fun y' _ => ?_))
       have hband : ¬ (∀ i, i < m → shLabel m bits N aa x y i = Nat.testBit v i) := by
         intro hc
@@ -964,11 +964,11 @@ theorem shorRecordRead_eq_fibre_sum (dim rec m bits N aa r v : Nat)
         have hyy := congrArg (revN m) hrv
         rw [revN_revN m y hylt] at hyy
         exact hyeq hyy
-      rw [if_neg hband]
+      rw [ite_eq_right hband]
       ring
   rw [Finset.sum_congr rfl (fun x hx => Finset.sum_congr rfl (fun y hy => key x hx y hy))]
   rw [Finset.sum_congr rfl (fun x (_ : x ∈ Finset.range (2 ^ m)) =>
-    (Finset.sum_eq_single_of_mem (revN m v) hyv (fun b _ hb => if_neg hb)).trans (if_pos rfl))]
+    (Finset.sum_eq_single_of_mem (revN m v) hyv (fun b _ hb => ite_eq_right hb)).trans (ite_eq_left rfl))]
   -- (3)  the fibre Gram identity
   have hrep : ∀ x ∈ Finset.range (2 ^ m),
       ∃ w : Fin r, aa ^ w.val % N = modexpAcc m N aa m x := by

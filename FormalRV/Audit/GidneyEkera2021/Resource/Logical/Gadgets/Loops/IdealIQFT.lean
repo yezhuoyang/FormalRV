@@ -82,10 +82,10 @@ private theorem evalF_min_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
   rw [hre, hre1]
   by_cases h : av ≤ 1
   · have hr : (av : ℝ) ≤ 1 := by exact_mod_cast h
-    rw [if_pos hr, Nat.min_eq_left h]
+    rw [ite_eq_left hr, Nat.min_eq_left h]
   · have hr : ¬ ((av : ℝ) ≤ 1) := by
       intro hc; exact h (by exact_mod_cast hc)
-    rw [if_neg hr, show min av 1 = 1 from by omega]
+    rw [ite_eq_right hr, show min av 1 = 1 from by omega]
 
 /-- **`max(A − 1, 0)` IS ℕ-MONUS — AND THE `max` IS WHAT MAKES IT SO.**  Without the `max` the
     two sides genuinely disagree at `A = 0` (ℂ gives `−1`, ℕ gives `0`); with it they agree at
@@ -101,13 +101,13 @@ private theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
   · have hr : (av : ℝ) - 1 ≤ 0 := by
       have : (av : ℝ) ≤ 1 := by exact_mod_cast h
       linarith
-    rw [if_pos hr, show av - 1 = 0 from by omega]
+    rw [ite_eq_left hr, show av - 1 = 0 from by omega]
   · have h1 : 1 ≤ av := by omega
     have hr : ¬ ((av : ℝ) - 1 ≤ 0) := by
       intro hc
       have : (av : ℝ) ≤ 1 := by linarith
       exact h (by exact_mod_cast this)
-    rw [if_neg hr, Nat.cast_sub h1]
+    rw [ite_eq_right hr, Nat.cast_sub h1]
 
 /-! ### §18b The `crzCost` ladder — the case split, and its four sums
 

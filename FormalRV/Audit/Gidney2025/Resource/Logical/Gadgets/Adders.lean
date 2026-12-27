@@ -231,14 +231,14 @@ theorem gPrepMaskedP_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         simp [GPred.eval, nexpr_eval, hpE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_true gGadgets aenv (f + 1) _ hq,
-          FormalRV.QParam.elab_CX, gMaskCell, if_pos hb]
+          FormalRV.QParam.elab_CX, gMaskCell, ite_eq_left hb]
       rfl
     · have hq : (GPred.testBit (GExpr.lit (pE.eval eenv aenv)) (GExpr.var "j")).eval
           (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = false := by
         simp [GPred.eval, nexpr_eval, hpE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_false gGadgets aenv (f + 1) _ hq,
-          FormalRV.QParam.elab_skip, gMaskCell, if_neg hb]
+          FormalRV.QParam.elab_skip, gMaskCell, ite_eq_right hb]
       rfl
   have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := gGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
@@ -280,14 +280,14 @@ theorem gPrepConst_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         simp [GPred.eval, nexpr_eval, hdE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_true gGadgets aenv (f + 1) _ hq,
-          FormalRV.QParam.elab_X, gMaskCell, if_pos hb]
+          FormalRV.QParam.elab_X, gMaskCell, ite_eq_left hb]
       rfl
     · have hq : (GPred.testBit (GExpr.lit (dE.eval eenv aenv)) (GExpr.var "j")).eval
           (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = false := by
         simp [GPred.eval, nexpr_eval, hdE, hb]
       rw [show f + 2 = f + 1 + 1 from rfl,
           FormalRV.QParam.elab_ite_false gGadgets aenv (f + 1) _ hq,
-          FormalRV.QParam.elab_skip, gMaskCell, if_neg hb]
+          FormalRV.QParam.elab_skip, gMaskCell, ite_eq_right hb]
       rfl
   have hloop := FormalRV.QParamSpec.BasisCostAlgebra.cost_call_forRange_sum
     (genv := gGadgets) (aenv := aenv) eenv lenv (f + 2) hfind
@@ -348,9 +348,9 @@ theorem gRevCell_sum (j : Nat) (F : Cost → Nat) :
       Finset.sum_congr rfl (fun k hk => by
         simp only [Finset.mem_range] at hk
         rw [show gRevCell j k = ({ cliff := 10, meas := 1 } : Cost) from by
-              simp only [gRevCell]; rw [if_neg (by omega)]]),
+              simp only [gRevCell]; rw [ite_eq_right (by omega)]]),
       show gRevCell j j = ({ cliff := 9, meas := 1 } : Cost) from by
-        simp only [gRevCell, Nat.sub_self, if_pos]]
+        simp only [gRevCell, Nat.sub_self, ite_eq_left]]
   simp [Finset.sum_const, Finset.card_range]
 
 set_option maxHeartbeats 1000000 in
@@ -388,12 +388,12 @@ theorem gidneyAddNoCarry_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat
       · refine FormalRV.QParamSpec.Core.Ledger.elab_ite_neg
           (Q := fun c => Circ.costN? 0 lenv aenv c = some (gRevCell j k))
           gGadgets aenv (f + 12) _ _ _ (by simp [GPred.eval, nexpr_eval, hnE, hk]) ?_
-        rw [gRevCell, if_pos hk]
+        rw [gRevCell, ite_eq_left hk]
         exact gidneyMeasFirstRev_elab_cost _ lenv (f + 1) _ _ rfl
       · refine FormalRV.QParamSpec.Core.Ledger.elab_ite_pos
           (Q := fun c => Circ.costN? 0 lenv aenv c = some (gRevCell j k))
           gGadgets aenv (f + 12) _ _ _ (by simp [GPred.eval, nexpr_eval, hnE, hk]) ?_
-        rw [gRevCell, if_neg hk]
+        rw [gRevCell, ite_eq_right hk]
         exact gidneyMeasInteriorRev_elab_cost _ lenv f _ _ rfl
     · simp only [Option.some_inj, Cost.mk.injEq, gRevCell_sum]
       and_intros <;> omega
@@ -1222,7 +1222,7 @@ theorem cost_unrollAsc_sum_bdd_is_satisfiable (env : VarEnv) (aenv : ArrEnv) :
         2).costN? 0 env aenv
       = some { cliff := 2 } := by
   refine Eq.trans (cost_unrollAsc_sum_bdd env aenv 0 (fun _ => { cliff := 1 }) 2 (fun k hk => ?_)) ?_
-  · rw [if_pos hk]; rfl
+  · rw [ite_eq_left hk]; rfl
   · simp
 
 /-! ## §16 `gLoop2` and `gUnloop2` — the eleventh and twelfth columns, and the first

@@ -130,7 +130,7 @@ theorem quarterBlock_denote (d : Nat) (ω : Nat → Bool) (outs : List Bool)
       (fun o' => by rw [progDenote_record, progDenote_correct_split]) o
   cases neg <;>
     simp only [quarterBlockEmitted, lowerRotN, List.append_assoc, List.cons_append,
-      List.nil_append, if_true, if_false] <;>
+      List.nil_append, ite_true, ite_false] <;>
     exact progDenote_cons_congr d ω _ _ _ (fun o => inner _ o) outs
 
 /-! ## §4. The pin — `quarterBlockEmitted` is what `lower` produces.
@@ -277,7 +277,7 @@ theorem quarterBlockGated_denote_on (d : Nat) (ω : Nat → Bool) (outs : List B
     have h' : (outs ++ ext)[g]?.getD false = true := by simpa [List.getD] using hg ext
     simp [xorParity, List.getD, h']
   have hx0 : xorParity outs [g] = true := by simpa using hx []
-  simp only [quarterBlockGated, quarterBlockEmitted, Bool.false_eq_true, if_false,
+  simp only [quarterBlockGated, quarterBlockEmitted, Bool.false_eq_true, ite_false,
     List.append_nil, progDenote, PPMStmt.binds, List.replicate_zero, List.replicate_one,
     List.append_assoc]
   rw [stmtDenote_measureSel_pos _ _ _ _ _ _ _ hx0,
@@ -378,7 +378,7 @@ theorem eighthBase_denote (n : Nat) (P : PauliProduct)
   simp only [List.length_append, List.length_cons, List.length_nil]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, xorParity_single, getD_two_snd]
   cases ho₀ : ω outs.length <;> cases ho₁ : ω (outs.length + 1) <;>
-    simp only [Bool.false_eq_true, if_false, if_true, Bool.and_false, Bool.false_and,
+    simp only [Bool.false_eq_true, ite_false, ite_true, Bool.and_false, Bool.false_and,
       Bool.and_true, Bool.and_self, hnil, Matrix.one_mulVec]
   · rw [tBlock_branch_00 n P hs hw hk ψ]
   · rw [tBlock_branch_01 n P hs hw hk ψ, Matrix.mulVec_smul,

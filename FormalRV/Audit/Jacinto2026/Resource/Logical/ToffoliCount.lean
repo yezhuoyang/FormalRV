@@ -110,7 +110,7 @@ theorem gidneyLast_placed (f : Nat) (env lenv : VarEnv) (a b iE : GExpr)
     FormalRV.QParam.elab_call_placed jcGadgets aenv (f + 3) env hfind [iE] rfl hb,
     show f + 3 = (f + 2) + 1 from rfl, FormalRV.QParam.elab_seq,
     show f + 2 = (f + 1) + 1 from rfl, FormalRV.QParam.elab_ite,
-    if_pos (show (GPred.nonzero (GExpr.lit (iE.eval env aenv))).eval env aenv = true by
+    ite_eq_left (show (GPred.nonzero (GExpr.lit (iE.eval env aenv))).eval env aenv = true by
       simp only [GPred.eval, bne_iff_ne, ne_eq]; exact hi)]
   rfl
 
@@ -171,7 +171,7 @@ theorem gidneyMeasLastRev_placed (f : Nat) (env lenv : VarEnv) (a b iE cbE : GEx
     show f + 9 = (f + 8) + 1 from rfl, FormalRV.QParam.elab_seq]
   refine Eq.trans (cost_seq (x := { cliff := 1 }) ?_ (release_cost f env lenv _ _ _ _ _ _ _ _)) rfl
   rw [show f + 8 = (f + 7) + 1 from rfl, FormalRV.QParam.elab_ite,
-    if_pos (show (GPred.nonzero (GExpr.lit (iE.eval env aenv))).eval env aenv = true by
+    ite_eq_left (show (GPred.nonzero (GExpr.lit (iE.eval env aenv))).eval env aenv = true by
       simp only [GPred.eval, bne_iff_ne, ne_eq]; exact hi)]
   rfl
 
@@ -257,12 +257,12 @@ theorem gidneyForwardProp_placed (f : Nat) (env lenv : VarEnv) (a b mE : GExpr) 
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest lenv aenv 0
     { t := 7, toff := 1, cliff := 2 } { t := 7, toff := 1, cliff := 3 } ?_ ?_ j) ?_
   · rw [show f + 6 = (f + 5) + 1 from rfl, FormalRV.QParam.elab_ite,
-      if_neg (show ¬ (GPred.nonzero (.var "i")).eval (("i", (GExpr.lit 0).eval env aenv + 0) :: env) aenv
+      ite_eq_right (show ¬ (GPred.nonzero (.var "i")).eval (("i", (GExpr.lit 0).eval env aenv + 0) :: env) aenv
         = true by simp [GPred.eval, GExpr.eval_var, List.find?]; rfl)]
     exact gidneyFirst_placed (f + 1) _ lenv a2 b2 []
   · intro k
     rw [show f + 6 = (f + 5) + 1 from rfl, FormalRV.QParam.elab_ite,
-      if_pos (show (GPred.nonzero (.var "i")).eval (("i", (GExpr.lit 0).eval env aenv + (k + 1)) :: env) aenv
+      ite_eq_left (show (GPred.nonzero (.var "i")).eval (("i", (GExpr.lit 0).eval env aenv + (k + 1)) :: env) aenv
         = true by simp [GPred.eval, GExpr.eval_var, List.find?])]
     exact gidneyInterior_placed f _ lenv a1 b1 _
   · simp only [Option.some_inj, Cost.mk.injEq]
@@ -525,9 +525,9 @@ theorem jcScCtrlAddConst_toff (F : Nat) (hF : 22 ≤ F) (env lenv : VarEnv)
   refine ToffIs.seq' (p := if oddE.eval env aenv = 0 then 0 else 1)
     (q := nLE.eval env aenv - 1 - 1) ?_ ?_ rfl
   · by_cases h : oddE.eval env aenv = 0
-    · simp only [GPred.eval, nexpr_eval, h, bne_self_eq_false, Bool.false_eq_true, if_false, if_true]
+    · simp only [GPred.eval, nexpr_eval, h, bne_self_eq_false, Bool.false_eq_true, ite_false, ite_true]
       exact ⟨_, rfl, rfl⟩
-    · simp only [GPred.eval, nexpr_eval, bne_iff_ne, ne_eq, h, not_false_eq_true, if_true, if_false]
+    · simp only [GPred.eval, nexpr_eval, bne_iff_ne, ne_eq, h, not_false_eq_true, ite_true, ite_false]
       exact ⟨_, rfl, rfl⟩
   refine ToffIs.seq' (p := nLE.eval env aenv - 1 - 1) (q := 0) ?_ ?_ rfl
   · refine (ToffIs.unroll_const _ (c := 1) (fun k => ?_)).congr (by simp [nexpr_eval])
@@ -633,7 +633,7 @@ theorem jcQROM_toff : ∀ (d F : Nat), 6 * d + 14 ≤ F → ∀ (env lenv : VarE
       (Circ.ite (GPred.nonzero (.lit (dE.eval env aenv))) _
         (Circ.forRange "j" (.lit 0) (.lit (WE.eval env aenv)) (Circ.ite _ (Circ.CX _ _) Circ.skip))))
       lenv aenv _
-    rw [FormalRV.QParam.elab_ite, if_neg (by simp [GPred.eval, nexpr_eval, hd]),
+    rw [FormalRV.QParam.elab_ite, ite_eq_right (by simp [GPred.eval, nexpr_eval, hd]),
       show f + 12 = (f + 11) + 1 from rfl, FormalRV.QParam.elab_forRange]
     refine (ToffIs.unroll_const _ (c := 0) (fun k => ?_)).congr (by simp)
     simp only [FormalRV.QParam.elab_ite]
@@ -655,7 +655,7 @@ theorem jcQROM_toff : ∀ (d F : Nat), 6 * d + 14 ≤ F → ∀ (env lenv : VarE
                   (Circ.cif _ (Circ.seq (Circ.H _) (Circ.seq (Circ.CX _ _) (Circ.seq (Circ.H _) (Circ.X _))))))))))))
         _))
       lenv aenv _
-    rw [FormalRV.QParam.elab_ite, if_pos (by simp [GPred.eval, nexpr_eval, hd])]
+    rw [FormalRV.QParam.elab_ite, ite_eq_left (by simp [GPred.eval, nexpr_eval, hd])]
     simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_cif]
     have hd' : (GExpr.sub (.lit (dE.eval env aenv)) (.lit 1)).eval env aenv = d := by
       simp [nexpr_eval, hd]
@@ -784,15 +784,15 @@ theorem jcUnlookup_toff (F : Nat) (hF : 24 ≤ F) (env lenv : VarEnv) (hqE sBE t
   · exact (ToffIs.unroll_const _ (c := 0) (fun k => ToffIs.ite (t := 0)
       (ToffIs.ite (t := 0) ⟨_, rfl, rfl⟩ ⟨_, rfl, rfl⟩) ⟨_, rfl, rfl⟩)).congr (by simp)
   by_cases h0 : (t + 1) % 2 ^ hq = 0
-  · rw [if_neg (by simp [GPred.eval, nexpr_eval, h0])]
+  · rw [ite_eq_right (by simp [GPred.eval, nexpr_eval, h0])]
     exact ⟨_, rfl, by simp [unlookCell, h0]⟩
-  · rw [if_pos (by simp [GPred.eval, nexpr_eval, h0])]
+  · rw [ite_eq_left (by simp [GPred.eval, nexpr_eval, h0])]
     refine ToffIs.unrollDown (fun k => if (t + 1) % 2 ^ (k + 1) = 0 then 1 else 0) (fun k => ?_)
       (by simp [unlookCell, h0, nexpr_eval])
     by_cases h1 : (t + 1) % 2 ^ (k + 1) = 0
-    · rw [if_pos (by simp [GPred.eval, nexpr_eval, h1])]
-      exact ToffIs.congr ⟨_, rfl, rfl⟩ (by simp only [h1, if_true]; rfl)
-    · rw [if_neg (by simp [GPred.eval, nexpr_eval, h1])]
+    · rw [ite_eq_left (by simp [GPred.eval, nexpr_eval, h1])]
+      exact ToffIs.congr ⟨_, rfl, rfl⟩ (by simp only [h1, ite_true]; rfl)
+    · rw [ite_eq_right (by simp [GPred.eval, nexpr_eval, h1])]
       exact ToffIs.congr ⟨_, rfl, rfl⟩ (by simp [h1])
 
 
@@ -1035,7 +1035,7 @@ theorem steps_at_point (v : String → Nat) (hv : MonolithicPoint v) :
 theorem coset_at_point (v : String → Nat) (hv : MonolithicPoint v) : cosetT v = 116173 := by
   obtain ⟨-, h2, -, -, -, -, h7, h8⟩ := hv
   have hodd : ∀ k, (if 2 ^ (k + 1) * v "N" % 2 = 0 then 0 else 1) = 0 := fun k => by
-    rw [if_pos]; rw [pow_succ, Nat.mul_assoc, Nat.mul_comm 2, ← Nat.mul_assoc, Nat.mul_mod_left]
+    rw [ite_eq_left]; rw [pow_succ, Nat.mul_assoc, Nat.mul_comm 2, ← Nat.mul_assoc, Nat.mul_mod_left]
   simp only [cosetT, h2, h7]
   rw [Finset.sum_range_succ']
   simp only [hodd, pow_zero, Nat.one_mul, h8]

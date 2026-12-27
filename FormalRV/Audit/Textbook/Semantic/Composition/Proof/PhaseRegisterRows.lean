@@ -224,7 +224,7 @@ theorem measurePhase_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n base rec c
     have hg : gA (cb + i) = false := by
       rw [hgA]
       simp only [FormalRV.QParam.Ex1.bandAssign]
-      rw [if_neg (by omega : ¬(base ≤ cb + i ∧ cb + i < base + n))]
+      rw [ite_eq_right (by omega : ¬(base ≤ cb + i ∧ cb + i < base + n))]
     have hv : BaseUCom.proj (cb + i) dim false * f_to_vec dim gA = f_to_vec dim gA := by
       rw [proj_false_on_f_to_vec dim (cb + i) (by omega) _, hg]
       simp
@@ -457,7 +457,7 @@ theorem qftInv_coeff (F : Nat) (c : Ctx) (n j k : Nat)
           / ((2 ^ n : Nat) : ℂ)) := by
     conv_lhs => rw [SExpr.evalF]
     simp only [hneg, hpow]
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
   have hsq : SExpr.evalF shDefs F c ((SExpr.lit 2).pow (SExpr.var "n")).sqrt
       = ((Real.sqrt ((2 : ℝ) ^ n) : ℝ) : ℂ) := by
     conv_lhs => rw [SExpr.evalF]

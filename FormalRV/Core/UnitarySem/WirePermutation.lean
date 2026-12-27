@@ -111,22 +111,22 @@ noncomputable def permOp : Square dim :=
   Matrix.of fun i j ↦ if (i : Nat) = permIdx σ (j : Nat) then 1 else 0
 
 theorem permWire_lt (q : Nat) (hq : q < dim) : permWire σ q < dim := by
-  unfold permWire; rw [dif_pos hq]; exact (σ ⟨q, hq⟩).isLt
+  unfold permWire; rw [dite_eq_left hq]; exact (σ ⟨q, hq⟩).isLt
 
 theorem permWire_ge (q : Nat) (hq : dim ≤ q) : permWire σ q = q := by
-  unfold permWire; rw [dif_neg (by omega)]
+  unfold permWire; rw [dite_eq_right (by omega)]
 
 theorem wireMove_permWire (g : Nat → Bool) (q : Nat) (hq : q < dim) :
     wireMove σ g (permWire σ q) = g q := by
   unfold wireMove permWire
-  rw [dif_pos hq, dif_pos (σ ⟨q, hq⟩).isLt]
+  rw [dite_eq_left hq, dite_eq_left (σ ⟨q, hq⟩).isLt]
   simp
 
 theorem wireMove_congr (f g : Nat → Bool) (h : ∀ i, i < dim → f i = g i) :
     ∀ i, i < dim → wireMove σ f i = wireMove σ g i := by
   intro i hi
   unfold wireMove
-  rw [dif_pos hi, dif_pos hi]
+  rw [dite_eq_left hi, dite_eq_left hi]
   exact h _ (σ.symm ⟨i, hi⟩).isLt
 
 /-- Moving back undoes the move. -/
@@ -134,7 +134,7 @@ theorem wireMove_symm (g : Nat → Bool) :
     ∀ i, i < dim → wireMove σ.symm (wireMove σ g) i = g i := by
   intro i hi
   unfold wireMove
-  rw [dif_pos hi, dif_pos (σ.symm.symm ⟨i, hi⟩).isLt]
+  rw [dite_eq_left hi, dite_eq_left (σ.symm.symm ⟨i, hi⟩).isLt]
   simp
 
 theorem wireMove_symm' (g : Nat → Bool) :
@@ -177,9 +177,9 @@ theorem permOp_conjTranspose : (permOp σ)ᴴ = permOp σ.symm := by
   ext i j
   simp only [Matrix.conjTranspose_apply, permOp, Matrix.of_apply]
   by_cases h : (j : Nat) = permIdx σ i
-  · rw [if_pos h, if_pos (by rw [h, permIdx_symm σ i i.isLt])]
+  · rw [ite_eq_left h, ite_eq_left (by rw [h, permIdx_symm σ i i.isLt])]
     simp
-  · rw [if_neg h, if_neg (fun h' ↦ h (by rw [h', permIdx_symm' σ j j.isLt]))]
+  · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h (by rw [h', permIdx_symm' σ j j.isLt]))]
     simp
 
 theorem permOp_symm_mul : permOp σ.symm * permOp σ = 1 := by
@@ -204,13 +204,13 @@ theorem wireMove_update (g : Nat → Bool) (n : Nat) (hn : n < dim) (b : Bool) :
       update g (permWire σ n) b i := by
   intro i hi
   unfold wireMove
-  rw [dif_pos hi]
+  rw [dite_eq_left hi]
   by_cases hin : i = permWire σ n
   · subst hin
     have key : σ.symm ⟨permWire σ n, hi⟩ = ⟨n, hn⟩ := by
       apply σ.injective
       apply Fin.ext
-      simp [permWire, dif_pos hn]
+      simp [permWire, dite_eq_left hn]
     simp only [key, update_eq]
   · have hne : ((σ.symm ⟨i, hi⟩ : Fin dim) : Nat) ≠ n := by
       intro h
@@ -218,8 +218,8 @@ theorem wireMove_update (g : Nat → Bool) (n : Nat) (hn : n < dim) (b : Bool) :
       have h1 : σ.symm ⟨i, hi⟩ = ⟨n, hn⟩ := Fin.ext h
       have h2 : (⟨i, hi⟩ : Fin dim) = σ ⟨n, hn⟩ := by rw [← h1]; simp
       unfold permWire
-      rw [dif_pos hn, ← h2]
-    rw [update_neq _ _ _ _ hin, update_neq _ _ _ _ hne, dif_pos (σ.symm ⟨i, hi⟩).isLt]
+      rw [dite_eq_left hn, ← h2]
+    rw [update_neq _ _ _ _ hin, update_neq _ _ _ _ hne, dite_eq_left (σ.symm ⟨i, hi⟩).isLt]
     simp
 
 /-- **A wire permutation moves a padded gate from wire `n` to wire `σ n`**, for every

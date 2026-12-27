@@ -169,8 +169,8 @@ theorem gr_grvMark_value_gen (F : Nat) (c : Ctx) (X : SExpr) (sv j : Nat)
         valN_var grDefs F c2 "x" j hc2x, valN_var grDefs F c2 "s" sv hc2s]
     refine valN_iteCmp_eq grDefs F _ _ _ _ _ j sv (if j = sv then 1 else 0)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
-    · intro h; rw [if_pos h]; exact evalF_lit_any _ _ _ _
-    · intro h; rw [if_neg h]; exact evalF_lit_any _ _ _ _
+    · intro h; rw [ite_eq_left h]; exact evalF_lit_any _ _ _ _
+    · intro h; rw [ite_eq_right h]; exact evalF_lit_any _ _ _ _
   rw [evalF_sub_any, evalF_mul_any, evalF_mul_any, gr_evalF_amp, gr_evalF_amp, hD,
       valN_var grDefs (F+1) c2 "x" j hc2x, valN_var grDefs (F+1) c2 "s" sv hc2s,
       evalF_lit_any, toN_natCast, toN_natCast, hc2a]

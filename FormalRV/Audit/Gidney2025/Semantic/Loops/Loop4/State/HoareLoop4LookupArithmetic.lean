@@ -78,7 +78,7 @@ theorem frame_disjoint (v : String → Nat) (h : StepGuard v) (b : Nat) :
   have hp := Nat.lt_two_pow_self (n := v "w4")
   intro p hm hq
   have hm := frame_position v b p hm
-  simp only [HoareLookupContract.owned, if_true, List.mem_append, strideWires,
+  simp only [HoareLookupContract.owned, ite_true, List.mem_append, strideWires,
     List.mem_map, List.mem_range, values, Nat.one_mul, HoareLookupWriters.records] at hq
   simp at hq
   rcases hm with ⟨i, hi, he | he⟩ | he | he <;>
@@ -112,7 +112,7 @@ theorem handoff (v : String → Nat) (h : StepGuard v) (addr a b : Nat) :
           apply List.mem_append_left
           apply List.mem_map.mpr
           refine ⟨v "accBase" + 3 * k, ?_, ?_⟩
-          · simp only [HoareLookupContract.owned, Bool.false_eq_true, if_false,
+          · simp only [HoareLookupContract.owned, Bool.false_eq_true, ite_false,
               List.append_nil, List.mem_append, strideWires, List.mem_map, List.mem_range,
               values, Nat.one_mul]
             exact Or.inl (Or.inr ⟨k, List.mem_range.mp hk, rfl⟩)

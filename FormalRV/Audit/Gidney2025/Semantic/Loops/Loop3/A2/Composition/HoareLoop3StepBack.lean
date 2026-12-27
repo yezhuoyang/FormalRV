@@ -242,8 +242,8 @@ theorem backL_keep (v : String → Nat) (g : Geo v) (m : Nat) (f : Nat → Bool)
   have := g.help_addr; have := g.addr_pp; have := g.pp_cb; have := g.back_eq
   have := g.slot; have := g.slot_dim; have := g.pow_gt
   unfold backL HoareModAddBackFamily.label HoareConstAddCoherent.labIn
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by unfold ModAddBackRow.flagW; omega),
-    if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by unfold ModAddBackRow.flagW; omega),
+    ite_eq_right (by omega)]
   exact testBit_bitWord _ _ _ (by omega)
 
 theorem rail1W_congr (v : String → Nat) (f f' : Nat → Bool)

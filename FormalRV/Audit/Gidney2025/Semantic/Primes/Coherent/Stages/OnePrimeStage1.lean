@@ -46,10 +46,10 @@ theorem lab_spect1 (w : String → Nat) (tanf : Nat → Nat) (z y x0 j q : Nat)
     (hq : ¬ Reg1 w q) : lab w tanf (fun r ↦ z.testBit r) x0 y j q = z.testBit q := by
   unfold Reg1 at hq
   unfold lab
-  rw [if_neg (fun h ↦ hq (Or.inl h)), if_neg (fun h ↦ hq (Or.inr (Or.inl h))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inl h)))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inl h))))),
-    if_neg (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr h)))))]
+  rw [ite_eq_right (fun h ↦ hq (Or.inl h)), ite_eq_right (fun h ↦ hq (Or.inr (Or.inl h))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inl h)))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inl h))))),
+    ite_eq_right (fun h ↦ hq (Or.inr (Or.inr (Or.inr (Or.inr h)))))]
 
 theorem lab_reg1 (w : String → Nat) (tanf : Nat → Nat) (z z' y x0 j q : Nat)
     (hq : Reg1 w q) :

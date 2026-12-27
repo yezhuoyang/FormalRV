@@ -93,7 +93,7 @@ theorem state_rows (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     rw [bound] at hm
     rwa [valN_toN (valN_pow defs (F + 2) c (.lit 2) (.var "W") 2 (v "W")
       (evalF_lit_any _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
-  simpa only [values, if_false, if_true, String.reduceEq] using
+  simpa only [values, ite_false, ite_true, String.reduceEq] using
     ReadoutGraphSource.row_at F (reading c m a b) (values v m) (reading_values c v hc m a b)
       hr hb hreq
 
@@ -108,7 +108,7 @@ theorem semantic_rows (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
     rw [bound] at hm
     rwa [valN_toN (valN_pow defs (F + 2) c (.lit 2) (.var "W") 2 (v "W")
       (evalF_lit_any _ _ _ _) (var_value _ _ v hc _ (by simp [names])))] at hm
-  simpa only [values, if_false, if_true, String.reduceEq] using
+  simpa only [values, ite_false, ite_true, String.reduceEq] using
     at_row F (reading c m a b) (values v m) (reading_values c v hc m a b) hr hb hreq
 
 theorem lower (dim W base stride cb G : Nat) (env : VarEnv) (aenv : ArrEnv) :
@@ -167,7 +167,7 @@ theorem absolute_parsed_rows (F G : Nat) (c : Ctx) (v : String → Nat)
         underBinders defs (F + 2) row.binders (absoluteContext c v) (fun cc ↦
           SProp'.holds defs (F + 2) cc row.requires →
             SourceSemanticAt row defs (F + 2) cc (v "dim") C) := by
-  simpa only [absoluteValues, String.reduceEq, if_false] using
+  simpa only [absoluteValues, String.reduceEq, ite_false] using
     parsed_rows F G (absoluteContext c v) (absoluteValues v) (absolute_values c v) rfl env aenv
 
 #verify_clean outcomes

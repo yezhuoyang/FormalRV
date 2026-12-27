@@ -58,7 +58,7 @@ theorem forgetRest_outerOf_cases (dim : Nat) : ∀ (rs : List Nat) (f g : Nat �
     have key : ∀ a : Nat → Bool, (if a w then update a w (!a w) else a) = update a w false := by
       intro a
       cases ha : a w
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         rw [← ha]
         exact (update_self a w).symm
       · rfl
@@ -69,7 +69,7 @@ theorem forgetRest_outerOf_cases (dim : Nat) : ∀ (rs : List Nat) (f g : Nat �
       rw [writeCell_pair_channel dim w w hw hw, key f, key g]
     rw [forgetRest_cons, hreset]
     by_cases hfg : f w = g w
-    · rw [if_pos hfg, one_smul]
+    · rw [ite_eq_left hfg, one_smul]
       rcases forgetRest_outerOf_cases dim t (update f w false) (update g w false)
           (fun q hq ↦ hlt q (List.mem_cons_of_mem _ hq)) with
         ⟨⟨q, hq, hne⟩, hz⟩ | ⟨hagree, f', g', he, hoff, hon⟩
@@ -98,7 +98,7 @@ theorem forgetRest_outerOf_cases (dim : Nat) : ∀ (rs : List Nat) (f g : Nat �
             subst hqw
             rw [(hoff q hqt).1, (hoff q hqt).2]
             simp
-    · rw [if_neg hfg, zero_smul]
+    · rw [ite_eq_right hfg, zero_smul]
       left
       refine ⟨⟨w, List.mem_cons_self, hfg⟩, ?_⟩
       simpa using FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul dim t 0 (0 : DensityMat dim)
@@ -146,12 +146,12 @@ theorem supported_pairs {dim : Nat} {ι : Type} (Adm : (Nat → Bool) → Prop)
   rw [hentry] at hne
   obtain ⟨x, hx, hxne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
   by_cases hc : i = indexOf dim (F x) ∧ j = indexOf dim (G x)
-  · rw [if_pos hc] at hxne
+  · rw [ite_eq_left hc] at hxne
     obtain ⟨hfa, hga⟩ := hmeet x hx hxne
     rw [hc.1, hc.2]
     exact ⟨hAdm (F x) _ (fun q hq ↦ (labelOf_indexOf dim (F x) q hq).symm) hfa,
       hAdm (G x) _ (fun q hq ↦ (labelOf_indexOf dim (G x) q hq).symm) hga⟩
-  · rw [if_neg hc] at hxne
+  · rw [ite_eq_right hc] at hxne
     exact absurd rfl hxne
 
 section transport

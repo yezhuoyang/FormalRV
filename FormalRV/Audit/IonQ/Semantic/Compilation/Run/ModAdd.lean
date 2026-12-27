@@ -224,12 +224,12 @@ theorem xorConst_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
   have hak : a k = xor (s.word (T k)) (K.testBit k) := by rw [ha]
   rw [exec_ite, hp]
   by_cases hb : K.testBit k = true
-  · rw [if_pos hb, exec_X iqGadgets ae dim true tape d _ U hs' _
+  · rw [ite_eq_left hb, exec_X iqGadgets ae dim true tape d _ U hs' _
       (by rw [eq, hT k hk]; exact hlt k hk), eq, hT k hk, hw', hGt]
     refine congrArg (fun g ↦ WRun.st (s'.setWord g)) (wr_step k ?_)
     rw [hak, hb, Bool.xor_true]
   · have hb0 : K.testBit k = false := by simpa using hb
-    rw [if_neg hb, exec_skip]
+    rw [ite_eq_right hb, exec_skip]
     have hsame : wr T a (k + 1) s.word = s'.word := by
       rw [hw']
       refine (wr_step k ?_).symm.trans (update_self _ _)
@@ -297,13 +297,13 @@ theorem cxConst_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
   have hak : a k = xor (s.word (T k)) (s.word cW && K.testBit k) := by rw [ha]
   rw [exec_ite, hp]
   by_cases hb : K.testBit k = true
-  · rw [if_pos hb, exec_CX iqGadgets ae dim true tape d _ U hs' _ _
+  · rw [ite_eq_left hb, exec_CX iqGadgets ae dim true tape d _ U hs' _ _
       (by rw [ec, hc]; exact hcl) (by rw [eq, hT k hk]; exact hlt k hk)
       (by rw [ec, hc, eq, hT k hk]; exact hct k hk), eq, ec, hT k hk, hc, hw', hGt, hGc]
     refine congrArg (fun g ↦ WRun.st (s'.setWord g)) (wr_step k ?_)
     rw [hak, hb, Bool.and_true]
   · have hb0 : K.testBit k = false := by simpa using hb
-    rw [if_neg hb, exec_skip]
+    rw [ite_eq_right hb, exec_skip]
     have hsame : wr T a (k + 1) s.word = s'.word := by
       rw [hw']
       refine (wr_step k ?_).symm.trans (update_self _ _)
@@ -543,11 +543,11 @@ theorem wrapAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
         have tR := lay.tR
         rw [wB_tri, bV1]
         by_cases hti : t ≤ i
-        · rw [if_pos ⟨hti, by omega⟩]
+        · rw [ite_eq_left ⟨hti, by omega⟩]
           seg_read [hg2, hg1]
           congr 1
           omega
-        · rw [if_neg (fun hc ↦ hti hc.1)]
+        · rw [ite_eq_right (fun hc ↦ hti hc.1)]
           seg_read [hg2, hg1]
           exact hT i (by omega))
       (fun j hj ↦ by
@@ -606,7 +606,7 @@ theorem wrapAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
       exact (hZ' u hu.1 hu.2).symm
     · have hu' : u < zB ∨ zB + kap ≤ u := by omega
       rw [seg_out hu', hg3, hg4, hg2]
-      simp only [seg, hu, if_false]
+      simp only [seg, hu, ite_false]
   -- the comparison
   have hr5 : Rails (tri (sA + w - del) (tL + t + w - del) (cB + w - del)) del del dim := by
     have sT := lay.sT
@@ -638,11 +638,11 @@ theorem wrapAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
         have tR := lay.tR
         rw [wB_tri, Nat.testBit_shiftRight, bV2]
         by_cases hq : t + w - del + i < kap
-        · rw [if_pos hq]
+        · rw [ite_eq_left hq]
           seg_read [hg4]
           congr 1
           omega
-        · rw [if_neg hq, bV1, if_pos ⟨by omega, by omega⟩]
+        · rw [ite_eq_right hq, bV1, ite_eq_left ⟨by omega, by omega⟩]
           seg_read [hg4, hg1]
           congr 1
           omega)
@@ -684,7 +684,7 @@ theorem wrapAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
       have hcase : u < cb + (w - 1) ∨ (cb + (w - 1) ≤ u ∧ u < cb + w + kap - 2) ∨
           u = cb + w + kap - 2 ∨ cb + w + kap - 1 ≤ u := by omega
       rcases hcase with hu | hu | hu | hu <;>
-        seg_read [hg4, hg1, wrapRec, if_pos, if_neg] <;> congr 1 <;> omega
+        seg_read [hg4, hg1, wrapRec, ite_eq_left, ite_eq_right] <;> congr 1 <;> omega
     · by_cases htg : tL ≤ u ∧ u < tL + (t + w)
       · -- the target
         have sT := lay.sT
@@ -698,13 +698,13 @@ theorem wrapAdd_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
           congr 1
           omega
         · seg_read [hg4]
-          rw [bV2, if_pos (by omega)]
+          rw [bV2, ite_eq_left (by omega)]
         · seg_read [hg4, hg1]
-          rw [bV2, if_neg (by omega), bV1, if_pos ⟨by omega, by omega⟩]
+          rw [bV2, ite_eq_right (by omega), bV1, ite_eq_left ⟨by omega, by omega⟩]
           congr 1
           omega
         · seg_read [hg4, hg1]
-          rw [bV2, if_neg (by omega), bV1, if_neg (by omega)]
+          rw [bV2, ite_eq_right (by omega), bV1, ite_eq_right (by omega)]
           exact hT' u htg.1 htg.2
       · by_cases had : sA ≤ u ∧ u < sA + w
         · -- the addend

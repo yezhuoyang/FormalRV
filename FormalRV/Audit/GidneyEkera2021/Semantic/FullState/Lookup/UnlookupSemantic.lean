@@ -320,7 +320,7 @@ theorem unl_semantic (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat �
     have hwires : ∀ (cx : Ctx), cx.recBase = cb → cx.lookupVar "i" = ((j : Nat) : ℂ) →
         Band.wires newDefs (F + 2 * W + 5) cx (.one .c (.var "i")) = [cb + j] :=
       fun cx h1 h2 ↦ by
-        simp only [Band.wires, valN_toN (valN_var _ _ _ _ _ h2), h1, beq_self_eq_true, if_true]
+        simp only [Band.wires, valN_toN (valN_var _ _ _ _ _ h2), h1, beq_self_eq_true, ite_true]
     unfold specOutcomes at out3 ⊢
     rw [upp_outcomes] at out3
     rw [unl_outcomes]

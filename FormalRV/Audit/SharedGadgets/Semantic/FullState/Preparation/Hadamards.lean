@@ -66,7 +66,7 @@ theorem fullKet2_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
     (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (evalF_lit_any _ _ _ _)
-    (valN_var _ _ _ _ _ hd'), if_pos (by omega), Nat.sub_zero]
+    (valN_var _ _ _ _ _ hd'), ite_eq_left (by omega), Nat.sub_zero]
 
 theorem fullKet2_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N A E : SExpr)
     (m : Nat) (hvd : v ≠ "dim") (hd : c.lookupVar "dim" = (dim : ℂ))
@@ -105,14 +105,14 @@ theorem bandOverW_setRegN (w base x : Nat) : ∀ n,
   | zero =>
     funext q
     rw [FormalRV.QParam.Ex1W.bandOverW_zero, testBit_setRegN,
-      if_neg (show ¬(base ≤ q ∧ q < base + 0) by omega)]
+      ite_eq_right (show ¬(base ≤ q ∧ q < base + 0) by omega)]
   | succ n ih =>
     funext q
     rw [FormalRV.QParam.Ex1W.bandOverW_succ, ih]
     by_cases hq : q = base + n
     · subst hq
       rw [FormalRV.Framework.update_eq, testBit_setRegN,
-        if_pos (show base ≤ base + n ∧ base + n < base + (n + 1) by omega),
+        ite_eq_left (show base ≤ base + n ∧ base + n < base + (n + 1) by omega),
         Nat.add_sub_cancel_left]
     · rw [FormalRV.Framework.update_neq _ _ _ _ hq, testBit_setRegN, testBit_setRegN]
       split_ifs <;> first | rfl | (exfalso; omega)
@@ -125,7 +125,7 @@ theorem had_pairAction (dim base n : Nat) (hfit : base + n ≤ dim) :
       hadS n • ∑ x ∈ Finset.range (2 ^ n), word dim (setRegN z base n x) := by
     intro z
     rw [word, FormalRV.QParam.Ex1.bandMat_on_band_zero dim base _ n hfit (fun i hi ↦ by
-      rw [testBit_setRegN, if_pos (show base ≤ base + i ∧ base + i < base + n by omega)]
+      rw [testBit_setRegN, ite_eq_left (show base ≤ base + i ∧ base + i < base + n by omega)]
       exact Nat.zero_testBit _)]
     unfold hadS
     congr 1

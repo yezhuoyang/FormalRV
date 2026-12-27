@@ -84,7 +84,7 @@ theorem jcMulOut_off (z w : Nat) (hw : ¬ JcMulWrites L aB bB sB nS rB nR w) :
 theorem jcMulOut_band (z w : Nat) (h1 : rB ≤ w) (h2 : w < rB + nR) :
     (jcMulOut T G L aB bB xw wE wM nW tSize k sB nS rB nR z).testBit w = false := by
   unfold jcMulOut
-  rw [testBit_setRegN, if_pos ⟨h1, h2⟩, Nat.zero_testBit]
+  rw [testBit_setRegN, ite_eq_left ⟨h1, h2⟩, Nat.zero_testBit]
 
 /-- **The output commutes with clearing wires it neither reads nor writes.** -/
 theorem jcMulOut_clrN (B : List Nat) (z : Nat)
@@ -106,9 +106,9 @@ theorem jcMulOut_clrN (B : List Nat) (z : Nat)
   by_cases hq : q ∈ B
   · have h := (hB q hq).1
     unfold JcMulWrites at h
-    simp only [if_pos hq]
+    simp only [ite_eq_left hq]
     split_ifs <;> first | rfl | omega
-  · simp only [if_neg hq]
+  · simp only [ite_eq_right hq]
 
 /-- **The multiplication by window `k` on a recycled-window word**: the registers become
 GE2021's `rmPN`/`rmWN` of the window's bits at one piece; the window wires and the records are

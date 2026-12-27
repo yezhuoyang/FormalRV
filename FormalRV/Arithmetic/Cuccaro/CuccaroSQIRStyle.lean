@@ -313,18 +313,18 @@ theorem cuccaro_input_F_above_eq_false
     cuccaro_input_F q_start false 0 x q = false := by
   unfold cuccaro_input_F
   have h1 : ¬ (q < q_start) := by omega
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   -- i := q - q_start
   have hi : q - q_start ≥ 2 * bits + 1 := by omega
   have hi_ne : q - q_start ≠ 0 := by omega
-  rw [if_neg hi_ne]
+  rw [ite_eq_right hi_ne]
   by_cases hi_odd : (q - q_start) % 2 = 1
-  · rw [if_pos hi_odd]
+  · rw [ite_eq_left hi_odd]
     -- x.testBit ((q - q_start - 1) / 2) where the index ≥ bits.
     apply Nat.testBit_lt_two_pow
     have h_idx : (q - q_start - 1) / 2 ≥ bits := by omega
     exact Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) h_idx)
-  · rw [if_neg hi_odd]
+  · rw [ite_eq_right hi_odd]
     simp [Nat.zero_testBit]
 
 /-! ## Flag theorem.

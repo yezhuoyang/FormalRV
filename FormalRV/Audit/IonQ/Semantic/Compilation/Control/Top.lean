@@ -33,7 +33,7 @@ theorem kc_default {g : String}
     (h1 : GadgetOK q D ae g) (h2 : GadgetOK Q D ae g) (hf : GadgetFrz q Q D ae q g) :
     GadgetKC iqInlinedLit q ae (KC q Q D) g :=
   gadgetKC_of_admit (fun g e ↦ KC_rank q Q D q D g e)
-    (fun e o hp ↦ by simp only [KC, if_neg hg] at hp; exact hp) h1 h2
+    (fun e o hp ↦ by simp only [KC, ite_eq_right hg] at hp; exact hp) h1 h2
     (fun d hd R hR env off hp ↦ FrzL.ctl env off R (hf d hd R hR env off hp))
 
 /-- A gadget no call reaches. -/
@@ -41,7 +41,7 @@ theorem kc_unused {g : String}
     (hg : ¬ (g = "iqQrom2" ∨ g = "iqQrom1" ∨ g = "iqPfStep" ∨ g = "iqPfFinish" ∨
       g = "iqAffineAdd"))
     (h : ∀ e o, ¬ (K q D g).pre e o) : GadgetKC iqInlinedLit q ae (KC q Q D) g :=
-  gadgetKC_unused g (fun e o hp ↦ by simp only [KC, if_neg hg] at hp; exact h e o hp.1)
+  gadgetKC_unused g (fun e o hp ↦ by simp only [KC, ite_eq_right hg] at hp; exact h e o hp.1)
 
 /-- One of the five. -/
 theorem kc_special {g : String}
@@ -53,7 +53,7 @@ theorem kc_special {g : String}
           parL q ae env off R = false) :
     GadgetKC iqInlinedLit q ae (KC q Q D) g :=
   gadgetKC_of_admit (fun g e ↦ KC_rank q Q D Q D g e)
-    (fun e o hp ↦ by simp only [KC, if_pos hg] at hp; exact ⟨hp.1, hp.1⟩) h h hc
+    (fun e o hp ↦ by simp only [KC, ite_eq_left hg] at hp; exact ⟨hp.1, hp.1⟩) h h hc
 
 /-- One of the five that never targets `q`. -/
 theorem kc_special_frz {g : String}

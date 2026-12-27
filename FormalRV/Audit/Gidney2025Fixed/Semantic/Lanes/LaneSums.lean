@@ -115,7 +115,7 @@ theorem x0Out_last (TB : Tables) (y : Nat) :
   have hK := hu.K_pos
   have hLp := Lp_pos hu
   unfold LaneTrips.x0Out
-  rw [if_neg (show ¬ (u "K" - 1 + 1 < (trips u).base.K) by show ¬ (u "K" - 1 + 1 < u "K"); omega)]
+  rw [ite_eq_right (show ¬ (u "K" - 1 + 1 < (trips u).base.K) by show ¬ (u "K" - 1 + 1 < u "K"); omega)]
   have hP : (u "K" - 1) * (u "P" / u "K") + (u "P" / u "K" - 1) + 1 = u "P" := by
     have := hu.KP
     have h2 : (u "K" - 1) * (u "P" / u "K") + u "P" / u "K" = u "K" * (u "P" / u "K") := by
@@ -139,7 +139,7 @@ theorem x0Out_last (TB : Tables) (y : Nat) :
 theorem x0Out_clean (TB : Tables) (y k : Nat) (hk : k + 1 < u "K") :
     (trips u).x0Out (rest u) TB y k = 0 := by
   unfold LaneTrips.x0Out
-  exact if_pos hk
+  exact ite_eq_left hk
 
 /-- after the prime loop, the tail's master label is the row label of the `ensures` writer:
 the last dlog word and the input word plus every prime's contributions -/

@@ -165,7 +165,7 @@ theorem core_basis (F : Nat) (c : Ctx) (v : String → Nat)
       (writeBits _ _ (basisOf _ _ _ _ (fun _ ↦ false))) = _
     rw [hw, ha, hp, valN_toN (va "a")]
     symm
-    simpa only [List.foldl_map, writeBits, Nat.zero_testBit, label, if_false,
+    simpa only [List.foldl_map, writeBits, Nat.zero_testBit, label, ite_false,
       Bool.false_eq_true] using congrArg
       (fun ws : List Nat ↦ ws.foldl (fun f q ↦ setAt f q false)
         (writeBits (strideWires (v "addrBase") 1 (v "k")) (v "a")
@@ -203,7 +203,7 @@ theorem label_product (v : String → Nat) (computed : Bool) (p : Index)
   unfold label
   rw [show v "ppBase" + j = v "ppBase" + 1 * j by omega,
     writeBits_stride_at _ _ _ (by decide) _ _ j hj]
-  cases computed <;> simp only [Bool.false_eq_true, if_false, if_true, Nat.zero_testBit]
+  cases computed <;> simp only [Bool.false_eq_true, ite_false, ite_true, Nat.zero_testBit]
   exact testBit_ppWordN _ _ _ hj
 
 theorem label_address (v : String → Nat) (computed : Bool) (p : Index)

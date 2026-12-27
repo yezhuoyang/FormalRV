@@ -176,12 +176,12 @@ theorem lw_addr (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : N
   rw [testBit_getRegN, Nat.add_comm (getRegN z (eb + ew * wE) wE),
     Nat.testBit_two_pow_mul_add _ (getRegN_lt z _ wE) i]
   by_cases h1 : i < wE
-  · rw [if_pos h1, testBit_getRegN, decide_eq_true (show i < wE + wM by omega),
+  · rw [ite_eq_left h1, testBit_getRegN, decide_eq_true (show i < wE + wM by omega),
       decide_eq_true h1, Bool.true_and, Bool.true_and]
     simp (disch := omega) only [lwX2, lwX1, lwPreN, lwClrN, testBit_cwN_in, testBit_cwN_out,
       testBit_setRegN_in, testBit_setRegN_out, Nat.zero_testBit, Bool.false_xor,
       Nat.add_sub_cancel_left]
-  · rw [if_neg h1, testBit_getRegN]
+  · rw [ite_eq_right h1, testBit_getRegN]
     by_cases h2 : i < wE + wM
     · have e2 : zb + i - (zb + wE) = i - wE := by omega
       rw [decide_eq_true h2, decide_eq_true (show i - wE < wM by omega), Bool.true_and,

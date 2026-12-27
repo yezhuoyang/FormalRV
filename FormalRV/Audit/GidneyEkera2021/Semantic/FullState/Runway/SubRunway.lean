@@ -95,7 +95,7 @@ theorem valN_modSub (de : DefEnv) (fuel : Nat) (c : Ctx) (a b m : SExpr) (x y M 
     rfl
   have hc : ((x : ℂ) - (y : ℂ)) = (((x : ℤ) - (y : ℤ) : ℤ) : ℂ) := by push_cast; ring
   simp only [SExpr.evalF, ha, hb, hm, toI_natCast]
-  rw [hc, toI_intCast, if_neg hMz, hk]
+  rw [hc, toI_intCast, ite_eq_right hMz, hk]
   norm_cast
 
 /-! ### Register algebra -/
@@ -117,8 +117,8 @@ theorem getRegN_setRegN_low {z b n m v : Nat} (hm : m ≤ n) (hv : v < 2 ^ m)
   · have h0 := congrArg (fun w ↦ Nat.testBit w j) hz
     simp only [testBit_getRegN, decide_eq_true hj, Bool.true_and, Nat.zero_testBit] at h0
     by_cases hjm : j < m
-    · rw [if_pos (by omega), show b + j - b = j by omega]; simp [hj]
-    · rw [if_neg (by omega), h0]
+    · rw [ite_eq_left (by omega), show b + j - b = j by omega]; simp [hj]
+    · rw [ite_eq_right (by omega), h0]
       have hle : 2 ^ m ≤ 2 ^ j := Nat.pow_le_pow_right (by omega) (by omega)
       rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hv hle)]; simp [hj]
   · have hle : 2 ^ m ≤ 2 ^ j := Nat.pow_le_pow_right (by omega) (by omega)

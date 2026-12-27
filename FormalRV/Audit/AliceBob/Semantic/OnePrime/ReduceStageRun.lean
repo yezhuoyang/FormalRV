@@ -127,7 +127,7 @@ theorem unreduce_run (B5 : List Nat) (hB5 : ∀ x ∈ B5, v "cb" ≤ x ∧ x < c
       show oneLab v (givenW (w3v TB v)) x.1 x.2.1 (E2 v aenv md dA x.2.1) (A4 x) 0 M w =
         L5 v aenv md dA A4 x w
       unfold L5 oneLab
-      rw [if_neg hw, if_neg (List.not_mem_nil)])
+      rw [ite_eq_right hw, ite_eq_right (List.not_mem_nil)])
     rho5 I5
   have I5' := HoareLoop1Coherent.brInv_start (givenW (w3v TB v) ++ B5) S a (L5 v aenv md dA A4)
     rho5 I5.pos hm

@@ -197,10 +197,10 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
       simp only [LeavesOK]
       split
       · rename_i hp
-        rw [if_pos hp] at h
+        rw [ite_eq_left hp] at h
         exact leavesB_sound hcall a vctx h
       · rename_i hp
-        rw [if_neg hp] at h
+        rw [ite_eq_right hp] at h
         exact leavesB_sound hcall b vctx h
   | .forRange v lo hi b, vctx, h => by
       simp only [leavesB, List.all_eq_true, List.mem_range] at h
@@ -265,7 +265,7 @@ theorem codeLogicalB_sound {T : CodeTable} {width : Nat} {place : Placement}
   unfold codeLogicalB at h
   split at h
   · rename_i I hI
-    exact ⟨observable width I, by simp only [codeModelM, hI, h, if_true]⟩
+    exact ⟨observable width I, by simp only [codeModelM, hI, h, ite_true]⟩
   · cases h
 
 /-- The source operands of a whole program, for the summaries `certify` computes. -/

@@ -214,7 +214,7 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
       apply satCells_smul
       by_cases hmF : ewWord (v "addrBase") (v "w4") (Fl x) = m.val
       · by_cases hmG : ewWord (v "addrBase") (v "w4") (Gl x) = m.val
-        · rw [if_pos ⟨hmF, hmG⟩, one_smul]
+        · rw [ite_eq_left ⟨hmF, hmG⟩, one_smul]
           have cellsOf (u : Nat → Bool) (hu : ReadoutAdm v tbl u)
               (hm : ewWord (v "addrBase") (v "w4") u = m.val) : ∀ p ∈ L m, u p.1 = p.2 := by
             intro p hp'
@@ -226,9 +226,9 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
               rw [hm] at this
               exact this
           exact satCells_outerOf (L m) (hL m) _ _ (cellsOf _ hF hmF) (cellsOf _ hG hmG)
-        · rw [if_neg (fun hc ↦ hmG hc.2), zero_smul]
+        · rw [ite_eq_right (fun hc ↦ hmG hc.2), zero_smul]
           simp only [satCells, Matrix.mul_zero, Matrix.zero_mul]
-      · rw [if_neg (fun hc ↦ hmF hc.1), zero_smul]
+      · rw [ite_eq_right (fun hc ↦ hmF hc.1), zero_smul]
         simp only [satCells, Matrix.mul_zero, Matrix.zero_mul])
     i j hij
   have conv (z : Fin (2 ^ v "dim"))

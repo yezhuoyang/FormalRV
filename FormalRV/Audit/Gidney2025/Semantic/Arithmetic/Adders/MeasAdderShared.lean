@@ -343,14 +343,14 @@ theorem g_addNoCarry_lower (dim off N CB F : Nat) (env venv : List (String × Na
         show (N - 2 - k != 0) = false
         rw [h]; rfl
       rw [FormalRV.QParam.elab_ite_false (genv := gGadgets) (aenv := aenv) (f := F + 15)
-            (env := (("k", k) :: env)) hp, ncCell, if_pos h]
+            (env := (("k", k) :: env)) hp, ncCell, ite_eq_left h]
       rfl
     · have hp : GPred.eval (("k", k) :: env) aenv
           (GPred.nonzero (GExpr.sub (GExpr.sub (.lit N) (.lit 2)) (.var "k"))) = true := by
         show (N - 2 - k != 0) = true
         simp [h]
       rw [FormalRV.QParam.elab_ite_true (genv := gGadgets) (aenv := aenv) (f := F + 15)
-            (env := (("k", k) :: env)) hp, ncCell, if_neg h]
+            (env := (("k", k) :: env)) hp, ncCell, ite_eq_right h]
       rfl
   show (match (elabAt gGadgets aenv (F + 18) env
                 (Circ.call "gidneyForwardProp" [GExpr.sub (.lit N) (.lit 1)] MapExpr.idM)).toBaseCom
@@ -443,8 +443,8 @@ theorem ncCell_eq_maCells (dim off N CB k : Nat) :
       = if N - 2 - k = 0 then maFirstRevComAt dim off (CB + k)
         else maIntRevComAt dim off (N - 2 - k) (CB + k) := by
   by_cases h : N - 2 - k = 0
-  · rw [ncCell, if_pos h, if_pos h]; rfl
-  · rw [ncCell, if_neg h, if_neg h]; rfl
+  · rw [ncCell, ite_eq_left h, ite_eq_left h]; rfl
+  · rw [ncCell, ite_eq_right h, ite_eq_right h]; rfl
 
 
 /-! ## §6 The carry-free tail's mixture ledger
@@ -487,7 +487,7 @@ theorem MxLC_ncTail (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 6
   have hcell : ∀ k, k < J →
       ncCell dim 0 (J + 2) (CB' + 1) k = maIntRevCom dim (J - k) (CB' + 1 + k) := by
     intro k hk
-    rw [ncCell_eq_maCells, if_neg (by omega), maIntRevComAt_zero]
+    rw [ncCell_eq_maCells, ite_eq_right (by omega), maIntRevComAt_zero]
     rw [show J + 2 - 2 - k = J - k from by omega]
   have hloop : MxLC dim (CB' + 1) J
       ((List.range J).foldl
@@ -502,7 +502,7 @@ theorem MxLC_ncTail (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J + 6
   -- the last trip: the guard fails, and `ncCell` IS `maFirstRevCom`
   have hfr : MxLC dim (CB' + 1 + J) 1 (ncCell dim 0 (J + 2) (CB' + 1) J) vMFirst := by
     have he : ncCell dim 0 (J + 2) (CB' + 1) J = maFirstRevCom dim (CB' + 1 + J) := by
-      rw [ncCell_eq_maCells, if_pos (by omega), maFirstRevComAt_zero]
+      rw [ncCell_eq_maCells, ite_eq_left (by omega), maFirstRevComAt_zero]
     rw [he]
     exact MxLC_maFirstRev dim (CB' + 1 + J) (by omega) (by omega) (by omega)
   -- and the fold splits at the last trip

@@ -302,7 +302,7 @@ end Exec
 theorem idxVar_eval (ae : ArrEnv) (w : Nat) (E : VarEnv) :
     (GExpr.var idxVar).eval ((idxVar, w) :: E) ae = w := by
   show FormalRV.Symbolic.ScalarEnv.get ((idxVar, w) :: E) idxVar = w
-  rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl]
+  rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
 
 /-! ## One run in place of another -/
 
@@ -485,20 +485,20 @@ theorem guard {wk : Nat} {B : BaseCom dim} {eB : (Nat → Bool) → WState → W
     show (guardStep dim tape wk (eB tape) s).Holds dim _ s _
     unfold guardStep
     by_cases hc : s.pend = none ∧ wk < dim
-    · rw [if_pos hc, h0]
+    · rw [ite_eq_left hc, h0]
       by_cases hw : s.word wk = true
-      · rw [if_pos hw, if_pos rfl]
+      · rw [ite_eq_left hw, ite_eq_left rfl]
         refine (hτ tape s.step hag').of_eq ?_
           (by simp [WState.step, Nat.add_assoc, Nat.add_comm 1])
         rw [Matrix.mul_assoc, WState.vec_none hc.1, Matrix.mul_smul,
-          f_to_vec_proj dim wk hc.2 true, if_pos hw, one_smul,
+          f_to_vec_proj dim wk hc.2 true, ite_eq_left hw, one_smul,
           WState.vec_none (s := s.step) hc.1]
         rfl
-      · rw [if_neg hw]
+      · rw [ite_eq_right hw]
         show K' * BaseUCom.proj wk dim true * s.vec dim = 0
         rw [Matrix.mul_assoc, WState.vec_none hc.1, Matrix.mul_smul,
-          f_to_vec_proj dim wk hc.2 true, if_neg hw, zero_smul, smul_zero, Matrix.mul_zero]
-    · rw [if_neg hc]
+          f_to_vec_proj dim wk hc.2 true, ite_eq_right hw, zero_smul, smul_zero, Matrix.mul_zero]
+    · rw [ite_eq_right hc]
       trivial
   · rw [mem_krausList_skip.mp hK', Matrix.one_mul]
     refine ⟨[false], fun tape s hag ↦ ?_⟩
@@ -506,18 +506,18 @@ theorem guard {wk : Nat} {B : BaseCom dim} {eB : (Nat → Bool) → WState → W
     show (guardStep dim tape wk (eB tape) s).Holds dim _ s _
     unfold guardStep
     by_cases hc : s.pend = none ∧ wk < dim
-    · rw [if_pos hc, h0]
+    · rw [ite_eq_left hc, h0]
       by_cases hw : s.word wk = false
-      · rw [if_pos hw, if_neg (by simp)]
+      · rw [ite_eq_left hw, ite_eq_right (by simp)]
         refine ⟨rfl, ?_⟩
-        rw [WState.vec_none hc.1, Matrix.mul_smul, f_to_vec_proj dim wk hc.2 false, if_pos hw,
+        rw [WState.vec_none hc.1, Matrix.mul_smul, f_to_vec_proj dim wk hc.2 false, ite_eq_left hw,
           one_smul]
         exact (WState.vec_none (s := s.step) hc.1).symm
-      · rw [if_neg hw]
+      · rw [ite_eq_right hw]
         show BaseUCom.proj wk dim false * s.vec dim = 0
-        rw [WState.vec_none hc.1, Matrix.mul_smul, f_to_vec_proj dim wk hc.2 false, if_neg hw,
+        rw [WState.vec_none hc.1, Matrix.mul_smul, f_to_vec_proj dim wk hc.2 false, ite_eq_right hw,
           zero_smul, smul_zero]
-    · rw [if_neg hc]
+    · rw [ite_eq_right hc]
       trivial
 
 /-- **A measurement into a record.** -/
@@ -534,29 +534,29 @@ theorem measure (w wk : Nat) :
     | none =>
         simp only [measStep]
         by_cases hc : w < dim ∧ wk < dim
-        · rw [if_pos hc]
+        · rw [ite_eq_left hc]
           by_cases hw : f w = tape n
-          · rw [if_pos hw]
+          · rw [ite_eq_left hw]
             refine ⟨rfl, ?_⟩
             rw [h0] at hw
             rw [Matrix.mul_assoc, WState.vec_none rfl, WState.vec_none rfl, Matrix.mul_smul,
-              f_to_vec_proj dim w hc.1 true, if_pos hw, one_smul, Matrix.mul_smul,
+              f_to_vec_proj dim w hc.1 true, ite_eq_left hw, one_smul, Matrix.mul_smul,
               f_to_vec_X_uc_eval dim wk hc.2]
             show c • f_to_vec dim (update f wk (!f wk)) =
               c • f_to_vec dim (update f wk (xor (f wk) (tape n)))
             rw [show tape n = true from h0, Bool.xor_true]
-          · rw [if_neg hw]
+          · rw [ite_eq_right hw]
             rw [h0] at hw
             show uc_eval (BaseUCom.X wk) * BaseUCom.proj w dim true *
               WState.vec dim ⟨c, f, none, n⟩ = 0
             rw [Matrix.mul_assoc, WState.vec_none rfl, Matrix.mul_smul,
-              f_to_vec_proj dim w hc.1 true, if_neg hw, zero_smul, smul_zero, Matrix.mul_zero]
-        · rw [if_neg hc]
+              f_to_vec_proj dim w hc.1 true, ite_eq_right hw, zero_smul, smul_zero, Matrix.mul_zero]
+        · rw [ite_eq_right hc]
           trivial
     | some p =>
         simp only [measStep]
         by_cases hc : p = w ∧ w < dim ∧ wk < dim ∧ w ≠ wk
-        · rw [if_pos hc]
+        · rw [ite_eq_left hc]
           obtain ⟨rfl, hw, hk, hne⟩ := hc
           refine ⟨rfl, ?_⟩
           rw [Matrix.mul_assoc, WState.vec_some rfl, WState.vec_none rfl, Matrix.mul_smul,
@@ -567,7 +567,7 @@ theorem measure (w wk : Nat) :
               f_to_vec dim (update (update f p (tape n)) wk (xor (f wk) (tape n)))
           rw [show tape n = true from h0, Bool.xor_true]
           simp
-        · rw [if_neg hc]
+        · rw [ite_eq_right hc]
           trivial
   · rw [mem_krausList_skip.mp hK', Matrix.one_mul]
     refine ⟨[false], fun tape s hag ↦ ?_⟩
@@ -577,13 +577,13 @@ theorem measure (w wk : Nat) :
     | none =>
         simp only [measStep]
         by_cases hc : w < dim ∧ wk < dim
-        · rw [if_pos hc]
+        · rw [ite_eq_left hc]
           by_cases hw : f w = tape n
-          · rw [if_pos hw]
+          · rw [ite_eq_left hw]
             refine ⟨rfl, ?_⟩
             rw [h0] at hw
             rw [WState.vec_none rfl, WState.vec_none rfl, Matrix.mul_smul,
-              f_to_vec_proj dim w hc.1 false, if_pos hw, one_smul]
+              f_to_vec_proj dim w hc.1 false, ite_eq_left hw, one_smul]
             show c • f_to_vec dim f = c • f_to_vec dim (update f wk (xor (f wk) (tape n)))
             rw [show tape n = false from h0, Bool.xor_false]
             congr 1
@@ -592,17 +592,17 @@ theorem measure (w wk : Nat) :
             · subst hi
               rw [update_eq]
             · rw [update_neq _ _ _ _ hi]
-          · rw [if_neg hw]
+          · rw [ite_eq_right hw]
             rw [h0] at hw
             show BaseUCom.proj w dim false * WState.vec dim ⟨c, f, none, n⟩ = 0
-            rw [WState.vec_none rfl, Matrix.mul_smul, f_to_vec_proj dim w hc.1 false, if_neg hw,
+            rw [WState.vec_none rfl, Matrix.mul_smul, f_to_vec_proj dim w hc.1 false, ite_eq_right hw,
               zero_smul, smul_zero]
-        · rw [if_neg hc]
+        · rw [ite_eq_right hc]
           trivial
     | some p =>
         simp only [measStep]
         by_cases hc : p = w ∧ w < dim ∧ wk < dim ∧ w ≠ wk
-        · rw [if_pos hc]
+        · rw [ite_eq_left hc]
           obtain ⟨rfl, hw, hk, hne⟩ := hc
           refine ⟨rfl, ?_⟩
           rw [WState.vec_some rfl, WState.vec_none rfl, Matrix.mul_smul, hmeas_false hw f,
@@ -618,7 +618,7 @@ theorem measure (w wk : Nat) :
             · subst hi
               rw [update_eq, update_neq _ _ _ _ (fun e ↦ hne e.symm)]
             · rw [update_neq _ _ _ _ hi]
-        · rw [if_neg hc]
+        · rw [ite_eq_right hc]
           trivial
 
 end Sound
@@ -697,9 +697,9 @@ theorem execC_sound (hgs : GadgetsOK gs)
       refine Sound.embedU fun tape s ↦ ?_
       simp only [execC]
       by_cases hc : s.pend = none ∧ off + q.eval env ae < dim
-      · rw [if_pos hc]
+      · rw [ite_eq_left hc]
         exact holds_word hc.1 hc.1 rfl rfl (f_to_vec_Rz_uc_eval dim _ hc.2 _ _)
-      · rw [if_neg hc]
+      · rw [ite_eq_right hc]
         trivial
   | measure q k =>
       intro env off C h
@@ -728,14 +728,14 @@ theorem execC_sound (hgs : GadgetsOK gs)
             cases hfind : gs.find g with
             | none =>
                 refine Sound.err.congr fun tape s ↦ ?_
-                simp only [execC, hc, hfind, and_self, if_true]
+                simp only [execC, hc, hfind, and_self, ite_true]
             | some d =>
                 refine (hrec _ _ _ _ ((GAt.call_iff gs ae dim hgs hfind hc.1 env off C).mp h)).congr
                   fun tape s ↦ ?_
-                simp only [execC, hc, hfind, and_self, if_true]
+                simp only [execC, hc, hfind, and_self, ite_true]
                 rfl
           · refine Sound.err.congr fun tape s ↦ ?_
-            simp only [execC, hc, if_false]
+            simp only [execC, hc, ite_false]
   | ctrl a b _ =>
       intro env off C h
       cases b with
@@ -745,11 +745,11 @@ theorem execC_sound (hgs : GadgetsOK gs)
           simp only [execC]
           by_cases hc : s.pend = none ∧ off + a.eval env ae < dim ∧ off + t.eval env ae < dim ∧
               off + a.eval env ae ≠ off + t.eval env ae
-          · rw [if_pos hc]
+          · rw [ite_eq_left hc]
             exact holds_word hc.1 hc.1 rfl rfl
               (FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim _ _ hc.2.1 hc.2.2.1
                 hc.2.2.2 _ _)
-          · rw [if_neg hc]
+          · rw [ite_eq_right hc]
             trivial
       | _ => exact Sound.err
   | embed o b ih =>
@@ -760,10 +760,10 @@ theorem execC_sound (hgs : GadgetsOK gs)
       intro env off C h
       have h' := GAt.ite_iff.mp h
       by_cases hp : p.eval env ae = true
-      · rw [if_pos hp] at h'
-        exact (iha env off C h').congr fun tape s ↦ by simp only [execC]; rw [if_pos hp]
-      · rw [if_neg hp] at h'
-        exact (ihb env off C h').congr fun tape s ↦ by simp only [execC]; rw [if_neg hp]
+      · rw [ite_eq_left hp] at h'
+        exact (iha env off C h').congr fun tape s ↦ by simp only [execC]; rw [ite_eq_left hp]
+      · rw [ite_eq_right hp] at h'
+        exact (ihb env off C h').congr fun tape s ↦ by simp only [execC]; rw [ite_eq_right hp]
   | seq a b iha ihb =>
       intro env off C h
       obtain ⟨A, B, hA, hB, rfl⟩ := GAt.seq_inv h
@@ -799,13 +799,13 @@ theorem execC_sound (hgs : GadgetsOK gs)
       rw [Nat.zero_add] at hj'
       have h2 := GAt.ite_iff.mp hj'
       by_cases hq : q.eval ((v, j) :: env) ae = true
-      · rw [if_pos hq] at h2
+      · rw [ite_eq_left hq] at h2
         obtain ⟨B, hB, hXj⟩ := GAt.cif_iff.mp h2
         rw [hXj]
-        exact (Sound.guard (ih _ off B hB)).congr fun tape s ↦ by beta_reduce; rw [if_pos hq]
-      · rw [if_neg hq] at h2
+        exact (Sound.guard (ih _ off B hB)).congr fun tape s ↦ by beta_reduce; rw [ite_eq_left hq]
+      · rw [ite_eq_right hq] at h2
         rw [GAt.skip_inv h2]
-        exact Sound.skip.congr fun tape s ↦ by beta_reduce; rw [if_neg hq]
+        exact Sound.skip.congr fun tape s ↦ by beta_reduce; rw [ite_eq_right hq]
 
 /-- **The interpreter is sound.**  A source that eventually lowers to `C` runs soundly for `C`,
 its placed calls refused: for every Kraus operator of `C` there is a list of bits on whose tapes

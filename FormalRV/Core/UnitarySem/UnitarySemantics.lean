@@ -69,17 +69,17 @@ private theorem bridge_m_5to3_matrix (a mid c : Nat) (A : Matrix (Fin 2) (Fin 2)
   by_cases hfmc : fmc = fmc'
   · subst hfmc
     by_cases hfa : fa = fa' <;> simp [hfa]
-  · rw [if_neg hfmc]
+  · rw [ite_eq_right hfmc]
     have hnot := key.not.mpr hfmc
     by_cases h1 : fmc.modNat = fmc'.modNat
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       by_cases h2 : fmc.divNat.modNat = fmc'.divNat.modNat
-      · rw [if_pos h2]
+      · rw [ite_eq_left h2]
         by_cases h3 : fmc.divNat.divNat = fmc'.divNat.divNat
         · exact absurd ⟨h3, h2, h1⟩ hnot
-        · rw [if_neg h3]
-      · rw [if_neg h2]
-    · rw [if_neg h1]
+        · rw [ite_eq_right h3]
+      · rw [ite_eq_right h2]
+    · rw [ite_eq_right h1]
 
 /-- Bridge equiv collapsing the left 3 blocks of `5T` to a single Fin block
     (for the pad_u n direction). -/
@@ -242,7 +242,7 @@ private theorem pad_u_m_via_E_unified (dim m n : Nat) (hmn : m < n) (hn : n < di
         ((((Iₙ (2^m) ⊗ₖ A) ⊗ₖ Iₙ (2^(n-m-1))) ⊗ₖ Iₙ 2) ⊗ₖ Iₙ (2^(dim-n-1))) := by
   have hm : m < dim := lt_trans hmn hn
   unfold pad_u E_m_unified
-  rw [dif_pos hm]
+  rw [dite_eq_left hm]
   dsimp only  -- reduce `let` bindings to flat form
   conv_rhs => rw [reindex_trans_eq_aux]
   congr 1
@@ -253,7 +253,7 @@ private theorem pad_u_n_via_E_unified (dim m n : Nat) (hmn : m < n) (hn : n < di
     pad_u dim n B = Matrix.reindex (E_n_unified dim m n hmn hn) (E_n_unified dim m n hmn hn)
         ((((Iₙ (2^m) ⊗ₖ Iₙ 2) ⊗ₖ Iₙ (2^(n-m-1))) ⊗ₖ B) ⊗ₖ Iₙ (2^(dim-n-1))) := by
   unfold pad_u E_n_unified
-  rw [dif_pos hn]
+  rw [dite_eq_left hn]
   dsimp only  -- reduce `let` bindings to flat form
   conv_rhs => rw [reindex_trans_eq_aux]
   congr 1

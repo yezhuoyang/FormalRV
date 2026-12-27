@@ -378,10 +378,10 @@ theorem revFold_succ (off J n : Nat) (f : Nat → Bool) :
 
 theorem revAct_int (off J k : Nat) (hk : k < J) (f : Nat → Bool) :
     revAct off J k f = revActI off (J - k) f := by
-  unfold revAct; rw [if_neg (by omega)]
+  unfold revAct; rw [ite_eq_right (by omega)]
 
 theorem revAct_first (off J : Nat) (f : Nat → Bool) : revAct off J J f = revAct0 off f := by
-  unfold revAct; rw [if_pos (by omega)]
+  unfold revAct; rw [ite_eq_left (by omega)]
 
 /-- the label after `k` reverse cells (positions `J, J-1, …, J+1-k` released), from the input
 label `f` of the whole adder -/

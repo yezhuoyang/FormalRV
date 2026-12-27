@@ -68,8 +68,8 @@ theorem rv_junkP (p q : Fin dim) (c s1 s2 : Bool) :
       else pad_u dim q (FormalRV.Compile.Passes.Fusion.col 1 (if s2 then -1 else 1)) * pad_u dim p (FormalRV.Compile.Passes.Fusion.col 1 (if s1 then -1 else 1)) := by
   unfold junkP
   cases c
-  · rw [if_neg Bool.false_ne_true, if_neg Bool.false_ne_true, rv_mul, rv_xD, rv_xD]
-  · rw [if_pos rfl, if_pos rfl, rv_mul, zD, zD, rv_wireOp, rv_wireOp]
+  · rw [ite_eq_right Bool.false_ne_true, ite_eq_right Bool.false_ne_true, rv_mul, rv_xD, rv_xD]
+  · rw [ite_eq_left rfl, ite_eq_left rfl, rv_mul, zD, zD, rv_wireOp, rv_wireOp]
 
 /-- The readout norm of a pair: `1` read in `Z`, `4` read in `X`. -/
 noncomputable def pn (c : Bool) : ℂ := if c then 1 else 4
@@ -80,10 +80,10 @@ theorem trace_pair {O : Square dim} {p q : Fin dim} (hOp : CommutesAt O p) (hOq 
     (O * conjBy (rv dim (junkP p q c s1 s2)) V).trace = pn c * (O * V).trace := by
   rw [rv_junkP]
   cases c
-  · rw [if_neg Bool.false_ne_true, conjBy_mul, trace_conj_clean hOq _ _ (supp_conj_pad hpq _ hVq),
+  · rw [ite_eq_right Bool.false_ne_true, conjBy_mul, trace_conj_clean hOq _ _ (supp_conj_pad hpq _ hVq),
       trace_conj_clean hOp _ _ hVp]
     cases s1 <;> cases s2 <;> simp [pn] <;> ring
-  · rw [if_pos rfl, conjBy_mul, trace_conj_clean hOq _ _ (supp_conj_pad hpq _ hVq),
+  · rw [ite_eq_left rfl, conjBy_mul, trace_conj_clean hOq _ _ (supp_conj_pad hpq _ hVq),
       trace_conj_clean hOp _ _ hVp]
     cases s1 <;> cases s2 <;> simp [pn]
 
@@ -92,8 +92,8 @@ theorem supp_pair {p q : Fin dim} {w : Nat} (hp : (p : Nat) ≠ w) (hq : (q : Na
     SuppAt dim w false (conjBy (rv dim (junkP p q c s1 s2)) V) := by
   rw [rv_junkP]
   cases c
-  · rw [if_neg Bool.false_ne_true, conjBy_mul]; exact supp_conj_pad hq _ (supp_conj_pad hp _ hV)
-  · rw [if_pos rfl, conjBy_mul]; exact supp_conj_pad hq _ (supp_conj_pad hp _ hV)
+  · rw [ite_eq_right Bool.false_ne_true, conjBy_mul]; exact supp_conj_pad hq _ (supp_conj_pad hp _ hV)
+  · rw [ite_eq_left rfl, conjBy_mul]; exact supp_conj_pad hq _ (supp_conj_pad hp _ hV)
 
 /-! ## The weights -/
 

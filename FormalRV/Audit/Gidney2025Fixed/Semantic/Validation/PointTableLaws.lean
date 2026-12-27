@@ -253,7 +253,7 @@ theorem cL4a_holds (F i : Nat) (hi : i ≤ 50064) :
         (fun f => by evp) (fun f => by evp))
       (by norm_num) (by norm_num) (by omega)
   · unfold f4
-    rw [if_pos (show 2 * j % 2 = 0 by omega), show 2 * j / 2 = j by omega, Nat.mod_mod]
+    rw [ite_eq_left (show 2 * j % 2 = 0 by omega), show 2 * j / 2 = j by omega, Nat.mod_mod]
 
 theorem cL4b_holds (F i : Nat) (hi : i ≤ 50064) :
     SProp'.holds gDefs (F + 101014) (pctx.withVar "i" (i : ℂ)) cL4b := by
@@ -271,7 +271,7 @@ theorem cL4b_holds (F i : Nat) (hi : i ≤ 50064) :
         (fun f => by evp) (fun f => by evp))
       (by norm_num) (by norm_num) (by omega)
   · unfold f4
-    rw [if_neg (show ¬ ((2 * j + 1) % 2 = 0) by omega), show (2 * j + 1) / 2 = j by omega]
+    rw [ite_eq_right (show ¬ ((2 * j + 1) % 2 = 0) by omega), show (2 * j + 1) / 2 = j by omega]
     have hm : (19015457861 - wc4 i j a) % 19015457861 < 19015457861 :=
       Nat.mod_lt _ (by norm_num)
     apply Nat.mod_eq_of_lt

@@ -175,7 +175,7 @@ theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
   simp only [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18,
     w19, w20, w21, vz, vy, ve, vd, vs _ _ eM', vs _ _ e3D', vs _ _ e3f2',
     vs _ _ (vr "top" (by decide)), vs _ _ ecw, vs _ _ (vr "recTop" (by decide))]
-  simp only [oneLab, List.not_mem_nil, if_false, Nat.zero_testBit, ite_self, ↓reduceIte]
+  simp only [oneLab, List.not_mem_nil, ite_false, Nat.zero_testBit, ite_self, ↓reduceIte]
   rcases Nat.lt_or_ge q (v "expBase") with h | h
   · cl_branch hhigh, q
   rcases Nat.lt_or_ge q (v "expBase" + v "m") with h | h

@@ -491,10 +491,10 @@ theorem lv_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv z : Nat) {j :
         show fB + 2 ^ j + i = fB + (2 ^ j + i) by omega, hflag (2 ^ j + i) (by omega),
         hcopy i h1, decide_eq_false (by omega : ¬ getRegN z ab j = 2 ^ j + i), hsucc]
       by_cases ha : z.testBit (ab + j)
-      · have hb : bitN z (ab + j) = 1 := by unfold bitN; rw [if_pos ha]
+      · have hb : bitN z (ab + j) = 1 := by unfold bitN; rw [ite_eq_left ha]
         rw [hb, ha, decide_eq_false (by omega : ¬ getRegN z ab j + 1 * 2 ^ j = i)]
         simp
-      · have hb : bitN z (ab + j) = 0 := by unfold bitN; rw [if_neg ha]
+      · have hb : bitN z (ab + j) = 0 := by unfold bitN; rw [ite_eq_right ha]
         rw [hb, Nat.zero_mul, Nat.add_zero]
         simp [ha]
     · by_cases h2 : i < 2 ^ (j + 1)
@@ -504,12 +504,12 @@ theorem lv_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (pv z : Nat) {j :
           hflag k (by omega), hcopy k hk,
           decide_eq_false (by omega : ¬ getRegN z ab j = 2 ^ j + k), hsucc]
         by_cases ha : z.testBit (ab + j)
-        · have hb : bitN z (ab + j) = 1 := by unfold bitN; rw [if_pos ha]
+        · have hb : bitN z (ab + j) = 1 := by unfold bitN; rw [ite_eq_left ha]
           rw [hb, ha, show decide (getRegN z ab j + 1 * 2 ^ j = 2 ^ j + k) =
             decide (getRegN z ab j = k) from
               decide_eq_decide.mpr ⟨fun h ↦ by omega, fun h ↦ by omega⟩]
           simp
-        · have hb : bitN z (ab + j) = 0 := by unfold bitN; rw [if_neg ha]
+        · have hb : bitN z (ab + j) = 0 := by unfold bitN; rw [ite_eq_right ha]
           rw [hb, Nat.zero_mul, Nat.add_zero,
             decide_eq_false (by omega : ¬ getRegN z ab j = 2 ^ j + k)]
           simp [ha]
@@ -562,23 +562,23 @@ theorem ul_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (cv pv z : Nat) {
         hflag (2 ^ j + i) (by omega), hsucc,
         decide_eq_false (by omega : ¬ getRegN z ab j + 2 ^ j = i)]
       by_cases ha : z.testBit (ab + j)
-      · have hb : bitN z (ab + j) = 1 := by unfold bitN; rw [if_pos ha]
+      · have hb : bitN z (ab + j) = 1 := by unfold bitN; rw [ite_eq_left ha]
         rw [hb, decide_eq_false (by omega : ¬ getRegN z ab j + 1 * 2 ^ j = i),
           show decide (getRegN z ab j + 1 * 2 ^ j = 2 ^ j + i) = decide (getRegN z ab j = i) from
             decide_eq_decide.mpr ⟨fun h ↦ by omega, fun h ↦ by omega⟩]
         simp
-      · have hb : bitN z (ab + j) = 0 := by unfold bitN; rw [if_neg ha]
+      · have hb : bitN z (ab + j) = 0 := by unfold bitN; rw [ite_eq_right ha]
         rw [hb, Nat.zero_mul, Nat.add_zero,
           decide_eq_false (by omega : ¬ getRegN z ab j = 2 ^ j + i)]
         simp
     · rw [ulGate_off j fB _ (Or.inr (by omega)), hflag i hi, hsucc]
       by_cases ha : z.testBit (ab + j)
-      · have hb : bitN z (ab + j) = 1 := by unfold bitN; rw [if_pos ha]
+      · have hb : bitN z (ab + j) = 1 := by unfold bitN; rw [ite_eq_left ha]
         rw [hb, ha, decide_eq_false (by omega : ¬ getRegN z ab j = i),
           show decide (getRegN z ab j + 1 * 2 ^ j = i) = decide (getRegN z ab j + 2 ^ j = i) from
             decide_eq_decide.mpr ⟨fun h ↦ by omega, fun h ↦ by omega⟩]
         simp
-      · have hb : bitN z (ab + j) = 0 := by unfold bitN; rw [if_neg ha]
+      · have hb : bitN z (ab + j) = 0 := by unfold bitN; rw [ite_eq_right ha]
         rw [hb, Nat.zero_mul, Nat.add_zero, decide_eq_false (by omega : ¬ getRegN z ab j = i)]
         simp [ha]
   · rw [ulGate_off j fB _ (Or.inr (by omega)), dqSt_copy G _ _ _ _ hp']

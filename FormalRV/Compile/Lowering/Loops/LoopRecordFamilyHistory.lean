@@ -82,7 +82,7 @@ theorem site (env : Environment) (family : Family) (i s : Nat) (history : Histor
   cases h : (history.records[s]?.getD (fallback, false)).2 with
   | false => simp [SymbolicRecordLookup.writes]
   | true =>
-      simp only [if_true, SymbolicRecordLookup.writes, List.map_cons, List.map_nil]
+      simp only [ite_true, SymbolicRecordLookup.writes, List.map_cons, List.map_nil]
       congr 1
       simp only [RecordLedger.shifted, iteration_eval, SymbolicLoopRecords.pairs, entry,
         RecordFamilies.Family.context, ResourcePitch.band, slot,

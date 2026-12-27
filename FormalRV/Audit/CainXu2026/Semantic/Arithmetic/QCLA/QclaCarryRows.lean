@@ -48,7 +48,7 @@ theorem cTreeWordN_top (n lg p g : Nat) (hhi : n < 2 * 2 ^ lg) :
   by_cases hv : lowPowN j n + 1 ≤ lg
   · rw [cTreeBitB_tree _ _ _ _ _ hj0 hv, gTreeBitB_at _ _ _ _ hj0]
     unfold gTreeBitB
-    rw [if_neg hj0]
+    rw [ite_eq_right hj0]
     have hle : lowPowN j lg = lowPowN j n := by
       apply le_antisymm
       · by_contra hlt
@@ -80,7 +80,7 @@ theorem cTreeWordN_top (n lg p g : Nat) (hhi : n < 2 * 2 ^ lg) :
       le_antisymm (lowPowN_le _ _) (lowPowN_ge _ lg lg le_rfl (Nat.dvd_refl _))
     rw [cTreeBitB_final _ _ _ _ _ hj0 (by omega)]
     unfold gTreeBitB
-    rw [if_neg hj0, hll, Nat.sub_self]
+    rw [ite_eq_right hj0, hll, Nat.sub_self]
 
 /-- once every carry level has run the `qz` band is the carry word the row states -/
 theorem cTreeWordN_bottom (n p g : Nat) : cTreeWordN 0 n p g = bitWord (cPG p g) (n + 1) := by

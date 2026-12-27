@@ -136,7 +136,7 @@ theorem ab_a_trow (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1"
       simp [Ctx.withVar, Ctx.lookupVar]
     have hky (s : String) (hs : s ≠ "y") (hs' : s ≠ "cb") :
         ((ct c u).withVar "y" (k : ℂ)).lookupVar s = (u s : ℂ) := by
-      rw [lookupVar_withVar, if_neg (Ne.symm hs), hw, tv_ne u s hs']
+      rw [lookupVar_withVar, ite_eq_right (Ne.symm hs), hw, tv_ne u s hs']
     obtain ⟨G, hG⟩ : ∃ G, FL = G + 2 * u "P" + u "W1" + u "w1" + 10 :=
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + 10), by omega⟩
     rw [hG]

@@ -60,7 +60,7 @@ theorem returned_ports (i : Nat) :
     by_cases equal : j = i + 1
     · simp [equal]
     · have outside : ¬(i + 1 ≤ j ∧ j < i + 1 + 1) := by omega
-      simp only [if_neg equal, if_neg outside]
+      simp only [ite_eq_right equal, ite_eq_right outside]
   rw [← same]
   exact returned
 

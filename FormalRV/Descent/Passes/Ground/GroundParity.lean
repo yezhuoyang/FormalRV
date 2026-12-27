@@ -139,7 +139,7 @@ theorem GAt.cifPar_chain {gs : GadgetEnv} {ae : ArrEnv} {env : VarEnv} {off : Na
     rw [hj]
     refine GAt.ite_iff.mpr ?_
     by_cases hq : q.eval ((v, j) :: env) ae = true
-    · simp only [hq, if_true, X]
+    · simp only [hq, ite_true, X]
       exact GAt.cif_iff.mpr ⟨Bs, hb j, rfl⟩
     · simp only [Bool.not_eq_true] at hq
       simp only [hq, Bool.false_eq_true, ↓reduceIte, X]

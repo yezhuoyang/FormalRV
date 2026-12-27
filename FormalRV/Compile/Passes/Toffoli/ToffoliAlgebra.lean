@@ -96,7 +96,7 @@ theorem ccz3_mix2 {a b t : Fin n} (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t
     simp only [ccz3, diag3, E3, Matrix.mul_sum, Matrix.mul_smul]
   rw [hdiag]
   simp only [hsplit, Fintype.sum_bool, Bool.and_true, Bool.and_false, Bool.true_and,
-    Bool.false_and, if_true, Bool.false_eq_true, if_false, Matrix.mul_one, mix2, wireOp_one]
+    Bool.false_and, ite_true, Bool.false_eq_true, ite_false, Matrix.mul_one, mix2, wireOp_one]
   have hsum : eproj (zW a) true * eproj (zW b) false + eproj (zW a) false * eproj (zW b) true +
       eproj (zW a) false * eproj (zW b) false =
       1 - eproj (zW a) true * eproj (zW b) true := by

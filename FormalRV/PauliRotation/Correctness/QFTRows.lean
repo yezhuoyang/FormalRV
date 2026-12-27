@@ -39,8 +39,8 @@ theorem csDag_rots_denote (n t : Nat) (ht : t + 1 < n) :
         * Rot.denote n ⟨true, .piEighth, [⟨t + 1, .z⟩]⟩)
         * Rot.denote n ⟨true, .piEighth, [⟨t, .z⟩]⟩ = _
   rw [Matrix.one_mul]
-  simp only [Rot.denote, Rot.theta, RAngle.val, Bool.false_eq_true, if_false,
-    if_true]
+  simp only [Rot.denote, Rot.theta, RAngle.val, Bool.false_eq_true, ite_false,
+    ite_true]
   rw [axisMat_single_z_diag n t htn, axisMat_single_z_diag n (t + 1) ht,
       axisMat_zz_diag n t (t + 1) (by omega) ht]
   simp only [rotOf_diagonal, Matrix.diagonal_mul_diagonal]
@@ -71,7 +71,7 @@ theorem csDag_rots_denote (n t : Nat) (ht : t + 1 < n) :
   by_cases bt : (m : Nat).testBit t <;>
     by_cases bt' : (m : Nat).testBit (t + 1) <;>
       simp only [bt, bt', Bool.false_eq_true, Bool.and_true, Bool.and_false,
-        if_true, reduceIte, mul_one, Complex.ofReal_neg, neg_mul,
+        ite_true, reduceIte, mul_one, Complex.ofReal_neg, neg_mul,
         sub_neg_eq_add, mul_neg, neg_neg] <;>
       simp only [hA, hB, phaseC_add]
   · rw [show (-(Real.pi / 8) + -(Real.pi / 8) + -(Real.pi / 8) : ℝ)

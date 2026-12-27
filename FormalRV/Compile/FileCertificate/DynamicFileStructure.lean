@@ -143,7 +143,7 @@ theorem certify_complete (source : SourceFile) (target : File) (environment : En
           body) tree with
     | none => simp [hp] at hplan
     | some replay =>
-      simp only [certify, hh, if_true]
+      simp only [certify, hh, ite_true]
       split
       · rename_i actual hac
         have heq : actual = code := by simpa using hac.symm.trans hc

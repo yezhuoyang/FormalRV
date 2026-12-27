@@ -238,7 +238,7 @@ theorem encoded_correction (bits p a s : Nat) (hp : p ≤ 2 ^ bits) (ha : a < p)
     have hal : a < 2 ^ bits := by omega
     simp only [Nat.sub_zero, Nat.mod_self, Nat.add_zero,
       Nat.mod_eq_of_lt (show a < 2 ^ (bits + 1) by omega),
-      Nat.testBit_eq_false_of_lt hal, Nat.not_lt_zero, decide_false, if_false]
+      Nat.testBit_eq_false_of_lt hal, Nat.not_lt_zero, decide_false, ite_false]
     simp [HoareModAddBackChain.result, HoareModAddBackChain.wrap,
       Nat.testBit_eq_false_of_lt hal, Nat.mod_eq_of_lt (show a < 2 ^ (bits + 1) by omega)]
   have hword : (2 ^ (bits + 1) - s) % 2 ^ (bits + 1) = 2 ^ (bits + 1) - s :=
@@ -250,18 +250,18 @@ theorem encoded_correction (bits p a s : Nat) (hp : p ≤ 2 ^ bits) (ha : a < p)
       Nat.div_eq_of_lt_le (by omega) (by omega)
     have hbit : (a + (2 ^ (bits + 1) - s)).testBit bits = true := by
       simp [Nat.testBit, Nat.shiftRight_eq_div_pow, hdiv]
-    rw [Nat.mod_eq_of_lt hb, hbit, if_pos hw, decide_eq_true hw]
+    rw [Nat.mod_eq_of_lt hb, hbit, ite_eq_left hw, decide_eq_true hw]
     refine ⟨rfl, ?_⟩
     unfold HoareModAddBackChain.result HoareModAddBackChain.wrap
     rw [hbit]
-    simp only [if_true, one_mul]
+    simp only [ite_true, one_mul]
     rw [show a + (2 ^ (bits + 1) - s) + p = 2 ^ (bits + 1) + (a + p - s) by omega,
       Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)]
   · have hb : (a + (2 ^ (bits + 1) - s)) % 2 ^ (bits + 1) = a - s := by
       rw [show a + (2 ^ (bits + 1) - s) = 2 ^ (bits + 1) + (a - s) by omega,
         Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)]
     have hal : a - s < 2 ^ bits := by omega
-    rw [hb, Nat.testBit_eq_false_of_lt hal, if_neg hw, decide_eq_false hw]
+    rw [hb, Nat.testBit_eq_false_of_lt hal, ite_eq_right hw, decide_eq_false hw]
     refine ⟨rfl, ?_⟩
     simp [HoareModAddBackChain.result, HoareModAddBackChain.wrap,
       Nat.testBit_eq_false_of_lt hal, Nat.mod_eq_of_lt (show a - s < 2 ^ (bits + 1) by omega)]
@@ -284,10 +284,10 @@ theorem comparison_sign (v : String → Nat) (h : Layout v) (tanf : Nat → Nat)
   unfold HoareCompareSweep.comparisonPhase wrapB
   rw [accOut_eq_result, hb, hw, ho, hsecond]
   by_cases has : a < s
-  · simp only [if_pos has, decide_eq_true has, if_true]
-    rw [if_pos (by omega)]
-  · simp only [if_neg has, decide_eq_false has, Bool.false_eq_true, if_false]
-    rw [if_neg (by omega)]
+  · simp only [ite_eq_left has, decide_eq_true has, ite_true]
+    rw [ite_eq_left (by omega)]
+  · simp only [ite_eq_right has, decide_eq_false has, Bool.false_eq_true, ite_false]
+    rw [ite_eq_right (by omega)]
 
 theorem flag_compare_cancel (v : String → Nat) (h : Layout v) (tanf : Nat → Nat)
     (sp : Nat → Bool) (a r s m1 : Nat) (ha : a < v "trunc") (hs : s < v "trunc")

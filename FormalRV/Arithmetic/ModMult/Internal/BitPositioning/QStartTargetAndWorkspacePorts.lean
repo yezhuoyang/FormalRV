@@ -56,9 +56,9 @@ theorem cuccaro_target_val_through_install_mult_qstart
   | succ k ih =>
     unfold install_mult_bits_skip_j_qstart
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]
+    · rw [ite_eq_left h_kj]
       exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_right h_kj]
       have h_out : mult_control_idx_qstart bits q_start k < q_start
             ∨ q_start + 2 * bits + 1 ≤ mult_control_idx_qstart bits q_start k :=
         mult_control_idx_outside_modadd_workspace_form_qstart bits q_start k
@@ -145,8 +145,8 @@ theorem cuccaro_read_val_through_install_mult
   | succ k ih =>
     unfold install_mult_bits_skip_j
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]; exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_left h_kj]; exact ih
+    · rw [ite_eq_right h_kj]
       have h_out : mult_control_idx bits k < 2
             ∨ 2 + (2 * bits + 1) ≤ mult_control_idx bits k := by
         right; unfold mult_control_idx; omega
@@ -176,8 +176,8 @@ theorem applyNat_modmult_through_install_at_workspace
   | succ k ih =>
     unfold install_mult_bits_skip_j
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]; exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_left h_kj]; exact ih
+    · rw [ite_eq_right h_kj]
       have h_out : mult_control_idx bits k < 2
             ∨ 2 + (2 * bits + 1) ≤ mult_control_idx bits k := by
         right; unfold mult_control_idx; omega
@@ -207,8 +207,8 @@ theorem applyNat_modmult_through_install_at_j
   | succ k ih =>
     unfold install_mult_bits_skip_j
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]; exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_left h_kj]; exact ih
+    · rw [ite_eq_right h_kj]
       have h_out : mult_control_idx bits k < 2
             ∨ 2 + (2 * bits + 1) ≤ mult_control_idx bits k := by
         right; unfold mult_control_idx; omega
@@ -297,8 +297,8 @@ theorem cuccaro_read_val_through_install_mult_qstart
   | succ k ih =>
     unfold install_mult_bits_skip_j_qstart
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]; exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_left h_kj]; exact ih
+    · rw [ite_eq_right h_kj]
       have h_out : mult_control_idx_qstart bits q_start k < q_start
             ∨ q_start + 2 * bits + 1 ≤ mult_control_idx_qstart bits q_start k :=
         mult_control_idx_outside_modadd_workspace_form_qstart bits q_start k
@@ -333,8 +333,8 @@ theorem applyNat_modmult_through_install_at_workspace_qstart
   | succ k ih =>
     unfold install_mult_bits_skip_j_qstart
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]; exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_left h_kj]; exact ih
+    · rw [ite_eq_right h_kj]
       have h_out : mult_control_idx_qstart bits q_start k < q_start
             ∨ q_start + 2 * bits + 1 ≤ mult_control_idx_qstart bits q_start k :=
         mult_control_idx_outside_modadd_workspace_form_qstart bits q_start k
@@ -371,8 +371,8 @@ theorem applyNat_modmult_through_install_at_j_qstart
   | succ k ih =>
     unfold install_mult_bits_skip_j_qstart
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]; exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_left h_kj]; exact ih
+    · rw [ite_eq_right h_kj]
       have h_out : mult_control_idx_qstart bits q_start k < q_start
             ∨ q_start + 2 * bits + 1 ≤ mult_control_idx_qstart bits q_start k :=
         mult_control_idx_outside_modadd_workspace_form_qstart bits q_start k
@@ -469,9 +469,9 @@ theorem mult_input_flag_0_false_qstart
     (bits q_start m acc : Nat) (h_lt : 0 < q_start) :
     mult_input_F_qstart bits q_start m acc 0 = false := by
   unfold mult_input_F_qstart
-  rw [if_pos (by omega : (0 : Nat) < q_start + 2 * bits + 1)]
+  rw [ite_eq_left (by omega : (0 : Nat) < q_start + 2 * bits + 1)]
   unfold cuccaro_input_F
-  rw [if_pos h_lt]
+  rw [ite_eq_left h_lt]
 
 /-- q_start-parametric input flag-1 mini-helper.  At position 1 of
 `mult_input_F_qstart`, the bit is `false`, provided position 1
@@ -481,9 +481,9 @@ theorem mult_input_flag_1_false_qstart
     (bits q_start m acc : Nat) (h_lt : 1 < q_start) :
     mult_input_F_qstart bits q_start m acc 1 = false := by
   unfold mult_input_F_qstart
-  rw [if_pos (by omega : (1 : Nat) < q_start + 2 * bits + 1)]
+  rw [ite_eq_left (by omega : (1 : Nat) < q_start + 2 * bits + 1)]
   unfold cuccaro_input_F
-  rw [if_pos h_lt]
+  rw [ite_eq_left h_lt]
 
 /-- q_start-parametric prefix gate at 0 windows is the identity. -/
 theorem modmult_prefix_gate_qstart_zero_eq_I

@@ -401,7 +401,7 @@ theorem run_depth_of_pairwiseDisjoint :
         intro b hb q hq
         have hqs : q ∉ s := fun hqs => (hpair b hb q hqs) hq
         show (if q ∈ s then startAt st.ready s + 1 else st.ready q) = 0
-        rw [if_neg hqs]
+        rw [ite_eq_right hqs]
         exact hz b (List.mem_cons_of_mem s hb) q hq
       show (Sched.run ss (st.step s)).depth = _
       by_cases hss : ss = []
@@ -422,7 +422,7 @@ theorem run_ready_of_sameWire (q : Nat) :
       intro st
       have hstep : (st.step [q]).ready q = st.ready q + 1 := by
         show (if q ∈ [q] then startAt st.ready [q] + 1 else st.ready q) = _
-        rw [if_pos (List.mem_singleton_self q), startAt_singleton]
+        rw [ite_eq_left (List.mem_singleton_self q), startAt_singleton]
       show (Sched.run (List.replicate n [q]) (st.step [q])).ready q = _
       rw [ih (st.step [q]), hstep]
       omega
@@ -446,7 +446,7 @@ theorem run_depth_of_sameWire (q : Nat) :
       intro st
       have hstep_ready : (st.step [q]).ready q = st.ready q + 1 := by
         show (if q ∈ [q] then startAt st.ready [q] + 1 else st.ready q) = _
-        rw [if_pos (List.mem_singleton_self q), startAt_singleton]
+        rw [ite_eq_left (List.mem_singleton_self q), startAt_singleton]
       have hstep_depth : (st.step [q]).depth = max st.depth (st.ready q + 1) := by
         show max st.depth (startAt st.ready [q] + 1) = _
         rw [startAt_singleton]
@@ -638,7 +638,7 @@ theorem hLayerCollapsed_R_depth (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (en
 /-- A `false`-tagged operation occupies no layer: `stepSched` leaves the histogram alone. -/
 theorem stepSched_counts_of_false (st : SchedSt) (op : Bool × List Nat) (h : op.1 = false) :
     (stepSched st op).counts = st.counts := by
-  simp only [stepSched, h, Bool.false_eq_true, if_false]
+  simp only [stepSched, h, Bool.false_eq_true, ite_false]
 
 /-- …so a whole list of them leaves it alone. -/
 theorem foldl_stepSched_counts_of_false :
@@ -871,7 +871,7 @@ theorem rzChainU_on_basis (dim q : Nat) (hq : q < dim) (hd : 0 < dim) (θ : Nat 
       congr 1
       cases hf : f q
       · simp
-      · simp only [if_true]
+      · simp only [ite_true]
         rw [← Complex.exp_add]
         congr 1
         push_cast

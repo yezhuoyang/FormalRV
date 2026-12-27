@@ -44,11 +44,11 @@ theorem scratch_zero (v : String → Nat) (aenv : ArrEnv) (h : StepLayout v)
   unfold output
   rw [uncopied_off v _ q (by right; omega), HoareLoop3A2OutputFrame.core_eq]
   simp only [HoareModAddBackFamily.label, HoareLoop3A2Parameters.persistent v h,
-    if_neg hr, HoareConstAddCoherent.labIn, if_neg hrail, true_and, if_neg hflag,
+    ite_eq_right hr, HoareConstAddCoherent.labIn, ite_eq_right hrail, true_and, ite_eq_right hflag,
     Nat.add_sub_cancel]
   by_cases hb : backBase v ≤ q ∧ q < backBase v + v "ell"
-  · rw [if_pos hb]
-  · rw [if_neg hb, testBit_bitWord _ _ _ hqfit]
+  · rw [ite_eq_left hb]
+  · rw [ite_eq_right hb, testBit_bitWord _ _ _ hqfit]
     rw [retained_off _ _ _ _ _ _ _ _ (by have := h.window_pos; omega)
       (by have := h.arithmetic.pair.width; omega) hh ha
       (by

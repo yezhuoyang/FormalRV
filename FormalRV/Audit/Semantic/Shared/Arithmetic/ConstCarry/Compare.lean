@@ -59,11 +59,11 @@ theorem cmp_init {F : Nat → Bool} (h1 : 1 ≤ nL) (hF0 : F cB = false) :
   unfold cmpInitA fwdLab
   by_cases hw : w = cB
   · rw [hw]
-    simp (disch := omega) only [if_pos]
+    simp (disch := omega) only [ite_eq_left]
     rw [show cB - cB + 1 = 1 by omega]
     simp only [cin, carryAtB, hZ, maj3B]
     cases hK : Kb.testBit 0 <;> cases F xB <;> simp [hF0]
-  · cases Kb.testBit 0 <;> simp (disch := omega) [update_neq, if_neg]
+  · cases Kb.testBit 0 <;> simp (disch := omega) [update_neq, ite_eq_right]
 
 /-- the first carry uncomputed -/
 theorem cmp_init_back {F : Nat → Bool} (h1 : 1 ≤ nL) (hF0 : F cB = false) :
@@ -75,15 +75,15 @@ theorem cmp_init_back {F : Nat → Bool} (h1 : 1 ≤ nL) (hF0 : F cB = false) :
   by_cases hw : w = cB
   · rw [hw]
     cases hK : Kb.testBit 0
-    · simp (disch := omega) only [fwdLab, if_pos, if_false, Bool.false_eq_true]
+    · simp (disch := omega) only [fwdLab, ite_eq_left, ite_false, Bool.false_eq_true]
       rw [show cB - cB + 1 = 1 by omega]
       simp only [cin, carryAtB, hZ, maj3B, hK, hF0]
       cases F xB <;> rfl
-    · simp (disch := omega) only [fwdLab, update_at, if_pos, if_neg, if_true]
+    · simp (disch := omega) only [fwdLab, update_at, ite_eq_left, ite_eq_right, ite_true]
       rw [show cB - cB + 1 = 1 by omega]
       simp only [cin, carryAtB, hZ, maj3B, hK, hF0]
       cases F xB <;> rfl
-  · cases Kb.testBit 0 <;> simp (disch := omega) [update_neq, fwdLab, if_neg]
+  · cases Kb.testBit 0 <;> simp (disch := omega) [update_neq, fwdLab, ite_eq_right]
 
 /-- the release condition of reverse cell `j` -/
 theorem cmp_release {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j < nL) :
@@ -94,7 +94,7 @@ theorem cmp_release {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j < nL) :
     G2 (cB + j) = (G2 (cB + j - 1) && G2 (xB + j)) := by
   have hZ : (zWord xB nL F).testBit j = F (xB + j) := testBit_bitWord _ _ _ (by omega)
   simp only [togA]
-  simp (disch := omega) only [update_at, update_neq, fwdLab, if_pos, if_neg]
+  simp (disch := omega) only [update_at, update_neq, fwdLab, ite_eq_left, ite_eq_right]
   rw [show cB + j - cB + 1 = j + 1 by omega, show cB + j - 1 - cB + 1 = j by omega,
     show xB + j - xB = j by omega]
   simp only [cin, carryAtB_succ, hZ]
@@ -109,15 +109,15 @@ theorem cmp_rev_step {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j < nL)
   simp only [togA]
   by_cases hw1 : w = cB + j
   · subst hw1
-    simp (disch := omega) only [update_at, update_neq, fwdLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, fwdLab, ite_eq_left, ite_eq_right]
     exact hF.symm
   by_cases hw2 : w = cB + j - 1
   · subst hw2
-    simp (disch := omega) only [update_at, update_neq, fwdLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, fwdLab, ite_eq_left, ite_eq_right]
     simp
   by_cases hw3 : w = xB + j
   · subst hw3
-    simp (disch := omega) only [update_at, update_neq, fwdLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, fwdLab, ite_eq_left, ite_eq_right]
     rw [show cB + j - 1 - cB + 1 = j by omega, show xB + j - xB = j by omega]
     simp
   · simp (disch := omega) only [update_neq]
@@ -181,9 +181,9 @@ theorem constTog_pair {i : Nat} (hw : cB + i - 1 < dim) (G G' : Nat → Bool) :
       outerOf dim (togA cB (fun _ ↦ Kb) i G) (togA cB (fun _ ↦ Kb) i G') := by
   unfold constTog togA
   cases hK : Kb.testBit i
-  · simp only [Bool.xor_false, update_self, Bool.false_eq_true, if_false]
+  · simp only [Bool.xor_false, update_self, Bool.false_eq_true, ite_false]
     exact c_eval_skip _
-  · simp only [Bool.xor_true, if_true]
+  · simp only [Bool.xor_true, ite_true]
     rw [embedU_X_pair dim _ hw, one_smul]
 
 theorem cmpInitC_pair (hx : xB < dim) (hc : cB < dim) (hne : xB ≠ cB) (L L' : Nat → Bool) :
@@ -311,10 +311,10 @@ theorem cmp_pair (Ly : CmpLay dim xB cB nL r0) (F G : Nat → Bool)
   have hA : Local xB cB nL nL (fun _ ↦ Kb) := fun _ _ _ ↦ rfl
   have hoff : ∀ (F : Nat → Bool) j k, j ≤ nL → k < nL - 1 →
       fwdLab xB cB nL (fun _ ↦ Kb) F j (r0 + k) = F (r0 + k) :=
-    fun F j k hj hk ↦ by unfold fwdLab; rw [if_neg (by omega), if_neg (by omega)]
+    fun F j k hj hk ↦ by unfold fwdLab; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   have htop : ∀ F : Nat → Bool, fwdLab xB cB nL (fun _ ↦ Kb) F nL (cB + nL - 1) =
       cin xB nL (fun _ ↦ Kb) F nL := fun F ↦ by
-    unfold fwdLab; rw [if_pos (by omega), show cB + nL - 1 - cB + 1 = nL by omega]
+    unfold fwdLab; rw [ite_eq_left (by omega), show cB + nL - 1 - cB + 1 = nL by omega]
   have hF0 : F cB = false := by simpa using hF.1 0 (by omega)
   have hG0 : G cB = false := by simpa using hG.1 0 (by omega)
   simp only [cmpCom, c_eval_useq]

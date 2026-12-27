@@ -254,11 +254,11 @@ theorem proj_eq_half (dim M : Nat) (hM : M < dim) (b : Bool) :
   have hone : (1 : Square dim) = pad_u dim M σi := (pad_u_id hM).symm
   cases b
   · show pad_u dim M proj0 = _
-    rw [hone, signOf, if_neg (by decide), one_smul, ← pad_u_add, ← pad_u_smul]
+    rw [hone, signOf, ite_eq_right (by decide), one_smul, ← pad_u_add, ← pad_u_smul]
     congr 1
     ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, σi, σz] <;> norm_num
   · show pad_u dim M proj1 = _
-    rw [hone, signOf, if_pos rfl, ← pad_u_smul, ← pad_u_add, ← pad_u_smul]
+    rw [hone, signOf, ite_eq_left rfl, ← pad_u_smul, ← pad_u_add, ← pad_u_smul]
     congr 1
     ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, σi, σz] <;> norm_num
 

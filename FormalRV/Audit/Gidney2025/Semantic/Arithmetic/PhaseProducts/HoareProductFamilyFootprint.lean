@@ -31,7 +31,7 @@ theorem writer_wires (F : Nat) (c : Ctx) (v : String → Nat)
         strideWires (v "ppBase") 1 (2 ^ v "k") := by
   have va (n : String) := valN_var gDefsHere F c n (v n) (hv n)
   cases computed <;>
-    simp only [writer, Bool.false_eq_true, if_false, if_true, Writer.wires,
+    simp only [writer, Bool.false_eq_true, ite_false, ite_true, Writer.wires,
       pprAddrBand, pprPPBand,
       wires_range_q _ _ _ _ _ 0 (v scope) (evalF_lit_any _ _ _ _) (va scope),
       wires_range_q _ _ _ _ _ (v "addrBase") (v "addrBase" + v "k") (va "addrBase")
@@ -146,7 +146,7 @@ theorem spectator_wires (F : Nat) (c : Ctx) (v : String → Nat)
   have he := HoareProductReleaseFamily.end_value F c v hv
   cases computed <;>
     simp only [HoareProductReleaseFamily.spectatorOutput, HoareProductReleaseFamily.spectator,
-      Bool.false_eq_true, if_false, if_true, Writer.wires, pprAddrBand, pprPPBand,
+      Bool.false_eq_true, ite_false, ite_true, Writer.wires, pprAddrBand, pprPPBand,
       wires_range_q _ _ _ _ _ 0 (HoareProductReleaseFamily.keepBase v) (evalF_lit_any _ _ _ _)
         (HoareProductReleaseFamily.prefix_value F c v hv),
       wires_range_q _ _ _ _ _ (HoareProductReleaseFamily.endRecord v) (v "dim") he (va "dim"),

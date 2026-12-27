@@ -243,7 +243,7 @@ theorem ff_mxAtCell_records_and_releases (dim recBase off : Nat) (aenv : ArrEnv)
       = pureOf dim (update (update f (off + q.eval env aenv) false)
           (recBase + s.eval env aenv) true) := by
     rw [FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf dim _ hrec _ _ _,
-      if_pos (by simp [update])]
+      ite_eq_left (by simp [update])]
     refine FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf dim _ _ _ ?_
     rw [f_to_vec_X_uc_eval dim _ hq _]
     congr 1
@@ -258,7 +258,7 @@ theorem ff_mxAtCell_records_and_releases (dim recBase off : Nat) (aenv : ArrEnv)
         (pureOf dim (update f (off + q.eval env aenv) false))
       = pureOf dim (update f (off + q.eval env aenv) false) := by
     rw [FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf dim _ hrec _ _ _,
-      if_neg (by simp [update, hrj, hclear])]
+      ite_eq_right (by simp [update, hrj, hclear])]
     exact BaseCom.c_eval_skip _
   rw [BaseCom.c_eval_useq, BaseCom.c_eval_useq, hmid, BaseCom.c_eval_add,
     BaseCom.c_eval_smul, BaseCom.c_eval_smul, hg1, hg0]
@@ -331,11 +331,11 @@ theorem ff_mxAtCell_branchOnRecord (dim recBase off : Nat) (aenv : ArrEnv) (env 
   refine ⟨C, hC, fun m => ?_⟩
   show (if m (recBase + s.eval env aenv) then _ = _ else _ = _)
   by_cases hm : m (recBase + s.eval env aenv) = true
-  · rw [if_pos hm, hm, hv, recSlice_add, recSlice_smul, recSlice_smul,
+  · rw [ite_eq_left hm, hm, hv, recSlice_add, recSlice_smul, recSlice_smul,
       recSlice_pureOf dim _ hrec _ _, recSlice_pureOf dim _ hrec _ _, h0, h1]
     simp
   · simp only [Bool.not_eq_true] at hm
-    rw [if_neg (by simp [hm]), hm, hv, recSlice_add, recSlice_smul, recSlice_smul,
+    rw [ite_eq_right (by simp [hm]), hm, hv, recSlice_add, recSlice_smul, recSlice_smul,
       recSlice_pureOf dim _ hrec _ _, recSlice_pureOf dim _ hrec _ _, h0, h1]
     simp
 
@@ -469,10 +469,10 @@ theorem ff_mxAtCell_is_not_identity (dim recBase off : Nat) (aenv : ArrEnv) (env
   have h1 : (update (update f (off + q.eval env aenv) false) (recBase + s.eval env aenv) true)
       (recBase + s.eval env aenv) = true := by simp [update]
   refine ⟨C, hC, ?_, ?_⟩
-  · rw [recSlice_pureOf dim _ hrec _ _, hclear, if_neg (by simp)]
+  · rw [recSlice_pureOf dim _ hrec _ _, hclear, ite_eq_right (by simp)]
   · rw [hv, recSlice_add, recSlice_smul, recSlice_smul,
       recSlice_pureOf dim _ hrec _ _, recSlice_pureOf dim _ hrec _ _, h0, h1,
-      if_neg (by simp), if_pos rfl]
+      ite_eq_right (by simp), ite_eq_left rfl]
     intro hz
     apply FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero dim
       (update (update f (off + q.eval env aenv) false) (recBase + s.eval env aenv) true)
@@ -521,7 +521,7 @@ theorem isMxAt_accepts_what_isMx_rejects (q s : GExpr) :
   show (if Circ.seq (Circ.measure (GExpr.lit 0) (GExpr.lit 1))
           (Circ.cif (GExpr.lit 1) (Circ.X (GExpr.lit 0))) = Circ.mz (GExpr.lit 0)
         then some (GExpr.lit 0) else none) = none
-  rw [if_neg hne]
+  rw [ite_eq_right hne]
 
 #verify_clean FormalRV.Shor.ProgramAdapters.RecordedRelease.isMxAt_accepts_what_isMx_rejects
 

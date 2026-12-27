@@ -243,7 +243,7 @@ theorem casEnd3 (c : Nat → Bool) :
       lab3 A B C n m f (sA X Y n) (uB X Y n) c := by
   refine lab3_congr (fun _ _ ↦ rfl) (fun i hi ↦ ?_) (fun _ _ ↦ rfl)
   unfold casB
-  rw [if_pos hi, sA_lt hi, sB_lt hi, uB_lt hi]
+  rw [ite_eq_left hi, sA_lt hi, sB_lt hi, uB_lt hi]
   cases X.testBit i <;> cases Y.testBit i <;> cases carryAtB X Y i <;> rfl
 
 /-! ### The adder's reverse sweep, for any carries above the cell -/

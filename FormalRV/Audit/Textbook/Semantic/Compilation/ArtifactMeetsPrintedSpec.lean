@@ -298,7 +298,7 @@ theorem artifact_meets_printed_spec
   obtain ⟨hde, hfa, hfe, hfo⟩ := noise_fresh
   -- the synthesis error is at most the printed `E`, read in the noisy context
   have hmN : cN.lookupVar "m" = (m : ℂ) := by
-    rw [hagree.vars "m" (by decide), hc1, lookupVar_withVar, if_neg (by decide)]
+    rw [hagree.vars "m" (by decide), hc1, lookupVar_withVar, ite_eq_right (by decide)]
     exact hv "m" (by decide)
   have hbudget := program_budget [] f (shorEnv m bits N aa ainv rec) m rfl hinst
   have hbound := qftBound_ge_weight vaRow_defs Fs cN m ctDepthEps hmN hsyn

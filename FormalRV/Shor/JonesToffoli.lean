@@ -65,7 +65,7 @@ theorem compute_basis {dim : Nat} (a b c : Nat)
     update_neq _ c a _ hac, update_neq _ c b _ hbc, hf]
   cases f a <;> cases f b <;>
     simp only [Bool.false_and, Bool.true_and, Bool.false_xor, Bool.true_xor,
-      Bool.not_false, Bool.not_true, Bool.false_eq_true, if_false, if_true,
+      Bool.not_false, Bool.not_true, Bool.false_eq_true, ite_false, ite_true,
       one_mul, neg_mul, neg_smul, smul_add, smul_neg, smul_smul] <;>
     match_scalars <;> ring_nf <;>
     norm_num [← Complex.ofReal_pow, Real.sq_sqrt, Complex.I_sq]

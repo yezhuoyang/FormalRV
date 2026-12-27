@@ -45,12 +45,12 @@ theorem family_trace (dim W base stride cb : Nat)
       intro k hk
       rw [funbool_to_nat_agree dim (f x) (f y) he
         (base + stride * k) (hdata k (Finset.mem_range.mp hk))]
-    simp only [if_pos he, mul_one, hphase, StarMul.star_mul, phase_star]
+    simp only [ite_eq_left he, mul_one, hphase, StarMul.star_mul, phase_star]
     calc
       _ = (a x * star (a y)) *
           (phase base stride W m.val (f y) * phase base stride W m.val (f y)) := by ring
       _ = _ := by rw [phase_square, mul_one]
-  · simp only [if_neg he, mul_zero]
+  · simp only [ite_eq_right he, mul_zero]
 
 theorem relative_weight (dim W base stride cb : Nat) (hst : 0 < stride)
     (hdata : ∀ k < W, base + stride * k < dim) (hrec : cb + W ≤ dim)

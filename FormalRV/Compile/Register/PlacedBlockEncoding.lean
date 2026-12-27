@@ -46,14 +46,14 @@ theorem addressed_matrix (n k : Nat) (σ : Equiv.Perm (Fin (n + k))) (p : PauliS
   · intro i
     by_cases hi : i.val < n
     · have hp : place n k σ i.val = (σ i).val := by simp [place, hi]
-      rw [if_pos hi, ← hp, ambient_at (n + k) n (place n k σ) p i.val hi]
+      rw [ite_eq_left hi, ← hp, ambient_at (n + k) n (place n k σ) p i.val hi]
       · simp [hp]
       · intro j hj heq
         have hh : σ ⟨j, by omega⟩ = σ i := by
           apply Fin.ext
           simpa [place, hi, hj] using heq
         exact congrArg Fin.val (σ.injective hh)
-    · rw [if_neg hi, ambient_outside (n + k) n (place n k σ) p (σ i).val (σ i).isLt]
+    · rw [ite_eq_right hi, ambient_outside (n + k) n (place n k σ) p (σ i).val (σ i).isLt]
       · rfl
       · intro j hj heq
         have hh : σ ⟨j, by omega⟩ = σ i := by

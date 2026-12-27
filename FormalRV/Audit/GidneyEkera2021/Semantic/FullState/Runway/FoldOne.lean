@@ -50,15 +50,15 @@ theorem swap1_eq {a b : Nat} (hab : a ≠ b) (w : Nat) :
   rw [testBit_swap1 hab, testBit_setRegN, testBit_setRegN]
   by_cases hqa : q = a
   · subst hqa
-    rw [if_pos rfl, if_neg (by omega), if_pos (by omega), Nat.sub_self, testBit_bitN_zero]
-  · rw [if_neg hqa]
+    rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_left (by omega), Nat.sub_self, testBit_bitN_zero]
+  · rw [ite_eq_right hqa]
     by_cases hqb : q = b
-    · subst hqb; rw [if_pos rfl, if_pos (by omega), Nat.sub_self, testBit_bitN_zero]
-    · rw [if_neg hqb, if_neg (by omega), if_neg (by omega)]
+    · subst hqb; rw [ite_eq_left rfl, ite_eq_left (by omega), Nat.sub_self, testBit_bitN_zero]
+    · rw [ite_eq_right hqb, ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem bitN_setRegN_at {w b v : Nat} : bitN (setRegN w b 1 v) b = v % 2 := by
   unfold bitN
-  rw [testBit_setRegN, if_pos (show b ≤ b ∧ b < b + 1 by omega), Nat.sub_self]
+  rw [testBit_setRegN, ite_eq_left (show b ≤ b ∧ b < b + 1 by omega), Nat.sub_self]
   rcases Nat.mod_two_eq_zero_or_one v with h | h <;>
     simp [Nat.testBit_zero, h]
 
@@ -84,15 +84,15 @@ theorem getRegN_setRegN_top0 (w a m : Nat) :
   apply Nat.eq_of_testBit_eq; intro j
   rw [testBit_getRegN, testBit_setRegN, testBit_getRegN]
   by_cases hj : j < m
-  · rw [if_neg (by omega)]; simp [hj, show j < m + 1 by omega]
+  · rw [ite_eq_right (by omega)]; simp [hj, show j < m + 1 by omega]
   · by_cases hjm : j = m
-    · subst hjm; rw [if_pos (by omega)]; simp
+    · subst hjm; rw [ite_eq_left (by omega)]; simp
     · simp [hj, show ¬ j < m + 1 by omega]
 
 theorem bitN_of_lt_two_pow_succ {S cm : Nat} (hS : S < 2 ^ (cm + 1)) :
     bitN (setRegN 0 0 (cm + 1) S) cm = S >>> cm := by
   unfold bitN
-  rw [testBit_setRegN, if_pos (show 0 ≤ cm ∧ cm < 0 + (cm + 1) by omega), Nat.sub_zero]
+  rw [testBit_setRegN, ite_eq_left (show 0 ≤ cm ∧ cm < 0 + (cm + 1) by omega), Nat.sub_zero]
   have hlt : S >>> cm < 2 := by
     rw [Nat.shiftRight_eq_div_pow]
     exact Nat.div_lt_of_lt_mul (by rw [← pow_succ]; exact hS)
@@ -175,7 +175,7 @@ theorem fold_word {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP ad
   have b4c : bitN w4 (acc + cm) = (l + r) >>> cm := by
     rw [e4, bitN_setRegN_off (Or.inl (by omega)), e3]
     unfold bitN
-    rw [testBit_setRegN, if_pos (show acc ≤ acc + cm ∧ acc + cm < acc + (cm + 1) by omega),
+    rw [testBit_setRegN, ite_eq_left (show acc ≤ acc + cm ∧ acc + cm < acc + (cm + 1) by omega),
       show acc + cm - acc = cm by omega]
     have hlt : (l + r) >>> cm < 2 := by
       rw [Nat.shiftRight_eq_div_pow]
@@ -195,24 +195,24 @@ theorem fold_word {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP ad
   · subst hq1; simp only [show q ≤ q ∧ q < q + 1 by omega, and_self, ite_true, hl, hr]
   by_cases hq2 : q = acc + cm
   · subst hq2
-    simp only [and_self, show ¬(acc ≤ acc + cm ∧ acc + cm < acc + cm) by omega, if_false,
+    simp only [and_self, show ¬(acc ≤ acc + cm ∧ acc + cm < acc + cm) by omega, ite_false,
       show ¬(zP ≤ acc + cm ∧ acc + cm < zP + 1) by omega,
-      show acc + cm ≤ acc + cm ∧ acc + cm < acc + cm + 1 by omega, if_true, Nat.sub_self,
+      show acc + cm ≤ acc + cm ∧ acc + cm < acc + cm + 1 by omega, ite_true, Nat.sub_self,
       testBit_bitN_zero]
     rw [hZ0, foldZ0N, testBit_setRegN,
-      if_neg (show ¬(add ≤ acc + cm ∧ acc + cm < add + (cm + 2)) by omega), testBit_setRegN,
-      if_neg (show ¬(zP ≤ acc + cm ∧ acc + cm < zP + 1) by omega)]
+      ite_eq_right (show ¬(add ≤ acc + cm ∧ acc + cm < add + (cm + 2)) by omega), testBit_setRegN,
+      ite_eq_right (show ¬(zP ≤ acc + cm ∧ acc + cm < zP + 1) by omega)]
   by_cases hq3 : acc ≤ q ∧ q < acc + cm
-  · simp only [and_self, show ¬(zP ≤ q ∧ q < zP + 1) by omega, if_false, hq3, if_true,
+  · simp only [and_self, show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false, hq3, ite_true,
       show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega,
       show ¬(add ≤ q ∧ q < add + cm) by omega,
       show acc ≤ q ∧ q < acc + (cm + 1) by omega, Nat.testBit_mod_two_pow,
       decide_eq_true (show q - acc < cm by omega), Bool.true_and, hl, hr]
   by_cases hq4 : add ≤ q ∧ q < add + cm
-  · simp only [and_self, show ¬(zP ≤ q ∧ q < zP + 1) by omega, if_false,
-      show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, if_true, Nat.zero_testBit, hq3]
-    rw [hZ0, foldZ0N, testBit_setRegN, if_pos (by omega)]; simp
-  · simp only [and_self, show ¬(zP ≤ q ∧ q < zP + 1) by omega, if_false,
+  · simp only [and_self, show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false,
+      show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, ite_true, Nat.zero_testBit, hq3]
+    rw [hZ0, foldZ0N, testBit_setRegN, ite_eq_left (by omega)]; simp
+  · simp only [and_self, show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false,
       show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, hq3,
       show ¬(acc ≤ q ∧ q < acc + (cm + 1)) by omega]
 
@@ -470,14 +470,14 @@ theorem getRegN_setRegN_top (w a m v : Nat) :
   apply Nat.eq_of_testBit_eq; intro j
   rw [testBit_getRegN, testBit_setRegN, testBit_lo_hi (getRegN_lt w a m), testBit_getRegN]
   by_cases hj : j < m
-  · rw [if_neg (show ¬(a + m ≤ a + j ∧ a + j < a + m + 1) by omega), if_pos hj]
+  · rw [ite_eq_right (show ¬(a + m ≤ a + j ∧ a + j < a + m + 1) by omega), ite_eq_left hj]
     simp [hj, show j < m + 1 by omega]
-  · rw [if_neg hj]
+  · rw [ite_eq_right hj]
     by_cases hjm : j = m
     · subst hjm
-      rw [if_pos (show a + j ≤ a + j ∧ a + j < a + j + 1 by omega), Nat.sub_self, Nat.sub_self]
+      rw [ite_eq_left (show a + j ≤ a + j ∧ a + j < a + j + 1 by omega), Nat.sub_self, Nat.sub_self]
       simp [Nat.testBit_zero]
-    · rw [if_neg (show ¬(a + m ≤ a + j ∧ a + j < a + m + 1) by omega)]
+    · rw [ite_eq_right (show ¬(a + m ≤ a + j ∧ a + j < a + m + 1) by omega)]
       have h2 : v % 2 < 2 ^ (j - m) := lt_of_lt_of_le (Nat.mod_lt _ (by omega))
         (by
           have : 2 ^ 1 ≤ 2 ^ (j - m) := Nat.pow_le_pow_right (by omega) (by omega)
@@ -588,7 +588,7 @@ theorem unfold_word {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
   have b6c : bitN w6 (acc + cm) = d >>> cm := by
     rw [e6]
     unfold bitN
-    rw [testBit_setRegN, if_pos (show acc ≤ acc + cm ∧ acc + cm < acc + (cm + 1) by omega),
+    rw [testBit_setRegN, ite_eq_left (show acc ≤ acc + cm ∧ acc + cm < acc + (cm + 1) by omega),
       show acc + cm - acc = cm by omega]
     have hlt : d >>> cm < 2 := by
       rw [Nat.shiftRight_eq_div_pow]
@@ -609,8 +609,8 @@ theorem unfold_word {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
   · subst hq1; simp only [show q ≤ q ∧ q < q + 1 by omega, and_self, ite_true, hl, hr]
   by_cases hq2 : q = acc + cm
   · subst hq2
-    simp only [show ¬(acc ≤ acc + cm ∧ acc + cm < acc + cm) by omega, if_false,
-      show acc + cm ≤ acc + cm ∧ acc + cm < acc + cm + 1 by omega, if_true, Nat.sub_self,
+    simp only [show ¬(acc ≤ acc + cm ∧ acc + cm < acc + cm) by omega, ite_false,
+      show acc + cm ≤ acc + cm ∧ acc + cm < acc + cm + 1 by omega, ite_true, Nat.sub_self,
       testBit_bitN_zero, show ¬(zP ≤ acc + cm ∧ acc + cm < zP + 1) by omega,
       show ¬(add ≤ acc + cm ∧ acc + cm < add + (cm + 2)) by omega,
       show ¬(add ≤ acc + cm ∧ acc + cm < add + cm) by omega,
@@ -618,27 +618,27 @@ theorem unfold_word {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
     rw [hb]
     cases h : z.testBit (acc + cm) <;> simp [h, bitN]
   by_cases hq3 : acc ≤ q ∧ q < acc + cm
-  · simp only [show ¬(zP ≤ q ∧ q < zP + 1) by omega, if_false, hq3, if_true,
+  · simp only [show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false, hq3, ite_true,
       show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega,
       show ¬(add ≤ q ∧ q < add + cm) by omega,
       show acc ≤ q ∧ q < acc + (cm + 1) by omega, Nat.testBit_mod_two_pow,
       decide_eq_true (show q - acc < cm by omega), Bool.true_and, and_self, hl, hr]
   by_cases hq4 : add ≤ q ∧ q < add + (cm + 2)
   · have hu0 : (setRegN z add (cm + 2) 0).testBit q = false := by
-      rw [testBit_setRegN, if_pos hq4, Nat.zero_testBit]
-    simp only [show ¬(zP ≤ q ∧ q < zP + 1) by omega, if_false,
-      show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, if_true, hq3,
+      rw [testBit_setRegN, ite_eq_left hq4, Nat.zero_testBit]
+    simp only [show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false,
+      show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, ite_true, hq3,
       show ¬(acc ≤ q ∧ q < acc + (cm + 1)) by omega, Nat.zero_testBit, hu0]
     by_cases hq5 : add ≤ q ∧ q < add + cm
     · simp [hq5, hu0]
     · simp [hq5, hu0]
       intro h1 h2
       omega
-  · simp only [show ¬(zP ≤ q ∧ q < zP + 1) by omega, if_false,
+  · simp only [show ¬(zP ≤ q ∧ q < zP + 1) by omega, ite_false,
       show ¬(acc + cm ≤ q ∧ q < acc + cm + 1) by omega, hq4, hq3,
       show ¬(acc ≤ q ∧ q < acc + (cm + 1)) by omega,
       show ¬(add ≤ q ∧ q < add + cm) by omega]
-    rw [testBit_setRegN, if_neg hq4]
+    rw [testBit_setRegN, ite_eq_right hq4]
 
 def uP : SExpr := .app "setReg" [.var "z", .var "addBase", (SExpr.var "cm").add (.lit 2), .lit 0]
 

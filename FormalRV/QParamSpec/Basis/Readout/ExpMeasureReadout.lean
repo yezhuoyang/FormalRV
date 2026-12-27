@@ -42,7 +42,7 @@ theorem emFold_read_bits (EW CB RB n : Nat)
       emFold EW CB RB n f (CB + i) = f (EW + i) := by
   have hb := emFold_bands EW CB RB n (bitWord (fun j ↦ f (EW + j)) n) f hEC hRC hER
     (fun j hj ↦ (testBit_bitWord (fun k ↦ f (EW + k)) n j hj).symm) hR hC n le_rfl i hi
-  simpa only [if_pos hi, testBit_bitWord _ n i hi] using hb
+  simpa only [ite_eq_left hi, testBit_bitWord _ n i hi] using hb
 
 /-- With fresh destinations, the classical basis action retains the entire original
 physical label. This does not assert that measurement retains quantum coherence. -/
@@ -110,11 +110,11 @@ theorem bandReadsProb_outerOf (dim : Nat) (ws : List Nat) (v : Nat)
         funbool_to_nat dim f = funbool_to_nat dim g then 1 else 0 := by
   rw [bandReadsProb, bandProj_mul_outerOf dim ws (Nat.testBit v) f g hw]
   by_cases hp : ∀ p ∈ ws.zipIdx, f p.1 = Nat.testBit v p.2
-  · rw [if_pos hp, FormalRV.Shor.ProgramAdapters.CircBornRail.trace_outerOf_delta]
+  · rw [ite_eq_left hp, FormalRV.Shor.ProgramAdapters.CircBornRail.trace_outerOf_delta]
     by_cases he : funbool_to_nat dim f = funbool_to_nat dim g
-    · rw [if_pos he, if_pos ⟨hp, he⟩]
-    · rw [if_neg he, if_neg (fun h ↦ he h.2)]
-  · rw [if_neg hp, Matrix.trace_zero, if_neg (fun h ↦ hp h.1)]
+    · rw [ite_eq_left he, ite_eq_left ⟨hp, he⟩]
+    · rw [ite_eq_right he, ite_eq_right (fun h ↦ he h.2)]
+  · rw [ite_eq_right hp, Matrix.trace_zero, ite_eq_right (fun h ↦ hp h.1)]
 
 /-- The actual exponent-measurement loop transfers each band's Born probability to
 its records. This includes every off-diagonal matrix term, not only basis inputs. -/
@@ -160,12 +160,12 @@ theorem emLoop_bandReadsProb_pair (dim EW CB RB n v : Nat)
   · have hsame : ∀ i < n, f (EW + i) = g (EW + i) := by
       intro i hi
       exact funbool_to_nat_agree dim f g heq _ (by omega)
-    rw [if_pos hsame, one_mul]
+    rw [ite_eq_left hsame, one_mul]
     congr 1
     exact propext (and_congr hpattern hindex)
   · have hne : funbool_to_nat dim (emFold EW CB RB n f) ≠
         funbool_to_nat dim (emFold EW CB RB n g) := fun h ↦ heq (hindex.mp h)
-    simp only [hne, heq, and_false, if_false, mul_zero]
+    simp only [hne, heq, and_false, ite_false, mul_zero]
 
 /-- Exact Born transport for arbitrary coherent finite families, including the two
 coset indices, modular labels, and every other background register. -/

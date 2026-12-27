@@ -259,8 +259,8 @@ theorem gcdMulStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
     ev
   rw [exec_seq]
   by_cases hfix : fix = 0
-  · have hB6' : B6 = B5 := hB6.trans (if_pos hfix)
-    rw [show mulTailDesc tape n kap del tau fix = wrapDesc tape n kap del from if_pos hfix]
+  · have hB6' : B6 = B5 := hB6.trans (ite_eq_left hfix)
+    rw [show mulTailDesc tape n kap del tau fix = wrapDesc tape n kap del from ite_eq_left hfix]
     refine Shaped.word (f := w5) ?_ (by rw [hw5, hR2, hB6']; rfl)
     refine Shaped.then_word ((Shaped.of_is (modAddAt_run ae dim tape dp _ (fun u ↦ u) _ _ n kap
       del K (cb + (kap - 1)) aB bB cB ?_ ?_ hkap hk hdel hdw lay1 A1 B3 ⟨_, w3, none, _⟩ rfl r3a
@@ -280,11 +280,11 @@ theorem gcdMulStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
       ev
     · intro k hk
       ev
-    rw [exec_ite, if_neg (by simp [GPred.eval, nexpr_eval, hfix])]
+    rw [exec_ite, ite_eq_right (by simp [GPred.eval, nexpr_eval, hfix])]
     rfl
-  · have hB6' : B6 = setRegN B5 0 n (zswapVal n tau K z B5) := hB6.trans (if_neg hfix)
+  · have hB6' : B6 = setRegN B5 0 n (zswapVal n tau K z B5) := hB6.trans (ite_eq_right hfix)
     rw [show mulTailDesc tape n kap del tau fix =
-      Desc.then (wrapDesc tape n kap del) (relDesc tape tau) from if_neg hfix]
+      Desc.then (wrapDesc tape n kap del) (relDesc tape tau) from ite_eq_right hfix]
     obtain ⟨R3, hR3⟩ : ∃ R3 : Word,
         R3 = seg (cb + (kap - 1) + (n + kap + del - 1)) tau
           (relOut tape (pos + 2 * (kap - 1) + (2 * (n + kap + del) - 1))) R2 := ⟨_, rfl⟩
@@ -339,7 +339,7 @@ theorem gcdMulStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
       ev
     · intro k hk
       ev
-    rw [exec_ite, if_pos (by simp [GPred.eval, nexpr_eval, hfix])]
+    rw [exec_ite, ite_eq_left (by simp [GPred.eval, nexpr_eval, hfix])]
     refine (Rel.shaped tape (zeroPSwap_run ae dim tape (dp + 4) _ (fun u ↦ u) _ _ n tau K zA bB cB
       (cb + (kap - 1) + (n + kap + del - 1)) ?_ ?_ htau htn L.zLt (by omega) (by omega)
       (by omega) (by have := L.zb; omega) (by have := L.zc; omega) (by have := L.zr; omega)

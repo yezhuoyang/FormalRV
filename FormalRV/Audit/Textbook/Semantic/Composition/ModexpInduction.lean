@@ -106,12 +106,12 @@ def mcpState (m bits x u : Nat) : Nat → Bool :=
 
 theorem mcpState_below (m bits x u i : Nat) (hi : i < m) :
     mcpState m bits x u i = Nat.testBit x i := by
-  simp only [mcpState]; rw [if_pos hi]
+  simp only [mcpState]; rw [ite_eq_left hi]
 
 theorem mcpState_above (m bits x u j : Nat) :
     mcpState m bits x u (m + j) = encodeDataZeroAnc bits (sqir_modmult_rev_anc bits) u j := by
   simp only [mcpState]
-  rw [if_neg (by omega), show m + j - m = j from by omega]
+  rw [ite_eq_right (by omega), show m + j - m = j from by omega]
 
 /-- the restriction the `@ shift(m)` transport hands to `modmult_MCP_gate_apply_encode`. -/
 theorem mcpState_restrict (m bits x u : Nat) :
@@ -124,7 +124,7 @@ theorem mcpState_restrict (m bits x u : Nat) :
 theorem mcpState_work (m bits x u q : Nat) (hq : m + bits ≤ q) :
     mcpState m bits x u q = false := by
   simp only [mcpState]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   exact mcpEnc_off bits (sqir_modmult_rev_anc bits) u (q - m) (by omega)
     (by show 0 < 3 * bits + 11; omega)
 
@@ -182,8 +182,8 @@ theorem modexpAcc_lt (m N a : Nat) (hN : 1 < N) (x : Nat) : ∀ k, modexpAcc m N
       show (if Nat.testBit x k then (mcpCst m N a k * modexpAcc m N a k x) % N
             else modexpAcc m N a k x) < N
       by_cases h : Nat.testBit x k
-      · rw [if_pos h]; exact Nat.mod_lt _ (by omega)
-      · rw [if_neg h]; exact ih
+      · rw [ite_eq_left h]; exact Nat.mod_lt _ (by omega)
+      · rw [ite_eq_right h]; exact ih
 
 /-- the `j`-th trip's placed gate: `@ shift(m): modMulMCP(bits, N, cst_j, cstinv_j)`. -/
 def mcpTripG (m bits N a ainv j : Nat) : Gate :=
@@ -228,7 +228,7 @@ theorem modexpLoop_mcpState (m bits N a ainv x : Nat)
       simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
       rw [mcpState_below m bits x (modexpAcc m N a k x) k (by omega)]
       by_cases hb : Nat.testBit x k
-      · rw [if_pos hb]
+      · rw [ite_eq_left hb]
         show Gate.applyNat
             (Gate.shift m (modmult_MCP_gate bits N (mcpCst m N a k) (mcpCst m N ainv k))) _ = _
         rw [trip_mcpState m bits N (mcpCst m N a k) (mcpCst m N ainv k) x
@@ -237,11 +237,11 @@ theorem modexpLoop_mcpState (m bits N a ainv x : Nat)
               (mcpCst_inv m N a ainv k hN hinv)]
         show mcpState m bits x _
             = mcpState m bits x (if Nat.testBit x k then _ else _)
-        rw [if_pos hb]
-      · rw [if_neg hb]
+        rw [ite_eq_left hb]
+      · rw [ite_eq_right hb]
         show mcpState m bits x (modexpAcc m N a k x)
             = mcpState m bits x (if Nat.testBit x k then _ else _)
-        rw [if_neg hb]
+        rw [ite_eq_right hb]
 
 /-- **THE WORK BAND COMES BACK CLEAN, AT EVERY `x`.** -/
 theorem modexpLoop_clears_work_band (m bits N a ainv x q : Nat)
@@ -264,10 +264,10 @@ theorem bandOver_eq_mcpState (m bits R u x : Nat) (hR : R = revN bits u) :
   · by_cases h2 : j < m + bits
     · rw [bandOver_shor_input_data m bits R x j (by omega)]
       have hba : bandAssign m bits R j = Nat.testBit R (j - m) := by
-        simp only [bandAssign]; rw [if_pos ⟨by omega, by omega⟩]
+        simp only [bandAssign]; rw [ite_eq_left ⟨by omega, by omega⟩]
       rw [hba, hR, testBit_revN bits u (j - m) (by omega)]
       simp only [mcpState]
-      rw [if_neg h1, mcpEnc_at bits (sqir_modmult_rev_anc bits) u (j - m) (by omega)]
+      rw [ite_eq_right h1, mcpEnc_at bits (sqir_modmult_rev_anc bits) u (j - m) (by omega)]
     · rw [bandOver_shor_input_work m bits R x j (by omega),
           mcpState_work m bits x u j (by omega)]
 

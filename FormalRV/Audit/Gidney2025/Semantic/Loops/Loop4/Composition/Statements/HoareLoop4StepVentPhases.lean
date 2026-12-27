@@ -172,7 +172,7 @@ theorem addback_readout_record (v : String → Nat) (h : Layout v) (f : Nat → 
   have hq : recordBase v + v "f" + k < v "dim" :=
     recMx1_fit v h _ ((mem_zeroBandCells _ _ _).mpr ⟨k, hk, rfl⟩)
   simp only [label, HoareConstAddCoherent.labIn, ModAddBackRow.flagW]
-  simp (disch := omega) only [if_neg]
+  simp (disch := omega) only [ite_eq_right]
   rw [testBit_bitWord _ _ _ hq]
   exact HoareXReadoutInstrument.branch_record _ _ _ _ _ f k hk
 

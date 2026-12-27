@@ -43,8 +43,8 @@ theorem primitive_additive (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv 
       junkAdditive_comp (ResourceCommutation.quarter_additive _ _ _ _ _)
         (conditional_additive _ _ (ResourceCommutation.quarter_additive _ _ _ _ _))
     cases hn : r.neg with
-    | false => simpa only [junk,hz,hn,Bool.false_eq_true,if_false] using hp
-    | true => simp only [junk,hz,hn,if_true,TFrameClosure.negativeJ]
+    | false => simpa only [junk,hz,hn,Bool.false_eq_true,ite_false] using hp
+    | true => simp only [junk,hz,hn,ite_true,TFrameClosure.negativeJ]
               exact junkAdditive_comp hp (ResourceCommutation.quarter_additive _ _ _ _ _)
 
 theorem touched_bounded (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrEnv)
@@ -59,11 +59,11 @@ theorem touched_bounded (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : A
     simp [touched,hz,hr.1.a_lt,hr.1.rr_lt,hr.1.r0_lt,hr.1.r1_lt]
   · cases hn : r.neg with
     | false =>
-      simp only [ResourcesReady,hz,hn,Bool.false_eq_true,if_false] at hr
+      simp only [ResourcesReady,hz,hn,Bool.false_eq_true,ite_false] at hr
       simp [touched,hz,hn,hr.1.a_lt,hr.1.rr_lt,hr.1.r0_lt,hr.1.r1_lt,
         hr.2.1.a_lt,hr.2.1.rr_lt,hr.2.1.r0_lt,hr.2.1.r1_lt]
     | true =>
-      simp only [ResourcesReady,hz,hn,if_true] at hr
+      simp only [ResourcesReady,hz,hn,ite_true] at hr
       simp [touched,hz,hn,hr.1.a_lt,hr.1.rr_lt,hr.1.r0_lt,hr.1.r1_lt,
         hr.2.1.a_lt,hr.2.1.rr_lt,hr.2.1.r0_lt,hr.2.1.r1_lt,
         hr.2.2.2.1.a_lt,hr.2.2.2.1.rr_lt,hr.2.2.2.1.r0_lt,hr.2.2.2.1.r1_lt]
@@ -82,14 +82,14 @@ theorem primitive_local (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : A
       (hU _ (by simp)) (hU _ (by simp))
   · cases hn : r.neg with
     | false =>
-      simp only [touched,hz,hn,Bool.false_eq_true,if_false] at hU
-      simp only [junk,hz,hn,Bool.false_eq_true,if_false]
+      simp only [touched,hz,hn,Bool.false_eq_true,ite_false] at hU
+      simp only [junk,hz,hn,Bool.false_eq_true,ite_false]
       exact TResourceComposition.positive_resourceLocal U (hU _ (by simp)) (hU _ (by simp))
         (hU _ (by simp)) (hU _ (by simp)) (hU _ (by simp)) (hU _ (by simp))
         (hU _ (by simp)) (hU _ (by simp))
     | true =>
-      simp only [touched,hz,hn,if_true] at hU
-      simp only [junk,hz,hn,if_true]
+      simp only [touched,hz,hn,ite_true] at hU
+      simp only [junk,hz,hn,ite_true]
       exact TResourceComposition.negative_resourceLocal U (hU _ (by simp)) (hU _ (by simp))
         (hU _ (by simp)) (hU _ (by simp)) (hU _ (by simp)) (hU _ (by simp))
         (hU _ (by simp)) (hU _ (by simp)) (hU _ (by simp)) (hU _ (by simp))

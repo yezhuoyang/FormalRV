@@ -274,7 +274,7 @@ theorem produce {gs : GadgetEnv} {rawGs : PPMGadgetEnv} {cfg : Placement} {ae : 
             (r + pitch*k) (r + pitch*(k+1)) body out (F k) (C k) (K k)
             (b k).error (b k).targetAmp (b k).idealAmp (b k).junkAmp := by
         intro k hk
-        simpa only [F, C, K, dif_pos hk] using hp ⟨k, hk⟩
+        simpa only [F, C, K, dite_eq_left hk] using hp ⟨k, hk⟩
       exact ⟨_, _, _, Packet.forRange v lo hi after c r pitch F C K
         (fun k ↦ (b k).error) (fun k ↦ (b k).targetAmp) (fun k ↦ (b k).idealAmp)
         (fun k ↦ (b k).junkAmp) layout allocation hD hr hM hbody⟩
@@ -298,7 +298,7 @@ theorem produce {gs : GadgetEnv} {rawGs : PPMGadgetEnv} {cfg : Placement} {ae : 
             (r + pitch*k) (r + pitch*(k+1)) body out (F k) (C k) (K k)
             (b k).error (b k).targetAmp (b k).idealAmp (b k).junkAmp := by
         intro k hk
-        simpa only [F, C, K, dif_pos hk] using hp ⟨k, hk⟩
+        simpa only [F, C, K, dite_eq_left hk] using hp ⟨k, hk⟩
       exact ⟨_, _, _, Packet.forRangeH v lo hi after c r pitch F C K
         (fun k ↦ (b k).error) (fun k ↦ (b k).targetAmp) (fun k ↦ (b k).idealAmp)
         (fun k ↦ (b k).junkAmp) layout allocation hD hr hM hbody⟩

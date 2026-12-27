@@ -44,7 +44,7 @@ theorem oneLab_in {q : Nat} (h : q < n) : oneLab uB n F ν (uB + q) = ν q := by
   simp [oneLab, h]
 
 theorem oneLab_off {w : Nat} (h : w < uB ∨ uB + n ≤ w) : oneLab uB n F ν w = F w := by
-  unfold oneLab; rw [if_neg (by omega)]
+  unfold oneLab; rw [ite_eq_right (by omega)]
 
 theorem oneLab_upd {q : Nat} (h : q < n) (v : Bool) :
     update (oneLab uB n F ν) (uB + q) v = oneLab uB n F (update ν q v) := by
@@ -130,17 +130,17 @@ theorem uVal_stage (F : Nat → Bool) (j q : Nat) :
   have hlt := addrOf_lt (fun i ↦ aB + i) F j
   have hp : 2 ^ (j + 1) = 2 ^ j + 2 ^ j := by rw [pow_succ]; omega
   unfold uVal uAddr
-  simp only [addrOf, Nat.not_lt_zero, if_false]
+  simp only [addrOf, Nat.not_lt_zero, ite_false]
   rw [hp]
   by_cases h1 : q < 2 ^ j
-  · rw [if_pos h1, if_pos (by omega)]
+  · rw [ite_eq_left h1, ite_eq_left (by omega)]
     cases F (aB + j) <;> simp
     omega
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h2 : q < 2 ^ j + 2 ^ j
-    · rw [if_pos h2, if_pos h2]
+    · rw [ite_eq_left h2, ite_eq_left h2]
       cases F (aB + j) <;> simp <;> omega
-    · rw [if_neg h2, if_neg (show ¬ (q < 2 ^ j + 2 ^ j + 0) by omega), if_neg h2]
+    · rw [ite_eq_right h2, ite_eq_right (show ¬ (q < 2 ^ j + 2 ^ j + 0) by omega), ite_eq_right h2]
 
 theorem uVal_zero {F : Nat → Bool} {j q : Nat} (h : q < 2 ^ j) :
     uVal aB F j 0 q = (q == uAddr aB F j) := by
@@ -155,22 +155,22 @@ theorem uVal_cell (F : Nat → Bool) {j p : Nat} (hp : p < 2 ^ j) (q : Nat) :
   have h1 : 1 ≤ 2 ^ j := Nat.one_le_two_pow
   have hlo : uVal aB F j p p = (p == uAddr aB F j) := by unfold uVal; simp [hp]
   have hhi : uVal aB F j p (p + 2 ^ j) = false := by
-    unfold uVal; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    unfold uVal; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   rw [hlo, hhi]
   unfold update
   by_cases hq : q = p
   · subst hq
-    rw [if_pos rfl]
-    unfold uVal; rw [if_pos (by omega)]
+    rw [ite_eq_left rfl]
+    unfold uVal; rw [ite_eq_left (by omega)]
     cases F (aB + j) <;> cases (q == uAddr aB F j) <;> rfl
-  · rw [if_neg hq]
+  · rw [ite_eq_right hq]
     by_cases hq2 : q = p + 2 ^ j
     · subst hq2
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       unfold uVal
-      rw [if_neg (by omega), if_neg (by omega), if_pos (by omega), Nat.add_sub_cancel]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel]
       cases F (aB + j) <;> cases (p == uAddr aB F j) <;> rfl
-    · rw [if_neg hq2]
+    · rw [ite_eq_right hq2]
       unfold uVal
       split_ifs <;> first | rfl | omega
 
@@ -230,16 +230,16 @@ theorem unaryInit_pair (hsep : aB + L ≤ uB ∨ uB + 2 ^ L ≤ aB) (ha : aB + L
     unfold update oneLab
     by_cases hw : w = uB
     · subst hw
-      rw [if_pos rfl, if_pos (by omega), Nat.sub_self, uVal_zero aB (by norm_num)]
+      rw [ite_eq_left rfl, ite_eq_left (by omega), Nat.sub_self, uVal_zero aB (by norm_num)]
       have := hH 0 (by omega)
       rw [Nat.add_zero] at this
       rw [this]; rfl
-    · rw [if_neg hw]
+    · rw [ite_eq_right hw]
       split_ifs with h
       · obtain ⟨q, rfl⟩ : ∃ q, w = uB + q := ⟨w - uB, by omega⟩
         rw [hH q (by omega), Nat.add_sub_cancel_left]
         unfold uVal
-        rw [if_neg (by omega), if_neg (by simp; omega), if_neg (by simp; omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by simp; omega), ite_eq_right (by simp; omega)]
       · rfl
   have hstages : ∀ m, m ≤ L →
       c_eval (comAsc (fun j ↦ comAsc (fun p ↦ initCell (dim := dim) aB uB j p) (2 ^ j)) m)
@@ -306,26 +306,26 @@ theorem dVal_cell (F : Nat → Bool) {m p : Nat} (hp : p < 2 ^ m) (q : Nat) :
     update (update (dVal aB F m p) p (xor (dVal aB F m p p) (dVal aB F m p (p + 2 ^ m))))
       (p + 2 ^ m) false q = dVal aB F m (p + 1) q := by
   have hlo : dVal aB F m p p = (p == uAddr aB F m && !F (aB + m)) := by
-    unfold dVal; rw [if_neg (by omega), if_pos hp]
+    unfold dVal; rw [ite_eq_right (by omega), ite_eq_left hp]
   have hhi : dVal aB F m p (p + 2 ^ m) = (p == uAddr aB F m && F (aB + m)) := by
     unfold dVal
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega),
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
       Nat.add_sub_cancel]
   rw [hlo, hhi]
   unfold update
   by_cases hq2 : q = p + 2 ^ m
   · subst hq2
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     unfold dVal
-    rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
-  · rw [if_neg hq2]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
+  · rw [ite_eq_right hq2]
     by_cases hq : q = p
     · subst hq
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       unfold dVal
-      rw [if_pos (by omega)]
+      rw [ite_eq_left (by omega)]
       cases F (aB + m) <;> cases (q == uAddr aB F m) <;> rfl
-    · rw [if_neg hq]
+    · rw [ite_eq_right hq]
       unfold dVal
       split_ifs <;> first | rfl | omega
 
@@ -401,8 +401,8 @@ theorem deinitCell_pair (Ug : UGeom dim aB uB L cb) {jj p : Nat} (hjj : jj < L)
       oneLab_upd hpm]
     refine ⟨?_, rfl, oneLab_congr (fun q _ ↦ dVal_cell aB H hp q)⟩
     unfold dVal
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega),
-      Nat.add_sub_cancel, if_neg (by omega), if_pos hp]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
+      Nat.add_sub_cancel, ite_eq_right (by omega), ite_eq_left hp]
     cases H (aB + m) <;> cases (p == uAddr aB H m) <;> rfl
   obtain ⟨hF1, hF2, hF3⟩ := hlab F hFr
   obtain ⟨hG1, hG2, hG3⟩ := hlab G hGr
@@ -535,16 +535,16 @@ theorem unaryDeinit_pair (Ug : UGeom dim aB uB L cb) (F G : Nat → Bool)
     unfold update oneLab
     by_cases hw : w = uB
     · subst hw
-      rw [if_pos rfl, if_pos (by omega), Nat.sub_self, uVal_zero aB (by norm_num)]
+      rw [ite_eq_left rfl, ite_eq_left (by omega), Nat.sub_self, uVal_zero aB (by norm_num)]
       have := hH 0 (by omega)
       rw [Nat.add_zero] at this
       rw [this]; rfl
-    · rw [if_neg hw]
+    · rw [ite_eq_right hw]
       split_ifs with h
       · obtain ⟨q, rfl⟩ : ∃ q, w = uB + q := ⟨w - uB, by omega⟩
         rw [hH q (by omega), Nat.add_sub_cancel_left]
         unfold uVal
-        rw [if_neg (by omega), if_neg (by simp; omega), if_neg (by simp; omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by simp; omega), ite_eq_right (by simp; omega)]
       · rfl
   simp only [unaryDeinitCom, c_eval_useq]
   rw [hst L le_rfl, Nat.sub_self, c_eval_smul,

@@ -70,8 +70,8 @@ theorem canon1_y (d e r k : Nat) (hy : y < 2 ^ v "m") :
     have hn : v "expBase" + c ∉ W := fun hm ↦ by
       have := (l1_wtop v w W h R _ hm).1; omega
     unfold oneLab
-    rw [if_neg hn]
-    simp (disch := omega) only [if_pos, if_neg]
+    rw [ite_eq_right hn]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1
     omega
   · have hlt : (canon1 w (oneLab v W z y d e r k)).2.1 < 2 ^ c :=
@@ -92,8 +92,8 @@ theorem canon1_x (e r k : Nat) (hd : d < 2 ^ v "D") :
     have hn : v "dlogBase" + 1 + 3 * c ∉ W := fun hm ↦ by
       have := (l1_wtop v w W h R _ hm).1; omega
     unfold oneLab
-    rw [if_neg hn]
-    simp (disch := omega) only [if_pos, if_neg]
+    rw [ite_eq_right hn]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1
     omega
   · have hlt : (canon1 w (oneLab v W z y d e r k)).2.2 < 2 ^ c :=
@@ -129,18 +129,18 @@ theorem l1_lab (tanf : Nat → Nat) (e r k j : Nat) (hd : d < 2 ^ v "D") (hy : y
   simp only [R.exp, R.m, R.dlog, R.D, R.addr, R.pp, R.cb, R.rs]
   by_cases hW : q ∈ W
   · have ht := l1_wtop v w W h R q hW
-    simp (disch := omega) only [if_neg]
+    simp (disch := omega) only [ite_eq_right]
     show (canon1 w f).1.testBit q = _
     rw [hz', hf]
     unfold oneLab
-    rw [if_pos hW, if_pos hW]
+    rw [ite_eq_left hW, ite_eq_left hW]
   · split_ifs
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
     · show (canon1 w f).1.testBit q = _
       rw [hz']
       exact hoff (by omega)

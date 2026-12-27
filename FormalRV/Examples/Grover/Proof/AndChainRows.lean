@@ -98,14 +98,14 @@ theorem testBit_acOutN (x y : Nat) : ∀ m j, j < m →
       show Nat.testBit (acOutN p x y + 2^p * acBitN p x y) j = _
       unfold acBitN
       by_cases hb : acBitB p x y
-      · rw [if_pos hb, Nat.mul_one, Nat.add_comm]
+      · rw [ite_eq_left hb, Nat.mul_one, Nat.add_comm]
         by_cases hjp : j = p
         · subst hjp
           rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt, hb]
           rfl
         · rw [Nat.testBit_two_pow_add_gt (by omega : j < p), ih j (by omega)]
       · simp only [Bool.not_eq_true] at hb
-        rw [if_neg (by simp [hb]), Nat.mul_zero, Nat.add_zero]
+        rw [ite_eq_right (by simp [hb]), Nat.mul_zero, Nat.add_zero]
         by_cases hjp : j = p
         · subst hjp
           rw [Nat.testBit_lt_two_pow hlt, hb]
@@ -634,7 +634,7 @@ theorem acRFold_inv (m0 anc x y : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
   induction m with
   | zero =>
       intro _ j hj
-      rw [show acRFold anc m0 0 s = s from rfl, if_neg (by omega)]
+      rw [show acRFold anc m0 0 s = s from rfl, ite_eq_right (by omega)]
       exact hb j hj
   | succ p ih =>
       intro hp j hj
@@ -642,15 +642,15 @@ theorem acRFold_inv (m0 anc x y : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
       by_cases hjt : j = m0 - p
       · subst hjt
         have hprev : acRFold anc m0 p s (anc + (m0-p)) = acBitB (m0-p) x y := by
-          rw [ih (by omega) (m0-p) (by omega), if_neg (by omega)]
+          rw [ih (by omega) (m0-p) (by omega), ite_eq_right (by omega)]
         have hdn : acRFold anc m0 p s (anc + (m0-1-p)) = acBitB (m0-1-p) x y := by
-          rw [ih (by omega) (m0-1-p) (by omega), if_neg (by omega)]
+          rw [ih (by omega) (m0-1-p) (by omega), ite_eq_right (by omega)]
         have hctl : acRFold anc m0 p s (m0+1-p) = Nat.testBit x (m0+1-p) :=
           acRFold_x m0 anc x hanc s hx p (by omega) (m0+1-p) (by omega)
         rw [show anc + (m0-p) = anc + m0 - p from by omega, ccxA_at,
             show anc + m0 - p = anc + (m0-p) from by omega, hprev,
             show anc + m0 - 1 - p = anc + (m0-1-p) from by omega, hdn, hctl,
-            if_pos (by omega)]
+            ite_eq_left (by omega)]
         have hrec : acBitB (m0-p) x y
             = xor (Nat.testBit y (m0-p))
                 (Nat.testBit x (m0+1-p) && acBitB (m0-1-p) x y) := by
@@ -663,8 +663,8 @@ theorem acRFold_inv (m0 anc x y : Nat) (hanc : m0+3 ≤ anc) (s : BasisFn)
           cases (Nat.testBit x (m0+1-p) && acBitB (m0-1-p) x y) <;> rfl
       · rw [ccxA_off _ _ _ _ _ (by omega), ih (by omega) j hj]
         by_cases hgt : m0 - p < j
-        · rw [if_pos hgt, if_pos (by omega)]
-        · rw [if_neg hgt, if_neg (by omega)]
+        · rw [ite_eq_left hgt, ite_eq_left (by omega)]
+        · rw [ite_eq_right hgt, ite_eq_right (by omega)]
 
 /-! ## The lowering -/
 
@@ -798,7 +798,7 @@ theorem andChainRev_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
         show ccxA 0 1 anc (acRFold anc m0 m0 _) anc = Nat.testBit jy 0
         rw [ccxA_at]
         have h0 := acRFold_inv m0 anc jx jy hanc _ hrx hrb m0 (le_refl _) 0 (by omega)
-        rw [if_neg (by omega)] at h0
+        rw [ite_eq_right (by omega)] at h0
         simp only [Nat.add_zero] at h0
         rw [h0, acRFold_x m0 anc jx hanc _ hrx m0 (le_refl _) 0 (by omega),
             acRFold_x m0 anc jx hanc _ hrx m0 (le_refl _) 1 (by omega)]
@@ -807,7 +807,7 @@ theorem andChainRev_correct (F : Nat) (c : Ctx) (dim m0 anc : Nat)
         cases Nat.testBit jy 0 <;> cases (Nat.testBit jx 0 && Nat.testBit jx 1) <;> rfl
       · rw [ccxA_off _ _ _ _ _ (by omega),
             acRFold_inv m0 anc jx jy hanc _ hrx hrb m0 (le_refl _) q.2 (by omega),
-            if_pos (by omega)]
+            ite_eq_left (by omega)]
   · simp only [hs0]
     refine c_eval_useq_basis _ _ (acRFold anc m0 m0) (ccxA 0 1 anc) ?_ ?_ _
     · exact fun f => c_eval_loop_basis (dim := dim)

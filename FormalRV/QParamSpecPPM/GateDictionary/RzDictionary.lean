@@ -124,10 +124,10 @@ theorem matrix_dictionary (dim q : Nat) (hq : q < dim) (θ : ℝ) :
     rw [hb]
     change _ = phaseC (-θ) * (if i.val.testBit (dim - 1 - q) then phaseC (2 * θ) else 1)
     by_cases hbit : i.val.testBit (dim - 1 - q)
-    · simp only [hbit, if_true, mul_neg, mul_one, sub_neg_eq_add, hpos, phaseC_add]
+    · simp only [hbit, ite_true, mul_neg, mul_one, sub_neg_eq_add, hpos, phaseC_add]
       congr 1
       ring
-    · simp only [hbit, Bool.false_eq_true, if_false, mul_one, hneg]
+    · simp only [hbit, Bool.false_eq_true, ite_false, mul_one, hneg]
   · simp [hij]
 
 /-- Unit global phases cancel on arbitrary matrices, including entangled spectator inputs. -/
@@ -155,7 +155,7 @@ theorem ideal_rz (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     simp [rzRotSym, RotSym.eval, nexpr_eval, PReg.offset]
   unfold idealRotations
   simp only [List.map_cons, List.map_nil, RotN.denoteSeq, Matrix.one_mul, heval,
-    RotN.denote, RotN.theta, RAngleN.val, if_true]
+    RotN.denote, RotN.theta, RAngleN.val, ite_true]
   rw [matrix_dictionary dim (off + q.eval env aenv) hq, phase_conjugation,
     twice_half_angle]
   rfl

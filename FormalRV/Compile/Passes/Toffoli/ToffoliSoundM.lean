@@ -52,7 +52,7 @@ theorem vWord_asX {N : PLayout} {dc lw : Nat} {vctx : VContext} {t : LFactor} {w
       rw [hN] at h
       simp only at h ⊢
       split_ifs at h with hh
-      · rw [if_pos hh]
+      · rw [ite_eq_left hh]
         simp only [Option.some.injEq, Prod.mk.injEq, true_and] at h ⊢
         exact h.2
       all_goals first | done | (cases h)
@@ -360,7 +360,7 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
           (fun e w he hS ↦ by
             rw [hω₂, Wiring.killSrcs_src, he]
             simp only
-            rw [if_neg]
+            rw [ite_eq_right]
             intro hm
             apply hS
             obtain ⟨e₂, he₂, hye⟩ := hPUp _ hm
@@ -484,7 +484,7 @@ theorem leavesOK_neg {N : PLayout} {dc lw : Nat} {callOK : VContext → String �
   have hz := vWordsL_port (N := N) vctx x.a .z hy
   have hxp := vWordsL_port (N := N) vctx x.a .x hy
   intro l hl
-  simp only [injectLeaves, List.cons_append, List.nil_append, if_true, List.mem_cons,
+  simp only [injectLeaves, List.cons_append, List.nil_append, ite_true, List.mem_cons,
     List.mem_append, List.mem_singleton, List.not_mem_nil, or_false] at hl
   rcases hl with rfl | rfl | rfl | rfl | rfl | rfl
   · show dc + vctx.eval x.a + FormalRV.Compile.PreparationExecution.arity .yState ≤ lw

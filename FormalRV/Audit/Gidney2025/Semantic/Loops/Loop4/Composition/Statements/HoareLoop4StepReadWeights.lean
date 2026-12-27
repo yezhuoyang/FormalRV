@@ -52,7 +52,7 @@ theorem s14gL_offB (v : String → Nat) (h : Layout v) (r r' : Fin (2 ^ (v "f" +
   obtain ⟨hb1, hb2, hb3, hb4, hb5, hb6, hb7, hb8, hb9⟩ := HoareLoop4StepCoherent.bands v h
   have hfix : ¬ (w = nextBase v + v "f") := by omega
   unfold s14gL label HoareConstAddCoherent.labIn
-  simp only [if_neg hfix]
+  simp only [ite_eq_right hfix]
   split_ifs <;> first
     | rfl
     | rw [testBit_bitWord _ _ _ hw, testBit_bitWord _ _ _ hw,

@@ -236,7 +236,7 @@ theorem cxAct_band (W cw tw v : Nat) (hc : cw < W) (ht : tw < W) :
   have hval : xor (writeBits (List.range W) v (fun _ => false) tw)
                   (writeBits (List.range W) v (fun _ => false) cw)
       = Nat.testBit (cxNat cw tw v) tw := by
-    rw [writeBits_range, if_pos ht, writeBits_range, if_pos hc, testBit_cxNat]
+    rw [writeBits_range, ite_eq_left ht, writeBits_range, ite_eq_left hc, testBit_cxNat]
     simp
   show update _ tw _ = _
   rw [hval]
@@ -251,7 +251,7 @@ theorem ccxAct_band (W a b tw v : Nat) (ha : a < W) (hb : b < W) (ht : tw < W) :
                   ((writeBits (List.range W) v (fun _ => false) a)
                     && (writeBits (List.range W) v (fun _ => false) b))
       = Nat.testBit (ccxNat a b tw v) tw := by
-    rw [writeBits_range, if_pos ht, writeBits_range, if_pos ha, writeBits_range, if_pos hb,
+    rw [writeBits_range, ite_eq_left ht, writeBits_range, ite_eq_left ha, writeBits_range, ite_eq_left hb,
         testBit_ccxNat]
     simp
   show update _ tw _ = _
@@ -371,7 +371,7 @@ theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
     rw [valN_sub maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow
           (two_pow_le_of_testBit x k hb)]
     have hfx := flip_eq_xor x k
-    rw [hb, if_pos rfl] at hfx
+    rw [hb, ite_eq_left rfl] at hfx
     rw [hfx]
   · intro hcond
     have hb : Nat.testBit x k = false := by
@@ -381,7 +381,7 @@ theorem ma_flip_value (F : Nat) (c : Ctx) (X K : SExpr) (x k : Nat)
     rw [evalF_add_nat maDefs (F+1) c' _ _ x (2 ^ k) (hvx (F+1)) hpow]
     have hfx := flip_eq_xor x k
     rw [hb] at hfx
-    simp only [Bool.false_eq_true, if_false] at hfx
+    simp only [Bool.false_eq_true, ite_false] at hfx
     rw [hfx]
 
 theorem ma_xorInto_unfold (F : Nat) (c : Ctx) (X K V : SExpr) :
@@ -413,10 +413,10 @@ theorem ma_xorInto_value (F : Nat) (c : Ctx) (X K V : SExpr) (x k v : Nat)
   refine valN_iteCmp_eq maDefs (F+2) c' _ _ _ _ v 1
     (if v = 1 then x ^^^ 2 ^ k else x) (hvv (F+2)) (evalF_lit_any _ _ _ _) ?_ ?_
   · intro hcond
-    rw [if_pos hcond]
+    rw [ite_eq_left hcond]
     exact ma_flip_value F c' (.var "x") (.var "k") x k (hvx (F+1)) (hvk (F+1))
   · intro hcond
-    rw [if_neg hcond]
+    rw [ite_eq_right hcond]
     exact hvx (F+2)
 
 theorem ma_cxV_unfold (F : Nat) (c : Ctx) (U W X : SExpr) :

@@ -54,7 +54,7 @@ theorem add_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : Str
   have hmv : ∀ s, s ≠ "dim" → s ≠ "m" → (GExpr.var s).eval (("m", m) :: env0) ae = v s := by
     intro s hd hm'
     show FormalRV.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
-    rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hm')]
+    rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hm')]
     exact hv s hd
   -- the window is the command the call lowers to in the inlined library
   obtain ⟨C, hC, -, -⟩ := call_window (iqQ v) (iqR0 v) dim ae hQD hdim
@@ -84,7 +84,7 @@ theorem add_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : Str
       | .zero => K * f_to_vec dim f = 0
       | .st r => K * f_to_vec dim f = r.vec dim :=
     ⟨fun K ↦ if h : K ∈ krausList M then Classical.choose (hk K h) else fun _ ↦ false,
-      fun K h ↦ by simp only [dif_pos h]; exact Classical.choose_spec (hk K h)⟩
+      fun K h ↦ by simp only [dite_eq_left h]; exact Classical.choose_spec (hk K h)⟩
   refine ⟨fun K ↦ if L (tp K) then ρ (tp K) else ρ t0,
     fun K ↦ if L (tp K) then κ (tp K) else 0, ?_⟩
   intro K hK a ha z hz hcan hcl hG
@@ -99,10 +99,10 @@ theorem add_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : Str
     rw [hsrc (tp K) _ (by rw [hr']; simp), hr'] at hK'
     refine ⟨z', hz', hcan', hcl', hdat, ?_, ?_⟩
     · beta_reduce
-      rw [if_pos hL]
+      rw [ite_eq_left hL]
       exact hrest
     · beta_reduce
-      rw [if_pos hL]
+      rw [ite_eq_left hL]
       show K * f_to_vec dim (Nat.testBit (blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) a 0 z)) =
         κ (tp K) • f_to_vec dim
           (Nat.testBit (blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) a 0 z'))
@@ -117,10 +117,10 @@ theorem add_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : Str
     rw [hsrc (tp K) _ (by rw [hr']; simp), hr'] at hK'
     refine ⟨z', hz', hcan', hcl', hdat, ?_, ?_⟩
     · beta_reduce
-      rw [if_neg hL]
+      rw [ite_eq_right hL]
       exact hrest
     · beta_reduce
-      rw [if_neg hL, zero_smul]
+      rw [ite_eq_right hL, zero_smul]
       exact hK'
 
 /-- **The named contracts give what the program's proof uses**: the first window's exactness

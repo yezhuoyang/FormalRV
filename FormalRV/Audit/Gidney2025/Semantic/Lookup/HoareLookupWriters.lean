@@ -170,7 +170,7 @@ theorem split_spectator_at (dim lo hi z q : Nat) (hspan : lo ≤ hi) (hq : q < d
       (writeBits (strideWires 0 1 lo) z (fun _ ↦ false)) q = z.testBit q := by
   rcases hout with hlo | hhi
   · rw [writeBits_stride_off _ _ _ _ _ _ (by intro i hi; omega), strideWires_zero_one,
-      writeBits_range, if_pos hlo]
+      writeBits_range, ite_eq_left hlo]
   · obtain ⟨j, rfl⟩ : ∃ j, q = hi + j := ⟨q - hi, by omega⟩
     rw [show hi + j = hi + 1 * j by ring,
       writeBits_stride_at _ _ _ (by omega) _ _ _ (by omega), Nat.testBit_shiftRight,
@@ -180,7 +180,7 @@ theorem split_spectator_inside (dim lo hi z q : Nat) (hq : lo ≤ q ∧ q < hi) 
     writeBits (strideWires hi 1 (dim - hi)) (z >>> hi)
       (writeBits (strideWires 0 1 lo) z (fun _ ↦ false)) q = false := by
   rw [writeBits_stride_off _ _ _ _ _ _ (by intro i hi; omega), strideWires_zero_one,
-    writeBits_range, if_neg (by omega)]
+    writeBits_range, ite_eq_right (by omega)]
 
 theorem spect_at (v : String → Nat) (z q : Nat) (hq : q < v "dim")
     (hout : q < v "cb" ∨ recEnd v ≤ q) : spect v z q = z.testBit q :=

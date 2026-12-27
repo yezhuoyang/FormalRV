@@ -136,17 +136,17 @@ theorem certificate (dim : Nat) (r : RotSym) (hc : closedE r.exp = true)
         hd.quantum hd.distinct hd.bounded hr.1 hr.2
   · cases hn : r.neg with
     | false =>
-      simp only [ResourcesReady, hz, hn, Bool.false_eq_true, if_false] at hr
+      simp only [ResourcesReady, hz, hn, Bool.false_eq_true, ite_false] at hr
       obtain ⟨ha, hb, hf, hs⟩ := hr
-      simpa only [clean, command, junk, hz, hn, Bool.false_eq_true, if_false, HCompilation.ancilla, HCompilation.record,
+      simpa only [clean, command, junk, hz, hn, Bool.false_eq_true, ite_false, HCompilation.ancilla, HCompilation.record,
         TInjectionPin.record, advance, nexpr_eval, Nat.add_zero, Nat.add_assoc] using
         GenericTCapsule.positive cfg st aenv dim env site (.add site (.lit 1))
           (.add site (.lit 2)) r hn (hd'.trans hz) hd.quantum hd.distinct hd.bounded
           ha hb hs hf
     | true =>
-      simp only [ResourcesReady, hz, hn, if_true] at hr
+      simp only [ResourcesReady, hz, hn, ite_true] at hr
       obtain ⟨ha, hb, hf, hC, hs, hfA, hfB⟩ := hr
-      simpa only [clean, command, junk, hz, hn, if_true, HCompilation.ancilla, HCompilation.record,
+      simpa only [clean, command, junk, hz, hn, ite_true, HCompilation.ancilla, HCompilation.record,
         TInjectionPin.record, advance, nexpr_eval, Nat.add_zero, Nat.add_assoc] using
         GenericTCapsule.negative cfg st aenv dim env site (.add site (.lit 1))
           (.add site (.lit 2)) r hn (hd'.trans hz) hd.quantum hd.distinct hd.bounded

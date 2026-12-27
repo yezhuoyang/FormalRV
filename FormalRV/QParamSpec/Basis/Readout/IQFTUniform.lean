@@ -48,7 +48,7 @@ theorem stage_pair (dim base n i x : Nat) (bg : Nat → Bool)
     simp [Nat.testBit_eq_decide_div_mod_eq]
   have hbo : Nat.testBit (2 * x + 1) 0 = true := by
     simp [Nat.testBit_eq_decide_div_mod_eq]
-  simp only [Nat.zero_add, hbe, hbo, bnat, Bool.false_eq_true, if_false, if_true,
+  simp only [Nat.zero_add, hbe, hbo, bnat, Bool.false_eq_true, ite_false, ite_true,
     Nat.zero_mul, Nat.one_mul, ph_zero, ph_half, mul_one, mul_neg_one] at he ho
   have hdiv : (2 * x + 1) / 2 = x := by omega
   have hdiv' : (2 * x) / 2 = x := by omega

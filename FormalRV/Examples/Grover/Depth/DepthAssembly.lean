@@ -336,11 +336,11 @@ theorem opSupports_mem_wires (env : VarEnv) (aenv : ArrEnv) : ∀ (c : Circ),
       · rcases List.mem_append.mp hd with hd | hd
         · obtain ⟨j, hj, hjw⟩ := List.mem_filterMap.mp hd
           by_cases hqj : q.eval ((v, j) :: env) aenv = true
-          · rw [if_pos hqj, Option.some.injEq] at hjw
+          · rw [ite_eq_left hqj, Option.some.injEq] at hjw
             exact Or.inl ⟨c.eval ((v, j) :: env) aenv,
               (FormalRV.Contract.CircIR.mem_wires_cifPar env aenv v n c q b _).mpr
                 (Or.inr ⟨j, List.mem_range.mp hj, hqj, Or.inl rfl⟩), hjw.symm⟩
-          · rw [if_neg hqj] at hjw; exact absurd hjw (by simp)
+          · rw [ite_eq_right hqj] at hjw; exact absurd hjw (by simp)
         · exact Or.inr (Or.inr hd)
   | call _ _ _ | ite _ _ _ _ _ | forRange _ _ _ _ _ | forRangeH _ _ _ _ _
   | forRangeDown _ _ _ _ => intro h; simp [FormalRV.QParam.isGround] at h

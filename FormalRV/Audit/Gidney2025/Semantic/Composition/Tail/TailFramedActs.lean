@@ -35,7 +35,7 @@ theorem ppAct_below (v : String → Nat) (f : Nat → Bool) (hk : 0 < v "k")
       else f q := by
   rw [← HoareProductActionConsume.compute_label_action v f hk hsep hpp q hq]
   unfold HoareProductFamily.label HoareProductSuperpositionConsume.canonical
-  simp only [if_true]
+  simp only [ite_true]
   split_ifs with hp
   · have e := writeBits_stride_at (v "ppBase") 1
       (ppWordN (bitWord (fun j ↦ f (v "addrBase" + j)) (v "k")) (v "k")) (by decide)
@@ -64,7 +64,7 @@ theorem relAct_below (v : String → Nat) (f : Nat → Bool)
       if v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ v "k" then false else f q := by
   rw [← HoareProductActionConsume.release_label_action v f hsep hpp q hq]
   unfold HoareProductFamily.label HoareProductSuperpositionConsume.canonical
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   split_ifs with hp
   · have e := writeBits_stride_at (v "ppBase") 1 0 (by decide) (2 ^ v "k")
       (writeBits (strideWires (v "addrBase") 1 (v "k"))
@@ -233,7 +233,7 @@ theorem wP2_eq (q : Nat) (hq : q < v "dim") :
   have p2 := Nat.two_pow_pos (v "w1")
   have := halves_le v h; have := h.pp_dim
   rw [wP2, ppH_below v h _ (fun s hs ↦ by
-    rw [trunc_lt _ (by omega), wP1_eq v j h hj f ha hp _ (by omega), if_neg (by omega),
+    rw [trunc_lt _ (by omega), wP1_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega),
       show v "ppBase" + 2 ^ kL v + s = v "ppBase" + (2 ^ kL v + s) by omega,
       wA_pp v j h hj f ha hp _ (by omega), hp _ (by omega)]) q hq, trunc_lt _ hq]
 
@@ -250,10 +250,10 @@ theorem wR1_eq (q : Nat) (hq : q < v "dim") :
     unfold addrWord
     refine bitWord_congr _ _ _ (fun i hi ↦ ?_)
     rw [trunc_lt _ (by omega), trunc_lt _ (by omega), wP2_eq v j h hj f ha hp _ (by omega),
-      if_neg (by omega), wP1_eq v j h hj f ha hp _ (by omega), if_neg (by omega)]
+      ite_eq_right (by omega), wP1_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega)]
   rw [wR1, relL_below v h _ (fun s hs ↦ by
-    rw [trunc_lt _ (by omega), wP2_eq v j h hj f ha hp _ (by omega), if_neg (by omega),
-      wP1_eq v j h hj f ha hp _ (by omega), if_pos ⟨by omega, by omega⟩, hword,
+    rw [trunc_lt _ (by omega), wP2_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega),
+      wP1_eq v j h hj f ha hp _ (by omega), ite_eq_left ⟨by omega, by omega⟩, hword,
       Nat.add_sub_cancel_left]) q hq, trunc_lt _ hq]
 
 theorem wR2_eq (q : Nat) (hq : q < v "dim") :
@@ -269,10 +269,10 @@ theorem wR2_eq (q : Nat) (hq : q < v "dim") :
     unfold addrWord
     refine bitWord_congr _ _ _ (fun i hi ↦ ?_)
     rw [trunc_lt _ (by omega), trunc_lt _ (by omega), wR1_eq v j h hj f ha hp _ (by omega),
-      if_neg (by omega), wP2_eq v j h hj f ha hp _ (by omega), if_neg (by omega)]
+      ite_eq_right (by omega), wP2_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega)]
   rw [wR2, relH_below v h _ (fun s hs ↦ by
-    rw [trunc_lt _ (by omega), wR1_eq v j h hj f ha hp _ (by omega), if_neg (by omega),
-      wP2_eq v j h hj f ha hp _ (by omega), if_pos ⟨by omega, by omega⟩, hword,
+    rw [trunc_lt _ (by omega), wR1_eq v j h hj f ha hp _ (by omega), ite_eq_right (by omega),
+      wP2_eq v j h hj f ha hp _ (by omega), ite_eq_left ⟨by omega, by omega⟩, hword,
       Nat.add_sub_cancel_left]) q hq, trunc_lt _ hq]
 
 /-- off the product workspace, the window's releases leave the copied label -/
@@ -283,8 +283,8 @@ theorem wR2_off (q : Nat) (hq : q < v "dim")
   have p2 := Nat.two_pow_pos (v "w1")
   have hA : ¬ (v "ppBase" + 2 ^ kL v ≤ q ∧ q < v "ppBase" + 2 ^ kL v + 2 ^ kH v) := by omega
   have hB : ¬ (v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ kL v) := by omega
-  rw [wR2_eq v j h hj f ha hp q hq, if_neg hA, wR1_eq v j h hj f ha hp q hq, if_neg hB,
-    wP2_eq v j h hj f ha hp q hq, if_neg hA, wP1_eq v j h hj f ha hp q hq, if_neg hB]
+  rw [wR2_eq v j h hj f ha hp q hq, ite_eq_right hA, wR1_eq v j h hj f ha hp q hq, ite_eq_right hB,
+    wP2_eq v j h hj f ha hp q hq, ite_eq_right hA, wP1_eq v j h hj f ha hp q hq, ite_eq_right hB]
 
 /-- a tail window returns a label with a clean address and workspace to itself -/
 theorem wU_eq (q : Nat) (hq : q < v "dim") : wU v j f q = f q := by
@@ -308,7 +308,7 @@ theorem wU_eq (q : Nat) (hq : q < v "dim") : wU v j f q = f q := by
       rw [e, wR2_eq v j h hj f ha hp q hq]
       split_ifs with h1
       · rfl
-      · rw [wR1_eq v j h hj f ha hp q hq, if_pos (by omega)]
+      · rw [wR1_eq v j h hj f ha hp q hq, ite_eq_left (by omega)]
     · rw [wR2_off v j h hj f ha hp q hq hqp, wA_off v j h hj f ha hp q hq hqa]
 
 end window

@@ -96,8 +96,8 @@ theorem hMat_comm_zMat (dim a j k : Nat) (h : j ≠ k) :
     hMat dim j * zMat dim a k = zMat dim a k * hMat dim j := by
   unfold hMat zMat
   by_cases hb : a.testBit k
-  · rw [if_pos hb]; exact pad_u_disjoint_comm' dim j k _ _ h
-  · rw [if_neg hb, Matrix.mul_one, Matrix.one_mul]
+  · rw [ite_eq_left hb]; exact pad_u_disjoint_comm' dim j k _ _ h
+  · rw [ite_eq_right hb, Matrix.mul_one, Matrix.one_mul]
 
 theorem zMat_comm_hMat (dim a j k : Nat) (h : j ≠ k) :
     zMat dim a j * hMat dim k = hMat dim k * zMat dim a j :=
@@ -108,9 +108,9 @@ theorem hzh_one (dim a k : Nat) (hk : k < dim) :
     hMat dim k * zMat dim a k * hMat dim k = xMat dim a k := by
   unfold hMat zMat xMat
   by_cases hb : a.testBit k
-  · rw [if_pos hb, if_pos hb, Matrix.mul_assoc]
+  · rw [ite_eq_left hb, ite_eq_left hb, Matrix.mul_assoc]
     exact H_Z_H_eq_X
-  · rw [if_neg hb, if_neg hb, Matrix.mul_one]
+  · rw [ite_eq_right hb, ite_eq_right hb, Matrix.mul_one]
     exact H_H_eq_one dim k hk
 
 /-- **THE BAND SANDWICH, AT AN ABSTRACT WIDTH.**  `(∏H) · (∏Z^{aᵢ}) · (∏H) = ∏X^{aᵢ}`.
@@ -175,14 +175,14 @@ theorem oracle_eq_zprod (dim a c : Nat) (hc : c < dim) : ∀ n, (∀ k, k < n �
         refine prodAsc_comm _ _ k (fun j hj => ?_)
         unfold zMat
         by_cases hb : a.testBit j
-        · rw [if_pos hb]; exact pad_comm_minusProj dim j c (hne j (by omega)).2 _
-        · rw [if_neg hb, Matrix.one_mul, Matrix.mul_one]
+        · rw [ite_eq_left hb]; exact pad_comm_minusProj dim j c (hne j (by omega)).2 _
+        · rw [ite_eq_right hb, Matrix.one_mul, Matrix.mul_one]
       have hstep : oMat dim a c k * minusProj c dim = zMat dim a k * minusProj c dim := by
         unfold oMat zMat
         by_cases hb : a.testBit k
-        · rw [if_pos hb, if_pos hb]
+        · rw [ite_eq_left hb, ite_eq_left hb]
           exact cnot_minusProj dim k c hkd hc hkc
-        · rw [if_neg hb, if_neg hb]
+        · rw [ite_eq_right hb, ite_eq_right hb]
       calc prodAsc (oMat dim a c) (k + 1) * minusProj c dim
           = oMat dim a c k * (prodAsc (oMat dim a c) k * minusProj c dim) := by
             rw [prodAsc_succ, Matrix.mul_assoc]
@@ -218,7 +218,7 @@ theorem xprod_minusAt (dim a c : Nat) : ∀ n, (∀ k, k < n → k < dim ∧ k �
       rw [prodAsc_succ, Matrix.mul_assoc, ih (fun j hj => hk j (by omega)) f]
       unfold xMat
       by_cases hb : a.testBit k
-      · rw [if_pos hb, x_minusAt dim k c hkd hkc]
+      · rw [ite_eq_left hb, x_minusAt dim k c hkd hkc]
         congr 1
         funext j
         by_cases hj : j = k
@@ -228,18 +228,18 @@ theorem xprod_minusAt (dim a c : Nat) : ∀ n, (∀ k, k < n → k < dim ∧ k �
         · rw [update_neq _ k j _ hj]
           simp only [bandAssign]
           by_cases hjk : j < k
-          · rw [if_pos hjk, if_pos (by omega)]
-          · rw [if_neg hjk, if_neg (by omega)]
-      · rw [if_neg hb, Matrix.one_mul]
+          · rw [ite_eq_left hjk, ite_eq_left (by omega)]
+          · rw [ite_eq_right hjk, ite_eq_right (by omega)]
+      · rw [ite_eq_right hb, Matrix.one_mul]
         congr 1
         funext j
         simp only [bandAssign]
         by_cases hjk : j < k
-        · rw [if_pos hjk, if_pos (by omega)]
-        · rw [if_neg hjk]
+        · rw [ite_eq_left hjk, ite_eq_left (by omega)]
+        · rw [ite_eq_right hjk]
           by_cases hj : j = k
-          · subst hj; rw [if_pos (by omega)]; simp [hb]
-          · rw [if_neg (by omega)]
+          · subst hj; rw [ite_eq_left (by omega)]; simp [hb]
+          · rw [ite_eq_right (by omega)]
 
 /-! ## §5. The joint readout band -/
 
@@ -396,13 +396,13 @@ theorem djOracle_lower_eq {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr) (
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = true from by
         show Nat.testBit (aE.eval env []) (0 + k) = true
         exact hb]
-      rw [if_pos rfl, if_pos hb, FormalRV.QParam.elab_CX]
+      rw [ite_eq_left rfl, ite_eq_left hb, FormalRV.QParam.elab_CX]
       rfl
     · rw [show (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
             (("i", (GExpr.lit 0).eval env [] + k) :: env) [] = false from by
         show Nat.testBit (aE.eval env []) (0 + k) = false
         simpa using hb]
-      rw [if_neg (by simp), if_neg hb, FormalRV.QParam.elab_skip]
+      rw [ite_eq_right (by simp), ite_eq_right hb, FormalRV.QParam.elab_skip]
       rfl) _
 
 /-- The readout band, over an **ARBITRARY** gadget environment AND an arbitrary record-base
@@ -541,7 +541,7 @@ theorem xh_prepares_minus (dim n : Nat) (hn : n < dim) (f : Nat → Bool) (hf : 
         * f_to_vec dim f) = minusAt dim n f := by
   rw [f_to_vec_X_uc_eval dim n hn, hf, f_to_vec_H_uc_eval dim n hn, update_eq, update_idem,
     update_idem]
-  simp only [Bool.not_false, if_true]
+  simp only [Bool.not_false, ite_true]
   rfl
 
 /-- **THE FRONT.**  Every `H`, the `X`, and the whole oracle, on `|0…0⟩`, at ABSTRACT `n`
@@ -646,8 +646,8 @@ theorem dj_channel_lowered (dim : Nat) (env : VarEnv) (rb : Nat)
     refine c_eval_foldl_conj _ (oMat dim (djA env) (djN env)) (fun k ρ => ?_) (djN env)
     unfold oMat
     by_cases hb : (djA env).testBit k
-    · rw [if_pos hb, if_pos hb]; rfl
-    · rw [if_neg hb, if_neg hb]; show ρ = _; simp
+    · rw [ite_eq_left hb, ite_eq_left hb]; rfl
+    · rw [ite_eq_right hb, ite_eq_right hb]; show ρ = _; simp
   simp only [BaseCom.c_eval_useq, BaseCom.c_eval_embedU]
   -- every rewrite is given its arguments EXPLICITLY: the chain is nested five deep and `rw`
   -- otherwise fires outside-in, on the wrong band.
@@ -694,10 +694,10 @@ theorem djFinal_rec (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (i : Nat) (hi
   rw [djFinal, recBandAssign_rec _ _ (djN env) (by omega) i hi]
   have h1 : bandAssign (djA env) (fun _ => false) (djN env) (djRecBase env + i) = false := by
     simp only [bandAssign]
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   have h2 : bandAssign (djA env) (fun _ => false) (djN env) i = (djA env).testBit i := by
     simp only [bandAssign]
-    rw [if_pos hi]
+    rw [ite_eq_left hi]
     simp
   rw [h1, h2, Bool.false_xor]
 
@@ -728,8 +728,8 @@ theorem dj_S_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) (C : BaseCom d
       rw [djFinal_rec dim env hw' j (List.mem_range.mp hj), h0]
       simp
   by_cases h0 : djA env = 0
-  · rw [if_pos (hcond.mpr h0), if_pos h0]
-  · rw [if_neg (fun hc => h0 (hcond.mp hc)), if_neg h0]
+  · rw [ite_eq_left (hcond.mpr h0), ite_eq_left h0]
+  · rw [ite_eq_right (fun hc => h0 (hcond.mp hc)), ite_eq_right h0]
 
 #verify_clean FormalRV.Examples.DJ.Spec.prodAsc_comm
 #verify_clean FormalRV.Examples.DJ.Spec.hMat_comm
@@ -796,7 +796,7 @@ theorem dj_A_holds (dim : Nat) (env : VarEnv) (hw : dj_W dim env) : dj_A dim env
   · -- A1: every input wire is back in |0⟩
     rw [conj_outer_product (BaseUCom.proj i dim false) (minusAt dim (djN env) (djFinal env)),
       proj_minusAt dim i (djN env) (by omega) (by omega) false (djFinal env),
-      if_pos (by
+      ite_eq_left (by
         show djFinal env i = false
         exact recBandAssign_input _ _ (djN env) (by omega) i hi)]
   · -- A2: the target is in |−⟩

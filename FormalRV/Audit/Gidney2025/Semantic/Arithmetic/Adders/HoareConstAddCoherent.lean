@@ -211,10 +211,10 @@ theorem prep_apply (masked : Bool) (off W d flag : Nat) (hf : masked = true → 
   unfold prep
   rw [applyNat_shiftGate]
   by_cases hq : off ≤ q
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     set k := (q - off) / 3 with hk
     by_cases hr : q < off + 3 * W ∧ (q - off) % 3 = 0
-    · rw [if_pos ⟨hq, hr⟩]
+    · rw [ite_eq_left ⟨hq, hr⟩]
       have hq3 : q - off = 3 * k := by omega
       have hkW : k < W := by omega
       rw [hq3]
@@ -222,26 +222,26 @@ theorem prep_apply (masked : Bool) (off W d flag : Nat) (hf : masked = true → 
       | false =>
         have h := prepareConstRead_at_read_idx W d (fun j ↦ f (j + off)) k hkW
         rw [read_idx_eq] at h
-        rw [prepGate, if_neg (by decide), h]
+        rw [prepGate, ite_eq_right (by decide), h]
         simp only [show 3 * k + off = q by omega, Bool.not_false, Bool.true_or, Bool.true_and]
       | true =>
         have h := prepareMaskedConstRead_at_read_idx W d flag (fun j ↦ f (j + off)) k hkW
           (fun i hi ↦ by rw [read_idx_eq]; have := hf rfl; omega)
         rw [read_idx_eq] at h
-        rw [prepGate, if_pos rfl, h]
+        rw [prepGate, ite_eq_left rfl, h]
         simp only [show 3 * k + off = q by omega, Nat.add_comm flag off, Bool.not_true,
           Bool.false_or]
-    · rw [if_neg (fun h ↦ hr ⟨h.2.1, h.2.2⟩)]
+    · rw [ite_eq_right (fun h ↦ hr ⟨h.2.1, h.2.2⟩)]
       cases masked with
       | false =>
-        rw [prepGate, if_neg (by decide), prepareConstRead_preserves_outside W d _ _
+        rw [prepGate, ite_eq_right (by decide), prepareConstRead_preserves_outside W d _ _
           (fun i hi ↦ by rw [read_idx_eq]; omega)]
         simp only [show q - off + off = q by omega]
       | true =>
-        rw [prepGate, if_pos rfl, prepareMaskedConstRead_preserves_outside W d flag _ _
+        rw [prepGate, ite_eq_left rfl, prepareMaskedConstRead_preserves_outside W d flag _ _
           (fun i hi ↦ by rw [read_idx_eq]; omega)]
         simp only [show q - off + off = q by omega]
-  · rw [if_neg hq, if_neg (fun h ↦ hq h.1)]
+  · rw [ite_eq_right hq, ite_eq_right (fun h ↦ hq h.1)]
 
 /-- the read rail after the first preparation holds the amount; nothing else moves -/
 theorem prep_labIn (masked : Bool) (dim off W cb flag d z s x : Nat)
@@ -254,7 +254,7 @@ theorem prep_labIn (masked : Bool) (dim off W cb flag d z s x : Nat)
   rw [prep_apply masked off W d flag (fun hm ↦ (h.flag_geometry hm).1)]
   split_ifs with hc
   · have hread : labIn masked off W cb flag z s x q = false := by
-      unfold labIn; rw [if_pos ⟨hc.1, hc.2.1⟩, if_neg (by omega)]
+      unfold labIn; rw [ite_eq_left ⟨hc.1, hc.2.1⟩, ite_eq_right (by omega)]
     rw [hread, Bool.false_xor]
     cases masked with
     | false => simp [amount]
@@ -262,7 +262,7 @@ theorem prep_labIn (masked : Bool) (dim off W cb flag d z s x : Nat)
       obtain ⟨hf, hfc⟩ := h.flag_geometry rfl
       have hflag : labIn true off W cb flag z s x (off + flag) = s.testBit 0 := by
         unfold labIn
-        rw [if_neg (by omega), if_pos ⟨rfl, rfl⟩]
+        rw [ite_eq_right (by omega), ite_eq_left ⟨rfl, rfl⟩]
       rw [hflag]
       simp only [Bool.not_true, Bool.false_or, amount]
       rcases (show s = 0 ∨ s = 1 by omega) with rfl | rfl <;> simp
@@ -285,25 +285,25 @@ theorem channel_label (masked : Bool) (dim off W cb flag d z s x : Nat)
     prep_labIn masked dim off W cb flag d z s x h hs
   have hclean : ∀ j, j ≤ W - 2 + 1 → g1 (off + 3 * j + 2) = false := by
     intro j hj
-    rw [hg1q, if_neg (by omega)]
-    unfold labIn; rw [if_pos (by omega), if_neg (by omega)]
+    rw [hg1q, ite_eq_right (by omega)]
+    unfold labIn; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
   have hread : ∀ j, j ≤ W - 2 + 1 → g1 (off + 3 * j) = (amount masked s d).testBit j := by
     intro j hj
-    rw [hg1q, if_pos ⟨by omega, by omega, by omega⟩, show (off + 3 * j - off) / 3 = j by omega]
+    rw [hg1q, ite_eq_left ⟨by omega, by omega, by omega⟩, show (off + 3 * j - off) / 3 = j by omega]
   have htarget : ∀ j, j ≤ W - 2 + 1 → g1 (off + 3 * j + 1) = x.testBit j := by
     intro j hj
-    rw [hg1q, if_neg (by omega)]
+    rw [hg1q, ite_eq_right (by omega)]
     unfold labIn
-    rw [if_pos (by omega), if_pos (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega]
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega]
   set g2 := addAct off (W - 2) g1 with hg2
   have hflagIn : masked = true → labIn masked off W cb flag z s x (off + flag) = s.testBit 0 := by
     intro hm; subst hm
     obtain ⟨hf, hfc⟩ := hfg rfl
-    unfold labIn; rw [if_neg (by omega), if_pos ⟨rfl, rfl⟩]
+    unfold labIn; rw [ite_eq_right (by omega), ite_eq_left ⟨rfl, rfl⟩]
   have hflag2 : masked = true → g2 (off + flag) = s.testBit 0 := by
     intro hm
     obtain ⟨hf, hfc⟩ := hfg hm
-    rw [hg2, final_rest off (W - 2) g1 hclean _ (fun j hj ↦ by omega), hg1q, if_neg (by omega),
+    rw [hg2, final_rest off (W - 2) g1 hclean _ (fun j hj ↦ by omega), hg1q, ite_eq_right (by omega),
       hflagIn hm]
   funext q
   rw [prep_apply masked off W d flag (fun hm ↦ (hfg hm).1)]
@@ -322,20 +322,20 @@ theorem channel_label (masked : Bool) (dim off W cb flag d z s x : Nat)
         simp only [Bool.not_true, Bool.false_or, amount]
         rcases (show s = 0 ∨ s = 1 by omega) with rfl | rfl <;> simp
     rw [hamt, Bool.xor_self]
-    unfold labIn; rw [if_pos ⟨by omega, by omega⟩, if_neg (by omega)]
+    unfold labIn; rw [ite_eq_left ⟨by omega, by omega⟩, ite_eq_right (by omega)]
   · rcases (show q < off ∨ (off ≤ q ∧ q < off + 3 * W ∧ (q - off) % 3 = 1) ∨
         (off ≤ q ∧ q < off + 3 * W ∧ (q - off) % 3 = 2) ∨ off + 3 * W ≤ q by omega) with
       hq | hq | hq | hq
     · -- below the placement: nothing moves
-      rw [hg2, final_rest off (W - 2) g1 hclean q (fun j hj ↦ by omega), hg1q, if_neg (by omega)]
+      rw [hg2, final_rest off (W - 2) g1 hclean q (fun j hj ↦ by omega), hg1q, ite_eq_right (by omega)]
       unfold labIn
-      simp only [if_neg (show ¬ (off ≤ q ∧ q < off + 3 * W) by omega)]
+      simp only [ite_eq_right (show ¬ (off ≤ q ∧ q < off + 3 * W) by omega)]
     · -- the target rail: the sum
       obtain ⟨j, hj, rfl⟩ : ∃ j, j ≤ W - 2 + 1 ∧ q = off + 3 * j + 1 :=
         ⟨(q - off) / 3, by omega, by omega⟩
       rw [hg2, final_target_sum off (W - 2) g1 hclean (amount masked s d) x hread htarget j hj]
       unfold labIn
-      rw [if_pos (by omega), if_pos (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega,
+      rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega,
         Nat.testBit_mod_two_pow, Nat.add_comm x]
       simp [show j < W by omega]
     · -- the carry rail: released
@@ -343,11 +343,11 @@ theorem channel_label (masked : Bool) (dim off W cb flag d z s x : Nat)
         ⟨(q - off) / 3, by omega, by omega⟩
       rw [hg2, final_carry off (W - 2) g1 hclean j hj]
       unfold labIn
-      rw [if_pos (by omega), if_neg (by omega)]
+      rw [ite_eq_left (by omega), ite_eq_right (by omega)]
     · -- above the rails: nothing moves
-      rw [hg2, final_rest off (W - 2) g1 hclean q (fun j hj ↦ by omega), hg1q, if_neg (by omega)]
+      rw [hg2, final_rest off (W - 2) g1 hclean q (fun j hj ↦ by omega), hg1q, ite_eq_right (by omega)]
       unfold labIn
-      simp only [if_neg (show ¬ (off ≤ q ∧ q < off + 3 * W) by omega)]
+      simp only [ite_eq_right (show ¬ (off ≤ q ∧ q < off + 3 * W) by omega)]
 
 /-! ## §3 The channel -/
 
@@ -367,11 +367,11 @@ theorem gIn_shift_const (off W d : Nat) (P : Nat → Prop)
       (shiftGate off (if d.testBit k then Gate.X (read_idx k) else Gate.I)))
     refine ⟨ih (fun j hj ↦ hread j (by omega)), ?_⟩
     by_cases hb : d.testBit k = true
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       show P (read_idx k + off)
       rw [read_idx_eq, Nat.add_comm]
       exact hread k (by omega)
-    · rw [if_neg hb]; trivial
+    · rw [ite_eq_right hb]; trivial
 
 theorem gIn_shift_masked (off W d flag : Nat) (P : Nat → Prop)
     (hread : ∀ j, j < W → P (off + 3 * j)) (hflag : P (off + flag)) :
@@ -383,11 +383,11 @@ theorem gIn_shift_masked (off W d flag : Nat) (P : Nat → Prop)
       (shiftGate off (if d.testBit k then Gate.CX flag (read_idx k) else Gate.I)))
     refine ⟨ih (fun j hj ↦ hread j (by omega)), ?_⟩
     by_cases hb : d.testBit k = true
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       show P (flag + off) ∧ P (read_idx k + off)
       rw [read_idx_eq, Nat.add_comm flag, Nat.add_comm (3 * k)]
       exact ⟨hflag, hread k (by omega)⟩
-    · rw [if_neg hb]; trivial
+    · rw [ite_eq_right hb]; trivial
 
 /-- the preparations avoid the record band -/
 theorem prep_avoids_records (masked : Bool) (dim off W cb flag d : Nat)
@@ -421,14 +421,14 @@ theorem channel {ι : Type} (masked : Bool) (dim off W cb d flag : Nat)
     (fun i ↦ prep masked off W d flag (labIn masked off W cb flag (z i) (s i) (x i)))
     (fun i hi j hj ↦ by
       dsimp only
-      rw [prep_labIn masked dim off W cb flag d _ _ _ h (hs i hi), if_neg (by omega)]
-      unfold labIn; rw [if_pos (by omega), if_neg (by omega)])
+      rw [prep_labIn masked dim off W cb flag d _ _ _ h (hs i hi), ite_eq_right (by omega)]
+      unfold labIn; rw [ite_eq_left (by omega), ite_eq_right (by omega)])
     (fun i hi k hk ↦ by
       dsimp only
-      rw [prep_labIn masked dim off W cb flag d _ _ _ h (hs i hi), if_neg (by omega)]
+      rw [prep_labIn masked dim off W cb flag d _ _ _ h (hs i hi), ite_eq_right (by omega)]
       unfold labIn
-      rw [if_neg (by omega), if_neg (fun hm ↦ by have := (h.flag_geometry hm.1).2; omega),
-        if_pos (by omega)])
+      rw [ite_eq_right (by omega), ite_eq_right (fun hm ↦ by have := (h.flag_geometry hm.1).2; omega),
+        ite_eq_left (by omega)])
   rw [show J + 2 = W by omega, show J + 1 = W - 1 by omega, show J = W - 2 by omega] at hadd
   rw [hadd, c_eval_smul, cEval_mix dim _ _ _ _
     (fun w hw ↦ XCov_of_avoids (prep_avoids_records masked dim off W cb flag d h w hw))
@@ -459,7 +459,7 @@ def contextI (masked : Bool) (c : Ctx) (p : Index) : Ctx :=
 theorem mem_indices (masked : Bool) (dim W : Nat) (p : Index) :
     p ∈ indices masked dim W ↔
       p.1 < 2 ^ dim ∧ (if masked then p.2.1 < 2 else p.2.1 = 0) ∧ p.2.2 < 2 ^ W := by
-  cases masked <;> simp only [indices, Bool.false_eq_true, if_false, if_true,
+  cases masked <;> simp only [indices, Bool.false_eq_true, ite_false, ite_true,
     Finset.product_eq_sprod, Finset.mem_product, Finset.mem_range, Finset.mem_singleton]
 
 theorem values_withVar (c : Ctx) (dim off W cb d flag : Nat) (hv : Values c dim off W cb d flag)
@@ -477,7 +477,7 @@ theorem values_withVar (c : Ctx) (dim off W cb d flag : Nat) (hv : Values c dim 
 theorem contextI_values (masked : Bool) (c : Ctx) (dim off W cb d flag : Nat)
     (hv : Values c dim off W cb d flag) (p : Index) :
     Values (contextI masked c p) dim off W cb d flag := by
-  cases masked <;> simp only [contextI, Bool.false_eq_true, if_false, if_true]
+  cases masked <;> simp only [contextI, Bool.false_eq_true, ite_false, ite_true]
   · exact values_withVar _ _ _ _ _ _ _ (values_withVar _ _ _ _ _ _ _ hv "z" (by decide) _) "x"
       (by decide) _
   · exact values_withVar _ _ _ _ _ _ _ (values_withVar _ _ _ _ _ _ _
@@ -502,10 +502,10 @@ theorem family_vector (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag :
         f_to_vec dim (basisOf gDefs F (contextI masked c p) w (fun _ ↦ false)) := by
   cases masked with
   | false =>
-    simp only [family, Bool.false_eq_true, if_false]
+    simp only [family, Bool.false_eq_true, ite_false]
     rw [sum_toVec _ _ _ _ _ _ _ _
       (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
-    simp only [indices, Bool.false_eq_true, if_false, Finset.product_eq_sprod,
+    simp only [indices, Bool.false_eq_true, ite_false, Finset.product_eq_sprod,
       Finset.sum_product, Finset.sum_singleton]
     apply Finset.sum_congr rfl
     intro z _
@@ -528,10 +528,10 @@ theorem family_vector (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag :
     rw [SExpr.evalF, hindex, toN_natCast]
     rfl
   | true =>
-    simp only [family, if_true]
+    simp only [family, ite_true]
     rw [sum_toVec _ _ _ _ _ _ _ _
       (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hdim))]
-    simp only [indices, if_true, Finset.product_eq_sprod, Finset.sum_product]
+    simp only [indices, ite_true, Finset.product_eq_sprod, Finset.sum_product]
     apply Finset.sum_congr rfl
     intro z _
     rw [sum_toVec _ _ _ _ _ _ _ _ (evalF_lit_any _ _ _ 2)]
@@ -578,7 +578,7 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
       ((off + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using valN_var gDefs F c "base" off hv.hbase
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hv.hbase) (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((off + 3 * W + r : Nat) : ℂ) := by
     have he : SExpr.evalF gDefs F c railEnd = ((off + 3 * W : Nat) : ℂ) :=
@@ -586,7 +586,7 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
         (evalF_mul_nat _ _ _ _ _ 3 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hW))
     by_cases hr : r = 0
     · subst hr; simpa using he
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (off + r) (off + 3 * W + r) 3 hlo hhi
     (evalF_lit_any _ _ _ _) (by decide), show off + 3 * W + r - (off + r) + 3 - 1 = 3 * W + 3 - 1 by
       omega, stride_cells W 3 (by decide)]
@@ -645,7 +645,7 @@ theorem core_wires (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Na
   have s1m := wires_range_q gDefs F c railEnd flagAt (off + 3 * W) (off + flag) he hf
   have s2m := wires_range_q gDefs F c (.add flagAt (.lit 1)) recStart (off + flag + 1) cb hf1 hc
   have hfl := wires_one_q gDefs F c flagAt (off + flag) hf
-  cases masked <;> simp only [core, Bool.false_eq_true, if_false, if_true, spect0, spectW,
+  cases masked <;> simp only [core, Bool.false_eq_true, ite_false, ite_true, spect0, spectW,
     flagW, Writer.wires, rail_wires F c dim off W cb d flag hv, s0, s1, s1m, s2m, hfl,
     Nat.sub_zero, List.append_assoc]
 
@@ -673,7 +673,7 @@ theorem input_covers (masked : Bool) (dim off W cb flag : Nat)
     (h : LayoutAt masked dim off W cb flag) (q : Nat) (hq : q < dim) :
     q ∈ inputList masked dim off W cb flag := by
   have := h.width; have := h.records_after; have := h.records_fit; have := h.flag_geometry
-  cases masked <;> simp only [inputList, Bool.false_eq_true, if_false, if_true,
+  cases masked <;> simp only [inputList, Bool.false_eq_true, ite_false, ite_true,
     List.mem_append, mem_stride1, mem_stride3, List.mem_singleton]
   · omega
   · have := h.flag_geometry rfl; omega
@@ -683,7 +683,7 @@ theorem output_covers (masked : Bool) (dim off W cb flag : Nat)
     (h : LayoutAt masked dim off W cb flag) (q : Nat) (hq : q < dim)
     (hrec : ¬ (cb ≤ q ∧ q < cb + (W - 1))) : q ∈ outputList masked dim off W cb flag := by
   have := h.width; have := h.records_after; have := h.records_fit
-  cases masked <;> simp only [outputList, Bool.false_eq_true, if_false, if_true,
+  cases masked <;> simp only [outputList, Bool.false_eq_true, ite_false, ite_true,
     List.mem_append, mem_stride1, mem_stride3, List.mem_singleton]
   · omega
   · have := h.flag_geometry rfl; omega
@@ -693,7 +693,7 @@ theorem output_no_record (masked : Bool) (dim off W cb flag : Nat)
     (h : LayoutAt masked dim off W cb flag) (q : Nat)
     (hq : q ∈ outputList masked dim off W cb flag) : ¬ (cb ≤ q ∧ q < cb + (W - 1)) := by
   have := h.width; have := h.records_after; have := h.records_fit
-  cases masked <;> simp only [outputList, Bool.false_eq_true, if_false, if_true,
+  cases masked <;> simp only [outputList, Bool.false_eq_true, ite_false, ite_true,
     List.mem_append, mem_stride1, mem_stride3, List.mem_singleton] at hq
   · omega
   · have := h.flag_geometry rfl; omega
@@ -770,22 +770,22 @@ theorem input_basis (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : N
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hzlt (Nat.pow_le_pow_right (by norm_num) hq))
   funext q
   cases masked
-  · simp only [input, core, Bool.false_eq_true, if_false, spect0, spectW, basisOf]
+  · simp only [input, core, Bool.false_eq_true, ite_false, spect0, spectW, basisOf]
     simp only [hR0, hR1, hR2, s0, s1, sr, st, vz, vx, vs _ _ he, vs _ _ hce]
     simp only [writeBits_ite1, writeBits_ite3, clear_ite1, clear_ite3, testBit_div_pow]
-    simp only [labIn, Bool.false_eq_true, false_and, if_false]
+    simp only [labIn, Bool.false_eq_true, false_and, ite_false]
     rcases (show q < off ∨ (off ≤ q ∧ q < off + 3 * W ∧ (q - off) % 3 = 0) ∨
         (off ≤ q ∧ q < off + 3 * W ∧ (q - off) % 3 = 1) ∨
         (off ≤ q ∧ q < off + 3 * W ∧ (q - off) % 3 = 2) ∨
         (off + 3 * W ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + (W - 1)) ∨
         (cb + (W - 1) ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
       h | h | h | h | h | h | h | h <;>
-    simp (disch := omega) only [if_pos, if_neg] <;>
+    simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
     first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
   · have hg := h.flag_geometry rfl
     have vsv : toN (SExpr.evalF gDefs F c (.var "s")) = s :=
       valN_toN (valN_var _ _ _ _ _ (hs rfl))
-    simp only [input, core, if_true, spect0, spectW, flagW, basisOf]
+    simp only [input, core, ite_true, spect0, spectW, flagW, basisOf]
     simp only [hR0, hR1, hR2, s0, s1m, s2m, hfl, sr, st, vz, vx, vsv, vs _ _ he, vs _ _ hf1,
       vs _ _ hce]
     simp only [writeBits_ite1, writeBits_ite3, writeBits_one_ite, clear_ite1, clear_ite3,
@@ -798,7 +798,7 @@ theorem input_basis (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : N
         (off + flag + 1 ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + (W - 1)) ∨
         (cb + (W - 1) ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
       h | h | h | h | h | h | h | h | h | h <;>
-    simp (disch := omega) only [if_pos, if_neg] <;>
+    simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
     first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 /-- the source's result at the member context -/
@@ -808,11 +808,11 @@ theorem result_value (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
     SExpr.evalF gDefs F c (resultExpr masked) =
       (((x + amount masked s d) % 2 ^ W : Nat) : ℂ) := by
   cases masked
-  · simp only [resultExpr, Bool.false_eq_true, if_false, amount]
+  · simp only [resultExpr, Bool.false_eq_true, ite_false, amount]
     exact valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hx)
       (valN_var _ _ _ _ _ hv.hd))
       (valN_pow _ _ _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hW)) (by positivity)
-  · simp only [resultExpr, if_true, amount]
+  · simp only [resultExpr, ite_true, amount]
     exact valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hx)
       (evalF_mul_nat _ _ _ _ _ s d (valN_var _ _ _ _ _ (hs rfl)) (valN_var _ _ _ _ _ hv.hp)))
       (valN_pow _ _ _ _ _ 2 W (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hv.hW)) (by positivity)
@@ -846,22 +846,22 @@ theorem output_basis (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
     Nat.testBit_lt_two_pow (lt_of_lt_of_le hzlt (Nat.pow_le_pow_right (by norm_num) hq))
   funext q
   cases masked
-  · simp only [output, core, Bool.false_eq_true, if_false, spect0, spectW, basisOf]
+  · simp only [output, core, Bool.false_eq_true, ite_false, spect0, spectW, basisOf]
     simp only [hR0, hR1, hR2, s0, s1, st, vz, vr, vs _ _ he, vs _ _ hce]
     simp only [writeBits_ite1, writeBits_ite3, clear_ite3, testBit_div_pow]
-    simp only [labOut, labIn, Bool.false_eq_true, false_and, if_false]
+    simp only [labOut, labIn, Bool.false_eq_true, false_and, ite_false]
     rcases (show q < off ∨ (off ≤ q ∧ q < off + 3 * W ∧ (q - off) % 3 = 0) ∨
         (off ≤ q ∧ q < off + 3 * W ∧ (q - off) % 3 = 1) ∨
         (off ≤ q ∧ q < off + 3 * W ∧ (q - off) % 3 = 2) ∨
         (off + 3 * W ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + (W - 1)) ∨
         (cb + (W - 1) ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
       h | h | h | h | h | h | h | h <;>
-    simp (disch := omega) only [if_pos, if_neg] <;>
+    simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
     first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
   · have hg := h.flag_geometry rfl
     have vsv : toN (SExpr.evalF gDefs F c (.var "s")) = s :=
       valN_toN (valN_var _ _ _ _ _ (hs rfl))
-    simp only [output, core, if_true, spect0, spectW, flagW, basisOf]
+    simp only [output, core, ite_true, spect0, spectW, flagW, basisOf]
     simp only [hR0, hR1, hR2, s0, s1m, s2m, hfl, st, vz, vr, vsv, vs _ _ he, vs _ _ hf1,
       vs _ _ hce]
     simp only [writeBits_ite1, writeBits_ite3, writeBits_one_ite, clear_ite3, testBit_div_pow]
@@ -873,7 +873,7 @@ theorem output_basis (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
         (off + flag + 1 ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + (W - 1)) ∨
         (cb + (W - 1) ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
       h | h | h | h | h | h | h | h | h | h <;>
-    simp (disch := omega) only [if_pos, if_neg] <;>
+    simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
     first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 /-! ## §5 The row: the channel on the parsed family, the prepared row, its placement
@@ -894,7 +894,7 @@ def ctxC (masked : Bool) (c : Ctx) (a b e : ℂ) : Ctx :=
 theorem ctxC_values (masked : Bool) (c : Ctx) (dim off W cb d flag : Nat)
     (hv : Values c dim off W cb d flag) (a b e : ℂ) :
     Values (ctxC masked c a b e) dim off W cb d flag := by
-  cases masked <;> simp only [ctxC, Bool.false_eq_true, if_false, if_true]
+  cases masked <;> simp only [ctxC, Bool.false_eq_true, ite_false, ite_true]
   · exact values_withVar _ _ _ _ _ _ _ (values_withVar _ _ _ _ _ _ _ hv "z" (by decide) _) "x"
       (by decide) _
   · exact values_withVar _ _ _ _ _ _ _ (values_withVar _ _ _ _ _ _ _
@@ -912,7 +912,7 @@ theorem family_mem (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Na
   have hdim := valN_pow gDefs F c (.lit 2) (.var "dim") 2 dim (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hv.hdim)
   cases masked
-  · simp only [family, Bool.false_eq_true, if_false, Ket.wires, List.mem_flatMap]
+  · simp only [family, Bool.false_eq_true, ite_false, Ket.wires, List.mem_flatMap]
     constructor
     · rintro ⟨a, _, e, _, hq⟩
       rwa [show (c.withVar "z" a).withVar "x" e = ctxC false c a 0 e from rfl, hL] at hq
@@ -926,7 +926,7 @@ theorem family_mem (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Na
           List.mem_range, List.mem_singleton]
         exact ⟨0, Nat.two_pow_pos _, by simp⟩
       · rwa [show (c.withVar "z" (0 : ℂ)).withVar "x" (0 : ℂ) = ctxC false c 0 0 0 from rfl, hL]
-  · simp only [family, if_true, Ket.wires, List.mem_flatMap]
+  · simp only [family, ite_true, Ket.wires, List.mem_flatMap]
     constructor
     · rintro ⟨a, _, b, _, e, _, hq⟩
       rwa [show ((c.withVar "z" a).withVar "s" b).withVar "x" e = ctxC true c a b e from rfl,
@@ -1006,7 +1006,7 @@ theorem source_channel (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag 
     (fun p ↦ p.1) (fun p ↦ p.2.1) (fun p ↦ p.2.2) (fun p hp ↦ by
       rw [mem_indices] at hp
       cases masked
-      · simp only [Bool.false_eq_true, if_false] at hp; show p.2.1 < 2; omega
+      · simp only [Bool.false_eq_true, ite_false] at hp; show p.2.1 < 2; omega
       · exact hp.2.1)
 
 theorem prepared (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
@@ -1171,14 +1171,14 @@ theorem encode_injective (masked : Bool) (dim W : Nat) (p q : Index)
   obtain ⟨hp1, hp2, hp3⟩ := hp
   obtain ⟨hq1, hq2, hq3⟩ := hq
   cases masked
-  · simp only [encode, Bool.false_eq_true, if_false] at h hp2 hq2
+  · simp only [encode, Bool.false_eq_true, ite_false] at h hp2 hq2
     have h1 : p.1 = q.1 := by
       have := congrArg (· % 2 ^ dim) h
       simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using this
     rw [h1] at h
     have h2 := Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h)
     exact Prod.ext h1 (Prod.ext (hp2.trans hq2.symm) h2)
-  · simp only [encode, if_true] at h hp2 hq2
+  · simp only [encode, ite_true] at h hp2 hq2
     have h1 : p.1 = q.1 := by
       have := congrArg (· % 2 ^ dim) h
       simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using this
@@ -1199,8 +1199,8 @@ theorem delta_amplitude (masked : Bool) (c : Ctx) (dim W : Nat) (p0 : Index)
     simp [amplitude, ampCtx, Ctx.lookupAmp]
   rw [hamp, delta]
   by_cases h : p = p0
-  · rw [if_pos (by rw [h]), if_pos h]
-  · rw [if_neg (fun e ↦ h (encode_injective masked dim W p _ hp hm e)), if_neg h]
+  · rw [ite_eq_left (by rw [h]), ite_eq_left h]
+  · rw [ite_eq_right (fun e ↦ h (encode_injective masked dim W p _ hp hm e)), ite_eq_right h]
 
 /-- the family at the one-label amplitude is that label's basis vector -/
 theorem family_delta (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : Nat)
@@ -1211,9 +1211,9 @@ theorem family_delta (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag : 
         (fun _ ↦ false)) := by
   rw [family_vector masked F (ampCtx c (delta masked dim p0)) dim off W cb d flag
     (values_amps c dim off W cb d flag hv _) w hw, Finset.sum_eq_single p0]
-  · rw [delta_amplitude masked c dim W p0 hm _ hm, if_pos rfl, one_smul]
+  · rw [delta_amplitude masked c dim W p0 hm _ hm, ite_eq_left rfl, one_smul]
   · intro p hp hne
-    rw [delta_amplitude masked c dim W p0 hm p hp, if_neg hne, zero_smul]
+    rw [delta_amplitude masked c dim W p0 hm p hp, ite_eq_right hne, zero_smul]
   · intro h; exact absurd hm h
 
 /-- THE CELLS TRIPLE FROM THE PLACED ROW ALONE: any cell lists `L` (pinning the bands to the
@@ -1326,48 +1326,48 @@ theorem labIn_of_facts (masked : Bool) (dim off W cb flag s x : Nat) (f : Nat �
   intro q hq
   unfold labIn
   by_cases hr : off ≤ q ∧ q < off + 3 * W
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     rcases (show (q - off) % 3 = 0 ∨ (q - off) % 3 = 1 ∨ (q - off) % 3 = 2 by omega) with h | h | h
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
       have := h0 ((q - off) / 3) (by omega)
       rwa [show off + 3 * ((q - off) / 3) = q by omega] at this
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have := h1 ((q - off) / 3) (by omega)
       rwa [show off + (3 * ((q - off) / 3) + 1) = q by omega] at this
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
       have := h2 ((q - off) / 3) (by omega)
       rwa [show off + (3 * ((q - off) / 3) + 2) = q by omega] at this
-  · rw [if_neg hr]
+  · rw [ite_eq_right hr]
     by_cases hfl : masked = true ∧ q = off + flag
-    · rw [if_pos hfl, hfl.2]
+    · rw [ite_eq_left hfl, hfl.2]
       exact hflag hfl.1
-    · rw [if_neg hfl]
+    · rw [ite_eq_right hfl]
       by_cases hrc : cb ≤ q ∧ q < cb + (W - 1)
-      · rw [if_pos hrc]
+      · rw [ite_eq_left hrc]
         have := hrec (q - cb) (by omega)
         rwa [show cb + (q - cb) = q by omega] at this
-      · rw [if_neg hrc]
+      · rw [ite_eq_right hrc]
         exact (testBit_bitWord f dim q hq).symm
 
 theorem labOut_flag (off W cb flag d z s x : Nat) (hf : 3 * W ≤ flag) :
     labOut true off W cb flag d z s x (off + flag) = s.testBit 0 := by
   unfold labOut labIn
-  rw [if_neg (by omega), if_pos ⟨rfl, rfl⟩]
+  rw [ite_eq_right (by omega), ite_eq_left ⟨rfl, rfl⟩]
 
 theorem labOut_rail0 (masked : Bool) (off W cb flag d z s x i : Nat) (hi : i < W) :
     labOut masked off W cb flag d z s x (off + 3 * i) = false := by
   unfold labOut labIn
-  rw [if_pos (by omega), if_neg (by omega)]
+  rw [ite_eq_left (by omega), ite_eq_right (by omega)]
 
 theorem labOut_rail1 (masked : Bool) (off W cb flag d z s x i : Nat) (hi : i < W) :
     labOut masked off W cb flag d z s x (off + (3 * i + 1)) =
       ((x + amount masked s d) % 2 ^ W).testBit i := by
   unfold labOut labIn
-  rw [if_pos (by omega), if_pos (by omega), show (off + (3 * i + 1) - off) / 3 = i by omega]
+  rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + (3 * i + 1) - off) / 3 = i by omega]
 
 theorem labOut_rail2 (masked : Bool) (off W cb flag d z s x i : Nat) (hi : i < W) :
     labOut masked off W cb flag d z s x (off + (3 * i + 2)) = false := by
   unfold labOut labIn
-  rw [if_pos (by omega), if_neg (by omega)]
+  rw [ite_eq_left (by omega), ite_eq_right (by omega)]
 
 end FormalRV.Audit.Gidney2025.HoareConstAddCoherent

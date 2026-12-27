@@ -32,7 +32,7 @@ open ReadoutGraphSupport (Meets)
 /-- Settle an `if` chain one test at a time, each test by `omega`. `simp (disch := omega)` builds
 proofs here that the kernel checks in over 3 GB a lemma, past the build's `-M 8000`. -/
 local macro "ite_omega" : tactic =>
-  `(tactic| (repeat (first | rw [if_pos (by omega)] | rw [if_neg (by omega)])
+  `(tactic| (repeat (first | rw [ite_eq_left (by omega)] | rw [ite_eq_right (by omega)])
              try (first | rfl | (exfalso; omega))))
 
 /-! ### The half's geometry -/
@@ -247,15 +247,15 @@ theorem hLabB_acc (a' q : Nat)
       (q - (v "helpBase" + 1)) % 3 = 0)) : hLabB v ms z x r a q = hLabB v ms z x r a' q := by
   rw [hLabB_ite, hLabB_ite]
   by_cases hs : slotB0 v ≤ q ∧ q < slotB0 v + v "W3b"
-  · rw [if_pos hs, if_pos hs]
-  rw [if_neg hs, if_neg hs]
+  · rw [ite_eq_left hs, ite_eq_left hs]
+  rw [ite_eq_right hs, ite_eq_right hs]
   by_cases hf : q = flag v
-  · rw [if_pos hf, if_pos hf]
-  rw [if_neg hf, if_neg hf]
+  · rw [ite_eq_left hf, ite_eq_left hf]
+  rw [ite_eq_right hf, ite_eq_right hf]
   by_cases h2 : v "helpBase" + 2 ≤ q ∧ q < v "helpBase" + 2 + 3 * (v "ell" + 1) ∧
       (q - (v "helpBase" + 2)) % 3 = 0
-  · rw [if_pos h2, if_pos h2]
-  rw [if_neg h2, if_neg h2, if_neg hq, if_neg hq]
+  · rw [ite_eq_left h2, ite_eq_left h2]
+  rw [ite_eq_right h2, ite_eq_right h2, ite_eq_right hq, ite_eq_right hq]
 
 end regionsB
 
@@ -282,8 +282,8 @@ theorem hInLabB_eq (v : String → Nat) (h : HLayB v) (ms z x r a : Nat) :
   simp only [hInLabB, clearBand_one_ite, clearBand_ite1, clearBand_ite3, writeBits_ite1,
     writeBits_ite3]
   by_cases c1 : slotB0 v ≤ q ∧ q < slotB0 v + v "W3b"
-  · rw [if_pos c1, if_pos c1]
-  rw [if_neg c1, if_neg c1]
+  · rw [ite_eq_left c1, ite_eq_left c1]
+  rw [ite_eq_right c1, ite_eq_right c1]
   by_cases c2 : v "cb" ≤ q ∧ q < hEnd v
   · ite_omega
   by_cases c3 : v "dim" ≤ q
@@ -416,7 +416,7 @@ theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b
     trB_dim, trB_j, trB_k, hsl, trB_cb, trB_bw, trB_flag]
   by_cases c1 : q = slotB v k
   · subst c1
-    rw [hLabB_slot v h _ _ _ _ _ k hk, if_pos rfl, mB_testBit]
+    rw [hLabB_slot v h _ _ _ _ _ k hk, ite_eq_left rfl, mB_testBit]
   have hsB : slotB v k ≥ hEnd v := by unfold slotB; omega
   by_cases c4 : v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
       (q - (v "helpBase" + 1)) % 3 = 0

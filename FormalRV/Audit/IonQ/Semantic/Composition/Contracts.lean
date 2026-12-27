@@ -121,7 +121,7 @@ def IqEnv (env : VarEnv) (v : String → Nat) : Prop :=
 theorem IqEnv.cons {env : VarEnv} {v : String → Nat} (he : IqEnv env v) (x : String) (n : Nat)
     (hx : x = "m" ∨ x = "i" ∨ x = "d") : IqEnv ((x, n) :: env) v := by
   intro s h1 h2 h3 h4
-  rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_neg]
+  rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right]
   · exact he s h1 h2 h3 h4
   · rcases hx with rfl | rfl | rfl
     · exact Ne.symm h2

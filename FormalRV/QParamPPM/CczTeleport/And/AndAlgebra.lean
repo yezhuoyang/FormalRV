@@ -50,7 +50,7 @@ theorem sel_read (w : Fin n) (p : Fin (2 ^ n) → Bool) (hp : ∀ i c, p (setB i
   rw [← wireOp_comm_mul w hN, xread_diag, wireOp_comm_mul w hN]
   congr 2
   funext i
-  simp only [bitOf_setB, if_true, hp, show decide ((0 : Fin 2) = 1) = false from rfl]
+  simp only [bitOf_setB, ite_true, hp, show decide ((0 : Fin 2) = 1) = false from rfl]
   cases p i <;> cases s <;> simp [sgn, bitF] <;> ring
 
 /-- The surgery `Z_d Z_w` as a diagonal. -/
@@ -220,9 +220,9 @@ theorem cxIf_plus (c : Bool) (u t : Fin n) (f : Fin (2 ^ n) → ℂ) (N M : Mat)
       Matrix.diagonal (fun i ↦ f (setB i t (bitF (xor (bitOf i t) (c && bitOf i u))))) *
         (N * (wireOp n t (col 1 1) * M)) := by
   cases c
-  · simp only [Bool.false_eq_true, if_false, Matrix.one_mul, Bool.false_and, Bool.xor_false,
+  · simp only [Bool.false_eq_true, ite_false, Matrix.one_mul, Bool.false_and, Bool.xor_false,
       setB_self]
-  · simp only [if_true, Bool.true_and]
+  · simp only [ite_true, Bool.true_and]
     exact cx_plus' u t f N M hN
 
 /-- A guarded `X` on a `|+>` wire under a diagonal. -/
@@ -232,8 +232,8 @@ theorem xIf_plus (c : Bool) (t : Fin n) (f : Fin (2 ^ n) → ℂ) (N M : Mat)
       Matrix.diagonal (fun i ↦ f (setB i t (bitF (xor (bitOf i t) c)))) *
         (N * (wireOp n t (col 1 1) * M)) := by
   cases c
-  · simp only [Bool.false_eq_true, if_false, Matrix.one_mul, Bool.xor_false, setB_self]
-  · simp only [if_true, Bool.xor_true]
+  · simp only [Bool.false_eq_true, ite_false, Matrix.one_mul, Bool.xor_false, setB_self]
+  · simp only [ite_true, Bool.xor_true]
     exact x_plus t f N M hN
 
 /-- A guarded `Z` under a diagonal. -/
@@ -242,7 +242,7 @@ theorem zIf_diag (c : Bool) (q : Fin n) (f : Fin (2 ^ n) → ℂ) (X : Mat) :
       Matrix.diagonal (fun i ↦ sgn (c && bitOf i q) * f i) * X := by
   cases c
   · simp [zIf, sgn]
-  · simp only [zIf, if_true, Bool.true_and]
+  · simp only [zIf, ite_true, Bool.true_and]
     exact z_diag_mul q f X
 
 theorem bits_setB_self (i : Fin (2 ^ n)) (t : Fin n) (c : Fin 2) : bits (setB i t c) t = c := by
@@ -364,7 +364,7 @@ theorem and_h_stage (hW : Function.Injective W) (m0 m1 m2 m3 m4 : Bool) :
     ← Matrix.mul_assoc (xD (W 8) m1 * xD (W 5) m3) (xD (W 6) m4)]
   congr 2
   funext i
-  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, if_false, if_true, decide_bitF]
+  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, ite_false, ite_true, decide_bitF]
   generalize bitOf i (W 3) = X
   generalize bitOf i (W 4) = Y
   generalize bitOf i (W 7) = V
@@ -438,9 +438,9 @@ theorem and_tail_stage (hW : Function.Injective W) (k1 c1 m5 m6 m7 m8 m9 m10 m11
     zz_read (hne 0 3 (by decide)) _ m5 m7 NA _ h3, ← Matrix.mul_assoc NA (xD (W 3) m7),
     zz_read (hne 1 4 (by decide)) _ m6 m8 (NA * xD (W 3) m7) _ (h4.mul (o 3 4 (by decide) _)),
     ← Matrix.mul_assoc (NA * xD (W 3) m7) (xD (W 4) m8)]
-  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, if_false, if_true, decide_bitF]
+  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, ite_false, ite_true, decide_bitF]
   rw [t_read0 (W 2) _ (fun i c ↦ by
-      simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, if_false]) m9
+      simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, ite_false]) m9
       (NA * xD (W 3) m7 * xD (W 4) m8) _ ((h2.mul (o 3 2 (by decide) _)).mul (o 4 2 (by decide) _))
       (o 7 2 (by decide) _)]
   simp only [Matrix.mul_smul]
@@ -449,13 +449,13 @@ theorem and_tail_stage (hW : Function.Injective W) (k1 c1 m5 m6 m7 m8 m9 m10 m11
     ← Matrix.mul_assoc (NA * xD (W 3) m7 * xD (W 4) m8) (xD (W 7) m11)]
   have hN : OffWire n (W 2) (NA * xD (W 3) m7 * xD (W 4) m8 * xD (W 7) m11) :=
     ((h2.mul (o 3 2 (by decide) _)).mul (o 4 2 (by decide) _)).mul (o 7 2 (by decide) _)
-  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, if_false, if_true, decide_bitF]
+  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, ite_false, ite_true, decide_bitF]
   rw [cxIf_plus m5 (W 1) (W 2) _ _ _ hN]
-  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, if_false, if_true, decide_bitF]
+  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, ite_false, ite_true, decide_bitF]
   rw [cxIf_plus m6 (W 0) (W 2) _ _ _ hN]
-  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, if_false, if_true, decide_bitF]
+  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, ite_false, ite_true, decide_bitF]
   rw [xIf_plus _ (W 2) _ _ _ hN]
-  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, if_false, if_true, decide_bitF]
+  simp only [bitOf_setB, hW.eq_iff, Fin.reduceEq, ite_false, ite_true, decide_bitF]
   rw [zIf_diag, zIf_diag, zIf_diag, ccx_row _ _ _ _ _ hN, ← smul_smul]
   congr 1
   rw [← Matrix.smul_mul, ← diag_const_mul]

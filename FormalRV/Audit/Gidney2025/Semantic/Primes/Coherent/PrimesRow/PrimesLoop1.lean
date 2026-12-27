@@ -105,7 +105,7 @@ theorem oneLab_vk (u : String → Nat) (k : Nat) (hk : k ≤ u "P") (z y d e : N
     rw [Nat.add_assoc, ← Nat.add_mul, Nat.add_sub_cancel' hk]
   funext q
   unfold oneLab labU rb
-  simp (disch := decide) only [vk_ne, vk_i, vk_cb, pW_vk, rs_vk, List.not_mem_nil, if_false,
+  simp (disch := decide) only [vk_ne, vk_i, vk_cb, pW_vk, rs_vk, List.not_mem_nil, ite_false,
     Nat.zero_testBit, ite_self, hcb]
 
 /-- the loop label after `k` primes: every record clean, the accumulator word reduced modulo

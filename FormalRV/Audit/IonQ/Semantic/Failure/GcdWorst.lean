@@ -70,13 +70,13 @@ theorem recStep_ex {D T U W : Nat} (hU : U < 2 ^ D) (hW : W < 2 ^ D) (hu : U % 2
   unfold recStep exStep gsM
   rw [hc]
   by_cases ha : gsA U W = true
-  · rw [if_pos ha] at e
+  · rw [ite_eq_left ha] at e
     simp only [ha, Bool.true_and, ↓reduceIte]
     rw [e]
     by_cases hl : (W - U) / 2 < U
     · simp [hl]
     · simp [hl]
-  · rw [if_neg ha] at e
+  · rw [ite_eq_right ha] at e
     simp only [Bool.not_eq_true] at ha
     simp only [ha, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
     rw [e, Nat.add_comm]

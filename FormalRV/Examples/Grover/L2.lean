@@ -74,7 +74,7 @@ theorem sum_twoVal (s M : Nat) (hs : s < M) (a b : ℂ) :
     by_cases hy : y = s <;> simp [twoVal, hy]
   rw [Finset.sum_congr rfl h, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
     nsmul_eq_mul, Finset.sum_ite_eq' (Finset.range M) s (fun _ => a - b),
-    if_pos (Finset.mem_range.mpr hs)]
+    ite_eq_left (Finset.mem_range.mpr hs)]
   ring
 
 /-! ## §2.  L1's amplitude update on a two-valued vector -/
@@ -109,8 +109,8 @@ theorem l1Update_twoVal (n s : Nat) (hs : s < 2 ^ n) (a b : ℂ) :
   funext x
   simp only [l1Update, hsum]
   by_cases hx : x = s
-  · simp only [twoVal, if_pos hx]; ring
-  · simp only [twoVal, if_neg hx]; ring
+  · simp only [twoVal, ite_eq_left hx]; ring
+  · simp only [twoVal, ite_eq_right hx]; ring
 
 /-- **L2's CONTENT, HALF TWO — THE PAIR EVOLVES BY EXACTLY `L3.rawStep`.**
 
@@ -122,8 +122,8 @@ theorem l1Update_twoValR (n s : Nat) (hs : s < 2 ^ n) (p : ℝ × ℝ) :
   funext x
   simp only [twoValR, twoVal, L3.rawStep]
   by_cases hx : x = s
-  · simp only [if_pos hx]; push_cast; ring
-  · simp only [if_neg hx]; push_cast; ring
+  · simp only [ite_eq_left hx]; push_cast; ring
+  · simp only [ite_eq_right hx]; push_cast; ring
 
 /-! ## §3.  The mark is the singleton -/
 
@@ -150,9 +150,9 @@ theorem l1_amp_eq_l1Update {base n s : Nat} {mark : (Nat → Bool) → Bool}
         = (if y = s then -(α y) else α y) := by
     intro y hy
     by_cases hys : y = s
-    · rw [if_pos ((masked_mark_singleton hmark hs (Finset.mem_range.mp hy)).mpr hys), if_pos hys]
-    · rw [if_neg (fun hc => hys ((masked_mark_singleton hmark hs (Finset.mem_range.mp hy)).mp hc)),
-        if_neg hys]
+    · rw [ite_eq_left ((masked_mark_singleton hmark hs (Finset.mem_range.mp hy)).mpr hys), ite_eq_left hys]
+    · rw [ite_eq_right (fun hc => hys ((masked_mark_singleton hmark hs (Finset.mem_range.mp hy)).mp hc)),
+        ite_eq_right hys]
   simp only [l1Update]
   rw [Finset.sum_congr rfl hpt, hpt x (Finset.mem_range.mpr hx)]
 

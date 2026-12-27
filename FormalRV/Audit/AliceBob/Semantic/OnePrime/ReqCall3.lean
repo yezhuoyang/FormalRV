@@ -43,7 +43,7 @@ theorem req3 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
   have hne (s : String) (hs : s ∉ ["modulus", "tOff", "recBase", "cb", "rec"]) :
       Symbolic.Env.update (w3v TB v) "rec" k s = v s := by
     have h' : s ≠ "rec" := fun e => hs (by simp [e])
-    simp only [Symbolic.Env.update, if_neg h']
+    simp only [Symbolic.Env.update, ite_eq_right h']
     exact w3v_ne TB v s (fun hm => hs (by simp at hm ⊢; tauto))
   have hvv : ∀ s, s ∉ ["modulus", "tOff", "recBase", "cb", "rec"] →
       c3.lookupVar s = (v s : ℂ) := fun s hs => by rw [hw, hne s hs]

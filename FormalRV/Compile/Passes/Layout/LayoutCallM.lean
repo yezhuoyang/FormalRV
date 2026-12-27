@@ -146,7 +146,7 @@ include hA hvis hG in
 theorem qenv_global {x : String} (hx : x ∈ G) :
     ScalarEnv.get (env.vars ++ env.globals) x = ScalarEnv.get P x := by
   rw [hA.scalars x (hG x hx).1]
-  simp only [VContext.scope, Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm (hG x hx).2)]
+  simp only [VContext.scope, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm (hG x hx).2)]
   exact hvis x hx (hG x hx).2
 
 include hA hvis hglob hG in
@@ -214,11 +214,11 @@ theorem callee_eval_bind (params : List String) (args : List IdxExpr) (δ : IdxE
   · subst hxy
     have hnone : (callSubst params args δ).find? (fun p ↦ p.1 == x) = none :=
       List.find?_eq_none.mpr (fun p hp h ↦ (hσ p hp).1 (by simpa using h))
-    rw [hnone, if_pos rfl, Symbolic.ScalarEnv.get_cons, if_pos rfl]
-  · rw [if_neg hxy, callee_get hA hvis hglob hG params args δ c hlen hbase hGp
+    rw [hnone, ite_eq_left rfl, Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
+  · rw [ite_eq_right hxy, callee_get hA hvis hglob hG params args δ c hlen hbase hGp
       (he y hy (Ne.symm hxy))]
     cases hf : (callSubst params args δ).find? (fun p ↦ p.1 == y) with
-    | none => rw [Symbolic.ScalarEnv.get_cons, if_neg hxy]
+    | none => rw [Symbolic.ScalarEnv.get_cons, ite_eq_right hxy]
     | some p =>
         have hp := List.mem_of_find?_eq_some hf
         exact ((envAgreeOn_bind env (hσ p hp).2 n).eval (fun _ h ↦ h)).symm
@@ -267,16 +267,16 @@ theorem agrees_callee (vg : VGadget) (args : List IdxExpr) (δ : IdxExpr) (c : C
   simp only [calleeEnv, staticCtx, VContext.scope, hglob]
   by_cases hp : x ∈ vg.params
   · have hne : rvDatabase ≠ x := fun h ↦ hdb (h ▸ hp)
-    rw [Symbolic.ScalarEnv.get_cons, if_neg hne, List.append_assoc,
+    rw [Symbolic.ScalarEnv.get_cons, ite_eq_right hne, List.append_assoc,
       get_append_key x _ _ P (by rw [hkeys]; exact hp), hmap]
   · have hnk : x ∉ (vg.params.zip (args.map env.eval)).map Prod.fst := by rw [hkeys]; exact hp
     rw [List.append_assoc, get_append_notKey _ _ _ hnk]
     by_cases hd : x = rvDatabase
     · subst hd
-      simp only [List.cons_append, Symbolic.ScalarEnv.get_cons, if_true, hA.eval hδ]
+      simp only [List.cons_append, Symbolic.ScalarEnv.get_cons, ite_true, hA.eval hδ]
     · have hnk' : x ∉ (vg.params.zip (args.map vctx.eval)).map Prod.fst := by
         rw [← hmap, hkeys]; exact hp
-      rw [get_bases_other x hx hd, Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hd), get_append_notKey _ _ _ hnk']
+      rw [get_bases_other x hx hd, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hd), get_append_notKey _ _ _ hnk']
 
 end callee
 
@@ -612,7 +612,7 @@ theorem callsOK_fuel (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
             (staticCtx P vctx vg args δ) vg.body := by
         funext s
         show vcallAlg (N := N) (dc := dc) (lw := lw) vgs (n + 1) vctx g args δ s = _
-        simp only [vcallAlg, hvf, if_pos hlen']
+        simp only [vcallAlg, hvf, ite_eq_left hlen']
         rw [called_static R hclosed (List.mem_of_find?_eq_some hvf)
             (by rw [find_name hvf]; exact hvis') args δ hlen' n,
           veval_eq]

@@ -50,8 +50,8 @@ variable (T : Tables) (w : String → Nat)
 
 theorem tpInIn_spect (z d q : Nat) (hq : SpectU3 w q) : tpInIn T w z d q = z.testBit q := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := hq
-  rw [tpInIn_ite, if_neg h3, if_neg (by omega), if_neg h4, if_neg h5, if_neg h6, if_neg h7,
-    if_neg h8, if_neg h9, if_neg h10, if_neg h11, if_pos ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
+  rw [tpInIn_ite, ite_eq_right h3, ite_eq_right (by omega), ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
+    ite_eq_right h8, ite_eq_right h9, ite_eq_right h10, ite_eq_right h11, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
 
 theorem tpInIn_reg (z z' d q : Nat) (hq : ¬ SpectU3 w q) : tpInIn T w z d q = tpInIn T w z' d q := by
   rw [tpInIn_ite, tpInIn_ite]
@@ -62,8 +62,8 @@ theorem tpInIn_reg (z z' d q : Nat) (hq : ¬ SpectU3 w q) : tpInIn T w z d q = t
 
 theorem tpOutIn_spect (z d q : Nat) (hq : SpectU3 w q) : tpOutIn T w z d q = z.testBit q := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := hq
-  rw [tpOutIn_ite, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7, if_neg h8, if_neg h9,
-    if_neg h10, if_neg h11]
+  rw [tpOutIn_ite, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7, ite_eq_right h8, ite_eq_right h9,
+    ite_eq_right h10, ite_eq_right h11]
   split_ifs with ha hb
   · rw [Nat.testBit_shiftRight]; congr 1; omega
   · rw [Nat.sub_zero]

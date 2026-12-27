@@ -316,33 +316,33 @@ theorem level_label {d ctl base cb : Nat}
     simp only [addrOf]
     cases hc : F ctl <;> cases ha : F (aw d)
     · -- control clear
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       have e3 : F3 = F := by
         show update F2 (anc + d) (xor (F2 (anc + d)) (F2 ctl)) = F
         have : F2 = F1 := by
           show (if F1 (anc + d) then _ else F1) = F1
-          rw [hF1a, hc, Bool.false_and, if_neg (by simp)]
+          rw [hF1a, hc, Bool.false_and, ite_eq_right (by simp)]
         rw [this, hF1a, hF1 _ h2, hc, Bool.false_and, Bool.false_xor]
         show update (update F (anc + d) (xor (F (anc + d)) (F ctl && F (aw d)))) (anc + d) false = F
         rw [hupd, hFF]
       show update (if F3 (anc + d) then _ else F3) (anc + d) false = F
-      rw [hF3a, hc, Bool.false_and, if_neg (by simp), e3, hFF]
-    · simp only [Bool.false_eq_true, if_false]
+      rw [hF3a, hc, Bool.false_and, ite_eq_right (by simp), e3, hFF]
+    · simp only [Bool.false_eq_true, ite_false]
       have e3 : F3 = F := by
         show update F2 (anc + d) (xor (F2 (anc + d)) (F2 ctl)) = F
         have : F2 = F1 := by
           show (if F1 (anc + d) then _ else F1) = F1
-          rw [hF1a, hc, Bool.false_and, if_neg (by simp)]
+          rw [hF1a, hc, Bool.false_and, ite_eq_right (by simp)]
         rw [this, hF1a, hF1 _ h2, hc, Bool.false_and, Bool.false_xor]
         show update (update F (anc + d) (xor (F (anc + d)) (F ctl && F (aw d)))) (anc + d) false = F
         rw [hupd, hFF]
       show update (if F3 (anc + d) then _ else F3) (anc + d) false = F
-      rw [hF3a, hc, Bool.false_and, if_neg (by simp), e3, hFF]
+      rw [hF3a, hc, Bool.false_and, ite_eq_right (by simp), e3, hFF]
     · -- control set, address bit clear: the lower half writes
-      simp only [if_true, if_false, Bool.false_eq_true, Nat.add_zero]
+      simp only [ite_true, ite_false, Bool.false_eq_true, Nat.add_zero]
       have e2 : F2 = F1 := by
         show (if F1 (anc + d) then _ else F1) = F1
-        rw [hF1a, hc, ha, Bool.true_and, if_neg (by simp)]
+        rw [hF1a, hc, ha, Bool.true_and, ite_eq_right (by simp)]
       have e1 : F1 = F := by
         show update F (anc + d) (xor (F (anc + d)) (F ctl && F (aw d))) = F
         rw [hF, hc, ha]; exact hFF
@@ -355,7 +355,7 @@ theorem level_label {d ctl base cb : Nat}
       rw [hA3 F3 (fun i hi ↦ hF3 _ (G.aw_tgt i (by omega)) (G.aw_anc i d (by omega) (by omega))),
         e3, ← hwr_upd _ _ _ _ htn, hupd, hFF]
     · -- control and address bit set: the upper half writes
-      simp only [if_true]
+      simp only [ite_true]
       have e1 : F1 = update F (anc + d) true := by
         show update F (anc + d) (xor (F (anc + d)) (F ctl && F (aw d))) = _
         rw [hF, hc, ha]; rfl
@@ -366,7 +366,7 @@ theorem level_label {d ctl base cb : Nat}
         rw [hA1, e1]
       have e4 : F4 = F3 := by
         show (if F3 (anc + d) then _ else F3) = F3
-        rw [hF3a, hc, ha, if_neg (by simp)]
+        rw [hF3a, hc, ha, ite_eq_right (by simp)]
       rw [e4]
       show update (update F2 (anc + d) (xor (F2 (anc + d)) (F2 ctl))) (anc + d) false = _
       rw [hupd, e2, ← hwr_upd _ _ _ _ htn, hupd, hFF,
@@ -410,7 +410,7 @@ theorem level_phase {d ctl base cb : Nat}
   · simp
   · simp
   · -- the lower half's phase
-    simp only [Bool.true_and, Bool.not_false, if_true, Bool.false_eq_true, if_false, one_mul,
+    simp only [Bool.true_and, Bool.not_false, ite_true, Bool.false_eq_true, ite_false, one_mul,
       Nat.add_zero]
     have e2 : F2 = F1 := by
       show (if F1 (anc + d) then _ else F1) = F1
@@ -424,7 +424,7 @@ theorem level_phase {d ctl base cb : Nat}
     show φ _ (update F2 (anc + d) _) = _
     rw [hφ _ _ _ _ htn, e2, hφ1]
   · -- the upper half's phase
-    simp only [Bool.true_and, Bool.not_true, if_true, Bool.false_eq_true, if_false, mul_one]
+    simp only [Bool.true_and, Bool.not_true, ite_true, Bool.false_eq_true, ite_false, mul_one]
     rw [hA1, hφ1, show base + 2 ^ d + addrOf aw F d = base + (addrOf aw F d + 2 ^ d) by omega]
 
 include hRwr in
@@ -615,26 +615,26 @@ theorem split_label {D msb base cb : Nat} (Q : QGeom (dim := dim) aw anc recOf T
   unfold splitAddr
   cases hm : F msb
   · -- the lower half writes
-    have e1 : F1 = F := by show (if F msb then _ else F) = F; rw [hm, if_neg (by simp)]
+    have e1 : F1 = F := by show (if F msb then _ else F) = F; rw [hm, ite_eq_right (by simp)]
     have e3 : F3 = wr (0 + addrOf aw F D) F2 := by
       show (if F2 msb then wr (0 + addrOf aw F2 D) F2 else F2) = _
-      rw [hF2m, hm, Bool.not_false, if_pos rfl, hA]
+      rw [hF2m, hm, Bool.not_false, ite_eq_left rfl, hA]
     have e2 : F2 = update F msb true := by
       show update F1 msb (!F1 msb) = _
       rw [e1, hm]; rfl
     rw [e3, hwr_off _ _ _ htm, e2, update_eq, Bool.not_true, ← hwr_upd _ _ _ _ htm, update_idem]
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     rw [show update F msb false = F by have := update_self F msb; rwa [hm] at this]
   · -- the upper half writes
     have e1 : F1 = wr (2 ^ D + addrOf aw F D) F := by
-      show (if F msb then _ else F) = _; rw [hm, if_pos rfl]
+      show (if F msb then _ else F) = _; rw [hm, ite_eq_left rfl]
     have e3 : F3 = F2 := by
       show (if F2 msb then _ else F2) = F2
-      rw [hF2m, hm, Bool.not_true, if_neg (by simp)]
+      rw [hF2m, hm, Bool.not_true, ite_eq_right (by simp)]
     rw [e3]
     show update (update F1 msb (!F1 msb)) msb (!(update F1 msb (!F1 msb) msb)) = _
     rw [update_eq, update_idem, Bool.not_not, update_self, e1]
-    simp only [if_true]
+    simp only [ite_true]
 
 include hwr_off hφ in
 /-- the split lookup's phase on one label: the leaf's phase at the full address -/
@@ -649,12 +649,12 @@ theorem split_phase {D msb base cb : Nat} (Q : QGeom (dim := dim) aw anc recOf T
   unfold qPhase splitAddr
   rw [update_eq, hq _ _ _ htm]
   cases hm : F msb
-  · simp only [Bool.not_false, if_true, Bool.false_eq_true, if_false, one_mul]
+  · simp only [Bool.not_false, ite_true, Bool.false_eq_true, ite_false, one_mul]
     have e1 : qAct aw wr D msb (2 ^ D) F = F := by unfold qAct; rw [hm]; rfl
     rw [e1, hφ _ _ _ _ htm]
     congr 2
     exact addrOf_congr aw D (fun i hi ↦ update_neq _ _ _ _ (Q.aw_ctl i hi))
-  · simp only [Bool.not_true, if_true, Bool.false_eq_true, if_false, mul_one]
+  · simp only [Bool.not_true, ite_true, Bool.false_eq_true, ite_false, mul_one]
 
 include hleaf hleafX hwr_off hwr_upd hφ hRupd hRwr in
 /-- **The split lookup on a pair of labels**: each label takes the entry at its full address
@@ -740,12 +740,12 @@ def wordWr (b : Nat) (F : Nat → Bool) : Nat → Bool := fun w ↦
 variable {v W tB}
 
 theorem wordWr_off {b w : Nat} (F : Nat → Bool) (h : ¬ wordTgt W tB w) : wordWr v W tB b F w = F w :=
-  if_neg h
+  ite_eq_right h
 
 theorem wordWr_in {b i : Nat} (F : Nat → Bool) (hi : i < W) :
     wordWr v W tB b F (tB + i) = xor (F (tB + i)) ((v b).testBit i) := by
   unfold wordWr
-  rw [if_pos (by omega), Nat.add_sub_cancel_left]
+  rw [ite_eq_left (by omega), Nat.add_sub_cancel_left]
 
 theorem wordWr_upd {b w : Nat} (F : Nat → Bool) (u : Bool) (h : ¬ wordTgt W tB w) :
     wordWr v W tB b (update F w u) = update (wordWr v W tB b F) w u := by
@@ -753,7 +753,7 @@ theorem wordWr_upd {b w : Nat} (F : Nat → Bool) (u : Bool) (h : ¬ wordTgt W t
   unfold wordWr update
   by_cases hq : q = w
   · subst hq; simp only [wordTgt] at h; simp [h]
-  · simp only [hq, if_false]
+  · simp only [hq, ite_false]
 
 /-- the word leaf on a pair of labels -/
 theorem wordLeaf_pair {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd : tB + W ≤ dim)
@@ -769,7 +769,7 @@ theorem wordLeaf_pair {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd :
     | zero =>
         intro _
         have h0 : ∀ H : Nat → Bool, wordWr v 0 tB b H = H := fun H ↦ by
-          funext q; simp only [wordWr]; rw [if_neg (by omega)]
+          funext q; simp only [wordWr]; rw [ite_eq_right (by omega)]
         show c_eval Com.cskip _ = _
         rw [c_eval_skip, h0, h0]
         split <;> split <;> rfl
@@ -779,7 +779,7 @@ theorem wordLeaf_pair {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd :
         have hstep : ∀ H : Nat → Bool, H c = true →
             wordWr v (m + 1) tB b H = if (v b).testBit m then cxA c (tB + m) (wordWr v m tB b H)
               else wordWr v m tB b H := fun H hH ↦ by
-          have hHc : wordWr v m tB b H c = H c := if_neg (fun h ↦ hct ⟨h.1, by omega⟩)
+          have hHc : wordWr v m tB b H c = H c := ite_eq_right (fun h ↦ hct ⟨h.1, by omega⟩)
           funext q
           by_cases hq : q = tB + m
           · subst hq
@@ -788,22 +788,22 @@ theorem wordLeaf_pair {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd :
               show _ = update _ (tB + m) _ (tB + m)
               rw [update_eq, hHc, hH]
               simp only [wordWr, Nat.add_sub_cancel_left, hb]
-              rw [if_pos (by omega), if_neg (by omega)]
+              rw [ite_eq_left (by omega), ite_eq_right (by omega)]
             · next hb =>
               simp only [wordWr, Nat.add_sub_cancel_left]
-              rw [if_pos (by omega), if_neg (by omega)]
+              rw [ite_eq_left (by omega), ite_eq_right (by omega)]
               simp [hb]
           · split
             · show _ = update _ (tB + m) _ q
               rw [update_neq _ _ _ _ hq]
               simp only [wordWr]
               by_cases hr : tB ≤ q ∧ q < tB + m
-              · rw [if_pos (by omega), if_pos hr]
-              · rw [if_neg (by omega), if_neg hr]
+              · rw [ite_eq_left (by omega), ite_eq_left hr]
+              · rw [ite_eq_right (by omega), ite_eq_right hr]
             · simp only [wordWr]
               by_cases hr : tB ≤ q ∧ q < tB + m
-              · rw [if_pos (by omega), if_pos hr]
-              · rw [if_neg (by omega), if_neg hr]
+              · rw [ite_eq_left (by omega), ite_eq_left hr]
+              · rw [ite_eq_right (by omega), ite_eq_right hr]
         have hoff : ∀ H : Nat → Bool, H c = false →
             (if (v b).testBit m then cxA c (tB + m) H else H) = H := fun H hH ↦ by
           split
@@ -823,11 +823,11 @@ theorem wordLeaf_pair {c b : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd :
         rw [hcell]
         congr 1
         · cases hF : F c
-          · simp only [Bool.false_eq_true, if_false]; exact hoff F hF
-          · simp only [if_true]; exact (hstep F hF).symm
+          · simp only [Bool.false_eq_true, ite_false]; exact hoff F hF
+          · simp only [ite_true]; exact (hstep F hF).symm
         · cases hG : G c
-          · simp only [Bool.false_eq_true, if_false]; exact hoff G hG
-          · simp only [if_true]; exact (hstep G hG).symm
+          · simp only [Bool.false_eq_true, ite_false]; exact hoff G hG
+          · simp only [ite_true]; exact (hstep G hG).symm
   exact key W le_rfl
 
 theorem wordLeaf_xcov {c b w : Nat} (hc : c < dim) (hct : ¬ wordTgt W tB c) (hd : tB + W ≤ dim)

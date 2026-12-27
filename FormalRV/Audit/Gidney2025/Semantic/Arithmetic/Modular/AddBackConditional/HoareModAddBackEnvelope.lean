@@ -107,7 +107,7 @@ theorem family_vector (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
   have hs := phase_value F (context c (z, b)) (values v (z, b)) hc
   simp only [context] at ha hs
   cases post <;>
-    simp only [Bool.false_eq_true, if_false, if_true, toVec_smul, ha, hs,
+    simp only [Bool.false_eq_true, ite_false, ite_true, toVec_smul, ha, hs,
       toVec_of_isBasis _ _ _ _ _ (HoareModAddBackWriter.is_basis _), coeff, mul_one,
       smul_smul] <;> rfl
 

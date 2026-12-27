@@ -31,12 +31,12 @@ noncomputable def mask (W base stride cb : Nat) (f : Nat → Bool) : ℂ :=
 theorem mask_eq (W base stride cb : Nat) (f : Nat → Bool) :
     mask W base stride cb f = if Clean W base stride cb f then 1 else 0 := by
   by_cases h : Clean W base stride cb f
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     apply Finset.prod_eq_one
     intro k hk
     have hh := h k (Finset.mem_range.mp hk)
     simp only [hh.1, hh.2, Bool.false_eq_true, ↓reduceIte, sub_zero, mul_one]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     unfold Clean at h
     push_neg at h
     obtain ⟨k, hk, hh⟩ := h

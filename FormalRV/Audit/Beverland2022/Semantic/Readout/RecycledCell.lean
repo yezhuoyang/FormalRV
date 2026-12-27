@@ -230,7 +230,7 @@ theorem beverland_feedback_phase_fourier_bounded (u p : Nat) (hp : p < 2 ^ u) :
     omega
   have h := gradPhase_eq (u + 1) p hp'
   rw [Finset.prod_range_succ] at h
-  simp only [Nat.testBit_lt_two_pow hp, Bool.false_eq_true, if_false, mul_one] at h
+  simp only [Nat.testBit_lt_two_pow hp, Bool.false_eq_true, ite_false, mul_one] at h
   exact hrev.trans h
 
 /-- No bound on the supplied history word is needed: only its low `u` bits are read. -/

@@ -112,15 +112,15 @@ theorem wrapS_add {w t X T : Nat} (hT : T < 2 ^ (t + w)) :
   have hA : (X % 2 ^ w + T / 2 ^ t) % 2 ^ w +
       (if 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t then 2 ^ w else 0) = X % 2 ^ w + T / 2 ^ t := by
     by_cases hc : 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t
-    · rw [if_pos hc, Nat.mod_eq_sub_mod hc, Nat.mod_eq_of_lt (by omega)]; omega
-    · rw [if_neg hc, Nat.mod_eq_of_lt (by omega), Nat.add_zero]
+    · rw [ite_eq_left hc, Nat.mod_eq_sub_mod hc, Nat.mod_eq_of_lt (by omega)]; omega
+    · rw [ite_eq_right hc, Nat.mod_eq_of_lt (by omega), Nat.add_zero]
   have hm := congrArg (fun z ↦ 2 ^ t * z) hA
   simp only [Nat.mul_add] at hm
   by_cases hc : 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t
-  · rw [if_pos hc] at hm ⊢
+  · rw [ite_eq_left hc] at hm ⊢
     rw [pow_add]
     linarith
-  · rw [if_neg hc] at hm ⊢
+  · rw [ite_eq_right hc] at hm ⊢
     simp only [Nat.mul_zero, Nat.add_zero] at hm ⊢
     linarith
 
@@ -378,7 +378,7 @@ theorem card_not_digitExact {sg n kap K w rr t X : Nat} (hk : kap ≤ n) (hK : K
       K + 3 * (K * 2 ^ (n - kap)) + 2 * 2 ^ (n - rr) := by
   unfold DigitExact
   by_cases hs : sg = 0
-  · simp only [if_pos hs]
+  · simp only [ite_eq_left hs]
     have hxs := Nat.mod_lt X (show 0 < 2 ^ w by positivity)
     refine (card_le_card_of_injOn (t := (range (2 ^ n)).filter (fun W ↦ W / 2 ^ t % 2 ^ (w + rr) ∈
         Ico (2 ^ (w + rr) - 2 ^ w) (2 ^ (w + rr)))) id (fun V hV ↦ ?_)
@@ -390,7 +390,7 @@ theorem card_not_digitExact {sg n kap K w rr t X : Nat} (hk : kap ≤ n) (hK : K
         have : 2 ^ w ≤ 2 ^ (w + rr) := Nat.pow_le_pow_right (by norm_num) (by omega)
         omega, ← pow_add, show w + (n - (w + rr)) = n - rr by omega]
       omega
-  · simp only [if_neg hs]
+  · simp only [ite_eq_right hs]
     exact card_not_localSubExact hk hK htw
 
 /-! ## The complement with `K` added into the low bits -/

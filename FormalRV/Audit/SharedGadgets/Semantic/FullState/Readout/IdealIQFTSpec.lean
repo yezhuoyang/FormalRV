@@ -82,7 +82,7 @@ theorem omega_val {de : DefEnv} {fu : Nat} {cc : Ctx} (X Y N : SExpr) (x y n : N
            else Complex.exp (2 * (Real.pi : ℂ) * Complex.I
               * SExpr.evalF de fu cc ((X.mul Y).neg) / SExpr.evalF de fu cc N)) from by
       conv_lhs => rw [SExpr.evalF]]
-  rw [hN, hK, if_neg hne, ph]
+  rw [hN, hK, ite_eq_right hne, ph]
   congr 1
   push_cast
   ring

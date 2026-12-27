@@ -111,70 +111,70 @@ theorem stmtScan_of_step (M : Device) (env : String → Nat) (st : QECStmt) (s t
   | alloc r =>
       simp only [evalStmt, step] at h
       by_cases hg : canAlloc M s (evalRegion env r) = true
-      · rw [if_pos hg] at h; cases h; rfl
-      · rw [if_neg hg] at h; simp at h
+      · rw [ite_eq_left hg] at h; cases h; rfl
+      · rw [ite_eq_right hg] at h; simp at h
   | free =>
       simp only [evalStmt, step] at h
       by_cases hg : canFree s = true
-      · rw [if_pos hg] at h
+      · rw [ite_eq_left hg] at h
         cases h
         simp only [canFree, Bool.and_eq_true, Bool.not_eq_true'] at hg
         simp [stmtScan, flagsOf, hg.1]
-      · rw [if_neg hg] at h; simp at h
+      · rw [ite_eq_right hg] at h; simp at h
   | request g =>
       simp only [evalStmt, step] at h
       by_cases hg : canRequest M s (evalRegion env g) = true
-      · rw [if_pos hg] at h
+      · rw [ite_eq_left hg] at h
         cases h
         simp only [canRequest, Bool.and_eq_true, Option.isNone_iff_eq_none] at hg
         simp [stmtScan, flagsOf, hg.1.1]
-      · rw [if_neg hg] at h; simp at h
+      · rw [ite_eq_right hg] at h; simp at h
   | mergeOp tgt =>
       simp only [evalStmt, step] at h
       by_cases hg : canMerge s ((LTarget.patches tgt).map (fun e => e.eval env)) = true
-      · rw [if_pos hg] at h
+      · rw [ite_eq_left hg] at h
         cases h
         simp only [canMerge, Bool.and_eq_true, Bool.not_eq_true'] at hg
         simp [stmtScan, flagsOf, hg.1.1.1, hg.1.1.2]
-      · rw [if_neg hg] at h; simp at h
+      · rw [ite_eq_right hg] at h; simp at h
   | condMerge sel tT tE =>
       simp only [evalStmt, step] at h
       by_cases hg : canMerge s ((LTarget.patches tT ++ LTarget.patches tE).map
                                   (fun e => e.eval env)) = true
-      · rw [if_pos hg] at h
+      · rw [ite_eq_left hg] at h
         cases h
         simp only [canMerge, Bool.and_eq_true, Bool.not_eq_true'] at hg
         simp [stmtScan, flagsOf, hg.1.1.1, hg.1.1.2]
-      · rw [if_neg hg] at h; simp at h
+      · rw [ite_eq_right hg] at h; simp at h
   | mergeBatch ts =>
       simp only [evalStmt, step] at h
       by_cases hg : canMerge s ((ts.flatMap LTarget.patches).map (fun e => e.eval env)) = true
-      · rw [if_pos hg] at h
+      · rw [ite_eq_left hg] at h
         cases h
         simp only [canMerge, Bool.and_eq_true, Bool.not_eq_true'] at hg
         simp [stmtScan, flagsOf, hg.1.1.1, hg.1.1.2]
-      · rw [if_neg hg] at h; simp at h
+      · rw [ite_eq_right hg] at h; simp at h
   | extract r =>
       simp only [evalStmt, step] at h
       by_cases hg : canExtract s (r.eval env) = true
-      · rw [if_pos hg] at h
+      · rw [ite_eq_left hg] at h
         cases h
         simp only [canExtract, Bool.and_eq_true] at hg
         simp [stmtScan, flagsOf, hg.1]
-      · rw [if_neg hg] at h; simp at h
+      · rw [ite_eq_right hg] at h; simp at h
   | split =>
       simp only [evalStmt, step] at h
       by_cases hg : s.merging = true
-      · rw [if_pos hg] at h; cases h; simp [stmtScan, flagsOf, hg]
-      · rw [if_neg hg] at h; simp at h
+      · rw [ite_eq_left hg] at h; cases h; simp [stmtScan, flagsOf, hg]
+      · rw [ite_eq_right hg] at h; simp at h
   | release =>
       simp only [evalStmt, step] at h
       by_cases hg : canRelease s = true
-      · rw [if_pos hg] at h
+      · rw [ite_eq_left hg] at h
         cases h
         simp only [canRelease, Bool.and_eq_true, Bool.not_eq_true'] at hg
         simp [stmtScan, flagsOf, hg.1, hg.2]
-      · rw [if_neg hg] at h; simp at h
+      · rw [ite_eq_right hg] at h; simp at h
   | decode r =>
       simp only [evalStmt, step] at h; cases h; rfl
   | magic k c =>
@@ -251,14 +251,14 @@ theorem exec_follows_scan (M : Device) : ∀ (p : QECProg) (env : String → Nat
           rw [hscb] at hsc
           simp only [] at hsc
           by_cases hbal : ρ = σ
-          · rw [if_pos hbal] at hsc
+          · rw [ite_eq_left hbal] at hsc
             have hστ : σ = τ := by injection hsc
             subst hστ
             rw [hbal] at hscb
             refine iterate_preserves_flags M env v body σ ?_ _ _ s t hs h
             intro e x y hx hxy
             exact exec_follows_scan M body e σ σ x y hscb hx hxy
-          · rw [if_neg hbal] at hsc; simp at hsc
+          · rw [ite_eq_right hbal] at hsc; simp at hsc
 
 /-! ## §4. No leaked grant, no dangling seam. -/
 

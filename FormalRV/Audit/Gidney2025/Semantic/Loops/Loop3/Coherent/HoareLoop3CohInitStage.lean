@@ -119,7 +119,7 @@ theorem lkOut_target (v : String → Nat) (h : HoareLoop3Layout.Layout v) (aenv 
           (2 ^ (2 * v "w3")))).testBit j := by
   have hL := HoareLoop3InitCalls.lookup_layout v h
   unfold lkOut HoareLookupConsume.familyLabel
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   exact HoareLookupWriters.label_position _ hL _ _ _ j hj
 
 section chain
@@ -153,20 +153,20 @@ theorem init_labels (z d q : Nat) (hq : q < v "dim") :
       v "addrBase" + 1 * i ≠ v "addrBase" + 1 * k := by intro i k _ _ hne; omega
   -- the input label
   have l0_addr (t : Nat) (ht' : t < 2 * v "w3") : lab0 v z d (v "addrBase" + t) = false := by
-    rw [lab0_ite]; simp (disch := omega) only [if_pos, if_neg, ite_self]
+    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   have l0_ctrl (i : Nat) (hi : i < 2 * v "w3") :
       lab0 v z d (v "dlogBase" + 1 + 3 * i) = d.testBit i := by
-    rw [lab0_ite]; simp (disch := omega) only [if_pos, if_neg]
+    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1; omega
   have l0_target (j : Nat) (hj : j < v "ell" + 1) :
       lab0 v z d (v "resBase" + 1 + 3 * j) = false := by
-    rw [lab0_ite]; simp (disch := omega) only [if_pos, if_neg, ite_self]
+    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   have l0_pp (k : Nat) (hk : k < 2 ^ (2 * v "w3")) : lab0 v z d (v "ppBase" + k) = false := by
-    rw [lab0_ite]; simp (disch := omega) only [if_pos, if_neg, ite_self]
+    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   have l0_rec (k : Nat)
       (hk : k < HoareLookupWriters.records (HoareLoop3InitCalls.lookupValues v)) :
       lab0 v z d (v "cb" + k) = false := by
-    rw [lab0_ite]; simp (disch := omega) only [if_pos, if_neg, ite_self]
+    rw [lab0_ite]; simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   -- after the copy
   set X := cpMap v (lab0 v z d) with hX
   have X_off (q : Nat) (hq' : ∀ i < 2 * v "w3", q ≠ v "addrBase" + 1 * i) :
@@ -191,7 +191,7 @@ theorem init_labels (z d q : Nat) (hq : q < v "dim") :
     HoareLookupConsume.canonical_output_off _ hL _ X Xpp Xrec q hq' hp hw
   have Y_pp (k : Nat) (hk : k < 2 ^ (2 * v "w3")) : Y (v "ppBase" + k) = false := by
     rw [hY]; unfold lkOut HoareLookupConsume.familyLabel
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     exact HoareLookupWriters.label_pp _ _ _ _ k hk
   have hzero : bitWord (fun k ↦ X (v "resBase" + 1 + 3 * k)) (v "ell" + 1) = 0 := by
     apply (FormalRV.QParamSpec.Hoare.bitWord_eq_iff _ _ _ (Nat.two_pow_pos _)).mpr
@@ -221,17 +221,17 @@ theorem init_labels (z d q : Nat) (hq : q < v "dim") :
     rw [Nat.one_mul] at e
     rw [cpMap, e, Y_off _ (by omega) (Or.inl (by omega)) (fun j hj ↦ by omega),
       Y_off _ (by omega) (Or.inl (by omega)) (fun j hj ↦ by omega), X_addr t ht',
-      X_off _ (fun i hi ↦ by omega), l0_ctrl t ht', hlabR, if_neg (by omega), l0_addr t ht']
+      X_off _ (fun i hi ↦ by omega), l0_ctrl t ht', hlabR, ite_eq_right (by omega), l0_addr t ht']
     cases d.testBit t <;> rfl
   push Not at hA
   rw [cpMap, FormalRV.QParamSpec.BasisCascade.cascActS_off _ _ _ _ _ _ _
     (fun i hi ↦ by rw [Nat.one_mul]; exact hA i hi), hlabR]
   by_cases hT : ∃ j < v "ell" + 1, q = v "resBase" + 1 + 3 * j
   · obtain ⟨j, hj, rfl⟩ := hT
-    rw [Y_target j hj, if_pos ⟨by omega, by omega, by omega⟩,
+    rw [Y_target j hj, ite_eq_left ⟨by omega, by omega, by omega⟩,
       show (v "resBase" + 1 + 3 * j - (v "resBase" + 1)) / 3 = j by omega]
   push Not at hT
-  rw [if_neg (by
+  rw [ite_eq_right (by
     rintro ⟨h1, h2, h3⟩
     exact hT ((q - (v "resBase" + 1)) / 3) (by omega) (by omega))]
   by_cases hP : v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ (2 * v "w3")

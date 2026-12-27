@@ -719,8 +719,8 @@ theorem lookupVar_withVar_self (c : Ctx) (nm : String) :
   funext s
   rw [lookupVar_withVar]
   by_cases h : nm = s
-  · rw [if_pos h, h]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, h]
+  · rw [ite_eq_right h]
 
 theorem CtxAgree.withVar_self (c : Ctx) (nm : String) :
     CtxAgree (c.withVar nm (c.lookupVar nm)) c :=

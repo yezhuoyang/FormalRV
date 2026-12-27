@@ -200,12 +200,12 @@ theorem wrap_value (E p a V : Nat) (hp : p ≤ 2 ^ E) (ha : a < p) (hV : V < p) 
       Nat.mod_eq_of_lt (by omega)
     have hdiv : (a + (2 ^ (E + 1) - (p - V))) / 2 ^ E = 1 :=
       Nat.div_eq_of_lt_le (by omega) (by omega)
-    rw [e2, if_pos h, if_pos]
+    rw [e2, ite_eq_left h, ite_eq_left]
     simp [Nat.testBit, Nat.shiftRight_eq_div_pow, hdiv]
   · have e2 : (a + (2 ^ (E + 1) - (p - V))) % 2 ^ (E + 1) = a - (p - V) := by
       rw [show a + (2 ^ (E + 1) - (p - V)) = (a - (p - V)) + 2 ^ (E + 1) by omega,
         Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    rw [e2, if_neg h, if_neg]
+    rw [e2, ite_eq_right h, ite_eq_right]
     rw [Nat.testBit_eq_false_of_lt (by omega)]
     simp
 
@@ -221,9 +221,9 @@ theorem wrap_complement (p A L : Nat) (hp : 0 < p) (hA : A < p) (hL : L < p) :
   · have e1 : (p - L) % p = p - L := Nat.mod_eq_of_lt (by omega)
     rw [e1, show p - (p - L) = L by omega]
     by_cases hs : A + L < p
-    · rw [Nat.mod_eq_of_lt hs, if_neg (by omega), if_pos (by omega)]
+    · rw [Nat.mod_eq_of_lt hs, ite_eq_right (by omega), ite_eq_left (by omega)]
     · rw [show A + L = (A + L - p) + p by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega),
-        if_pos (by omega), if_neg (by omega)]
+        ite_eq_left (by omega), ite_eq_right (by omega)]
 
 #verify_clean fsum_cast
 #verify_clean inv_cancel

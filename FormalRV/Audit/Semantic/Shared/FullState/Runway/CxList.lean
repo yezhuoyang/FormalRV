@@ -23,7 +23,7 @@ theorem testBit_cxStep (s t w q : Nat) :
     (cxStep s t w).testBit q = xor (w.testBit q) (decide (q = t) && w.testBit s) := by
   unfold cxStep
   by_cases hs : w.testBit s
-  · rw [if_pos hs, Nat.testBit_xor, Nat.testBit_two_pow]
+  · rw [ite_eq_left hs, Nat.testBit_xor, Nat.testBit_two_pow]
     by_cases hq : q = t
     · subst hq; simp [hs]
     · simp [hq, Ne.symm hq]

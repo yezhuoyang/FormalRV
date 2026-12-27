@@ -50,7 +50,7 @@ noncomputable def kPair (ℓ m d j : ℕ) : ℕ :=
 theorem kPair_good (ℓ m d j : ℕ) (hj : j ∈ goodOutcomes ℓ m d) :
     EHGoodPair m ℓ d j (kPair ℓ m d j) := by
   have hex : ∃ k : ℕ, k < 2 ^ ℓ ∧ EHGoodPair m ℓ d j k := (Finset.mem_filter.mp hj).2
-  unfold kPair; rw [dif_pos hex]; exact hex.choose_spec.2
+  unfold kPair; rw [dite_eq_left hex]; exact hex.choose_spec.2
 
 /-- **The EH single-run success floor `≥ 1/8`, on the paper's probability formula. **  The
     probability of observing SOME good pair in one run is `∑_{good j} ehProb(j, k_j) ≥ 1/8`:

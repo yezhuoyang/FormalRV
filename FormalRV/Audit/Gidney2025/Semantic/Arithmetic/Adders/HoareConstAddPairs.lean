@@ -94,7 +94,7 @@ theorem canonical_mem (masked : Bool) (dim off W flag : Nat) (f : Nat → Bool) 
   refine ⟨bitWord_lt _ _, ?_, bitWord_lt _ _⟩
   cases masked
   · simp [canonical]
-  · simp only [canonical, if_true]
+  · simp only [canonical, ite_true]
     split <;> omega
 
 theorem labIn_canonical (masked : Bool) (dim off W cb flag : Nat)
@@ -107,13 +107,13 @@ theorem labIn_canonical (masked : Bool) (dim off W cb flag : Nat)
   unfold labIn canonical
   dsimp only
   by_cases hin : off ≤ w ∧ w < off + 3 * W
-  · rw [if_pos hin]
+  · rw [ite_eq_left hin]
     have hi : (w - off) / 3 < W := by omega
     by_cases h1 : (w - off) % 3 = 1
-    · rw [if_pos h1, testBit_bitWord _ _ _ hi]
+    · rw [ite_eq_left h1, testBit_bitWord _ _ _ hi]
       congr 1
       omega
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       have hm : (w - off) % 3 = 0 ∨ (w - off) % 3 = 2 := by omega
       rcases hm with hm | hm
       · have := hcell (off + 3 * ((w - off) / 3), false) (by
@@ -128,22 +128,22 @@ theorem labIn_canonical (masked : Bool) (dim off W cb flag : Nat)
           exact Or.inl ⟨(w - off) / 3, hi, Or.inr (Or.inl rfl)⟩)
         rw [show off + 3 * ((w - off) / 3) + 2 = w by omega] at this
         exact this.symm
-  rw [if_neg hin]
+  rw [ite_eq_right hin]
   by_cases hfl : masked = true ∧ w = off + flag
-  · rw [if_pos hfl]
+  · rw [ite_eq_left hfl]
     obtain ⟨hm, rfl⟩ := hfl
     subst hm
-    simp only [if_true]
+    simp only [ite_true]
     split <;> simp_all
-  rw [if_neg hfl]
+  rw [ite_eq_right hfl]
   by_cases hr : cb ≤ w ∧ w < cb + (W - 1)
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     have := hcell (cb + (w - cb), false) (by
       simp only [cells, List.mem_append, List.mem_map, List.mem_range]
       exact Or.inr ⟨w - cb, by omega, rfl⟩)
     rw [show cb + (w - cb) = w by omega] at this
     exact this.symm
-  rw [if_neg hr]
+  rw [ite_eq_right hr]
   exact testBit_bitWord _ _ _ hw
 
 /-- A family member meets the clean cells. -/
@@ -155,13 +155,13 @@ theorem labIn_cells (masked : Bool) (dim off W cb flag : Nat)
   simp only [cells, List.mem_append, List.mem_flatMap, List.mem_range, List.mem_cons,
     List.mem_singleton, List.not_mem_nil, or_false, List.mem_map] at hp
   rcases hp with ⟨i, hi, rfl | rfl⟩ | ⟨j, hj, rfl⟩
-  · unfold labIn; rw [if_pos (by omega), if_neg (by omega)]
-  · unfold labIn; rw [if_pos (by omega), if_neg (by omega)]
+  · unfold labIn; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+  · unfold labIn; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
   · unfold labIn
-    rw [if_neg (by omega), if_neg (fun hf ↦ by
+    rw [ite_eq_right (by omega), ite_eq_right (fun hf ↦ by
       obtain ⟨hm, he⟩ := hf
       have := h.flag_geometry hm
-      omega), if_pos (by omega)]
+      omega), ite_eq_left (by omega)]
 
 /-- A family member's family index reads back its own flag and data word. -/
 theorem canonical_labIn (masked : Bool) (dim off W cb flag : Nat)
@@ -173,18 +173,18 @@ theorem canonical_labIn (masked : Bool) (dim off W cb flag : Nat)
   unfold canonical
   refine Prod.ext rfl (Prod.ext ?_ ?_)
   · cases masked
-    · simp only [Bool.false_eq_true, if_false] at hs ⊢; exact hs.symm
-    · simp only [if_true] at hs ⊢
+    · simp only [Bool.false_eq_true, ite_false] at hs ⊢; exact hs.symm
+    · simp only [ite_true] at hs ⊢
       have hfl := h.flag_geometry rfl
       have hv : labIn true off W cb flag z s x (off + flag) = s.testBit 0 := by
         unfold labIn
-        rw [if_neg (by omega), if_pos ⟨rfl, rfl⟩]
+        rw [ite_eq_right (by omega), ite_eq_left ⟨rfl, rfl⟩]
       rw [hv]
       interval_cases s <;> simp
   · apply (bitWord_eq_iff _ _ _ hx).mpr
     intro j hj
     unfold labIn
-    rw [if_pos (by omega), if_pos (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega]
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), show (off + 3 * j + 1 - off) / 3 = j by omega]
 
 /-- The placed row on the pair of any two clean labels; the output labels are the member
 outputs at the labels' family indices. -/

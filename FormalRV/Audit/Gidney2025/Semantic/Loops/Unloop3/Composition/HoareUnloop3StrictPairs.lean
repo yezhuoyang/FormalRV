@@ -205,7 +205,7 @@ theorem strict_row_on_pair (F : Nat) (c : Ctx) (dim off n cb : Nat)
       rw [hoff u _ (by intro j hj; omega)]
       exact hu.2.2 k hk
   have hphase (u : Nat → Bool) : phase n true (p u) = strictPhase off n u := by
-    simp only [phase, if_true, p, pack_mod n _ _ (hal u), pack_shr n _ _ (hal u)]
+    simp only [phase, ite_true, p, pack_mod n _ _ (hal u), pack_shr n _ _ (hal u)]
     rw [comparisonPhase_complement n (a u) (b u) (hbl u)]
     rfl
   change forgetRest dim rs (c_eval (gateCom dim G)
@@ -559,11 +559,11 @@ theorem lookup2_after_flag (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
     refine Finset.sum_congr rfl (fun x _ ↦ ?_)
     rw [c_eval_smul]
     by_cases hag : lf x q0 = lg x q0
-    · simp only [w, hag, if_true]
+    · simp only [w, hag, ite_true]
     · have hz : c_eval (resetChain (v "dim") rs) (0 : DensityMat (v "dim")) = 0 := by
         simpa using forgetRest_smul (v "dim") rs 0
           (0 : DensityMat (v "dim"))
-      simp only [w, hag, if_false, zero_smul, hz, smul_zero]
+      simp only [w, hag, ite_false, zero_smul, hz, smul_zero]
   have hpos : sigma.PosSemidef := c_eval_psd_preserving _ _ (by
     rw [superOf_eq_ket]
     exact Matrix.posSemidef_self_mul_conjTranspose _)
@@ -624,8 +624,8 @@ theorem lookup2_after_flag (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout 
     intro x _ hw
     have hag : lf x q0 = lg x q0 := by
       by_contra hne
-      exact hw (if_neg hne)
-    have hcf : cf x ≠ 0 := by simpa only [w, hag, if_true] using hw
+      exact hw (ite_eq_right hne)
+    have hcf : cf x ≠ 0 := by simpa only [w, hag, ite_true] using hw
     have hrho : rho x.2.2.1 x.2.2.2 ≠ 0 := by
       intro hz
       apply hcf

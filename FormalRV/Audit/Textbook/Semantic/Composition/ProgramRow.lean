@@ -231,7 +231,7 @@ theorem shAssW_basis (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
   simp only [strideWires, List.mem_map, List.mem_range] at hw
   obtain ⟨j, _, rfl⟩ := hw
   simp only [FormalRV.QParam.Ex1.bandAssign]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 /-! # §6 The row, reduced to its per-wire release family -/
 
@@ -603,7 +603,7 @@ theorem shor_row_reduced (de : DefEnv) (F : Nat) (c : Ctx)
         (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (FormalRV.QParam.Ex1.bandAssign m bits R)) := by
       refine zeroAt_pureOf dim (rec + m + q) _ (by omega) ?_
       simp only [FormalRV.QParam.Ex1.bandAssign]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
     have hres := cz_shProgC (dim := dim) m bits N aa ainv rec G q h1
       (hloop (rec + m + q) (by omega)) C hC _ hsl
     simpa using hres
@@ -611,7 +611,7 @@ theorem shor_row_reduced (de : DefEnv) (F : Nat) (c : Ctx)
   · have hin : ZeroAt dim q (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (FormalRV.QParam.Ex1.bandAssign m bits R)) := by
       refine zeroAt_pureOf dim q _ (by omega) ?_
       simp only [FormalRV.QParam.Ex1.bandAssign]
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
     exact kz_shProgC (dim := dim) (q := q) m bits N aa ainv rec G (by omega)
       (fun w hw => by omega) (hloop q h3.1) C hC _ hin
 
@@ -858,8 +858,8 @@ theorem kf_of_straightLine {dim q W : Nat} (aenv : ArrEnv) :
              else b.toBaseCom aenv dim env off) := rfl
       rw [hlow] at hC
       by_cases hp : p.eval env aenv
-      · rw [if_pos hp] at hC hgi; exact iha hf.1 env off g hgi hwt hle C hC
-      · rw [if_neg hp] at hC hgi; exact ihb hf.2 env off g hgi hwt hle C hC
+      · rw [ite_eq_left hp] at hC hgi; exact iha hf.1 env off g hgi hwt hle C hC
+      · rw [ite_eq_right hp] at hC hgi; exact ihb hf.2 env off g hgi hwt hle C hC
   | forRange v lo hi b ih =>
       intro hfrag env off g hg hwt hle
       have hfb : straightLine b = true := by

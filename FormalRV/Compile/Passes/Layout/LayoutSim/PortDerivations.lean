@@ -94,22 +94,22 @@ theorem plookup_append (e : IdxExpr) (X : List PEntry) :
   | .bound s q :: R, p, h => by
       simp only [plookup, List.cons_append] at h ⊢
       split at h
-      · rename_i h1; rw [if_pos h1]; exact h
+      · rename_i h1; rw [ite_eq_left h1]; exact h
       · rename_i h1
-        rw [if_neg h1]
+        rw [ite_eq_right h1]
         split at h
-        · rename_i h2; rw [if_pos h2]; exact plookup_append e X R p h
+        · rename_i h2; rw [ite_eq_left h2]; exact plookup_append e X R p h
         · cases h
   | .barrier s :: R, p, h => by
       simp only [plookup, List.cons_append] at h ⊢
       split at h
-      · rename_i h1; rw [if_pos h1]; exact plookup_append e X R p h
+      · rename_i h1; rw [ite_eq_left h1]; exact plookup_append e X R p h
       · cases h
   | .frozen _ _ :: R, p, h => by simp [plookup] at h
   | .mask s :: R, p, h => by
       simp only [plookup, List.cons_append] at h ⊢
       split at h
-      · rename_i h1; rw [if_pos h1]; exact plookup_append e X R p h
+      · rename_i h1; rw [ite_eq_left h1]; exact plookup_append e X R p h
       · cases h
 
 theorem lastIf_addPorts (X : List PEntry) (last : Bool) (x : String) (a : IdxExpr)
@@ -551,41 +551,41 @@ theorem lays_pmasks {Γ Γ' : LState} {v : VProg} {q : Prog}
   | measure | measureStore => exact ⟨[], rfl, fun _ ↦ by simp [PMaskedBy]⟩
   | readout _ hfree =>
       refine ⟨[.mask _], rfl, fun env ↦ ?_⟩
-      simp only [pmasks, pmasksBy, hfree, if_true]
+      simp only [pmasks, pmasksBy, hfree, ite_true]
       exact pmaskedBy_self env _
   | readoutStore _ hfree =>
       refine ⟨[.mask _], rfl, fun env ↦ ?_⟩
-      simp only [pmasks, pmasksBy, hfree, if_true]
+      simp only [pmasks, pmasksBy, hfree, ite_true]
       exact pmaskedBy_self env _
   | fused _ _ _ _ _ _ hfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [opsFree, Bool.and_eq_true] at hfree
-      simp only [pmasks, pmasksBy, List.map_cons, List.map_nil, hfree, if_true]
+      simp only [pmasks, pmasksBy, List.map_cons, List.map_nil, hfree, ite_true]
       exact pmaskedBy_self env _
   | fusedH _ _ _ _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | hadamard _ _ _ _ _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | fusedPair _ _ _ _ _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | ccz _ _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | toffoli _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | frame => exact ⟨[], rfl, fun _ ↦ by simp [PMaskedBy]⟩
   | condFrame | condFrameSrc => exact ⟨[], rfl, fun _ ↦ by simp [PMaskedBy]⟩
@@ -608,7 +608,7 @@ theorem lays_pmasks {Γ Γ' : LState} {v : VProg} {q : Prog}
       simp only [List.mem_map, List.mem_range] at he
       obtain ⟨j, hj, rfl⟩ := he
       refine ⟨.mask (portSlot slot j), ?_, hh⟩
-      simp only [pmasks, pmasksBy, hslot, if_true, List.mem_map, List.mem_range]
+      simp only [pmasks, pmasksBy, hslot, ite_true, List.mem_map, List.mem_range]
       exact ⟨j, hj, rfl⟩
   | rotate => exact ⟨[], rfl, fun _ ↦ by simp [PMaskedBy]⟩
   | @selfCall F Γ g args δ sg ri hfind hrec hlen hargs hδ hrank hpos hmir =>

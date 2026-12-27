@@ -90,7 +90,7 @@ theorem style_controlledModAddConst_gate_carry_in_restored
         (update (cuccaro_input_F 2 false 0 x) controlIdx control) 2 = false := by
   unfold sqir_style_controlledModAddConst_gate
   by_cases hc0 : c = 0
-  · simp only [hc0, if_true, Gate.applyNat_I]
+  · simp only [hc0, ite_true, Gate.applyNat_I]
     have h_ctrl_ne_2 : controlIdx ≠ 2 := by
       rcases hcontrol_out with h | h
       · omega
@@ -98,7 +98,7 @@ theorem style_controlledModAddConst_gate_carry_in_restored
     rw [update_neq _ _ _ _ (Ne.symm h_ctrl_ne_2)]
     exact cuccaro_input_F_at_c_in 2 false 0 x
   · have hc_pos : 0 < c := Nat.pos_of_ne_zero hc0
-    simp only [hc0, if_false]
+    simp only [hc0, ite_false]
     exact style_controlledModAddConst_candidate_carry_in_restored bits N c x controlIdx control
       hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
@@ -150,8 +150,8 @@ theorem modmult_step_above_layout_false
         (modmult_input_F bits m acc) q = false := by
   apply modmult_step_at_untouched_pos bits N a j m acc q hj
   · unfold modmult_input_F
-    rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1)]
-    rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
+    rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1)]
+    rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
   · exact Or.inr (by omega)
   · omega
   · intro h_eq
@@ -193,8 +193,8 @@ theorem modmult_step_target_bit
   have hacc'_lt_N : acc' < N := by
     rw [hacc'_def]
     by_cases h : m.testBit j
-    · rw [if_pos h]; exact Nat.mod_lt _ hN_pos
-    · rw [if_neg h]; exact hacc
+    · rw [ite_eq_left h]; exact Nat.mod_lt _ hN_pos
+    · rw [ite_eq_right h]; exact hacc
   have hacc'_lt : acc' < 2^bits := Nat.lt_of_lt_of_le hacc'_lt_N hN
   have h_tgt := modmult_step_target_decode bits N a j m acc hbits hN_pos hN hN2 hj hacc
   exact cuccaro_target_val_eq_implies_bits_match bits 2 acc' _ hacc'_lt h_tgt i hi
@@ -239,8 +239,8 @@ theorem modmult_step_target_bit_qstart
   have hacc'_lt_N : acc' < N := by
     rw [hacc'_def]
     by_cases h : m.testBit j
-    · rw [if_pos h]; exact Nat.mod_lt _ hN_pos
-    · rw [if_neg h]; exact hacc
+    · rw [ite_eq_left h]; exact Nat.mod_lt _ hN_pos
+    · rw [ite_eq_right h]; exact hacc
   have hacc'_lt : acc' < 2^bits := Nat.lt_of_lt_of_le hacc'_lt_N hN
   have h_tgt := modmult_step_target_decode_qstart bits q_start N a j m acc dim flagPos
     hbits hN_pos hN hN2 hj hacc h_flag_lt_qstart h_workspace h_dim_covers_mult

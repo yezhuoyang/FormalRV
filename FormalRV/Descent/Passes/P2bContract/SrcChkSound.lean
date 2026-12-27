@@ -173,9 +173,9 @@ theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
         simp only [callOK, Bool.and_eq_true] at hc
         rw [GAt.ite_iff] at hC
         cases hp : p.eval env ae
-        · simp only [hp, Bool.false_eq_true, if_false] at hr hC
+        · simp only [hp, Bool.false_eq_true, ite_false] at hr hC
           exact ih env off b C r hc.2 hC hr
-        · simp only [hp, if_true] at hr hC
+        · simp only [hp, ite_true] at hr hC
           exact ih env off a C r hc.1 hC hr
     | forRange v lo hi b =>
         simp only [srcChk] at hr

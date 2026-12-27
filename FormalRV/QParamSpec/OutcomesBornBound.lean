@@ -156,8 +156,8 @@ theorem specOutcomes_prPred_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) 
     refine Finset.sum_congr rfl ?_
     intro v _
     by_cases hv : SProp'.holds de F { c with regs := fun k => Nat.testBit v k } pr
-    · rw [if_pos hv, if_pos hv]
-    · rw [if_neg hv, if_neg hv]; simp
+    · rw [ite_eq_left hv, ite_eq_left hv]
+    · rw [ite_eq_right hv, ite_eq_right hv]; simp
   rw [hE]
   refine le_trans hmass ?_
   -- (2) the mass on `S` is at most the filtered sum over the whole range
@@ -166,13 +166,13 @@ theorem specOutcomes_prPred_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) 
                   then eventReads de F c dim pr rho e else 0) := by
     refine Finset.sum_congr rfl ?_
     intro e he
-    rw [if_pos (hgood e he)]
+    rw [ite_eq_left (hgood e he)]
   rw [hS]
   refine Finset.sum_le_sum_of_subset_of_nonneg hSsub ?_
   intro v hv _
   by_cases hp : SProp'.holds de F { c with regs := fun k => Nat.testBit v k } pr
-  · rw [if_pos hp]; exact hnn v hv
-  · rw [if_neg hp]
+  · rw [ite_eq_left hp]; exact hnn v hv
+  · rw [ite_eq_right hp]
 
 /-! ## §4  The `≥`-shape rule, at the row level
 

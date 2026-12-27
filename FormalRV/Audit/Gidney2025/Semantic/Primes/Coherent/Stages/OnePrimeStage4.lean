@@ -56,7 +56,7 @@ theorem lab0_spect4 (w : String → Nat) (z a r q : Nat) (hq : Spect4 w q) :
     lab0 w (zr w z) a r q = z.testBit q := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hq
   unfold lab0 zr
-  rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7, if_neg h8]
+  rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7, ite_eq_right h8]
 
 theorem lab0_reg4 (w : String → Nat) (z z' a r q : Nat) (hq : ¬ Spect4 w q) :
     lab0 w (zr w z) a r q = lab0 w (zr w z') a r q := by

@@ -115,11 +115,11 @@ theorem copied_address (W w m eb ab dim j : Nat)
   obtain ⟨_, _, _, hdisj⟩ := copied_control_bounds W w m eb ab dim j hW hj hsep hfit
   intro k hk
   by_cases hkn : k < min w (m - j * w)
-  · rw [if_pos hkn]
+  · rw [ite_eq_left hkn]
     have ha := cascActS_at (eb + j * w) 1 ab 1 f (min w (m - j * w)) k hkn
       (by simpa using hdisj) (by intros; simp_all)
     simpa [hz k hk] using ha
-  · rw [if_neg hkn, cascActS_off]
+  · rw [ite_eq_right hkn, cascActS_off]
     · exact hz k hk
     · intro i hi
       simp only [Nat.one_mul]

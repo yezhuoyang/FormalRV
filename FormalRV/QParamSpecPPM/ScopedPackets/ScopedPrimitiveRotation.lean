@@ -50,7 +50,7 @@ theorem nextBase_eval (base : GExpr) (r : RotSym) (env : VarEnv) (ae : ArrEnv) :
   unfold nextBase preparationCount
   split
   · exact next_eval base env ae
-  · cases r.neg <;> simp only [Bool.false_eq_true, if_false, if_true, next_eval]
+  · cases r.neg <;> simp only [Bool.false_eq_true, ite_false, ite_true, next_eval]
   · exact (Nat.add_zero _).symm
 
 /-- The raw conservative reservation and the scoper's preparation count are
@@ -63,13 +63,13 @@ theorem inline (gs : PPMGadgetEnv) (fuel : Nat) (base rawSite : GExpr) (am : AMa
   have hd : PrimitiveRotation.depth r = 0 ∨ PrimitiveRotation.depth r = 1 ∨
       PrimitiveRotation.depth r = 2 ∨ PrimitiveRotation.depth r = 3 := by omega
   rcases hd with hd | hd | hd | hd
-  · simp only [rotToPPM, hc, if_true, show r.exp.eval [] [] = 0 from hd,
+  · simp only [rotToPPM, hc, ite_true, show r.exp.eval [] [] = 0 from hd,
       output, nextBase, nextMap, hd, inlineAt, Option.pure_def]
-  · simpa only [rotToPPM, hc, if_true, show r.exp.eval [] [] = 1 from hd,
+  · simpa only [rotToPPM, hc, ite_true, show r.exp.eval [] [] = 1 from hd,
       output, nextBase, nextMap, hd] using frame_inline gs (fuel + 15) base am r.axis hq
-  · simpa only [rotToPPM, hc, if_true, show r.exp.eval [] [] = 2 from hd,
+  · simpa only [rotToPPM, hc, ite_true, show r.exp.eval [] [] = 2 from hd,
       output, nextBase, nextMap, hd] using quarter_inline gs fuel base rawSite am 0 1 r hq
-  · simpa only [rotToPPM, hc, if_true, show r.exp.eval [] [] = 3 from hd,
+  · simpa only [rotToPPM, hc, ite_true, show r.exp.eval [] [] = 3 from hd,
       output, nextBase, nextMap, hd] using injection_inline gs fuel base rawSite
         (.add rawSite (.lit 1)) (.add rawSite (.lit 2)) am r hq
 
@@ -88,7 +88,7 @@ theorem allocated (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
       AllocatedAs.nop cfg st ae dim env
   · have ha := GenericFrameCapsule.depth_one_allocated cfg st ae dim env site r hc hd
     simpa only [output, PrimitiveRotation.command, PrimitiveRotation.after, hd,
-      rotToPPM, hc, if_true, show r.exp.eval [] [] = 1 from hd] using ha
+      rotToPPM, hc, ite_true, show r.exp.eval [] [] = 1 from hd] using ha
   · have ha := GenericRotationAllocation.quarter_signed_allocated cfg st ae dim env base 0 1 r
       (by decide)
     have hq := PrimitiveRelocation.quarter cfg cfg st st ae ae dim env env base site r r

@@ -161,7 +161,7 @@ theorem scalar_guard_of_top (F : Nat) (c cc : Ctx) (v : String → Nat)
     wc, qc, wwc, zc, rc, pwc, fwc, powV cc (modValues v) hcc, evalF_add_any, evalF_mul_any,
     evalF_var_any, evalF_lit_any, hcc, ← Nat.cast_add, ← Nat.cast_mul, toI_natCast]
   simp (disch := decide) only [modValues, registerWidth, zoneStop, recordStop,
-    if_pos, if_neg] at *
+    ite_eq_left, ite_eq_right] at *
   rw [Nat.mul_comm (v "gSep")]
   norm_cast
   repeat' constructor

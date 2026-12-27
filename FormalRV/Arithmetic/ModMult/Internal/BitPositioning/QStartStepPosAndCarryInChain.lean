@@ -88,8 +88,8 @@ theorem modmult_step_above_layout_false_qstart
         (mult_input_F_qstart bits q_start m acc) q = false := by
   apply modmult_step_at_untouched_pos_qstart bits q_start N a j flagPos m acc q hj
   · unfold mult_input_F_qstart
-    rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1)]
-    rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
+    rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1)]
+    rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
   · exact Or.inr (by omega)
   · intro heq; omega
   · intro h_eq
@@ -183,11 +183,11 @@ theorem style_controlledModAddConst_gate_carry_in_restored_qstart
     · omega
     · omega
   by_cases hc0 : c = 0
-  · simp only [hc0, if_true, Gate.applyNat_I]
+  · simp only [hc0, ite_true, Gate.applyNat_I]
     rw [update_neq _ _ _ _ (Ne.symm h_ctrl_ne_qs)]
     exact cuccaro_input_F_at_c_in q_start false 0 x
   · have hc_pos : 0 < c := Nat.pos_of_ne_zero hc0
-    simp only [hc0, if_false]
+    simp only [hc0, ite_false]
     exact style_controlledModAddConst_candidate_carry_in_restored_qstart bits q_start N c x
       controlIdx flagPos control hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hflag_out
       hcontrol_ne_flag
@@ -216,7 +216,7 @@ theorem style_controlledModAddConst_gate_commute_install_qstart
               else update (install_mult_bits_skip_j_qstart bits q_start m j k f)
                           (mult_control_idx_qstart bits q_start k) (m.testBit k))
             = install_mult_bits_skip_j_qstart bits q_start m j k f
-        rw [if_pos h_kj]
+        rw [ite_eq_left h_kj]
       have h_rhs_eq : install_mult_bits_skip_j_qstart bits q_start m j (k+1)
                       (Gate.applyNat (sqir_style_controlledModAddConst_gate bits q_start N c
                         (mult_control_idx_qstart bits q_start j) flagPos) f)
@@ -231,7 +231,7 @@ theorem style_controlledModAddConst_gate_commute_install_qstart
                           (mult_control_idx_qstart bits q_start k) (m.testBit k))
             = install_mult_bits_skip_j_qstart bits q_start m j k
               (Gate.applyNat _ f)
-        rw [if_pos h_kj]
+        rw [ite_eq_left h_kj]
       rw [h_lhs_eq, h_rhs_eq]
       exact ih
     · have h_out : mult_control_idx_qstart bits q_start k < q_start
@@ -251,7 +251,7 @@ theorem style_controlledModAddConst_gate_commute_install_qstart
                           (mult_control_idx_qstart bits q_start k) (m.testBit k))
             = update (install_mult_bits_skip_j_qstart bits q_start m j k f)
                 (mult_control_idx_qstart bits q_start k) (m.testBit k)
-        rw [if_neg h_kj]
+        rw [ite_eq_right h_kj]
       have h_rhs_eq : install_mult_bits_skip_j_qstart bits q_start m j (k+1)
                       (Gate.applyNat (sqir_style_controlledModAddConst_gate bits q_start N c
                         (mult_control_idx_qstart bits q_start j) flagPos) f)
@@ -265,7 +265,7 @@ theorem style_controlledModAddConst_gate_commute_install_qstart
                           (mult_control_idx_qstart bits q_start k) (m.testBit k))
             = update (install_mult_bits_skip_j_qstart bits q_start m j k (Gate.applyNat _ f))
                 (mult_control_idx_qstart bits q_start k) (m.testBit k)
-        rw [if_neg h_kj]
+        rw [ite_eq_right h_kj]
       rw [h_lhs_eq, h_rhs_eq]
       rw [style_controlledModAddConst_gate_commute_update_outside_fun_qstart bits q_start N c
             (mult_control_idx_qstart bits q_start j) flagPos

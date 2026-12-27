@@ -53,8 +53,8 @@ theorem bv_prZ0N {bits cm pb ob add : Nat} (hb : 0 < bits) (hpo : pb + (bits + c
   split_ifs with hq
   · rw [Nat.zero_testBit]
     unfold prepZeroN
-    rw [testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg (by omega), testBit_setRegN,
-      if_pos hq, Nat.zero_testBit]
+    rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega), testBit_setRegN,
+      ite_eq_left hq, Nat.zero_testBit]
   · rfl
 
 /-- **At one piece the runway preparation's branches are the coset branches** `k + j·N`. -/

@@ -407,7 +407,7 @@ theorem get_append_of_not_mem (β E : VarEnv) (s : String) (h : s ∉ β.map Pro
   | nil => rfl
   | cons p t ih =>
       have hp : p.1 ≠ s := fun e => h (by simp [e])
-      rw [List.cons_append, get_cons, if_neg hp]
+      rw [List.cons_append, get_cons, ite_eq_right hp]
       exact ih (fun hm => h (List.mem_cons_of_mem _ hm))
 
 theorem eval_var_litS (a : ArrEnv) (β : List (String × Nat)) (E : VarEnv) (s : String) :
@@ -419,7 +419,7 @@ theorem eval_var_litS (a : ArrEnv) (β : List (String × Nat)) (E : VarEnv) (s :
       · subst hp
         simp [litS, NExpr.subst, NExpr.eval, List.cons_append, get_cons]
       · have hb : (p.1 == s) = false := by simpa using hp
-        rw [List.cons_append, get_cons, if_neg hp, ← ih]
+        rw [List.cons_append, get_cons, ite_eq_right hp, ← ih]
         simp [litS, NExpr.subst, List.find?_cons, hb]
 
 theorem eval_litS (a : ArrEnv) (β : List (String × Nat)) (E : VarEnv) :
@@ -458,15 +458,15 @@ theorem get_bind_swap (β : List (String × Nat)) (E : VarEnv) (v : String) (x :
       have := (List.mem_filter.mp hp).2
       simp [hpv] at this), get_cons, get_cons]
     simp
-  · rw [get_cons, if_neg hs]
+  · rw [get_cons, ite_eq_right hs]
     induction β with
-    | nil => rw [List.nil_append, List.filter_nil, List.nil_append, get_cons, if_neg hs]
+    | nil => rw [List.nil_append, List.filter_nil, List.nil_append, get_cons, ite_eq_right hs]
     | cons p t ih =>
         by_cases hpv : p.1 = v
         · have hf : (p :: t).filter (fun p => p.1 != v) = t.filter (fun p => p.1 != v) := by
             simp [List.filter_cons, hpv]
           have hps : p.1 ≠ s := fun e => hs (hpv ▸ e)
-          rw [hf, ih, List.cons_append, get_cons, if_neg hps]
+          rw [hf, ih, List.cons_append, get_cons, ite_eq_right hps]
         · have hf : (p :: t).filter (fun p => p.1 != v) = p :: t.filter (fun p => p.1 != v) := by
             simp [List.filter_cons, hpv]
           rw [hf, List.cons_append, List.cons_append, get_cons, get_cons, ih]
@@ -481,7 +481,7 @@ theorem get_filter_ne (β : List (String × Nat)) (E : VarEnv) (v s : String) (h
       · have hf : (p :: t).filter (fun p => p.1 != v) = t.filter (fun p => p.1 != v) := by
           simp [hpv]
         have hps : p.1 ≠ s := fun e => hs (by rw [← e]; exact hpv)
-        rw [hf, ih, List.cons_append, get_cons, if_neg hps]
+        rw [hf, ih, List.cons_append, get_cons, ite_eq_right hps]
       · have hf : (p :: t).filter (fun p => p.1 != v) = p :: t.filter (fun p => p.1 != v) := by
           simp [hpv]
         rw [hf, List.cons_append, List.cons_append, get_cons, get_cons, ih]

@@ -137,7 +137,7 @@ theorem windowBound_ge (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : Nat) (δ
   have hv : ∀ s x, s ≠ "rv_i" → s ≠ "rv_m" → c.lookupVar s = x → ci.lookupVar s = x := by
     intro s x h1 h2 h
     simp only [ci, cm, lookupVar_withVar]
-    rw [if_neg (Ne.symm h1), if_neg (Ne.symm h2), h]
+    rw [ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), h]
   have hi : ci.lookupVar "rv_i" = ((i : ℕ) : ℂ) := by simp [ci, lookupVar_withVar]
   have hm : ci.lookupVar "rv_m" = ((m : ℕ) : ℂ) := by simp [ci, cm, lookupVar_withVar]
   have hwe_i := hv "wExp" _ (by decide) (by decide) hwe
@@ -224,7 +224,7 @@ theorem windowBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : N
   have hv : ∀ s x, s ≠ "rv_i" → s ≠ "rv_m" → c.lookupVar s = x → ci.lookupVar s = x := by
     intro s x h1 h2 h
     simp only [ci, cm, lookupVar_withVar]
-    rw [if_neg (Ne.symm h1), if_neg (Ne.symm h2), h]
+    rw [ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), h]
   have hi : ci.lookupVar "rv_i" = ((i : ℕ) : ℂ) := by simp [ci, lookupVar_withVar]
   have hm : ci.lookupVar "rv_m" = ((m : ℕ) : ℂ) := by simp [ci, cm, lookupVar_withVar]
   have hwe_i := hv "wExp" _ (by decide) (by decide) hwe
@@ -248,7 +248,7 @@ theorem windowBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nm we na : N
   have hvu : ∀ s x, s ≠ "rv_u" → ci.lookupVar s = x → cu.lookupVar s = x := by
     intro s x h1 h
     simp only [cu, lookupVar_withVar]
-    rw [if_neg (Ne.symm h1), h]
+    rw [ite_eq_right (Ne.symm h1), h]
   have hu' : cu.lookupVar "rv_u" = ((u : ℕ) : ℂ) := by simp [cu, lookupVar_withVar]
   have hmw' : SExpr.evalF de fuel cu (.mul (.var "rv_m") (.var "wExp")) = ((m * we : ℕ) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (by rw [evalF_var_any, hvu _ _ (by decide) hm])

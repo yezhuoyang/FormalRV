@@ -112,7 +112,7 @@ theorem branch_sum {ι : Type*} [Fintype ι] (negative : Bool) (A B C : Density 
     (branch negative A B C first second ⟨∑ i, inputs i, initial⟩ a b).quantum =
       ∑ i, (branch negative A B C first second ⟨inputs i, initial⟩ a b).quantum := by
   cases negative <;> cases a <;> cases b <;>
-    simp only [branch, gate, measuredState, Bool.false_eq_true, if_false, if_true,
+    simp only [branch, gate, measuredState, Bool.false_eq_true, ite_false, ite_true,
       Matrix.mul_sum, Matrix.sum_mul]
 
 #verify_clean expansion

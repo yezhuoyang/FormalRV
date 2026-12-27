@@ -115,12 +115,12 @@ theorem resetAt_outerOf (dim w : Nat) (hw : w < dim) (f g : Nat → Bool) (hfg :
       (if b then update a w (!b) else a) = update a w false := by
     intro a b hab
     cases b
-    · simp only [Bool.false_eq_true, if_false]
+    · simp only [Bool.false_eq_true, ite_false]
       rw [← hab]
       exact (update_self a w).symm
     · rfl
   show c_eval (writeCell dim w w) (outerOf dim f g) = _
-  rw [writeCell_pair_channel dim w w hw hw, hfg, if_pos rfl, one_smul, key f (g w) hfg,
+  rw [writeCell_pair_channel dim w w hw hw, hfg, ite_eq_left rfl, one_smul, key f (g w) hfg,
     key g (g w) rfl]
 
 theorem forgetRest_outerOf_clean (dim : Nat) : ∀ (rs : List Nat) (f g : Nat → Bool),

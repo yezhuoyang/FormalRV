@@ -169,7 +169,7 @@ theorem reenter_records (env : Environment) (effects : Flags)
         have same := congrFun (keeps.records reg written) index
         cases found : RecordLedger.latest reg index (SymbolicRecordLookup.history env actual) with
         | none => simp
-        | some pair => simpa only [written, Bool.false_eq_true, if_false, found,
+        | some pair => simpa only [written, Bool.false_eq_true, ite_false, found,
             Option.orElse_some] using same.trans old
 
 theorem preserved_records (env : Environment) (effects : Flags)

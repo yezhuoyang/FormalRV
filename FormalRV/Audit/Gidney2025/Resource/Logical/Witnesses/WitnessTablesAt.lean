@@ -129,22 +129,22 @@ theorem f3b1_lt (i idx a : Nat) : f3b1 i idx a < pAtN i := by
 
 theorem f3b_c1 (i idx a : Nat) : f3b i (2 * idx + 1) a = f3b1 i idx a := by
   unfold f3b
-  rw [if_pos (show (2 * idx + 1) % 2 = 1 by omega), show (2 * idx + 1) / 2 = idx by omega]
+  rw [ite_eq_left (show (2 * idx + 1) % 2 = 1 by omega), show (2 * idx + 1) / 2 = idx by omega]
 
 theorem f3b_c0 (i idx a : Nat) :
     f3b i (2 * idx) a = (2 ^ 17 - (pAtN i - f3b1 i idx a)) % 2 ^ 17 := by
   unfold f3b
-  rw [if_neg (show ¬ (2 * idx % 2 = 1) by omega), show 2 * idx / 2 = idx by omega]
+  rw [ite_eq_right (show ¬ (2 * idx % 2 = 1) by omega), show 2 * idx / 2 = idx by omega]
 
 theorem f3b1_lo (i t r a : Nat) (hr : r < 8) : f3b1 i (t * 16 + r) a = v3inv i t r a := by
   unfold f3b1
-  rw [if_pos (show (t * 16 + r) % 16 < 8 by omega), show (t * 16 + r) / 16 = t by omega,
+  rw [ite_eq_left (show (t * 16 + r) % 16 < 8 by omega), show (t * 16 + r) / 16 = t by omega,
     show (t * 16 + r) % 16 = r by omega]
 
 theorem f3b1_hi (i t r a : Nat) (hr : r < 8) :
     f3b1 i (t * 16 + 8 + r) a = (pAtN i - v3a i t r a) % pAtN i := by
   unfold f3b1
-  rw [if_neg (show ¬ ((t * 16 + 8 + r) % 16 < 8) by omega),
+  rw [ite_eq_right (show ¬ ((t * 16 + 8 + r) % 16 < 8) by omega),
     show (t * 16 + 8 + r) / 16 = t by omega, show (t * 16 + 8 + r) % 16 - 8 = r by omega]
 
 /-! ## §2  The tables -/
@@ -173,7 +173,7 @@ theorem tanfW_at (i r : Nat) (hr : r < 8192) : tanfW (i * 8192 + r) = tanfAt i r
 
 theorem tanfAt_L1 (i r : Nat) (h : r < 8) :
     tanfAt i r = anfTab 2 21 (f1 i (r / 4)) (r % 4) := by
-  unfold tanfAt; rw [if_pos h]
+  unfold tanfAt; rw [ite_eq_left h]
 
 theorem tanfAt_L3c (i r : Nat) (h1 : 1024 ≤ r) (h2 : r < 1040) :
     tanfAt i r = anfTab 4 17 (f3c i) (r - 1024) := by
@@ -234,10 +234,10 @@ theorem tab_L4 (i q : Nat) (h : q < 18) :
     show (7168 + q * 4 + s - 7168) % 4 = s by omega]
 
 theorem hOfW_lo (base : Nat) (h : base % 8192 < 7168) : 2 ^ hOfW base = 4 := by
-  unfold hOfW; rw [if_neg (show ¬ (7168 ≤ base % 8192) by omega)]; rfl
+  unfold hOfW; rw [ite_eq_right (show ¬ (7168 ≤ base % 8192) by omega)]; rfl
 
 theorem hOfW_hi (base : Nat) (h : 7168 ≤ base % 8192) : 2 ^ hOfW base = 2 := by
-  unfold hOfW; rw [if_pos h]; rfl
+  unfold hOfW; rw [ite_eq_left h]; rfl
 
 /-! ## §3  The evaluator and the value lemmas at fuel `F + 400` -/
 
@@ -859,7 +859,7 @@ theorem cL4a_holds (F i : Nat) :
         (fun f => by ev) (fun f => by ev))
       (by norm_num) (by norm_num) (by omega)
   · unfold f4
-    rw [if_pos (show 2 * j % 2 = 0 by omega), show 2 * j / 2 = j by omega, Nat.mod_mod]
+    rw [ite_eq_left (show 2 * j % 2 = 0 by omega), show 2 * j / 2 = j by omega, Nat.mod_mod]
 
 theorem cL4b_holds (F i : Nat) :
     SProp'.holds gDefs (F + 400) ((Γ0).withVar "i" (i : ℂ)) cL4b := by
@@ -877,7 +877,7 @@ theorem cL4b_holds (F i : Nat) :
         (fun f => by ev) (fun f => by ev))
       (by norm_num) (by norm_num) (by omega)
   · unfold f4
-    rw [if_neg (show ¬ ((2 * j + 1) % 2 = 0) by omega), show (2 * j + 1) / 2 = j by omega]
+    rw [ite_eq_right (show ¬ ((2 * j + 1) % 2 = 0) by omega), show (2 * j + 1) / 2 = j by omega]
     have hm : (730295 - wc4 i j a) % 730295 < 730295 :=
       Nat.mod_lt _ (by norm_num)
     apply Nat.mod_eq_of_lt

@@ -41,9 +41,9 @@ theorem input_future_zero (q : Nat) (hq : v "cb" ≤ q) (hd : q < v "dim") :
   have h1 : ¬ onRail (v "accBase") 1 (v "f" + 1) q := by unfold onRail; omega
   have h2 : ¬ onRail (v "accBase") 2 (v "f" + 2) q := by unfold onRail; omega
   have h3 : ¬ onRail (v "resBase") 1 (v "W4" * v "w4") q := by unfold onRail; omega
-  simp only [lab0, if_neg h0, if_neg h1, if_neg h2, if_neg h3,
-    if_neg (show ¬ (v "addrBase" ≤ q ∧ q < v "addrBase" + v "w4") by omega),
-    if_neg (show ¬ (v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ v "w4") by omega)]
+  simp only [lab0, ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
+    ite_eq_right (show ¬ (v "addrBase" ≤ q ∧ q < v "addrBase" + v "w4") by omega),
+    ite_eq_right (show ¬ (v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ v "w4") by omega)]
   split
   · rfl
   · exact hsp q hq hd
@@ -57,9 +57,9 @@ theorem g11_future_zero (q : Nat) (hq : relBase v ≤ q) (hd : q < v "dim") :
   rw [← g16_off v tanf sp a r h m1 m m2 q hm (fun i hi ↦ by omega),
     g16_outLabel v h tanf sp a r m1 m m2 hm q hd]
   simp only [outLabel,
-    if_neg (show ¬ (mx1Base v ≤ q ∧ q < HoareLoop4AdderReadout.nextBase v) by omega),
-    if_neg (show q ≠ fixSlot v by omega),
-    if_neg (show ¬ (mx2Base v ≤ q ∧ q < relBase v) by omega)]
+    ite_eq_right (show ¬ (mx1Base v ≤ q ∧ q < HoareLoop4AdderReadout.nextBase v) by omega),
+    ite_eq_right (show q ≠ fixSlot v by omega),
+    ite_eq_right (show ¬ (mx2Base v ≤ q ∧ q < relBase v) by omega)]
   exact input_future_zero v h sp _ r hsp q (by omega) hd
 
 theorem g13_future_zero (q : Nat) (hq : relBase v ≤ q) (hd : q < v "dim") :

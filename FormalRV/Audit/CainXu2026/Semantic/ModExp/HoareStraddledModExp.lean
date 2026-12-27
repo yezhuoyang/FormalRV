@@ -171,7 +171,7 @@ theorem two_pass_residue_endF {α : Type*}
     (passResidue we wm N es targetBase (fun k ↦ ((2 * m + 1) * windows + k) * tSize)
       T bgSecond residue windows = fun _ ↦ 0) := by
   constructor
-  · simpa only [if_true, zero_add] using
+  · simpa only [ite_true, zero_add] using
       passResidue_endF bits cm N we wm m 0 windows tSize es sourceBase f fi T
         bgFirst (fun _ ↦ 0) exponent residue firstSeed hbits he hr hjFirst hcap hcover hts
         hEFirst hSFirst (htable 0 (by omega))
@@ -180,7 +180,7 @@ theorem two_pass_residue_endF {α : Type*}
       hbits he (fun _ ↦ Nat.mod_lt _ hN) hjSecond hcap hcover hts hESecond hSSecond
       (htable 1 (by omega))]
     funext a
-    simp only [Nat.one_ne_zero, if_false]
+    simp only [Nat.one_ne_zero, ite_false]
     exact second_pass_clearsF N (f (exponent a)) (fi (exponent a)) (residue a) (hlt _) (hinv _)
 
 /-- the two passes have at most four endpoint discrepancies per window and label -/

@@ -68,13 +68,13 @@ variable {code : CodeBlock}
 theorem groundWord_data {dc lw k : Nat} {f : GroundFactor} (hf : f.1 ≠ "LogicalAncilla") :
     groundWord dc lw k f = if f.2.1 * k + f.2.2.1 < lw ∧ f.2.1 * k + f.2.2.1 < dc then
       some (f.2.2.2, f.2.1 * k + f.2.2.1) else none := by
-  simp only [groundWord, if_neg hf]
+  simp only [groundWord, ite_eq_right hf]
 
 /-- Without room past the data wires, no logical-ancilla factor names a wire. -/
 theorem groundWord_anc_none {dc lw k : Nat} (hdl : lw ≤ dc) {f : GroundFactor}
     (hf : f.1 = "LogicalAncilla") : groundWord dc lw k f = none := by
-  simp only [groundWord, if_pos hf, ancWire]
-  rw [if_neg (by omega)]
+  simp only [groundWord, ite_eq_left hf, ancWire]
+  rw [ite_eq_right (by omega)]
 
 /-- Each factor of a valid target: its representative intertwines its logical word. -/
 theorem factors_intertwine (c : CertifiedCodeBlock.Certificate code) :
@@ -259,14 +259,14 @@ theorem groundWord_norm {cd ca : Nat} {f : GroundFactor} {w : Word}
   rw [groundWord_data hne]
   obtain ⟨fam, blk, j, kind⟩ := f
   by_cases hfam : fam = "LogicalAncilla"
-  · simp only [groundWord, hfam, if_true, ancWire] at h
+  · simp only [groundWord, hfam, ite_true, ancWire] at h
     split at h
     · rename_i hlt
       simp only [Option.some.injEq] at h
       subst h
-      simp only [normF, hfam, if_true]
+      simp only [normF, hfam, ite_true]
       have heq : (cd + blk) * code.k + j = code.k * cd + blk * code.k + j := by ring
-      rw [heq, if_pos ⟨hlt, hlt⟩]
+      rw [heq, ite_eq_left ⟨hlt, hlt⟩]
     · cases h
   · rw [groundWord_data hfam] at h
     simp only at h
@@ -274,9 +274,9 @@ theorem groundWord_norm {cd ca : Nat} {f : GroundFactor} {w : Word}
     · rename_i hlt
       simp only [Option.some.injEq] at h
       subst h
-      simp only [normF, hfam, if_false]
+      simp only [normF, hfam, ite_false]
       have : code.k * cd ≤ code.k * (cd + ca) := Nat.mul_le_mul_left _ (by omega)
-      rw [if_pos ⟨hlt.1, by omega⟩]
+      rw [ite_eq_left ⟨hlt.1, by omega⟩]
     · cases h
 
 theorem groundWords_norm {cd ca : Nat} :

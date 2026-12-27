@@ -38,7 +38,7 @@ theorem target_density (F : Nat) (c : Ctx) (v : String → Nat)
   change ((1 / 2 : ℝ) : ℂ) • PreparedState gDefs (F + 1) c (v "dim")
     { ket := family true } = _
   rw [HoareModAddBackEnvelope.family_density true F c v hv h]
-  simp only [if_true, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
+  simp only [ite_true, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
 
 theorem prepared_selected (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ))
@@ -63,7 +63,7 @@ theorem prepared_selected (F : Nat) (c : Ctx) (v : String → Nat)
     funext i
     simp [coeff]
   rw [ha]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   rw [HoareModAddBackChannel.command_selected (F + 1) (v "dim") (v "base") (v "bits")
     (v "p") (v "cb") (v "rOff") c h (indices (v "dim") (v "bits"))
     (amplitude c (v "dim")) Prod.snd (fun i ↦ label (v "base") (v "bits") (v "cb")

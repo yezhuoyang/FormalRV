@@ -72,9 +72,9 @@ theorem hsDigit_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
   rw [exec_ite, hp]
   unfold hsR hsVal
   by_cases hd0 : d = 0
-  · rw [if_neg (by simp [hd0]), if_pos hd0, if_pos hd0, exec_skip]
+  · rw [ite_eq_right (by simp [hd0]), ite_eq_left hd0, ite_eq_left hd0, exec_skip]
     exact Rel.skip tape hs (by rw [seg_zero]; exact seg_self hH)
-  · rw [if_pos (by simp [hd0]), if_neg hd0, if_neg hd0]
+  · rw [ite_eq_left (by simp [hd0]), ite_eq_right hd0, ite_eq_right hd0]
     have lay' : SliceLay d hw (hw - 1) (hw - d) (hw - 1) (sB + n - d) hB cB zB cb dim := by
       rw [show sB + n - d = sB + (n - d) by omega]
       exact (lay.slice (a := n - d) (sw' := d) (by omega)).sub (t := 0) (n' := hw)
@@ -613,7 +613,7 @@ theorem g_inv (sg gw hw d H G : Nat) (hd : hw + d ≤ gw) :
       accVal sg hw (gw - d - hw) H (G >>> d) % 2 ^ (hw + (gw - d - hw)) :=
     mod_eq_of_testBit fun j hj ↦ by
       unfold gVal
-      rw [Nat.testBit_shiftRight, testBit_setRegN, if_pos ⟨by omega, by omega⟩,
+      rw [Nat.testBit_shiftRight, testBit_setRegN, ite_eq_left ⟨by omega, by omega⟩,
         Nat.add_sub_cancel_left]
   have hacc := (acc_congr (sg := 1 - sg) (w := hw) (rr := gw - d - hw) (X := H) hwin).trans
     (acc_inv sg hw (gw - d - hw) H (G >>> d))
@@ -623,7 +623,7 @@ theorem g_inv (sg gw hw d H G : Nat) (hd : hw + d ≤ gw) :
   · rw [testBit_of_mod_eq hacc (by omega), Nat.testBit_shiftRight]
     congr 1
     omega
-  · rw [gVal, testBit_setRegN, if_neg hc]
+  · rw [gVal, testBit_setRegN, ite_eq_right hc]
 
 /-- **The uncompute restores `G`**, modulo `2^gw`. -/
 theorem g_roundtrip (sg t : Nat → Nat) (gw hw H G : Nat) (hd : ∀ k < 5, hw + t k ≤ gw) :

@@ -136,7 +136,7 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
   rw [FormalRV.QParam.elab_ite]
   -- THE COMPILE-TIME BRANCH.  At `n = 2` the chain, the ancillas and the `.inv` all vanish.
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
-  · rw [if_pos hb]
+  · rw [ite_eq_left hb]
     show FormalRV.QParam.isGround
       (elabAt groverGenv aenv (f + 5 + 1 + 1) env
         (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _] MapExpr.idM)) = true
@@ -152,7 +152,7 @@ theorem mcz_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GE
     · -- the uncompute: elaborate THEN reverse, and `reverse` keeps a ground term ground
       rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl]
       exact FormalRV.QParam.isGround_reverse _ (andChain_elab_isGround aenv env (f + 1) _ _)
-  · rw [if_neg hb]
+  · rw [ite_eq_right hb]
     show FormalRV.QParam.isGround
       (elabAt groverGenv aenv (f + 6 + 1) env (Circ.ctrl (.lit 0) (Circ.Rz (.lit 1) (.lit 0))))
         = true
@@ -201,9 +201,9 @@ theorem xMask_isGround (aenv : ArrEnv) (env : VarEnv) (g : Nat) (nE sE : GExpr) 
   rw [FormalRV.QParam.elab_ite]
   cases (GPred.testBit sE (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv
-  · simp only [Bool.false_eq_true, if_false, FormalRV.QParam.elab_X]
+  · simp only [Bool.false_eq_true, ite_false, FormalRV.QParam.elab_X]
     rfl
-  · simp only [if_true, FormalRV.QParam.elab_skip]
+  · simp only [ite_true, FormalRV.QParam.elab_skip]
     rfl
 
 /-! ### §4. The oracle and the diffusion -/
@@ -484,9 +484,9 @@ theorem xMask_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (g off : Na
   rw [FormalRV.QParam.elab_ite]
   cases (GPred.testBit sE (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv
-  · simp only [Bool.false_eq_true, if_false, FormalRV.QParam.elab_X]
+  · simp only [Bool.false_eq_true, ite_false, FormalRV.QParam.elab_X]
     exact FormalRV.QParamSpec.lower_X aenv _ envL off
-  · simp only [if_true, FormalRV.QParam.elab_skip]
+  · simp only [ite_true, FormalRV.QParam.elab_skip]
     exact FormalRV.QParamSpec.lower_skip aenv envL off
 
 theorem andChain_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
@@ -516,7 +516,7 @@ theorem mcz_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
       (Circ.CZ (.lit 0) (.lit 1)))).toBaseCom aenv dim envL off).isSome = true
   rw [FormalRV.QParam.elab_ite]
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
-  · rw [if_pos hb]
+  · rw [ite_eq_left hb]
     show ((elabAt groverGenv aenv (f + 5 + 1 + 1) env
       (Circ.call "andChain" [_, _] MapExpr.idM ⨾ _ ⨾ Circ.callRev "andChain" [_, _] MapExpr.idM)).toBaseCom aenv dim envL off).isSome = true
     rw [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_seq]
@@ -529,7 +529,7 @@ theorem mcz_lowers {dim : Nat} (aenv : ArrEnv) (env envL : VarEnv) (f off : Nat)
       exact lower_ctrl_Rz aenv _ _ _ envL off
     · rw [FormalRV.QParam.elab_callRev groverGenv aenv _ env rfl]
       exact andChain_uncompute_lowers aenv env envL off (f + 1) _ _
-  · rw [if_neg hb]
+  · rw [ite_eq_right hb]
     show ((elabAt groverGenv aenv (f + 6 + 1) env
       (Circ.ctrl (.lit 0) (Circ.Rz (.lit 1) (.lit 0)))).toBaseCom aenv dim envL off).isSome = true
     rw [FormalRV.QParam.elab_ctrl]

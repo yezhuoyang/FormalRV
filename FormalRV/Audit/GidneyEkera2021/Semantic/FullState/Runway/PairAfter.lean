@@ -38,8 +38,8 @@ theorem word_eq_of_outer {dim a b : Nat} (ha : a < 2 ^ dim) (hb : b < 2 ^ dim)
       ((word dim a)ᴴ * word dim a) * ((word dim a)ᴴ * word dim a) by simp only [Matrix.mul_assoc],
     show (word dim a)ᴴ * (word dim b * (word dim b)ᴴ) * word dim a =
       ((word dim a)ᴴ * word dim b) * ((word dim b)ᴴ * word dim a) by simp only [Matrix.mul_assoc],
-    word_inner dim ha ha, word_inner dim ha hb, word_inner dim hb ha, if_pos rfl, if_neg hab,
-    if_neg (Ne.symm hab)] at e
+    word_inner dim ha ha, word_inner dim ha hb, word_inner dim hb ha, ite_eq_left rfl, ite_eq_right hab,
+    ite_eq_right (Ne.symm hab)] at e
   have := congrFun (congrFun e 0) 0
   simp at this
 
@@ -69,11 +69,11 @@ theorem PairAction.afterImg {dim : Nat} {C : BaseCom dim} {f g : Nat → Nat} {B
   let adm : Nat → Prop := fun x ↦ ∃ y, y < 2 ^ dim ∧ f y = x
   let ψ : Nat → Nat := fun x ↦ if hx : adm x then Classical.choose hx else x
   have hψ : ∀ x, adm x → ψ x < 2 ^ dim ∧ f (ψ x) = x := fun x hx ↦ by
-    simp only [ψ, dif_pos hx]; exact Classical.choose_spec hx
+    simp only [ψ, dite_eq_left hx]; exact Classical.choose_spec hx
   have hψl : ∀ x, x < 2 ^ dim → ψ x < 2 ^ dim := fun x hx ↦ by
     by_cases ha : adm x
     · exact (hψ x ha).1
-    · simp only [ψ, dif_neg ha]; exact hx
+    · simp only [ψ, dite_eq_right ha]; exact hx
   have hM : MargAction C (fun x ↦ f (ψ x)) [] (fun x ↦ g (ψ x)) :=
     MargAction.of_pair (h.precomp ψ hψl)
   -- the images ignore the forgotten wires
@@ -86,12 +86,12 @@ theorem PairAction.afterImg {dim : Nat} {C : BaseCom dim} {f g : Nat → Nat} {B
     intro q
     by_cases hq : q = v
     · subst hq
-      rw [hf.1 _ q hvb.1 hvb.2, testBit_setRegN, if_pos ⟨le_rfl, by omega⟩, Nat.sub_self]
+      rw [hf.1 _ q hvb.1 hvb.2, testBit_setRegN, ite_eq_left ⟨le_rfl, by omega⟩, Nat.sub_self]
       cases x'.testBit q <;> simp
     · rw [← hxx' q hq]
       by_cases hb : lo ≤ q ∧ q < hi
-      · rw [hf.1 _ q hb.1 hb.2, hf.1 y q hb.1 hb.2, testBit_setRegN, if_neg (by omega)]
-      · exact hf.2 _ _ (fun q' hq' ↦ by rw [testBit_setRegN, if_neg (by omega)]) q (by omega)
+      · rw [hf.1 _ q hb.1 hb.2, hf.1 y q hb.1 hb.2, testBit_setRegN, ite_eq_right (by omega)]
+      · exact hf.2 _ _ (fun q' hq' ↦ by rw [testBit_setRegN, ite_eq_right (by omega)]) q (by omega)
   have hsB : ∀ v ∈ B, SetFrame adm v := fun v hv x x' hxx' ↦
     ⟨key v hv x x' hxx', key v hv x' x (fun q hq ↦ (hxx' q hq).symm)⟩
   have hgB : ∀ x, x < 2 ^ dim → adm x → ∀ v ∈ B, (g (ψ x)).testBit v = x.testBit v :=

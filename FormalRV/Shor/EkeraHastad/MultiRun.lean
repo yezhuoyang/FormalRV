@@ -86,7 +86,7 @@ theorem factorTest_true {m N d p q : ℕ} (hp : 1 < p) (hpq : p ≤ q) (hN : N =
   have hb : (2 * (d + 2 ^ m + 1) + t) / 2 = p + t := by rw [hS]; omega
   unfold factorTest
   dsimp only
-  rw [hr, ha, hb, if_pos ⟨hN.symm, hp, by omega⟩]
+  rw [hr, ha, hb, ite_eq_left ⟨hN.symm, hp, by omega⟩]
 
 /-! ## Recovery -/
 

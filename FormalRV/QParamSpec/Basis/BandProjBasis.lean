@@ -44,15 +44,15 @@ theorem projFold_mul_f_to_vec (dim : Nat) (f : BasisFn) (bitAt : Nat → Bool) :
             rcases List.mem_cons.mp hq with rfl | hq'
             · exact hpf
             · exact hL q hq'
-          rw [if_pos hL, if_pos hcons]
+          rw [ite_eq_left hL, ite_eq_left hcons]
         · have hnc : ¬ (∀ q ∈ (p :: L), f q.1 = bitAt q.2) :=
             fun h => hL (fun q hq => h q (List.mem_cons_of_mem _ hq))
-          rw [if_neg hL, if_neg hnc]
+          rw [ite_eq_right hL, ite_eq_right hnc]
       · have hkill : A * BaseUCom.proj p.1 dim (bitAt p.2) * f_to_vec dim f = 0 := by
           rw [Matrix.mul_assoc, f_to_vec_proj_neq dim p.1 hp (bitAt p.2) f hpf, Matrix.mul_zero]
         have hnc : ¬ (∀ q ∈ (p :: L), f q.1 = bitAt q.2) :=
           fun h => hpf (h p (List.mem_cons_self ..))
-        rw [hkill, if_neg hnc]
+        rw [hkill, ite_eq_right hnc]
         split <;> rfl
 
 /-- **A band projector keeps a basis state, or kills it.**  The `Pr = 0` companion of

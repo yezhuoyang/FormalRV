@@ -91,18 +91,18 @@ theorem beverland_window_label_bit (eb R j n p : Nat) (f : Nat → Bool) (q : Na
       else if R + j ≤ q ∧ q < R + j + n then p.testBit (q - (R + j)) else f q := by
   unfold bvWindowLabel
   by_cases hq : eb ≤ q ∧ q < eb + n
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     have h := writeBits_stride_at eb 1 0 (by omega) n
       (writeBits (strideWires (R + j) 1 n) p f) (q - eb) (by omega)
     simpa only [Nat.one_mul, Nat.add_sub_of_le hq.1, Nat.zero_testBit] using h
-  · rw [if_neg hq, writeBits_stride_off eb 1 0 n _ q (by
+  · rw [ite_eq_right hq, writeBits_stride_off eb 1 0 n _ q (by
       intro i hi; simp only [Nat.one_mul]; omega)]
     by_cases hr : R + j ≤ q ∧ q < R + j + n
-    · rw [if_pos hr]
+    · rw [ite_eq_left hr]
       have h := writeBits_stride_at (R + j) 1 p (by omega) n f
         (q - (R + j)) (by omega)
       simpa only [Nat.one_mul, Nat.add_sub_of_le hr.1] using h
-    · rw [if_neg hr, writeBits_stride_off (R + j) 1 p n f q (by
+    · rw [ite_eq_right hr, writeBits_stride_off (R + j) 1 p n f q (by
         intro i hi; simp only [Nat.one_mul]; omega)]
 
 theorem beverland_window_label_zero (eb R j p : Nat) (f : Nat → Bool) :
@@ -118,26 +118,26 @@ theorem beverland_window_label_succ (eb R j n p : Nat) (hp : p < 2 ^ n)
   by_cases hq : q = eb + n
   · subst q
     simp only [ite_true]
-    rw [if_pos (by omega)]
-  · rw [if_neg hq]
+    rw [ite_eq_left (by omega)]
+  · rw [ite_eq_right hq]
     by_cases hr : q = R + j + n
     · subst q
       simp only [ite_true]
-      rw [if_neg (by omega), if_pos (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_left (by omega)]
       have hd : R + j + n - (R + j) = n := by omega
-      simp only [hd, lt_self_iff_false, if_false, Nat.sub_self]
+      simp only [hd, lt_self_iff_false, ite_false, Nat.sub_self]
       cases b <;> rfl
-    · rw [if_neg hr]
+    · rw [ite_eq_right hr]
       by_cases hlow : eb ≤ q ∧ q < eb + n
       · have hlow' : eb ≤ q ∧ q < eb + (n + 1) := by omega
-        rw [if_pos hlow, if_pos hlow']
+        rw [ite_eq_left hlow, ite_eq_left hlow']
       · have hlow' : ¬ (eb ≤ q ∧ q < eb + (n + 1)) := by omega
-        rw [if_neg hlow, if_neg hlow']
+        rw [ite_eq_right hlow, ite_eq_right hlow']
         by_cases hrec : R + j ≤ q ∧ q < R + j + n
         · have hrec' : R + j ≤ q ∧ q < R + j + (n + 1) := by omega
-          rw [if_pos hrec, if_pos hrec', if_pos (by omega)]
+          rw [ite_eq_left hrec, ite_eq_left hrec', ite_eq_left (by omega)]
         · have hrec' : ¬ (R + j ≤ q ∧ q < R + j + (n + 1)) := by omega
-          rw [if_neg hrec, if_neg hrec']
+          rw [ite_eq_right hrec, ite_eq_right hrec']
 
 /-- All earlier history, including earlier windows, is retained in the global outcome
 word. A register crossing is handled later by selecting its source-defined suffix. -/
@@ -147,10 +147,10 @@ theorem beverland_window_label_history (eb R j n p h : Nat) (hh : h < 2 ^ j)
     ∀ t < j + n,
       bvWindowLabel eb R j n p f (R + t) = (2 ^ j * p + h).testBit t := by
   intro t ht
-  rw [beverland_window_label_bit, if_neg (by omega), Nat.testBit_two_pow_mul_add _ hh]
+  rw [beverland_window_label_bit, ite_eq_right (by omega), Nat.testBit_two_pow_mul_add _ hh]
   by_cases hj : t < j
-  · rw [if_neg (by omega), if_pos hj, hf t hj]
-  · rw [if_pos (by omega), if_neg hj]
+  · rw [ite_eq_right (by omega), ite_eq_left hj, hf t hj]
+  · rw [ite_eq_left (by omega), ite_eq_right hj]
     congr 1
     omega
 
@@ -263,11 +263,11 @@ theorem beverland_window_channel (dim eb R m nA h : Nat)
         simpa only [Nat.add_assoc] using hb
       have hnext (v : Nat → Bool) :
           bvWindowLabel eb R (m * 5) n p v (eb + n) = v (eb + n) := by
-        rw [beverland_window_label_bit, if_neg (by omega), if_neg (by omega)]
+        rw [beverland_window_label_bit, ite_eq_right (by omega), ite_eq_right (by omega)]
       have hfresh (v : Nat → Bool) :
           bvWindowLabel eb R (m * 5) n p v (R + m * 5 + n) =
             v (R + m * 5 + n) := by
-        rw [beverland_window_label_bit, if_neg (by omega), if_neg (by omega)]
+        rw [beverland_window_label_bit, ite_eq_right (by omega), ite_eq_right (by omega)]
       rw [c_eval_smul, beverland_window_cell_channel dim eb R m nA n hist
         (lt_of_lt_of_le (by omega : eb + n < eb + 5) hq) (by omega) (by omega) _ _
         ((hfresh f).trans (hfr n (by omega)))
@@ -279,7 +279,7 @@ theorem beverland_window_channel (dim eb R m nA h : Nat)
       simp only [hnext]
       rw [hlabel f false, hlabel g false, hlabel f true, hlabel g true,
         ← hw false, ← hw true]
-      simp only [Bool.false_eq_true, if_false, if_true, Nat.mul_zero, Nat.zero_add,
+      simp only [Bool.false_eq_true, ite_false, ite_true, Nat.mul_zero, Nat.zero_add,
         Nat.mul_one]
 
 /-- Linearity permits a different prior history on each classical branch, as well as
@@ -343,8 +343,8 @@ theorem beverland_window_ready_for_reload (eb R j n p : Nat) (_hn : n ≤ 5)
   intro k hk
   rw [beverland_window_label_bit]
   by_cases hkn : k < n
-  · rw [if_pos (by omega)]
-  · rw [if_neg (by omega), if_neg (by omega)]
+  · rw [ite_eq_left (by omega)]
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     exact hinactive k (by omega) hk
 
 /-- All outcome labels of the complete readout window retain the next multiplication's

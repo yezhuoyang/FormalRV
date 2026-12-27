@@ -36,7 +36,7 @@ theorem lookup_input_subset (v : String → Nat) (h : StepGuard v) (r b addr : N
   have hp := Nat.lt_two_pow_self (n := v "w4")
   intro p hm
   obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hm
-  simp only [HoareLookupContract.owned, if_true, List.mem_append, strideWires,
+  simp only [HoareLookupContract.owned, ite_true, List.mem_append, strideWires,
     List.mem_map, List.mem_range, values, Nat.one_mul, HoareLookupWriters.records] at hq
   simp at hq
   rcases hq with ((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩
@@ -191,7 +191,7 @@ theorem extra_disjoint (v : String → Nat) (h : StepGuard v) (r : Nat) :
   have hp := Nat.lt_two_pow_self (n := v "w4")
   rcases h with ⟨_, _, _, _, _, _, _, _, har, _, hap, _, _, _, hpt, htc, _, hpad⟩
   intro p hm hq
-  simp only [HoareLookupContract.owned, if_true, List.mem_append, strideWires,
+  simp only [HoareLookupContract.owned, ite_true, List.mem_append, strideWires,
     List.mem_map, List.mem_range, values, Nat.one_mul, HoareLookupWriters.records] at hq
   simp at hq
   rcases List.mem_append.mp hm with hm | hm
@@ -231,7 +231,7 @@ theorem kept_handoff (v : String → Nat) (h : StepGuard v) (r addr a : Nat) :
     · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp
       apply List.mem_map.mpr
       refine ⟨v "addrBase" + k, ?_, ?_⟩
-      · simp only [HoareLookupContract.owned, Bool.false_eq_true, if_false,
+      · simp only [HoareLookupContract.owned, Bool.false_eq_true, ite_false,
           List.append_nil, List.mem_append, strideWires, List.mem_map, List.mem_range,
           values, Nat.one_mul]
         exact Or.inl (Or.inl ⟨k, List.mem_range.mp hk, rfl⟩)
@@ -241,7 +241,7 @@ theorem kept_handoff (v : String → Nat) (h : StepGuard v) (r addr a : Nat) :
     · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp
       apply List.mem_map.mpr
       refine ⟨v "ppBase" + k, ?_, ?_⟩
-      · simp only [HoareLookupContract.owned, Bool.false_eq_true, if_false,
+      · simp only [HoareLookupContract.owned, Bool.false_eq_true, ite_false,
           List.append_nil, List.mem_append, strideWires, List.mem_map, List.mem_range,
           values, Nat.one_mul]
         exact Or.inr ⟨k, List.mem_range.mp hk, rfl⟩

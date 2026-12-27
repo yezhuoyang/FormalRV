@@ -215,8 +215,8 @@ theorem inst_mono (genv : PPMGadgetEnv) (ae : ArrEnv) :
     | ite c a b =>
       simp only [inst] at h ⊢
       split at h
-      · rw [if_pos (by assumption)]; exact ih' env a L h
-      · rw [if_neg (by assumption)]; exact ih' env b L h
+      · rw [ite_eq_left (by assumption)]; exact ih' env a L h
+      · rw [ite_eq_right (by assumption)]; exact ih' env b L h
     | forRange v lo hi b =>
       simp only [inst] at h ⊢
       exact instOver_congr _ _ _ (fun k _ L h ↦ ih' _ b L h) L h
@@ -235,7 +235,7 @@ theorem inst_mono (genv : PPMGadgetEnv) (ae : ArrEnv) :
         split at h
         · simp at h
         · rename_i har
-          rw [if_neg har]
+          rw [ite_eq_right har]
           cases hp : groundPlace env ae place with
           | none => simp [hp] at h
           | some s =>

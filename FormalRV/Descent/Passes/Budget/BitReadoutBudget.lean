@@ -104,7 +104,7 @@ theorem bitBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne
   have hp : ci.lookupVar "rv_p" = ((p : ℕ) : ℂ) := by simp [ci, cp, lookupVar_withVar]
   have hna_i : ci.lookupVar "nA" = (na : ℂ) := by
     simp only [ci, cp, lookupVar_withVar]
-    rw [if_neg (by decide), if_neg (by decide), hna]
+    rw [ite_eq_right (by decide), ite_eq_right (by decide), hna]
   have hlo : SExpr.evalF de fuel ci (.mul (.var "nA") (.fdiv (.var "rv_p") (.var "nA"))) =
       ((na * (p / na) : ℕ) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (by rw [evalF_var_any, hna_i])
@@ -120,7 +120,7 @@ theorem bitBound_ge_weight (de : DefEnv) (fuel : Nat) (c : Ctx) (nE : SExpr) (ne
   have hvu : ∀ s x, s ≠ "rv_u" → ci.lookupVar s = x → cu.lookupVar s = x := by
     intro s x h1 h
     simp only [cu, lookupVar_withVar]
-    rw [if_neg (Ne.symm h1), h]
+    rw [ite_eq_right (Ne.symm h1), h]
   have hu' : cu.lookupVar "rv_u" = ((u : ℕ) : ℂ) := by simp [cu, lookupVar_withVar]
   have hlo' : SExpr.evalF de fuel cu (.mul (.var "nA") (.fdiv (.var "rv_p") (.var "nA"))) =
       ((na * (p / na) : ℕ) : ℂ) :=

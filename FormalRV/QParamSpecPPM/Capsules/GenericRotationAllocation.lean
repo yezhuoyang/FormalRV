@@ -85,7 +85,7 @@ theorem quarter_positive_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEn
   have h1 := cond_frame_allocated cfg (afterQuarter cfg st m0 m1) aenv dim env P
     (.lit m1) (.add cfg.mBase (afterJoint cfg st m0).base) (by
       simp [afterQuarter])
-  simpa only [quarterRot, QParamPPMAST.seqAll, Bool.false_eq_true, if_false,
+  simpa only [quarterRot, QParamPPMAST.seqAll, Bool.false_eq_true, ite_false,
     List.append_nil, quarterCom, afterPrep, afterJoint, afterQuarter, nexpr_eval] using
     hp.app (hj.app (hx.app (h0.app h1)))
 
@@ -114,14 +114,14 @@ theorem quarter_signed_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv)
   refine ⟨TInjectionPin.quarterCirc cfg st.base site r.axis r.neg, C,
     TInjectionPin.quarter_alloc cfg st site m0 m1 hm r, ?_, ?_⟩
   · cases hn : r.neg <;>
-      simp only [TInjectionPin.quarterCirc, hn, Bool.false_eq_true, if_false, if_true,
+      simp only [TInjectionPin.quarterCirc, hn, Bool.false_eq_true, ite_false, ite_true,
         Circ.toBaseCom, hdJ, hdX, frameCirc_lower]
     all_goals simp [Circ.mzInto, ToCirc.sGate, ToCirc.zGate, sdgGate, Circ.toBaseCom,
       TInjectionPin.record, TInjectionPin.advance, nexpr_eval, C, tail, A, rr, r0, r1, F,
       mzIntoComC, prepYComC, hn]
   · intro ρ
     cases hn : r.neg <;>
-      simp only [C, tail, hn, Bool.false_eq_true, if_false, if_true, quarterCom,
+      simp only [C, tail, hn, Bool.false_eq_true, ite_false, ite_true, quarterCom,
         c_eval_useq, heJ, heX, TInjectionPin.record, TInjectionPin.advance, nexpr_eval,
         A, rr, r0, r1, F]
 

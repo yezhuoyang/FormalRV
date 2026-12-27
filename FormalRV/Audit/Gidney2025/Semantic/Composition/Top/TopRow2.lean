@@ -68,8 +68,8 @@ theorem clean_input (dim : Nat) (ρ : DensityMat dim)
     have e2 : j = ⟨0, Nat.two_pow_pos _⟩ := Fin.ext hj
     subst e1; subst e2
     simp
-  · rw [if_neg (fun h' ↦ hj h'.2), mul_zero, ← hij, if_neg hj]; simp
-  · rw [if_neg (fun h' ↦ hi h'.1), mul_zero, ← hij, if_neg hi]; simp
-  · rw [if_neg (fun h' ↦ hi h'.1), mul_zero, ← hij, if_neg hi]; simp
+  · rw [ite_eq_right (fun h' ↦ hj h'.2), mul_zero, ← hij, ite_eq_right hj]; simp
+  · rw [ite_eq_right (fun h' ↦ hi h'.1), mul_zero, ← hij, ite_eq_right hi]; simp
+  · rw [ite_eq_right (fun h' ↦ hi h'.1), mul_zero, ← hij, ite_eq_right hi]; simp
 
 end FormalRV.Audit.Gidney2025.TopFramed

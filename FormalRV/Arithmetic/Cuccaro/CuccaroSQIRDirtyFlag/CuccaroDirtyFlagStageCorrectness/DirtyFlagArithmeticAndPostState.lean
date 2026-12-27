@@ -30,7 +30,7 @@ theorem sqir_dirty_modadd_arith
       = (x + c) % N := by
   by_cases h : N ≤ x + c
   · -- Underflow case: x + c ∈ [N, 2N).
-    rw [if_pos (by simp [h] : decide (N ≤ x + c) = true)]
+    rw [ite_eq_left (by simp [h] : decide (N ≤ x + c) = true)]
     have h_xc_ub : x + c < 2 * N := by omega
     have h_eq : x + c + (2^bits - N) = (x + c - N) + 2^bits := by omega
     rw [h_eq, Nat.add_mod_right]
@@ -43,7 +43,7 @@ theorem sqir_dirty_modadd_arith
     rw [h_xcN]
   · -- No underflow: x + c < N.
     push_neg at h
-    rw [if_neg (by simp [Nat.not_le.mpr h] : ¬ decide (N ≤ x + c) = true)]
+    rw [ite_eq_right (by simp [Nat.not_le.mpr h] : ¬ decide (N ≤ x + c) = true)]
     have h_xc_lt : x + c < 2^bits := by omega
     rw [Nat.add_zero]
     rw [Nat.mod_eq_of_lt h_xc_lt]
@@ -78,7 +78,7 @@ theorem cuccaro_addConstGate_output_eq_cuccaro_input_F
     -- LHS = input at q = cuccaro_input_F at q.
     -- For q < q_start, both cuccaro_input_F give false.
     unfold cuccaro_input_F
-    rw [if_pos h_q_below, if_pos h_q_below]
+    rw [ite_eq_left h_q_below, ite_eq_left h_q_below]
   · push_neg at h_q_below
     by_cases h_q_zero : q = q_start
     · -- q = q_start (carry-in).
@@ -99,11 +99,11 @@ theorem cuccaro_addConstGate_output_eq_cuccaro_input_F
             (by intros j _ heq; omega)]
         -- Both cuccaro_input_F at q ≥ q_start + 2*bits + 1: false.
         unfold cuccaro_input_F
-        rw [if_neg (Nat.not_lt.mpr h_q_below), if_neg (Nat.not_lt.mpr h_q_below)]
+        rw [ite_eq_right (Nat.not_lt.mpr h_q_below), ite_eq_right (Nat.not_lt.mpr h_q_below)]
         have hi_ne_zero : q - q_start ≠ 0 := by omega
-        rw [if_neg hi_ne_zero, if_neg hi_ne_zero]
+        rw [ite_eq_right hi_ne_zero, ite_eq_right hi_ne_zero]
         by_cases h_odd : (q - q_start) % 2 = 1
-        · rw [if_pos h_odd, if_pos h_odd]
+        · rw [ite_eq_left h_odd, ite_eq_left h_odd]
           have h_idx : (q - q_start - 1) / 2 ≥ bits := by omega
           have h_x_bit : x.testBit ((q - q_start - 1) / 2) = false := by
             apply Nat.testBit_lt_two_pow
@@ -112,7 +112,7 @@ theorem cuccaro_addConstGate_output_eq_cuccaro_input_F
             apply Nat.testBit_lt_two_pow
             exact Nat.lt_of_lt_of_le h_sum (Nat.pow_le_pow_right (by omega) h_idx)
           rw [h_x_bit, h_xc_bit]
-        · rw [if_neg h_odd, if_neg h_odd]
+        · rw [ite_eq_right h_odd, ite_eq_right h_odd]
       · -- q in workspace [q_start + 1, q_start + 2*bits + 1).
         push_neg at h_q_above
         by_cases h_odd : (q - q_start) % 2 = 1

@@ -123,7 +123,7 @@ theorem prefix_state {dim bits cm N G pb wb ob add xw wE ctrl R0 nE : Nat} (T : 
   have h0 : ∀ z v, setRegN z xw 0 v = z := fun z v ↦ by
     apply Nat.eq_of_testBit_eq
     intro q
-    rw [testBit_setRegN, if_neg (by omega)]
+    rw [testBit_setRegN, ite_eq_right (by omega)]
   have p3 : PairAction (dim := dim) Com.cskip (fun z ↦ setRegN z xw 0 0)
       (fun z ↦ hadS 0 • ∑ x ∈ Finset.range (2 ^ 0), word dim (setRegN z xw 0 x)) := by
     intro z z' _ _

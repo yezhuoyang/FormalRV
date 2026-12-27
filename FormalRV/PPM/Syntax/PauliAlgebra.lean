@@ -63,7 +63,7 @@ theorem mulF_self (P : PauliProduct) : mulF P P = [] := by
   | nil => rw [mulF.eq_def]
   | cons a t ih =>
       rw [mulF.eq_def]
-      simp only [if_neg (Nat.lt_irrefl a.qubit), PKind.mulK_self]
+      simp only [ite_eq_right (Nat.lt_irrefl a.qubit), PKind.mulK_self]
       exact ih
 
 /-! ## §3. Order/width preservation.

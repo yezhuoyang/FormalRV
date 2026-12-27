@@ -43,8 +43,8 @@ theorem ready (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv)
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hw
     omega
   · cases hn : r.neg
-    all_goals simp only [preps,records,hd',hn,Bool.false_eq_true,if_false,if_true] at har hr
-    all_goals simp only [ResourcesReady,hd',hn,Bool.false_eq_true,if_false,if_true,
+    all_goals simp only [preps,records,hd',hn,Bool.false_eq_true,ite_false,ite_true] at har hr
+    all_goals simp only [ResourcesReady,hd',hn,Bool.false_eq_true,ite_false,ite_true,
       HCompilation.ancilla,HCompilation.record,Nat.add_zero,Nat.add_assoc] at ha har hr ⊢
     all_goals refine ⟨quarter_resources dim _ _ _ (by omega) (by omega) hm,
       ?_, ?_, ?_⟩
@@ -83,7 +83,7 @@ theorem clean_bounds (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv
     omega
   · rename_i he
     cases hn : r.neg <;>
-      simp only [records,preps,he,hn,Bool.false_eq_true,if_false,if_true,
+      simp only [records,preps,he,hn,Bool.false_eq_true,ite_false,ite_true,
         HCompilation.record,Nat.add_zero,Nat.add_assoc] at hw ⊢ <;>
       simp only [List.mem_cons,List.not_mem_nil,or_false] at hw <;> omega
   · simp at hw
@@ -100,7 +100,7 @@ theorem touched_bounds (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrE
     omega
   · rename_i he
     cases hn : r.neg <;>
-      simp only [records,preps,he,hn,Bool.false_eq_true,if_false,if_true,
+      simp only [records,preps,he,hn,Bool.false_eq_true,ite_false,ite_true,
         HCompilation.ancilla,HCompilation.record,Nat.add_zero,Nat.add_assoc] at hw ⊢ <;>
       simp only [List.mem_cons,List.not_mem_nil,or_false] at hw <;> omega
   · simp at hw

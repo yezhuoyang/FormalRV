@@ -52,14 +52,14 @@ theorem firstSum_eq (ck : String → Nat) :
       rw [firstSum_eq ck (r :: S) R]
       by_cases hr : S.contains r = true
       · have hrm : r ∈ S := by simpa using hr
-        rw [if_pos hr, Nat.zero_add, List.filter_cons, if_neg (by simp [hrm])]
+        rw [ite_eq_left hr, Nat.zero_add, List.filter_cons, ite_eq_right (by simp [hrm])]
         congr 2
         apply List.filter_congr
         intro x _
         by_cases hx : x = r
         · subst hx; simp [hrm]
         · simp [hx]
-      · rw [if_neg hr, List.filter_cons, if_pos (by simpa using hr), List.eraseDups_cons,
+      · rw [ite_eq_right hr, List.filter_cons, ite_eq_left (by simpa using hr), List.eraseDups_cons,
           cksum_cons, List.filter_filter]
         congr 3
         apply List.filter_congr

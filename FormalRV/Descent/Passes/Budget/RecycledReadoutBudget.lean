@@ -103,7 +103,7 @@ theorem recycledBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nM wE L nA : N
   have lm : ∀ s x, s ≠ "rv_m" → c.lookupVar s = x → cm.lookupVar s = x := by
     intro s x h1 h
     simp only [cm, lookupVar_withVar]
-    rw [if_neg (Ne.symm h1), h]
+    rw [ite_eq_right (Ne.symm h1), h]
   have hmw : SExpr.evalF de fuel cm (.mul (.var "rv_m") (.var "wExp")) = ((m * wE : ℕ) : ℂ) :=
     evalF_mul_nat _ _ _ _ _ _ _ (by rw [evalF_var_any]; simp [cm, lookupVar_withVar])
       (by rw [evalF_var_any, lm _ _ (by decide) hwe])
@@ -131,7 +131,7 @@ theorem recycledBound_value (de : DefEnv) (fuel : Nat) (c : Ctx) (nM wE L nA : N
   have li : ∀ s x, s ≠ "rv_i" → cm.lookupVar s = x → ci.lookupVar s = x := by
     intro s x h1 h
     simp only [ci, lookupVar_withVar]
-    rw [if_neg (Ne.symm h1), h]
+    rw [ite_eq_right (Ne.symm h1), h]
   have hmod : SExpr.evalF de fuel ci
       (.mod (.add (.var "rv_i") (.mul (.var "rv_m") (.var "wExp"))) (.var "nA")) =
         (((i + m * wE) % nA : ℕ) : ℂ) :=
@@ -214,7 +214,7 @@ theorem ctDepthEps_le_word (e : Nat) (h : e ≤ 32) : ctDepthEps e ≤ 1 / 10 ^ 
 /-- A dropped rotation of depth `e > 32` costs at most `16·2^{−e}`. -/
 theorem ctDepthEps_le_drop (e : Nat) (h : 32 < e) : ctDepthEps e ≤ 16 * (1 / 2) ^ e := by
   unfold ctDepthEps
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   have hpi := Real.pi_le_four
   have hpi0 := Real.pi_pos
   have he : (2 : ℝ) ^ 33 ≤ 2 ^ e := pow_le_pow_right₀ (by norm_num) (by omega)
@@ -246,7 +246,7 @@ theorem ctDepthEps_prefix_le (x : Nat) :
       intro k hk
       have hk' := Finset.mem_range.mp hk
       split_ifs with h2
-      · unfold ctDepthEps; rw [if_pos (by omega)]
+      · unfold ctDepthEps; rw [ite_eq_left (by omega)]
       · exact ctDepthEps_le_word _ (by omega)
     refine (Finset.sum_le_sum hk).trans (le_of_eq ?_)
     simp [Finset.sum_range_succ]

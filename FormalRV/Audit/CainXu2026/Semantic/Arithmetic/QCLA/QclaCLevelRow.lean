@@ -51,8 +51,8 @@ theorem lowPowN_ge (j : Nat) : ∀ e k, k ≤ e → 2 ^ k ∣ j → k ≤ lowPow
   | e + 1, k, hk, hd => by
     rw [lowPowN_succ]
     by_cases hm : j % 2 ^ (e + 1) = 0
-    · rw [if_pos hm]; exact hk
-    · rw [if_neg hm]
+    · rw [ite_eq_left hm]; exact hk
+    · rw [ite_eq_right hm]
       have hke : k ≤ e := by
         by_contra hlt
         have : k = e + 1 := by omega
@@ -78,16 +78,16 @@ theorem lowPowN_odd (n e r : Nat) (hle : 2 ^ e * (2 * r + 1) ≤ n) :
     omega
   · exact lowPowN_ge _ n e hen (Nat.dvd_mul_right _ _)
 
-theorem cTreeBitB_wire0 (s n p g : Nat) : cTreeBitB s n p g 0 = false := if_pos rfl
+theorem cTreeBitB_wire0 (s n p g : Nat) : cTreeBitB s n p g 0 = false := ite_eq_left rfl
 theorem cTreeBitB_tree (s n p g j : Nat) (hj : j ≠ 0) (hv : lowPowN j n + 1 ≤ s) :
     cTreeBitB s n p g j = gTreeBitB n p g j := by
-  unfold cTreeBitB; rw [if_neg hj, if_pos hv]
+  unfold cTreeBitB; rw [ite_eq_right hj, ite_eq_left hv]
 theorem cTreeBitB_final (s n p g j : Nat) (hj : j ≠ 0) (hv : ¬ lowPowN j n + 1 ≤ s) :
     cTreeBitB s n p g j = gSpan p g 0 j := by
-  unfold cTreeBitB; rw [if_neg hj, if_neg hv]
+  unfold cTreeBitB; rw [ite_eq_right hj, ite_eq_right hv]
 theorem gTreeBitB_at (n p g j : Nat) (hj : j ≠ 0) :
     gTreeBitB n p g j = gSpan p g (j - 2 ^ lowPowN j n) (2 ^ lowPowN j n) := by
-  unfold gTreeBitB; rw [if_neg hj]
+  unfold gTreeBitB; rw [ite_eq_right hj]
 
 /-- the two reads a carry level makes of the `qz` band it was given -/
 theorem carry_reads (n qz pv gv e : Nat) (f : BasisFn)
@@ -239,18 +239,18 @@ theorem clevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hsL : s
     have hf₀b : ∀ i, i < n → f₀ (qb + st * i) = Nat.testBit pv i := by
       intro i hi
       show (if qz ≤ qb + st * i ∧ qb + st * i < qz + n + 1 then _ else f (qb + st * i)) = _
-      rw [if_neg, hfb i hi]
+      rw [ite_eq_right, hfb i hi]
       rintro ⟨h1, h2⟩
       exact hbz i hi (qb + st * i - qz) (by omega) (by omega)
     have hf₀z : ∀ j, j ≤ n → f₀ (qz + j) = cTreeBitB (s + 1) n pv gv j := by
       intro j hj
       show (if qz ≤ qz + j ∧ qz + j < qz + n + 1 then cTreeBitB (s + 1) n pv gv (qz + j - qz)
         else _) = _
-      rw [if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+      rw [ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
     have hf₀x : ∀ w, w < n → f₀ (qx + w) = pTreeBitB n pv Lv w := by
       intro w hw
       show (if qz ≤ qx + w ∧ qx + w < qz + n + 1 then _ else f (qx + w)) = _
-      rw [if_neg, hx w hw]
+      rw [ite_eq_right, hx w hw]
       rintro ⟨h1, h2⟩
       exact hzx (qx + w - qz) (by omega) w hw (by omega)
     obtain ⟨hgb, hgz, hgx⟩ :=
@@ -264,7 +264,7 @@ theorem clevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hsL : s
         · rw [hgx w hw, hx w hw]
       · rw [(cLevelGate_local n qb st qz qx s).2 f₀ q hq]
         show (if qz ≤ q ∧ q < qz + n + 1 then _ else f q) = f q
-        rw [if_neg (fun hc => hq (Or.inr (Or.inl ⟨q - qz, by omega, by omega⟩)))]
+        rw [ite_eq_right (fun hc => hq (Or.inr (Or.inl ⟨q - qz, by omega, by omega⟩)))]
     rw [← hgf₀, cLevelGate_involutive n qb st qz qx hst hbz
       (fun w hw j hj => Ne.symm (hzx j hj w hw)) s f₀]
     exact ⟨hf₀b,

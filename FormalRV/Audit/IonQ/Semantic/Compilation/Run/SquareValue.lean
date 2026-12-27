@@ -202,10 +202,10 @@ theorem sqAdd_eq {n i X : Nat} (hi : i + 2 ≤ n) :
   unfold sqAdd
   rw [hY', hb, show n - 1 - i + 2 = n + 1 - i by omega]
   by_cases hbit : X % 2 ^ n / 2 ^ i % 2 = 1
-  · rw [if_pos hbit, if_pos (decide_eq_true hbit)]
+  · rw [ite_eq_left hbit, ite_eq_left (decide_eq_true hbit)]
     unfold cmplN
     rw [Nat.mod_eq_of_lt hlt]
-  · rw [if_neg hbit, if_neg (fun h ↦ hbit (of_decide_eq_true h))]
+  · rw [ite_eq_right hbit, ite_eq_right (fun h ↦ hbit (of_decide_eq_true h))]
 
 /-- **A step takes the signed value of bit `i` to the one of bit `i + 1`**, up to a multiple
 of `2^(n + 2 + i)`. -/
@@ -245,13 +245,13 @@ theorem sqSigned_succ {n i X : Nat} (hi : i + 2 ≤ n) :
     have hc2 : c + Y' + 1 = 2 ^ (n + 1 - i) := by omega
     have hcz : (c : ℤ) + Y' + 1 = 2 ^ (n + 1 - i) := by exact_mod_cast hc2
     refine ⟨1, ?_⟩
-    rw [if_pos hbit, ← hc, hYv]
+    rw [ite_eq_left hbit, ← hc, hYv]
     push_cast
     rw [h4, ← hpow, h2, ← hcz]
     ring
   · have hYv : Y = 2 * Y' := by omega
     refine ⟨0, ?_⟩
-    rw [if_neg hbit, hYv]
+    rw [ite_eq_right hbit, hYv]
     push_cast
     rw [h4, h2]
     ring
@@ -305,7 +305,7 @@ theorem sqLoop_inv {n X : Nat} (x : Nat) (hx : x = X % 2 ^ n) :
           have he : sqExt n i V = V := by
             rw [sqExt, Nat.testBit_lt_two_pow hVlt]
             unfold flipIf
-            rw [if_neg Bool.false_ne_true]
+            rw [ite_eq_right Bool.false_ne_true]
           rw [he]
           refine ⟨Nat.lt_of_lt_of_le hVlt (Nat.pow_le_pow_right (by norm_num) (by omega)), 0, ?_⟩
           rw [hVs]
@@ -318,7 +318,7 @@ theorem sqLoop_inv {n X : Nat} (x : Nat) (hx : x = X % 2 ^ n) :
           have he : sqExt n i V = 2 ^ (n + i + 1) + V := by
             rw [sqExt, Nat.testBit_of_two_pow_le_and_two_pow_add_one_gt hVge hlt1]
             unfold flipIf
-            rw [if_pos rfl]
+            rw [ite_eq_left rfl]
             exact xor_two_pow_of_lt hlt1
           rw [he]
           refine ⟨?_, 1, ?_⟩
@@ -394,7 +394,7 @@ theorem sqVal_zero {n : Nat} (hn : 1 ≤ n) (X : Nat) : sqVal n X 0 = (X % 2 ^ n
       ring
     rw [decide_eq_true hbit]
     unfold flipIf
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     rcases signed_cases hq2 hV0 hV1 (by linarith [sq_nonneg (x : ℤ)]) (by linarith) hH with
       ⟨hs, hVs⟩ | ⟨hs, hVs⟩
     · have hVlt : V < 2 ^ (2 * n - 1) := by
@@ -424,7 +424,7 @@ theorem sqVal_zero {n : Nat} (hn : 1 ≤ n) (X : Nat) : sqVal n X 0 = (X % 2 ^ n
       ring
     rw [decide_eq_false hbit]
     unfold flipIf
-    rw [if_neg Bool.false_ne_true]
+    rw [ite_eq_right Bool.false_ne_true]
     have h1 := mod_unique hq2 hV0 hV1 (by positivity) hx2z
     exact_mod_cast h1
 

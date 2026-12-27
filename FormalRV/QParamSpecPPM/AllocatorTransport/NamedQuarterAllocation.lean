@@ -56,17 +56,17 @@ theorem allocated (cfg : Placement) (st : Cursor) (ae : ArrEnv) (dim : Nat)
     (.add cfg.mBase (afterJoint cfg st m0).base) (by simp [after])
   cases hn : r.neg with
   | false =>
-    simpa only [instructions, hn, Bool.false_eq_true, if_false, List.append_nil,
+    simpa only [instructions, hn, Bool.false_eq_true, ite_false, List.append_nil,
       QParamPPMAST.seqAll, GenericQuarterCapsule.signedQuarter, quarterCom,
       afterPrep, afterJoint, after, nexpr_eval] using hp.app (hj.app (hx.app (h0.app h1)))
   | true =>
     have hf := frame_allocated cfg (after cfg st m0 m1) ae dim env r.axis
     have h := hp.app (hj.app (hx.app (h0.app (h1.app hf))))
-    simp only [instructions, hn, if_true, List.cons_append,
+    simp only [instructions, hn, ite_true, List.cons_append,
       List.nil_append, QParamPPMAST.seqAll]
     apply h.congr
     intro ρ
-    simpa only [GenericQuarterCapsule.signedQuarter, hn, if_true,
+    simpa only [GenericQuarterCapsule.signedQuarter, hn, ite_true,
       quarterCom, afterPrep, afterJoint, after, nexpr_eval] using
       append_frame_channel _ _ _ _ _ _ ρ
 

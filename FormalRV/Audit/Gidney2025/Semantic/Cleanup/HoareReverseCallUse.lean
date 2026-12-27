@@ -60,13 +60,13 @@ theorem step_lower (G dim n cb j : Nat) (aenv : ArrEnv) (env : VarEnv) :
         (environment n cb j env) aenv = false := by
       simp [GPred.eval, nexpr_eval, environment, h]
     rw [hp]
-    simp only [Bool.false_eq_true, if_false, branch, h, if_pos, call, values]
+    simp only [Bool.false_eq_true, ite_false, branch, h, ite_eq_left, call, values]
     rfl
   · have hp : (GPred.nonzero (.sub (.sub (.var "n") (.lit 2)) (.var "k"))).eval
         (environment n cb j env) aenv = true := by
       simp [GPred.eval, nexpr_eval, environment, h]
     rw [hp]
-    simp only [if_true, branch, h, if_false, call, values]
+    simp only [ite_true, branch, h, ite_false, call, values]
     rfl
 
 theorem branch_ne_last (n j : Nat) : branch n j ≠ .last := by

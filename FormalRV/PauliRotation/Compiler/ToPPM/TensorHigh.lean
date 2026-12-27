@@ -78,7 +78,7 @@ theorem joint_index_eq (n : Nat) (m : Fin (2 ^ (n + 1))) :
   have hm : (m : Nat) < 2 ^ (n + 1) := m.isLt
   have h2 : 2 ^ (n + 1) = 2 ^ n * 2 := by rw [pow_succ]
   by_cases h : (m : Nat) ≥ 2 ^ n
-  · simp only [h, decide_true, if_true]
+  · simp only [h, decide_true, ite_true]
     have hmod : (m : Nat) % 2 ^ n = (m : Nat) - 2 ^ n := by
       rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
     omega
@@ -105,9 +105,9 @@ theorem xMat_mulVec (n t : Nat) (ht : t < n) (v : Fin (2 ^ n) → ℂ)
   · rw [axisMat_single_x_apply n t ht]
     have hcond : (i : Nat) = ((flipT n t ht i : Fin (2 ^ n)) : Nat) ^^^ 2 ^ t := by
       rw [flipT_val, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-    rw [if_pos hcond, one_mul]
+    rw [ite_eq_left hcond, one_mul]
   · intro k _ hk
-    rw [axisMat_single_x_apply n t ht, if_neg, zero_mul]
+    rw [axisMat_single_x_apply n t ht, ite_eq_right, zero_mul]
     intro hik
     apply hk
     apply Fin.ext

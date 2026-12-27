@@ -177,15 +177,15 @@ theorem eval_eWire (he : IqEnv env v) (i : Nat) :
     eWire.eval (("i", i) :: env) aenv = iqXw v + i := by
   show eXw.eval (("i", i) :: env) aenv + ScalarEnv.get (("i", i) :: env) "i" = _
   rw [eval_eXw aenv (he.cons "i" i (Or.inr (Or.inl rfl))), FormalRV.Symbolic.ScalarEnv.get_cons,
-    if_pos rfl]
+    ite_eq_left rfl]
 
 theorem eval_eWire_d (he : IqEnv env v) (i t : Nat) :
     eWire.eval (("d", 1 + t) :: ("i", i) :: env) aenv = iqXw v + i := by
   show eXw.eval (("d", 1 + t) :: ("i", i) :: env) aenv +
     ScalarEnv.get (("d", 1 + t) :: ("i", i) :: env) "i" = _
   rw [eval_eXw aenv ((he.cons "i" i (Or.inr (Or.inl rfl))).cons "d" (1 + t) (Or.inr (Or.inr rfl))),
-    FormalRV.Symbolic.ScalarEnv.get_cons, if_neg (by decide),
-    FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl]
+    FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right (by decide),
+    FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
 
 end Eval
 
@@ -204,19 +204,19 @@ theorem read0_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (v : Strin
     (he "w0" (by decide) (by decide) (by decide) (by decide)) (fun i ↦ ?_) (fun i t ht ↦ ?_)
     (eval_eWire_d aenv he) (eval_eWire aenv he) (fun i ↦ ?_)
   · show ScalarEnv.get (("i", i) :: env) "i" % (ScalarEnv.get (("i", i) :: env) "nb" + 1) = _
-    rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl,
+    rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl,
       hi i "nb" (by decide) (by decide) (by decide) (by decide), Nat.zero_add]
   · show eQ.eval _ aenv + (eRb.eval _ aenv + ScalarEnv.get (("d", 1 + t) :: ("i", i) :: env) "i" -
       ScalarEnv.get (("d", 1 + t) :: ("i", i) :: env) "d") = _
     rw [eval_eQ aenv (hd i t), eval_eRb aenv (hd i t), FormalRV.Symbolic.ScalarEnv.get_cons,
-      if_neg (by decide), FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl,
-      FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl]
+      ite_eq_right (by decide), FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl,
+      FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
     have := Nat.mod_le (0 + i) (iqNA v)
     have hR : iqR0 v = iqQ v + iqRb v := rfl
     omega
   · show eQ.eval _ aenv + (eRb.eval _ aenv + ScalarEnv.get (("i", i) :: env) "i") = _
     rw [eval_eQ aenv (hi i), eval_eRb aenv (hi i), FormalRV.Symbolic.ScalarEnv.get_cons,
-      if_pos rfl]
+      ite_eq_left rfl]
     have hR : iqR0 v = iqQ v + iqRb v := rfl
     omega
 
@@ -238,11 +238,11 @@ theorem readM_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (v : Strin
     rw [eval_eRb aenv hev, hev "w0" (by decide) (by decide) (by decide) (by decide),
       hev "wWin" (by decide) (by decide) (by decide) (by decide), hmk]
   have hmi : ∀ i, ScalarEnv.get (("i", i) :: ("m", k) :: env) "m" = k := fun i ↦ by
-    rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_neg (by decide),
-      FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl]
+    rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right (by decide),
+      FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
   have hmd : ∀ i t, ScalarEnv.get (("d", 1 + t) :: ("i", i) :: ("m", k) :: env) "m" = k :=
     fun i t ↦ by
-      rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_neg (by decide), hmi]
+      rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right (by decide), hmi]
   refine blkReadT_qpe iqGadgets dim N aenv (("m", k) :: env) venv eGuardM eWire eRecM eDepM
     (.var "wWin") (hm "wWin" (by decide) (by decide) (by decide) (by decide)) (fun i ↦ ?_)
     (fun i t ht ↦ ?_) (eval_eWire_d aenv hm) (eval_eWire aenv hm) (fun i ↦ ?_)
@@ -254,20 +254,20 @@ theorem readM_lower (dim N : Nat) (aenv : ArrEnv) (env venv : VarEnv) (v : Strin
     rw [hmi, hi i "w0" (by decide) (by decide) (by decide) (by decide),
       hi i "wWin" (by decide) (by decide) (by decide) (by decide),
       hi i "nb" (by decide) (by decide) (by decide) (by decide),
-      FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl]
+      FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
   · show eQ.eval _ aenv + (ePosM.eval _ aenv +
         ScalarEnv.get (("d", 1 + t) :: ("i", i) :: ("m", k) :: env) "i" -
       ScalarEnv.get (("d", 1 + t) :: ("i", i) :: ("m", k) :: env) "d") = _
     rw [eval_eQ aenv (hd i t), hpos _ (hd i t) (hmd i t), FormalRV.Symbolic.ScalarEnv.get_cons,
-      if_neg (by decide), FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl,
-      FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl]
+      ite_eq_right (by decide), FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl,
+      FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
     have := Nat.mod_le (v "w0" + k * v "wWin" + i) (iqNA v)
     have hR : iqR0 v = iqQ v + iqRb v := rfl
     omega
   · show eQ.eval _ aenv + (ePosM.eval _ aenv +
       ScalarEnv.get (("i", i) :: ("m", k) :: env) "i") = _
     rw [eval_eQ aenv (hi i), hpos _ (hi i) (hmi i), FormalRV.Symbolic.ScalarEnv.get_cons,
-      if_pos rfl]
+      ite_eq_left rfl]
     have hR : iqR0 v = iqQ v + iqRb v := rfl
     omega
 
@@ -346,7 +346,7 @@ theorem prog_lower_at (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv)
           (by
             simp only [List.map_cons, List.map_nil]
             have hmk : ScalarEnv.get (("m", k) :: env0) "m" = k := by
-              rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_pos rfl]
+              rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
             have h1 : (GExpr.var "m").eval (("m", k) :: env0) aenv = k := hmk
             have h2 : (GExpr.add (.pow (.lit 2) (.var "w0"))
                 (.mul (.var "m") (.pow (.lit 2) (.var "wWin")))).eval (("m", k) :: env0) aenv =

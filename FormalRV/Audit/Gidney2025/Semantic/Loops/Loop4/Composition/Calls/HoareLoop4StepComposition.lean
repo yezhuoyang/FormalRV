@@ -81,7 +81,7 @@ theorem all_phases_cancel (hA : VentLaw v tanf tb (v "tOff"))
     subst m
     have hf := flag_compare_cancel v h tanf sp a r s m1 ha hs hfirst hsecond
     have h2 := second_vent_cancel v h tanf tb hB sp a r m1 m2
-    simp only [branchPhase, Nat.one_ne_zero, if_false]
+    simp only [branchPhase, Nat.one_ne_zero, ite_false]
     have alg (A B C D E F : ℂ) : A * B * (C * D) * E * F =
         (A * E) * (B * C) * (D * F) := by ring
     rw [alg, h1, hf, h2]

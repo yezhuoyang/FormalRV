@@ -56,8 +56,8 @@ theorem get_bind (F D E : VarEnv) (h : ∀ x, ScalarEnv.get E x = ScalarEnv.get 
       ScalarEnv.get (F.filter (fun p => p.1 != v) ++ (v, j) :: D) x := by
   by_cases hx : x = v
   · subst hx
-    rw [ScalarEnv.get_cons, if_pos rfl, get_filter_cons_self]
-  · rw [ScalarEnv.get_cons, if_neg (Ne.symm hx), get_filter_cons_ne F D hx j, h]
+    rw [ScalarEnv.get_cons, ite_eq_left rfl, get_filter_cons_self]
+  · rw [ScalarEnv.get_cons, ite_eq_right (Ne.symm hx), get_filter_cons_ne F D hx j, h]
 
 theorem ev_congr {E E' : VarEnv} (h : ∀ x, ScalarEnv.get E x = ScalarEnv.get E' x) (e : GExpr) :
     e.eval E ae = e.eval E' ae :=
@@ -320,10 +320,10 @@ theorem walk_exec {gs' : GadgetEnv} {K : Nat} (hI : InlinedFrom gs gs' K) (hlib 
           else execC gs ae dim true tape (exec gs ae dim true tape d0) b Eo Wo s)
         rw [h1]
         by_cases hp : p.eval Eo ae = true
-        · rw [if_pos hp, if_pos hp]
+        · rw [ite_eq_left hp, ite_eq_left hp]
           exact iha st σ π a' hs.1 hn.1 hidc.1.2 hnsc.1 Fi Fo D Ei Eo Wi Wo hFo hEi hEo
             (Rel.sub gs ae R (fun x hx ↦ by simp [freeIn, hx])) s ha'
-        · rw [if_neg hp, if_neg hp]
+        · rw [ite_eq_right hp, ite_eq_right hp]
           exact ihb st σ π b' hs.2 hn.2 hidc.2 hnsc.2 Fi Fo D Ei Eo Wi Wo hFo hEi hEo
             (Rel.sub gs ae R (fun x hx ↦ by simp [freeIn, hx])) s hb'
       · exact absurd hw (by simp)
@@ -416,11 +416,11 @@ theorem walk_exec {gs' : GadgetEnv} {K : Nat} (hI : InlinedFrom gs gs' K) (hlib 
         rw [predX Rj hEi' hEo' q (fun x hx ↦ by simp [freeIn, hx]),
           exprX Rj hEi' hEo' r (fun x hx ↦ by simp [freeIn, hx])]
         by_cases hqv : q.eval ((v, j) :: Eo) ae = true
-        · rw [if_pos hqv, if_pos hqv]
+        · rw [ite_eq_left hqv, ite_eq_left hqv]
           exact guardStep_ext dim tape _ (fun s'' ↦ ih st σ' π b' hs hn hidc.2 hnsc _ _ _ _ _
             Wi Wo (fun p hp ↦ hFo p (List.mem_of_mem_filter hp)) hEi' hEo'
             (Rel.sub gs ae Rj (fun x hx ↦ by simp [freeIn, hx])) s'' hb') s'
-        · rw [if_neg hqv, if_neg hqv]
+        · rw [ite_eq_right hqv, ite_eq_right hqv]
           exact WRun.Ext.refl _
       · exact absurd hw (by simp)
   | call g args m =>
@@ -449,7 +449,7 @@ theorem walk_exec {gs' : GadgetEnv} {K : Nat} (hI : InlinedFrom gs gs' K) (hlib 
       cases hfind : gs.find g with
       | none =>
           intro hne
-          exact absurd (by simp only [execC, hrev, hfind, true_or, and_self, if_true]) hne
+          exact absurd (by simp only [execC, hrev, hfind, true_or, and_self, ite_true]) hne
       | some dd =>
       have hdm : dd ∈ gs := List.mem_of_find?_eq_some hfind
       have hds : shapeB dd.body = true := List.all_eq_true.mp hlib.shape dd hdm
@@ -459,7 +459,7 @@ theorem walk_exec {gs' : GadgetEnv} {K : Nat} (hI : InlinedFrom gs gs' K) (hlib 
           exec gs ae dim true tape d0 dd.body
             (dd.params.zip (args.map (fun a => a.eval Eo ae)) ++ Eo)
             (fun w ↦ Wo (x.eval ((idxVar, w) :: Eo) ae)) s := by
-        simp only [execC, hrev, hfind, true_or, and_self, if_true]
+        simp only [execC, hrev, hfind, true_or, and_self, ite_true]
       rw [hsrc]
       simp only [callsOK, hfind, Bool.and_eq_true, beq_iff_eq] at hnsc
       obtain ⟨hshift, hlenA⟩ := hnsc
@@ -489,7 +489,7 @@ theorem walk_exec {gs' : GadgetEnv} {K : Nat} (hI : InlinedFrom gs gs' K) (hlib 
               (dd.params.zip (args.map (fun a => a.eval Eo ae)) ++ Ei)
               (fun w ↦ Wi ((GExpr.var idxVar).eval ((idxVar, w) :: Ei) ae)) s := by
           simp only [execC, hrev, hd', MapExpr.isId, idxVar, beq_self_eq_true, or_true, and_self,
-            if_true, hvals, hpar]
+            ite_true, hvals, hpar]
         rw [hinl]
         have hWi : (fun w ↦ Wi ((GExpr.var idxVar).eval ((idxVar, w) :: Ei) ae)) = Wi :=
           funext fun w ↦ by rw [idxVar_eval]
@@ -613,7 +613,7 @@ theorem mapInline_exec {prog : Circ} {gs' : GadgetEnv} {prog' : Circ}
     (exec gs' ae dim false tape d' prog' env W s).Ext (exec gs ae dim true tape d prog env W s) := by
   unfold mapInline at h
   rw [hneed] at h
-  simp only [Bool.not_true, Bool.false_eq_true, if_false] at h
+  simp only [Bool.not_true, Bool.false_eq_true, ite_false] at h
   split at h
   · rename_i L p hL hp
     cases h

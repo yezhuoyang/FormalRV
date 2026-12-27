@@ -49,7 +49,7 @@ theorem coset_support_symmDiff_subset {β : Type*} [DecidableEq β]
     exact hout (by simp [h])
   have heq := coset_add_sum_boundary (fun x ↦ if encode x = z then (1 : ℤ) else 0)
     bits cm N offset addend hfit hoff hadd
-  simp only [hlast, hfirst, if_false, sub_self, ite_self] at heq
+  simp only [hlast, hfirst, ite_false, sub_self, ite_self] at heq
   have heq' : (∑ j ∈ Finset.range (2 ^ cm),
       if encode ((offset + j * N + addend) % 2 ^ bits) = z then (1 : ℤ) else 0) =
       ∑ j ∈ Finset.range (2 ^ cm),

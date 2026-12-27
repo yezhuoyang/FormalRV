@@ -153,7 +153,7 @@ theorem start_labels (M z d q : Nat) (hq : q < v "dim") :
   split_ifs with h1
   · rw [Nat.zero_testBit]
     unfold labR
-    rw [HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
+    rw [HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
     split_ifs <;> first | rfl | omega
   · rfl
 

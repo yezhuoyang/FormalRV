@@ -127,7 +127,7 @@ theorem ctPolicy_within (ae : ArrEnv) : PolicyWithin ae (ctPolicy ae) ctDepthL c
           have hd : PrimitiveRotation.depth (reqRot q) = e := by
             simp [PrimitiveRotation.depth, reqRot, hex, nexpr_eval]
           simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, hd,
-            nexpr_eval, ctDepthL, ctDepthT, if_pos he]
+            nexpr_eval, ctDepthL, ctDepthT, ite_eq_left he]
           refine ⟨?_, le_rfl⟩
           cases (reqRot q).neg
           · exact le_max_left (stepsL e false) (stepsL e true)
@@ -147,10 +147,10 @@ theorem ctPolicy_within (ae : ArrEnv) : PolicyWithin ae (ctPolicy ae) ctDepthL c
       | nil => rw [hax] at hm; simp at hm
       | cons f' rest' =>
         rw [hax, he] at hm
-        simp only [h3, if_true] at hm
+        simp only [h3, ite_true] at hm
         simp at hm
     rw [he]
-    simp only [nexpr_eval, ctDepthL, ctDepthT, if_neg h3]
+    simp only [nexpr_eval, ctDepthL, ctDepthT, ite_eq_right h3]
     cases hn : q.neg
     · rw [hn] at hc
       simp only [hc, Option.map_some, Option.getD_some]

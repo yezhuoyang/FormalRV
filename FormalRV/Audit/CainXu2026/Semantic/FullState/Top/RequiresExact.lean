@@ -222,11 +222,11 @@ private theorem window_value (F : Nat) (c : Ctx) (args : List SExpr)
     dsimp only
     split <;> rename_i h
     · have h' := of_decide_eq_true h
-      rw [if_pos h']
+      rw [ite_eq_left h']
       exact evalF_mul_nat _ _ _ _ _ _ _ hb
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) hw)
     · have h' : ¬ k * wMul + i < ((bits + gSep - 1) / gSep) * pieceLen := by simpa using h
-      rw [if_neg h']
+      rw [ite_eq_right h']
       exact evalF_lit_any _ _ _ _
 
 private def factorArgs (swap : Bool) : List SExpr :=
@@ -296,10 +296,10 @@ theorem table_value (F : Nat) (c : Ctx) (args : List SExpr)
   apply evalF_mul_nat _ _ _ _ _ _ _ ?_ hsource
   apply valN_iteCmp_eq _ _ _ _ _ _ _ pass 0 _ (hv _ "pass" pass rfl) (evalF_lit_any _ _ _ _)
   · intro h
-    rw [if_pos h]
+    rw [ite_eq_left h]
     exact hf
   · intro h
-    rw [if_neg h]
+    rw [ite_eq_right h]
     exact valN_sub _ _ _ _ _ _ _ (hv _ "N" N rfl) hi
       (Nat.le_of_lt (factorS_lt _ _ _ _ _ _ _ _ hN))
 

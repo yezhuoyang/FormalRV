@@ -138,9 +138,9 @@ theorem branch0 (n an ct ad t1 t2 : Nat)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec n an han f]
   cases hfa : f an with
-  | true => simp only [if_pos, Matrix.mul_zero, smul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero, smul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [vU2_basis n an ct ad t1 t2 han hct had hb1 hb2 hca hcn hdn hn1 hn2 hc1 hc2 ha1 ha2 h12
             f hfa,
         f_to_vec_H_uc_eval n an han, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
@@ -149,7 +149,7 @@ theorem branch0 (n an ct ad t1 t2 : Nat)
       rw [proj_false_on_f_to_vec n an han (update (dataF ct ad t1 t2 f) an false),
         proj_false_on_f_to_vec n an han (update (dataF ct ad t1 t2 f) an true),
         update_eq, update_eq]
-      simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
       rw [show update (dataF ct ad t1 t2 f) an false = dataF ct ad t1 t2 f from by
           rw [show (false : Bool) = dataF ct ad t1 t2 f an from by
             rw [dataF_neq ct ad t1 t2 an f hn1 hn2, hfa], update_self]]
@@ -169,9 +169,9 @@ theorem branch1 (n an ct ad t1 t2 : Nat)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec n an han f]
   cases hfa : f an with
-  | true => simp only [if_pos, Matrix.mul_zero, smul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero, smul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [vU2_basis n an ct ad t1 t2 han hct had hb1 hb2 hca hcn hdn hn1 hn2 hc1 hc2 ha1 ha2 h12
             f hfa,
         f_to_vec_H_uc_eval n an han, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
@@ -180,7 +180,7 @@ theorem branch1 (n an ct ad t1 t2 : Nat)
       rw [proj_true_on_f_to_vec n an han (update (dataF ct ad t1 t2 f) an false),
         proj_true_on_f_to_vec n an han (update (dataF ct ad t1 t2 f) an true),
         update_eq, update_eq]
-      simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
       rw [SegCohGeneric.bodyMg_basis n an ct ad han hct had hca (dataF ct ad t1 t2 f)]
       rw [dataF_neq ct ad t1 t2 ct f hc1 hc2, dataF_neq ct ad t1 t2 ad f ha1 ha2,
         dataF_neq ct ad t1 t2 an f hn1 hn2, hfa]
@@ -204,9 +204,9 @@ theorem recC3 (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n) (hr : 
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec n r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [wD_basis n ct ad t1 t2 hct had hb1 hb2 hca hc1 hc2 ha1 ha2 h12 f,
         proj_false_on_f_to_vec n r hr, dataF_neq ct ad t1 t2 r f hr1 hr2, hfr]
       simp
@@ -219,9 +219,9 @@ theorem recC4 (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 : t2 < n) (hr : 
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec n r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [wD_basis n ct ad t1 t2 hct had hb1 hb2 hca hc1 hc2 ha1 ha2 h12 f,
         proj_true_on_f_to_vec n r hr, dataF_neq ct ad t1 t2 r f hr1 hr2, hfr]
       simp
@@ -238,9 +238,9 @@ theorem recC1 (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 :
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec n r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       have hg : (update (dataF ct ad t1 t2 f) an (!(dataF ct ad t1 t2 f) an)) r = false := by
         rw [update_neq _ _ _ _ hra, dataF_neq ct ad t1 t2 r f hr1 hr2, hfr]
       rw [wD_basis n ct ad t1 t2 hct had hb1 hb2 hca hc1 hc2 ha1 ha2 h12 f,
@@ -258,9 +258,9 @@ theorem recC2 (han : an < n) (hct : ct < n) (had : ad < n) (hb1 : t1 < n) (hb2 :
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec n r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       have hg : (update (dataF ct ad t1 t2 f) an (!(dataF ct ad t1 t2 f) an)) r = false := by
         rw [update_neq _ _ _ _ hra, dataF_neq ct ad t1 t2 r f hr1 hr2, hfr]
       rw [wD_basis n ct ad t1 t2 hct had hb1 hb2 hca hc1 hc2 ha1 ha2 h12 f,

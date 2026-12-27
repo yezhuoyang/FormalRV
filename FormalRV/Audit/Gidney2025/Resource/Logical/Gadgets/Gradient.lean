@@ -165,7 +165,7 @@ theorem gGradientPrep_R_count_parsed (dim g : Nat) :
         have h3 : ((3 : ℕ) : ℝ) ≤ ((g : ℕ) : ℝ) := by exact_mod_cast h
         push_cast at h3 ⊢
         linarith
-      rw [if_pos hre, show ((g : ℕ) : ℂ) = (((g - 3 : ℕ) : ℕ) : ℂ) + ((3 : ℕ) : ℂ) by
+      rw [ite_eq_left hre, show ((g : ℕ) : ℂ) = (((g - 3 : ℕ) : ℕ) : ℂ) + ((3 : ℕ) : ℂ) by
             rw [← Nat.cast_add]; congr 1; omega]
       ring
     · have hre : ¬ ((0 : ℕ) : ℂ).re ≤ (((g : ℕ) : ℂ) - ((3 : ℕ) : ℂ)).re := by
@@ -173,7 +173,7 @@ theorem gGradientPrep_R_count_parsed (dim g : Nat) :
         have h3 : ((g : ℕ) : ℝ) < ((3 : ℕ) : ℝ) := by exact_mod_cast (by omega : g < 3)
         push_cast at h3 ⊢
         linarith
-      rw [if_neg hre, show (g - 3 : ℕ) = 0 from by omega]
+      rw [ite_eq_right hre, show (g - 3 : ℕ) = 0 from by omega]
   · exact toI_of_natCast_eq (m := 0) (by simp [evalF_lit'])
   · -- clifford : `g + min(g, 2)`
     refine toI_of_natCast_eq (m := g + min g 2) ?_
@@ -181,12 +181,12 @@ theorem gGradientPrep_R_count_parsed (dim g : Nat) :
     by_cases h : g ≤ 2
     · have hre : ((g : ℕ) : ℂ).re ≤ ((2 : ℕ) : ℂ).re := by
         simp only [Complex.natCast_re]; exact_mod_cast h
-      rw [if_pos hre, Nat.min_eq_left h]
+      rw [ite_eq_left hre, Nat.min_eq_left h]
       push_cast; ring
     · have hre : ¬ ((g : ℕ) : ℂ).re ≤ ((2 : ℕ) : ℂ).re := by
         simp only [Complex.natCast_re, not_le]
         exact_mod_cast (by omega : 2 < g)
-      rw [if_neg hre, Nat.min_eq_right (by omega : 2 ≤ g)]
+      rw [ite_eq_right hre, Nat.min_eq_right (by omega : 2 ≤ g)]
       push_cast; ring
   · trivial   -- depth
   · trivial   -- width
@@ -908,7 +908,7 @@ theorem compareReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f j cb : 
     have hp : ∀ k ∈ Finset.range (j + 1),
         (if j + 2 - 1 - k = 0 then (0 : Nat) else 1) = 1 := by
       intro k hk
-      rw [if_neg (by simp only [Finset.mem_range] at hk; omega)]
+      rw [ite_eq_right (by simp only [Finset.mem_range] at hk; omega)]
     simp only [Finset.sum_congr rfl hp]
     simp
   simp only [Finset.sum_add_distrib, hfirst, hlast, Finset.sum_const, Finset.card_range,

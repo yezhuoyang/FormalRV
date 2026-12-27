@@ -560,12 +560,12 @@ theorem xBlock_branch_00 (n : Nat) (θ : ℝ) (P : PauliProduct)
       Matrix.sub_mulVec, smul_mulVec, smul_mulVec, Matrix.one_mulVec]
   funext m
   simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, Bool.false_eq_true,
-    if_false, one_smul, Pi.sub_apply, tensorHigh]
+    ite_false, one_smul, Pi.sub_apply, tensorHigh]
   rw [phaseC_eq, phaseC_eq, Real.cos_two_mul, Real.sin_two_mul]
   have hpy : Complex.sin (θ : ℂ) ^ 2 = 1 - Complex.cos (θ : ℂ) ^ 2 := by
     linear_combination Complex.sin_sq_add_cos_sq (θ : ℂ)
   by_cases h : (m : Nat).testBit n <;>
-    simp only [h, if_true] <;> push_cast <;> ring_nf <;>
+    simp only [h, ite_true] <;> push_cast <;> ring_nf <;>
     simp only [Complex.I_sq, hpy] <;> ring
 
 theorem xBlock_branch_01 (n : Nat) (θ : ℝ) (P : PauliProduct)
@@ -595,7 +595,7 @@ theorem xBlock_branch_01 (n : Nat) (θ : ℝ) (P : PauliProduct)
   have hpy : Complex.sin (θ : ℂ) ^ 2 = 1 - Complex.cos (θ : ℂ) ^ 2 := by
     linear_combination Complex.sin_sq_add_cos_sq (θ : ℂ)
   by_cases h : (m : Nat).testBit n <;>
-    simp only [h, if_true] <;> push_cast <;> ring_nf <;>
+    simp only [h, ite_true] <;> push_cast <;> ring_nf <;>
     simp only [Complex.I_sq, hpy] <;> ring
 
 /-- **THE CASCADE'S REASON TO EXIST.**  On the `a = 1` branch the block leaves the CONJUGATE
@@ -622,12 +622,12 @@ theorem xBlock_branch_10 (n : Nat) (θ : ℝ) (P : PauliProduct)
       Matrix.sub_mulVec, smul_mulVec, smul_mulVec, Matrix.one_mulVec]
   funext m
   simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, Bool.false_eq_true,
-    if_false, one_smul, Pi.sub_apply, tensorHigh]
+    ite_false, one_smul, Pi.sub_apply, tensorHigh]
   rw [phaseC_eq, phaseC_eq, Real.cos_two_mul, Real.sin_two_mul]
   have hpy : Complex.sin (θ : ℂ) ^ 2 = 1 - Complex.cos (θ : ℂ) ^ 2 := by
     linear_combination Complex.sin_sq_add_cos_sq (θ : ℂ)
   by_cases h : (m : Nat).testBit n <;>
-    simp only [h, if_true] <;> push_cast <;> ring_nf <;>
+    simp only [h, ite_true] <;> push_cast <;> ring_nf <;>
     simp only [Complex.I_sq, hpy] <;> ring
 
 theorem xBlock_branch_11 (n : Nat) (θ : ℝ) (P : PauliProduct)
@@ -657,7 +657,7 @@ theorem xBlock_branch_11 (n : Nat) (θ : ℝ) (P : PauliProduct)
   have hpy : Complex.sin (θ : ℂ) ^ 2 = 1 - Complex.cos (θ : ℂ) ^ 2 := by
     linear_combination Complex.sin_sq_add_cos_sq (θ : ℂ)
   by_cases h : (m : Nat).testBit n <;>
-    simp only [h, if_true] <;> push_cast <;> ring_nf <;>
+    simp only [h, ite_true] <;> push_cast <;> ring_nf <;>
     simp only [Complex.I_sq, hpy] <;> ring
 
 /-! ## §7. The block step theorems. -/
@@ -695,7 +695,7 @@ theorem headBlock_denote (n : Nat) (θ : ℝ) (P : PauliProduct)
     Matrix.one_mul]
   rw [xorParity_single, getD_two_snd, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   cases ho₁ : ω outs.length <;> cases ho₂ : ω (outs.length + 1) <;>
-    simp only [Bool.false_eq_true, if_false, if_true, Bool.and_self,
+    simp only [Bool.false_eq_true, ite_false, ite_true, Bool.and_self,
       Bool.and_false, Bool.false_and]
   · rw [xBlock_branch_00 n θ P hs hw hk ψ, Matrix.mulVec_smul,
         show axisMat (n + 1) ([] : PauliProduct) = 1 from opsMat_one (n + 1),
@@ -768,7 +768,7 @@ theorem condBlock_progDenote_run (n g s : Nat) (P : PauliProduct)
   simp only [condBlock, headBlock, progDenote, stmtDenote, PPMStmt.binds,
     List.replicate, List.length_append, List.length_cons, List.length_nil,
     Nat.zero_add, Matrix.one_mul]
-  simp only [xorParity_single, getD_append_lt _ _ _ hs2, hsel, if_true]
+  simp only [xorParity_single, getD_append_lt _ _ _ hs2, hsel, ite_true]
 
 /-- **A SKIPPED BLOCK IS THE IDENTITY OR THE ZERO MAP.**  Measuring `Z` on the `|0⟩` flag
 forces both outcome slots to `0`; the block's `correct` is then inert and the state is
@@ -788,18 +788,18 @@ theorem condBlock_denote_skip (n g : Nat) (hg : g < n) (P : PauliProduct)
     List.length_append, List.length_cons, List.length_nil, Nat.zero_add,
     Matrix.one_mul]
   simp only [xorParity_single, getD_two_snd, getD_append_lt _ _ _ hs2, hsel,
-    Bool.false_eq_true, if_false]
+    Bool.false_eq_true, ite_false]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       projHalf_eigen (n + 1) _ _ hZ]
   cases ho₁ : ω outs.length
-  · simp only [Bool.false_eq_true, if_false, Bool.false_or]
+  · simp only [Bool.false_eq_true, ite_false, Bool.false_or]
     rw [projHalf_eigen (n + 1) _ _ hZ]
     cases ho₂ : ω (outs.length + 1)
-    · simp only [Bool.false_eq_true, if_false, one_smul]
+    · simp only [Bool.false_eq_true, ite_false, one_smul]
       rw [show axisMat (n + 1) ([] : PauliProduct) = 1 from opsMat_one (n + 1),
           Matrix.one_mulVec]
-    · simp only [if_true, zero_smul, Matrix.mulVec_zero]
-  · simp only [if_true, Bool.true_or, zero_smul,
+    · simp only [ite_true, zero_smul, Matrix.mulVec_zero]
+  · simp only [ite_true, Bool.true_or, zero_smul,
       Matrix.mulVec_zero, Matrix.mulVec_zero]
 
 /-- With the selector SET, the terminal block IS the repo's `π/8` T-block
@@ -821,7 +821,7 @@ theorem condTail_progDenote_run (neg : Bool) (n g s : Nat) (P : PauliProduct)
   simp only [condTail, progDenote, stmtDenote, PPMStmt.binds,
     List.replicate, List.append_nil, List.length_append, List.length_cons,
     List.length_nil, Nat.zero_add, Matrix.one_mul]
-  simp only [xorParity_single, getD_append_lt _ _ _ hs2, hsel, if_true,
+  simp only [xorParity_single, getD_append_lt _ _ _ hs2, hsel, ite_true,
     getD_append_self]
 
 theorem condTail_denote_skip (neg : Bool) (n g : Nat) (hg : g < n) (P : PauliProduct)
@@ -839,22 +839,22 @@ theorem condTail_denote_skip (neg : Bool) (n g : Nat) (hg : g < n) (P : PauliPro
     List.append_nil, List.length_append, List.length_cons, List.length_nil,
     Nat.zero_add, Matrix.one_mul, Matrix.mul_one]
   simp only [xorParity_single, xorParity_pair, getD_two_snd, getD_two_fst,
-    getD_append_lt _ _ _ hs2, hsel, Bool.false_eq_true, if_false, ite_self]
+    getD_append_lt _ _ _ hs2, hsel, Bool.false_eq_true, ite_false, ite_self]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       projHalf_eigen (n + 1) _ _ hZ]
   cases ho₁ : ω outs.length
-  · simp only [Bool.false_eq_true, if_false, Bool.false_or]
+  · simp only [Bool.false_eq_true, ite_false, Bool.false_or]
     rw [projHalf_eigen (n + 1) _ _ hZ]
     cases ho₂ : ω (outs.length + 1)
-    · simp only [Bool.false_eq_true, if_false, one_smul]
+    · simp only [Bool.false_eq_true, ite_false, one_smul]
       cases neg <;>
-        simp only [Bool.false_eq_true, if_false, if_true, xorParity_single,
+        simp only [Bool.false_eq_true, ite_false, ite_true, xorParity_single,
           xorParity_pair, getD_two_snd, getD_two_fst, Bool.xor_false,
           Bool.false_xor] <;>
         rw [show axisMat (n + 1) ([] : PauliProduct) = 1 from opsMat_one (n + 1),
             Matrix.one_mulVec]
-    · simp only [if_true, zero_smul, Matrix.mulVec_zero]
-  · simp only [if_true, Bool.true_or, zero_smul,
+    · simp only [ite_true, zero_smul, Matrix.mulVec_zero]
+  · simp only [ite_true, Bool.true_or, zero_smul,
       Matrix.mulVec_zero, Matrix.mulVec_zero]
 
 /-! ## §8. The cascade correctness.
@@ -882,7 +882,7 @@ theorem tTheta_double (neg : Bool) (k : Nat) :
   have h : (2 : ℝ) ^ (k + 4) = 2 * 2 ^ (k + 3) := by ring
   show 2 * (if neg then -(Real.pi / 2 ^ (k + 4)) else Real.pi / 2 ^ (k + 4))
       = (if neg then -(Real.pi / 2 ^ (k + 3)) else Real.pi / 2 ^ (k + 3))
-  cases neg <;> simp only [Bool.false_eq_true, if_false, if_true] <;> rw [h] <;> field_simp
+  cases neg <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> rw [h] <;> field_simp
 
 theorem tTheta_one_eq (neg : Bool) (P : PauliProduct) :
     tTheta neg 1 = Rot.theta ⟨neg, RAngle.piEighth, P⟩ := by
@@ -1002,7 +1002,7 @@ theorem condTail_denote (neg : Bool) (n g : Nat) (hgn : g < n) (P : PauliProduct
   cases hsel : outs.getD s false
   · rw [condTail_denote_skip neg n g hgn P _ Φ hΦ s ω outs hs2 hsel]
     show _ = (if false = true then tScal neg _ _ else skipScal ω outs.length) • _
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     show _ = skipScal ω outs.length
         • tensorHigh n 1 (phaseC (2 * tTheta neg 1)) ((rotOf 0 (axisMat n P)).mulVec Φ)
     rw [rotOf_zero, Matrix.one_mulVec]
@@ -1015,7 +1015,7 @@ theorem condTail_denote (neg : Bool) (n g : Nat) (hgn : g < n) (P : PauliProduct
             ((Rot.denote n ⟨neg, RAngle.piEighth, P⟩).mulVec Φ)
       = (if true = true then tScal neg (ω outs.length) (ω (outs.length + 1))
           else skipScal ω outs.length) • _
-    simp only [if_true]
+    simp only [ite_true]
     rw [tScal_eq, tAnc_eq]
     show _ = _ • tensorHigh n 1 (tAnc neg (ω outs.length) (ω (outs.length + 1)))
         ((rotOf (tTheta neg 1) (axisMat n P)).mulVec Φ)
@@ -1096,10 +1096,10 @@ theorem cascTail_denote (neg : Bool) (P : PauliProduct)
                   (tensorHigh n 1 (phaseC (2 * tTheta neg (k + 2)))
                     ((rotOf 0 (axisMat n P)).mulVec Φ))
           rw [rotOf_zero, Matrix.one_mulVec, smul_smul]
-          simp only [Bool.false_eq_true, if_false, rotOf_zero, Matrix.one_mulVec]
+          simp only [Bool.false_eq_true, ite_false, rotOf_zero, Matrix.one_mulVec]
         · -- `ω c = 1` is impossible when the block is skipped: `skipScal = 0`.
           have hz : skipScal ω outs.length = 0 := by
-            simp only [skipScal, ho₁, Bool.true_or, if_true]
+            simp only [skipScal, ho₁, Bool.true_or, ite_true]
           have hz2 : tailScal neg ω (k + 2) outs.length false = 0 := by
             show skipScal ω outs.length * tailScal neg ω (k + 1) (outs.length + 2) false = 0
             rw [hz, zero_mul]
@@ -1130,9 +1130,9 @@ theorem cascTail_denote (neg : Bool) (P : PauliProduct)
         rw [rotOf_mulVec_tensorHigh n _ P hs hwn, Matrix.mulVec_mulVec,
             rotOf_mul_same (axisMat_mul_self n P), smul_smul]
         cases ho₁ : ω outs.length
-        · simp only [Bool.false_eq_true, if_false, xTheta]
+        · simp only [Bool.false_eq_true, ite_false, xTheta]
           rw [show (0 : ℝ) + tTheta neg (k + 2) = tTheta neg (k + 2) from by ring]
-        · simp only [if_true, xTheta]
+        · simp only [ite_true, xTheta]
           rw [show tTheta neg (k + 1) + -tTheta neg (k + 2) = tTheta neg (k + 2) from by
                 rw [← tTheta_double neg k]; ring]
 
@@ -1211,9 +1211,9 @@ theorem lowerRotN_denote_deep (neg : Bool) (P : PauliProduct)
       rotOf_mul_same (axisMat_mul_self (m + 1) P), smul_smul,
       rotOf_mulVec_tensorHigh m _ P hs hw]
   cases ho₁ : ω outs.length
-  · simp only [Bool.false_eq_true, if_false, xTheta]
+  · simp only [Bool.false_eq_true, ite_false, xTheta]
     rw [show (0 : ℝ) + tTheta neg (k + 2) = tTheta neg (k + 2) from by ring]
-  · simp only [if_true, xTheta]
+  · simp only [ite_true, xTheta]
     rw [show tTheta neg (k + 1) + -tTheta neg (k + 2) = tTheta neg (k + 2) from by
           rw [← tTheta_double neg k]; ring]
 

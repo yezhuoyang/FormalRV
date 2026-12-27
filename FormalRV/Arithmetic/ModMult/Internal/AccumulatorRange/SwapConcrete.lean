@@ -162,7 +162,7 @@ theorem modmult_swap_acc_mult_apply
     show m.testBit i = modmult_input_F bits acc m (modmult_target_idx i)
     unfold modmult_input_F
     rw [modmult_target_idx_value]
-    rw [if_pos (by omega : 2 + 2 * i + 1 < 2 + 2 * bits + 1)]
+    rw [ite_eq_left (by omega : 2 + 2 * i + 1 < 2 + 2 * bits + 1)]
     exact (cuccaro_input_F_at_b 2 i false 0 m).symm
   · by_cases h_mult : ∃ i, i < bits ∧ q = mult_control_idx bits i
     · obtain ⟨i, hi, hq_eq⟩ := h_mult
@@ -171,7 +171,7 @@ theorem modmult_swap_acc_mult_apply
       -- LHS: input (modmult_target_idx i) = acc.testBit i.
       have h_lhs : modmult_input_F bits m acc (modmult_target_idx i) = acc.testBit i := by
         unfold modmult_input_F modmult_target_idx
-        rw [if_pos (by omega : 2 + 2 * i + 1 < 2 + 2 * bits + 1)]
+        rw [ite_eq_left (by omega : 2 + 2 * i + 1 < 2 + 2 * bits + 1)]
         exact cuccaro_input_F_at_b 2 i false 0 acc
       rw [h_lhs]
       -- RHS: modmult_input_F bits acc m at mult_control_idx bits i = acc.testBit i.
@@ -193,20 +193,20 @@ theorem modmult_swap_acc_mult_apply
       by_cases hq_ws : q < 2 + 2 * bits + 1
       · -- Workspace q.  q is not a target bit (h_not_target).
         unfold modmult_input_F
-        rw [if_pos hq_ws, if_pos hq_ws]
+        rw [ite_eq_left hq_ws, ite_eq_left hq_ws]
         -- cuccaro_input_F at q for both sides: depends only on q since a = 0, c_in = false.
         -- Only the "b" (target) bits depend on acc/m.  We need to show q isn't a target bit.
         unfold cuccaro_input_F
         by_cases hq_below : q < 2
-        · rw [if_pos hq_below, if_pos hq_below]
+        · rw [ite_eq_left hq_below, ite_eq_left hq_below]
         · push_neg at hq_below
-          rw [if_neg (by omega : ¬ q < 2), if_neg (by omega : ¬ q < 2)]
+          rw [ite_eq_right (by omega : ¬ q < 2), ite_eq_right (by omega : ¬ q < 2)]
           by_cases hq_q_start : q - 2 = 0
-          · rw [if_pos hq_q_start, if_pos hq_q_start]
-          · rw [if_neg hq_q_start, if_neg hq_q_start]
+          · rw [ite_eq_left hq_q_start, ite_eq_left hq_q_start]
+          · rw [ite_eq_right hq_q_start, ite_eq_right hq_q_start]
             by_cases hq_odd : (q - 2) % 2 = 1
             · -- Odd: would be target bit.  But q is not a target bit by h_not_target.
-              rw [if_pos hq_odd, if_pos hq_odd]
+              rw [ite_eq_left hq_odd, ite_eq_left hq_odd]
               -- Goal: acc.testBit ((q - 2 - 1) / 2) = m.testBit ((q - 2 - 1) / 2)
               -- Wait, both functions return b.testBit ... where b is the second
               -- argument (target value).  In our case b = acc on LHS, b = m on RHS.
@@ -221,15 +221,15 @@ theorem modmult_swap_acc_mult_apply
               have h_eq : q = modmult_target_idx ((q - 2 - 1) / 2) := by
                 unfold modmult_target_idx; omega
               exact h_not_target ((q - 2 - 1) / 2) hi_bound h_eq
-            · rw [if_neg hq_odd, if_neg hq_odd]
+            · rw [ite_eq_right hq_odd, ite_eq_right hq_odd]
       · -- q ≥ 2 + 2*bits + 1.  Could be a multiplier bit (but excluded) or above-layout.
         push_neg at hq_ws
         unfold modmult_input_F
-        rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1)]
-        rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1)]
+        rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1)]
+        rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1)]
         by_cases hq_in_mult : q < 2 + 2 * bits + 1 + bits
         · -- q in multiplier register.
-          rw [if_pos hq_in_mult, if_pos hq_in_mult]
+          rw [ite_eq_left hq_in_mult, ite_eq_left hq_in_mult]
           -- The mult value depends on the first arg.  LHS = m.testBit ..., RHS = acc.testBit ...
           -- But h_not_mult says q ≠ mult_control_idx bits i for any i < bits.
           -- For q in [2 + 2*bits + 1, 2 + 2*bits + 1 + bits), q = 2 + 2*bits + 1 + k
@@ -242,7 +242,7 @@ theorem modmult_swap_acc_mult_apply
             unfold mult_control_idx; omega
           exact h_not_mult k hk_lt hq_eq
         · -- q ≥ 2 + 2*bits + 1 + bits: above layout.  Both = false.
-          rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
-          rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
+          rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
+          rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
 
 end FormalRV.Arithmetic

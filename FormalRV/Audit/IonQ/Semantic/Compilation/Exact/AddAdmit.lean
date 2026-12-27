@@ -317,13 +317,13 @@ theorem aff_ok (ae : ArrEnv) (tape : Nat → Bool) {nb gM w0 wWin kap del tau rh
   · rw [stW_rx, m1 h8]; exact s7
   · rw [stW_rty (by omega), stW_ry', m1 hty, m1 by2]; exact s9
   · rw [stW_rtx (by omega), stW_rx, m1 htx, m1 bx5]; exact s10
-  · rw [btx hm]; unfold affEnt; rw [if_pos rfl]; simp
-  · rw [bty hm]; unfold affEnt; rw [if_neg (by omega), if_pos rfl]; simp
-  · rw [btx hm]; unfold affEnt; rw [if_neg (by omega), if_neg (by omega), if_pos rfl]; simp
+  · rw [btx hm]; unfold affEnt; rw [ite_eq_left rfl]; simp
+  · rw [bty hm]; unfold affEnt; rw [ite_eq_right (by omega), ite_eq_left rfl]; simp
+  · rw [btx hm]; unfold affEnt; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]; simp
   · rw [btx hm]; unfold affEnt
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos rfl]; simp
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]; simp
   · rw [bty hm]; unfold affEnt
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]; simp
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]; simp
 
 /-! ## The model's admission -/
 
@@ -363,8 +363,8 @@ theorem iq_addOk (aenv : ArrEnv) (v : String → Nat) (dim m a x y : Nat)
     (fun w hw ↦ hW w (Or.inl hw))
   have hanc : ∀ i < v "wWin", W (3 * v "nb" + 9 + 2 * v "gM" + v "w0" + i) = false := by
     intro i hi
-    rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_neg (by omega),
-      if_neg (by omega)]
+    rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, ite_eq_right (by omega),
+      ite_eq_right (by omega)]
     exact decide_eq_false (by simp only [iqCtl, iqXw]; omega)
   have hw := aff_word aenv falseTape (nb := v "nb") (gM := v "gM") (w0 := v "w0")
     (wWin := v "wWin") (kap := v "kappa") (del := v "delta") (tau := v "tauz") (rho := v "rho")
@@ -445,7 +445,7 @@ theorem iq_addOk (aenv : ArrEnv) (v : String → Nat) (dim m a x y : Nat)
       · rw [seg_out (by omega), seg_out (by omega), seg_out (by omega), seg_in hr.1 (by omega)]
         simp
     · rw [stW_off _ _ _ _ _ (by omega) (by omega) (by omega) (by omega),
-        hd _ (by simp only [iqXw]; omega) hw, hdb, if_neg (by omega), if_neg (by omega)]
+        hd _ (by simp only [iqXw]; omega) hw, hdb, ite_eq_right (by omega), ite_eq_right (by omega)]
       exact decide_eq_false (by simp only [iqCtl, iqXw] at h1 ⊢; omega)
 
 /-- **Window `m + 1` of the model admits a reduced point whose `x` is not the entry's** when its

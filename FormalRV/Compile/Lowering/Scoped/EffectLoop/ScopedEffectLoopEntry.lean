@@ -63,7 +63,7 @@ theorem placed_ports (effects : Flags) (imports next : State)
           (imports.position.bindings.ports.map (ScopedPortRelocation.move offset above))) := by
   simp only [entry, ScopedPortRelocation.erase, List.map_map, Function.comp_def, port_move]
   cases changed : effects.ports <;> simp only [port, EffectLoopEntry.ports, changed,
-    Bool.false_eq_true, if_false, if_true, List.map_map, Function.comp_def]
+    Bool.false_eq_true, ite_false, ite_true, List.map_map, Function.comp_def]
   all_goals rfl
 
 theorem placed_records (effects : Flags) (imports next : State)

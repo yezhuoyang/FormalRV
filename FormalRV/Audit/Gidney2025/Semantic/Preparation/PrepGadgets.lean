@@ -78,11 +78,11 @@ theorem gpcCell_lower (dim D k F : Nat) (env venv : List (String × Nat)) :
   by_cases hbit : Nat.testBit D k
   · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) [] = true :=
       hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) [] = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 theorem gpmCell_lower (dim P flag k F : Nat) (env venv : List (String × Nat)) :
@@ -93,11 +93,11 @@ theorem gpmCell_lower (dim P flag k F : Nat) (env venv : List (String × Nat)) :
   by_cases hbit : Nat.testBit P k
   · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) [] = true :=
       hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) [] = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 /-! ## §2 The two gadgets -/
@@ -146,20 +146,20 @@ theorem prepCellAt_eq_shift (off D k : Nat) :
     prepCellAt off D k = shiftGate off (maPrepConstCellG D k) := by
   unfold prepCellAt maPrepConstCellG
   by_cases h : D.testBit k
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     show Gate.X (off + 3 * k) = Gate.X (read_idx k + off)
     rw [show read_idx k + off = off + 3 * k from by unfold read_idx; omega]
-  · rw [if_neg h, if_neg h]; rfl
+  · rw [ite_eq_right h, ite_eq_right h]; rfl
 
 theorem prepMaskedCellAt_eq_shift (off P flag k : Nat) :
     prepMaskedCellAt off P flag k = shiftGate off (maPrepMaskedCellG P flag k) := by
   unfold prepMaskedCellAt maPrepMaskedCellG
   by_cases h : P.testBit k
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     show Gate.CX (off + flag) (off + 3 * k) = Gate.CX (flag + off) (read_idx k + off)
     rw [show flag + off = off + flag from by omega,
         show read_idx k + off = off + 3 * k from by unfold read_idx; omega]
-  · rw [if_neg h, if_neg h]; rfl
+  · rw [ite_eq_right h, ite_eq_right h]; rfl
 
 theorem ascGate_shiftGate (off : Nat) (gt : Nat → Gate) :
     ∀ n, ascGate (fun k => shiftGate off (gt k)) n = shiftGate off (ascGate gt n) := by
@@ -177,11 +177,11 @@ theorem gpcCell_lowerAt (dim off D k F : Nat) (env venv : List (String × Nat))
   by_cases hbit : Nat.testBit D k
   · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) aenv = true :=
       hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit D) (GExpr.var "j")).eval (("j", k) :: env) aenv = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 theorem gpmCell_lowerAt (dim off P flag k F : Nat) (env venv : List (String × Nat))
@@ -193,11 +193,11 @@ theorem gpmCell_lowerAt (dim off P flag k F : Nat) (env venv : List (String × N
   by_cases hbit : Nat.testBit P k
   · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) aenv = true :=
       hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit P) (GExpr.var "j")).eval (("j", k) :: env) aenv = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 /-- `prepConst` at an offset IS the shifted `prepareConstRead`. -/

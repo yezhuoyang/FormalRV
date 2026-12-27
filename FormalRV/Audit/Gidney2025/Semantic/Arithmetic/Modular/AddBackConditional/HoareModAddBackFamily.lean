@@ -34,21 +34,21 @@ theorem input_facts (dim off bits cb rOff z b : Nat)
   have hp := h.persistent_after
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [label, labIn, flagW, Nat.zero_testBit]
-    simp (disch := omega) only [if_pos, if_neg, true_and, ite_true]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, true_and, ite_true]
   · intro k hk
     simp only [label, labIn, Nat.zero_testBit]
-    simp (disch := omega) only [if_pos, if_neg, ite_true]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
   · intro k hk
     simp only [label, labIn]
-    simp (disch := omega) only [if_pos, if_neg, ite_true]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
     congr 1
     omega
   · intro k hk
     simp only [label, labIn, Nat.zero_testBit]
-    simp (disch := omega) only [if_pos, if_neg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · intro k hk
     simp only [label, labIn, flagW, Nat.zero_testBit, true_and]
-    simp (disch := omega) only [if_pos, if_neg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · simp [label]
 
 theorem output_label (dim off bits cb rOff p z b m q : Nat)
@@ -66,20 +66,20 @@ theorem output_label (dim off bits cb rOff p z b m q : Nat)
   · subst q
     rw [HoareModAddBackPoststate.output_flag _ _ _ _ _ _ _ _ _ h]
     simp only [label, labIn, flagW, Nat.zero_testBit, true_and]
-    simp (disch := omega) only [if_pos, if_neg, ite_true]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true]
   rw [HoareModAddBackPoststate.output_off _ _ _ _ _ _ _ _ _ _ hf hr]
   unfold afterAdd labOut labIn
-  simp only [label, if_neg hr, labIn, true_and, if_neg hf]
+  simp only [label, ite_eq_right hr, labIn, true_and, ite_eq_right hf]
   by_cases hrail : off ≤ q ∧ q < off + 3 * (bits + 1)
-  · rw [if_pos hrail, if_pos hrail]
+  · rw [ite_eq_left hrail, ite_eq_left hrail]
     rfl
-  rw [if_neg hrail, if_neg hrail]
+  rw [ite_eq_right hrail, ite_eq_right hrail]
   by_cases hs : cb ≤ q ∧ q < cb + (bits + 1 - 1)
-  · rw [if_pos hs, if_pos hs]
-  rw [if_neg hs, if_neg hs]
+  · rw [ite_eq_left hs, ite_eq_left hs]
+  rw [ite_eq_right hs, ite_eq_right hs]
   change (bitWord (copied off bits (label off bits cb rOff z b 0)) dim).testBit q = _
   rw [testBit_bitWord _ _ _ hq, HoareModAddBackLabels.copied_off _ _ _ _ hf]
-  simp only [label, if_neg hr, labIn, if_neg hrail, true_and, if_neg hf, if_neg hs]
+  simp only [label, ite_eq_right hr, labIn, ite_eq_right hrail, true_and, ite_eq_right hf, ite_eq_right hs]
 
 abbrev Index := Nat × Nat
 

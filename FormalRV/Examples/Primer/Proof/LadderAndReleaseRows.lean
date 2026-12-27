@@ -150,7 +150,7 @@ theorem rzLadder_correct (F : Nat) (c : Ctx) (dim Q N J : Nat) (hQ : Q < dim) (h
           show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
       rw [zpow_natCast]
       norm_num
-    simp only [hneg, hpow, if_neg h2]
+    simp only [hneg, hpow, ite_eq_right h2]
   rw [homega]
   congr 1
   have hp : ((2 : ℂ)) ^ ((J : Nat)) ≠ 0 := pow_ne_zero _ (by norm_num)
@@ -320,7 +320,7 @@ theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < 
           show ∀ m : Nat, toI ((m : ℂ)) = (m : ℤ) from by intro m; simp [toI]]
       rw [zpow_natCast]
       norm_num
-    simp only [hneg, hpow, if_neg h2]
+    simp only [hneg, hpow, ite_eq_right h2]
   rw [homega]
   have hp : ((2 : ℂ)) ^ ((K : Nat) + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
   interval_cases ju <;> interval_cases jv <;>

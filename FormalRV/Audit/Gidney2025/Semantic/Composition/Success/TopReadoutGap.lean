@@ -110,7 +110,7 @@ theorem named_Q2 (u : String → Nat) (q : Nat) : Named (Q2 u) q ↔
 theorem L2_off_exp (u : String → Nat) (y y' e q : Nat)
     (hq : ¬ (u "expBase" ≤ q ∧ q < u "expBase" + u "m")) : L2 u y e q = L2 u y' e q := by
   unfold L2
-  rw [if_neg hq, if_neg hq]
+  rw [ite_eq_right hq, ite_eq_right hq]
 
 /-- the measured stage's output at a wire reads its input label only at that wire and through the
 rail word -/
@@ -144,8 +144,8 @@ theorem sum_normSq_fam_classes (dim : Nat) {ι : Type} (S : Finset ι) (α : ι 
     refine Finset.sum_congr rfl fun x _ => ?_
     rw [Matrix.smul_apply, f_to_vec_apply, smul_eq_mul]
     by_cases hx : (⟨funbool_to_nat dim (F x), funbool_to_nat_lt _ _⟩ : Fin (2 ^ dim)) = i
-    · rw [if_pos hx, if_pos (congrArg Fin.val hx).symm, mul_one]
-    · rw [if_neg hx, if_neg (fun h' => hx (Fin.ext h'.symm)), mul_zero]
+    · rw [ite_eq_left hx, ite_eq_left (congrArg Fin.val hx).symm, mul_one]
+    · rw [ite_eq_right hx, ite_eq_right (fun h' => hx (Fin.ext h'.symm)), mul_zero]
   have e1 : (∑ i, Complex.normSq ((∑ x ∈ S, α x • f_to_vec dim (F x)) i 0)) =
       ∑ i, Complex.normSq (∑ x ∈ S,
         if (⟨funbool_to_nat dim (F x), funbool_to_nat_lt _ _⟩ : Fin (2 ^ dim)) = i
@@ -158,8 +158,8 @@ theorem sum_normSq_fam_classes (dim : Nat) {ι : Type} (S : Finset ι) (α : ι 
   refine Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun x' hx' => ?_
   have h := hiff x hx x' hx'
   by_cases hk : key x = key x'
-  · rw [if_pos hk, if_pos (Fin.ext (funbool_to_nat_congr dim _ _ (h.mpr hk)))]
-  · rw [if_neg hk, if_neg (fun hh => hk (h.mp
+  · rw [ite_eq_left hk, ite_eq_left (Fin.ext (funbool_to_nat_congr dim _ _ (h.mpr hk)))]
+  · rw [ite_eq_right hk, ite_eq_right (fun hh => hk (h.mp
       (funbool_to_nat_agree dim _ _ (congrArg Fin.val hh))))]
 
 /-- the members' amplitude by accumulator word and data words: `c0` for every mask value `s` whose
@@ -361,11 +361,11 @@ theorem wordMassOn_eq_class (e : Nat × Nat → Nat) (T : Nat) (hT : T ≤ 2 ^ (
   rw [wordMassOn_eq_sum, pow_add]
   refine Finset.sum_congr rfl fun M _ => ?_
   by_cases hg : good M
-  · rw [if_pos hg, if_pos hg, wordVec_normSq_classes u N e T hT he M]
+  · rw [ite_eq_left hg, ite_eq_left hg, wordVec_normSq_classes u N e T hT he M]
     refine Finset.sum_congr rfl fun e0 _ => ?_
     rw [class_sum_eq u N.mxy e e0]
     rfl
-  · rw [if_neg hg, if_neg hg]
+  · rw [ite_eq_right hg, ite_eq_right hg]
 
 /-- the mass of the ideal masked state under the exact Fourier readout, by classes -/
 theorem maskedIdealMassOn_eq_class (good : Nat → Prop) :
@@ -378,7 +378,7 @@ theorem maskedIdealMassOn_eq_class (good : Nat → Prop) :
   rw [pow_add]
   refine Finset.sum_congr rfl fun M _ => ?_
   by_cases hg : good M
-  · rw [if_pos hg, if_pos hg]
+  · rw [ite_eq_left hg, ite_eq_left hg]
     refine Finset.sum_congr rfl fun e0 _ => ?_
     have hC : classAmp (u "mx") (u "my") (fourierK (u "mx")) (fourierK (u "my"))
         (psiW u (eI u)) (M, e0) =
@@ -404,7 +404,7 @@ theorem maskedIdealMassOn_eq_class (good : Nat → Prop) :
       Real.mul_self_sqrt (by positivity), h2m, hmm, div_div, one_div_mul_eq_div]
     congr 1
     ring
-  · rw [if_neg hg, if_neg hg]
+  · rw [ite_eq_right hg, ite_eq_right hg]
 
 /-- the class inputs of a word with distinct values on distinct mask values have total squared
 norm one -/
@@ -427,7 +427,7 @@ theorem psiW_sum_le (e : Nat × Nat → Nat) (T : Nat) (he : ∀ y s, e (y, s) <
           if e (x1 + 2 ^ u "mx" * x2, s) = e0 then Complex.normSq (c0 u) else 0) =
           Complex.normSq (c0 u) := by
       intro s _
-      rw [Finset.sum_ite_eq, if_pos (Finset.mem_range.mpr (he _ _))]
+      rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_range.mpr (he _ _))]
     rw [Finset.sum_congr rfl fun e0 _ => hn e0 x1 x2, Finset.sum_comm, Finset.sum_congr rfl hs,
       Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat]
   refine le_of_eq ?_

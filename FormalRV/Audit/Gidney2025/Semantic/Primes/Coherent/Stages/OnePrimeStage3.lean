@@ -61,8 +61,8 @@ variable (w : String → Nat)
 theorem lab0_spect3 (z d q : Nat) (hq : Spect3 w q) : lab0 w z d q = z.testBit q := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hq
   unfold endN at h2
-  rw [lab0_ite, if_neg h3, if_neg (by omega), if_neg h4, if_neg h5, if_neg h6, if_neg h7,
-    if_neg h8, if_pos ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
+  rw [lab0_ite, ite_eq_right h3, ite_eq_right (by omega), ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
+    ite_eq_right h8, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
 
 theorem lab0_reg3 (z z' d q : Nat) (hq : ¬ Spect3 w q) : lab0 w z d q = lab0 w z' d q := by
   rw [lab0_ite, lab0_ite]
@@ -86,8 +86,8 @@ theorem outLab_spect3 (py r z d q : Nat) (hq : Spect3 w q) : outLab w py r z d q
   have := G.mz_lo; have := G.mz_hi; have := G.res_help; have := G.help_addr
   have hg : q ∉ givenW w := fun hm ↦ given_not_spect G q hm hq
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hq
-  rw [outLab_ite w G.nodup, if_neg (by omega), if_neg hg]
-  simp (disch := omega) only [if_neg]
+  rw [outLab_ite w G.nodup, ite_eq_right (by omega), ite_eq_right hg]
+  simp (disch := omega) only [ite_eq_right]
   split_ifs with ha hb
   · rw [Nat.testBit_div_two_pow]; congr 1; omega
   · rw [Nat.sub_zero]

@@ -81,7 +81,7 @@ theorem cuccaro_input_F_at_outside_eq_false
     cuccaro_input_F q_start false 0 x flagPos = false := by
   rcases hflag_out with h | h
   · unfold cuccaro_input_F
-    rw [if_pos h]
+    rw [ite_eq_left h]
   · exact cuccaro_input_F_above_eq_false q_start bits x flagPos h hx
 
 /-- **Generalized flag-copy theorem.**  For any `flagPos` outside the
@@ -115,7 +115,7 @@ theorem sqir_style_compareConst_candidate_flag_general
       rw [cuccaro_maj_chain_frame_below bits q_start _ flagPos h_below]
       rw [cuccaro_prepareConstRead_at_other bits q_start (2^bits - N) flagPos h_flagPos_not_read]
       unfold cuccaro_input_F
-      rw [if_pos h_below]
+      rw [ite_eq_left h_below]
     rw [h_flag_state]
     simp only [Bool.false_xor]
     have h_carry := cuccaro_compareConstForward_top_carry bits q_start N x hN_pos hN hx

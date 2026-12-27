@@ -94,13 +94,13 @@ theorem output_label (v : String → Nat) (h : Layout v) (tanf : Nat → Nat)
       rw [HoareModAddSubCoherent.labOut_rail2 _ _ _ _ _ _ i hi,
         g3_rail2 v tanf sp acc res h i hi]
   unfold HoareModAddSubCoherent.labOut HoareModAddSubCoherent.labIn
-  rw [if_neg hr]
+  rw [ite_eq_right hr]
   have hread := g3_off v tanf sp acc res h q (fun i hi ↦ by omega)
   by_cases hc : recordBase v ≤ q ∧ q < recordBase v + (v "f" + 1 - 1)
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     have hg := bands v h
     exact (g3_rec v tanf sp acc res h q ⟨by omega, by omega⟩).symm
-  · rw [if_neg hc, testBit_bitWord _ _ _ hq, hread]
+  · rw [ite_eq_right hc, testBit_bitWord _ _ _ hq, hread]
 
 theorem sub_marginal (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
     (tanf : Nat → Nat) {ι : Type} (S : Finset ι) (α : ι → ℂ)

@@ -103,7 +103,7 @@ theorem zcellL_lower (G dim : Nat) (aenv : ArrEnv) (eenv venv : VarEnv) (tO j pp
     rw [cube_eval tO j w1 eenv aenv hw, hS, hb]
   rw [elab_ite, hguard]
   by_cases h : (arrAt aenv "Tanf" (tO + j * 2 ^ w1 + S)).testBit b
-  · rw [if_pos h, if_pos h, elab_Rz]
+  · rw [ite_eq_left h, ite_eq_left h, elab_Rz]
     have h1 : (GExpr.add (.lit pp) (.var "S")).eval eenv aenv = pp + S := by
       show pp + (GExpr.var "S").eval eenv aenv = _
       rw [hS]
@@ -112,7 +112,7 @@ theorem zcellL_lower (G dim : Nat) (aenv : ArrEnv) (eenv venv : VarEnv) (tO j pp
       (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit ((GExpr.lit 0).eval eenv aenv)).eval venv aenv)))
       (0 + (GExpr.lit (pp + S)).eval venv aenv))) = _
     simp only [FormalRV.Symbolic.NExpr.eval, pow_zero, div_one, Nat.zero_add]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
     rfl
 
 theorem zrowL_lower (G dim : Nat) (aenv : ArrEnv) (env venv : VarEnv) (tO j pp w1 b : Nat)

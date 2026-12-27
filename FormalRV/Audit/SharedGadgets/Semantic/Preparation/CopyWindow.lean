@@ -51,15 +51,15 @@ theorem testBit_xorBitAtN_off (x p v q : Nat) (hv : v < 2) (hq : q ≠ p) :
   rw [xorBitAtN_group,
       Nat.testBit_two_pow_mul_add _ (Nat.mod_lt x (Nat.two_pow_pos p)) q]
   by_cases hlt : q < p
-  · rw [if_pos hlt, Nat.testBit_mod_two_pow]
+  · rw [ite_eq_left hlt, Nat.testBit_mod_two_pow]
     simp [hlt]
-  · rw [if_neg hlt]
+  · rw [ite_eq_right hlt]
     have hgt : p + 1 ≤ q := by omega
     -- above `p` the value is the shifted tail, and the shift composes
     rw [show Nat.xor (bitN x p) v + 2 * (x >>> (p+1))
            = 2^1 * (x >>> (p+1)) + Nat.xor (bitN x p) v from by ring,
         Nat.testBit_two_pow_mul_add _ (by simpa using hb) (q - p)]
-    rw [if_neg (by omega), Nat.testBit_shiftRight]
+    rw [ite_eq_right (by omega), Nat.testBit_shiftRight]
     congr 1
     omega
 
@@ -70,11 +70,11 @@ theorem testBit_xorBitAtN_at (x p v : Nat) (hv : v < 2) :
     unfold bitN; cases Nat.testBit x p <;> interval_cases v <;> decide
   rw [xorBitAtN_group,
       Nat.testBit_two_pow_mul_add _ (Nat.mod_lt x (Nat.two_pow_pos p)) p,
-      if_neg (by omega),
+      ite_eq_right (by omega),
       show Nat.xor (bitN x p) v + 2 * (x >>> (p+1))
          = 2^1 * (x >>> (p+1)) + Nat.xor (bitN x p) v from by ring,
       Nat.testBit_two_pow_mul_add _ (by simpa using hb) (p - p),
-      if_pos (by omega)]
+      ite_eq_left (by omega)]
   unfold bitN
   cases hx : Nat.testBit x p <;> interval_cases v <;> simp [Nat.testBit] <;> decide
 

@@ -375,17 +375,17 @@ theorem cls_clr (k : ReverseCell) (i cb z : Nat) (hk : k = .first ∨ 1 ≤ i) (
   cases k with
   | first =>
     simp only [width] at hw
-    simp (disch := omega) only [clsL, testBit_clr1, if_neg]
+    simp (disch := omega) only [clsL, testBit_clr1, ite_eq_right]
   | interior =>
     have hi : 1 ≤ i := by simpa using hk
     simp only [width] at hw
     simp (disch := omega) only [clsL, cxA, update_neq, FormalRV.Audit.Shared.ConstCarry.update_at,
-      testBit_clr1, if_neg]
+      testBit_clr1, ite_eq_right]
   | last =>
     have hi : 1 ≤ i := by simpa using hk
     simp only [width] at hw
     simp (disch := omega) only [clsL, cxA, update_neq, FormalRV.Audit.Shared.ConstCarry.update_at,
-      testBit_clr1, if_neg]
+      testBit_clr1, ite_eq_right]
 
 theorem ite10_inj {a b : Bool} (h : (if a then 1 else 0 : Nat) = if b then 1 else 0) : a = b := by
   cases a <;> cases b <;> simp_all
@@ -407,16 +407,16 @@ theorem action_word (k : ReverseCell) (dim i cb z : Nat) (hw : width k i ≤ cb)
   have hl := action_local k i
   rw [testBit_joinW, testBit_word]
   by_cases hq : q < width k i
-  · rw [if_pos (by omega), hl.1 _ (Nat.testBit z) (fun r hr ↦ by
-      rw [testBit_clr1, if_neg (by omega)]) q hq]
+  · rw [ite_eq_left (by omega), hl.1 _ (Nat.testBit z) (fun r hr ↦ by
+      rw [testBit_clr1, ite_eq_right (by omega)]) q hq]
   · rw [hl.2 _ q hq, testBit_clr1]
     by_cases hqc : q < cb
-    · rw [if_pos hqc, if_neg (by omega), hl.2 _ q hq]
-    · rw [if_neg hqc]
+    · rw [ite_eq_left hqc, ite_eq_right (by omega), hl.2 _ q hq]
+    · rw [ite_eq_right hqc]
 
 theorem record_clean (cb z : Nat) :
     (Nat.testBit (clr1 cb z)) cb = false := by
-  rw [testBit_clr1, if_pos rfl]
+  rw [testBit_clr1, ite_eq_left rfl]
 
 /-- the pair action of a cell on the words of one class, as the relation-class row needs -/
 theorem cell_pairs (k : ReverseCell) (v : String → Nat) (h : Geometry k v) (s : Nat) :
@@ -694,8 +694,8 @@ theorem down_clr (off cb z : Nat) (h : off ≤ cb) :
   funext j
   rw [testBit_clr1, testBit_clr1, Nat.testBit_div_two_pow]
   by_cases hj : j + off = cb
-  · rw [if_pos hj, if_pos (by omega)]
-  · rw [if_neg hj, if_neg (by omega)]
+  · rw [ite_eq_left hj, ite_eq_left (by omega)]
+  · rw [ite_eq_right hj, ite_eq_right (by omega)]
 
 /-- one cell at its placement on a pair of labels of the same relation class -/
 theorem cell_pair_at (k : ReverseCell) (hk : k ≠ .last) (v : String → Nat) (off : Nat)
@@ -745,12 +745,12 @@ theorem action_bits (k : ReverseCell) (i cb x q : Nat) (hw : width k i ≤ cb) :
   have hl := action_local k i
   rw [testBit_joinW, testBit_word]
   by_cases hq : q < width k i
-  · rw [if_pos (by omega), hl.1 _ (Nat.testBit x) (fun r hr ↦ by
-      rw [testBit_clr1, if_neg (by omega)]) q hq]
+  · rw [ite_eq_left (by omega), hl.1 _ (Nat.testBit x) (fun r hr ↦ by
+      rw [testBit_clr1, ite_eq_right (by omega)]) q hq]
   · rw [hl.2 _ q hq, testBit_clr1]
     by_cases hqc : q < cb
-    · rw [if_pos hqc, if_neg (by omega), hl.2 _ q hq]
-    · rw [if_neg hqc]
+    · rw [ite_eq_left hqc, ite_eq_right (by omega), hl.2 _ q hq]
+    · rw [ite_eq_right hqc]
 
 /-- the placed cell's released label of a word with a cleared record is the row's output word -/
 theorem action_word_at (k : ReverseCell) (dim i cb off z : Nat) (hw : off + width k i ≤ cb) :
@@ -764,13 +764,13 @@ theorem action_word_at (k : ReverseCell) (dim i cb off z : Nat) (hw : off + widt
     rw [shiftMap_at, down_clr off cb z (by omega), action_bits k i (cb - off) _ j (by omega),
       testBit_joinW, Nat.add_sub_cancel, Nat.testBit_div_two_pow]
     by_cases h1 : j + off < cb
-    · rw [if_pos (by omega), if_pos h1, if_neg (by omega)]
-    · rw [if_neg (by omega), if_neg h1]
+    · rw [ite_eq_left (by omega), ite_eq_left h1, ite_eq_right (by omega)]
+    · rw [ite_eq_right (by omega), ite_eq_right h1]
       by_cases h2 : j + off = cb
-      · rw [if_pos (by omega), if_pos h2]
-      · rw [if_neg (by omega), if_neg h2]
-  · rw [shiftMap_below _ _ _ q (by omega), testBit_clr1, if_neg (by omega), if_pos (by omega),
-      if_pos (by omega)]
+      · rw [ite_eq_left (by omega), ite_eq_left h2]
+      · rw [ite_eq_right (by omega), ite_eq_right h2]
+  · rw [shiftMap_below _ _ _ q (by omega), testBit_clr1, ite_eq_right (by omega), ite_eq_left (by omega),
+      ite_eq_left (by omega)]
 
 /-- the pair action of a placed cell on the words of one class -/
 theorem cell_pairs_at (k : ReverseCell) (hk : k ≠ .last) (v : String → Nat) (off : Nat)

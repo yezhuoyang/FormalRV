@@ -250,18 +250,18 @@ theorem setRegN_append (z b n u m v : Nat) :
   have hsplit : u % 2 ^ n + v % 2 ^ m * 2 ^ n = 2 ^ n * (v % 2 ^ m) + u % 2 ^ n := by ring
   rw [hsplit]
   by_cases h2 : b + n ≤ q ∧ q < b + n + m
-  · rw [if_pos h2, if_pos (show b ≤ q ∧ q < b + (n + m) by omega),
+  · rw [ite_eq_left h2, ite_eq_left (show b ≤ q ∧ q < b + (n + m) by omega),
       Nat.testBit_two_pow_mul_add _ (Nat.mod_lt _ (Nat.two_pow_pos n)),
-      if_neg (show ¬(q - b < n) by omega), Nat.testBit_mod_two_pow,
+      ite_eq_right (show ¬(q - b < n) by omega), Nat.testBit_mod_two_pow,
       decide_eq_true (show q - b - n < m by omega), Bool.true_and,
       show q - (b + n) = q - b - n by omega]
-  · rw [if_neg h2]
+  · rw [ite_eq_right h2]
     by_cases h1 : b ≤ q ∧ q < b + n
-    · rw [if_pos h1, if_pos (show b ≤ q ∧ q < b + (n + m) by omega),
+    · rw [ite_eq_left h1, ite_eq_left (show b ≤ q ∧ q < b + (n + m) by omega),
         Nat.testBit_two_pow_mul_add _ (Nat.mod_lt _ (Nat.two_pow_pos n)),
-        if_pos (show q - b < n by omega), Nat.testBit_mod_two_pow,
+        ite_eq_left (show q - b < n by omega), Nat.testBit_mod_two_pow,
         decide_eq_true (show q - b < n by omega), Bool.true_and]
-    · rw [if_neg h1, if_neg (show ¬(b ≤ q ∧ q < b + (n + m)) by omega)]
+    · rw [ite_eq_right h1, ite_eq_right (show ¬(b ≤ q ∧ q < b + (n + m)) by omega)]
 
 theorem setRegN_comm {z b n v b' n' v' : Nat} (h : b + n ≤ b' ∨ b' + n' ≤ b) :
     setRegN (setRegN z b n v) b' n' v' = setRegN (setRegN z b' n' v') b n v := by
@@ -286,12 +286,12 @@ theorem getRegN_setRegN_zero_sub {z b n b' n' : Nat} (h : b ≤ b' ∧ b' + n' �
   apply Nat.eq_of_testBit_eq; intro j
   simp only [testBit_getRegN, testBit_setRegN, Nat.zero_testBit]
   by_cases hj : j < n'
-  · rw [if_pos (show b ≤ b' + j ∧ b' + j < b + n by omega)]; simp
+  · rw [ite_eq_left (show b ≤ b' + j ∧ b' + j < b + n by omega)]; simp
   · simp [hj]
 
 theorem bitN_setRegN_off {z b n v q : Nat} (h : q < b ∨ b + n ≤ q) :
     bitN (setRegN z b n v) q = bitN z q := by
-  unfold bitN; rw [testBit_setRegN, if_neg (show ¬(b ≤ q ∧ q < b + n) by omega)]
+  unfold bitN; rw [testBit_setRegN, ite_eq_right (show ¬(b ≤ q ∧ q < b + n) by omega)]
 
 theorem xor_mod_self (v n : Nat) : Nat.xor (v % 2 ^ n) v % 2 ^ n = 0 := by
   apply Nat.eq_of_testBit_eq; intro j
@@ -619,7 +619,7 @@ theorem setRegSN_setRegN_comm {z base stride n v b m u : Nat} (hs : 0 < stride)
   by_cases h : ∃ i, i < n ∧ q = base + stride * i
   · obtain ⟨i, hi, rfl⟩ := h
     rw [setRegSN_at hs hi, testBit_setRegN,
-      if_neg (by rcases hd i hi with h | h <;> omega), setRegSN_at hs hi]
+      ite_eq_right (by rcases hd i hi with h | h <;> omega), setRegSN_at hs hi]
   · push_neg at h
     rw [setRegSN_off hs h, testBit_setRegN, testBit_setRegN, setRegSN_off hs h]
 
@@ -1176,7 +1176,7 @@ theorem setProj_wordKet {dim : Nat} (adm : Nat → Prop) (u : Nat → Nat) (β :
     rw [Matrix.mul_sum]
     refine Finset.sum_congr rfl (fun z hz ↦ ?_)
     have h := hu z (Finset.mem_range.mp hz)
-    rw [Matrix.mul_smul, setProj_word dim adm h.1, if_pos h.2, one_smul]
+    rw [Matrix.mul_smul, setProj_word dim adm h.1, ite_eq_left h.2, one_smul]
   rw [← Matrix.mul_assoc, hP, Matrix.mul_assoc, ← Matrix.conjTranspose_mul, hP]
 
 /-- the retained state of a superposition of words, through a row's pair marginals -/
@@ -1316,12 +1316,12 @@ theorem gapKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (LO HI E : SExpr) 
     FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E (.lit 0) LO
       (e z) 0 lo q _ (hE z) (evalF_lit_any _ _ _ _) (hLO z), testBit_setRegN, Nat.zero_testBit]
   by_cases h1 : hi ≤ q ∧ q < dim
-  · rw [if_pos h1, if_neg (by omega), ← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight,
+  · rw [ite_eq_left h1, ite_eq_right (by omega), ← Nat.shiftRight_eq_div_pow, Nat.testBit_shiftRight,
       show hi + (q - hi) = q by omega]
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : 0 ≤ q ∧ q < lo
-    · rw [if_pos h2, if_neg (by omega), Nat.sub_zero]
-    · rw [if_neg h2, if_pos (by omega)]
+    · rw [ite_eq_left h2, ite_eq_right (by omega), Nat.sub_zero]
+    · rw [ite_eq_right h2, ite_eq_left (by omega)]
 
 theorem forgetRest_wordKet_clean {dim : Nat} (rs : List Nat) (hrs : ∀ w ∈ rs, w < dim)
     (u : Nat → Nat) (a : Nat → ℂ) (hu : ∀ z, z < 2 ^ dim → ∀ w ∈ rs, (u z).testBit w = false) :
@@ -1442,7 +1442,7 @@ theorem block_of_gapState (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : Ct
   have hcl := forgetRest_wordKet_clean (restWires dim (gapWires dim lo hi)) (gapRest_lt hhd)
     (fun z ↦ setRegN (q z) lo (hi - lo) 0) a (fun z _ w hw ↦ by
       have := (mem_gapRest hhd w).mp hw
-      rw [testBit_setRegN, if_pos ⟨this.1, by omega⟩, Nat.zero_testBit])
+      rw [testBit_setRegN, ite_eq_left ⟨this.1, by omega⟩, Nat.zero_testBit])
   exact hst.trans hcl.symm
 
 /-! ### Parsed phase columns -/
@@ -1481,7 +1481,7 @@ theorem phaseKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (S E : SExpr) (s
   intro q hq
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
     E (.lit 0) (.var "dim") (e z) 0 dim q _ (hE z) (evalF_lit_any _ _ _ _)
-    (valN_var _ _ _ _ _ hd'), if_pos (by omega), Nat.sub_zero]
+    (valN_var _ _ _ _ _ hd'), ite_eq_left (by omega), Nat.sub_zero]
 
 theorem phaseKet_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (S E : SExpr)
     (hd : c.lookupVar "dim" = (dim : ℂ)) :
@@ -1543,7 +1543,7 @@ theorem block_of_margAction (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : 
   block_of_gapState b de fuel dim c C P LO HI Q p q lo hi hbind hA hE hd hlh hhd hP hQ hLO hHI
     (fun a hr ↦ (hact a hr).on_input (gapRest_lt hhd) (fun z _ w hw ↦ by
       have := (mem_gapRest hhd w).mp hw
-      rw [testBit_setRegN, if_pos ⟨this.1, by omega⟩, Nat.zero_testBit]) a)
+      rw [testBit_setRegN, ite_eq_left ⟨this.1, by omega⟩, Nat.zero_testBit]) a)
 
 #verify_clean MargAction.afterS
 #verify_clean MargAction.after
@@ -1598,11 +1598,11 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 
 theorem testBit_setRegN_out {x b n v q : Nat} (h : q < b ∨ b + n ≤ q) :
     (setRegN x b n v).testBit q = x.testBit q := by
-  rw [testBit_setRegN, if_neg (by omega)]
+  rw [testBit_setRegN, ite_eq_right (by omega)]
 
 theorem testBit_setRegN_in {x b n v q : Nat} (h1 : b ≤ q) (h2 : q < b + n) :
     (setRegN x b n v).testBit q = v.testBit (q - b) := by
-  rw [testBit_setRegN, if_pos ⟨h1, h2⟩]
+  rw [testBit_setRegN, ite_eq_left ⟨h1, h2⟩]
 
 theorem out_of_ne {q b n : Nat} (h : ∀ S, S < n → q ≠ b + S) : q < b ∨ b + n ≤ q := by
   by_contra hc

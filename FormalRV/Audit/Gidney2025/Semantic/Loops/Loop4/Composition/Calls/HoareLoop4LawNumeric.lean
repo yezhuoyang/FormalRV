@@ -75,7 +75,7 @@ theorem trunc_pos_of_comparison (T : Tables) (loop : Bool) (v : String → Nat)
     have he := h 0 (Nat.two_pow_pos _)
     have hl := WitnessTables.anfFoldN_lt tanf (v "w4") (v "f" + 1)
       (offset loop v + 2 ^ v "w4") 0 (2 ^ v "w4")
-    rw [if_pos rfl, if_pos rfl, h0] at he
+    rw [ite_eq_left rfl, ite_eq_left rfl, h0] at he
     simp only [Nat.zero_sub, Nat.zero_mod, Nat.sub_zero] at he
     omega
   · exact hp

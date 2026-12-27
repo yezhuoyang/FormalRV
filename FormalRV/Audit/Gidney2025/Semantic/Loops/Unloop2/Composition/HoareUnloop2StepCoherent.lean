@@ -218,8 +218,8 @@ theorem borrow_testBit (n cl modulus x i : Nat) :
   unfold borrow
   rw [testBit_split n _ _ i (sub_mod_zero x n) (Nat.mod_lt _ (by positivity))]
   by_cases hi : i < n
-  · rw [if_pos hi, if_pos hi]
-  · rw [if_neg hi, if_neg hi]
+  · rw [ite_eq_left hi, ite_eq_left hi]
+  · rw [ite_eq_right hi, ite_eq_right hi]
     exact ConstAdderMaps.testBit_sub_low x n i (by omega)
 
 /-- every bit of `unloop2Step`: the low `n+1` from the final add, the rest from the operand -/
@@ -234,9 +234,9 @@ theorem unloop2StepNat_testBit (n cl modulus x : Nat) (hthr : l2thrNat cl modulu
     (unloop2Step_is_composite cl modulus x n hthr).symm
   rw [hR, testBit_split (n + 1) _ _ i (sub_mod_zero _ (n + 1)) (Nat.mod_lt _ (by positivity))]
   by_cases hi : i < n + 1
-  · rw [if_pos hi, if_pos hi]; rfl
-  · rw [if_neg hi, if_neg hi, ConstAdderMaps.testBit_sub_low _ (n + 1) i (by omega),
-      borrow_testBit, if_neg (by omega)]
+  · rw [ite_eq_left hi, ite_eq_left hi]; rfl
+  · rw [ite_eq_right hi, ite_eq_right hi, ConstAdderMaps.testBit_sub_low _ (n + 1) i (by omega),
+      borrow_testBit, ite_eq_right (by omega)]
 
 /-! ### the trip chain of labels -/
 
@@ -244,7 +244,7 @@ theorem labS_high (dim n cl modulus dlogBase cb z x : Nat) (h : Layout dim n cl 
     (hz : z < 2 ^ dim) (q : Nat) (hq : dim ≤ q) : labS dlogBase n cb z x q = false := by
   have := h.records_after; have := h.records_fit; have := h.width
   unfold labS
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by norm_num) hq))
 
 /-- the step's input label is the first (masked) leaf's input label at its own spectator bits -/
@@ -259,17 +259,17 @@ theorem labS_is_leaf1 (dim n cl modulus dlogBase cb z x : Nat)
   · refine labIn_of_facts true dim dlogBase n cb (3 * n + 1) (s1 n x) (x1 n x) _ (fun _ ↦ ?_)
       ?_ ?_ ?_ ?_ q hq
     · unfold labS
-      rw [if_pos (by omega), if_pos (by omega), show (dlogBase + (3 * n + 1) - dlogBase) / 3 = n by
+      rw [ite_eq_left (by omega), ite_eq_left (by omega), show (dlogBase + (3 * n + 1) - dlogBase) / 3 = n by
         omega, s1_bit]
-    · intro i hi; unfold labS; rw [if_pos (by omega), if_neg (by omega)]
+    · intro i hi; unfold labS; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
     · intro i hi; unfold labS
-      rw [if_pos (by omega), if_pos (by omega), show (dlogBase + (3 * i + 1) - dlogBase) / 3 = i
+      rw [ite_eq_left (by omega), ite_eq_left (by omega), show (dlogBase + (3 * i + 1) - dlogBase) / 3 = i
         by omega, x1, Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and]
-    · intro i hi; unfold labS; rw [if_pos (by omega), if_neg (by omega)]
-    · intro k hk; unfold labS; rw [if_neg (by omega), if_pos (by omega)]
+    · intro i hi; unfold labS; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+    · intro k hk; unfold labS; rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   · rw [labS_high dim n cl modulus dlogBase cb z x h hz q (by omega)]
     unfold labIn
-    rw [if_neg (by omega), if_neg (fun e ↦ by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (fun e ↦ by omega), ite_eq_right (by omega)]
     exact (testBit_bitWord_high _ _ _ (by omega)).symm
 
 /-- the label between the calls, read directly -/
@@ -284,22 +284,22 @@ theorem labMid_eq (dim n cl modulus dlogBase cb z x : Nat)
       else labS dlogBase n cb z x q := by
   have := h.width; have := h.records_after; have := h.records_fit
   unfold labMid labOut labIn canon1
-  simp only [amount, if_true, true_and, s1_bit, s1_amount]
+  simp only [amount, ite_true, true_and, s1_bit, s1_amount]
   by_cases hr : dlogBase ≤ q ∧ q < dlogBase + 3 * n
-  · rw [if_pos hr, if_pos hr]
+  · rw [ite_eq_left hr, ite_eq_left hr]
     by_cases h1 : (q - dlogBase) % 3 = 1
     · have hi : (q - dlogBase) / 3 < n := by omega
       have hi1 : (q - dlogBase) / 3 < n + 1 := by omega
-      rw [if_pos h1, if_pos h1, x2, Nat.testBit_mod_two_pow (borrow n cl modulus x) (n + 1),
-        decide_eq_true hi1, Bool.true_and, borrow_testBit, if_pos hi, x1]
-    · rw [if_neg h1, if_neg h1]
-  · rw [if_neg hr, if_neg hr]
+      rw [ite_eq_left h1, ite_eq_left h1, x2, Nat.testBit_mod_two_pow (borrow n cl modulus x) (n + 1),
+        decide_eq_true hi1, Bool.true_and, borrow_testBit, ite_eq_left hi, x1]
+    · rw [ite_eq_right h1, ite_eq_right h1]
+  · rw [ite_eq_right hr, ite_eq_right hr]
     by_cases hf : q = dlogBase + (3 * n + 1)
-    · rw [if_pos hf, if_pos hf]
-    · rw [if_neg hf, if_neg hf]
+    · rw [ite_eq_left hf, ite_eq_left hf]
+    · rw [ite_eq_right hf, ite_eq_right hf]
       by_cases hc : cb ≤ q ∧ q < cb + (n - 1)
-      · rw [if_pos hc, if_pos hc]
-      · rw [if_neg hc, if_neg hc]
+      · rw [ite_eq_left hc, ite_eq_left hc]
+      · rw [ite_eq_right hc, ite_eq_right hc]
         by_cases hq : q < dim
         · exact testBit_bitWord _ _ _ hq
         · rw [testBit_bitWord_high _ _ _ (by omega),
@@ -319,27 +319,27 @@ theorem labMid_is_leaf2 (dim n cl modulus dlogBase cb z x : Nat)
       (fun e ↦ by cases e) ?_ ?_ ?_ ?_ q hq
     · intro i hi
       rcases (show i < n ∨ i = n by omega) with hi' | rfl
-      · rw [hm, if_pos (by omega), if_neg (by omega)]
-      · rw [hm, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-        unfold labS; rw [if_pos (by omega), if_neg (by omega)]
+      · rw [hm, ite_eq_left (by omega), ite_eq_right (by omega)]
+      · rw [hm, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+        unfold labS; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
     · intro i hi
       rcases (show i < n ∨ i = n by omega) with hi' | rfl
-      · rw [hm, if_pos (by omega), if_pos (by omega),
+      · rw [hm, ite_eq_left (by omega), ite_eq_left (by omega),
           show (dlogBase + (3 * i + 1) - dlogBase) / 3 = i by omega]
-      · rw [hm, if_neg (by omega), if_pos rfl, x2, Nat.testBit_mod_two_pow,
-          decide_eq_true (by omega), Bool.true_and, borrow_testBit, if_neg (by omega)]
+      · rw [hm, ite_eq_right (by omega), ite_eq_left rfl, x2, Nat.testBit_mod_two_pow,
+          decide_eq_true (by omega), Bool.true_and, borrow_testBit, ite_eq_right (by omega)]
     · intro i hi
       rcases (show i < n ∨ i = n by omega) with hi' | rfl
-      · rw [hm, if_pos (by omega), if_neg (by omega)]
-      · rw [hm, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-        unfold labS; rw [if_pos (by omega), if_neg (by omega)]
+      · rw [hm, ite_eq_left (by omega), ite_eq_right (by omega)]
+      · rw [hm, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+        unfold labS; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
     · intro k hk
-      rw [hm, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-      unfold labS; rw [if_neg (by omega), if_pos (by omega)]
-  · rw [hm, if_neg (by omega), if_neg (by omega), if_neg (by omega),
+      rw [hm, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
+      unfold labS; rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+  · rw [hm, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
       labS_high dim n cl modulus dlogBase cb z x h hz q (by omega)]
     unfold labIn
-    rw [if_neg (by omega), if_neg (fun e ↦ by cases e.1), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (fun e ↦ by cases e.1), ite_eq_right (by omega)]
     exact (testBit_bitWord_high _ _ _ (by omega)).symm
 
 /-- the final label is the parsed `unloop2Step` value -/
@@ -358,7 +358,7 @@ theorem labFin_eq (dim n cl modulus dlogBase cb z x : Nat)
       else (bitWord (labMid dim n cl modulus dlogBase cb (z, x)) dim).testBit q := by
     intro q
     unfold labFin labOut labIn canon2
-    simp only [amount, Bool.false_eq_true, if_false, false_and]
+    simp only [amount, Bool.false_eq_true, ite_false, false_and]
   funext q
   rw [hfin]
   by_cases hq : q < dim
@@ -374,18 +374,18 @@ theorem labFin_eq (dim n cl modulus dlogBase cb z x : Nat)
         (dlogBase + 3 * (n + 2) ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + (n - 1)) ∨
         (cb + (n - 1) ≤ q ∧ q < cb + (n - 1) + (n + 1 - 1)) ∨ (cb + 2 * n - 1 ≤ q) by omega) with
       hc | hc | hc | hc | hc | hc | hc | hc | hc
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-      rw [unloop2StepNat_testBit n cl modulus x hthr, if_pos (by omega)]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-      rw [unloop2StepNat_testBit n cl modulus x hthr, if_neg (by omega)]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-  · rw [if_neg (by omega), if_neg (by omega), testBit_bitWord_high _ _ _ (by omega)]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+      rw [unloop2StepNat_testBit n cl modulus x hthr, ite_eq_left (by omega)]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+      rw [unloop2StepNat_testBit n cl modulus x hthr, ite_eq_right (by omega)]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega), testBit_bitWord_high _ _ _ (by omega)]
     exact (labS_high dim n cl modulus dlogBase cb z _ h hz q (by omega)).symm
 
 /-! ## §3 The family as a density -/
@@ -475,12 +475,12 @@ theorem rail_wires (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
       .add (.var "dlogBase") (.lit r)) = ((dlogBase + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using hb
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ hb (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ hb (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((dlogBase + 3 * (n + 2) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst hr; simpa using he
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ he (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ (dlogBase + r) (dlogBase + 3 * (n + 2) + r) 3 hlo hhi
     (evalF_lit_any _ _ _ _) (by decide),
     show dlogBase + 3 * (n + 2) + r - (dlogBase + r) + 3 - 1 = 3 * (n + 2) + 3 - 1 by omega,
@@ -632,7 +632,7 @@ theorem input_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
       (dlogBase + 3 * (n + 2) ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + (2 * n - 1)) ∨
       (cb + (2 * n - 1) ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
     h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 theorem result_value (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
@@ -678,7 +678,7 @@ theorem output_basis (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
       (dlogBase + 3 * (n + 2) ≤ q ∧ q < cb) ∨ (cb ≤ q ∧ q < cb + (2 * n - 1)) ∨
       (cb + (2 * n - 1) ≤ q ∧ q < dim) ∨ dim ≤ q by omega) with
     h | h | h | h | h | h | h | h <;>
-  simp (disch := omega) only [if_pos, if_neg] <;>
+  simp (disch := omega) only [ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | (rw [hhigh q (by omega)])
 
 /-! ## §5 The channel through the two leaf rows (masked first, then the constant adder) -/

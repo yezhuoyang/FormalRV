@@ -84,7 +84,7 @@ theorem topEqLow_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
   have r2 : seg (bB + n - k) k (fun j ↦ φ (bB + n - k + j)) s.word bB = s.word bB :=
     seg_out (by omega)
   simp only [exec, execC, WRun.bind_st, WState.setWord, et, eb, ht, hbl, hne, ne_eq,
-    not_false_eq_true, and_self, if_true, update_eq, update_idem, r1, r2]
+    not_false_eq_true, and_self, ite_true, update_eq, update_idem, r1, r2]
   refine congrArg (fun w ↦ WRun.st ⟨c', w, none, n'⟩) ?_
   rw [← hφu, show bB + n - 1 - k = bB + n - k - 1 by omega,
     show bB + n - (k + 1) = bB + n - k - 1 by omega]
@@ -156,7 +156,7 @@ theorem andLadder_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
     have h13 : bB + n - 1 ≠ cB + n - 2 := by omega
     have h23 : bB + n - 2 ≠ cB + n - 2 := by omega
     simp only [exec, execC, WState.setWord, e1, e2, e3, h1, h2, h3, h12, h13, h23, ne_eq,
-      not_false_eq_true, and_self, if_true, hclr' (cB + n - 2) (by omega) (by omega),
+      not_false_eq_true, and_self, ite_true, hclr' (cB + n - 2) (by omega) (by omega),
       Bool.false_xor]
     refine congrArg (fun w ↦ WRun.st ⟨c, w, none, pos⟩) ?_
     have hval : (g (bB + n - 1) && g (bB + n - 2)) = φ (cB + n - 1 - 1) := by
@@ -217,7 +217,7 @@ theorem andLadder_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
       rw [seg_out (by omega)]
       exact hclr' _ (by omega) (by omega)
     simp only [exec, execC, WState.setWord, ea, ebb, etg, h1, h2, h3, h12, h13, h23, ne_eq,
-      not_false_eq_true, and_self, if_true, r1, r2, r3, Bool.false_xor]
+      not_false_eq_true, and_self, ite_true, r1, r2, r3, Bool.false_xor]
     refine congrArg (fun w ↦ WRun.st ⟨c', w, none, n'⟩) ?_
     have hval : (φ (cB + n - (2 + k)) && g (bB + n - 1 - (2 + k))) =
         φ (cB + n - (2 + k) - 1) := by
@@ -601,7 +601,7 @@ theorem negAt_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr)
     · have hu' : u < bB + n - tau ∨ bB + n - tau + tau ≤ u := by omega
       have hu2 : ¬ (bB + n - tau ≤ u ∧ u < bB + n - tau + tau) := by omega
       rw [seg_out hu', hg3, hg4, hg2]
-      simp only [seg, hu2, if_false]
+      simp only [seg, hu2, ite_false]
   have r4reg : ∀ k < n, g4 (bB + k) = v.testBit k := fun k hk ↦ by seg_read [hg4, hg1]
   have r4ctl0 : g4 (cB + n - tau + 0) = A := by
     seg_read [hg4, Nat.sub_zero]

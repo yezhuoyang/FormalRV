@@ -53,24 +53,24 @@ theorem modmult_eigenstate_combined_as_sum (a r N n anc : Nat) (k : Fin r) :
     rw [Nat.div_add_mod' i.val (2^anc)]
   by_cases hH : (kron_vec_high i).val = a^j.val % N
   · by_cases hL : (kron_vec_low i).val = 0
-    · rw [if_pos hH, if_pos hL, mul_one]
+    · rw [ite_eq_left hH, ite_eq_left hL, mul_one]
       have h_i_eq : i.val = a^j.val % N * 2^anc := by
         rw [h_decomp, hH, hL, Nat.add_zero]
-      rw [if_pos h_i_eq]
-    · rw [if_neg hL, mul_zero]
+      rw [ite_eq_left h_i_eq]
+    · rw [ite_eq_right hL, mul_zero]
       have h_i_ne : i.val ≠ a^j.val % N * 2^anc := by
         intro heq
         apply hL
         show i.val % 2^anc = 0
         rw [heq, Nat.mul_mod_left]
-      rw [if_neg h_i_ne]
-  · rw [if_neg hH, zero_mul]
+      rw [ite_eq_right h_i_ne]
+  · rw [ite_eq_right hH, zero_mul]
     have h_i_ne : i.val ≠ a^j.val % N * 2^anc := by
       intro heq
       apply hH
       show i.val / 2^anc = a^j.val % N
       rw [heq, Nat.mul_div_cancel _ (Nat.two_pow_pos anc)]
-    rw [if_neg h_i_ne]
+    rw [ite_eq_right h_i_ne]
 
 /-- **Modmult action as orbit sum (intermediate step toward eigenvalue
 theorem)**: applying `uc_eval (f i)` to `ψ_k^combined` and using the

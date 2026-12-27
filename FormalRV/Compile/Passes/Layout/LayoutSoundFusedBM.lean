@@ -262,7 +262,7 @@ theorem simK_fusedH (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
         rw [hN] at hvt
         simp only at hvt ⊢
         split_ifs at hvt with hh
-        · rw [if_pos hh]; simp [dataWire, hN]
+        · rw [ite_eq_left hh]; simp [dataWire, hN]
         all_goals first | done | (cases hvt)
   /- The trios' ports and records. -/
   have memP : ∀ q, q = h₁ ∨ q = p ∨ q = h₂ → ∀ a ∈ q.ports,

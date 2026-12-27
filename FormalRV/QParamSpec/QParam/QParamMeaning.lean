@@ -1182,7 +1182,7 @@ theorem eventProbAtWidth_eq_zero_of_no_witness (de : DefEnv) (fuel : Nat) (c : C
   intro x hx
   rw [List.mem_map] at hx
   obtain ⟨v, hv, rfl⟩ := hx
-  exact if_neg (hno v (List.mem_range.mp hv))
+  exact ite_eq_right (hno v (List.mem_range.mp hv))
 
 /-- accumulating a nonnegative summand never decreases the accumulator. -/
 theorem foldl_add_ge_init (g : Nat → Nat) : ∀ (L : List Nat) (acc : Nat),
@@ -1239,7 +1239,7 @@ theorem bandRead_value_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
       (fun acc j => acc + (if c.regs (a + s * j) then 2 ^ j else 0)) 0, ?_, ?_⟩
   · conv_lhs => rw [SExpr.evalF]
     simp only [ha, hb, hsv, hm]
-    rw [if_neg (by simp; omega)]
+    rw [ite_eq_right (by simp; omega)]
   · have := foldl_add_ge_head (fun j => if c.regs (a + s * j) then 2 ^ j else 0) m
     simpa [hreg] using this
 

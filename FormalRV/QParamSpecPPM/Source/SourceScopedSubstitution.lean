@@ -159,9 +159,9 @@ theorem elab_literalize (gs : GadgetEnv) (ae : ArrEnv) :
       rw [elab_cifPar, elab_cifPar, eval_literalize env ae σ n,
         parKeeps_substE v _ hk1 stable b, parKeeps_substE v _ hk2 hv2 b]
       by_cases hkp : parKeeps v b = true
-      · rw [if_pos hkp, if_pos hkp, ih _ avoid hc fuel hb env]
+      · rw [ite_eq_left hkp, ite_eq_left hkp, ih _ avoid hc fuel hb env]
         simp only [hck, hqk]
-      · rw [if_neg hkp, if_neg hkp]
+      · rw [ite_eq_right hkp, ite_eq_right hkp]
         congr 1
         funext k
         rw [hqk k, hck k, ih _ avoid hc fuel hb _, literalize_cons env ae v _ _ stable]

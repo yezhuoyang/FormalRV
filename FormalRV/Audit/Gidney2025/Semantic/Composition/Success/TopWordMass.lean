@@ -119,7 +119,7 @@ theorem diff_ket (u : String → Nat) (e e' : Nat × Nat → Nat) :
     ∑ p ∈ PrimesFramed.SxQ u ×ˢ (Finset.univ : Finset Bool),
         diffAmp u p • f_to_vec (u "dim") (diffLab u e e' p) = wordKet u e - wordKet u e' := by
   rw [Finset.sum_product]
-  simp only [Fintype.sum_bool, diffAmp, diffLab, if_true, Bool.false_eq_true, if_false, neg_smul]
+  simp only [Fintype.sum_bool, diffAmp, diffLab, ite_true, Bool.false_eq_true, ite_false, neg_smul]
   rw [Finset.sum_add_distrib, Finset.sum_neg_distrib, ← sub_eq_add_neg]
   rfl
 
@@ -129,8 +129,8 @@ theorem diff_famVec (u : String → Nat) (e e' : Nat × Nat → Nat) (M : Nat) :
       wordVec u e M - wordVec u e' M := by
   unfold famVec
   rw [Finset.sum_product]
-  simp only [Fintype.sum_bool, ampK, labK, diffAmp, diffLab, if_true, Bool.false_eq_true,
-    if_false, neg_mul, neg_smul]
+  simp only [Fintype.sum_bool, ampK, labK, diffAmp, diffLab, ite_true, Bool.false_eq_true,
+    ite_false, neg_mul, neg_smul]
   rw [Finset.sum_add_distrib, Finset.sum_neg_distrib, ← sub_eq_add_neg]
   rfl
 

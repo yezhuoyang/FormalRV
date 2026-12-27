@@ -95,7 +95,7 @@ theorem allocL_eq : ∀ (V : TmplIR) (σ : Cursor) (pend : Block), allocL σ pen
             cases hok : loopOK κ v lo (blockAt σ pend).2 with
             | false => simp [h₁, h₂]
             | true =>
-              simp only [h₁, h₂, if_true]
+              simp only [h₁, h₂, ite_true]
               cases alloc ((blockAt σ pend).2.trip v lo Wa Wm) [] b <;> rfl
 
 /-- **The pass chain, kernel-evaluable.** -/

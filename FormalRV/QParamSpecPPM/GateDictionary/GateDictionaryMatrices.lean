@@ -135,7 +135,7 @@ theorem ccz_symbolic_denote (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Na
   simp only [cczRotsSym, List.map_cons, List.map_nil, RotN.denoteSeq,
     Matrix.one_mul, RotSym.eval, List.map, PReg.offset, nexpr_eval,
     List.mergeSort_singleton, List.mergeSort_nil, RotN.denote, RotN.theta, RAngleN.val]
-  simp only [Bool.false_eq_true, if_false, if_true, axisMat_zpair_sort, axisMat_ztriple_sort]
+  simp only [Bool.false_eq_true, ite_false, ite_true, axisMat_zpair_sort, axisMat_ztriple_sort]
   rw [axisMat_single_z_diag dim _ ha, axisMat_single_z_diag dim _ hb,
     axisMat_single_z_diag dim _ hc, axisMat_zz_unordered dim _ _ ha hb (by omega),
     axisMat_zz_unordered dim _ _ ha hc (by omega),
@@ -163,7 +163,7 @@ theorem ccz_symbolic_denote (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Na
       by_cases bb : i.val.testBit (off + b.eval env aenv) <;>
         by_cases bc : i.val.testBit (off + c.eval env aenv) <;>
           simp only [ba, bb, bc, Bool.false_eq_true, Bool.and_true, Bool.and_false,
-            if_true, reduceIte, mul_one, Complex.ofReal_neg, neg_mul, sub_neg_eq_add,
+            ite_true, reduceIte, mul_one, Complex.ofReal_neg, neg_mul, sub_neg_eq_add,
             mul_neg, neg_neg] <;>
           simp only [hA, hB, phaseC_add] <;> (try rw [hNeg]) <;> (congr 1; ring)
   · simp [cczMat, hij]
@@ -178,7 +178,7 @@ theorem cp_symbolic_denote (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat
   simp only [cpRungSym, List.map_cons, List.map_nil, RotN.denoteSeq,
     Matrix.one_mul, RotSym.eval, List.map, PReg.offset, nexpr_eval,
     List.mergeSort_singleton, List.mergeSort_nil, RotN.denote, RotN.theta, RAngleN.val,
-    Bool.false_eq_true, if_false, if_true, axisMat_zpair_sort]
+    Bool.false_eq_true, ite_false, ite_true, axisMat_zpair_sort]
   rw [axisMat_single_z_diag dim _ ha, axisMat_single_z_diag dim _ hb,
     axisMat_zz_unordered dim _ _ ha hb (by omega)]
   simp only [rotOf_diagonal, Matrix.diagonal_mul_diagonal]
@@ -200,7 +200,7 @@ theorem cp_symbolic_denote (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat
     by_cases ba : i.val.testBit (off + a.eval env aenv) <;>
       by_cases bb : i.val.testBit (off + b.eval env aenv) <;>
         simp only [ba, bb, Bool.false_eq_true, Bool.and_true, Bool.and_false,
-          if_true, reduceIte, mul_one, Complex.ofReal_neg, neg_mul, sub_neg_eq_add,
+          ite_true, reduceIte, mul_one, Complex.ofReal_neg, neg_mul, sub_neg_eq_add,
           mul_neg, neg_neg] <;>
         simp only [hA, hB, phaseC_add] <;>
         (congr 1; linarith [ExactQFTInPPM.quarter_angle (k.eval env aenv)])
@@ -234,10 +234,10 @@ theorem ccx_matrix_dictionary (dim a b t : Nat)
     applyMat_ccx_mul_basis dim a b t _ hat hbt ht hw,
     Dictionary.bitReverseVal_funbool dim f a ha, Dictionary.bitReverseVal_funbool dim f b hb]
   by_cases habf : f a && f b
-  · rw [if_pos habf, Dictionary.revPerm_mul_basis dim _ hx,
+  · rw [ite_eq_left habf, Dictionary.revPerm_mul_basis dim _ hx,
       Dictionary.revPerm_flip_funbool dim t ht f (!(f t)) rfl, habf, Bool.xor_true]
     rfl
-  · rw [if_neg habf, Dictionary.revPerm_mul_basis dim _ hw,
+  · rw [ite_eq_right habf, Dictionary.revPerm_mul_basis dim _ hw,
       bitReverseVal_involutive dim _ hv, Bool.eq_false_iff.mpr habf,
       Bool.xor_false, FormalRV.Framework.update_self]
     rfl

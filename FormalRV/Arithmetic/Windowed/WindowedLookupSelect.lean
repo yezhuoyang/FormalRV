@@ -139,8 +139,8 @@ theorem mem_addrFlips (w u x : Nat) :
   · rintro ⟨i, hi, hsome⟩
     rw [List.mem_range] at hi
     by_cases hbit : u.testBit i
-    · rw [if_pos hbit] at hsome; exact absurd hsome (by simp)
-    · rw [if_neg hbit] at hsome
+    · rw [ite_eq_left hbit] at hsome; exact absurd hsome (by simp)
+    · rw [ite_eq_right hbit] at hsome
       exact ⟨i, hi, by simpa using hbit, (Option.some_inj.mp hsome).symm⟩
   · rintro ⟨i, hi, hbit, rfl⟩
     exact ⟨i, List.mem_range.mpr hi, by rw [hbit]; simp⟩
@@ -158,11 +158,11 @@ theorem addrFlips_nodup (w u : Nat) : (addrFlips w u).Nodup := by
   refine (List.nodup_range).filterMap ?_
   intro i j x hi hj
   by_cases hbi : u.testBit i
-  · rw [if_pos hbi] at hi; exact absurd hi (by simp)
-  · rw [if_neg hbi] at hi
+  · rw [ite_eq_left hbi] at hi; exact absurd hi (by simp)
+  · rw [ite_eq_right hbi] at hi
     by_cases hbj : u.testBit j
-    · rw [if_pos hbj] at hj; exact absurd hj (by simp)
-    · rw [if_neg hbj] at hj
+    · rw [ite_eq_left hbj] at hj; exact absurd hj (by simp)
+    · rw [ite_eq_right hbj] at hj
       have hxi : x = ulookup_address_idx i := (Option.some_inj.mp hi).symm
       have hxj : x = ulookup_address_idx j := (Option.some_inj.mp hj).symm
       unfold ulookup_address_idx at hxi hxj
@@ -179,9 +179,9 @@ theorem mem_wordCnotsAt (pos : Nat → Nat) (W Tv x : Nat) :
   · rintro ⟨j, hj, hsome⟩
     rw [List.mem_range] at hj
     by_cases hbit : Tv.testBit j
-    · rw [if_pos hbit] at hsome
+    · rw [ite_eq_left hbit] at hsome
       exact ⟨j, hj, hbit, (Option.some_inj.mp hsome).symm⟩
-    · rw [if_neg hbit] at hsome; exact absurd hsome (by simp)
+    · rw [ite_eq_right hbit] at hsome; exact absurd hsome (by simp)
   · rintro ⟨j, hj, hbit, rfl⟩
     exact ⟨j, List.mem_range.mpr hj, by rw [hbit]; simp⟩
 
@@ -195,8 +195,8 @@ theorem filterMap_ite_eq_map_filter (p : Nat → Bool) (g : Nat → Nat) :
   | j :: l => by
     rw [List.filterMap_cons, List.filter_cons]
     by_cases h : p j
-    · rw [if_pos h, if_pos h, List.map_cons, filterMap_ite_eq_map_filter p g l]
-    · rw [if_neg h, if_neg h, filterMap_ite_eq_map_filter p g l]
+    · rw [ite_eq_left h, ite_eq_left h, List.map_cons, filterMap_ite_eq_map_filter p g l]
+    · rw [ite_eq_right h, ite_eq_right h, filterMap_ite_eq_map_filter p g l]
 
 /-- `wordCnotsAt` as `map pos` of the filtered bit positions. -/
 theorem wordCnotsAt_eq_map_filter (pos : Nat → Nat) (W Tv : Nat) :
@@ -348,7 +348,7 @@ theorem xor_value_rows_collapse
       = if v ∈ L then decide (p ∈ wordCnotsAt pos W (T v)) else false := by
   induction L with
   | nil =>
-    rw [if_neg (by simp)]
+    rw [ite_eq_right (by simp)]
     rfl
   | cons u L ih =>
     rw [List.map_cons]
@@ -364,12 +364,12 @@ theorem xor_value_rows_collapse
         ih (fun x hx => hL x (List.mem_cons_of_mem u hx)) hndL]
     by_cases huv : u = v
     · subst huv
-      rw [decide_eq_true (rfl : u = u), Bool.and_true, if_neg hvL,
-          if_pos List.mem_cons_self, Bool.xor_false]
+      rw [decide_eq_true (rfl : u = u), Bool.and_true, ite_eq_right hvL,
+          ite_eq_left List.mem_cons_self, Bool.xor_false]
     · rw [decide_eq_false huv, Bool.and_false, Bool.false_xor]
       by_cases hvL' : v ∈ L
-      · rw [if_pos hvL', if_pos (List.mem_cons_of_mem u hvL')]
-      · rw [if_neg hvL', if_neg (fun hmem =>
+      · rw [ite_eq_left hvL', ite_eq_left (List.mem_cons_of_mem u hvL')]
+      · rw [ite_eq_right hvL', ite_eq_right (fun hmem =>
               (List.mem_cons.mp hmem).elim (fun h => huv h.symm) hvL')]
 
 /-- Specialized to the full row list `List.range (2^w)`: the XOR value at `p`
@@ -383,7 +383,7 @@ theorem xor_value_windowed_rows
       = decide (p ∈ wordCnotsAt pos W (T v)) := by
   rw [xor_value_rows_collapse w v hv pos W T p (List.range (2 ^ w))
         (fun u hu => List.mem_range.mp hu) List.nodup_range,
-      if_pos (List.mem_range.mpr hv)]
+      ite_eq_left (List.mem_range.mpr hv)]
 
 /-! ## §5. Side conditions for the windowed iteration data, and the headline. -/
 

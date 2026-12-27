@@ -89,7 +89,7 @@ theorem trace_two_term {dim : Nat} (a b : ℂ) (f g : Nat → Bool)
     FormalRV.Shor.ProgramAdapters.CircBornRail.trace_outerOf_delta,
     FormalRV.Shor.ProgramAdapters.CircBornRail.trace_outerOf_delta,
     FormalRV.Shor.ProgramAdapters.CircBornRail.trace_outerOf_delta,
-    if_pos rfl, if_pos rfl, if_neg hfg, if_neg (Ne.symm hfg)]
+    ite_eq_left rfl, ite_eq_left rfl, ite_eq_right hfg, ite_eq_right (Ne.symm hfg)]
   ring
 
 /-- The two branch labels at `djEnvOverflow`: everything `false` except wire `1`, which carries
@@ -156,7 +156,7 @@ theorem ov_prefix_vector :
   show (Real.sqrt 2 / 2 : ℂ) • f_to_vec 4 (update (ovF true) 1 false)
       + ((if ovF true 1 then (-1 : ℂ) else 1) * (Real.sqrt 2 / 2 : ℂ))
         • f_to_vec 4 (update (ovF true) 1 true) = ovPsi
-  rw [ovF_one, if_pos rfl]
+  rw [ovF_one, ite_eq_left rfl]
   show (Real.sqrt 2 / 2 : ℂ) • f_to_vec 4 (update (update (fun _ => false) 1 true) 1 false)
       + _ • f_to_vec 4 (update (update (fun _ => false) 1 true) 1 true) = ovPsi
   rw [update_idem, update_idem]
@@ -321,12 +321,12 @@ theorem proj_minusAt (dim q c : Nat) (hq : q < dim) (hqc : q ≠ c) (b : Bool) (
 
 theorem proj_minusAt_eq (dim q c : Nat) (hq : q < dim) (hqc : q ≠ c) (f : Nat → Bool) :
     BaseUCom.proj q dim (f q) * minusAt dim c f = minusAt dim c f := by
-  rw [proj_minusAt dim q c hq hqc (f q) f, if_pos rfl]
+  rw [proj_minusAt dim q c hq hqc (f q) f, ite_eq_left rfl]
 
 theorem proj_minusAt_ne (dim q c : Nat) (hq : q < dim) (hqc : q ≠ c) (b : Bool)
     (f : Nat → Bool) (hb : f q ≠ b) :
     BaseUCom.proj q dim b * minusAt dim c f = 0 := by
-  rw [proj_minusAt dim q c hq hqc b f, if_neg hb]
+  rw [proj_minusAt dim q c hq hqc b f, ite_eq_right hb]
 
 /-! ### `minusProj`: the operator form, which is what lets the kickback fire mid-circuit -/
 
@@ -340,9 +340,9 @@ theorem minusProj_f_to_vec (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
   rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
     proj_true_on_f_to_vec dim c hc, proj_true_on_f_to_vec dim c hc,
     update_eq, update_eq]
-  simp only [Bool.false_eq_true, if_false, if_true, smul_zero, zero_add]
+  simp only [Bool.false_eq_true, ite_false, ite_true, smul_zero, zero_add]
   rw [Matrix.mul_smul, f_to_vec_H_uc_eval dim c hc, update_eq]
-  simp only [if_true, update_idem]
+  simp only [ite_true, update_idem]
   rw [minusAt]
 
 /-- `minusProj` FIXES the `|−⟩` state — so it can be inserted anywhere in the operator chain. -/
@@ -356,7 +356,7 @@ theorem minusProj_minusAt (dim c : Nat) (hc : c < dim) (f : Nat → Bool) :
   rw [Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
     minusProj_f_to_vec dim c hc, minusProj_f_to_vec dim c hc,
     update_eq, update_eq, minusAt_update_self, minusAt_update_self]
-  simp only [Bool.false_eq_true, if_false, if_true, smul_smul]
+  simp only [Bool.false_eq_true, ite_false, ite_true, smul_smul]
   rw [← add_smul, hcoef, one_smul]
 
 /-- `minusProj` IS a single-wire pad — which is what makes every commutation below one lemma. -/
@@ -503,10 +503,10 @@ theorem recProj_minusAt (dim rec c : Nat) : ∀ (n : Nat),
       rw [recProj_succ, Matrix.mul_assoc, proj_minusAt dim (rec + k) c hdk hck false f,
         List.range_succ, List.all_append]
       by_cases h : f (rec + k)
-      · rw [if_neg (by simp [h]), Matrix.mul_zero]
+      · rw [ite_eq_right (by simp [h]), Matrix.mul_zero]
         simp [h]
       · simp only [Bool.not_eq_true] at h
-        rw [if_pos (by simp [h]), ih (fun i hi => hd i (by omega)) (fun i hi => hc i (by omega)) f]
+        rw [ite_eq_left (by simp [h]), ih (fun i hi => hd i (by omega)) (fun i hi => hc i (by omega)) f]
         simp [h]
 
 /-- **THE READ-OFF.**  `probAllRecordsZero` on a `|−⟩`-carrying state is `1` exactly when the
@@ -522,9 +522,9 @@ theorem probAllRecordsZero_minusAt (dim rec c n : Nat) (hc : c < dim)
   rw [conj_outer_product (recProj dim rec n) (minusAt dim c f),
     recProj_minusAt dim rec c n hd hne f]
   by_cases h : (List.range n).all (fun i => ! f (rec + i))
-  · rw [if_pos h, if_pos h, trace_minusAt dim c hc f]
+  · rw [ite_eq_left h, ite_eq_left h, trace_minusAt dim c hc f]
     simp
-  · rw [if_neg h, if_neg h, Matrix.conjTranspose_zero, Matrix.mul_zero]
+  · rw [ite_eq_right h, ite_eq_right h, Matrix.conjTranspose_zero, Matrix.mul_zero]
     simp
 
 theorem ovPsi_eq_minusAt : ovPsi = minusAt 4 1 (fun _ => false) := rfl

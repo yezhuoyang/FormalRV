@@ -169,7 +169,7 @@ theorem hGate_denote (n q : Nat) (hq : q + 1 ≤ n) :
   show (rotOf (Rot.theta ⟨false, .piQuarter, [⟨q, .z⟩]⟩) (axisMat n [⟨q, .z⟩])
         * rotOf (Rot.theta ⟨false, .piQuarter, [⟨q, .x⟩]⟩) (axisMat n [⟨q, .x⟩]))
       * rotOf (Rot.theta ⟨false, .piQuarter, [⟨q, .z⟩]⟩) (axisMat n [⟨q, .z⟩]) = _
-  simp only [Rot.theta, RAngle.val, if_false, Bool.false_eq_true]
+  simp only [Rot.theta, RAngle.val, ite_false, Bool.false_eq_true]
   rw [hbraid]
 
 end FormalRV.PauliRotation

@@ -81,14 +81,14 @@ theorem branch_succ (base stride cb n m : Nat) (f : BasisFn) (hm : m < 2 ^ n)
 theorem phase_succ_false (base stride n m : Nat) (f : BasisFn) (hm : m < 2 ^ n) :
     phase base stride (n + 1) m f = phase base stride n m f := by
   simp only [phase, Finset.prod_range_succ, Nat.testBit_lt_two_pow hm,
-    Bool.false_eq_true, if_false, mul_one]
+    Bool.false_eq_true, ite_false, mul_one]
 
 theorem phase_succ_true (base stride n m : Nat) (f : BasisFn) (hm : m < 2 ^ n) :
     phase base stride (n + 1) (2 ^ n + m) f =
       phase base stride n m f * (if f (base + stride * n) then -1 else 1) := by
   rw [phase, Finset.prod_range_succ, Nat.testBit_two_pow_add_eq,
     Nat.testBit_lt_two_pow hm, Bool.not_false]
-  simp only [if_true]
+  simp only [ite_true]
   congr 1
   apply Finset.prod_congr rfl
   intro k hk
@@ -164,7 +164,7 @@ theorem chain_pair (dim W base stride cb : Nat) (hst : 0 < stride)
         branch_succ base stride cb n m g hmn (fun j hj ↦ hsep n j hn (by omega)) true,
         phase_succ_false base stride n m f hmn, phase_succ_false base stride n m g hmn,
         phase_succ_true base stride n m f hmn, phase_succ_true base stride n m g hmn]
-      simp only [Bool.false_eq_true, if_false, if_true, smul_add, smul_smul]
+      simp only [Bool.false_eq_true, ite_false, ite_true, smul_add, smul_smul]
       congr 1 <;> congr 1 <;> ring
     rw [Finset.sum_congr rfl he, ← Finset.smul_sum, Finset.sum_add_distrib,
       smul_smul, ← pow_succ]

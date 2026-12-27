@@ -71,8 +71,8 @@ theorem sound (code : CodeBlock) (positive : 0 < code.k) (env : Environment)
               have port := scope.ports.lookup env cursor.family exports cursor.addressing.ancilla
                 index patch hp
               simp only [ExecutionMatch.groundSourceFactor, Instrument.Context.site, indexed,
-                Nat.ne_of_gt positive, if_false, Except.toOption, Bind.bind, Option.bind, port,
-                positive, if_true]
+                Nat.ne_of_gt positive, ite_false, Except.toOption, Bind.bind, Option.bind, port,
+                positive, ite_true]
               rfl
 
 theorem list_sound (code : CodeBlock) (positive : 0 < code.k) (env : Environment)

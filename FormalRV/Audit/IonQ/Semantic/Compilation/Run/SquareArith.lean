@@ -42,10 +42,10 @@ theorem cdigVal_zmod {sg n kap K d X T : Nat} (hd : d ≤ n) (hK : K ≤ 2 ^ n)
   unfold cdigVal dSign
   unfold CDigExact at h
   by_cases hs : sg = 0
-  · rw [if_pos hs] at h
-    rw [if_pos hs, if_pos hs, wrapVal_zmod (by omega) hK h]; push_cast; ring
-  · rw [if_neg hs] at h
-    rw [if_neg hs, if_neg hs, wrapSubVal_zmod (by omega) hK h]; push_cast; ring
+  · rw [ite_eq_left hs] at h
+    rw [ite_eq_left hs, ite_eq_left hs, wrapVal_zmod (by omega) hK h]; push_cast; ring
+  · rw [ite_eq_right hs] at h
+    rw [ite_eq_right hs, ite_eq_right hs, wrapSubVal_zmod (by omega) hK h]; push_cast; ring
 
 /-- When the first `k` positioned digits are exact, each on the target the digits before leave. -/
 def CDigsExact (sg t : Nat → Nat) (n kap K X : Nat) : Nat → Nat → Prop
@@ -78,8 +78,8 @@ theorem accVal_int {sg w rr X Y : Nat} (h : AccExact sg w rr X Y) :
   obtain ⟨hY, h⟩ := h
   unfold accVal dSign
   by_cases hs : sg = 0
-  · rw [if_pos hs, if_pos hs]; push_cast; ring
-  · rw [if_neg hs, if_neg hs]
+  · rw [ite_eq_left hs, ite_eq_left hs]; push_cast; ring
+  · rw [ite_eq_right hs, ite_eq_right hs]
     have hX : X % 2 ^ w ≤ Y := h.resolve_left hs
     unfold cmplN
     rw [Nat.mod_eq_of_lt hY]
@@ -98,11 +98,11 @@ theorem hsVal_int {sg d n hw S H : Nat} (hS : S < 2 ^ n) (hd : d ≤ n)
   unfold hsVal
   by_cases h0 : d = 0
   · subst h0
-    rw [if_pos rfl, Nat.sub_zero, Nat.div_eq_of_lt hS]; simp
+    rw [ite_eq_left rfl, Nat.sub_zero, Nat.div_eq_of_lt hS]; simp
   · have hlt : S / 2 ^ (n - d) < 2 ^ d := by
       rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← pow_add, Nat.add_sub_cancel' hd]
       exact hS
-    rw [if_neg h0, accVal_int (h.resolve_left h0), Nat.shiftRight_eq_div_pow,
+    rw [ite_eq_right h0, accVal_int (h.resolve_left h0), Nat.shiftRight_eq_div_pow,
       Nat.mod_eq_of_lt hlt]
 
 /-- When the first `k` steps of a chain are exact, each on the target the steps before leave. -/
@@ -145,7 +145,7 @@ theorem gVal_int {sg gw hw d H G : Nat} (h : GExact sg gw hw d H G) :
     refine ⟨by rw [show hw + (gw - d - hw) = gw - d by omega]; exact hY, ?_⟩
     by_cases hs : sg = 0
     · exact Or.inl hs
-    · rw [if_neg hs] at hc; exact Or.inr (by rw [Nat.mod_eq_of_lt hH]; exact hc)
+    · rw [ite_eq_right hs] at hc; exact Or.inr (by rw [Nat.mod_eq_of_lt hH]; exact hc)
   have hv := accVal_int hA
   rw [Nat.mod_eq_of_lt hH] at hv
   have hAlt : accVal sg hw (gw - d - hw) H (G / 2 ^ d) < 2 ^ (gw - d) := by
@@ -154,8 +154,8 @@ theorem gVal_int {sg gw hw d H G : Nat} (h : GExact sg gw hw d H G) :
     generalize 2 ^ (gw - d) = N at hY hc ⊢
     unfold dSign at hv
     by_cases hs : sg = 0
-    · rw [if_pos hs] at hc hv; omega
-    · rw [if_neg hs] at hv; omega
+    · rw [ite_eq_left hs] at hc hv; omega
+    · rw [ite_eq_right hs] at hv; omega
   unfold gVal setRegN
   rw [Nat.shiftRight_eq_div_pow G d, Nat.add_sub_cancel' (by omega : d ≤ gw),
     Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt hG, mul_zero, add_zero, Nat.mod_eq_of_lt hAlt]

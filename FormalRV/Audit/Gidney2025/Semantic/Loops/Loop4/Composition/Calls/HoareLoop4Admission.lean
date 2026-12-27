@@ -293,7 +293,7 @@ theorem lookup_body_bounded (F : Nat) (c : Ctx) (n t : Nat)
 /-- The context's `modN`, `shT` survive binding the window index. -/
 theorem withVar_j_lookup (c : Ctx) (k : Nat) (s : String) (hs : s ≠ "j") :
     (c.withVar "j" (k : ℂ)).lookupVar s = c.lookupVar s := by
-  rw [lookupVar_withVar, if_neg (Ne.symm hs)]
+  rw [lookupVar_withVar, ite_eq_right (Ne.symm hs)]
 
 noncomputable def partialSum (F : Nat) (c : Ctx) (j : Nat) : Nat :=
   ∑ k ∈ Finset.range j, toN (SExpr.evalF gDefs F (c.withVar "j" (k : ℂ)) lookupBody)

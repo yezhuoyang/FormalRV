@@ -337,9 +337,9 @@ theorem copyWindow_fold_eq (dim w yBase j addrBase jf : Nat)
       have hTlt : addrBase + M < dim := by omega
       have hSlt : yBase + j*w + M < dim := by omega
       -- the TARGET, read out of the accumulated band write
-      rw [writeBits_range _ _ _ (addrBase + M), if_pos hTlt]
+      rw [writeBits_range _ _ _ (addrBase + M), ite_eq_left hTlt]
       -- the SOURCE — still `f`'s bit, because no earlier trip wrote it
-      rw [writeBits_range _ _ _ (yBase + j*w + M), if_pos hSlt,
+      rw [writeBits_range _ _ _ (yBase + j*w + M), ite_eq_left hSlt,
           testBit_copyWindowN_off jf w yBase j addrBase M (yBase + j*w + M)
             (fun i hi => hdisj M (by omega) i (by omega))]
       -- one cell of the band, via Rail §9c

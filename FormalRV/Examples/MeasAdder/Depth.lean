@@ -100,11 +100,11 @@ theorem stepAll_exact (st : Sched) (s : List Nat) (M : Nat)
   · intro q hq
     show (if s.contains q then 1 + s.foldl (fun a r => max a (st.ready r)) 0 else st.ready q)
         = M + 1
-    rw [hm, if_pos (by simpa using hq)]; omega
+    rw [hm, ite_eq_left (by simpa using hq)]; omega
   · intro q hq
     show (if s.contains q then 1 + s.foldl (fun a r => max a (st.ready r)) 0 else st.ready q)
         = st.ready q
-    rw [if_neg (by simpa using hq)]
+    rw [ite_eq_right (by simpa using hq)]
 
 /-- **A CHAIN STEP** — the support holds a wire busy right up to the current depth, so the
     operation cannot share a layer with anything scheduled so far and the depth grows by one. -/
@@ -158,7 +158,7 @@ theorem quietStepLe (st : Sched) (s : List Nat) (M : Nat)
   · intro q hq
     show (if s.contains q then 1 + s.foldl (fun a r => max a (st.ready r)) 0 else st.ready q)
         = st.ready q
-    rw [if_neg (by simpa using hq)]
+    rw [ite_eq_right (by simpa using hq)]
 
 /-! ### Small membership plumbing -/
 

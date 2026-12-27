@@ -450,13 +450,13 @@ theorem dj_R_depth_parsed_holds (dim : Nat) (env : VarEnv)
     simp only [evalF_iteCmp', evalF_add', evalF_lit', dj_evalF_pop]
     by_cases hp : FormalRV.Examples.DJ.Spec.popCountBelow (FormalRV.Examples.DJ.Spec.djN env)
         (FormalRV.Examples.DJ.Spec.djA env) = 0
-    · rw [if_pos hp, hp]
+    · rw [ite_eq_left hp, hp]
       simp [cmpHolds, toI]
-    · rw [if_neg hp]
+    · rw [ite_eq_right hp]
       have hne : ¬ (((FormalRV.Examples.DJ.Spec.popCountBelow (FormalRV.Examples.DJ.Spec.djN env)
           (FormalRV.Examples.DJ.Spec.djA env) : ℕ) : ℂ) = ((0 : ℕ) : ℂ)) := by
         simpa using hp
-      simp only [cmpHolds, hne, decide_false, Bool.false_eq_true, if_false]
+      simp only [cmpHolds, hne, decide_false, Bool.false_eq_true, ite_false]
       rw [show (((FormalRV.Examples.DJ.Spec.popCountBelow (FormalRV.Examples.DJ.Spec.djN env)
               (FormalRV.Examples.DJ.Spec.djA env) : ℕ) : ℂ) + ((5 : ℕ) : ℂ))
             = (((FormalRV.Examples.DJ.Spec.popCountBelow (FormalRV.Examples.DJ.Spec.djN env)
@@ -541,11 +541,11 @@ theorem djOracle_preserves_minus (dim off n a : Nat) (hd : off + n < dim)
   intro k hk sigma hsig
   have hkn : k < n := List.mem_range.mp hk
   by_cases hb : a.testBit (0 + k) = true
-  · simp only [hb, if_true]
+  · simp only [hb, ite_true]
     exact cnot_preserves_minusProj dim (off + (0 + k)) (off + n)
       (by omega) hd (by omega) sigma hsig
   · simp only [Bool.not_eq_true] at hb
-    simp only [hb, if_false]
+    simp only [hb, ite_false]
     simpa using hsig
 
 /-! ### §Fw The weld — the parsed writer is `minusProj`

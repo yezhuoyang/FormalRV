@@ -183,32 +183,32 @@ theorem cell_out (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (cv pv z : Nat) {
         (z.testBit ctl && (decide (getRegN z ab j = i) ||
           (decide (k + 1 ≤ getRegN z ab j) && z.testBit (ab + j) &&
             decide (getRegN z ab j + 2 ^ j = i)))) := testBit_fwN d _ hi
-    rw [testBit_setRegN_one, if_neg (by omega : ¬ fB + i = r), testBit_setRegN_one, h2]
+    rw [testBit_setRegN_one, ite_eq_right (by omega : ¬ fB + i = r), testBit_setRegN_one, h2]
     by_cases hi' : i = 2 ^ j + k
     · subst hi'
-      rw [if_pos (by omega : fB + (2 ^ j + k) = fB + 2 ^ j + k),
+      rw [ite_eq_left (by omega : fB + (2 ^ j + k) = fB + 2 ^ j + k),
         decide_eq_false (by omega : ¬ getRegN z ab j = 2 ^ j + k)]
       by_cases hek : getRegN z ab j = k
       · rw [decide_eq_false (by omega : ¬ k + 1 ≤ getRegN z ab j)]
         simp
       · rw [decide_eq_false (by omega : ¬ getRegN z ab j + 2 ^ j = 2 ^ j + k)]
         simp
-    · rw [if_neg (by omega : ¬ fB + i = fB + 2 ^ j + k), dqSt_flag G _ _ _ _ hi, h1]
+    · rw [ite_eq_right (by omega : ¬ fB + i = fB + 2 ^ j + k), dqSt_flag G _ _ _ _ hi, h1]
       by_cases hei : getRegN z ab j + 2 ^ j = i
       · rw [show decide (k ≤ getRegN z ab j) = decide (k + 1 ≤ getRegN z ab j) from
           decide_eq_decide.mpr ⟨fun h ↦ by omega, fun h ↦ by omega⟩]
       · rw [decide_eq_false hei, Bool.and_false, Bool.and_false]
-  · rw [testBit_setRegN_one, if_neg (by omega : ¬ fB + 2 ^ d + p = r), testBit_setRegN_one,
-      if_neg (by omega : ¬ fB + 2 ^ d + p = fB + 2 ^ j + k), dqSt_copy G _ _ _ _ hp']
+  · rw [testBit_setRegN_one, ite_eq_right (by omega : ¬ fB + 2 ^ d + p = r), testBit_setRegN_one,
+      ite_eq_right (by omega : ¬ fB + 2 ^ d + p = fB + 2 ^ j + k), dqSt_copy G _ _ _ _ hp']
   · have h1 := G.hcb m hm
     have h3 := G.pos_off hm
-    rw [testBit_setRegN_one, if_neg (by omega : ¬ posWireN pb ps sl ss m = r),
-      testBit_setRegN_one, if_neg (by omega : ¬ posWireN pb ps sl ss m = fB + 2 ^ j + k),
+    rw [testBit_setRegN_one, ite_eq_right (by omega : ¬ posWireN pb ps sl ss m = r),
+      testBit_setRegN_one, ite_eq_right (by omega : ¬ posWireN pb ps sl ss m = fB + 2 ^ j + k),
       dqSt_pos G _ _ _ _ hm]
   · rw [testBit_setRegN_one]
     by_cases hqr : q = r
-    · rw [if_pos hqr, hqr, dqPre_rec hr1 hr2]
-    · rw [if_neg hqr, testBit_setRegN_one, if_neg (by omega : ¬ q = fB + 2 ^ j + k),
+    · rw [ite_eq_left hqr, hqr, dqPre_rec hr1 hr2]
+    · rw [ite_eq_right hqr, testBit_setRegN_one, ite_eq_right (by omega : ¬ q = fB + 2 ^ j + k),
         dqSt_other _ _ _ _ hq hpos]
 
 /-- **One un-level, after the records before it were forgotten.** The retained state

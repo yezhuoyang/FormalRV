@@ -105,10 +105,10 @@ theorem prog_rel {anc : GExpr} {W : List Nat}
         simp only [ProgOK] at hprog
         rw [GAt.ite_iff] at hP
         cases hpr : pr.eval env ae
-        · simp only [hpr, Bool.false_eq_true, if_false] at hP hprog
+        · simp only [hpr, Bool.false_eq_true, ite_false] at hP hprog
           obtain ⟨Y, hY, ry⟩ := ih env off y y' P hy hcall.2 hprog hP
           exact ⟨Y, GAt.ite_iff.mpr (by simpa [hpr] using hY), ry⟩
-        · simp only [hpr, if_true] at hP hprog
+        · simp only [hpr, ite_true] at hP hprog
           obtain ⟨X, hX, rx⟩ := ih env off x x' P hx hcall.1 hprog hP
           exact ⟨X, GAt.ite_iff.mpr (by simpa [hpr] using hX), rx⟩
     | forRange v lo hi hb =>

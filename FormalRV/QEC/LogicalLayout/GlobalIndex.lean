@@ -76,13 +76,13 @@ theorem addrOf_globalIndex :
           simp only [List.getElem?_cons_zero, decide_eq_true_eq] at ha
           show addrOf (blk0 :: rest) (0 + i) = _
           unfold addrOf
-          rw [if_pos (by omega)]
+          rw [ite_eq_left (by omega)]
           simp
       | succ b =>
           simp only [List.getElem?_cons_succ] at ha
           show addrOf (blk0 :: rest) (blk0.k + offsetOf rest b + i) = _
           unfold addrOf
-          rw [if_neg (by omega)]
+          rw [ite_eq_right (by omega)]
           have hrec : addrOf rest (blk0.k + offsetOf rest b + i - blk0.k)
               = ⟨b, i⟩ := by
             rw [show blk0.k + offsetOf rest b + i - blk0.k
@@ -104,11 +104,11 @@ theorem validAddr_addrOf :
       intro g hg
       unfold addrOf
       by_cases h : g < blk0.k
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         unfold validAddr
         simp only [List.getElem?_cons_zero, decide_eq_true_eq]
         exact h
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         have hrec := ih (g - blk0.k) (by
           unfold capacityOf at hg
           omega)
@@ -130,10 +130,10 @@ theorem globalIndex_addrOf :
       intro g hg
       unfold addrOf
       by_cases h : g < blk0.k
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         show (0 : Nat) + g = g
         omega
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         have hrec := ih (g - blk0.k) (by
           unfold capacityOf at hg
           omega)
@@ -262,14 +262,14 @@ theorem addrOf_append_left (bs cs : List CodeBlock) (g : Nat)
       by_cases h : g < blk.k
       · show (if g < blk.k then LogicalAddr.mk 0 g else _)
             = (if g < blk.k then LogicalAddr.mk 0 g else _)
-        rw [if_pos h, if_pos h]
+        rw [ite_eq_left h, ite_eq_left h]
       · show (if g < blk.k then LogicalAddr.mk 0 g
               else ⟨(addrOf (rest ++ cs) (g - blk.k)).block + 1,
                     (addrOf (rest ++ cs) (g - blk.k)).idx⟩)
             = (if g < blk.k then LogicalAddr.mk 0 g
               else ⟨(addrOf rest (g - blk.k)).block + 1,
                     (addrOf rest (g - blk.k)).idx⟩)
-        rw [if_neg h, if_neg h, ih (g - blk.k) (by
+        rw [ite_eq_right h, ite_eq_right h, ih (g - blk.k) (by
           unfold capacityOf at hg
           omega)]
 
@@ -295,7 +295,7 @@ theorem addrOf_append_right (bs cs : List CodeBlock) (g : Nat)
       show (if g < blk.k then LogicalAddr.mk 0 g
             else ⟨(addrOf (rest ++ cs) (g - blk.k)).block + 1,
                   (addrOf (rest ++ cs) (g - blk.k)).idx⟩) = _
-      rw [if_neg hk, ih (g - blk.k) (by
+      rw [ite_eq_right hk, ih (g - blk.k) (by
         unfold capacityOf at hg
         omega)]
       have harith : g - blk.k - capacityOf rest
@@ -324,14 +324,14 @@ theorem addrOf_replicate (n : Nat) (blk : CodeBlock) (g : Nat)
       show addrOf (blk :: List.replicate n blk) g = _
       by_cases h : g < blk.k
       · show (if g < blk.k then LogicalAddr.mk 0 g else _) = _
-        rw [if_pos h, Nat.div_eq_of_lt h, Nat.mod_eq_of_lt h]
+        rw [ite_eq_left h, Nat.div_eq_of_lt h, Nat.mod_eq_of_lt h]
       · have hsub : g - blk.k < n * blk.k := by
           rw [Nat.succ_mul] at hg
           omega
         show (if g < blk.k then LogicalAddr.mk 0 g
               else ⟨(addrOf (List.replicate n blk) (g - blk.k)).block + 1,
                     (addrOf (List.replicate n blk) (g - blk.k)).idx⟩) = _
-        rw [if_neg h, ih (g - blk.k) hsub]
+        rw [ite_eq_right h, ih (g - blk.k) hsub]
         have hle : blk.k ≤ g := Nat.le_of_not_lt h
         have hd := Nat.div_eq_sub_div hk hle
         have hm := Nat.mod_eq_sub_mod hle

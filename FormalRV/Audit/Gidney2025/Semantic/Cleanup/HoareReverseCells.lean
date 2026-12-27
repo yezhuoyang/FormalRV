@@ -80,14 +80,14 @@ theorem mixture_band_cells (dim W cb R : Nat) (C : BaseCom dim)
   have hfw : ∀ q < W, f q =
       writeBits (List.range W) x (fun _ ↦ false) q := by
     intro q hq
-    rw [writeBits_range x W _ q, if_pos hq]
+    rw [writeBits_range x W _ q, ite_eq_left hq]
     exact hf _ (List.mem_append_left _ (List.mem_map.mpr
       ⟨q, List.mem_range.mpr hq, rfl⟩))
   have hout : ∀ p ∈ cells W (ν x), π f p.1 = p.2 := by
     intro p hp
     obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
     have hq' := List.mem_range.mp hq
-    rw [hloc.1 f _ hfw q hq', hword x, writeBits_range (ν x) W _ q, if_pos hq']
+    rw [hloc.1 f _ hfw q hq', hword x, writeBits_range (ν x) W _ q, ite_eq_left hq']
   change satCells dim _ (c_eval C (pureOf dim f))
   rw [hC f hfc]
   exact mixture_support dim cb _ (hfit _) (cells_fit cb W (ν x) hW) R _ hout

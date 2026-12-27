@@ -77,7 +77,7 @@ local notation "s₈" => GExpr.eval env aenv (record cfg st.base 8)
 theorem injection_positive_eq (hn : r.neg = false) :
     injectionCommand cfg st aenv dim env a b c r =
       positiveCommand dim A B M s₀ s₁ s₂ s₃ s₄ s₅ P F := by
-  simp only [injectionCommand, hn, Bool.false_eq_true, if_false, positiveCommand,
+  simp only [injectionCommand, hn, Bool.false_eq_true, ite_false, positiveCommand,
     prefixCommand_eq, prefixCursor, quarterCursor]
   rw [quarterCom_advance_eq cfg st.base _ 3]
 
@@ -88,7 +88,7 @@ theorem injection_negative_channel (hn : r.neg = true) (ρ : DensityMat dim) :
       c_eval (Com.useq (positiveCommand dim A B M s₀ s₁ s₂ s₃ s₄ s₅ P F)
         (Com.useq (quarterCommand dim C M s₆ s₇ s₈ P F) F)) ρ := by
   have h6 : advance 3 (advance 3 st.base) = advance 6 st.base := rfl
-  simp only [injectionCommand, hn, if_true, positiveCommand, prefixCommand_eq,
+  simp only [injectionCommand, hn, ite_true, positiveCommand, prefixCommand_eq,
     prefixCursor, quarterCursor, h6]
   rw [quarterCom_advance_eq cfg st.base _ 3, quarterCom_advance_eq cfg st.base _ 6]
   simp only [c_eval_useq]

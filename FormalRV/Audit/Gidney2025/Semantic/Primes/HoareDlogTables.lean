@@ -100,8 +100,8 @@ private theorem winBitG_app_value (F : Nat) (c : Ctx) (W M J B : SExpr) (w mx j 
   have vpos : SExpr.evalF gDefs F cc position = ((j * w + b : Nat) : ℂ) :=
     evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vj vw) vb
   exact valN_if_lt gDefs F cc _ _ _ _ (j * w + b) mx _ vpos vm
-    (fun h ↦ by rw [if_pos h]; exact valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vpos)
-    (fun h ↦ by rw [if_neg h]; exact evalF_lit_any _ _ _ _)
+    (fun h ↦ by rw [ite_eq_left h]; exact valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vpos)
+    (fun h ↦ by rw [ite_eq_right h]; exact evalF_lit_any _ _ _ _)
 
 /-- `winBitH(wW, mxW, j, b)`: the weight of exponent bit `j*wW + b` in the `h` exponent; bits from
 `m` on are padding of the last window. -/
@@ -136,14 +136,14 @@ private theorem winBitH_app_value (F : Nat) (c : Ctx) (W M J B : SExpr) (w mx j 
     evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ vj vw) vb
   exact evalF_mul_nat _ _ _ _ _ _ _
     (valN_if_lt gDefs F cc _ _ _ _ (j * w + b) mx _ vpos vm
-      (fun h ↦ by rw [if_pos h]; exact evalF_lit_any _ _ _ _)
+      (fun h ↦ by rw [ite_eq_left h]; exact evalF_lit_any _ _ _ _)
       (fun h ↦ by
-        rw [if_neg h]
+        rw [ite_eq_right h]
         exact valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ _ _ vpos vm (Nat.le_of_not_lt h))))
     (valN_if_lt gDefs F cc _ _ _ _ (j * w + b) m _ vpos vmm
-      (fun h ↦ by rw [if_pos h]; exact evalF_lit_any _ _ _ _)
-      (fun h ↦ by rw [if_neg h]; exact evalF_lit_any _ _ _ _))
+      (fun h ↦ by rw [ite_eq_left h]; exact evalF_lit_any _ _ _ _)
+      (fun h ↦ by rw [ite_eq_right h]; exact evalF_lit_any _ _ _ _))
 
 private def selected (bitWeight : String) : SExpr :=
   .sum "b" (.var "wW") (.mul (.app "bit" [.var "a", .var "b"])

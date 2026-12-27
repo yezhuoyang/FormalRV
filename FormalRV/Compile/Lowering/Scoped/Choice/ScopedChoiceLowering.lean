@@ -93,7 +93,7 @@ theorem Result.correct (result : Result cfg depth before first second)
         cursors nonempty valid floors allocated imports fresh data positive rounds conditions.1
         (gadgets := gadgets) (fuel := fuel)
       refine ⟨after, ?_, ?_, ?_⟩
-      · simpa only [tree, selected, if_true, SourceComposition.expansion,
+      · simpa only [tree, selected, ite_true, SourceComposition.expansion,
           SourceExecution.expandBody] using replay
       · intro c member
         exact ScopedChoiceContext.left_return (validAfter c member) leftPorts leftRecords
@@ -114,7 +114,7 @@ theorem Result.correct (result : Result cfg depth before first second)
         (result.leftProof.imports imports fresh) fresh data positive rounds conditions.2
         (gadgets := gadgets) (fuel := fuel)
       refine ⟨after, ?_, ?_, ?_⟩
-      · simpa only [tree, selected, Bool.false_eq_true, if_false, SourceComposition.expansion,
+      · simpa only [tree, selected, Bool.false_eq_true, ite_false, SourceComposition.expansion,
           SourceExecution.expandBody] using replay
       · intro c member
         exact ScopedChoiceContext.right_return (validAfter c member) rightPorts rightRecords

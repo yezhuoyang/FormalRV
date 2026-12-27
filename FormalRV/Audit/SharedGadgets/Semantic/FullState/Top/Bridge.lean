@@ -36,11 +36,11 @@ open Matrix
 theorem writeBits_one_apply (a v n : Nat) (f : Nat → Bool) (q : Nat) :
     writeBits (strideWires a 1 n) v f q = if a ≤ q ∧ q < a + n then v.testBit (q - a) else f q := by
   by_cases h : a ≤ q ∧ q < a + n
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have e : q = a + 1 * (q - a) := by omega
     rw [e, writeBits_stride_at a 1 v (by decide) n f (q - a) (by omega)]
     congr 1; omega
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact writeBits_stride_off a 1 v n f q (fun i hi he ↦ h ⟨by omega, by omega⟩)
 
 theorem topU4_bit (bits N pb wb xw n ctrl e j j' q : Nat) :
@@ -83,13 +83,13 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
   have hy : j' * N < 2 ^ bits := by rw [Nat.add_mul, Nat.one_mul] at hj'N; omega
   have hUb := fun q ↦ topU4_bit bits N pb wb xw n ctrl e j j' q
   have gP : getRegN U pb bits = 1 + j * N := getRegN_eq_of_bits hx (fun i hi ↦ by
-    rw [hUb, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+    rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
     congr 1; omega)
   have gW : getRegN U wb bits = j' * N := getRegN_eq_of_bits hy (fun i hi ↦ by
-    rw [hUb, if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+    rw [hUb, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
     congr 1; omega)
   have gE : getRegN U xw n = e := getRegN_eq_of_bits he (fun i hi ↦ by
-    rw [hUb, if_neg (by omega), if_pos (by omega)]
+    rw [hUb, ite_eq_right (by omega), ite_eq_left (by omega)]
     congr 1; omega)
   set S := meSN T bits pb wb xw nM wE wM nW tSize nM U with hS
   have hSv : S = HoareLoadedStateValue.stateN bits wE wM (1 + j * N) (j' * N) e nW tSize T nM := by
@@ -110,22 +110,22 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
       writeBits_one_apply, hbg1, Nat.zero_add]
   have hpb : ∀ i, i < nW * wM → f0 (pb + i) = (1 + j * N).testBit i := by
     intro i hi
-    rw [hf0b, if_neg (by omega)]
+    rw [hf0b, ite_eq_right (by omega)]
     by_cases hib : i < bits
-    · rw [if_pos (by omega)]; congr 1; omega
-    · rw [if_neg (by omega), if_neg (by omega),
+    · rw [ite_eq_left (by omega)]; congr 1; omega
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega),
         Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) (by omega)))]
       simp; omega
   have hwb : ∀ i, i < nW * wM → f0 (wb + i) = (j' * N).testBit i := by
     intro i hi
     by_cases hib : i < bits
-    · rw [hf0b, if_pos (by omega)]; congr 1; omega
-    · rw [hf0b, if_neg (by omega), if_neg (by omega), if_neg (by omega),
+    · rw [hf0b, ite_eq_left (by omega)]; congr 1; omega
+    · rw [hf0b, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
         Nat.testBit_lt_two_pow (lt_of_lt_of_le hy (Nat.pow_le_pow_right (by omega) (by omega)))]
       simp; omega
   have hexp : ∀ i, i < nM * wE → f0 (xw + i) = e.testBit i := by
     intro i hi
-    rw [hf0b, if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+    rw [hf0b, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
     congr 1; omega
   have hfold := HoareLoadedStateAction.modexp_fold_words wE wM bits pb wb xw nM nW tSize e
     (1 + j * N) (j' * N) T f0 hcover (by omega) (by omega) hx hy hpb hwb hexp
@@ -149,39 +149,39 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
     split_ifs <;> first | rfl | simp_all | omega
   rw [hQ]
   by_cases h1 : cb ≤ q ∧ q < cb + MR
-  · rw [if_pos h1, HoareLoadedModExp.modexp_fold_off wE wM bits pb wb xw nW tSize q nM T
-      (by omega) (by omega) (by omega), hf0b, if_neg (by omega), if_neg (by omega),
-      if_neg (by omega)]
+  · rw [ite_eq_left h1, HoareLoadedModExp.modexp_fold_off wE wM bits pb wb xw nW tSize q nM T
+      (by omega) (by omega) (by omega), hf0b, ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega)]
     simp; omega
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   by_cases h2 : wb ≤ q ∧ q < wb + bits
-  · rw [if_pos h2, hSv]
+  · rw [ite_eq_left h2, hSv]
     have := hfold.2 (q - wb) (by omega)
     rw [show wb + (q - wb) = q by omega] at this
     rw [this]
-  rw [if_neg h2]
+  rw [ite_eq_right h2]
   by_cases h3 : pb ≤ q ∧ q < pb + bits
-  · rw [if_pos h3, hSv]
+  · rw [ite_eq_left h3, hSv]
     have := hfold.1 (q - pb) (by omega)
     rw [show pb + (q - pb) = q by omega] at this
     rw [this]
-  rw [if_neg h3, HoareLoadedModExp.modexp_fold_off wE wM bits pb wb xw nW tSize q nM T
-    (by omega) h3 h2, hf0b, if_neg h2, if_neg h3]
+  rw [ite_eq_right h3, HoareLoadedModExp.modexp_fold_off wE wM bits pb wb xw nW tSize q nM T
+    (by omega) h3 h2, hf0b, ite_eq_right h2, ite_eq_right h3]
   by_cases h4 : ctrl ≤ q ∧ q < ctrl + 1
-  · rw [if_pos h4, if_neg (by omega)]; simp; omega
-  rw [if_neg h4]
+  · rw [ite_eq_left h4, ite_eq_right (by omega)]; simp; omega
+  rw [ite_eq_right h4]
   by_cases h5 : az ≤ q ∧ q < az + nZ
-  · rw [if_pos h5, if_neg (by omega)]; simp; omega
-  rw [if_neg h5]
+  · rw [ite_eq_left h5, ite_eq_right (by omega)]; simp; omega
+  rw [ite_eq_right h5]
   by_cases h6 : wb + bits ≤ q ∧ q < wb + bits + (bits + 1)
-  · rw [if_pos h6, if_neg (by omega)]; simp; omega
-  rw [if_neg h6]
+  · rw [ite_eq_left h6, ite_eq_right (by omega)]; simp; omega
+  rw [ite_eq_right h6]
   by_cases h7 : pb + bits ≤ q ∧ q < pb + bits + (bits + 1)
-  · rw [if_pos h7, if_neg (by omega)]; simp; omega
-  rw [if_neg h7, hUb, if_neg h4]
+  · rw [ite_eq_left h7, ite_eq_right (by omega)]; simp; omega
+  rw [ite_eq_right h7, hUb, ite_eq_right h4]
   by_cases h8 : xw ≤ q ∧ q < xw + n
-  · rw [if_pos h8, if_pos h8]
-  · rw [if_neg h8, if_neg h8, if_neg h2, if_neg h3]; simp; omega
+  · rw [ite_eq_left h8, ite_eq_left h8]
+  · rw [ite_eq_right h8, ite_eq_right h8, ite_eq_right h2, ite_eq_right h3]; simp; omega
 
 #verify_clean top_word_actual
 

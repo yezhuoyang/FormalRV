@@ -420,7 +420,7 @@ theorem stmt_mergeOp_seam (env : Env) (target : LTarget) (m : MergedBlock) (s : 
           ((env.eval m.mout.hi - env.eval m.mout.lo) / 2))
         { s with seam := .merged m.mname (env.mergedTarget target m.fan) h } := by
   subst hh
-  simp only [stmt, hs, if_true, hP, hw, and_self]
+  simp only [stmt, hs, ite_true, hP, hw, and_self]
 
 /-- An extraction without a fan range, whose parents ground to the seam's target, is the strict
 extraction: the seam's own blocks, the name checked. -/

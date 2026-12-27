@@ -41,18 +41,18 @@ theorem jcCtl_eval (anc msb D k : Nat) (hk : k < D) :
     (1 - (k + 2) / (D + 1)) * (anc + k + 1) + (k + 2) / (D + 1) * msb = ctlQ anc msb D (k + 1) := by
   unfold ctlQ
   by_cases h : k + 1 < D
-  · rw [if_pos h, Nat.div_eq_of_lt (by omega)]
+  · rw [ite_eq_left h, Nat.div_eq_of_lt (by omega)]
     omega
-  · rw [if_neg h, show k + 2 = D + 1 by omega, Nat.div_self (by omega)]
+  · rw [ite_eq_right h, show k + 2 = D + 1 by omega, Nat.div_self (by omega)]
     omega
 
 /-- the leaf's control, `(1 - 1//hq)·anc + (1//hq)·msb`, is `ctlQ` at `0` -/
 theorem jcCtl0_eval (anc msb D : Nat) : (1 - 1 / (D + 1)) * anc + 1 / (D + 1) * msb = ctlQ anc msb D 0 := by
   unfold ctlQ
   by_cases h : 0 < D
-  · rw [if_pos h, Nat.div_eq_of_lt (by omega)]
+  · rw [ite_eq_left h, Nat.div_eq_of_lt (by omega)]
     omega
-  · rw [if_neg h, show D = 0 by omega]
+  · rw [ite_eq_right h, show D = 0 by omega]
     omega
 
 /-- `jcCtl_eval` at a window `hq = D + 1`, as the admission obligations state it -/

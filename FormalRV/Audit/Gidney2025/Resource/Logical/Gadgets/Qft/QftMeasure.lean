@@ -168,7 +168,7 @@ theorem evalF_max_zero_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (bv :
     (ha : SExpr.evalF de f c a = ((0 : ℕ) : ℂ))
     (hb : SExpr.evalF de f c b = ((bv : ℕ) : ℂ)) :
     SExpr.evalF de f c (.max a b) = ((bv : ℕ) : ℂ) := by
-  rw [evalF_max_any, ha, hb, if_pos (by simp)]
+  rw [evalF_max_any, ha, hb, ite_eq_left (by simp)]
 
 theorem cliffAdd_app_value (F : Nat) (c : Ctx) (nE : SExpr) (nv : Nat)
     (hn : SExpr.evalF gDefs F c nE = ((nv : ℕ) : ℂ)) (h15 : 15 ≤ 14 * nv) :

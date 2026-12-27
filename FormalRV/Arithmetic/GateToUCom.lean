@@ -58,7 +58,7 @@ theorem uc_eval_toUCom_optimize_ccx_pair_top_pair {dim : Nat} (a b c : Nat)
   show uc_eval (Gate.toUCom dim (if a = a ∧ b = b ∧ c = c then Gate.I
                   else Gate.seq (Gate.CCX a b c) (Gate.CCX a b c)))
        = uc_eval (Gate.toUCom dim (Gate.seq (Gate.CCX a b c) (Gate.CCX a b c)))
-  rw [if_pos ⟨rfl, rfl, rfl⟩]
+  rw [ite_eq_left ⟨rfl, rfl, rfl⟩]
   -- LHS: uc_eval (Gate.toUCom dim Gate.I) = uc_eval (BaseUCom.ID 0)
   show uc_eval (BaseUCom.ID 0 : BaseUCom dim)
        = uc_eval (UCom.seq (BaseUCom.CCX a b c : BaseUCom dim) (BaseUCom.CCX a b c))
@@ -98,7 +98,7 @@ theorem uc_eval_toUCom_optimize_ccx_pair_top_pair_diff {dim : Nat}
   show uc_eval (Gate.toUCom dim (if a = a' ∧ b = b' ∧ c = c' then Gate.I
                   else Gate.seq (Gate.CCX a b c) (Gate.CCX a' b' c')))
        = uc_eval (Gate.toUCom dim (Gate.seq (Gate.CCX a b c) (Gate.CCX a' b' c')))
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 /-! ## Well-typedness predicate and the unified preservation theorem -/
 
@@ -135,7 +135,7 @@ theorem Gate.WellTyped.mono {dim dim' : Nat} {g : Gate}
 
 /-- **Unified semantic preservation** for the top-level CCX-pair rewrite.
     Combines the matching-pair case (uses CCX_CCX_eq_one) with all
-    no-op cases (rfl + if_neg). -/
+    no-op cases (rfl + ite_eq_right). -/
 theorem uc_eval_toUCom_optimize_ccx_pair_top {dim : Nat}
     (g : Gate) (h_wt : Gate.WellTyped dim g) :
     uc_eval (Gate.toUCom dim (optimize_ccx_pair_top g))
@@ -191,12 +191,12 @@ theorem Gate.WellTyped_optimize_ccx_pair_top {dim : Nat}
           obtain ⟨⟨ha, _, _, _, _, _⟩, _⟩ := h_wt
           show Gate.WellTyped dim (if a = a ∧ b = b ∧ c = c then Gate.I
                                     else Gate.seq (Gate.CCX a b c) (Gate.CCX a b c))
-          rw [if_pos ⟨rfl, rfl, rfl⟩]
+          rw [ite_eq_left ⟨rfl, rfl, rfl⟩]
           show 0 < dim
           exact Nat.lt_of_le_of_lt (Nat.zero_le _) ha
         · show Gate.WellTyped dim (if a = a' ∧ b = b' ∧ c = c' then Gate.I
                                     else Gate.seq (Gate.CCX a b c) (Gate.CCX a' b' c'))
-          rw [if_neg h]
+          rw [ite_eq_right h]
           exact h_wt
       | I => exact h_wt
       | X _ => exact h_wt

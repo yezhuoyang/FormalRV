@@ -35,17 +35,17 @@ include N
 
 theorem L2_low (y e q : Nat) (hq : q < u "expBase") : L2 u y e q = false := by
   have := N.expDlog; have := N.dlogAcc
-  unfold L2; rw [if_neg (by omega), if_neg (by omega)]
+  unfold L2; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 /-- the discrete-log band reads zero after the approximate modexp (the gradient's home) -/
 theorem L2_dlog (y e q : Nat) (h1 : u "dlogBase" ≤ q) (h2 : q < u "dlogBase" + 3 * (u "D" + 2)) :
     L2 u y e q = false := by
   have := N.expDlog; have := N.dlogAcc
-  unfold L2; rw [if_neg (by omega), if_neg (by omega)]
+  unfold L2; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem L2_high (y e q : Nat) (hq : u "top" ≤ q) : L2 u y e q = false := by
   have := N.accRes; have := res_top u N; have := N.expDlog; have := N.dlogAcc
-  unfold L2; rw [if_neg (by omega), if_neg (by omega)]
+  unfold L2; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem mz_off_high (q : Nat) (hq : mzB u + (u "f" + 1) ≤ q) (hqd : q < u "dim") (x : Nat × Nat) :
     L3 T u x q = L2 u x.1 (eA T u x) q := by

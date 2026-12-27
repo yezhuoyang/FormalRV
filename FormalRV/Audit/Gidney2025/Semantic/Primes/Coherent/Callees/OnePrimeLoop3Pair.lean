@@ -42,7 +42,7 @@ theorem famColK_single (dim : Nat) {ι : Type} (S : Finset ι) (enc : ι → Nat
     famColK dim S enc κ L (fun n ↦ if n = enc p then 1 else 0) = κ p • f_to_vec dim (L p) := by
   show ∑ q ∈ S, ((if enc q = enc p then (1 : ℂ) else 0) * κ q) • f_to_vec dim (L q) = _
   rw [Finset.sum_eq_single_of_mem p hp (fun q hq hne ↦ by
-    rw [if_neg (fun h ↦ hne (henc q hq p hp h)), zero_mul, zero_smul]), if_pos rfl, one_mul]
+    rw [ite_eq_right (fun h ↦ hne (henc q hq p hp h)), zero_mul, zero_smul]), ite_eq_left rfl, one_mul]
 
 /-- the sign weight of a member's `dlog` word at the bound reading -/
 noncomputable def l3κ (T : Tables) (w : String → Nat) (d : Nat) : ℂ :=

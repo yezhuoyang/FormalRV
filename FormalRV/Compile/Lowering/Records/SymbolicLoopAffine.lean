@@ -74,7 +74,7 @@ theorem step_sound (accepted : step binder source = some stride)
       source.eval (Symbolic.Env.update vars binder 0) tables + stride * i := by
   have identity := congrArg (fun e : IdxExpr ↦
     e.eval (Symbolic.Env.update vars binder i) tables) (step_checked accepted).2
-  simpa only [normal_eval, nexpr_eval, sample_eval, bind_shadow, Symbolic.Env.update, if_true]
+  simpa only [normal_eval, nexpr_eval, sample_eval, bind_shadow, Symbolic.Env.update, ite_true]
     using identity
 
 theorem injective (accepted : step binder source = some stride)

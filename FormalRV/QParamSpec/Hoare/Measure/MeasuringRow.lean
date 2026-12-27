@@ -128,11 +128,11 @@ theorem preparedInput_apply (EW n e q : Nat) :
 
 theorem preparedInput_band (EW n e j : Nat) (hj : j < n) :
     preparedInput EW n e (EW + j) = Nat.testBit e j := by
-  rw [preparedInput_apply, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+  rw [preparedInput_apply, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
 
 theorem preparedInput_off (EW n e q : Nat) (hq : ¬ (EW ≤ q ∧ q < EW + n)) :
     preparedInput EW n e q = false := by
-  rw [preparedInput_apply, if_neg hq]
+  rw [preparedInput_apply, ite_eq_right hq]
 
 theorem trace_pureOf (dim : Nat) (f : BasisFn) : Matrix.trace (pureOf dim f) = 1 := by
   show Matrix.trace (f_to_vec dim f * (f_to_vec dim f)ᴴ) = 1
@@ -190,9 +190,9 @@ theorem bandProj_stride_mul_f_to_vec {dim EW n : Nat} (hEW : EW + n ≤ dim) (w 
     omega
   rw [strideWires_one_eq, bandProj_mul_f_to_vec dim _ _ a hws]
   by_cases h : ewWord EW n a = w
-  · rw [if_pos h, if_pos ((window_pattern_iff EW n a w).mpr ((bitWord_eq_iff _ n w hw).mp h)),
+  · rw [ite_eq_left h, ite_eq_left ((window_pattern_iff EW n a w).mpr ((bitWord_eq_iff _ n w hw).mp h)),
       one_smul]
-  · rw [if_neg h, if_neg (fun hp => h ((bitWord_eq_iff _ n w hw).mpr
+  · rw [ite_eq_right h, ite_eq_right (fun hp => h ((bitWord_eq_iff _ n w hw).mpr
       ((window_pattern_iff EW n a w).mp hp))), zero_smul]
 
 /-- Matrices agreeing on every basis column are equal. -/
@@ -296,7 +296,7 @@ theorem bandReadsProb_eq_zero_of_other_certain {dim CB n : Nat} (hCB : CB + n �
           Nat.testBit_lt_two_pow (lt_of_lt_of_le hw
             (Nat.pow_le_pow_right (by norm_num) (by omega)))]
     have hi := hall i (Finset.mem_univ i)
-    rw [if_neg hA] at hi
+    rw [ite_eq_right hA] at hi
     exact hi
   · rfl
 
@@ -465,7 +465,7 @@ theorem record_marginal_of_basis_rows {dim n EW RB CB : Nat}
       rfl
     by_cases hew : e = w
     · subst hew
-      rw [if_pos rfl, one_smul]
+      rw [ite_eq_left rfl, one_smul]
       have h0 : Matrix.trace ((1 - E) * (f_to_vec dim (preparedInput EW n e)
           * (f_to_vec dim (preparedInput EW n e))ᴴ)) = 0 := by
         rw [Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub]
@@ -477,7 +477,7 @@ theorem record_marginal_of_basis_rows {dim n EW RB CB : Nat}
       have h2 := mul_col_eq_zero_of_trace_eq_zero hEcompl _ h0
       rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at h2
       exact h2.symm
-    · rw [if_neg hew, zero_smul]
+    · rw [ite_eq_right hew, zero_smul]
       apply mul_col_eq_zero_of_trace_eq_zero hEpsd
       show Matrix.trace (E * pureOf dim (preparedInput EW n e)) = 0
       rw [htrE]

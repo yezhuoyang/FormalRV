@@ -87,7 +87,7 @@ theorem powB_commute {P Q : Matrix d d ℂ} (h : Commute P Q) (a b : Bool) :
 `(Q^a₂ Q^a₁)(R^a₂ R^a₁) = (QR)^a₂ (QR)^a₁`. -/
 theorem powB_fold {Q R : Matrix d d ℂ} (h : Commute Q R) (a₁ a₂ : Bool) :
     powB a₂ R * powB a₁ R * (powB a₂ Q * powB a₁ Q) = powB a₂ (Q * R) * powB a₁ (Q * R) := by
-  cases a₁ <;> cases a₂ <;> simp only [powB, Bool.false_eq_true, if_false, if_true,
+  cases a₁ <;> cases a₂ <;> simp only [powB, Bool.false_eq_true, ite_false, ite_true,
     Matrix.one_mul, Matrix.mul_one]
   · rw [h.eq]
   · rw [h.eq]
@@ -242,7 +242,7 @@ theorem stmt_extract_over (M : Model d) (env : Env) (target all : LTarget) (name
   have hm := implements_measureSeq (extractSchedule ((parentBlocks (env.target all)).flatMap
     M.checks) (env.synAt syndrome.lo)
     (R * ((parentBlocks (env.target all)).flatMap M.checks).length)) s trivial
-  simp only [stmt, extractionSite, hs', Env.extractParents_none, hsub, and_self, if_true, hrounds,
+  simp only [stmt, extractionSite, hs', Env.extractParents_none, hsub, and_self, ite_true, hrounds,
     hsyn]
   exact hm
 
@@ -499,7 +499,7 @@ theorem fanSurgery_implements (M : Model d) (env : Env) (call : CallAlgebra d)
       M.checks) (env.synAt syndrome.lo)
       (R * ((parentBlocks (env.target all)).flatMap M.checks).length)) s trivial
     rw [runBody_stmt]
-    simp only [stmt, extractionSite, hs', hps, hsub, and_self, if_true, hrounds, hsyn]
+    simp only [stmt, extractionSite, hs', hps, hsub, and_self, ite_true, hrounds, hsyn]
     exact hm
   have hextC := schedule_carries_seam (d := d) (.merged m.mname tgt h) _
     (extractSchedule_seam ((parentBlocks (env.target all)).flatMap M.checks) (env.synAt syndrome.lo)
@@ -512,7 +512,7 @@ theorem fanSurgery_implements (M : Model d) (env : Env) (call : CallAlgebra d)
     intro s hs
     have hs' : s.seam = .merged m.mname tgt h := hs
     rw [runBody_stmt]
-    simp only [stmt, hs', hprefix, and_self, if_true]
+    simp only [stmt, hs', hprefix, and_self, ite_true]
     rfl
   have hsplitC : Carries (Kernel.split (d := d)) merged (fun c ↦ c.seam = .idle) := by
     intro c _ p hp

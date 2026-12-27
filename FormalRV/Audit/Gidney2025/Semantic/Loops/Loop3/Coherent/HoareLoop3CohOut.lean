@@ -156,7 +156,7 @@ theorem out_rec : recB.wires l3Defs (F + 1) ck = givenW v := by
     unfold NE; rw [this]; unfold nRec tripLen; congr 2
   rw [valN_toN hn]
   have hsp : ((Space.q == Space.c) = false) := by decide
-  simp only [hsp, Bool.false_eq_true, if_false, zero_add]
+  simp only [hsp, Bool.false_eq_true, ite_false, zero_add]
   apply List.map_congr_left
   intro t _
   have hwt := bind_values ck v hw "t" t
@@ -312,14 +312,14 @@ theorem phase_eq (rec d : Nat) :
   · refine Finset.sum_congr rfl (fun k hk ↦ ?_)
     have hk' := Finset.mem_range.mp hk
     rw [show k + tripLen v * u = u * tripLen v + k by ring,
-      gidx_at v u k (by unfold tripLen; omega), if_pos hk',
-      coefT_at T v u k d (by unfold tripLen; omega), if_pos hk', borrow_wrapN T v hmod u k d,
+      gidx_at v u k (by unfold tripLen; omega), ite_eq_left hk',
+      coefT_at T v u k d (by unfold tripLen; omega), ite_eq_left hk', borrow_wrapN T v hmod u k d,
       toNat_bitN]
   · refine Finset.sum_congr rfl (fun b hb ↦ ?_)
     have hb' := Finset.mem_range.mp hb
     rw [show v "W3b" + b + tripLen v * u = u * tripLen v + (v "W3b" + b) by ring,
-      gidx_at v u _ (by unfold tripLen; omega), if_neg (by omega),
-      coefT_at T v u _ d (by unfold tripLen; omega), if_neg (by omega), Nat.add_sub_cancel_left,
+      gidx_at v u _ (by unfold tripLen; omega), ite_eq_right (by omega),
+      coefT_at T v u _ d (by unfold tripLen; omega), ite_eq_right (by omega), Nat.add_sub_cancel_left,
       hres, toNat_bitN, toNat_bitN]
     rfl
 

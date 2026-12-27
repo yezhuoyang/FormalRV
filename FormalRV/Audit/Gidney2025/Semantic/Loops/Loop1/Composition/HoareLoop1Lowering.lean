@@ -240,7 +240,7 @@ theorem z_cell_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) (e
     rw [hcube, hS, hb]
   rw [zCell, elab_ite, hguard]
   by_cases h : (arrAt aenv "Tanf" (v "tOff" + j * 2 ^ v "w1" + S)).testBit b
-  · rw [if_pos h, if_pos h, elab_Rz]
+  · rw [ite_eq_left h, ite_eq_left h, elab_Rz]
     have h1 : (GExpr.add (.var "ppBase") (.var "S")).eval eenv aenv = v "ppBase" + S := by
       show (GExpr.var "ppBase").eval eenv aenv + (GExpr.var "S").eval eenv aenv = _
       rw [hpb, hS]
@@ -249,7 +249,7 @@ theorem z_cell_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) (e
       (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit ((GExpr.lit 0).eval eenv aenv)).eval (callEnv v j) aenv)))
       (0 + (GExpr.lit (v "ppBase" + S)).eval (callEnv v j) aenv))) = _
     simp only [nexpr_eval, pow_zero, div_one, Nat.zero_add]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
     rfl
 
 theorem zrow_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) (b : Nat) :

@@ -47,7 +47,7 @@ theorem cell_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (eenv venv : V
     rw [hs, hb]
   rw [cell, elab_ite, hg]
   by_cases h : (arrAt aenv "Tanf" (v "tOff" + s)).testBit b
-  · rw [if_pos h, if_pos h, elab_Rz]
+  · rw [ite_eq_left h, ite_eq_left h, elab_Rz]
     have he : (GExpr.add (.lit (v "ppBase")) (.var "S")).eval eenv aenv =
         v "ppBase" + s := by change v "ppBase" + _ = _; rw [hs]
     rw [he]
@@ -55,7 +55,7 @@ theorem cell_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (eenv venv : V
       (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit ((GExpr.lit 0).eval eenv aenv)).eval venv aenv)))
       (0 + (GExpr.lit (v "ppBase" + s)).eval venv aenv))) = _
     simp only [nexpr_eval, pow_zero, div_one, Nat.zero_add]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
     rfl
 
 theorem row_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (b : Nat) :

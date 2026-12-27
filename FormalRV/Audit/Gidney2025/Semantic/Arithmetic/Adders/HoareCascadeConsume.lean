@@ -137,7 +137,7 @@ theorem canonical_label (v : String → Nat) (h : Geometry v) (f : Nat → Bool)
     · obtain ⟨j, hj, rfl⟩ := hc
       rw [writeBits_stride_at _ _ _ h.control_stride _ _ j hj, testBit_bitWord _ _ _ hj]
     · rw [writeBits_stride_off _ _ _ _ _ q (fun j hj he ↦ hc ⟨j, hj, he⟩),
-        writeBits_range, if_pos hq]
+        writeBits_range, ite_eq_left hq]
       exact testBit_bitWord _ _ _ hq
 
 theorem superOf_congr_on {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → ℂ)

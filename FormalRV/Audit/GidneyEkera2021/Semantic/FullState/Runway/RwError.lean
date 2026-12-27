@@ -50,10 +50,10 @@ theorem extendId_injective {α : Type*} (D : α → Prop) [DecidablePred D] (f :
   intro s t h
   unfold extendId at h
   by_cases hs : D s <;> by_cases ht : D t
-  · rw [if_pos hs, if_pos ht] at h; exact hinj s t hs ht h
-  · rw [if_pos hs, if_neg ht] at h; exact absurd (h ▸ hmaps s hs) ht
-  · rw [if_neg hs, if_pos ht] at h; exact absurd (h.symm ▸ hmaps t ht) hs
-  · rw [if_neg hs, if_neg ht] at h; exact h
+  · rw [ite_eq_left hs, ite_eq_left ht] at h; exact hinj s t hs ht h
+  · rw [ite_eq_left hs, ite_eq_right ht] at h; exact absurd (h ▸ hmaps s hs) ht
+  · rw [ite_eq_right hs, ite_eq_left ht] at h; exact absurd (h.symm ▸ hmaps t ht) hs
+  · rw [ite_eq_right hs, ite_eq_right ht] at h; exact h
 
 /-- adding fixed amounts to the pieces is injective on registers -/
 theorem addPN_inj {P L x x' : Nat} {A : Nat → Nat} (hx : x < 2 ^ (P * L)) (hx' : x' < 2 ^ (P * L))
@@ -102,12 +102,12 @@ theorem stepT_inj (k : Nat) (s t : Nat × Nat × Nat) (hs : regD (P * L) s) (ht 
   unfold rmPN at hp
   unfold rmWN at hw
   by_cases hk : k % 2 = 0
-  · simp only [if_pos hk, mrAcc_addPN] at hp hw
+  · simp only [ite_eq_left hk, mrAcc_addPN] at hp hw
     rw [hw] at hp
     obtain rfl := addPN_inj hx1 hx2 hp
     obtain rfl := addPN_inj hy1 hy2 hw
     rfl
-  · simp only [if_neg hk, mrAcc_addPN] at hp hw
+  · simp only [ite_eq_right hk, mrAcc_addPN] at hp hw
     rw [hp] at hw
     obtain rfl := addPN_inj hy1 hy2 hw
     obtain rfl := addPN_inj hx1 hx2 hp
@@ -195,7 +195,7 @@ theorem support_symmDiffJ (T : Nat → Nat) {P G L cm N nW tSize wE W nM n J0 : 
       obtain ⟨_, _, _⟩ := hmem x hx
       obtain ⟨h1', h2'⟩ := rs_zero_words T P G L wE W (cosetEnc G cm P N 1 x.1.1)
         (cosetEnc G cm P N 0 x.1.2) x.2 nW tSize (hcl _ _)
-      simp only [physT, idealT, h1', h2', Nat.zero_mod, if_pos, hr0]))
+      simp only [physT, idealT, h1', h2', Nat.zero_mod, ite_eq_left, hr0]))
     (fun k ↦ by
       rw [Finset.image_image]
       exact Finset.image_congr (fun x _ ↦ by
@@ -203,7 +203,7 @@ theorem support_symmDiffJ (T : Nat → Nat) {P G L cm N nW tSize wE W nM n J0 : 
           extendId (regD (P * L)) (stepT T P G L wE W nW tSize k) (physT T P G L cm N wE W nW tSize
               k x)
         unfold extendId
-        rw [if_pos (hphysD k x)]
+        rw [ite_eq_left (hphysD k x)]
         obtain ⟨hs1, hs2⟩ := rs_step_words T P G L wE W
           (rsStateN T P G L wE W (cosetEnc G cm P N 1 x.1.1) (cosetEnc G cm P N 0 x.1.2) x.2 nW
               tSize
@@ -212,18 +212,18 @@ theorem support_symmDiffJ (T : Nat → Nat) {P G L cm N nW tSize wE W nM n J0 : 
     (fun k ↦ by
       dsimp only
       by_cases hk : k < nM
-      · rw [if_pos hk]
+      · rw [ite_eq_left hk]
         refine step_symmDiff S (idealT G cm P N r k) (idealT G cm P N r (k + 1))
           (idealT_injOn hP hcap hr k) (idealT_injOn hP hcap hr (k + 1)) _
           (stepE_injective T P G L wE W nW tSize k)
           (fun x ↦ GoodIxJ J0 P cm nW x.1.1 ∧ GoodIxJ J0 P cm nW x.1.2) (fun x hx hg ↦ ?_)
         obtain ⟨ha1, ha2, he⟩ := hmem x hx
         unfold extendId
-        rw [if_pos (hidealD k x)]
+        rw [ite_eq_left (hidealD k x)]
         obtain ⟨⟨a1, a2⟩, e⟩ := x
         exact ideal_step_goodJ T r F Fi hL hP hG hN hcap hwrap hr (hres k e hk) (hFF k e hk)
           (h0 k e hk) (h0lt k e hk) (h1 k e hk) (h1lt k e hk) ha1 ha2 he hg.1 hg.2
-      · rw [if_neg hk]
+      · rw [ite_eq_right hk]
         refine le_trans (Finset.card_le_card Finset.symmDiff_subset_union) ?_
         refine le_trans (Finset.card_union_le _ _) ?_
         have := Finset.card_image_le (s := S.image (idealT G cm P N r k))
@@ -233,7 +233,7 @@ theorem support_symmDiffJ (T : Nat → Nat) {P G L cm N nW tSize wE W nM n J0 : 
         omega)
     nM
   refine hsteps.trans (le_of_eq ?_)
-  rw [Finset.sum_congr rfl (fun i hi ↦ if_pos (Finset.mem_range.mp hi)), Finset.sum_const,
+  rw [Finset.sum_congr rfl (fun i hi ↦ ite_eq_left (Finset.mem_range.mp hi)), Finset.sum_const,
     Finset.card_range, smul_eq_mul]
 
 open Classical in

@@ -211,15 +211,15 @@ theorem final_adm (M z d : Nat) :
   refine ⟨fun k hk ↦ ?_, fun k hk ↦ ?_⟩
   · unfold tripLab labAt
     rw [writeBits_notMem _ _ _ _ (hnot _ (Or.inl (by omega))), rail1W,
-      HoareConstAddCoherent.writeBits_ite3, if_pos ⟨by omega, by omega, by omega⟩,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_left ⟨by omega, by omega, by omega⟩,
       HoareLoop3A2InnerInvariant.accumulator_zero, Nat.zero_testBit]
   · unfold tripLab labAt
     have hloc : v "cb" ≤ HoareLoop3Layout.localEnd v := by
       unfold HoareLoop3Layout.localEnd; omega
     rw [writeBits_notMem _ _ _ _ (hnot _ (Or.inr ⟨by omega, by omega⟩)), rail1W,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), labR,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
-    simp (disch := omega) only [if_pos, if_neg, ite_self]
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
 
 /-- The final Z readout, from its parsed framed row, keeps the last trip's family. -/
 theorem final_stage (a : Idx → ℂ) (rho : DensityMat (v "dim"))
@@ -301,7 +301,7 @@ theorem writeBits_nodup_at (L : List Nat) (hL : L.Nodup) (x : Nat) (f : Nat → 
     obtain ⟨ha, hL'⟩ := List.nodup_cons.mp hL
     by_cases he : q = a
     · subst he
-      rw [writeBits_notMem _ _ _ _ ha, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_one_ite, if_pos rfl, List.idxOf_cons_self]
+      rw [writeBits_notMem _ _ _ _ ha, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_one_ite, ite_eq_left rfl, List.idxOf_cons_self]
     · have hq' : q ∈ L := (List.mem_cons.mp hq).resolve_left he
       rw [ih hL' _ _ hq', List.idxOf_cons_ne _ (Ne.symm he), List.length_singleton,
         Nat.testBit_shiftRight, Nat.add_comm]
@@ -322,13 +322,13 @@ theorem forget_congr {ι : Type} (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs
   rw [e1, e2]
   apply HoareQftMeasureRow.forgetRest_superOf_congr dim rs S a G G' hrs
   · intro x hx y hy w hw
-    simp only [G, if_pos (hrs w hw), hF x hx w hw, hF y hy w hw]
+    simp only [G, ite_eq_left (hrs w hw), hF x hx w hw, hF y hy w hw]
   · intro x hx y hy w hw
-    simp only [G', if_pos (hrs w hw), hF' x hx w hw, hF' y hy w hw]
+    simp only [G', ite_eq_left (hrs w hw), hF' x hx w hw, hF' y hy w hw]
   · intro x hx w hw
     by_cases hd : w < dim
-    · simp only [G, G', if_pos hd]; exact hoff x hx w hd hw
-    · simp only [G, G', if_neg hd]
+    · simp only [G, G', ite_eq_left hd]; exact hoff x hx w hd hw
+    · simp only [G, G', ite_eq_right hd]
 
 #verify_clean writeBits_nodup_at
 #verify_clean forget_congr
@@ -367,14 +367,14 @@ theorem labels_unnamed (rec M z d q : Nat) (hq : q < v "dim") (hn : q ∉ outWir
   have hW : q ∉ tripsW v (v "W3a" - 2) := fun hm ↦ nG ((stageW_perm v h).mem_iff.mp hm)
   refine ⟨?_, ?_⟩
   · rw [tripLab_off F c v hv h aenv ht T hT hold M z d q hW, rail1W,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), labR,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
-    simp (disch := omega) only [if_pos, if_neg, ite_self]
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   · unfold outLab
-    rw [HoareUnloop3Coherent.clearBand_ite1, if_neg (by omega), writeBits_notMem _ _ _ _ nG]
+    rw [HoareUnloop3Coherent.clearBand_ite1, ite_eq_right (by omega), writeBits_notMem _ _ _ _ nG]
     simp only [HoareUnloop3Coherent.clearBand_ite1, HoareUnloop3Coherent.clearBand_ite3,
       HoareConstAddCoherent.writeBits_ite1, HoareConstAddCoherent.writeBits_ite3]
-    simp (disch := omega) only [if_pos, if_neg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 /-- On every wire the `ensures` names, the last trip's label is the `ensures` label. -/
 theorem labels_named (rec z d q : Nat) (hd : d < 2 ^ (v "W3a" * v "w3")) (hq : q < v "dim")
@@ -398,7 +398,7 @@ theorem labels_named (rec z d q : Nat) (hd : d < 2 ^ (v "W3a" * v "w3")) (hq : q
     have hreg := tripsW_ge_cb v h _ le_rfl q hW
     unfold tripLab labAt outLab
     rw [recW_zero, writeBits_nodup_at _ (stageW_nodup v h) _ _ _ hW,
-      HoareUnloop3Coherent.clearBand_ite1, if_neg (by omega),
+      HoareUnloop3Coherent.clearBand_ite1, ite_eq_right (by omega),
       writeBits_nodup_at _ (givenW_nodup v h) _ _ _ hG]
     have hz : (q, (tripsW v (v "W3a" - 2)).idxOf q) ∈ (tripsW v (v "W3a" - 2)).zipIdx :=
       List.mem_zipIdx_iff_getElem?.mpr (List.getElem?_idxOf hW)
@@ -430,11 +430,11 @@ theorem labels_named (rec z d q : Nat) (hd : d < 2 ^ (v "W3a" * v "w3")) (hq : q
     HoareUnloop3Coherent.clearBand_ite3, HoareConstAddCoherent.writeBits_ite1,
     HoareConstAddCoherent.writeBits_ite3, hz, Nat.zero_testBit]
   rcases hreg with hr | hr | hr
-  · simp (disch := omega) only [if_pos, if_neg]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     split_ifs <;> first | rfl | omega | (congr 1; omega)
-  · simp (disch := omega) only [if_pos, if_neg]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1; omega
-  · simp (disch := omega) only [if_pos, if_neg]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 end labels
 
@@ -470,7 +470,7 @@ theorem given_wires (G : Nat) (cc : Ctx) (v : String → Nat) (hw : ∀ s, cc.lo
   simp only [Band.wires]
   rw [valN_toN hn]
   have hsp : ((Space.c == Space.c) = true) := by decide
-  simp only [hsp, if_true, hrb]
+  simp only [hsp, ite_true, hrb]
   apply List.map_congr_left
   intro t htm
   have ht' := List.mem_range.mp htm

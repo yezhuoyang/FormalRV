@@ -644,11 +644,11 @@ theorem cAddModN_toGate (bits B N C CT FL F : Nat) (env1 env2 : VarEnv) :
   rw [FormalRV.QParam.elab_ite]
   unfold sqir_style_controlledModAddConst_gate
   by_cases hC : C = 0
-  · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env1 [] = true by
-          simp [GPred.eval, nexpr_eval, hC]), if_pos hC]
+  · rw [ite_eq_left (show (GPred.isZero (GExpr.lit C)).eval env1 [] = true by
+          simp [GPred.eval, nexpr_eval, hC]), ite_eq_left hC]
     rfl
-  · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env1 [] = true) by
-          simp [GPred.eval, nexpr_eval, hC]), if_neg hC]
+  · rw [ite_eq_right (show ¬ ((GPred.isZero (GExpr.lit C)).eval env1 [] = true) by
+          simp [GPred.eval, nexpr_eval, hC]), ite_eq_right hC]
     show (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))).toGate? env2 [] = _
     exact toGate?_seq env2 [] _ _ _ _ (condAdd_toGate bits B C CT (F+5) env1 env2)
       (toGate?_seq env2 [] _ _ _ _ (compareConst_toGate bits B N FL (F+2) env1 env2)
@@ -666,10 +666,10 @@ theorem cAddModN_straightLine (bits B N C CT FL F : Nat) (env : VarEnv) :
           (Circ.ite (GPred.isZero (GExpr.lit C)) Circ.skip _)) = true
   rw [FormalRV.QParam.elab_ite]
   by_cases hC : C = 0
-  · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env [] = true by
+  · rw [ite_eq_left (show (GPred.isZero (GExpr.lit C)).eval env [] = true by
           simp [GPred.eval, nexpr_eval, hC])]
     rfl
-  · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by
+  · rw [ite_eq_right (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by
           simp [GPred.eval, nexpr_eval, hC])]
     show straightLine (Circ.seq _ (Circ.seq _ (Circ.seq _ (Circ.seq _ _)))) = true
     exact straightLine_seq _ _ (condAdd_straightLine bits B C CT (F+5) env)

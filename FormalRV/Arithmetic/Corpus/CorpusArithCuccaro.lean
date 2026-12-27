@@ -363,11 +363,11 @@ theorem ccPcCell_lower (dim B C k F : Nat) (env venv : List (String × Nat)) :
   unfold pcCell
   by_cases hbit : Nat.testBit C k
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true := hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 /-- **THE PARSE OF `ccPrepareConstRead` IS `cuccaro_prepareConstRead`.** -/
@@ -513,11 +513,11 @@ theorem ccPmCell_lower (dim B C ctl k F : Nat) (env venv : List (String × Nat))
   --   symbolic `p`; the `by_cases` must come FIRST, then `elab_ite`.  Same note as `ccPcCell_lower`.
   by_cases hbit : Nat.testBit C k
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true := hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     exact congrArg some (by simp only [Nat.zero_add]; rfl)
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 /-- **THE PARSE OF `ccPrepareMaskedConstRead` IS `sqir_prepareMaskedConstRead`.** -/
@@ -539,7 +539,7 @@ theorem ccPrepMasked_lower_G (dim bits B C ctl F : Nat) (env venv : List (String
 theorem ccPmCellG_is_not_trivial (B ctl : Nat) :
     ccPmCellG B 1 ctl 0 = Gate.CX ctl (B + 2) := by
   unfold ccPmCellG
-  rw [if_pos (by decide)]
+  rw [ite_eq_left (by decide)]
 
 /-! ## §M2 `ccCondAdd` / `ccCondSub` — and the legacy spine matches exactly
 
@@ -814,12 +814,12 @@ theorem ccCtrlModAddConst_lower (dim bits B N C ctl flag F : Nat)
   · -- GUARD TRUE ⇒ the THEN branch, which is `Circ.skip`; `gateCom dim Gate.I` IS `Com.cskip`.
     have hp : (GPred.isZero (GExpr.lit C)).eval env [] = true := by
       simp [GPred.eval, nexpr_eval, hc]
-    rw [if_pos hc, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hc, FormalRV.QParam.elab_ite, hp]
     rfl
   · -- GUARD FALSE ⇒ the ELSE branch: four composites and a `CX`.
     have hp : (GPred.isZero (GExpr.lit C)).eval env [] = false := by
       simp [GPred.eval, nexpr_eval, hc]
-    rw [if_neg hc, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hc, FormalRV.QParam.elab_ite, hp]
     exact toBaseCom_seq [] venv 0 _ _ _ _
       (ccCondAdd_lower dim bits B C ctl (F+4) env venv)
       (toBaseCom_seq [] venv 0 _ _ _ _

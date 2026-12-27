@@ -159,8 +159,8 @@ theorem update_bandAssign (base n i : Nat) (hin : i < n) (b : Bool) (u v : Nat)
     have hjn : w - base < n := by omega
     rw [hj, FormalRV.QParam.Ex1.bandAssign_band_bit base n v _ hjn, h _ hjn]
     by_cases he : w - base = i
-    · rw [if_pos he, he, update_eq]
-    · rw [if_neg he, update_neq _ _ _ _ (by omega), FormalRV.QParam.Ex1.bandAssign_band_bit base n u _ hjn]
+    · rw [ite_eq_left he, he, update_eq]
+    · rw [ite_eq_right he, update_neq _ _ _ _ (by omega), FormalRV.QParam.Ex1.bandAssign_band_bit base n u _ hjn]
   · rw [update_neq _ _ _ _ (by omega), FormalRV.QParam.Ex1.bandAssign_off_band_zero base n u w hw,
         FormalRV.QParam.Ex1.bandAssign_off_band_zero base n v w hw]
 
@@ -287,8 +287,8 @@ theorem update_bandOverW (bg : Nat → Bool) (base n i : Nat) (hin : i < n) (b :
     have hjn : w - base < n := by omega
     rw [hj, bandOverW_band_at bg base n v _ hjn, h _ hjn]
     by_cases he : w - base = i
-    · rw [if_pos he, he, update_eq]
-    · rw [if_neg he, update_neq _ _ _ _ (by omega), bandOverW_band_at bg base n u _ hjn]
+    · rw [ite_eq_left he, he, update_eq]
+    · rw [ite_eq_right he, update_neq _ _ _ _ (by omega), bandOverW_band_at bg base n u _ hjn]
   · -- `omega` cannot see through `¬(a ≤ w ∧ w < b)` inside the lambda; push it first.
     simp only [not_and_or, not_le, not_lt] at hw
     rw [update_neq _ _ _ _ (by omega),
@@ -313,7 +313,7 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
     have : (2 : Nat) ^ (i + 1) = 2 ^ i + 2 ^ i := by ring
     omega
   have hbi : Nat.testBit (y + 2 ^ i * W) i = Nat.testBit W 0 := by
-    rw [tb_band y W i i hy, if_neg (by omega), Nat.sub_self]
+    rw [tb_band y W i i hy, ite_eq_right (by omega), Nat.sub_self]
   have hmod : (y + 2 ^ i * W) % 2 ^ i = y := by
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hy]
   -- the FALSE branch of the Hadamard
@@ -322,12 +322,12 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
     refine update_bandOverW bg base n i hin false _ _ (fun t _ => ?_)
     rw [tb_band y (W / 2) (i + 1) t hylt, tb_band y W i t hy]
     by_cases h1 : t < i
-    · rw [if_pos (show t < i + 1 from by omega), if_neg (show ¬ (t = i) from by omega),
-          if_pos h1]
+    · rw [ite_eq_left (show t < i + 1 from by omega), ite_eq_right (show ¬ (t = i) from by omega),
+          ite_eq_left h1]
     · by_cases h2 : t = i
-      · rw [if_pos (show t < i + 1 from by omega), if_pos h2, h2]
+      · rw [ite_eq_left (show t < i + 1 from by omega), ite_eq_left h2, h2]
         exact Nat.testBit_lt_two_pow hy
-      · rw [if_neg (show ¬ (t < i + 1) from by omega), if_neg h2, if_neg h1, tb_div_two,
+      · rw [ite_eq_right (show ¬ (t < i + 1) from by omega), ite_eq_right h2, ite_eq_right h1, tb_div_two,
             show t - (i + 1) + 1 = t - i from by omega]
   -- the TRUE branch
   have htrue : update (FormalRV.QParam.Ex1W.bandOverW bg (fun i => base + i) n (y + 2 ^ i * W)) (base + i) true
@@ -336,13 +336,13 @@ theorem stage_step_over (dim base n i : Nat) (bg : Nat → Bool)
     rw [tb_band (2 ^ i + y) (W / 2) (i + 1) t hylt2, tb_band y W i t hy,
         show (2 : Nat) ^ i + y = y + 2 ^ i * 1 from by ring]
     by_cases h1 : t < i
-    · rw [if_pos (show t < i + 1 from by omega), tb_band y 1 i t hy, if_pos h1,
-          if_neg (show ¬ (t = i) from by omega), if_pos h1]
+    · rw [ite_eq_left (show t < i + 1 from by omega), tb_band y 1 i t hy, ite_eq_left h1,
+          ite_eq_right (show ¬ (t = i) from by omega), ite_eq_left h1]
     · by_cases h2 : t = i
-      · rw [if_pos (show t < i + 1 from by omega), tb_band y 1 i t hy,
-            if_neg (show ¬ (t < i) from by omega), if_pos h2, h2, Nat.sub_self]
+      · rw [ite_eq_left (show t < i + 1 from by omega), tb_band y 1 i t hy,
+            ite_eq_right (show ¬ (t < i) from by omega), ite_eq_left h2, h2, Nat.sub_self]
         rfl
-      · rw [if_neg (show ¬ (t < i + 1) from by omega), if_neg h2, if_neg h1, tb_div_two,
+      · rw [ite_eq_right (show ¬ (t < i + 1) from by omega), ite_eq_right h2, ite_eq_right h1, tb_div_two,
             show t - (i + 1) + 1 = t - i from by omega]
   have hH : uc_eval (BaseUCom.H (base + i) : BaseUCom dim) * bketOver bg dim base n (y + 2 ^ i * W)
       = (Real.sqrt 2 / 2 : ℂ) • bketOver bg dim base n (y + 2 ^ (i + 1) * (W / 2))

@@ -291,13 +291,13 @@ theorem toGate?_applyNat : ∀ c : Circ, slFwd c = true →
           = if p.eval env [] then a.toGate? env [] else b.toGate? env [] := rfl
       show (if p.eval env then Circ.applyNat env a f else Circ.applyNat env b f) = _
       by_cases hp : p.eval env [] = true
-      · rw [if_pos hp]
-        rw [hsplit, if_pos hp] at hg
+      · rw [ite_eq_left hp]
+        rw [hsplit, ite_eq_left hp] at hg
         exact iha hf.1 env g hg f
       · simp only [Bool.not_eq_true] at hp
-        rw [if_neg (by rw [hp]; simp)]
+        rw [ite_eq_right (by rw [hp]; simp)]
         rw [hsplit, hp] at hg
-        simp only [Bool.false_eq_true, if_false] at hg
+        simp only [Bool.false_eq_true, ite_false] at hg
         exact ihb hf.2 env g hg f
   | forRange v lo hi b ih =>
       intro hfrag env g hg f
@@ -536,13 +536,13 @@ theorem toGate?_wellTyped (dim : Nat) : ∀ (c : Circ), slFwd c = true →
           = if p.eval env [] then a.toGate? env [] else b.toGate? env [] := rfl
       have hs' : (if p.eval env [] then gateSafe dim a env else gateSafe dim b env) := hs
       by_cases hp : p.eval env [] = true
-      · rw [hsplit, if_pos hp] at hg
-        rw [if_pos hp] at hs'
+      · rw [hsplit, ite_eq_left hp] at hg
+        rw [ite_eq_left hp] at hs'
         exact iha hf.1 env hs' g hg
       · simp only [Bool.not_eq_true] at hp
         rw [hsplit, hp] at hg
         rw [hp] at hs'
-        simp only [Bool.false_eq_true, if_false] at hg hs'
+        simp only [Bool.false_eq_true, ite_false] at hg hs'
         exact ihb hf.2 env hs' g hg
   | forRange v lo hi b ih =>
       intro hfrag env hs g hg

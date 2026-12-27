@@ -94,7 +94,7 @@ theorem mulOut_off (z w : Nat) (hw : ¬ MulWrites P L pb wb ob az nZ ctrl cb nR 
 theorem mulOut_band (z w : Nat) (h1 : cb ≤ w) (h2 : w < cb + nR) :
     (mulOut T P G L pb wb ob az nZ ctrl xw m nW tSize wE wM cb nR z).testBit w = false := by
   unfold mulOut
-  rw [testBit_setRegN, if_pos ⟨h1, h2⟩, Nat.zero_testBit]
+  rw [testBit_setRegN, ite_eq_left ⟨h1, h2⟩, Nat.zero_testBit]
 
 /-- **The output commutes with clearing wires it neither reads nor writes.** -/
 theorem mulOut_clrN (B : List Nat) (z : Nat)
@@ -117,9 +117,9 @@ theorem mulOut_clrN (B : List Nat) (z : Nat)
   by_cases hq : q ∈ B
   · have h := (hB q hq).1
     unfold MulWrites at h
-    simp only [if_pos hq]
+    simp only [ite_eq_left hq]
     split_ifs <;> first | rfl | omega
-  · simp only [if_neg hq]
+  · simp only [ite_eq_right hq]
 
 end Frame
 

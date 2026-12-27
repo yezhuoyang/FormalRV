@@ -203,9 +203,9 @@ theorem cc_fold_hit {n cB cS tB tS : Nat}
         Bool.xor_false]
     rw [foldWord_succ, ccHit_succ, ccStep_eq, hc]
     cases hz : z.testBit (cB + cS * m)
-    · rw [if_neg Bool.false_ne_true, Bool.and_false, Bool.xor_false]
+    · rw [ite_eq_right Bool.false_ne_true, Bool.and_false, Bool.xor_false]
       exact ih (by omega) q
-    · rw [if_pos rfl, testBit_flip, ih (by omega) q, Bool.and_true,
+    · rw [ite_eq_left rfl, testBit_flip, ih (by omega) q, Bool.and_true,
         show decide (tB + tS * m = q) = decide (q = tB + tS * m) from decide_eq_decide.mpr eq_comm,
         Bool.xor_assoc]
 

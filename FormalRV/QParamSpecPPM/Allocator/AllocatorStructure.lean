@@ -105,7 +105,7 @@ theorem alloc_forRange_of (ab mb ma off base : GExpr) (cm : CMap) (v : String)
     allocCircAt ab mb ma off base cm (.forRange v lo hi p) =
       some (.forRange v lo hi c,
         .add base (.mul (.sub hi lo) (recordPitch v hi (mWidth p))), cm) := by
-  simp only [allocCircAt, layout, Bool.not_true, Bool.false_eq_true, if_false,
+  simp only [allocCircAt, layout, Bool.not_true, Bool.false_eq_true, ite_false,
     hb, Option.map_some]
 
 /-- The head-loop form uses the same actual trip-indexed slot formula. -/
@@ -118,7 +118,7 @@ theorem alloc_forRangeH_of (ab mb ma off base : GExpr) (cm : CMap) (v : String)
     allocCircAt ab mb ma off base cm (.forRangeH v lo hi p) =
       some (.forRangeH v lo hi c,
         .add base (.mul (.sub hi lo) (recordPitch v hi (mWidth p))), cm) := by
-  simp only [allocCircAt, layout, Bool.not_true, Bool.false_eq_true, if_false,
+  simp only [allocCircAt, layout, Bool.not_true, Bool.false_eq_true, ite_false,
     hb, Option.map_some]
 
 /-- Descending iteration uses the same checked record pitch. -/
@@ -131,7 +131,7 @@ theorem alloc_forRangeDown_of (ab mb ma off base : GExpr) (cm : CMap) (v : Strin
     allocCircAt ab mb ma off base cm (.forRangeDown v hi p) =
       some (.forRangeDown v hi c,
         .add base (.mul hi (recordPitch v hi (mWidth p))), cm) := by
-  simp only [allocCircAt, layout, Bool.not_true, Bool.false_eq_true, if_false,
+  simp only [allocCircAt, layout, Bool.not_true, Bool.false_eq_true, ite_false,
     hb, Option.map_some]
 
 /-- Expose the fresh allocator's actual output behind the public circuit adapter. -/

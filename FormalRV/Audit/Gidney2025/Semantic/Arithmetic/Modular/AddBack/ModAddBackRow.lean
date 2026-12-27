@@ -325,7 +325,7 @@ theorem input_is_adder_input_F (J bv : Nat) :
     rw [hAF, h1]
     simp [setAt]
   · have hne : (w == 3 * (J + 2) + 2) = false := by simpa using hw
-    simp only [setAt, hne, Bool.false_eq_true, if_false]
+    simp only [setAt, hne, Bool.false_eq_true, ite_false]
     by_cases hb : ∃ j, j < J + 2 ∧ w = 1 + 3 * j
     · obtain ⟨j, hj, rfl⟩ := hb
       rw [writeBits_stride_at 1 3 bv (by omega) (J + 2) _ j hj, hAF]

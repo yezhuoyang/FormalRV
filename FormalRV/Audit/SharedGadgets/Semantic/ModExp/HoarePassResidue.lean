@@ -164,7 +164,7 @@ theorem two_pass_residue_end {α : Type*}
     (passResidue we wm N es targetBase (fun k ↦ ((2 * m + 1) * windows + k) * tSize)
       T bgSecond residue windows = fun _ ↦ 0) := by
   constructor
-  · simpa only [if_true, zero_add] using
+  · simpa only [ite_true, zero_add] using
       passResidue_end bits cm N g gInv we wm nA count m 0 windows tSize es sourceBase T
         bgFirst (fun _ ↦ 0) exponent residue firstSeed hbits he hr hjFirst hcap hcover hts
         hEFirst hSFirst (htable 0 (by omega))
@@ -174,7 +174,7 @@ theorem two_pass_residue_end {α : Type*}
       hbits he (fun _ ↦ Nat.mod_lt _ hN) hjSecond hcap hcover hts hESecond hSSecond
       (htable 1 (by omega))]
     funext a
-    simp only [Nat.one_ne_zero, if_false]
+    simp only [Nat.one_ne_zero, ite_false]
     exact second_pass_clears N g gInv we nA count m (exponent a) (residue a) hN hInv
 
 /-- Reindexing the two independent coset seeds changes their roles, not any qubit. -/

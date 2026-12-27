@@ -36,7 +36,7 @@ theorem wire_of_swap (wrap width pitch origin rec u b : Nat)
     rw [Nat.mul_comm, Nat.mul_add_div hw, Nat.div_eq_of_lt hb, Nat.add_zero]
   have hm : (u * width + b) % width = b := by
     simp [Nat.add_mod, Nat.mod_eq_of_lt hb]
-  simp only [wire, if_neg (show ¬ wrap + u * width + b < wrap by omega), hs, hd, hm]
+  simp only [wire, ite_eq_right (show ¬ wrap + u * width + b < wrap by omega), hs, hd, hm]
 
 theorem swap_below_wrap (trips wrap width pitch origin rec dim k : Nat)
     (h : Geometry trips wrap width pitch origin rec dim)
@@ -49,7 +49,7 @@ theorem swap_below_wrap (trips wrap width pitch origin rec dim k : Nat)
   rw [Nat.succ_mul] at hm
   have he := h.width_le_pitch
   have hb := h.trips_before_wrap
-  simp only [wire, if_neg (show ¬ k < wrap by omega)]
+  simp only [wire, ite_eq_right (show ¬ k < wrap by omega)]
   omega
 
 theorem wire_fit (trips wrap width pitch origin rec dim k : Nat)
@@ -82,7 +82,7 @@ theorem wire_injective_on (trips wrap width pitch origin rec dim i j : Nat)
       rw [Nat.mul_comm, Nat.mul_add_div hp,
         Nat.div_eq_of_lt ((Nat.mod_lt (k - wrap) h.width_pos).trans_le h.width_le_pitch),
         Nat.add_zero]
-    simp only [wire, if_neg hwi, if_neg hwj] at he
+    simp only [wire, ite_eq_right hwi, ite_eq_right hwj] at he
     have he' : (i - wrap) / width * pitch + (i - wrap) % width =
         (j - wrap) / width * pitch + (j - wrap) % width := by omega
     have hq := congrArg (fun k ↦ k / pitch) he'

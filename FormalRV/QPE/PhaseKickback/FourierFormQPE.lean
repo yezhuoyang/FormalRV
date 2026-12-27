@@ -69,10 +69,10 @@ theorem controlBitNat_eq_digit (m i : Nat) (hi : i < m) (x : Fin (2^m)) :
   unfold controlBitNat
   have h_eq := controlBit_eq_digit m i hi x
   by_cases h : controlBit m i hi x
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     rw [h_eq] at h
     omega
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     rw [h_eq] at h
     have h2 : (x.val / 2^(m-i-1)) % 2 < 2 := Nat.mod_lt _ (by omega)
     omega
@@ -96,7 +96,7 @@ theorem phase_prefix_succ {ζ : Nat → ℂ} {m : Nat} (x : Fin (2^m)) (k : Nat)
       (if controlBit m k hk x then ζ k else 1) * phase_prefix ζ m x k := by
   show (if h : k < m then if controlBit m k h x then ζ k else 1 else 1)
         * phase_prefix ζ m x k = _
-  rw [dif_pos hk]
+  rw [dite_eq_left hk]
 
 /-- **Single phase projector on basis-control kron.** The phase
 projector `P0_i + ζ_i · P1_i` lifted to the combined `(m + anc)`-qubit
@@ -274,7 +274,7 @@ theorem controlWeightedIndex_eq_val (m : Nat) (x : Fin (2^m)) :
   apply Finset.sum_congr rfl
   intro i hi
   rw [Finset.mem_range] at hi
-  rw [dif_pos hi]
+  rw [dite_eq_left hi]
   rw [controlBitNat_eq_digit m i hi x]
 
 /-! ### Bridge from `phase_prefix` to the standard QPE phase
@@ -313,7 +313,7 @@ theorem partialWeightedIndex_succ (m k : Nat) (hk : k < m) (x : Fin (2^m)) :
   unfold partialWeightedIndex
   rw [Finset.sum_range_succ]
   congr 1
-  rw [dif_pos hk]
+  rw [dite_eq_left hk]
 
 /-- **Phase-prefix on QPE eigenvalues equals exp of weighted partial index.**
 The accumulating phase factor for the QPE-specific eigenvalues collapses
@@ -337,16 +337,16 @@ theorem phase_prefix_qpe_eq_exp_partial (m : Nat) (θ : ℝ) (x : Fin (2^m)) :
       rw [ih hk_le_m]
       rw [partialWeightedIndex_succ m k hk_lt_m x]
       by_cases h : controlBit m k hk_lt_m x
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         unfold qpeEigenvalue controlBitNat
-        rw [if_pos h]
+        rw [ite_eq_left h]
         push_cast
         rw [← Complex.exp_add]
         congr 1
         ring
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         unfold controlBitNat
-        rw [if_neg h]
+        rw [ite_eq_right h]
         simp
 
 /-- **Phase-prefix at full length equals `exp(2πi · x.val · θ)`.**

@@ -52,7 +52,7 @@ theorem stepIn_of_state (v : String → Nat) (f : Nat → Bool) (x y ad b : Nat)
   refine ⟨fun j hj ↦ ?_, fun k hk ↦ ?_, fun k hk ↦ ?_, ?_, fun q hlo hhi ↦ ?_, ?_⟩
   · apply mem (v "ppBase" + j, false)
     simp only [HoareLoop3State.state, HoareLoop3State.rider, HoareLoop3State.products,
-      if_true, List.mem_append, mem_zeroBandCells]
+      ite_true, List.mem_append, mem_zeroBandCells]
     exact Or.inr (Or.inl (Or.inr ⟨j, hj, rfl⟩))
   · have e := mem (v "helpBase" + (3 * k + 0), (0 : Nat).testBit k) (by
       simp only [HoareLoop3State.state, HoareLoop3State.data, HoareModAddBackPlacement.output,
@@ -70,7 +70,7 @@ theorem stepIn_of_state (v : String → Nat) (f : Nat → Bool) (x y ad b : Nat)
   · apply mem (v "helpBase" + ModAddBackRow.flagW (v "ell"), false)
     simp [HoareLoop3State.state, HoareLoop3State.data, HoareModAddBackPlacement.output]
   · apply mem (q, false)
-    simp only [HoareLoop3State.state, HoareLoop3State.records, if_true, List.mem_append,
+    simp only [HoareLoop3State.state, HoareLoop3State.records, ite_true, List.mem_append,
       mem_zeroBandCells]
     exact Or.inr (Or.inr (Or.inl ⟨q - v "cb", by omega, by
       rw [show v "cb" + (q - v "cb") = q by omega]⟩))

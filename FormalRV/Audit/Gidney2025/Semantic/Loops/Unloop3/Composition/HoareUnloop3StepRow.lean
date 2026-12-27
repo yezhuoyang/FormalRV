@@ -301,8 +301,7 @@ theorem amp_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
 theorem inLabel_vals (v : String → Nat) (p : Member) :
     inLabel (famVals v p) (famVals v p "m") (famVals v p "z") (famVals v p "x")
       (famVals v p "y") (famVals v p "acc") = inLabel v (v "m") p.1 p.2.1 p.2.2.1 p.2.2.2 := by
-  simp only [inLabel, famVals, Symbolic.Env.update, bandWidth, flag, String.reduceEq, if_false, if_true,
-    ite_false, ite_true]
+  simp only [inLabel, famVals, Symbolic.Env.update, bandWidth, flag, String.reduceEq, ite_false, ite_true]
 
 /-- The parsed entry family as the amplitude-weighted sum of its members. -/
 theorem in_vector (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
@@ -559,8 +558,8 @@ theorem out_values (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
 theorem outLabel_vals (v : String → Nat) (p : Member) (o : Nat) :
     outLabel (famVals v p) (famVals v p "m") (famVals v p "z") (famVals v p "x")
       (famVals v p "y") o = outLabel v (v "m") p.1 p.2.1 p.2.2.1 o := by
-  simp only [outLabel, famVals, Symbolic.Env.update, bandWidth, flag, String.reduceEq, if_false,
-    if_true, ite_false, ite_true]
+  simp only [outLabel, famVals, Symbolic.Env.update, bandWidth, flag, String.reduceEq, ite_false,
+    ite_true]
 
 /-- A member's subtraction word: the accumulator plus the first lookup word. -/
 noncomputable def swOf (v : String → Nat) (aenv : ArrEnv) (p : Member) : Nat :=
@@ -1032,28 +1031,28 @@ theorem famLab_addrW (v : String → Nat) (h : Layout v) (p : Member)
   have ga (i : Nat) (hi : i < 2 * v "w3") : g (v "addrBase" + i) = false :=
     inLabel_addr v h _ _ _ _ _ i hi
   by_cases hlo : t < v "w3"
-  · rw [if_pos hlo]
+  · rw [ite_eq_left hlo]
     show HoareLoop3CoherentCopies.act v false (HoareLoop3CoherentCopies.act v true g)
       (v "addrBase" + t) = _
     rw [show v "addrBase" + t = v "addrBase" + 1 * t by omega]
     unfold HoareLoop3CoherentCopies.act
-    simp only [HoareLoop3CopyContract.values, Bool.false_eq_true, if_false, if_true]
+    simp only [HoareLoop3CopyContract.values, Bool.false_eq_true, ite_false, ite_true]
     generalize v "k" * v "w3" = Q at *
     generalize v "j" * v "w3" = P at *
     rw [cascActS_at _ _ _ _ _ _ t hlo
       (fun i k hi hk ↦ by simp [HoareLoop3CopyContract.values]; omega)
       (fun i k hi hk hne ↦ by simp [HoareLoop3CopyContract.values]; omega)]
-    simp only [HoareLoop3CopyContract.values, if_false, Nat.one_mul]
+    simp only [HoareLoop3CopyContract.values, ite_false, Nat.one_mul]
     rw [cascActS_off _ _ _ _ _ _ _ (fun i hi ↦ by simp [HoareLoop3CopyContract.values]; omega),
       cascActS_off _ _ _ _ _ _ _ (fun i hi ↦ by simp [HoareLoop3CopyContract.values]; omega),
       ga t (by omega), gy t hlo]
     simp
-  · rw [if_neg hlo]
+  · rw [ite_eq_right hlo]
     obtain ⟨i, rfl⟩ : ∃ i, t = v "w3" + i := ⟨t - v "w3", by omega⟩
     show HoareLoop3CoherentCopies.act v false (HoareLoop3CoherentCopies.act v true g)
       (v "addrBase" + (v "w3" + i)) = _
     unfold HoareLoop3CoherentCopies.act
-    simp only [HoareLoop3CopyContract.values, Bool.false_eq_true, if_false, if_true]
+    simp only [HoareLoop3CopyContract.values, Bool.false_eq_true, ite_false, ite_true]
     generalize v "k" * v "w3" = Q at *
     generalize v "j" * v "w3" = P at *
     rw [cascActS_off _ _ _ _ _ _ _ (fun i hi ↦ by simp [HoareLoop3CopyContract.values]; omega),
@@ -1061,7 +1060,7 @@ theorem famLab_addrW (v : String → Nat) (h : Layout v) (p : Member)
       cascActS_at _ _ _ _ _ _ i (by omega)
         (fun i k hi hk ↦ by simp [HoareLoop3CopyContract.values]; omega)
         (fun i k hi hk hne ↦ by simp [HoareLoop3CopyContract.values]; omega)]
-    simp only [HoareLoop3CopyContract.values, if_true, Nat.one_mul]
+    simp only [HoareLoop3CopyContract.values, ite_true, Nat.one_mul]
     rw [show v "addrBase" + v "w3" + i = v "addrBase" + (v "w3" + i) by omega,
       ga _ (by omega), gx i (by omega), show v "w3" + i - v "w3" = i by omega]
     simp
@@ -1146,8 +1145,8 @@ theorem s14_keep (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" + 1)
   unfold s14gL label HoareConstAddCoherent.labIn
   have hfl' : w ≠ v "helpBase" + ModAddBackRow.flagW (v "ell") := by
     unfold ModAddBackRow.flagW; unfold flag at hfl; omega
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by simp only [true_and]; exact hfl'),
-    if_neg (by omega), testBit_bitWord _ _ _ hw,
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by simp only [true_and]; exact hfl'),
+    ite_eq_right (by omega), testBit_bitWord _ _ _ hw,
     HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _ (fun k hk ↦ by omega) (fun k hk ↦ by omega)]
 
 /-- Off the step's record band, statement 15's selected side is the flag-corrected side. -/
@@ -1336,14 +1335,14 @@ theorem uncopied_addr (v : String → Nat) (h : Layout v) (G : Nat → Bool)
   rw [ej] at hdr
   rw [ek] at hrh
   unfold HoareLoop3CoherentCopies.uncopied HoareLoop3CoherentCopies.act
-  simp only [HoareLoop3CopyContract.values, Bool.false_eq_true, if_false, if_true]
+  simp only [HoareLoop3CopyContract.values, Bool.false_eq_true, ite_false, ite_true]
   by_cases hlow : t < v "w3"
   · rw [cascActS_off _ _ _ _ _ _ _ (fun i hi ↦ by simp [HoareLoop3CopyContract.values]; omega),
       show v "addrBase" + t = v "addrBase" + 1 * t by omega,
       cascActS_at _ _ _ _ _ _ t hlow
         (fun i k hi hk ↦ by simp [HoareLoop3CopyContract.values]; omega)
         (fun i k hi hk hne ↦ by simp [HoareLoop3CopyContract.values]; omega)]
-    simp only [HoareLoop3CopyContract.values, Bool.false_eq_true, if_false, Nat.one_mul]
+    simp only [HoareLoop3CopyContract.values, Bool.false_eq_true, ite_false, Nat.one_mul]
     rw [hlo t hlow]
     simp
   · obtain ⟨i, rfl⟩ : ∃ i, t = v "w3" + i := ⟨t - v "w3", by omega⟩
@@ -1351,7 +1350,7 @@ theorem uncopied_addr (v : String → Nat) (h : Layout v) (G : Nat → Bool)
       cascActS_at _ _ _ _ _ _ i (by omega)
         (fun i k hi hk ↦ by simp [HoareLoop3CopyContract.values]; omega)
         (fun i k hi hk hne ↦ by simp [HoareLoop3CopyContract.values]; omega)]
-    simp only [HoareLoop3CopyContract.values, if_true, Nat.one_mul]
+    simp only [HoareLoop3CopyContract.values, ite_true, Nat.one_mul]
     rw [cascActS_off _ _ _ _ _ _ _ (fun i' hi' ↦ by simp [HoareLoop3CopyContract.values]; omega),
       cascActS_off _ _ _ _ _ _ _ (fun i' hi' ↦ by simp [HoareLoop3CopyContract.values]; omega),
       hhi i (by omega)]
@@ -1424,11 +1423,11 @@ theorem out_label (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (tb : Nat 
     apply uncopied_addr v h _ _ _ t ht
     · intro i hi
       rw [gA i (by omega), gD _ (by nlinarith), inLabel_resBit v h _ _ _ _ _ i hi,
-        Nat.add_comm p.2.2.1, Nat.testBit_two_pow_mul_add _ hy, if_pos hi]
+        Nat.add_comm p.2.2.1, Nat.testBit_two_pow_mul_add _ hy, ite_eq_left hi]
     · intro i hi
       rw [show v "addrBase" + v "w3" + i = v "addrBase" + (v "w3" + i) by omega,
         gA _ (by omega), gD _ (by nlinarith), inLabel_dlogBit v h _ _ _ _ _ i hi,
-        Nat.add_comm p.2.2.1, Nat.testBit_two_pow_mul_add _ hy, if_neg (by omega),
+        Nat.add_comm p.2.2.1, Nat.testBit_two_pow_mul_add _ hy, ite_eq_right (by omega),
         show v "w3" + i - v "w3" = i by omega]
   rw [HoareLoop3CoherentCopies.uncopied_off v _ w (by omega)]
   by_cases hP : v "ppBase" ≤ w ∧ w < v "ppBase" + 2 ^ (2 * v "w3")

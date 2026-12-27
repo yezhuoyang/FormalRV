@@ -109,7 +109,7 @@ theorem geometry_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [registerWidth] at *
   constructor <;>
     simp (disch := decide) only [modValues, registerWidth, zoneStop, recordStop,
-      if_pos, if_neg] <;> omega
+      ite_eq_left, ite_eq_right] <;> omega
 
 #verify_clean geometry_of_top
 #verify_clean topGeometry_of_top

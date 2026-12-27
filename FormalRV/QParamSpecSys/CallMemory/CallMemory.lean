@@ -190,7 +190,7 @@ theorem certify_eq {timing : SysParams} {env : String → Nat}
   · rename_i result observed
     have equal : result = final := Option.some.inj (observed.symm.trans executed)
     subst result
-    rw [dif_pos closed]
+    rw [dite_eq_left closed]
     rfl
 
 /-- Every event prefix obeys the same full-frame peak; internal child releases are absent here. -/

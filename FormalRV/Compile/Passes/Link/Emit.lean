@@ -151,7 +151,7 @@ theorem branches_prep (off : Nat) (sp : MagicSpecies) (a : Nat)
   funext s
   rw [← WireView.carrier_channel L.dc L.lw sp a h]
   have hc : CanonicalPreparation.carrier L.dc L.lw sp ((groundCtx ae (placedAt off)).index (.lit a)) =
-      some ⟨_, CanonicalPreparation.partition L.lw (L.dc + a) (arity sp) h⟩ := dif_pos h
+      some ⟨_, CanonicalPreparation.partition L.lw (L.dc + a) (arity sp) h⟩ := dite_eq_left h
   simp only [branches, evalBody, CanonicalPreparation.sourceLeaf]
   rw [hc]
 
@@ -174,7 +174,7 @@ theorem inv_prepare_one {st : LinkSt} {base n : GExpr} {am : AMap} {cm : CMap}
   · have hne : ((GExpr.lit a) == .lit j) = false := by simpa using hj
     simp only [hne] at he
     obtain ⟨k, h1, h2⟩ := hI.am j e he
-    exact ⟨k, h1, by rw [if_neg (by omega)]; exact h2⟩
+    exact ⟨k, h1, by rw [ite_eq_right (by omega)]; exact h2⟩
 
 theorem inv_prepare_three {st : LinkSt} {base n : GExpr} {am : AMap} {cm : CMap}
     (hI : Inv L ae st base am n cm) (a : Nat) :
@@ -191,25 +191,25 @@ theorem inv_prepare_three {st : LinkSt} {base n : GExpr} {am : AMap} {cm : CMap}
   · subst h2
     simp only [beq_self_eq_true, Option.some.injEq] at he
     subst he
-    exact ⟨st.site + 2, rfl, by rw [if_pos ⟨by omega, by omega⟩]; congr 1; omega⟩
+    exact ⟨st.site + 2, rfl, by rw [ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega⟩
   have h2' : ((GExpr.lit (a + 2)) == .lit j) = false := by simpa using h2
   simp only [h2'] at he
   by_cases h1 : a + 1 = j
   · subst h1
     simp only [beq_self_eq_true, Option.some.injEq] at he
     subst he
-    exact ⟨st.site + 1, rfl, by rw [if_pos ⟨by omega, by omega⟩]; congr 1; omega⟩
+    exact ⟨st.site + 1, rfl, by rw [ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega⟩
   have h1' : ((GExpr.lit (a + 1)) == .lit j) = false := by simpa using h1
   simp only [h1'] at he
   by_cases h0 : a = j
   · subst h0
     simp only [beq_self_eq_true, Option.some.injEq] at he
     subst he
-    exact ⟨st.site, rfl, by rw [if_pos ⟨by omega, by omega⟩]; congr 1; omega⟩
+    exact ⟨st.site, rfl, by rw [ite_eq_left ⟨by omega, by omega⟩]; congr 1; omega⟩
   have h0' : ((GExpr.lit a) == .lit j) = false := by simpa using h0
   simp only [h0'] at he
   obtain ⟨k, h3, h4⟩ := hI.am j e he
-  exact ⟨k, h3, by rw [if_neg (by omega)]; exact h4⟩
+  exact ⟨k, h3, by rw [ite_eq_right (by omega)]; exact h4⟩
 
 /-! ## The program -/
 
@@ -408,10 +408,10 @@ theorem emit_sim (hL : L.OK) (genv : PPMGadgetEnv) : ∀ (p : QParamPPMAST) (F :
             rw [List.find?_cons]
             by_cases hkm : k = m
             · subst hkm
-              rw [if_pos rfl] at hk
+              rw [ite_eq_left rfl] at hk
               cases Option.some.inj hk
               exact ⟨(.lit k, .add (.lit L.mb) n), by simp, hwire⟩
-            · rw [if_neg hkm] at hk
+            · rw [ite_eq_right hkm] at hk
               have hne : ((GExpr.lit m) == .lit k) = false := by simpa using Ne.symm hkm
               simp only [hne]
               exact hI.cm k w hk
@@ -434,10 +434,10 @@ theorem emit_sim (hL : L.OK) (genv : PPMGadgetEnv) : ∀ (p : QParamPPMAST) (F :
         cases sp with
         | tState =>
           simp only [inlineAt, show (MagicSpecies.tState == .cczState) = false from rfl,
-            Bool.false_eq_true, if_false, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at hi
+            Bool.false_eq_true, ite_false, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at hi
           obtain ⟨rfl, rfl, rfl⟩ := hi
           simp only [allocCircAt, show (MagicSpecies.tState == .cczState) = false from rfl,
-            Bool.false_eq_true, if_false, prepCirc, Option.map_some, Option.some.injEq,
+            Bool.false_eq_true, ite_false, prepCirc, Option.map_some, Option.some.injEq,
             Prod.mk.injEq] at ha
           obtain ⟨rfl, rfl, rfl⟩ := ha
           refine ⟨Sim.prepare hL hw .tState m h1 h2 h3 fun τ hs hr ↦ ?_, inv_prepare_one hI m⟩
@@ -450,10 +450,10 @@ theorem emit_sim (hL : L.OK) (genv : PPMGadgetEnv) : ∀ (p : QParamPPMAST) (F :
             (hs 0 one_pos) (hr 0 one_pos)]
         | yState =>
           simp only [inlineAt, show (MagicSpecies.yState == .cczState) = false from rfl,
-            Bool.false_eq_true, if_false, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at hi
+            Bool.false_eq_true, ite_false, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at hi
           obtain ⟨rfl, rfl, rfl⟩ := hi
           simp only [allocCircAt, show (MagicSpecies.yState == .cczState) = false from rfl,
-            Bool.false_eq_true, if_false, prepCirc, Option.map_some, Option.some.injEq,
+            Bool.false_eq_true, ite_false, prepCirc, Option.map_some, Option.some.injEq,
             Prod.mk.injEq] at ha
           obtain ⟨rfl, rfl, rfl⟩ := ha
           refine ⟨Sim.prepare hL hw .yState m h1 h2 h3 fun τ hs hr ↦ ?_, inv_prepare_one hI m⟩
@@ -466,10 +466,10 @@ theorem emit_sim (hL : L.OK) (genv : PPMGadgetEnv) : ∀ (p : QParamPPMAST) (F :
             (hs 0 one_pos) (hr 0 one_pos)]
         | cczState =>
           simp only [inlineAt, show (MagicSpecies.cczState == .cczState) = true from rfl,
-            if_true, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at hi
+            ite_true, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at hi
           obtain ⟨rfl, rfl, rfl⟩ := hi
           simp only [allocCircAt, show (MagicSpecies.cczState == .cczState) = true from rfl,
-            if_true, prepCirc, Option.map_some, Option.some.injEq, Prod.mk.injEq] at ha
+            ite_true, prepCirc, Option.map_some, Option.some.injEq, Prod.mk.injEq] at ha
           obtain ⟨rfl, rfl, rfl⟩ := ha
           refine ⟨Sim.prepare hL hw .cczState m h1 h2 h3 fun τ hs hr ↦ ?_, inv_prepare_three hI m⟩
           have hC : C = Com.useq (mzIntoComC L.dim (L.ab + st.site) (L.mb + st.slot))
@@ -540,7 +540,7 @@ theorem emit_sim (hL : L.OK) (genv : PPMGadgetEnv) : ∀ (p : QParamPPMAST) (F :
               injection h5 with h5
               exact h5.symm
             obtain ⟨k, h7, h8⟩ := hI.am j e he
-            exact ⟨k, h7, by simp only [LinkSt.join, g1.pm hsite, if_true, h8]⟩
+            exact ⟨k, h7, by simp only [LinkSt.join, g1.pm hsite, ite_true, h8]⟩
           · simp at he
         · intro k v hk
           simp only [LinkSt.join] at hk

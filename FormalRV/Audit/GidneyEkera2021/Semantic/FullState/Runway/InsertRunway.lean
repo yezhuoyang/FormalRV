@@ -48,7 +48,7 @@ theorem valN_modSubAny (de : DefEnv) (fuel : Nat) (c : Ctx) (a b m : SExpr) (x y
     rfl
   have hc : ((x : ℂ) - (y : ℂ)) = (((x : ℤ) - (y : ℤ) : ℤ) : ℂ) := by push_cast; ring
   simp only [SExpr.evalF, ha, hb, hm, toI_natCast]
-  rw [hc, toI_intCast, if_neg hMz, hk]
+  rw [hc, toI_intCast, ite_eq_right hMz, hk]
   norm_cast
 
 theorem modSub_any_eq {M x y : Nat} (hy : y ≤ M) :
@@ -111,7 +111,7 @@ theorem getRegN_setRegN_inner {z b n v k m : Nat} (h : k + m ≤ n) :
   apply Nat.eq_of_testBit_eq; intro j
   rw [testBit_getRegN, testBit_setRegN, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
   by_cases hj : j < m
-  · rw [if_pos (by omega), show b + k + j - b = k + j by omega]
+  · rw [ite_eq_left (by omega), show b + k + j - b = k + j by omega]
   · simp [hj]
 
 theorem ins_zero_gap {dim bits cm gSep p reg add : Nat} (G : InsGeom dim bits cm gSep p reg add)

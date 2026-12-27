@@ -75,8 +75,8 @@ theorem canon4_res (e py k : Nat) (hpy : py < 2 ^ (v "ell" + 1)) :
     have hn : v "resBase" + 1 + 3 * c ∉ W := fun hm ↦ by
       have := (l4_wtop v w W h R _ hm).1; omega
     unfold oneLab
-    rw [if_neg hn]
-    simp (disch := omega) only [if_pos, if_neg]
+    rw [ite_eq_right hn]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1
     omega
   · have hlt : (canon4 w (oneLab v W z y d e py k)).2.1 < 2 ^ c :=
@@ -97,8 +97,8 @@ theorem canon4_acc (e py k : Nat) (he : e < 2 ^ (v "f" + 1)) :
     have hn : v "accBase" + 1 + 3 * c ∉ W := fun hm ↦ by
       have := (l4_wtop v w W h R _ hm).1; omega
     unfold oneLab
-    rw [if_neg hn]
-    simp (disch := omega) only [if_pos, if_neg]
+    rw [ite_eq_right hn]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right]
     congr 1
     omega
   · have hlt : (canon4 w (oneLab v W z y d e py k)).2.2 < 2 ^ c :=
@@ -126,32 +126,32 @@ theorem l4_lab (e py k A : Nat) (hpy : py < 2 ^ (v "ell" + 1)) (q : Nat) (hq : q
       (q - (v "accBase" + 1)) % 3 = 0)) : f q = oneLab v W z y d A py k q := by
     rw [hf]
     unfold oneLab
-    rw [if_neg hW, if_neg hW]
+    rw [ite_eq_right hW, ite_eq_right hW]
     split_ifs <;> first | rfl | (exfalso; omega)
   unfold lab0 zr
   simp only [onRail, railIdx, R.acc, R.f, R.res, R.addr, R.pp, R.cb, R.band, Nat.add_zero]
   by_cases hW : q ∈ W
   · have ht := l4_wtop v w W h R q hW
-    simp (disch := omega) only [if_neg]
+    simp (disch := omega) only [ite_eq_right]
     rw [hz', hf]
     unfold oneLab
-    rw [if_pos hW, if_pos hW]
+    rw [ite_eq_left hW, ite_eq_left hW]
   · split_ifs
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
       congr 1; omega
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]
       by_cases hh : q < v "helpBase"
-      · simp (disch := omega) only [if_pos, if_neg]; congr 1; omega
+      · simp (disch := omega) only [ite_eq_left, ite_eq_right]; congr 1; omega
       · have hbit : py.testBit ((q - (v "resBase" + 1)) / 3) = false :=
           Nat.testBit_lt_two_pow (lt_of_lt_of_le hpy (Nat.pow_le_pow_right (by norm_num)
             (by omega)))
-        rw [hbit]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
-    · unfold oneLab; rw [if_neg hW]; simp (disch := omega) only [if_pos, if_neg]
+        rw [hbit]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · unfold oneLab; rw [ite_eq_right hW]; simp (disch := omega) only [ite_eq_left, ite_eq_right]
     · rw [hz']; exact hoff hW (by omega)
 
 end l4

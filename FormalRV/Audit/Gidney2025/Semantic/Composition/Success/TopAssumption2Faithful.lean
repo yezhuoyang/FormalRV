@@ -311,10 +311,10 @@ theorem maskedIdealMass_unmasked (u : String → Nat)
   by_cases hgood : goodM u M
   · have hgood' : EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD") (M % 2 ^ u "mx")
         (M / 2 ^ u "mx") ∧ M % 2 ^ u "mx" ≠ 0 := hgood
-    exact Eq.trans (if_pos hgood) (Eq.trans hfib (if_pos hgood').symm)
+    exact Eq.trans (ite_eq_left hgood) (Eq.trans hfib (ite_eq_left hgood').symm)
   · have hgood' : ¬ (EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD") (M % 2 ^ u "mx")
         (M / 2 ^ u "mx") ∧ M % 2 ^ u "mx" ≠ 0) := hgood
-    exact Eq.trans (if_neg hgood) (if_neg hgood').symm
+    exact Eq.trans (ite_eq_right hgood) (ite_eq_right hgood').symm
 
 #verify_clean maskedIdealMass_fibres_unmasked
 #verify_clean maskedIdealMass_unmasked

@@ -214,8 +214,8 @@ theorem delta_value_gen (F : Nat) (c : Ctx) (xE yE : SExpr) (x y : Nat)
   rw [delta_unfold, hx, hy]
   refine (valN_iteCmp_eq primerDefs F _ _ _ _ _ x y (if x = y then 1 else 0)
     (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl)
-    (fun h => by rw [if_pos h]; exact evalF_lit_any _ _ _ _)
-    (fun h => by rw [if_neg h]; exact evalF_lit_any _ _ _ _)).trans ?_
+    (fun h => by rw [ite_eq_left h]; exact evalF_lit_any _ _ _ _)
+    (fun h => by rw [ite_eq_right h]; exact evalF_lit_any _ _ _ _)).trans ?_
   by_cases h : x = y <;> simp [h]
 
 theorem delta_value (F : Nat) (c : Ctx) (x y : Nat) :
@@ -437,10 +437,10 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
               (.w (.ketE (.var "b") (.one .q (.var "base"))))))
   rw [hpre, hpost]
   by_cases hpar : N % 2 = 0
-  · rw [if_pos hpar, hpar, Matrix.one_mul]
+  · rw [ite_eq_left hpar, hpar, Matrix.one_mul]
     interval_cases jv <;> norm_num
   · have hpar1 : N % 2 = 1 := by omega
-    rw [if_neg hpar, hpar1,
+    rw [ite_eq_right hpar, hpar1,
         FormalRV.Framework.f_to_vec_H_uc_eval dim B hB
           (setAt (fun _ => false) B (Nat.testBit jv 0))]
     rw [← hset false, ← hset true,

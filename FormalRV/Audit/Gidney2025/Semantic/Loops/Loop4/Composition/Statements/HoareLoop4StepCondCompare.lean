@@ -59,7 +59,7 @@ theorem carry_row_on_pair (F : Nat) (c : Ctx) (dim off n cb : Nat)
     · exact hu.2.1
     · exact hu.2.2
   have hphase (u : Nat → Bool) : phase n true (p u) = carryPhase off n u := by
-    simp only [phase, if_true, p, pack_mod n _ _ (hal u), pack_shr n _ _ (hal u)]
+    simp only [phase, ite_true, p, pack_mod n _ _ (hal u), pack_shr n _ _ (hal u)]
     rfl
   rw [row_on_pair F c dim off n cb hv ⟨hn, hcb, hd⟩ (p f) (p g) (hp f) (hp g) f g
       (hlab f hf) (hlab g hg) rs hrs C callee, hphase f, hphase g]

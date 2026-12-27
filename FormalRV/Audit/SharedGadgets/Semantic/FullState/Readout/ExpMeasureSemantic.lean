@@ -57,6 +57,6 @@ theorem bandReadsProb_word {dim : Nat} (b n x w : Nat) (hb : b + n ≤ dim)
       obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hq
       have := List.mem_range.mp hj
       omega)]
-  exact if_pos ⟨hc, rfl⟩
+  exact ite_eq_left ⟨hc, rfl⟩
 
 end GEFullStatePilot

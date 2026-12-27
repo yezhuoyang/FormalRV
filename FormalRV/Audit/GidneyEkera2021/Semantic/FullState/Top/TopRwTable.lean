@@ -86,8 +86,8 @@ theorem vwWeight_value (F : Nat) (c : Ctx) (Be Ge Le Ve : SExpr) (bits G L v : N
   unfold vwWeightBody vwWeightN
   refine valN_if_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl)
     (evalF_add_nat _ _ _ _ _ _ _ hPG (x "pieceLen" L rfl)) (fun h ↦ ?_) (fun h ↦ ?_)
-  · rw [if_pos h]; exact x "v" v rfl
-  · rw [if_neg h]
+  · rw [ite_eq_left h]; exact x "v" v rfl
+  · rw [ite_eq_right h]
     exact evalF_add_nat _ _ _ _ _ _ _ (evalF_mul_nat _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ _ _ (x "v" v rfl) hPG (by omega)) (x "pieceLen" L rfl) (by omega))
       (x "gSep" G rfl)) (x "pieceLen" L rfl)
@@ -121,13 +121,13 @@ theorem srcWin_value (F : Nat) (c : Ctx) (args : List SExpr) (bits G L W k y : N
   refine valN_if_lt _ _ _ _ _ _ _ (k * W + i) _ _ (hix _)
     (vwWidth_value F ci _ _ _ bits G L hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
       (x "pieceLen" L rfl _)) (fun h ↦ ?_) (fun h ↦ ?_)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen newDefs new_bit_lookup (F + 3) ci _ _ y i (x "y" y rfl _) (x "i" i rfl _))
       (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (vwWeight_value F ci _ _ _ _ bits G L _ hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
           (x "pieceLen" L rfl _) (hix _)))
-  · rw [if_neg h]; exact evalF_lit_any _ _ _ _
+  · rw [ite_eq_right h]; exact evalF_lit_any _ _ _ _
 
 /-! ### `geTableValue` -/
 
@@ -187,10 +187,10 @@ theorem tableRw_value (F : Nat) (c : Ctx) (args : List SExpr)
   apply evalF_mul_nat _ _ _ _ _ _ _ ?_ hsource
   apply valN_iteCmp_eq _ _ _ _ _ _ _ pass 0 _ (hv _ _ "pass" pass rfl) (evalF_lit_any _ _ _ _)
   · intro h
-    rw [if_pos h]
+    rw [ite_eq_left h]
     exact hf
   · intro h
-    rw [if_neg h]
+    rw [ite_eq_right h]
     exact valN_sub _ _ _ _ _ _ _ (hv _ _ "N" N rfl) hi
       (Nat.le_of_lt (factorS_lt _ _ _ _ _ _ _ _ hN))
 

@@ -88,7 +88,7 @@ theorem ends_le_bound : (p : Prog) → Ok p → ∀ e ∈ ends p, e ≤ bound p
       obtain ⟨k, hk, x, hx, rfl⟩ := he
       have h1 := ends_le_bound b hb x hx
       have hn : n ≠ 0 := by omega
-      simp only [bound, hn, if_false]
+      simp only [bound, hn, ite_false]
       have : k * per ≤ (n - 1) * per := Nat.mul_le_mul_right per (by omega)
       omega
   | .clocked n step b, h, e, he => by

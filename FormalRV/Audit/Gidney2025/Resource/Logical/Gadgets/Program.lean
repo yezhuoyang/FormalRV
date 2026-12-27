@@ -1445,7 +1445,7 @@ theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eL
           have h3 : ((3 : ℕ) : ℝ) ≤ (((jg + 2 : ℕ)) : ℝ) := by exact_mod_cast h
           push_cast at h3 ⊢
           linarith
-        rw [if_pos hre, show (((jg + 2 : ℕ)) : ℂ) = (((jg + 2 - 3 : ℕ) : ℕ) : ℂ) + ((3 : ℕ) : ℂ)
+        rw [ite_eq_left hre, show (((jg + 2 : ℕ)) : ℂ) = (((jg + 2 - 3 : ℕ) : ℕ) : ℂ) + ((3 : ℕ) : ℂ)
               by rw [← Nat.cast_add]; congr 1; omega]
         ring
       · have hre : ¬ ((0 : ℕ) : ℂ).re ≤ ((((jg + 2 : ℕ)) : ℂ) - ((3 : ℕ) : ℂ)).re := by
@@ -1454,7 +1454,7 @@ theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eL
             exact_mod_cast (by omega : jg + 2 < 3)
           push_cast at h3 ⊢
           linarith
-        rw [if_neg hre, show (jg + 2 - 3 : ℕ) = 0 from by omega]
+        rw [ite_eq_right hre, show (jg + 2 - 3 : ℕ) = 0 from by omega]
   · -- meas
     refine toI_of_natCast_eq ?_
     have m1 := evalF_add_nat gDefs 64 c0 _ _ _ _ hAm hFv

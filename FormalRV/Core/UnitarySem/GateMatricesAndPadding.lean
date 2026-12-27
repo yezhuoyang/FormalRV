@@ -277,29 +277,29 @@ noncomputable def pad_u (dim n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ) : Square 
 theorem pad_u_ill_typed {dim n : Nat} (M : Matrix (Fin 2) (Fin 2) ℂ)
     (h : dim ≤ n) : pad_u dim n M = 0 := by
   unfold pad_u
-  rw [dif_neg (Nat.not_lt.mpr h)]
+  rw [dite_eq_right (Nat.not_lt.mpr h)]
 
 /-- `pad_u dim n 0 = 0` (padding the zero matrix gives the zero matrix). -/
 theorem pad_u_zero (dim n : Nat) : pad_u dim n (0 : Matrix (Fin 2) (Fin 2) ℂ) = 0 := by
   unfold pad_u
   by_cases h : n < dim
-  · simp only [dif_pos h]
+  · simp only [dite_eq_left h]
     ext i j
     simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
           Matrix.zero_apply]
-  · simp only [dif_neg h]
+  · simp only [dite_eq_right h]
 
 /-- `pad_u` distributes over matrix addition: `pad_u dim n (A + B) = pad_u dim n A + pad_u dim n B`. -/
 theorem pad_u_add (dim n : Nat) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
     pad_u dim n (A + B) = pad_u dim n A + pad_u dim n B := by
   unfold pad_u
   by_cases h : n < dim
-  · simp only [dif_pos h]
+  · simp only [dite_eq_left h]
     ext i j
     simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
           Matrix.add_apply]
     ring
-  · simp only [dif_neg h]
+  · simp only [dite_eq_right h]
     rw [zero_add]
 
 /-- `pad_u` distributes over scalar multiplication. -/
@@ -307,12 +307,12 @@ theorem pad_u_smul (dim n : Nat) (c : ℂ) (A : Matrix (Fin 2) (Fin 2) ℂ) :
     pad_u dim n (c • A) = c • pad_u dim n A := by
   unfold pad_u
   by_cases h : n < dim
-  · simp only [dif_pos h]
+  · simp only [dite_eq_left h]
     ext i j
     simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
           Matrix.smul_apply, smul_eq_mul]
     ring
-  · simp only [dif_neg h]
+  · simp only [dite_eq_right h]
     rw [smul_zero]
 
 /-- `pad_u` distributes over negation. -/
@@ -350,7 +350,7 @@ theorem pad_u_mul_pad_u (dim n : Nat) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
     pad_u dim n B * pad_u dim n A = pad_u dim n (B * A) := by
   by_cases h : n < dim
   · -- The interesting case
-    simp only [pad_u, dif_pos h, Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
+    simp only [pad_u, dite_eq_left h, Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
     -- Now goal: ((kron_B) * (kron_A)).submatrix e.symm e.symm = (kron_BA).submatrix e.symm e.symm
     congr 1
     -- ((Iₙ⊗B)⊗Iₙ) * ((Iₙ⊗A)⊗Iₙ) = (Iₙ⊗(B*A))⊗Iₙ
@@ -359,7 +359,7 @@ theorem pad_u_mul_pad_u (dim n : Nat) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
     simp [Iₙ]
   · -- Trivial: pad_u returns 0 outside dim, and 0 * 0 = 0 = pad_u (B*A)
     unfold pad_u
-    rw [dif_neg h, dif_neg h, dif_neg h, Matrix.zero_mul]
+    rw [dite_eq_right h, dite_eq_right h, dite_eq_right h, Matrix.zero_mul]
 
 
 end FormalRV.Framework

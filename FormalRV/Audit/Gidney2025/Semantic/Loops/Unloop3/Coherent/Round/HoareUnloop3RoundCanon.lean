@@ -151,55 +151,55 @@ theorem canonA (v : String → Nat) (f : Nat → Bool) (hf : Meets (cellsA v) f)
   have z := (meetsA_iff v f).mp hf
   rw [hLab_ite]
   by_cases c1 : q = slotA v
-  · rw [if_pos c1, c1]; exact z.slot.symm
-  rw [if_neg c1]
+  · rw [ite_eq_left c1, c1]; exact z.slot.symm
+  rw [ite_eq_right c1]
   by_cases c2 : q = flag v
-  · rw [if_pos c2, c2]; exact z.flg.symm
-  rw [if_neg c2]
+  · rw [ite_eq_left c2, c2]; exact z.flg.symm
+  rw [ite_eq_right c2]
   by_cases c3 : v "helpBase" + 2 ≤ q ∧ q < v "helpBase" + 2 + 3 * (v "ell" + 1) ∧
       (q - (v "helpBase" + 2)) % 3 = 0
-  · rw [if_pos c3]
+  · rw [ite_eq_left c3]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c3.1 c3.2.1 c3.2.2
     rw [he]; exact (z.r2 _ hi).symm
-  rw [if_neg c3]
+  rw [ite_eq_right c3]
   by_cases c4 : v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
       (q - (v "helpBase" + 1)) % 3 = 0
-  · rw [if_pos c4, Nat.zero_testBit]
+  · rw [ite_eq_left c4, Nat.zero_testBit]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c4.1 c4.2.1 c4.2.2
     rw [he]; exact (z.r1 _ hi).symm
-  rw [if_neg c4]
+  rw [ite_eq_right c4]
   by_cases c5 : v "helpBase" ≤ q ∧ q < v "helpBase" + 3 * (v "ell" + 1) ∧
       (q - v "helpBase") % 3 = 0
-  · rw [if_pos c5]
+  · rw [ite_eq_left c5]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c5.1 c5.2.1 c5.2.2
     rw [he]; exact (z.r0 _ hi).symm
-  rw [if_neg c5]
+  rw [ite_eq_right c5]
   by_cases c6 : v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ (2 * v "w3")
-  · rw [if_pos c6]; exact at_off f _ q c6.1 (z.pp _ (by omega))
-  rw [if_neg c6]
+  · rw [ite_eq_left c6]; exact at_off f _ q c6.1 (z.pp _ (by omega))
+  rw [ite_eq_right c6]
   by_cases c7 : v "addrBase" ≤ q ∧ q < v "addrBase" + 2 * v "w3"
-  · rw [if_pos c7]; exact at_off f _ q c7.1 (z.addr _ (by omega))
-  rw [if_neg c7]
+  · rw [ite_eq_left c7]; exact at_off f _ q c7.1 (z.addr _ (by omega))
+  rw [ite_eq_right c7]
   by_cases c8 : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * (v "W3b" * v "w3") ∧
       (q - (v "resBase" + 1)) % 3 = 0
-  · rw [if_pos c8]
+  · rw [ite_eq_left c8]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c8.1 c8.2.1 c8.2.2
     unfold rW
     rw [testBit_bitWord _ _ _ hi, ← he]
-  rw [if_neg c8]
+  rw [ite_eq_right c8]
   by_cases c9 : dlogLo v ≤ q ∧ q < dlogLo v + 3 * v "w3" ∧ (q - dlogLo v) % 3 = 0
-  · rw [if_pos c9]
+  · rw [ite_eq_left c9]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c9.1 c9.2.1 c9.2.2
     unfold xW
     rw [testBit_bitWord _ _ _ hi, ← he]
-  rw [if_neg c9]
+  rw [ite_eq_right c9]
   by_cases c10 : hEnd v ≤ q ∧ q < hEnd v + (v "dim" - hEnd v)
-  · rw [if_pos c10, Nat.testBit_shiftRight, show hEnd v + (q - hEnd v) = q by omega,
+  · rw [ite_eq_left c10, Nat.testBit_shiftRight, show hEnd v + (q - hEnd v) = q by omega,
       testBit_bitWord _ _ _ hq]
-  rw [if_neg c10]
+  rw [ite_eq_right c10]
   by_cases c11 : 0 ≤ q ∧ q < 0 + v "cb"
-  · rw [if_pos c11, Nat.sub_zero, testBit_bitWord _ _ _ hq]
-  rw [if_neg c11]
+  · rw [ite_eq_left c11, Nat.sub_zero, testBit_bitWord _ _ _ hq]
+  rw [ite_eq_right c11]
   unfold hEnd at c10
   exact at_off f _ q (by omega) (z.band _ (by omega))
 
@@ -210,57 +210,57 @@ theorem canonB (v : String → Nat) (f : Nat → Bool) (hf : Meets (cellsB v) f)
   have z := (meetsB_iff v f).mp hf
   rw [hLabB_ite]
   by_cases c1 : slotB0 v ≤ q ∧ q < slotB0 v + v "W3b"
-  · rw [if_pos c1, ← z.ms (q - slotB0 v) (by omega), show slotB0 v + (q - slotB0 v) = q by omega]
-  rw [if_neg c1]
+  · rw [ite_eq_left c1, ← z.ms (q - slotB0 v) (by omega), show slotB0 v + (q - slotB0 v) = q by omega]
+  rw [ite_eq_right c1]
   by_cases c2 : q = flag v
-  · rw [if_pos c2, c2]; exact z.flg.symm
-  rw [if_neg c2]
+  · rw [ite_eq_left c2, c2]; exact z.flg.symm
+  rw [ite_eq_right c2]
   by_cases c3 : v "helpBase" + 2 ≤ q ∧ q < v "helpBase" + 2 + 3 * (v "ell" + 1) ∧
       (q - (v "helpBase" + 2)) % 3 = 0
-  · rw [if_pos c3]
+  · rw [ite_eq_left c3]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c3.1 c3.2.1 c3.2.2
     rw [he]; exact (z.r2 _ hi).symm
-  rw [if_neg c3]
+  rw [ite_eq_right c3]
   by_cases c4 : v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
       (q - (v "helpBase" + 1)) % 3 = 0
-  · rw [if_pos c4]
+  · rw [ite_eq_left c4]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c4.1 c4.2.1 c4.2.2
     unfold aW HoareUnloop3StepCells.accW
     rw [testBit_bitWord _ _ _ hi]
     congr 1; omega
-  rw [if_neg c4]
+  rw [ite_eq_right c4]
   by_cases c5 : v "helpBase" ≤ q ∧ q < v "helpBase" + 3 * (v "ell" + 1) ∧
       (q - v "helpBase") % 3 = 0
-  · rw [if_pos c5]
+  · rw [ite_eq_left c5]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c5.1 c5.2.1 c5.2.2
     rw [he]; exact (z.r0 _ hi).symm
-  rw [if_neg c5]
+  rw [ite_eq_right c5]
   by_cases c6 : v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ (2 * v "w3")
-  · rw [if_pos c6]; exact at_off f _ q c6.1 (z.pp _ (by omega))
-  rw [if_neg c6]
+  · rw [ite_eq_left c6]; exact at_off f _ q c6.1 (z.pp _ (by omega))
+  rw [ite_eq_right c6]
   by_cases c7 : v "addrBase" ≤ q ∧ q < v "addrBase" + 2 * v "w3"
-  · rw [if_pos c7]; exact at_off f _ q c7.1 (z.addr _ (by omega))
-  rw [if_neg c7]
+  · rw [ite_eq_left c7]; exact at_off f _ q c7.1 (z.addr _ (by omega))
+  rw [ite_eq_right c7]
   by_cases c8 : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * (v "W3b" * v "w3") ∧
       (q - (v "resBase" + 1)) % 3 = 0
-  · rw [if_pos c8]
+  · rw [ite_eq_left c8]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c8.1 c8.2.1 c8.2.2
     unfold rW
     rw [testBit_bitWord _ _ _ hi, ← he]
-  rw [if_neg c8]
+  rw [ite_eq_right c8]
   by_cases c9 : dlogLo v ≤ q ∧ q < dlogLo v + 3 * v "w3" ∧ (q - dlogLo v) % 3 = 0
-  · rw [if_pos c9]
+  · rw [ite_eq_left c9]
     obtain ⟨hi, he⟩ := stride3_idx _ _ _ c9.1 c9.2.1 c9.2.2
     unfold xW
     rw [testBit_bitWord _ _ _ hi, ← he]
-  rw [if_neg c9]
+  rw [ite_eq_right c9]
   by_cases c10 : hEnd v ≤ q ∧ q < hEnd v + (v "dim" - hEnd v)
-  · rw [if_pos c10, Nat.testBit_shiftRight, show hEnd v + (q - hEnd v) = q by omega,
+  · rw [ite_eq_left c10, Nat.testBit_shiftRight, show hEnd v + (q - hEnd v) = q by omega,
       testBit_bitWord _ _ _ hq]
-  rw [if_neg c10]
+  rw [ite_eq_right c10]
   by_cases c11 : 0 ≤ q ∧ q < 0 + v "cb"
-  · rw [if_pos c11, Nat.sub_zero, testBit_bitWord _ _ _ hq]
-  rw [if_neg c11]
+  · rw [ite_eq_left c11, Nat.sub_zero, testBit_bitWord _ _ _ hq]
+  rw [ite_eq_right c11]
   unfold hEnd at c10
   exact at_off f _ q (by omega) (z.band _ (by omega))
 

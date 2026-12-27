@@ -225,7 +225,7 @@ theorem sqir_style_controlledModAddConst_gate_qstart_zero_noop
         (sqir_style_controlledModAddConst_gate bits q_start N 0 controlIdx flagPos) s
       = s := by
   unfold sqir_style_controlledModAddConst_gate
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   exact Gate.applyNat_I s
 
 /-! ## Architecture D control=false target-decode

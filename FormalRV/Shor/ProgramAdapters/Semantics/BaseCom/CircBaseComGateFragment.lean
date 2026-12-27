@@ -305,8 +305,8 @@ theorem straightLine_translates (aenv : ArrEnv) :
         have := hfrag; simp only [straightLine, Bool.and_eq_true] at this; exact this
       show ∃ g, (if p.eval env aenv then a.toGate? env aenv else b.toGate? env aenv) = some g
       by_cases hp : p.eval env aenv
-      · rw [if_pos hp]; exact iha hf.1 env
-      · rw [if_neg hp]; exact ihb hf.2 env
+      · rw [ite_eq_left hp]; exact iha hf.1 env
+      · rw [ite_eq_right hp]; exact ihb hf.2 env
   | forRange v lo hi b ih =>
       intro hfrag env
       have hfb : straightLine b = true := by
@@ -384,8 +384,8 @@ theorem straightLine_lowers (dim : Nat) (aenv : ArrEnv) :
              else b.toBaseCom aenv dim env off) := rfl
       rw [hlow]
       by_cases hp : p.eval env aenv
-      · rw [if_pos hp]; rw [if_pos hp] at hgi; exact iha hf.1 env off g hgi
-      · rw [if_neg hp]; rw [if_neg hp] at hgi; exact ihb hf.2 env off g hgi
+      · rw [ite_eq_left hp]; rw [ite_eq_left hp] at hgi; exact iha hf.1 env off g hgi
+      · rw [ite_eq_right hp]; rw [ite_eq_right hp] at hgi; exact ihb hf.2 env off g hgi
   | forRange v lo hi b ih =>
       intro hfrag env off _ _
       have hfb : straightLine b = true := by
@@ -502,20 +502,20 @@ theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
       by_cases hp : p.eval env aenv
       · have hga : a.toGate? env aenv = some g := by
           have : (if p.eval env aenv then a.toGate? env aenv else b.toGate? env aenv) = some g := hg
-          rwa [if_pos hp] at this
+          rwa [ite_eq_left hp] at this
         have hlow : (Circ.ite p a b).toBaseCom aenv dim env off = a.toBaseCom aenv dim env off := by
           show (if p.eval env aenv then a.toBaseCom aenv dim env off
                 else b.toBaseCom aenv dim env off) = _
-          rw [if_pos hp]
+          rw [ite_eq_left hp]
         rw [hlow]
         exact iha hfa env off g hga
       · have hgb : b.toGate? env aenv = some g := by
           have : (if p.eval env aenv then a.toGate? env aenv else b.toGate? env aenv) = some g := hg
-          rwa [if_neg hp] at this
+          rwa [ite_eq_right hp] at this
         have hlow : (Circ.ite p a b).toBaseCom aenv dim env off = b.toBaseCom aenv dim env off := by
           show (if p.eval env aenv then a.toBaseCom aenv dim env off
                 else b.toBaseCom aenv dim env off) = _
-          rw [if_neg hp]
+          rw [ite_eq_right hp]
         rw [hlow]
         exact ihb hfb env off g hgb
   | forRange v lo hi b ih =>

@@ -105,14 +105,14 @@ theorem ite_mul_ite {p q : Prop} [Decidable p] [Decidable q] (a b : ℂ) :
 
 theorem ite_ne_zero' {c : Prop} [Decidable c] {w : ℂ} (h : (if c then w else 0) ≠ 0) : c := by
   by_contra hc
-  rw [if_neg hc] at h
+  rw [ite_eq_right hc] at h
   exact h rfl
 
 theorem ite_cases {C : Prop} [Decidable C] {x W : ℂ} (h₁ : C → x = W) (h₂ : ¬ C → x = 0) :
     x = if C then W else 0 := by
   by_cases hC : C
-  · rw [if_pos hC]; exact h₁ hC
-  · rw [if_neg hC]; exact h₂ hC
+  · rw [ite_eq_left hC]; exact h₁ hC
+  · rw [ite_eq_right hC]; exact h₂ hC
 
 set_option maxHeartbeats 4000000 in
 /-- **The parts of a target branch sum to one.** -/
@@ -163,7 +163,7 @@ theorem ccz_fibre (j : I9) (hj : j ∈ cczJ) :
       refine ite_cases (fun hC ↦ ?_) (fun hC ↦ ?_)
       · obtain ⟨⟨h1x, h1z, h1a, h1b⟩, ⟨h2x, h2z, h2a, h2b⟩, ⟨h3x, h3z, h3a, h3b⟩, h4, h5, h6⟩ := hC
         simp only [Layout.prodEval, cczWs, hg₁, hg₂, hg₃, hg₄, hg₅, hg₆, h1x, h1z, h1a, h1b, h2x,
-          h2z, h2a, h2b, h3x, h3z, h3a, h3b, h4, h5, h6, and_self, if_true, mul_one]
+          h2z, h2a, h2b, h3x, h3z, h3a, h3b, h4, h5, h6, and_self, ite_true, mul_one]
       · simp only [Layout.prodEval, hg₁, hg₂, hg₃, hg₄, hg₅, hg₆, mul_one]
         by_contra hne
         apply hC

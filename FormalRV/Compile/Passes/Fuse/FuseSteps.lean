@@ -81,7 +81,7 @@ theorem DataFixed.killSrcs {ω : Wiring lw lw} (h : DataFixed dc ω) {ys : List 
   intro v hv hvd
   rw [Wiring.killSrcs_src, h v hv hvd]
   simp only
-  rw [if_neg]
+  rw [ite_eq_right]
   intro hm
   have := hys _ hm
   simp only at this
@@ -198,7 +198,7 @@ theorem steps_run (ctx : VContext) :
       have ih := steps_run ctx rest (fun st hst ↦ hok st (List.mem_cons_of_mem _ hst))
       simp only [stepsLeaves, List.flatMap_cons, PStep.leaves] at ih ⊢
       rw [runBase_inject ctx ops words a ra rb u _ hw ha hab s, collect_map_ok _ _ ih]
-      simp only [stepsBranches, PStep.branches, dif_pos ha, hw, Option.getD_some]
+      simp only [stepsBranches, PStep.branches, dite_eq_left ha, hw, Option.getD_some]
   | .frame ops :: rest, hok, s => by
       obtain ⟨words, hw, -⟩ := hok _ (List.mem_cons_self ..)
       have ih := steps_run ctx rest (fun st hst ↦ hok st (List.mem_cons_of_mem _ hst))
@@ -215,7 +215,7 @@ theorem stepsBranches_length (ctx : VContext) :
   | .inj ops a ra rb u :: rest, hok, s => by
       obtain ⟨words, hw, -, -, -, ha, -⟩ := hok _ (List.mem_cons_self ..)
       have ih := stepsBranches_length ctx rest (fun st hst ↦ hok st (List.mem_cons_of_mem _ hst))
-      simp only [stepsBranches, PStep.branches, dif_pos ha]
+      simp only [stepsBranches, PStep.branches, dite_eq_left ha]
       rw [length_flatMap_const _ _ (4 ^ injCount rest) (fun s' _ ↦ ih s')]
       simp only [injCount, PStep.injs, List.flatMap_cons, List.flatMap_nil, List.map_cons,
         List.map_nil, List.cons_append, List.nil_append, List.append_nil, List.length_cons,
@@ -301,7 +301,7 @@ theorem stepsBranches_view (ctx : VContext) :
   | .inj ops a ra rb u :: rest, hok, ω, s, R, hfix, hq, s', hs' => by
       obtain ⟨words, hw, hdw, hsq, hh, ha, hab⟩ := hok _ (List.mem_cons_self ..)
       have hrest := fun st hst ↦ hok st (List.mem_cons_of_mem _ hst)
-      simp only [stepsBranches, PStep.branches, dif_pos ha, hw, Option.getD_some] at hs'
+      simp only [stepsBranches, PStep.branches, dite_eq_left ha, hw, Option.getD_some] at hs'
       obtain ⟨s₁, hs₁, hs'⟩ := List.mem_flatMap.mp hs'
       rw [mem_quad] at hs₁
       obtain ⟨x, z, rfl⟩ := hs₁
@@ -320,7 +320,7 @@ theorem stepsBranches_view (ctx : VContext) :
       have hports : stepsPorts dc lw ctx (.inj ops a ra rb u :: rest) =
           stepsPorts dc lw ctx rest ++ [y] := by
         simp only [stepsPorts]
-        rw [dif_pos (by omega)]
+        rw [dite_eq_left (by omega)]
       rw [hports, Wiring.killSrcs_append, ih]
       congr 1
       simp only [stepsOp, PStep.op, hw, Option.getD_some, injCount, PStep.injs,
@@ -385,7 +385,7 @@ theorem injQ_true_sq {A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} (hA : A * A = 
     injQ A true * injQ A true = A := by
   simp only [injQ, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
     eigP_idem hA, eigM_idem hA, eigP_eigM hA, eigM_eigP hA, smul_zero, add_zero, zero_add,
-    smul_smul, injPhase, if_true]
+    smul_smul, injPhase, ite_true]
   rw [show -Complex.I * -Complex.I = (-1 : ℂ) by rw [neg_mul_neg, Complex.I_mul_I],
     neg_one_smul, ← sub_eq_add_neg, eigP_sub_eigM]
 

@@ -146,7 +146,7 @@ theorem invis_primJunk (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrE
     simp only [hd] at h
     split
     · rename_i hn
-      simp only [hn, if_true] at h
+      simp only [hn, ite_true] at h
       exact invis_negativeJ h
     · rename_i hn
       simp only [hn] at h

@@ -159,7 +159,7 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
   induction m with
   | zero =>
       intro _
-      exact ⟨fun i hi => by rw [applyNat_ascGate_zero, if_neg (by omega)]; exact hacc i hi,
+      exact ⟨fun i hi => by rw [applyNat_ascGate_zero, ite_eq_right (by omega)]; exact hacc i hi,
              fun i hi => by rw [applyNat_ascGate_zero]; exact hadd i hi,
              fun j hj => by rw [applyNat_ascGate_zero]; exact hcar j hj⟩
   | succ k ih =>
@@ -177,7 +177,7 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
           have hgacc : FormalRV.Arithmetic.decodeReg (fun i => raAcc runBase pieceLen k + i) pieceLen
               (FormalRV.Arithmetic.Gate.applyNat (ascGate (raGt runBase P pieceLen) k) f) = x := by
             rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ pieceLen x _
-              (fun i hi => by rw [iha i hi, if_neg (by omega)])]
+              (fun i hi => by rw [iha i hi, ite_eq_right (by omega)])]
             exact Nat.mod_eq_of_lt hx
           have hgadd : FormalRV.Arithmetic.decodeReg (fun i => raAdd runBase P pieceLen k + i) pieceLen
               (FormalRV.Arithmetic.Gate.applyNat (ascGate (raGt runBase P pieceLen) k) f) = y := by
@@ -187,7 +187,7 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
           have hsum := FormalRV.Arithmetic.relocated_sumCorrect pieceLen
             (raAcc runBase pieceLen k) (raAdd runBase P pieceLen k) _ hv (ihc k hkP)
           rw [hgacc, hgadd] at hsum
-          rw [if_pos (by omega)]
+          rw [ite_eq_left (by omega)]
           simp only [raGt]
           rw [relocAdder_applyNat _ _ _ hv, ← hsum,
             FormalRV.Arithmetic.decodeReg_testBit
@@ -196,8 +196,8 @@ theorem raFold (runBase P pieceLen p x y : Nat) (hp : p < P) (f : BasisFn)
           rw [raGt_frame runBase P pieceLen k hkP _ _
             (raOutside_acc runBase P pieceLen p k i hp hkp hi), iha i hi]
           by_cases h : p < k
-          · rw [if_pos h, if_pos (by omega)]
-          · rw [if_neg h, if_neg (by omega)]
+          · rw [ite_eq_left h, ite_eq_left (by omega)]
+          · rw [ite_eq_right h, ite_eq_right (by omega)]
       · -- (B) piece `p`'s ADDEND — restored by its own trip, framed by every other
         intro i hi
         rw [applyNat_ascGate_succ]
@@ -304,7 +304,7 @@ theorem raRun (runBase P pieceLen p x y : Nat) (hp : p < P)
     (fun i hi => raEnc_acc runBase P pieceLen p x y i hp hi)
     (fun i hi => raEnc_add runBase P pieceLen p x y i hi)
     (fun j hj => raEnc_carry runBase P pieceLen p x y j hp hj) P (le_refl P)
-  exact ⟨fun i hi => by rw [ha i hi, if_pos hp], hc⟩
+  exact ⟨fun i hi => by rw [ha i hi, ite_eq_left hp], hc⟩
 
 
 /-! ## §5 The three facts a row reads off the band shapes

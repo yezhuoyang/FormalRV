@@ -157,13 +157,13 @@ theorem evalF_max_sub_one (F : Nat) (c : Ctx) (A : SExpr) (av : Nat)
   · have hr : (av : ℝ) - 1 ≤ 0 := by
       have : (av : ℝ) ≤ 1 := by exact_mod_cast h
       linarith
-    rw [if_pos hr, show av - 1 = 0 from by omega]
+    rw [ite_eq_left hr, show av - 1 = 0 from by omega]
   · have h1 : 1 ≤ av := by omega
     have hr : ¬ ((av : ℝ) - 1 ≤ 0) := by
       intro hc
       have : (av : ℝ) ≤ 1 := by linarith
       exact h (by exact_mod_cast this)
-    rw [if_neg hr, Nat.cast_sub h1]
+    rw [ite_eq_right hr, Nat.cast_sub h1]
 
 /-- **THE ARRAY READ.**  `T[E]` / `Tbar[E]` at a ctx whose `arrs` binds the name to a ℕ-valued
     table.  This is what makes §21's `clifford` column general in the lookup DATA rather than

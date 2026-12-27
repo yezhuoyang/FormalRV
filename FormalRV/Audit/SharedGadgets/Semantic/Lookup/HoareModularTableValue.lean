@@ -128,10 +128,10 @@ theorem exp_word_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
     apply valN_if_lt _ _ _ _ _ _ _ (m * w) nA _
       (evalF_mul_nat _ _ _ _ _ _ _ (hv "m" m rfl) (hv "wExp" w rfl)) (hv "nA" nA rfl)
     · intro h
-      rw [if_pos h]
+      rw [ite_eq_left h]
       exact valN_sub _ _ _ _ _ _ _ (hv "nA" nA rfl) hend (aligned_window_end w nA m hw halign h)
     · intro h
-      rw [if_neg h]
+      rw [ite_eq_right h]
       exact valN_sub _ _ _ _ _ _ _
         (evalF_mul_nat _ _ _ _ _ _ _ (hv "numMults" count rfl) (hv "wExp" w rfl)) hend
         (Nat.mul_le_mul_right w (by omega))
@@ -157,11 +157,11 @@ theorem factor_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
   apply valN_if_lt _ _ _ _ _ _ _ (m * w) nA _
     (evalF_mul_nat _ _ _ _ _ _ _ (hv "m" m rfl) (hv "wExp" w rfl)) (hv "nA" nA rfl)
   · intro h
-    rw [if_pos h]
+    rw [ite_eq_left h]
     exact valN_mod _ _ _ _ _ _ _
       (valN_pow _ _ _ _ _ _ _ (hv "g" g rfl) hexp) (hv "N" N rfl) hN
   · intro h
-    rw [if_neg h]
+    rw [ite_eq_right h]
     exact valN_mod _ _ _ _ _ _ _
       (valN_pow _ _ _ _ _ _ _ (hv "gInv" gInv rfl)
         (evalF_mul_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (hv "N" N rfl) (evalF_lit_any _ _ _ _)) hexp))

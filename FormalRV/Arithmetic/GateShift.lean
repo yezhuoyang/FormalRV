@@ -47,57 +47,57 @@ theorem applyNat_shiftGate (b : Nat) (g : Gate) :
   induction g with
   | I =>
       intro f i; by_cases h : b ≤ i
-      · simp only [shiftGate, Gate.applyNat, if_pos h, Nat.sub_add_cancel h]
-      · simp only [shiftGate, Gate.applyNat, if_neg h]
+      · simp only [shiftGate, Gate.applyNat, ite_eq_left h, Nat.sub_add_cancel h]
+      · simp only [shiftGate, Gate.applyNat, ite_eq_right h]
   | X q =>
       intro f i
       simp only [shiftGate, Gate.applyNat, update_apply]
       by_cases h : b ≤ i
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         by_cases hi : i = q + b
         · subst hi; simp
-        · rw [if_neg hi, if_neg (show ¬ i - b = q by omega), Nat.sub_add_cancel h]
-      · rw [if_neg h, if_neg (show ¬ i = q + b by omega)]
+        · rw [ite_eq_right hi, ite_eq_right (show ¬ i - b = q by omega), Nat.sub_add_cancel h]
+      · rw [ite_eq_right h, ite_eq_right (show ¬ i = q + b by omega)]
   | CX c t =>
       intro f i
       simp only [shiftGate, Gate.applyNat, update_apply]
       by_cases h : b ≤ i
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         by_cases hi : i = t + b
         · subst hi; simp
-        · rw [if_neg hi, if_neg (show ¬ i - b = t by omega), Nat.sub_add_cancel h]
-      · rw [if_neg h, if_neg (show ¬ i = t + b by omega)]
+        · rw [ite_eq_right hi, ite_eq_right (show ¬ i - b = t by omega), Nat.sub_add_cancel h]
+      · rw [ite_eq_right h, ite_eq_right (show ¬ i = t + b by omega)]
   | CCX a c d =>
       intro f i
       simp only [shiftGate, Gate.applyNat, update_apply]
       by_cases h : b ≤ i
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         by_cases hi : i = d + b
         · subst hi; simp
-        · rw [if_neg hi, if_neg (show ¬ i - b = d by omega), Nat.sub_add_cancel h]
-      · rw [if_neg h, if_neg (show ¬ i = d + b by omega)]
+        · rw [ite_eq_right hi, ite_eq_right (show ¬ i - b = d by omega), Nat.sub_add_cancel h]
+      · rw [ite_eq_right h, ite_eq_right (show ¬ i = d + b by omega)]
   | seq g₁ g₂ ih₁ ih₂ =>
       intro f i
       simp only [shiftGate, Gate.applyNat]
       rw [ih₂ (Gate.applyNat (shiftGate b g₁) f) i]
       by_cases h : b ≤ i
-      · rw [if_pos h, if_pos h]
+      · rw [ite_eq_left h, ite_eq_left h]
         have hAB : (fun j => Gate.applyNat (shiftGate b g₁) f (j + b))
             = Gate.applyNat g₁ (fun k => f (k + b)) := by
-          funext j; rw [ih₁ f (j + b), if_pos (Nat.le_add_left b j), Nat.add_sub_cancel]
+          funext j; rw [ih₁ f (j + b), ite_eq_left (Nat.le_add_left b j), Nat.add_sub_cancel]
         rw [hAB]
-      · rw [if_neg h, if_neg h, ih₁ f i, if_neg h]
+      · rw [ite_eq_right h, ite_eq_right h, ih₁ f i, ite_eq_right h]
 
 /-- **Left disjointness frame.**  The base-`b`-shifted gate fixes every qubit strictly below `b`. -/
 theorem shiftGate_frame (b : Nat) (g : Gate) (f : Nat → Bool) (i : Nat) (hi : i < b) :
     Gate.applyNat (shiftGate b g) f i = f i := by
-  rw [applyNat_shiftGate b g f i, if_neg (by omega)]
+  rw [applyNat_shiftGate b g f i, ite_eq_right (by omega)]
 
 /-- The shifted gate, read at a shifted index, is the down-shifted action — the clean corollary the
     multi-register fold consumes. -/
 theorem applyNat_shiftGate_at (b : Nat) (g : Gate) (f : Nat → Bool) (i : Nat) :
     Gate.applyNat (shiftGate b g) f (i + b) = Gate.applyNat g (fun j => f (j + b)) i := by
-  rw [applyNat_shiftGate b g f (i + b), if_pos (by omega), Nat.add_sub_cancel]
+  rw [applyNat_shiftGate b g f (i + b), ite_eq_left (by omega), Nat.add_sub_cancel]
 
 /-- **The shifted gate is well-typed in the widened register.**  Every qubit index of `g` is below
     `dim`, so every index of `shiftGate b g` (each `+b`) is below `b + dim`.  Structural induction on

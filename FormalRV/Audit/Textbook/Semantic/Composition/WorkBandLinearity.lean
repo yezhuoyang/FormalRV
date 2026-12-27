@@ -82,7 +82,7 @@ theorem zeroAt_outer (dim q : Nat) (hq : q < dim) (u v : Nat → Bool) (hu : u q
     ZeroAt dim q (f_to_vec dim u * (f_to_vec dim v)ᴴ) := by
   unfold ZeroAt
   rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim q hq u, hu]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
 
 /-! # §2  The lift — the lemma the gap asked for
 
@@ -320,7 +320,7 @@ theorem not_zeroAt_outer_of_true (dim q : Nat) (hq : q < dim) (u : Nat → Bool)
     ¬ ZeroAt dim q (f_to_vec dim u * (f_to_vec dim u)ᴴ) := by
   intro h
   unfold ZeroAt at h
-  rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim q hq u, hu, if_pos rfl,
+  rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim q hq u, hu, ite_eq_left rfl,
       Matrix.zero_mul] at h
   exact FormalRV.QParamPPM.QuarterRotPin.f_to_vec_outer_ne_zero dim u h.symm
 
@@ -414,11 +414,11 @@ theorem bandOver_false (base n x : Nat) : bandOver (fun _ => false) base n x = b
   rfl
 
 theorem bandOver_zero (bg : Nat → Bool) (base x : Nat) : bandOver bg base 0 x = bg := by
-  funext j; simp only [bandOver]; rw [if_neg]; omega
+  funext j; simp only [bandOver]; rw [ite_eq_right]; omega
 
 theorem bandOver_at_top (bg : Nat → Bool) (base n x : Nat) :
     bandOver bg base n x (base + n) = bg (base + n) := by
-  simp only [bandOver]; rw [if_neg]; omega
+  simp only [bandOver]; rw [ite_eq_right]; omega
 
 /-- **`bandOver` IS THE CONTIGUOUS INSTANCE OF `Ex1W.bandOverW`** — the same bridge
     `Ex1.bandAssign_eq_bandAssignW` draws for the zero-background pair, so the generic Hadamard
@@ -438,19 +438,19 @@ theorem bandOver_eq_bandOverW (bg : Nat → Bool) (base : Nat) :
       · subst hj
         rw [update_eq]
         simp only [bandOver]
-        rw [if_pos (by omega)]
+        rw [ite_eq_left (by omega)]
         congr 1
         omega
       · rw [update_neq _ _ _ _ hj]
         simp only [bandOver]
         by_cases hin : base ≤ j ∧ j < base + k
-        · rw [if_pos (by omega), if_pos hin]
-        · rw [if_neg (by omega), if_neg hin]
+        · rw [ite_eq_left (by omega), ite_eq_left hin]
+        · rw [ite_eq_right (by omega), ite_eq_right hin]
 
 /-- OFF the band, `bandOver` IS the background — this is what carries `shor`'s data band through. -/
 theorem bandOver_off (bg : Nat → Bool) (base n x j : Nat) (h : ¬ (base ≤ j ∧ j < base + n)) :
     bandOver bg base n x j = bg j := by
-  simp only [bandOver]; rw [if_neg h]
+  simp only [bandOver]; rw [ite_eq_right h]
 
 theorem bandOver_snoc_false (bg : Nat → Bool) (base n x : Nat) (hx : x < 2 ^ n) :
     update (bandOver bg base n x) (base + n) false = bandOver bg base (n + 1) x := by
@@ -459,13 +459,13 @@ theorem bandOver_snoc_false (bg : Nat → Bool) (base n x : Nat) (hx : x < 2 ^ n
   · subst hj
     rw [update_eq]
     simp only [bandOver]
-    rw [if_pos (by omega), show base + n - base = n by omega]
+    rw [ite_eq_left (by omega), show base + n - base = n by omega]
     exact (Nat.testBit_lt_two_pow hx).symm
   · rw [update_neq _ _ _ _ hj]
     simp only [bandOver]
     by_cases hb : base ≤ j ∧ j < base + n
-    · rw [if_pos hb, if_pos (by omega)]
-    · rw [if_neg hb, if_neg (by omega)]
+    · rw [ite_eq_left hb, ite_eq_left (by omega)]
+    · rw [ite_eq_right hb, ite_eq_right (by omega)]
 
 theorem bandOver_snoc_true (bg : Nat → Bool) (base n x : Nat) (hx : x < 2 ^ n) :
     update (bandOver bg base n x) (base + n) true = bandOver bg base (n + 1) (2 ^ n + x) := by
@@ -474,15 +474,15 @@ theorem bandOver_snoc_true (bg : Nat → Bool) (base n x : Nat) (hx : x < 2 ^ n)
   · subst hj
     rw [update_eq]
     simp only [bandOver]
-    rw [if_pos (by omega), show base + n - base = n by omega,
+    rw [ite_eq_left (by omega), show base + n - base = n by omega,
       Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hx]
     rfl
   · rw [update_neq _ _ _ _ hj]
     simp only [bandOver]
     by_cases hb : base ≤ j ∧ j < base + n
-    · rw [if_pos hb, if_pos (by omega),
+    · rw [ite_eq_left hb, ite_eq_left (by omega),
         Nat.testBit_two_pow_add_gt (by omega : j - base < n)]
-    · rw [if_neg hb, if_neg (by omega)]
+    · rw [ite_eq_right hb, ite_eq_right (by omega)]
 
 /-- **`H^{⊗n}` ON A BASIS STATE THAT IS `|0⟩` ON THE BAND.**  The generalisation of
     `Ex1.bandMat_on_zeros` off `zeroKet`.  ABSTRACT `dim`, `base`, `n`, and ABSTRACT background. -/
@@ -560,7 +560,7 @@ theorem zeroAt_after_hBand_three_stage (dim m q : Nat) (bg : Nat → Bool)
 theorem shor_input_clean_below_m (m bits R : Nat) : ∀ j, j < m → bandAssign m bits R j = false := by
   intro j hj
   simp only [bandAssign]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 /-- **THE `shor` BAND-2 GOAL, AT THE ROW'S OWN INPUT STATE.**  `pureOf dim (bandAssign …)`
     is the `ShorWorkClean` input verbatim (both `pureOf`s in the tree are
@@ -585,12 +585,12 @@ theorem bandOver_shor_input_data (m bits R x j : Nat) (h1 : m ≤ j) :
 
 theorem bandOver_shor_input_band (m bits R x j : Nat) (h : j < m) :
     bandOver (bandAssign m bits R) 0 m x j = Nat.testBit x j := by
-  simp only [bandOver]; rw [if_pos (by omega), Nat.sub_zero]
+  simp only [bandOver]; rw [ite_eq_left (by omega), Nat.sub_zero]
 
 theorem bandOver_shor_input_work (m bits R x j : Nat) (h : m + bits ≤ j) :
     bandOver (bandAssign m bits R) 0 m x j = false := by
   rw [bandOver_shor_input_data m bits R x j (by omega)]
-  simp only [bandAssign]; rw [if_neg (by omega)]
+  simp only [bandAssign]; rw [ite_eq_right (by omega)]
 
 
 /-! # §10  The last link — `nparH(m, 0)` as a call lowers to `hBandCom dim 0 m`

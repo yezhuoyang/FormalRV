@@ -40,7 +40,7 @@ theorem l2_spect (z x q : Nat) (hq : ¬ Reg2 D cl dlogBase cb q) :
     HoareLoop2Coherent.labL D cl dlogBase cb z x q = z.testBit q := by
   unfold Reg2 at hq
   unfold HoareLoop2Coherent.labL
-  rw [if_neg (fun h ↦ hq (Or.inl h)), if_neg (fun h ↦ hq (Or.inr h))]
+  rw [ite_eq_right (fun h ↦ hq (Or.inl h)), ite_eq_right (fun h ↦ hq (Or.inr h))]
 
 theorem l2_reg (z z' x q : Nat) (hq : Reg2 D cl dlogBase cb q) :
     HoareLoop2Coherent.labL D cl dlogBase cb z x q =
@@ -52,7 +52,7 @@ theorem u2_spect (z x q : Nat) (hq : ¬ Reg2 D cl dlogBase cb q) :
     HoareLoop2Coherent.labL D cl dlogBase cb z x q = z.testBit q := by
   unfold Reg2 at hq
   unfold HoareLoop2Coherent.labL
-  rw [if_neg (fun h ↦ hq (Or.inl h)), if_neg (fun h ↦ hq (Or.inr h))]
+  rw [ite_eq_right (fun h ↦ hq (Or.inl h)), ite_eq_right (fun h ↦ hq (Or.inr h))]
 
 theorem u2_reg (z z' x q : Nat) (hq : Reg2 D cl dlogBase cb q) :
     HoareLoop2Coherent.labL D cl dlogBase cb z x q =

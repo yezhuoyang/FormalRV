@@ -75,11 +75,11 @@ theorem table_facts (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G)
       (rfl : _ = ∑ j ∈ Finset.range nW, tableRwN P N g gInv wE W G L nA nE k pass j
         (eWin wE e k + 2 ^ wE * ((vwWordN P G L y >>> (j * W)) % 2 ^ W)))
   refine ⟨fun y ↦ ?_, fun y j hj ↦ ?_, fun y ↦ ?_, fun y j hj ↦ ?_⟩
-  · rw [hsum 0 (by omega) y, table_sum_rw hP hG hGL hL2 hcover he y, if_pos rfl]
+  · rw [hsum 0 (by omega) y, table_sum_rw hP hG hGL hL2 hcover he y, ite_eq_left rfl]
   · rw [mrEnt_table hT hk (by omega) hj y]; exact Nat.mod_lt _ hN
   · have h := table_sum_rw (pass := 1) (N := N) (g := g) (gInv := gInv) (nA := nA) (nE := nE)
       (m := k) hP hG hGL hL2 hcover he y
-    rw [if_neg (by omega)] at h
+    rw [ite_eq_right (by omega)] at h
     rw [Nat.add_mod, hsum 1 (by omega) y, h, Nat.mod_add_mod, Nat.add_mod_mod, ← Nat.add_mul,
       Nat.sub_add_cancel (factorS_lt _ _ _ _ _ _ _ _ hN).le, Nat.mul_mod_right]
   · rw [mrEnt_table hT hk (by omega) hj y]; exact Nat.mod_lt _ hN

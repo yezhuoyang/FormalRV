@@ -166,7 +166,7 @@ theorem allocSim_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : V
     have hne : v ≠ kv := hvk
     show ScalarEnv.get ((envj j).vars ++ (envj j).globals) kv = j
     simp only [envj]
-    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_neg hne]
+    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, ite_eq_right hne]
     exact Env.eval_bind_self env kv j
   have hWp : ∀ j, (envj j).eval W.phys = env.eval W.phys := fun j ↦
     (hagWj j).eval (fun x hx ↦ by simp [Cursors.freeVars, hx])
@@ -279,7 +279,7 @@ theorem allocSim_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb 
       · exact (show False from pmasks_inert _ b _ hs).elim
     · exact ⟨hs, rfl⟩
   by_cases hp : p.eval vctx.scope vctx.aenv = true
-  · rw [hp, if_pos rfl] at hgeval
+  · rw [hp, ite_eq_left rfl] at hgeval
     have hgb : (env.bind gv 0).eval g = env.eval g :=
       (envAgreeOn_bind env (not_mem_of_srcFree hgfree hgv) 0).eval (fun x hx ↦ hx)
     have hCb : (env.bind gv 0).eval C = env.eval C :=
@@ -304,7 +304,7 @@ theorem allocSim_ite {Γ Γ₁ Γ₂ : LState} {p : GPred} {a b : VProg} {qa qb 
       exact Nat.add_le_add_left (lays_phys env hb) _
     · rw [hcurL gv 0 Γ₁.cur hgv₁]
       exact Nat.add_le_add_left (lays_logical env hb) _
-  · rw [if_neg hp] at hgeval
+  · rw [ite_eq_right hp] at hgeval
     have hgb : (env.bind ev 0).eval g = env.eval g :=
       (envAgreeOn_bind env (not_mem_of_srcFree hgfree hev) 0).eval (fun x hx ↦ hx)
     have hCb : (env.bind ev 0).eval C = env.eval C :=
@@ -518,7 +518,7 @@ theorem allocPhys_ok' {w : String} {i : Iv} {L : Ledger}
     (h : ∀ j ∈ L.phys, j.empty = true ∨ j.2 ≤ i.1 ∨ i.2 ≤ j.1) :
     allocPhys w i L = .ok { L with phys := i :: L.phys, physLive := i :: L.physLive } := by
   unfold allocPhys
-  rw [if_pos]
+  rw [ite_eq_left]
   refine List.all_eq_true.mpr fun j hj ↦ ?_
   rcases h j hj with h1 | h1 | h1 <;> simp [Iv.apart, h1]
 
@@ -526,7 +526,7 @@ theorem allocLog_ok' {w : String} {i : Iv} {L : Ledger}
     (h : ∀ j ∈ L.log, j.empty = true ∨ j.2 ≤ i.1 ∨ i.2 ≤ j.1) :
     allocLog w i L = .ok { L with log := i :: L.log, logLive := i :: L.logLive } := by
   unfold allocLog
-  rw [if_pos]
+  rw [ite_eq_left]
   refine List.all_eq_true.mpr fun j hj ↦ ?_
   rcases h j hj with h1 | h1 | h1 <;> simp [Iv.apart, h1]
 

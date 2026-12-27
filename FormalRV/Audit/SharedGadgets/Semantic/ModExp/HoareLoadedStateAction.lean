@@ -58,12 +58,12 @@ private theorem pass_word_bits (we wm n es src rb count e y x m pass ts : Nat)
   dsimp only
   refine ⟨?_, ?_, ?_⟩
   · intro i hi
-    rw [if_neg (by rcases hsep with h | h <;> omega)]
+    rw [ite_eq_right (by rcases hsep with h | h <;> omega)]
     exact hsrc i hi
   · intro i hi
     by_cases hin : i < n
-    · rw [if_pos (by omega), Nat.add_sub_cancel_left]
-    · rw [if_neg (by omega), htgt i hi]
+    · rw [ite_eq_left (by omega), Nat.add_sub_cancel_left]
+    · rw [ite_eq_right (by omega), htgt i hi]
       have hu : updateN n we wm x y e m pass count ts T < 2 ^ n :=
         Nat.mod_lt _ (Nat.two_pow_pos n)
       rw [Nat.testBit_eq_false_of_lt (hx.trans_le
@@ -71,7 +71,7 @@ private theorem pass_word_bits (we wm n es src rb count e y x m pass ts : Nat)
         Nat.testBit_eq_false_of_lt (hu.trans_le
           (Nat.pow_le_pow_right (by decide) (by omega : n ≤ i)))]
   · intro i hi
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     exact hebits i hi
 
 /-- Both actual source passes give the exact finite-register arithmetic in the
@@ -102,7 +102,7 @@ theorem multiplicationAction_words (we wm n pb wb eb m count ts e x y : Nat)
         (pb + k * wm) wb (((2 * m + 0) * count + k) * ts) T g) f)
       hcover (Or.inr hpw) hpe he hx
       hfirst.2.2 hfirst.2.1 hfirst.1
-    simpa only [multiplicationAction, ha, hb, mulPN, mulWN, hm, if_true] using
+    simpa only [multiplicationAction, ha, hb, mulPN, mulWN, hm, ite_true] using
       And.intro hsecond.2.1 hsecond.1
   · have hm0 : m % 2 = 1 := by omega
     have hm' : (m + 1) % 2 = 0 := by omega
@@ -117,7 +117,7 @@ theorem multiplicationAction_words (we wm n pb wb eb m count ts e x y : Nat)
         (wb + k * wm) pb (((2 * m + 0) * count + k) * ts) T g) f)
       hcover (Or.inl hpw) hwe he hy
       hfirst.2.2 hfirst.2.1 hfirst.1
-    simpa only [multiplicationAction, ha, hb, mulPN, mulWN, hm, if_false] using
+    simpa only [multiplicationAction, ha, hb, mulPN, mulWN, hm, ite_false] using
       And.intro hsecond.1 hsecond.2.1
 
 #verify_clean multiplicationAction_words

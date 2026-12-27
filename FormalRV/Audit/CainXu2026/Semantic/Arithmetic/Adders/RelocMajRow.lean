@@ -124,8 +124,8 @@ theorem majGate_gIn (n accBase addBase : Nat) :
   rw [relocMajGt_eq]
   refine gIn_cuccaro_MAJ _ _ _ _ ?_ (Or.inl ⟨k, hk, rfl⟩) (Or.inr (Or.inl ⟨k, hk, rfl⟩))
   by_cases h0 : k = 0
-  · rw [if_pos h0]; exact Or.inr (Or.inr rfl)
-  · rw [if_neg h0]; exact Or.inr (Or.inl ⟨k - 1, by omega, rfl⟩)
+  · rw [ite_eq_left h0]; exact Or.inr (Or.inr rfl)
+  · rw [ite_eq_right h0]; exact Or.inr (Or.inl ⟨k - 1, by omega, rfl⟩)
 
 theorem majGate_wellTyped (dim n accBase addBase : Nat) (L : Layout dim n accBase addBase) :
     Gate.WellTyped dim (ascGate (relocMajGt n accBase addBase) n) := by
@@ -133,10 +133,10 @@ theorem majGate_wellTyped (dim n accBase addBase : Nat) (L : Layout dim n accBas
   refine ascGate_wellTyped _ (by omega) _ (fun k hk => ?_)
   rw [relocMajGt_eq]
   by_cases h0 : k = 0
-  · rw [if_pos h0]
+  · rw [ite_eq_left h0]
     exact cuccaro_MAJ_wellTyped dim _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega)
-  · rw [if_neg h0]
+  · rw [ite_eq_right h0]
     exact cuccaro_MAJ_wellTyped dim _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega)
 

@@ -106,7 +106,7 @@ noncomputable def cdigStep (sg n kap del K d X : Nat) (hd : d ≤ n) (hK : K ≤
       rw [hn] at h1 h2
       refine le_trans (card_le_card fun V hV ↦ ?_) ((card_union_le _ _).trans
         ((Nat.add_le_add h1 h2).trans ?_))
-      · simp only [mem_filter, mem_union, CDigExact, cdigOk, if_pos hs, not_and_or] at hV ⊢
+      · simp only [mem_filter, mem_union, CDigExact, cdigOk, ite_eq_left hs, not_and_or] at hV ⊢
         rcases hV with ⟨hV, h | h⟩
         · exact Or.inl ⟨hV, h⟩
         · exact Or.inr ⟨hV, h⟩
@@ -124,7 +124,7 @@ noncomputable def cdigStep (sg n kap del K d X : Nat) (hd : d ≤ n) (hK : K ≤
       rw [hn] at h1
       refine le_trans (card_le_card fun V hV ↦ ?_) ((card_union_le _ _).trans
         (Nat.add_le_add h1 h2))
-      simp only [mem_filter, mem_union, CDigExact, cdigOk, if_neg hs, not_and_or] at hV ⊢
+      simp only [mem_filter, mem_union, CDigExact, cdigOk, ite_eq_right hs, not_and_or] at hV ⊢
       rcases hV with ⟨hV, h | h⟩
       · exact Or.inl ⟨hV, h⟩
       · exact Or.inr ⟨hV, h⟩
@@ -396,7 +396,7 @@ theorem cmHG_secp {sg t : Nat → Nat} (hs0 : sg 0 = 0) (hs1 : sg 1 = 0) (hs2 : 
     rw [ht4]; exact Or.inl rfl
   have v5 : hsVal (sg 4) (t 4) 256 33 S (S / 2 ^ 224 + S / 2 ^ 246 - S / 2 ^ 250 + S / 2 ^ 252) =
       S / 2 ^ 224 + S / 2 ^ 246 - S / 2 ^ 250 + S / 2 ^ 252 := by
-    unfold hsVal; rw [ht4, if_pos rfl]
+    unfold hsVal; rw [ht4, ite_eq_left rfl]
   have hH : cmH sg t 256 33 S = S / 2 ^ 224 + S / 2 ^ 246 - S / 2 ^ 250 + S / 2 ^ 252 := by
     unfold cmH
     simp only [chainVal]

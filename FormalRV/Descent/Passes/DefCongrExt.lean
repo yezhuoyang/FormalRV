@@ -99,8 +99,8 @@ theorem eventProb_defEnv_congr (fuel : Nat) (c : Ctx) (pr : SProp')
   have hh := holds_defEnv_congr de1 de2 S hag hcl fuel pr (memL hp)
     { c with regs := fun k ↦ Nat.testBit v k }
   by_cases hq : SProp'.holds de1 fuel { c with regs := fun k ↦ Nat.testBit v k } pr
-  · rw [if_pos hq, if_pos (hh.mp hq)]
-  · rw [if_neg hq, if_neg (fun h2 ↦ hq (hh.mpr h2))]
+  · rw [ite_eq_left hq, ite_eq_left (hh.mp hq)]
+  · rw [ite_eq_right hq, ite_eq_right (fun h2 ↦ hq (hh.mpr h2))]
 
 include hag hcl in
 theorem outcomesHolds_defEnv_congr (fuel : Nat) (c : Ctx) (ρ : DensityMat dim) :

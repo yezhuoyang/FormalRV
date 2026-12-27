@@ -131,7 +131,7 @@ theorem flip_comm {r : Nat} {K : Square dim} (hK : CommutesAt K r) (b : Bool) (�
     conjBy K (flip r b σ) = flip r b (conjBy K σ) := by
   cases b
   · rfl
-  · simp only [flip, if_true, ← conjBy_mul, hK σx]
+  · simp only [flip, ite_true, ← conjBy_mul, hK σx]
 
 /-- **A recorded Pauli measurement on a branch sum**: each branch splits by the outcome, which
 is written to the record; the projector joins the branch's operator. -/
@@ -150,7 +150,7 @@ theorem meas_step {ι : Type*} [Fintype ι] (M r : Nat) (P : PauliProduct) (hM :
   rw [measurement_channel_clean dim M r P hM hd hw hMP hrP hrM _ hS, Fintype.sum_bool]
   have hPK : ∀ b, CommutesAt (halfProj dim (QParamPPM.LadderConjugation.signOf b) (paulis dim P) *
       K i) r := fun b ↦ CommutesAt.mul (hPr.halfProj _) (hKr i)
-  simp only [flip, if_true, Bool.false_eq_true, if_false, projHalf_eq_halfProj]
+  simp only [flip, ite_true, Bool.false_eq_true, ite_false, projHalf_eq_halfProj]
   congr 1
   calc conjBy (pad_u dim r σx) (conjBy (halfProj dim (QParamPPM.LadderConjugation.signOf true)
           (paulis dim P)) (conjBy (K i) (T i)))

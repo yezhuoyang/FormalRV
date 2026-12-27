@@ -39,7 +39,7 @@ theorem unused_slots_explicit (j : Fin 8) :
       (PreparationExecution.ket .cczState) ((1, (0, 0)), j) = 0 := by
   change (if ((1, (0, 0)) : Fin 2 × (Fin 2 × Fin 2)) = (0, (0, 0)) then
     PreparationExecution.ket .cczState j else 0) = 0
-  rw [if_neg (by decide +kernel)]
+  rw [ite_eq_right (by decide +kernel)]
 
 theorem reset_through_full_encoder (ρ : AddressedPauliMatrix.Density 9) :
     (InventorySignedDelivery.carrier band layout receipt).targetChannel

@@ -70,20 +70,20 @@ theorem gLevelGate_local (n qb st qz qx m : Nat) :
 theorem lowPowN_zero (j : Nat) : lowPowN j 0 = 0 := rfl
 theorem lowPowN_succ (j m : Nat) :
     lowPowN j (m + 1) = if j % 2 ^ (m + 1) = 0 then m + 1 else lowPowN j m := rfl
-theorem gTreeBitB_wire0 (L p g : Nat) : gTreeBitB L p g 0 = false := if_pos rfl
+theorem gTreeBitB_wire0 (L p g : Nat) : gTreeBitB L p g 0 = false := ite_eq_left rfl
 theorem gTreeBitB_init (p g j : Nat) (hj : j ≠ 0) :
     gTreeBitB 0 p g j = Nat.testBit g (j - 1) := by
   unfold gTreeBitB
-  rw [if_neg hj, lowPowN_zero, pow_zero, gSpan_one]
+  rw [ite_eq_right hj, lowPowN_zero, pow_zero, gSpan_one]
 theorem gTreeBitB_hit (m p g j : Nat) (hj : j ≠ 0) (hd : j % 2 ^ (m + 1) = 0) :
     gTreeBitB (m + 1) p g j = gSpan p g (j - 2 ^ (m + 1)) (2 ^ (m + 1)) := by
   unfold gTreeBitB
-  rw [if_neg hj, lowPowN_succ, if_pos hd]
+  rw [ite_eq_right hj, lowPowN_succ, ite_eq_left hd]
 theorem gTreeBitB_miss (m p g j : Nat) (hd : ¬ j % 2 ^ (m + 1) = 0) :
     gTreeBitB (m + 1) p g j = gTreeBitB m p g j := by
   have hj : j ≠ 0 := fun h => hd (by rw [h]; exact Nat.zero_mod _)
   unfold gTreeBitB
-  rw [if_neg hj, if_neg hj, lowPowN_succ, if_neg hd]
+  rw [ite_eq_right hj, ite_eq_right hj, lowPowN_succ, ite_eq_right hd]
 
 theorem glevel_value (n qb st qz qx pv gv Lv m : Nat) (hst : 0 < st) (hmL : m ≤ Lv) (f : BasisFn)
     (hb : ∀ i, i < n → f (qb + st * i) = Nat.testBit pv i)
@@ -184,18 +184,18 @@ theorem glevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hs1 : 1
     have hf₀b : ∀ i, i < n → f₀ (qb + st * i) = Nat.testBit pv i := by
       intro i hi
       show (if qz ≤ qb + st * i ∧ qb + st * i < qz + n + 1 then _ else f (qb + st * i)) = _
-      rw [if_neg, hfb i hi]
+      rw [ite_eq_right, hfb i hi]
       rintro ⟨h1, h2⟩
       exact hbz i hi (qb + st * i - qz) (by omega) (by omega)
     have hf₀z : ∀ j, j ≤ n → f₀ (qz + j) = gTreeBitB m pv gv j := by
       intro j hj
       show (if qz ≤ qz + j ∧ qz + j < qz + n + 1 then gTreeBitB m pv gv (qz + j - qz) else _)
         = _
-      rw [if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+      rw [ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
     have hf₀x : ∀ w, w < n → f₀ (qx + w) = pTreeBitB n pv Lv w := by
       intro w hw
       show (if qz ≤ qx + w ∧ qx + w < qz + n + 1 then _ else f (qx + w)) = _
-      rw [if_neg, hx w hw]
+      rw [ite_eq_right, hx w hw]
       rintro ⟨h1, h2⟩
       exact hzx (qx + w - qz) (by omega) w hw (by omega)
     obtain ⟨hgb, hgz, hgx⟩ :=
@@ -209,7 +209,7 @@ theorem glevel_action (n qb st qz qx s pv gv Lv b : Nat) (hst : 0 < st) (hs1 : 1
         · rw [hgx w hw, hx w hw]
       · rw [(gLevelGate_local n qb st qz qx m).2 f₀ q hq]
         show (if qz ≤ q ∧ q < qz + n + 1 then _ else f q) = f q
-        rw [if_neg (fun hc => hq (Or.inr (Or.inl ⟨q - qz, by omega, by omega⟩)))]
+        rw [ite_eq_right (fun hc => hq (Or.inr (Or.inl ⟨q - qz, by omega, by omega⟩)))]
     rw [← hgf₀, gLevelGate_involutive n qb st qz qx hst hbz
       (fun w hw j hj => Ne.symm (hzx j hj w hw)) m f₀]
     exact ⟨hf₀b,

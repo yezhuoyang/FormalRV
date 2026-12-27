@@ -61,34 +61,34 @@ theorem mem_cfGates {P G L R W k addr : Nat} (g : Nat × Nat) :
   constructor
   · rintro ((⟨s, hs, rfl⟩ | ⟨s, hs, rfl⟩) | ⟨s, hs, rfl⟩)
     · refine ⟨s, by omega, by omega, ?_⟩
-      unfold vwPosN; rw [if_pos (by omega)]
+      unfold vwPosN; rw [ite_eq_left (by omega)]
       congr 1; omega
     · refine ⟨max (k * W) ((P - 1) * G) + s - k * W, by omega, by omega, ?_⟩
       unfold vwPosN
       rw [show k * W + (max (k * W) ((P - 1) * G) + s - k * W) =
-        max (k * W) ((P - 1) * G) + s by omega, if_neg (by omega), if_pos (by omega)]
+        max (k * W) ((P - 1) * G) + s by omega, ite_eq_right (by omega), ite_eq_left (by omega)]
       congr 1; omega
     · refine ⟨max (k * W) ((P - 1) * G + L) + s - k * W, by omega, by omega, ?_⟩
       unfold vwPosN
       rw [show k * W + (max (k * W) ((P - 1) * G + L) + s - k * W) =
-        max (k * W) ((P - 1) * G + L) + s by omega, if_neg (by omega), if_neg (by omega)]
+        max (k * W) ((P - 1) * G + L) + s by omega, ite_eq_right (by omega), ite_eq_right (by omega)]
       congr 1; omega
   · rintro ⟨i, hi, hv, rfl⟩
     by_cases h1 : k * W + i < (P - 1) * G
     · left; left
       refine ⟨i, by omega, ?_⟩
-      unfold vwPosN; rw [if_pos h1]
+      unfold vwPosN; rw [ite_eq_left h1]
       congr 1; omega
     · by_cases h2 : k * W + i < (P - 1) * G + L
       · left; right
         refine ⟨k * W + i - max (k * W) ((P - 1) * G), by omega, ?_⟩
-        unfold vwPosN; rw [if_neg h1, if_pos h2]
+        unfold vwPosN; rw [ite_eq_right h1, ite_eq_left h2]
         rw [show max (k * W) ((P - 1) * G) + (k * W + i - max (k * W) ((P - 1) * G)) =
           k * W + i by omega]
         congr 1; omega
       · right
         refine ⟨k * W + i - max (k * W) ((P - 1) * G + L), by omega, ?_⟩
-        unfold vwPosN; rw [if_neg h1, if_neg h2]
+        unfold vwPosN; rw [ite_eq_right h1, ite_eq_right h2]
         rw [show max (k * W) ((P - 1) * G + L) + (k * W + i - max (k * W) ((P - 1) * G + L)) =
           k * W + i by omega]
         congr 1; omega
@@ -162,7 +162,7 @@ theorem cf_word {P G L R W k addr z : Nat} (hP : 0 < P) (hG : 0 < G) (hGL : G �
   apply Nat.eq_of_testBit_eq; intro q
   rw [testBit_cxList _ z hs hnd q, testBit_xorRegN]
   by_cases hq : addr ≤ q ∧ q < addr + W
-  · rw [if_pos hq, testBit_vwWindow (by omega)]
+  · rw [ite_eq_left hq, testBit_vwWindow (by omega)]
     congr 1
     rw [Bool.eq_iff_iff, decide_eq_true_iff, Bool.and_eq_true, decide_eq_true_iff]
     constructor
@@ -173,7 +173,7 @@ theorem cf_word {P G L R W k addr z : Nat} (hP : 0 < P) (hG : 0 < G) (hGL : G �
       exact ⟨hv, hb⟩
     · rintro ⟨hv, hb⟩
       exact ⟨_, (mem_cfGates _).mpr ⟨q - addr, by omega, hv, rfl⟩, by simp; omega, hb⟩
-  · rw [if_neg hq]
+  · rw [ite_eq_right hq]
     have : ¬ ∃ g ∈ cfGates P G L R W k addr, q = g.2 ∧ z.testBit g.1 = true := by
       rintro ⟨g, hg, hqg, -⟩
       obtain ⟨i, hi, -, rfl⟩ := (mem_cfGates g).mp hg

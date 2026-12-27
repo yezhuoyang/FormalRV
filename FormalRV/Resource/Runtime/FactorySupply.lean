@@ -89,8 +89,8 @@ theorem ready_by_request {t : Nat → Nat} {P L F n : Nat} (hL : L ≤ P) (mono 
     (bound : ∀ x, heldAt t P n x ≤ F) {i : Nat} (hi : i < n) : ready t L F i ≤ t i + L := by
   unfold ready
   by_cases h : i < F
-  · rw [if_pos h]; omega
-  · rw [if_neg h]
+  · rw [ite_eq_left h]; omega
+  · rw [ite_eq_right h]
     have hk : (i - F) + F = i := by omega
     have hs := windows_spaced mono bound (i := i - F) (by omega)
     rw [hk] at hs
@@ -251,17 +251,17 @@ theorem pause_active {c T s e x : Nat} (hse : s ≤ e)
   unfold moved at h
   unfold before
   by_cases hs : c ≤ s
-  · simp only [hs, if_true] at h
+  · simp only [hs, ite_true] at h
     have : c + T ≤ x := by omega
-    simp only [this, if_true]
+    simp only [this, ite_true]
     omega
-  · simp only [hs, if_false] at h
+  · simp only [hs, ite_false] at h
     by_cases h1 : c + T ≤ x
-    · simp only [h1, if_true]; omega
-    · simp only [h1, if_false]
+    · simp only [h1, ite_true]; omega
+    · simp only [h1, ite_false]
       by_cases h2 : c ≤ x
-      · simp only [h2, if_true]; omega
-      · simp only [h2, if_false]; omega
+      · simp only [h2, ite_true]; omega
+      · simp only [h2, ite_false]; omega
 
 /-- The pause keeps order: an operation that starts after another ends, by any delay `δ`, still does. -/
 theorem pause_keeps_order {c T s₁ e₁ s₂ δ : Nat} (hse : s₁ ≤ e₁) (h : e₁ + δ ≤ s₂) :
@@ -269,10 +269,10 @@ theorem pause_keeps_order {c T s₁ e₁ s₂ δ : Nat} (hse : s₁ ≤ e₁) (h
   unfold moved
   by_cases h1 : c ≤ s₁
   · have : c ≤ s₂ := by omega
-    simp only [h1, this, if_true]; omega
-  · simp only [h1, if_false]
+    simp only [h1, this, ite_true]; omega
+  · simp only [h1, ite_false]
     by_cases h2 : c ≤ s₂
-    · simp only [h2, if_true]; omega
-    · simp only [h2, if_false]; omega
+    · simp only [h2, ite_true]; omega
+    · simp only [h2, ite_false]; omega
 
 end FormalRV.Resource.Runtime.FactorySupply

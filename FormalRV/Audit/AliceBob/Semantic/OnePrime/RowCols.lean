@@ -55,7 +55,7 @@ theorem L0_eq (TB : Tables) (v : String → Nat) (N : ABNum v) (hp : 2 ≤ TB.pr
     have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
     have hbd := w3_given4 TB v N hp q hq
     simp only [hq, Nat.zero_testBit, List.not_mem_nil, ↓reduceIte]
-    rcases hbd with h | h <;> simp (disch := omega) only [if_pos, if_neg]
+    rcases hbd with h | h <;> simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · simp only [hq, List.not_mem_nil, ↓reduceIte]
 
 /-- the scalar facts of the unit's `requires`, at the unit's fuel -/

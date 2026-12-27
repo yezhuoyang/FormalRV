@@ -33,10 +33,10 @@ theorem repeated_one_cancels (dim q r : Nat) (hq : q < dim) (hr : r < dim)
     c_eval (Com.useq (write dim q r) (write dim q r)) (pureOf dim f) = pureOf dim f := by
   change c_eval (write dim q r) (c_eval (write dim q r) (pureOf dim f)) = _
   unfold write
-  rw [c_eval_meas_pure dim q hq, if_pos hf, c_eval_x_pure dim r hr,
+  rw [c_eval_meas_pure dim q hq, ite_eq_left hf, c_eval_x_pure dim r hr,
     c_eval_meas_pure dim q hq]
   have hq' : update f r (!f r) q = true := by simpa [update, hqr, Ne.symm hqr] using hf
-  rw [if_pos hq', c_eval_x_pure dim r hr]
+  rw [ite_eq_left hq', c_eval_x_pure dim r hr]
   congr 1
   funext n
   by_cases hn : n = r

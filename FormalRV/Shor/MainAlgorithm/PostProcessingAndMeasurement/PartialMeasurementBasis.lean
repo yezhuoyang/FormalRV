@@ -54,7 +54,7 @@ theorem prob_partial_meas_basis_vector
       = ∑ y : Fin (full_dim / m_dim),
           Complex.normSq (φ (partial_meas_index h_dvd ⟨s, h_s_lt⟩ y) 0) := by
   unfold prob_partial_meas
-  rw [dif_pos h_dvd]
+  rw [dite_eq_left h_dvd]
   refine Finset.sum_congr rfl ?_
   intro y _
   congr 1

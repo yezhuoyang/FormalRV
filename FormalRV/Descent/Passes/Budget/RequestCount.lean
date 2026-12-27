@@ -335,8 +335,8 @@ theorem countOf_sound {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
           simp only [inst] at h
           simp only [CountE.eval]
           split at h
-          · rename_i hcond; rw [if_pos hcond]; exact ih k env a L ea h ca
-          · rename_i hcond; rw [if_neg hcond]; exact ih k env b L eb h cb
+          · rename_i hcond; rw [ite_eq_left hcond]; exact ih k env a L ea h ca
+          · rename_i hcond; rw [ite_eq_right hcond]; exact ih k env b L eb h cb
     | forRange v lo hi b =>
       simp only [inst] at h
       simp only [countOf] at hc

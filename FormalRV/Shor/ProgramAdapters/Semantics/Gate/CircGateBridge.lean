@@ -118,14 +118,14 @@ theorem applyNat_eq_toGate :
         at hb hc hf
       by_cases h : p.eval env = true
       · have hL : Circ.applyNat env (.ite p a b) = Circ.applyNat env a := by
-          funext f; show (if p.eval env then _ else _) = _; rw [if_pos h]
+          funext f; show (if p.eval env then _ else _) = _; rw [ite_eq_left h]
         have hR : Circ.toGate env (.ite p a b) = Circ.toGate env a := by
-          show (if p.eval env then _ else _) = _; rw [if_pos h]
+          show (if p.eval env then _ else _) = _; rw [ite_eq_left h]
         rw [hL, hR]; exact iha hb.1 hc.1 hf.1 env
       · have hL : Circ.applyNat env (.ite p a b) = Circ.applyNat env b := by
-          funext f; show (if p.eval env then _ else _) = _; rw [if_neg h]
+          funext f; show (if p.eval env then _ else _) = _; rw [ite_eq_right h]
         have hR : Circ.toGate env (.ite p a b) = Circ.toGate env b := by
-          show (if p.eval env then _ else _) = _; rw [if_neg h]
+          show (if p.eval env then _ else _) = _; rw [ite_eq_right h]
         rw [hL, hR]; exact ihb hb.2 hc.2 hf.2 env
   | seq a b iha ihb =>
       intro hb hc hf env

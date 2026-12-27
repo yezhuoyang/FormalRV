@@ -130,11 +130,11 @@ theorem TODO_r_found_1_core_generic
           else pre) = r
     by_cases h_pre : OF_post' N_step a N (s_closest m k r) m = 0
     · -- Case A: pre = 0. Result is OF_post_step N_step = r (since modexp a r N = 1).
-      simp only [h_pre, if_true]
+      simp only [h_pre, ite_true]
       rw [h_of_step_eq_r]
-      rw [if_pos h_modexp_at_r]
+      rw [ite_eq_left h_modexp_at_r]
     · -- Case B: pre ≠ 0. Result = pre. Show pre = r via dvd + bound.
-      simp only [h_pre, if_false]
+      simp only [h_pre, ite_false]
       -- r ∣ pre.
       have h_dvd : r ∣ OF_post' N_step a N (s_closest m k r) m := by
         rcases OF_post'_dvd_r N_step a N (s_closest m k r) m h_a_pos h_a_lt r h_ord with
@@ -214,7 +214,7 @@ theorem r_found_1
     r_found (s_closest m k r) m r a N = 1 := by
   have h_core := TODO_r_found_1_core a r N m n k h_basic h_k_lt h_coprime
   unfold r_found
-  rw [if_pos h_core]
+  rw [ite_eq_left h_core]
 
 /-- Probabilities are non-negative.
 

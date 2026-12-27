@@ -404,7 +404,7 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
     intro n β G X Y h₁ h₂ j hj
     cases β
     · simpa using h₂ j hj
-    · simp only [if_true]; rw [h₁ j hj, h₂ j hj]
+    · simp only [ite_true]; rw [h₁ j hj, h₂ j hj]
   have hfb : ∀ (π₁ π₂ : Protocol) (n : Nat) (cc : Cursors) (r₁ r₂ : IdxExpr) (X Y : Nat → Bool) (a' b' e' : Bool),
       n ≤ env.recAt cc.records → (∀ j, j < n → X j = Y j) →
       ∀ j, j < n → fbRecs env π₁ π₂ cc r₁ r₂ wz X a' b' e' j = Y j := by

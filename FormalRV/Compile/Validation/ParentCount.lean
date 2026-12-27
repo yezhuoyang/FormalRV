@@ -40,16 +40,16 @@ theorem first_eval (env : Environment) (f : LFactor) (seen : List LFactor) :
   | cons g seen ih =>
       by_cases family : f.lfam = g.lfam
       · by_cases block : env.eval f.patch = env.eval g.patch
-        · rw [first, if_pos family]
+        · rw [first, ite_eq_left family]
           change env.eval (first f seen) * (1 - env.eval (equalIndex f.patch g.patch)) = _
-          rw [equalIndex_eval, if_pos block]
+          rw [equalIndex_eval, ite_eq_left block]
           have same : key env f = key env g := Prod.ext family block
           simp [same]
         · have distinct : key env f ≠ key env g := by simpa [key, family] using block
           change env.eval (if f.lfam = g.lfam then _ else _) = _
-          rw [if_pos family]
+          rw [ite_eq_left family]
           change env.eval (first f seen) * (1 - env.eval (equalIndex f.patch g.patch)) = _
-          rw [ih, equalIndex_eval, if_neg block]
+          rw [ih, equalIndex_eval, ite_eq_right block]
           simp [distinct]
       · have distinct : key env f ≠ key env g := by
           intro h

@@ -87,11 +87,11 @@ theorem funbool_to_nat_inj_below :
       rcases Nat.lt_or_ge i n with hin | hin
       · refine funbool_to_nat_inj_below n f g ?_ i hin
         cases hf : f n <;> cases hg : g n <;> rw [hf, hg] at h <;>
-          simp only [Bool.false_eq_true, if_false, if_true, if_neg, if_pos] at h <;> omega
+          simp only [Bool.false_eq_true, ite_false, ite_true, ite_eq_right, ite_eq_left] at h <;> omega
       · have hi' : i = n := by omega
         subst hi'
         cases hf : f i <;> cases hg : g i <;> rw [hf, hg] at h <;>
-          simp only [Bool.false_eq_true, if_false, if_true, if_neg, if_pos] at h <;> omega
+          simp only [Bool.false_eq_true, ite_false, ite_true, ite_eq_right, ite_eq_left] at h <;> omega
 
 /-- two basis states are the same vector only if their assignments agree ON THE REGISTER. -/
 theorem f_to_vec_inj_below (dim : Nat) (a b : BasisFn) (h : f_to_vec dim a = f_to_vec dim b) :
@@ -102,7 +102,7 @@ theorem f_to_vec_inj_below (dim : Nat) (a b : BasisFn) (h : f_to_vec dim a = f_t
   by_contra hne
   rw [show f_to_vec dim a = basis_vector (2 ^ dim) (funbool_to_nat dim a) from rfl,
     show f_to_vec dim b = basis_vector (2 ^ dim) (funbool_to_nat dim b) from rfl,
-    basis_vector_apply, basis_vector_apply, if_pos rfl, if_neg hne] at h4
+    basis_vector_apply, basis_vector_apply, ite_eq_left rfl, ite_eq_right hne] at h4
   exact one_ne_zero h4
 
 /-- `nat_to_funbool dim` is a section of `funbool_to_nat dim` ON THE FIRST `dim` WIRES. -/
@@ -142,8 +142,8 @@ theorem basisPermMat_basis (dim : Nat) (p : BasisFn → BasisFn) (hp : LocalMap 
   rw [hround, show f_to_vec dim (p f) = basis_vector (2 ^ dim) (funbool_to_nat dim (p f)) from rfl,
     basis_vector_apply]
   by_cases hh : funbool_to_nat dim (p f) = i.val
-  · rw [if_pos hh, if_pos hh.symm]
-  · rw [if_neg hh, if_neg (fun hc => hh hc.symm)]
+  · rw [ite_eq_left hh, ite_eq_left hh.symm]
+  · rw [ite_eq_right hh, ite_eq_right (fun hc => hh hc.symm)]
 
 /-- the `an`-CONTROLLED realiser of a local body — the exact shape `CtlOp` asks for. -/
 noncomputable def ctlMat (dim an : Nat) (δ : BasisFn → BasisFn) : Square dim :=
@@ -243,7 +243,7 @@ theorem Blind_xorBand (posB W z w : Nat) (hw : ¬(posB ≤ w ∧ w < posB + W)) 
                             then !f v else f v) w x) u
   by_cases hu : u = w
   · subst hu
-    rw [if_neg (fun hc => hw hc.1), update_eq, update_eq]
+    rw [ite_eq_right (fun hc => hw hc.1), update_eq, update_eq]
   · rw [update_neq _ _ _ _ hu, update_neq _ _ _ _ hu]
 
 /-- exactly the shape of `segChan_run_gen`'s `hword`, at `S w := w` is off the position band. -/
@@ -292,25 +292,25 @@ theorem ctlMat_zero_is_cxFold (dim ctl posB W z : Nat)
     · show (cond false (xorBand posB W z f) f) i
           = (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then xor (f i) false
               else f i)
-      rw [cond_false, if_pos hin, Bool.xor_false]
+      rw [cond_false, ite_eq_left hin, Bool.xor_false]
     · show (cond true (xorBand posB W z f) f) i
           = (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then xor (f i) true
               else f i)
-      rw [cond_true, if_pos hin]
+      rw [cond_true, ite_eq_left hin]
       show (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then !f i else f i)
           = xor (f i) true
-      rw [if_pos hin, Bool.xor_true]
+      rw [ite_eq_left hin, Bool.xor_true]
   · cases hc : f ctl
     · show (cond false (xorBand posB W z f) f) i
           = (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then xor (f i) false
               else f i)
-      rw [cond_false, if_neg hin]
+      rw [cond_false, ite_eq_right hin]
     · show (cond true (xorBand posB W z f) f) i
           = (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then xor (f i) true
               else f i)
-      rw [cond_true, if_neg hin]
+      rw [cond_true, ite_eq_right hin]
       show (if (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB) then !f i else f i) = f i
-      rw [if_neg hin]
+      rw [ite_eq_right hin]
 
 /-! ### §5b The realiser at depth 1 *is* the hand-built address-dependent `wD` -/
 
@@ -403,8 +403,8 @@ theorem ctlMat_nonconstant_is_not_a_cnot (dim ct addrB p0 p1 : Nat)
 theorem InvolutiveOn_xorBand (dim posB W z : Nat) : InvolutiveOn dim (xorBand posB W z) := by
   intro f i _
   by_cases hC : (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB)
-  · simp only [xorBand, if_pos hC, Bool.not_not]
-  · simp only [xorBand, if_neg hC]
+  · simp only [xorBand, ite_eq_left hC, Bool.not_not]
+  · simp only [xorBand, ite_eq_right hC]
 
 theorem InvolutiveOn_ctl (dim an : Nat) (δ : BasisFn → BasisFn)
     (hfix : Fixes δ an) (hinv : InvolutiveOn dim δ) :
@@ -448,8 +448,8 @@ theorem basisPermMat_conjTranspose (dim : Nat) (p : BasisFn → BasisFn)
   ext i j
   rw [Matrix.conjTranspose_apply, basisPermMat_apply, basisPermMat_apply]
   by_cases hc : funbool_to_nat dim (p (nat_to_funbool dim i.val)) = j.val
-  · rw [if_pos hc, if_pos (key i j hc), star_one]
-  · rw [if_neg hc, if_neg (fun hcon => hc (key j i hcon)), star_zero]
+  · rw [ite_eq_left hc, ite_eq_left (key i j hc), star_one]
+  · rw [ite_eq_right hc, ite_eq_right (fun hcon => hc (key j i hcon)), star_zero]
 
 /-- **THE REALISER IS UNITARY** whenever the write is an involution — and every QROM
     write is, being an XOR.  So `RealiserFamily` is discharged by a genuine quantum operator,
@@ -469,7 +469,7 @@ theorem ctlMat_xorBand_unitary (dim an posB W z : Nat) (han : an < dim)
     (InvolutiveOn_ctl dim an _ ?_ (InvolutiveOn_xorBand dim posB W z))
   intro f
   show (if (posB ≤ an ∧ an < posB + W) ∧ Nat.testBit z (an - posB) then !f an else f an) = f an
-  rw [if_neg (fun hcon => hfix hcon.1)]
+  rw [ite_eq_right (fun hcon => hfix hcon.1)]
 
 /-! ## §6 The residual is closed at the call site, and nothing is traded away
 

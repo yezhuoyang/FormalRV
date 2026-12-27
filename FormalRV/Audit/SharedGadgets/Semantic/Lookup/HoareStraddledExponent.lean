@@ -91,9 +91,9 @@ theorem sum_e1 (w nA M X : Nat) (hnA : nA ≤ M * w) :
   rw [sum_congr rfl h1,
     sum_windows w M (fun p ↦ if p < nA then bitN X p * 2 ^ (nA - 1 - p) else 0),
     ← Nat.add_sub_cancel' hnA, sum_range_add,
-    sum_congr rfl (fun p hp ↦ if_pos (mem_range.mp hp))]
+    sum_congr rfl (fun p hp ↦ ite_eq_left (mem_range.mp hp))]
   have hz : ∀ r ∈ range (M * w - nA), (if nA + r < nA then bitN X (nA + r) *
-      2 ^ (nA - 1 - (nA + r)) else 0) = 0 := fun r _ ↦ if_neg (by omega)
+      2 ^ (nA - 1 - (nA + r)) else 0) = 0 := fun r _ ↦ ite_eq_right (by omega)
   rw [sum_congr rfl hz]
   simp
 
@@ -114,20 +114,20 @@ theorem sum_e2 (w nA nb M X : Nat) (hn : nA + nb ≤ M * w) :
     ← Nat.add_sub_cancel' hn, sum_range_add, sum_range_add]
   have hlow : ∀ p ∈ range nA, (if p < nA then 0 else if p < nA + nb then
       bitN X p * 2 ^ (nA + nb - 1 - p) else 0) = 0 := fun p hp ↦
-    if_pos (mem_range.mp hp)
+    ite_eq_left (mem_range.mp hp)
   have hmid : ∀ q ∈ range nb, (if nA + q < nA then 0 else if nA + q < nA + nb then
       bitN X (nA + q) * 2 ^ (nA + nb - 1 - (nA + q)) else 0) =
       bitN X (nA + q) * 2 ^ (nb - 1 - q) := by
     intro q hq
     have := mem_range.mp hq
-    rw [if_neg (by omega), if_pos (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_left (by omega)]
     congr 2
     omega
   have hhigh : ∀ r ∈ range (M * w - (nA + nb)), (if nA + nb + r < nA then 0
       else if nA + nb + r < nA + nb then
         bitN X (nA + nb + r) * 2 ^ (nA + nb - 1 - (nA + nb + r)) else 0) = 0 := by
     intro r _
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   rw [sum_congr rfl hlow, sum_congr rfl hmid, sum_congr rfl hhigh]
   simp
 
@@ -139,7 +139,7 @@ theorem packed_e1 (nA nb a b : Nat) (ha : a < 2 ^ nA) :
     intro p hp
     have hp' := mem_range.mp hp
     unfold bitN
-    rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ (revN_lt nA a), if_pos hp',
+    rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ (revN_lt nA a), ite_eq_left hp',
       testBit_revN nA a p hp']
   rw [sum_congr rfl hbit, sum_bits_rev, Nat.mod_eq_of_lt ha]
 
@@ -151,7 +151,7 @@ theorem packed_e2 (nA nb a b : Nat) (hb : b < 2 ^ nb) :
     have hq' := mem_range.mp hq
     unfold bitN
     rw [Nat.add_comm (revN nA a), Nat.testBit_two_pow_mul_add _ (revN_lt nA a),
-      if_neg (show ¬ nA + q < nA by omega), show nA + q - nA = q by omega,
+      ite_eq_right (show ¬ nA + q < nA by omega), show nA + q - nA = q by omega,
       testBit_revN nb b q hq']
   rw [sum_congr rfl hbit, sum_bits_rev, Nat.mod_eq_of_lt hb]
 
@@ -322,13 +322,13 @@ theorem e1_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (args 
       (x "i" i rfl fu)
   refine valN_if_lt _ _ _ _ _ _ _ (m * w + i) nA _ (hp _) (x "nA" nA rfl _) (fun h ↦ ?_)
     (fun h ↦ ?_)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact evalF_mul_nat _ _ _ _ _ _ _
       (bit_value_gen de hd.bit (F + 1) ci _ _ e i (x "e" e rfl _) (x "i" i rfl _))
       (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
         (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (x "nA" nA rfl _) (evalF_lit_any _ _ _ _)
           (by omega)) (hp _) (by omega)))
-  · rw [if_neg h]; exact evalF_lit_any _ _ _ _
+  · rw [ite_eq_right h]; exact evalF_lit_any _ _ _ _
 
 theorem e2_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (args : List SExpr)
     (w nA nE m e : Nat)
@@ -355,17 +355,17 @@ theorem e2_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (args 
       (x "i" i rfl fu)
   refine valN_if_lt _ _ _ _ _ _ _ (m * w + i) nA _ (hp _) (x "nA" nA rfl _) (fun h ↦ ?_)
     (fun h ↦ ?_)
-  · rw [if_pos h]; exact evalF_lit_any _ _ _ _
-  · rw [if_neg h]
+  · rw [ite_eq_left h]; exact evalF_lit_any _ _ _ _
+  · rw [ite_eq_right h]
     refine valN_if_lt _ _ _ _ _ _ _ (m * w + i) nE _ (hp _) (x "nE" nE rfl _) (fun h' ↦ ?_)
       (fun h' ↦ ?_)
-    · rw [if_pos h']
+    · rw [ite_eq_left h']
       exact evalF_mul_nat _ _ _ _ _ _ _
         (bit_value_gen de hd.bit (F + 1) ci _ _ e i (x "e" e rfl _) (x "i" i rfl _))
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
           (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (x "nE" nE rfl _) (evalF_lit_any _ _ _ _)
             (by omega)) (hp _) (by omega)))
-    · rw [if_neg h']; exact evalF_lit_any _ _ _ _
+    · rw [ite_eq_right h']; exact evalF_lit_any _ _ _ _
 
 /-- The parsed offset exponent, when `2·nA − nE` and `(N − 1)/2 − 2^(2·nA − nE)` do not truncate. -/
 theorem offset_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx) (N nA nE : Nat)

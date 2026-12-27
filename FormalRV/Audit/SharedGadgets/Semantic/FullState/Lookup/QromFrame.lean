@@ -48,12 +48,12 @@ theorem BandFrame.clr {f : Nat → Nat} {lo hi : Nat} (h : BandFrame f lo hi) (B
   intro q
   rw [testBit_clrN B (f x) q]
   by_cases hq : q ∈ B
-  · rw [if_pos hq, h.1 _ q (hB q hq).1 (hB q hq).2, testBit_clrN, if_pos hq]
-  · rw [if_neg hq]
+  · rw [ite_eq_left hq, h.1 _ q (hB q hq).1 (hB q hq).2, testBit_clrN, ite_eq_left hq]
+  · rw [ite_eq_right hq]
     by_cases hb : lo ≤ q ∧ q < hi
-    · rw [h.1 _ q hb.1 hb.2, h.1 x q hb.1 hb.2, testBit_clrN, if_neg hq]
+    · rw [h.1 _ q hb.1 hb.2, h.1 x q hb.1 hb.2, testBit_clrN, ite_eq_right hq]
     · exact h.2 _ _ (fun q' hq' ↦ by
-        rw [testBit_clrN, if_neg (fun hm ↦ by have := hB q' hm; omega)]) q (by omega)
+        rw [testBit_clrN, ite_eq_right (fun hm ↦ by have := hB q' hm; omega)]) q (by omega)
 
 theorem BandFrame.comp {f g : Nat → Nat} {lo hi : Nat} (hf : BandFrame f lo hi)
     (hg : BandFrame g lo hi) : BandFrame (fun x ↦ g (f x)) lo hi :=

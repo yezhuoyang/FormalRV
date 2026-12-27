@@ -203,7 +203,7 @@ theorem windowOut_contig (qb kb : Nat) (b : Nat) (f : Nat → Bool) (n : Nat)
   | zero =>
       funext w
       simp only [windowOut]
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   | succ n ih =>
       funext w
       simp only [windowOut, stageOut]

@@ -41,7 +41,7 @@ theorem input_facts (W cb flag s x : Nat) (f : Nat → Bool)
     f flag = s.testBit 0 ∧ (∀ i, i < W → f (3 * i) = false) ∧
     (∀ i, i < W → f (3 * i + 1) = x.testBit i) ∧ (∀ i, i < W → f (3 * i + 2) = false) ∧
     (∀ k, k < W - 1 → f (cb + k) = false) := by
-  simp only [state, tail, flags, if_true, HoarePrepContracts.readCells, rail, List.mem_append,
+  simp only [state, tail, flags, ite_true, HoarePrepContracts.readCells, rail, List.mem_append,
     List.mem_singleton, List.mem_map, List.mem_range, mem_zeroBandCells] at hf
   refine ⟨hf _ (Or.inl (Or.inl rfl)), fun i hi ↦ ?_, fun i hi ↦ ?_, fun i hi ↦ ?_,
     fun k hk ↦ ?_⟩
@@ -57,7 +57,7 @@ theorem output_facts (dim W cb flag d z s x : Nat) (h : Layout true dim W cb fla
     ∀ p ∈ state true W cb flag s 0 ((x + s * d) % 2 ^ W) false,
       HoareConstAddCoherent.labOut true 0 W cb flag d z s x p.1 = p.2 := by
   intro p hp
-  simp only [state, tail, flags, if_true, Bool.false_eq_true, if_false, List.append_nil,
+  simp only [state, tail, flags, ite_true, Bool.false_eq_true, ite_false, List.append_nil,
     HoarePrepContracts.readCells, rail, List.mem_append, List.mem_singleton, List.mem_map,
     List.mem_range] at hp
   rcases hp with (rfl | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ <;> dsimp only
@@ -72,7 +72,7 @@ theorem output_no_record (dim W cb flag s x' : Nat) (h : Layout true dim W cb fl
     ∀ p ∈ state true W cb flag s 0 x' false, ¬ (cb ≤ p.1 ∧ p.1 < cb + (W - 1)) := by
   have := h.records_after
   intro p hp
-  simp only [state, tail, flags, if_true, Bool.false_eq_true, if_false, List.append_nil,
+  simp only [state, tail, flags, ite_true, Bool.false_eq_true, ite_false, List.append_nil,
     HoarePrepContracts.readCells, rail, List.mem_append, List.mem_singleton, List.mem_map,
     List.mem_range] at hp
   rcases hp with (rfl | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ <;> dsimp only <;> omega

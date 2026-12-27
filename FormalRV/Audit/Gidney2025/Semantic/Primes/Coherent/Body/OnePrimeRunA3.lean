@@ -78,7 +78,7 @@ theorem run3 (B2 : List Nat) (hB2 : ∀ x ∈ B2, v "cb" ≤ x ∧ x < cb3 v)
       have := wpos_top v (w3v TB v) h R3 _ hm; have := h.res_help; have := h.help_addr
       have := h.addr_top; have := h.acc_res; omega
     unfold oneLab
-    rw [if_neg hn, if_neg (by omega), if_pos ⟨by omega, by omega⟩, if_pos (by omega)]
+    rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
     congr 1
     omega
   have I3 := l3_stage F cc3 (w3v TB v) aenv hv3 ht3 TB hT3 hr3 hrb3 G3 hend3 [] B2 (by simp)

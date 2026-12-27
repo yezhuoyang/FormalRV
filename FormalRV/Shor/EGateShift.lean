@@ -49,33 +49,33 @@ theorem applyNat_shiftEGate (m : Nat) (eg : EGate) :
         = if m ≤ i then Function.update (fun j => f (j + m)) q false (i - m) else f i
       rw [Function.update_apply]
       by_cases h : m ≤ i
-      · rw [if_pos h, Function.update_apply]
+      · rw [ite_eq_left h, Function.update_apply]
         by_cases hi : i = q + m
-        · rw [if_pos hi, if_pos (show i - m = q by omega)]
-        · rw [if_neg hi, if_neg (show i - m ≠ q by omega)]; congr 1; omega
-      · rw [if_neg h, if_neg (show i ≠ q + m by omega)]
+        · rw [ite_eq_left hi, ite_eq_left (show i - m = q by omega)]
+        · rw [ite_eq_right hi, ite_eq_right (show i - m ≠ q by omega)]; congr 1; omega
+      · rw [ite_eq_right h, ite_eq_right (show i ≠ q + m by omega)]
   | seq a b iha ihb =>
       intro f i
       show EGate.applyNat (shiftEGate m b) (EGate.applyNat (shiftEGate m a) f) i
         = if m ≤ i then EGate.applyNat b (EGate.applyNat a (fun j => f (j + m))) (i - m) else f i
       rw [ihb (EGate.applyNat (shiftEGate m a) f) i]
       by_cases h : m ≤ i
-      · rw [if_pos h, if_pos h]
+      · rw [ite_eq_left h, ite_eq_left h]
         have hAB : (fun j => EGate.applyNat (shiftEGate m a) f (j + m))
             = EGate.applyNat a (fun k => f (k + m)) := by
-          funext j; rw [iha f (j + m), if_pos (Nat.le_add_left m j), Nat.add_sub_cancel]
+          funext j; rw [iha f (j + m), ite_eq_left (Nat.le_add_left m j), Nat.add_sub_cancel]
         rw [hAB]
-      · rw [if_neg h, if_neg h, iha f i, if_neg h]
+      · rw [ite_eq_right h, ite_eq_right h, iha f i, ite_eq_right h]
 
 /-- The shifted gate read at a shifted index is the down-shifted action. -/
 theorem applyNat_shiftEGate_at (m : Nat) (eg : EGate) (f : Nat → Bool) (i : Nat) :
     EGate.applyNat (shiftEGate m eg) f (i + m) = EGate.applyNat eg (fun j => f (j + m)) i := by
-  rw [applyNat_shiftEGate m eg f (i + m), if_pos (Nat.le_add_left m i), Nat.add_sub_cancel]
+  rw [applyNat_shiftEGate m eg f (i + m), ite_eq_left (Nat.le_add_left m i), Nat.add_sub_cancel]
 
 /-- **Left frame.**  The `+m`-shifted `EGate` fixes every qubit strictly below `m`. -/
 theorem shiftEGate_frame (m : Nat) (eg : EGate) (f : Nat → Bool) (i : Nat) (hi : i < m) :
     EGate.applyNat (shiftEGate m eg) f i = f i := by
-  rw [applyNat_shiftEGate m eg f i, if_neg (by omega)]
+  rw [applyNat_shiftEGate m eg f i, ite_eq_right (by omega)]
 
 /-- Relabeling preserves the T-count. -/
 theorem tcount_shiftEGate (m : Nat) (eg : EGate) : EGate.tcount (shiftEGate m eg) = EGate.tcount eg := by

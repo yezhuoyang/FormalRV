@@ -166,10 +166,10 @@ theorem leafCopyFrom_avoids (sel : Nat) (word : Nat → Nat) (w q : Nat)
               seq (leafCopyFrom sel word w k) (Gate.CX sel (word k))
             else leafCopyFrom sel word w k)
     by_cases hb : w.testBit k
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       exact ⟨leafCopyFrom_avoids sel word w q hsel k (fun j hj => hq j (Nat.lt_succ_of_lt hj)),
              hsel, hq k (Nat.lt_succ_self k)⟩
-    · rw [if_neg hb]
+    · rw [ite_eq_right hb]
       exact leafCopyFrom_avoids sel word w q hsel k (fun j hj => hq j (Nat.lt_succ_of_lt hj))
 
 /-- **`qromTree` avoids `q`** (bounded ranges).  A wire `q` off every word wire,
@@ -236,28 +236,28 @@ theorem applyNat_avoids_overwriteOn (S : Nat → Prop) [DecidablePred S] :
       ∀ p, ¬ S p → Gate.applyNat G (overwriteOn S f₂ f₁) p = Gate.applyNat G f₁ p := by
   intro G
   induction G with
-  | I => intro f₂ f₁ _ p hp; simp only [Gate.applyNat_I, overwriteOn, if_neg hp]
+  | I => intro f₂ f₁ _ p hp; simp only [Gate.applyNat_I, overwriteOn, ite_eq_right hp]
   | X t =>
     intro f₂ f₁ hav p hp
     simp only [Gate.applyNat_X, update_apply, overwriteOn]
     by_cases hpt : p = t
-    · rw [if_pos hpt, if_pos hpt, if_neg (show ¬ S t from hpt ▸ hp)]
-    · rw [if_neg hpt, if_neg hpt, if_neg hp]
+    · rw [ite_eq_left hpt, ite_eq_left hpt, ite_eq_right (show ¬ S t from hpt ▸ hp)]
+    · rw [ite_eq_right hpt, ite_eq_right hpt, ite_eq_right hp]
   | CX c t =>
     intro f₂ f₁ hav p hp
     simp only [Gate.applyNat_CX, update_apply, overwriteOn]
     have hSc : ¬ S c := fun hSc => (hav c hSc).1 rfl
     by_cases hpt : p = t
-    · rw [if_pos hpt, if_pos hpt, if_neg (show ¬ S t from hpt ▸ hp), if_neg hSc]
-    · rw [if_neg hpt, if_neg hpt, if_neg hp]
+    · rw [ite_eq_left hpt, ite_eq_left hpt, ite_eq_right (show ¬ S t from hpt ▸ hp), ite_eq_right hSc]
+    · rw [ite_eq_right hpt, ite_eq_right hpt, ite_eq_right hp]
   | CCX a b t =>
     intro f₂ f₁ hav p hp
     simp only [Gate.applyNat_CCX, update_apply, overwriteOn]
     have hSa : ¬ S a := fun hSa => (hav a hSa).1 rfl
     have hSb : ¬ S b := fun hSb => (hav b hSb).2.1 rfl
     by_cases hpt : p = t
-    · rw [if_pos hpt, if_pos hpt, if_neg (show ¬ S t from hpt ▸ hp), if_neg hSa, if_neg hSb]
-    · rw [if_neg hpt, if_neg hpt, if_neg hp]
+    · rw [ite_eq_left hpt, ite_eq_left hpt, ite_eq_right (show ¬ S t from hpt ▸ hp), ite_eq_right hSa, ite_eq_right hSb]
+    · rw [ite_eq_right hpt, ite_eq_right hpt, ite_eq_right hp]
   | seq g₁ g₂ ih₁ ih₂ =>
     intro f₂ f₁ hav p hp
     simp only [Gate.applyNat_seq]
@@ -269,8 +269,8 @@ theorem applyNat_avoids_overwriteOn (S : Nat → Prop) [DecidablePred S] :
     set X := Gate.applyNat g₁ (overwriteOn S f₂ f₁) with hXdef
     have hXeq : X = overwriteOn S X f₁' := by
       funext q; by_cases hq : S q
-      · simp only [overwriteOn, if_pos hq]
-      · simp only [overwriteOn, if_neg hq]
+      · simp only [overwriteOn, ite_eq_left hq]
+      · simp only [overwriteOn, ite_eq_right hq]
         rw [hXdef, hf₁']; exact ih₁ f₂ f₁ hg₁ q hq
     calc Gate.applyNat g₂ X p
         = Gate.applyNat g₂ (overwriteOn S X f₁') p := by rw [← hXeq]
@@ -459,8 +459,8 @@ theorem babbushLookupAdd_value_roundtrip
   -- Express g2 as g1 overwritten on the augend set (agrees off it).
   have hg2_ov : g2 = overwriteOn (AugendSet q_start bits) g2 g1 := by
     funext q; by_cases hq : AugendSet q_start bits q
-    · simp only [overwriteOn, if_pos hq]
-    · simp only [overwriteOn, if_neg hq]; exact hg2_off_aug q hq
+    · simp only [overwriteOn, ite_eq_left hq]
+    · simp only [overwriteOn, ite_eq_right hq]; exact hg2_off_aug q hq
   -- reverse(rd) avoids every augend wire.
   have hrrd_avoids_aug : ∀ q, AugendSet q_start bits q → Avoids q (Gate.reverse rd) := by
     intro q hq; obtain ⟨i, hi, rfl⟩ := hq

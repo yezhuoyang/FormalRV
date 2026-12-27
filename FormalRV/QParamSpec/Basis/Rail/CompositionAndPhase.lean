@@ -150,8 +150,8 @@ theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) : setAt f w b = updat
   funext k
   show (if (k == w) = true then b else f k) = (if k = w then b else f k)
   by_cases h : k = w
-  · rw [if_pos h, if_pos (by simp [h])]
-  · rw [if_neg h, if_neg (by simpa using h)]
+  · rw [ite_eq_left h, ite_eq_left (by simp [h])]
+  · rw [ite_eq_right h, ite_eq_right (by simpa using h)]
 
 -- I WROTE A SECOND `writeBits_one` HERE AND DELETED IT: `writeBits_one` ALREADY EXISTS at
 --   Rail:1187, with the same statement AND the same observation in its docstring.  Search the rail
@@ -182,8 +182,8 @@ theorem valN_iteCmp_le (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x
     simp [cmpHolds]
   rw [hstep, hl, hr, hc]
   by_cases h : x ≤ y
-  · rw [if_pos (by simp [h])]; exact hthen h
-  · rw [if_neg (by simp [h])]; exact helse h
+  · rw [ite_eq_left (by simp [h])]; exact hthen h
+  · rw [ite_eq_right (by simp [h])]; exact helse h
 
 /-- The strict-comparison (`.lt`) arm of the calculus, sibling of `valN_iteCmp_le`. -/
 theorem valN_if_lt (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n : Nat)
@@ -197,8 +197,8 @@ theorem valN_if_lt (de : DefEnv) (fuel : Nat) (c : Ctx) (l r a b : SExpr) (x y n
     simp [cmpHolds]
   rw [hc]
   by_cases h : x < y
-  · rw [if_pos (by simp [h])]; exact ha h
-  · rw [if_neg (by simp [h])]; exact hb h
+  · rw [ite_eq_left (by simp [h])]; exact ha h
+  · rw [ite_eq_right (by simp [h])]; exact hb h
 
 theorem update_update (f : BasisFn) (w : Nat) (a b : Bool) :
     update (update f w a) w b = update f w b := by
@@ -225,14 +225,14 @@ def swapAct (A B : Nat) (f : BasisFn) : BasisFn :=
   fun k => if k = A then f B else if k = B then f A else f k
 
 theorem swapAct_at_A (A B : Nat) (f : BasisFn) : swapAct A B f A = f B := by
-  unfold swapAct; rw [if_pos rfl]
+  unfold swapAct; rw [ite_eq_left rfl]
 
 theorem swapAct_at_B (A B : Nat) (f : BasisFn) (h : B ≠ A) : swapAct A B f B = f A := by
-  unfold swapAct; rw [if_neg h, if_pos rfl]
+  unfold swapAct; rw [ite_eq_right h, ite_eq_left rfl]
 
 theorem swapAct_off (A B : Nat) (f : BasisFn) (w : Nat) (h1 : w ≠ A) (h2 : w ≠ B) :
     swapAct A B f w = f w := by
-  unfold swapAct; rw [if_neg h1, if_neg h2]
+  unfold swapAct; rw [ite_eq_right h1, ite_eq_right h2]
 
 /-- the three-CNOT cell IS the swap, on the basis rail. -/
 theorem swapCell_basis (dim A B : Nat) (hAd : A < dim) (hBd : B < dim) (hne : A ≠ B)
@@ -621,8 +621,8 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
       · rw [List.range_succ, List.foldl_append]
         refine FormalRV.QParam.comUnitary_useq hu ?_
         by_cases hb : a.testBit k
-        · simp only [hb, if_pos]; rfl
-        · simp only [hb, Bool.false_eq_true, if_neg, if_false]; rfl
+        · simp only [hb, ite_eq_left]; rfl
+        · simp only [hb, Bool.false_eq_true, ite_eq_right, ite_false]; rfl
       · rw [show uc_eval (UCom.seq u (if a.testBit k then (BaseUCom.CNOT k N : BaseUCom dim)
                 else BaseUCom.SKIP))
               = uc_eval (if a.testBit k then (BaseUCom.CNOT k N : BaseUCom dim)
@@ -633,9 +633,9 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
             = (if a.testBit k && g k then (-1 : ℂ) else 1)
               • FormalRV.QParamSpec.Basis.minusAt dim N g := by
           by_cases hb : a.testBit k
-          · rw [if_pos hb, FormalRV.QParamSpec.Basis.cnot_minusAt dim k N hkd hN hkN g, hb]
+          · rw [ite_eq_left hb, FormalRV.QParamSpec.Basis.cnot_minusAt dim k N hkd hN hkN g, hb]
             simp
-          · rw [if_neg hb, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
+          · rw [ite_eq_right hb, uc_eval_SKIP_eq_one hd, Matrix.one_mul]
             simp [hb]
         rw [hcell, smul_smul, maskParity, sign_xor, mul_comm]
 
@@ -679,12 +679,12 @@ theorem writeBits_range_base (base n v : Nat) :
     have hj : j = base + 1 * (j - base) := by omega
     rw [hj, writeBits_stride_at base 1 v (by omega) n _ (j - base) (by omega)]
     simp only [FormalRV.QParam.Ex1.bandAssign]
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
     congr 1
     omega
   · rw [writeBits_stride_off base 1 v n _ j (fun i hi => by omega)]
     simp only [FormalRV.QParam.Ex1.bandAssign]
-    rw [if_neg h]
+    rw [ite_eq_right h]
 
 /-- **THE PARSED UNIFORM SUPERPOSITION *IS* `Ex1.uniformBand`.**  The Σ counterpart of
     §14b's `toVec_tensor_minus`: one lemma, and the row never writes a `2ⁿ`-term sum itself.

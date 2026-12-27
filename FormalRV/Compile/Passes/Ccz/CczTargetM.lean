@@ -515,16 +515,16 @@ theorem stage_guard {Kb : Kernel (Fin (2 ^ width))} (hKb : Kb.Additive) (env : E
     have hrec : (f i).records = rf i := (hf i hi).2.1
     rw [hrec, hb]
     cases hβi : β i
-    · simp only [Bool.false_eq_true, if_false, relabel_apply, List.map_cons, List.map_nil, hf',
+    · simp only [Bool.false_eq_true, ite_false, relabel_apply, List.map_cons, List.map_nil, hf',
         hβi]
-    · simp only [if_true, hf', hβi]
+    · simp only [ite_true, hf', hβi]
       rw [(hf i hi).eta E]
       erw [hY]
   · obtain ⟨hp1, -⟩ := mem_dep hp
     cases hβp : β p.1
-    · simp only [hf', hβp, Bool.false_eq_true, if_false]
+    · simp only [hf', hβp, Bool.false_eq_true, ite_false]
       exact hf p.1 hp1
-    · simp only [hf', hβp, if_true]
+    · simp only [hf', hβp, ite_true]
       exact ⟨rfl, rfl, rfl, rfl⟩
 
 /-- **A guarded frame stage**: the frame when both bands' parities are set. -/
@@ -550,10 +550,10 @@ theorem stage_gframe (env : Env) (band₁ band₂ : Band)
   have hrec : (f i).records = rf i := (hf i hi).2.1
   rw [hrec, hβ₁ i hi]
   cases hb₁ : β₁ i
-  · simp only [Bool.false_eq_true, if_false, relabel_apply, Bool.false_and]
+  · simp only [Bool.false_eq_true, ite_false, relabel_apply, Bool.false_and]
     rw [(hf i hi).eta E]
     simp [Fusion.frameIf]
-  · simp only [if_true, Bool.true_and]
+  · simp only [ite_true, Bool.true_and]
     rw [(hf i hi).eta E, branch_conj_apply]
     simp only [Config.with_config, Config.with_quantum, Config.with_records, State.config_records]
     have hb := hβ₂ i hi

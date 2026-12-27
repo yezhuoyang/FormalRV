@@ -186,7 +186,7 @@ theorem bandAssign_inj (base n x y : Nat) (hx : x < 2 ^ n) (hy : y < 2 ^ n)
   by_cases hi : i < n
   · have hc := congrFun h (base + i)
     simp only [bandAssign] at hc
-    rw [if_pos (by omega), if_pos (by omega), show base + i - base = i by omega] at hc
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), show base + i - base = i by omega] at hc
     exact hc
   · rw [Nat.testBit_lt_two_pow
         (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num) (by omega))),
@@ -205,7 +205,7 @@ theorem basis_vector_inj (n j k : Nat) (hj : j < n) (h : basis_vector n j = basi
     j = k := by
   by_contra hne
   have hc := congrFun (congrFun h ⟨j, hj⟩) 0
-  rw [basis_vector_apply, basis_vector_apply, if_pos rfl, if_neg hne] at hc
+  rw [basis_vector_apply, basis_vector_apply, ite_eq_left rfl, ite_eq_right hne] at hc
   exact one_ne_zero hc
 
 /-- **THE SUM IS OVER `2^n` DISTINCT BASIS STATES.** Together with the `2^(-n/2)` coefficient this
@@ -224,7 +224,7 @@ theorem f_to_vec_bandAssign_inj (dim base n x y : Nat) (hfit : base + n ≤ dim)
   by_cases hi : i < n
   · have hc := hbits (base + i) (by omega)
     simp only [bandAssign] at hc
-    rw [if_pos (by omega), if_pos (by omega), show base + i - base = i by omega] at hc
+    rw [ite_eq_left (by omega), ite_eq_left (by omega), show base + i - base = i by omega] at hc
     exact hc
   · rw [Nat.testBit_lt_two_pow
         (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by norm_num) (by omega))),
@@ -232,24 +232,24 @@ theorem f_to_vec_bandAssign_inj (dim base n x y : Nat) (hfit : base + n ≤ dim)
         (Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
 theorem bandAssign_zero (base x : Nat) : bandAssign base 0 x = (fun _ => false) := by
-  funext j; simp only [bandAssign]; rw [if_neg]; omega
+  funext j; simp only [bandAssign]; rw [ite_eq_right]; omega
 
 /-- A band assignment is `false` off the band. -/
 theorem bandAssign_off_band_zero (base n y : Nat) :
     ∀ w, ¬ (base ≤ w ∧ w < base + n) → bandAssign base n y w = false := by
   intro w hw
   simp only [bandAssign]
-  rw [if_neg hw]
+  rw [ite_eq_right hw]
 
 /-- On the band, wire `base + i` of a band assignment holds bit `i` of its value. -/
 theorem bandAssign_band_bit (base n y i : Nat) (hi : i < n) :
     bandAssign base n y (base + i) = Nat.testBit y i := by
   simp only [bandAssign]
-  rw [if_pos (by omega), show base + i - base = i by omega]
+  rw [ite_eq_left (by omega), show base + i - base = i by omega]
 
 /-- The wire just above the band is untouched — this is what makes the Hadamard sign `+1`. -/
 theorem bandAssign_at_top (base n x : Nat) : bandAssign base n x (base + n) = false := by
-  simp only [bandAssign]; rw [if_neg]; omega
+  simp only [bandAssign]; rw [ite_eq_right]; omega
 
 theorem bandAssign_snoc_false (base n x : Nat) (hx : x < 2 ^ n) :
     update (bandAssign base n x) (base + n) false = bandAssign base (n + 1) x := by
@@ -258,13 +258,13 @@ theorem bandAssign_snoc_false (base n x : Nat) (hx : x < 2 ^ n) :
   · subst hj
     rw [update_eq]
     simp only [bandAssign]
-    rw [if_pos (by omega), show base + n - base = n by omega]
+    rw [ite_eq_left (by omega), show base + n - base = n by omega]
     exact (Nat.testBit_lt_two_pow hx).symm
   · rw [update_neq _ _ _ _ hj]
     simp only [bandAssign]
     by_cases hb : base ≤ j ∧ j < base + n
-    · rw [if_pos hb, if_pos (by omega)]
-    · rw [if_neg hb, if_neg (by omega)]
+    · rw [ite_eq_left hb, ite_eq_left (by omega)]
+    · rw [ite_eq_right hb, ite_eq_right (by omega)]
 
 theorem bandAssign_snoc_true (base n x : Nat) (hx : x < 2 ^ n) :
     update (bandAssign base n x) (base + n) true = bandAssign base (n + 1) (2 ^ n + x) := by
@@ -273,15 +273,15 @@ theorem bandAssign_snoc_true (base n x : Nat) (hx : x < 2 ^ n) :
   · subst hj
     rw [update_eq]
     simp only [bandAssign]
-    rw [if_pos (by omega), show base + n - base = n by omega,
+    rw [ite_eq_left (by omega), show base + n - base = n by omega,
       Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hx]
     rfl
   · rw [update_neq _ _ _ _ hj]
     simp only [bandAssign]
     by_cases hb : base ≤ j ∧ j < base + n
-    · rw [if_pos hb, if_pos (by omega),
+    · rw [ite_eq_left hb, ite_eq_left (by omega),
         Nat.testBit_two_pow_add_gt (by omega : j - base < n)]
-    · rw [if_neg hb, if_neg (by omega)]
+    · rw [ite_eq_right hb, ite_eq_right (by omega)]
 
 /-! ### The band's unitary -/
 
@@ -376,12 +376,12 @@ theorem bandAssign_eq_bandAssignW (base : Nat) :
       · subst hj
         rw [update_eq]
         simp only [bandAssign]
-        rw [if_pos (by omega), show base + k - base = k from by omega]
+        rw [ite_eq_left (by omega), show base + k - base = k from by omega]
       · rw [update_neq _ _ _ _ hj]
         simp only [bandAssign]
         by_cases hb : base ≤ j ∧ j < base + k
-        · rw [if_pos (by omega), if_pos hb]
-        · rw [if_neg (by omega), if_neg hb]
+        · rw [ite_eq_left (by omega), ite_eq_left hb]
+        · rw [ite_eq_right (by omega), ite_eq_right hb]
 
 theorem bandMat_eq_bandMatW (dim base : Nat) :
     ∀ n, bandMat dim base n = Ex1W.bandMatW dim (fun i => base + i) n := by

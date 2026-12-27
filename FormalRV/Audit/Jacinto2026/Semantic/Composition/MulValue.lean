@@ -29,11 +29,11 @@ theorem jc_addr_word (eB E sB Du : Nat) (F : Nat → Bool) :
       bitWord (fun i ↦ F (eB + i)) E + 2 ^ E * bitWord (fun i ↦ F (sB + i)) (Du + 1) := by
   unfold splitAddr
   rw [addrOf_add, addrOf_wire_congr (jcAw eB E sB) (aw' := (eB + ·)) E
-      (fun i hi ↦ by unfold jcAw; rw [if_pos hi]),
+      (fun i hi ↦ by unfold jcAw; rw [ite_eq_left hi]),
     addrOf_wire_congr (fun i ↦ jcAw eB E sB (E + i)) (aw' := (sB + ·)) Du
       (fun i hi ↦ by
         show F (jcAw eB E sB (E + i)) = F (sB + i)
-        unfold jcAw; rw [if_neg (by omega), Nat.add_sub_cancel_left]),
+        unfold jcAw; rw [ite_eq_right (by omega), Nat.add_sub_cancel_left]),
     addrOf_eq_bitWord, addrOf_eq_bitWord, bitWord_succ, pow_add]
   by_cases h : F (sB + Du) <;> simp [h]; ring
 

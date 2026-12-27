@@ -75,7 +75,7 @@ theorem lookup_cells (v : String → Nat) (h : Layout v) (fresh : Bool) (a b : N
     rw [hb j (List.mem_range.mp hj)]
   cases fresh <;>
     simp only [HoareLookupCells.cells, HoareLookupContract.owned, Bool.false_eq_true,
-      if_false, if_true, List.map_append, List.append_nil, records]
+      ite_false, ite_true, List.map_append, List.append_nil, records]
   all_goals simp only [show lookupValues v "addrBase" = v "addrBase" from rfl,
     show lookupValues v "a" = 2 * v "w3" from rfl,
     show lookupValues v "posBase" = v "resBase" + 1 from rfl,

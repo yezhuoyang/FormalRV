@@ -61,8 +61,8 @@ theorem vr_ne (k t : Nat) (s : String)
       "recTop"]) : L.vr R k t s = L.v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := h
-  simp only [vr, Symbolic.Env.update, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-    if_neg h7, if_neg h8, if_neg h9]
+  simp only [vr, Symbolic.Env.update, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+    ite_eq_right h7, ite_eq_right h8, ite_eq_right h9]
 
 @[simp] theorem vr_dlog (k t : Nat) : L.vr R k t "dlogBase" = L.dl k := by simp [vr, Symbolic.Env.update]
 @[simp] theorem vr_res (k t : Nat) : L.vr R k t "resBase" = R.re k := by simp [vr, Symbolic.Env.update]
@@ -131,13 +131,13 @@ variable (L : LaneSys) (LG : LaneGeo L) (tanf : Nat → Nat)
 theorem mlab_exp (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Nat) (q : Nat)
     (h : L.Exp q) : L.mlab tanf sp x0 y jv none q = y.testBit (q - L.v "expBase") := by
   unfold LaneSys.Exp at h
-  unfold LaneSys.mlab; rw [if_pos h]
+  unfold LaneSys.mlab; rw [ite_eq_left h]
 
 /-- the master label on wires of no lane, off the exponent register -/
 theorem mlab_none (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Nat) (q : Nat)
     (he : ¬ L.Exp q) (ho : L.own q = none) : L.mlab tanf sp x0 y jv none q = sp q := by
   unfold LaneSys.Exp at he
-  unfold LaneSys.mlab; rw [if_neg he, ho]
+  unfold LaneSys.mlab; rw [ite_eq_right he, ho]
 
 include LG in
 /-- the master label on lane `k`'s dlog wires -/
@@ -151,9 +151,9 @@ theorem mlab_dlog (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : Nat →
   have ho : L.own q = some k := (LG.own_some q k).mpr ⟨hk, hr⟩
   unfold LaneSys.Exp at he
   unfold LaneSys.mlab LaneSys.laneLab lab
-  rw [if_neg he, ho]
+  rw [ite_eq_right he, ho]
   simp only [L.vk_exp, L.vk_m, L.vk_dlog, L.vk_D]
-  rw [if_neg he, if_pos h]
+  rw [ite_eq_right he, ite_eq_left h]
 
 include LG in
 /-- the master label on a lane's wires off its dlog rails: clean -/
@@ -164,22 +164,22 @@ theorem mlab_lane_clean (sp : Nat → Bool) (x0 : Nat → Nat) (y : Nat) (jv : N
   have he := LG.exp_off k q hk hr
   unfold LaneSys.Exp at he
   unfold LaneSys.mlab LaneSys.laneLab lab
-  rw [if_neg he, ho]
+  rw [ite_eq_right he, ho]
   simp only [L.vk_exp, L.vk_m, L.vk_dlog, L.vk_D, L.vk_addr, L.vk_pp, L.vk_cb, L.vk_w1,
     L.vk_W1, L.stride_vk]
-  rw [if_neg he, if_neg hd]
+  rw [ite_eq_right he, ite_eq_right hd]
   unfold LaneSys.Reg at hr
   rcases hr with h | h | h | h
   · exact absurd h hd
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
   · by_cases h' : L.ad k ≤ q ∧ q < L.ad k + L.v "w1"
-    · rw [if_pos h']
-    · rw [if_neg h', if_pos h]
+    · rw [ite_eq_left h']
+    · rw [ite_eq_right h', ite_eq_left h]
   · by_cases h' : L.ad k ≤ q ∧ q < L.ad k + L.v "w1"
-    · rw [if_pos h']
+    · rw [ite_eq_left h']
     · by_cases h'' : L.pp k ≤ q ∧ q < L.pp k + 2 ^ L.v "w1"
-      · rw [if_neg h', if_pos h'']
-      · rw [if_neg h', if_neg h'', if_pos h]
+      · rw [ite_eq_right h', ite_eq_left h'']
+      · rw [ite_eq_right h', ite_eq_right h'', ite_eq_left h]
 
 end Reads
 
@@ -197,7 +197,7 @@ theorem mlab_acc_off (z e e' : Nat) (x0 : Nat → Nat) (y : Nat) (jv : Nat → N
   split_ifs with hx
   · rfl
   · cases ho : L.own q with
-    | none => unfold LaneSys.spE; rw [if_neg h1, if_neg h1]
+    | none => unfold LaneSys.spE; rw [ite_eq_right h1, ite_eq_right h1]
     | some k' =>
       simp only [LaneSys.laneLab]
       exact lab_on L tanf k' _ _ (x0 k') y (jv k') q (Or.inl ((LG.own_some q k').mp ho).2)
@@ -222,7 +222,7 @@ theorem mlab_rec_clean (z e : Nat) (x0 : Nat → Nat) (y : Nat) (jv : Nat → Na
     unfold LaneSys.Exp; omega
   rw [mlab_none L tanf _ x0 y jv q he ho]
   unfold LaneSys.spE
-  rw [if_neg (by omega), if_pos (Or.inr (Or.inr (Or.inr h)))]
+  rw [ite_eq_right (by omega), ite_eq_left (Or.inr (Or.inr (Or.inr h)))]
 
 include LG RG in
 /-- at lane `k`'s rest, the one-prime label at `vr k t` read over the master label's own bits,
@@ -254,59 +254,59 @@ theorem oneLab_mlab (k : Nat) (hk : k < L.K) (z y e e' d : Nat) (x0 : Nat → Na
     | none =>
       rw [mlab_none L tanf _ x0 y jv q he ho]
       unfold LaneSys.spE
-      rw [if_neg (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 * (L.v "f" + 2)) by omega),
-        if_pos (Or.inr (Or.inl h))]
+      rw [ite_eq_right (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 * (L.v "f" + 2)) by omega),
+        ite_eq_left (Or.inr (Or.inl h))]
     | some k' =>
       obtain ⟨hk', -⟩ := (LG.own_some q k').mp ho
       have := RG.dl_in k' hk'
       exact mlab_lane_clean L LG tanf _ x0 y jv k' q ho (by omega)
   unfold oneLab
-  rw [if_neg List.not_mem_nil]
+  rw [ite_eq_right List.not_mem_nil]
   simp only [L.vr_dlog, L.vr_res, L.vr_help, L.vr_i, L.vr_cb, L.vr_recTop, L.pW_vr, L.rb_vr]
   simp (disch := decide) only [L.vr_ne]
   by_cases h1 : L.v "expBase" ≤ q ∧ q < L.v "expBase" + L.v "m"
   · -- the exponent
-    rw [if_pos h1]; exact (mlab_exp L tanf _ x0 y jv q h1).symm
-  rw [if_neg h1]
+    rw [ite_eq_left h1]; exact (mlab_exp L tanf _ x0 y jv q h1).symm
+  rw [ite_eq_right h1]
   by_cases h2 : L.dl k ≤ q ∧ q < L.dl k + 3 * (L.v "D" + 2)
   · -- lane `k`'s dlog band
-    rw [if_pos h2]
+    rw [ite_eq_left h2]
     by_cases hq3 : q < L.dl k + 3 * L.v "D"
     · rw [mlab_dlog L LG tanf _ x0 y jv k q hk ⟨h2.1, hq3⟩, hd]
     · have ho := RG.pad_none k hk q (by omega) h2.2
       have he : ¬ L.Exp q := by unfold LaneSys.Exp; omega
       rw [mlab_none L tanf _ x0 y jv q he ho]
       unfold LaneSys.spE
-      rw [if_neg (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 * (L.v "f" + 2)) by omega),
-        if_pos (Or.inl ⟨by omega, by omega⟩)]
+      rw [ite_eq_right (show ¬ (L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 * (L.v "f" + 2)) by omega),
+        ite_eq_left (Or.inl ⟨by omega, by omega⟩)]
       split_ifs
       · exact Nat.testBit_lt_two_pow
           (lt_of_lt_of_le hdD (Nat.pow_le_pow_right (by norm_num) (by omega)))
       · rfl
-  rw [if_neg h2]
+  rw [ite_eq_right h2]
   by_cases h3 : L.v "accBase" ≤ q ∧ q < L.v "accBase" + 3 * (L.v "f" + 2)
   · -- the accumulator
-    rw [if_pos h3]
+    rw [ite_eq_left h3]
     have ho := RG.acc_none q h3.1 h3.2
     have he : ¬ L.Exp q := by unfold LaneSys.Exp; omega
     rw [mlab_none L tanf _ x0 y jv q he ho]
-    unfold LaneSys.spE; rw [if_pos h3]
-  rw [if_neg h3]
+    unfold LaneSys.spE; rw [ite_eq_left h3]
+  rw [ite_eq_right h3]
   by_cases h4 : R.re k ≤ q ∧ q < R.hb k
   · -- lane `k`'s residue band
-    rw [if_pos h4, harea ⟨by omega, by omega⟩]; split_ifs <;> simp
-  rw [if_neg h4]
+    rw [ite_eq_left h4, harea ⟨by omega, by omega⟩]; split_ifs <;> simp
+  rw [ite_eq_right h4]
   by_cases h5 : R.hb k ≤ q ∧ q < L.v "top"
-  · rw [if_pos h5]; exact (harea ⟨by omega, by omega⟩).symm
-  rw [if_neg h5]
+  · rw [ite_eq_left h5]; exact (harea ⟨by omega, by omega⟩).symm
+  rw [ite_eq_right h5]
   by_cases h6 : R.sl k t ≤ q ∧ q < R.sl k t + (L.v "P" - (k * R.Lp + t)) * pW L.v
-  · rw [if_pos h6]
+  · rw [ite_eq_left h6]
     exact (mlab_rec_clean L LG R t RG tanf z e' x0 y jv q ⟨by omega, by omega⟩).symm
-  rw [if_neg h6]
+  rw [ite_eq_right h6]
   by_cases h7 : R.rb3 + (k * R.Lp + t) * rs L.v ≤ q ∧ q < R.rb3 + (k * R.Lp + t + 1) * rs L.v
-  · rw [if_pos h7]
+  · rw [ite_eq_left h7]
     exact (mlab_rec_clean L LG R t RG tanf z e' x0 y jv q ⟨by omega, by omega⟩).symm
-  rw [if_neg h7]
+  rw [ite_eq_right h7]
   -- elsewhere: the label's own bit
   rw [testBit_bitWord _ _ _ hq]
   exact mlab_acc_off L LG tanf z e e' x0 y jv q h3
@@ -332,7 +332,7 @@ theorem words_mlab (k : Nat) (hk : k < L.K) (z y e : Nat) (x0 : Nat → Nat) (jv
     have hx : ¬ L.Exp (L.v "accBase" + 1 + 3 * c) := by unfold LaneSys.Exp; omega
     rw [mlab_none L tanf _ x0 y jv _ hx (RG.acc_none _ h3.1 h3.2)]
     unfold LaneSys.spE
-    rw [if_pos h3, if_pos (show (L.v "accBase" + 1 + 3 * c - L.v "accBase") % 3 = 1 ∧
+    rw [ite_eq_left h3, ite_eq_left (show (L.v "accBase" + 1 + 3 * c - L.v "accBase") % 3 = 1 ∧
       (L.v "accBase" + 1 + 3 * c - L.v "accBase") / 3 < L.v "f" + 1 by omega)]
     congr 1; omega
   rw [FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun c ↦ y.testBit c) _ hY,

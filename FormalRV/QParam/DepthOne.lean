@@ -72,10 +72,10 @@ theorem stepAll_eq (ready : Nat → Nat) (d : Nat) (s : List Nat) :
       = readyAfter ready s := by
     funext q
     by_cases hq : q ∈ s
-    · rw [if_pos (by simpa using hq)]
-      rw [readyAfter, if_pos hq, tickOf]
-    · rw [if_neg (by simpa using hq)]
-      rw [readyAfter, if_neg hq]
+    · rw [ite_eq_left (by simpa using hq)]
+      rw [readyAfter, ite_eq_left hq, tickOf]
+    · rw [ite_eq_right (by simpa using hq)]
+      rw [readyAfter, ite_eq_right hq]
   show FormalRV.QParam.ExH.Sched.mk _ _ = _
   rw [hf]
   rfl
@@ -400,7 +400,7 @@ theorem stepSched_ripple_toff (bound T : Nat) (p : Option (List Nat)) (st : Sche
   · have hif : ¬ (T + 1 ≤ st.counts.size) := by omega
     show (if T + 1 ≤ st.counts.size then st.counts.modify (T + 1 - 1) (· + 1)
             else st.counts.push 1).toList = _
-    rw [if_neg hif, Array.toList_push, hcnt, ← List.replicate_succ']
+    rw [ite_eq_right hif, Array.toList_push, hcnt, ← List.replicate_succ']
   · intro l hl q hq hqb
     obtain rfl : s = l := Option.some_inj.mp hl
     exact foldl_modify_mem _ s st.ready q hq (by rw [hsz]; exact hqb)

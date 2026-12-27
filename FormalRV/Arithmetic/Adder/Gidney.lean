@@ -174,17 +174,17 @@ theorem gidney_target_val_testBit (n : Nat) (h : Nat → Bool) (i : Nat) (hi : i
       · subst hi_eq
         unfold gidney_target_val
         by_cases hv : h (target_idx i)
-        · rw [if_pos hv, Nat.add_comm, Nat.testBit_two_pow_add_eq,
+        · rw [ite_eq_left hv, Nat.add_comm, Nat.testBit_two_pow_add_eq,
               Nat.testBit_lt_two_pow hTm_lt, hv]; rfl
-        · rw [if_neg hv, Nat.add_zero, Nat.testBit_lt_two_pow hTm_lt]
+        · rw [ite_eq_right hv, Nat.add_zero, Nat.testBit_lt_two_pow hTm_lt]
           cases hh : h (target_idx i)
           · rfl
           · exact absurd hh hv
       · have hi_lt : i < m := by omega
         unfold gidney_target_val
         by_cases hv : h (target_idx m)
-        · rw [if_pos hv, Nat.add_comm, Nat.testBit_two_pow_add_gt hi_lt, ih i hi_lt]
-        · rw [if_neg hv, Nat.add_zero, ih i hi_lt]
+        · rw [ite_eq_left hv, Nat.add_comm, Nat.testBit_two_pow_add_gt hi_lt, ih i hi_lt]
+        · rw [ite_eq_right hv, Nat.add_zero, ih i hi_lt]
 
 /-- Each read bit `i < n` of `gidney_read_val n h` reads back the state bit at
 `read_idx i = 3i`. -/
@@ -198,17 +198,17 @@ theorem gidney_read_val_testBit (n : Nat) (h : Nat → Bool) (i : Nat) (hi : i <
       · subst hi_eq
         unfold gidney_read_val
         by_cases hv : h (read_idx i)
-        · rw [if_pos hv, Nat.add_comm, Nat.testBit_two_pow_add_eq,
+        · rw [ite_eq_left hv, Nat.add_comm, Nat.testBit_two_pow_add_eq,
               Nat.testBit_lt_two_pow hRm_lt, hv]; rfl
-        · rw [if_neg hv, Nat.add_zero, Nat.testBit_lt_two_pow hRm_lt]
+        · rw [ite_eq_right hv, Nat.add_zero, Nat.testBit_lt_two_pow hRm_lt]
           cases hh : h (read_idx i)
           · rfl
           · exact absurd hh hv
       · have hi_lt : i < m := by omega
         unfold gidney_read_val
         by_cases hv : h (read_idx m)
-        · rw [if_pos hv, Nat.add_comm, Nat.testBit_two_pow_add_gt hi_lt, ih i hi_lt]
-        · rw [if_neg hv, Nat.add_zero, ih i hi_lt]
+        · rw [ite_eq_left hv, Nat.add_comm, Nat.testBit_two_pow_add_gt hi_lt, ih i hi_lt]
+        · rw [ite_eq_right hv, Nat.add_zero, ih i hi_lt]
 
 /-! ## Tight WellTyped: the patched Gidney adder fits in `3*bits` qubits.
 

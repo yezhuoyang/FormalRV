@@ -43,13 +43,13 @@ theorem eproj_mul_eproj (hP : P * P = 1) (b b' : Bool) :
 
 theorem eproj_sum (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     eproj P true + eproj P false = 1 := by
-  simp only [eproj, if_true, Bool.false_eq_true, if_false]
+  simp only [eproj, ite_true, Bool.false_eq_true, ite_false]
   rw [add_comm]; exact eigP_add_eigM
 
 theorem eproj_comm (h : Q * P = P * Q) (b b' : Bool) :
     eproj Q b' * eproj P b = eproj P b * eproj Q b' := by
   cases b <;> cases b' <;>
-    simp only [eproj, eigP, eigM, Bool.false_eq_true, if_false, if_true, Matrix.smul_mul,
+    simp only [eproj, eigP, eigM, Bool.false_eq_true, ite_false, ite_true, Matrix.smul_mul,
       Matrix.mul_smul, Matrix.add_mul, Matrix.mul_add, Matrix.sub_mul, Matrix.mul_sub,
       Matrix.one_mul, Matrix.mul_one, h] <;> module
 
@@ -106,7 +106,7 @@ theorem diag3_mul (h : Tri A B C) (f g : Bool → Bool → Bool → ℂ) :
   simp only [diag3, Fintype.sum_bool, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul,
     Matrix.mul_smul, E3_mul h, smul_smul]
   simp only [Bool.true_eq_false, Bool.false_eq_true, and_self, and_false, false_and, and_true,
-    true_and, if_true, if_false, smul_zero, add_zero, zero_add]
+    true_and, ite_true, ite_false, smul_zero, add_zero, zero_add]
   module
 
 theorem diag3_add (f g : Bool → Bool → Bool → ℂ) :
@@ -187,19 +187,19 @@ def sgn (b : Bool) : ℂ := if b then -1 else 1
 theorem A_diag3 : A = diag3 A B C (fun a _ _ ↦ sgn a) := by
   conv_lhs => rw [← eigP_sub_eigM (P := A)]
   rw [diag3_a, eproj_true_eq, eproj_false_eq]
-  simp only [sgn, if_true, Bool.false_eq_true, if_false, one_smul, neg_smul]
+  simp only [sgn, ite_true, Bool.false_eq_true, ite_false, one_smul, neg_smul]
   abel
 
 theorem B_diag3 (h : Tri A B C) : B = diag3 A B C (fun _ b _ ↦ sgn b) := by
   conv_lhs => rw [← eigP_sub_eigM (P := B)]
   rw [diag3_b h, eproj_true_eq, eproj_false_eq]
-  simp only [sgn, if_true, Bool.false_eq_true, if_false, one_smul, neg_smul]
+  simp only [sgn, ite_true, Bool.false_eq_true, ite_false, one_smul, neg_smul]
   abel
 
 theorem C_diag3 (h : Tri A B C) : C = diag3 A B C (fun _ _ c ↦ sgn c) := by
   conv_lhs => rw [← eigP_sub_eigM (P := C)]
   rw [diag3_c h, eproj_true_eq, eproj_false_eq]
-  simp only [sgn, if_true, Bool.false_eq_true, if_false, one_smul, neg_smul]
+  simp only [sgn, ite_true, Bool.false_eq_true, ite_false, one_smul, neg_smul]
   abel
 
 theorem diag3_sub (f g : Bool → Bool → Bool → ℂ) :
@@ -347,7 +347,7 @@ theorem tinject_op (hP : P * P = 1) (hPy : OffWire n y P) (a b : Bool) :
   have hω : ω * star ω = 1 := by
     rw [star_ω, ← pow_succ']; exact ω_pow_eight
   cases a <;> cases b <;>
-    simp only [tAmp, tPhase, if_true, if_false, Bool.false_eq_true, smul_add, smul_smul] <;>
+    simp only [tAmp, tPhase, ite_true, ite_false, Bool.false_eq_true, smul_add, smul_smul] <;>
     congr 2 <;> ring_nf <;> simp [hω, show ω * (starRingEnd ℂ) ω = 1 from hω]
 
 theorem ket_tState (c : Fin 2) :
@@ -507,8 +507,8 @@ theorem copy_readout (hP : P * P = 1) (hPy : OffWire n y P) (m s : Bool) :
   congr 1
   have hsP : (if s then P else 1) = eigP P + (if s then -1 else 1 : ℂ) • eigM P := by
     cases s
-    · simp only [Bool.false_eq_true, if_false, one_smul, eigP_add_eigM]
-    · simp only [if_true, neg_one_smul, ← sub_eq_add_neg, eigP_sub_eigM]
+    · simp only [Bool.false_eq_true, ite_false, one_smul, eigP_add_eigM]
+    · simp only [ite_true, neg_one_smul, ← sub_eq_add_neg, eigP_sub_eigM]
   rw [hsP, smul_add, smul_smul]
   cases m <;> cases s <;> norm_num
 
@@ -533,7 +533,7 @@ theorem wireOp_diagonal (w : Fin n) (d : Fin 2 → ℂ) :
   simp only [wireOp, Matrix.diagonal_apply]
   by_cases hij : i = j
   · subst hij; simp
-  · rw [if_neg hij]
+  · rw [ite_eq_right hij]
     split_ifs with h1 h2
     · exact absurd (bits.injective (funext fun v ↦ by
         by_cases hv : v = w
@@ -576,7 +576,7 @@ theorem eigP_diagonal (f : Fin (2 ^ n) → ℂ) :
 theorem eproj_diagonal (p : Fin (2 ^ n) → Bool) (a : Bool) :
     eproj (Matrix.diagonal fun i ↦ sgn (p i)) a =
       Matrix.diagonal (fun i ↦ if p i = a then 1 else 0) := by
-  cases a <;> simp only [eproj, Bool.false_eq_true, if_false, if_true, eigM_diagonal,
+  cases a <;> simp only [eproj, Bool.false_eq_true, ite_false, ite_true, eigM_diagonal,
     eigP_diagonal] <;> congr 1 <;> funext i <;> cases p i <;> simp [sgn] <;> norm_num
 
 /-- A `diag3` of three diagonal involutions is diagonal. -/
@@ -802,9 +802,9 @@ theorem zIf_diag3 {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c
     zIf c s = diag3 (zW a) (zW b) (zW c) (fun _ _ r ↦ if s then sgn r else 1) := by
   have h := zW_tri hab hac hbc
   cases s
-  · simp only [zIf, Bool.false_eq_true, if_false]
+  · simp only [zIf, Bool.false_eq_true, ite_false]
     exact ⟨(diag3_one h).symm, (diag3_one h).symm, (diag3_one h).symm⟩
-  · simp only [zIf, if_true]
+  · simp only [zIf, ite_true]
     exact ⟨A_diag3, B_diag3 h, C_diag3 h⟩
 
 /-- **The `CCZ` teleportation, before the fix-ups**: the delivery of `|CCZ⟩` on `x y z`, the
@@ -922,7 +922,7 @@ theorem fixups_shift (h : Tri A B C) (ma mb mc : Bool) :
   have ite3 : ∀ (c : Bool) (f : Bool → Bool → Bool → ℂ),
       (if c then diag3 A B C f else 1) = diag3 A B C (fun p q r ↦ if c then f p q r else 1) := by
     intro c f; cases c
-    · simp only [Bool.false_eq_true, if_false]; exact h1.symm
+    · simp only [Bool.false_eq_true, ite_false]; exact h1.symm
     · simp
   have hA' : (if mb && mc then A else 1) =
       diag3 A B C (fun p q r ↦ if mb && mc then sgn p else 1) := by

@@ -126,7 +126,7 @@ theorem trace_word_pair (dim : Nat) {x y : Nat} (hx : x < 2 ^ dim) (hy : y < 2 ^
   rw [Matrix.trace_mul_comm, word_inner dim hy hx]
   by_cases h : x = y
   · subst h; simp
-  · rw [if_neg (Ne.symm h), if_neg h]; simp
+  · rw [ite_eq_right (Ne.symm h), ite_eq_right h]; simp
 
 theorem wordKet_outer_sum (dim : Nat) (u : Nat → Nat) (β : Nat → ℂ) :
     wordKet dim u β * (wordKet dim u β)ᴴ =
@@ -162,8 +162,8 @@ theorem trace_wordKet_congr (dim : Nat) (u v : Nat → Nat) (β : Nat → ℂ)
   refine Finset.sum_congr rfl (fun z hz ↦ Finset.sum_congr rfl (fun z' hz' ↦ ?_))
   have hzz := h z z' (Finset.mem_range.mp hz) (Finset.mem_range.mp hz')
   by_cases hc : u z = u z'
-  · rw [if_pos hc, if_pos (hzz.mp hc)]
-  · rw [if_neg hc, if_neg (fun h' ↦ hc (hzz.mpr h'))]
+  · rw [ite_eq_left hc, ite_eq_left (hzz.mp hc)]
+  · rw [ite_eq_right hc, ite_eq_right (fun h' ↦ hc (hzz.mpr h'))]
 
 /-- a command's action on a superposition, from its action on word pairs -/
 theorem c_eval_wordKet_of_pairs {dim : Nat} (C : BaseCom dim) (p o : Nat → Nat)
@@ -214,7 +214,7 @@ theorem eq_of_clrN {R : List Nat} {a b : Nat} (hR : ∀ w ∈ R, a.testBit w = b
   by_cases hw : w ∈ R
   · exact hR w hw
   · have := congrArg (fun x ↦ x.testBit w) h
-    simpa only [testBit_clrN, if_neg hw] using this
+    simpa only [testBit_clrN, ite_eq_right hw] using this
 
 open Classical in
 /-- a measuring row whose output map is injective on its admitted words, and keeps a wire
@@ -244,27 +244,27 @@ theorem MargAction.bornWeight {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat
     rw [hinp _ hx hij.1, hinp _ hx' hij.2] at h1
     rw [h1, forgetRest_word_pair dim R hR, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul,
       trace_proj_word_pair dim q hqd _ (clrN_lt R (hg _ hx hij.1)) (clrN_lt R (hg _ hx' hij.2)),
-      trace_proj_word_pair dim q hqd _ hx hx', testBit_clrN, if_neg (fun h ↦ hqR q h rfl),
+      trace_proj_word_pair dim q hqd _ hx hx', testBit_clrN, ite_eq_right (fun h ↦ hqR q h rfl),
       hkeep _ hx hij.1]
     by_cases hxx : bitWord (labelOf dim i) dim = bitWord (labelOf dim j) dim
     · rw [← hxx]
       simp
     · have hne : ¬ (bitWord (labelOf dim i) dim = bitWord (labelOf dim j) dim ∧
           (bitWord (labelOf dim i) dim).testBit q = v.testBit 0) := fun h ↦ hxx h.1
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       by_cases hag : ∀ w ∈ R, (g (bitWord (labelOf dim i) dim)).testBit w =
           (g (bitWord (labelOf dim j) dim)).testBit w
       · have hne2 : ¬ (clrN R (g (bitWord (labelOf dim i) dim)) =
             clrN R (g (bitWord (labelOf dim j) dim)) ∧
             (bitWord (labelOf dim i) dim).testBit q = v.testBit 0) :=
           fun h ↦ hxx (hinj _ _ hx hx' hij.1 hij.2 (eq_of_clrN hag h.1))
-        rw [if_pos hag, if_neg hne2, mul_zero]
-      · rw [if_neg hag, zero_mul]
+        rw [ite_eq_left hag, ite_eq_right hne2, mul_zero]
+      · rw [ite_eq_right hag, zero_mul]
   · have h0 : (if adm (bitWord (labelOf dim i) dim) then (1 : ℂ) else 0) *
         star (if adm (bitWord (labelOf dim j) dim) then (1 : ℂ) else 0) = 0 := by
       rcases not_and_or.mp hij with h | h
-      · rw [if_neg h, zero_mul]
-      · rw [if_neg h, star_zero, mul_zero]
+      · rw [ite_eq_right h, zero_mul]
+      · rw [ite_eq_right h, star_zero, mul_zero]
     simp only [h0, mul_zero, zero_mul]
 
 #verify_clean MargAction.bornWeight

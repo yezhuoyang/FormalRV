@@ -43,7 +43,7 @@ theorem σi_eq_Iₙ_two : σi = Iₙ 2 := by
 theorem pad_u_id {dim n : Nat} (h : n < dim) :
     pad_u dim n σi = (1 : Square dim) := by
   unfold pad_u
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   rw [σi_eq_Iₙ_two]
   -- Goal: reindex e e ((Iₙ (2^n) ⊗ₖ Iₙ 2) ⊗ₖ Iₙ (2^(dim-n-1))) = 1
   -- First, Iₙ(2^n) ⊗ₖ Iₙ 2 = 1 : Matrix (Fin (2^n) × Fin 2) ...
@@ -80,7 +80,7 @@ theorem pad_u_one {dim n : Nat} (h : n < dim) :
 theorem pad_u_dim_eq_one (M : Matrix (Fin 2) (Fin 2) ℂ) :
     pad_u 1 0 M = M := by
   unfold pad_u
-  simp only [dif_pos (Nat.zero_lt_one)]
+  simp only [dite_eq_left (Nat.zero_lt_one)]
   ext i j
   show (Matrix.reindex _ _ ((Iₙ (2^0) ⊗ₖ M) ⊗ₖ Iₙ (2^(1-0-1)))) i j = M i j
   simp [Iₙ, Matrix.reindex_apply, Matrix.submatrix_apply,

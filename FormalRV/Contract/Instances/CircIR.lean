@@ -360,25 +360,25 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       simp only [Circ.wires, List.mem_cons, List.not_mem_nil, or_false] at hp
       refine ⟨?_, rfl⟩
       show (if p = q.eval env aenv then _ else s.1 p) = s.1 p
-      rw [if_neg hp]
+      rw [ite_eq_right hp]
   | CX a b =>
       intro _ env aenv s p hp
       simp only [Circ.wires, List.mem_cons, List.not_mem_nil, or_false, not_or] at hp
       refine ⟨?_, rfl⟩
       show (if p = b.eval env aenv then _ else s.1 p) = s.1 p
-      rw [if_neg hp.2]
+      rw [ite_eq_right hp.2]
   | CCX a b c =>
       intro _ env aenv s p hp
       simp only [Circ.wires, List.mem_cons, List.not_mem_nil, or_false, not_or] at hp
       refine ⟨?_, rfl⟩
       show (if p = c.eval env aenv then _ else s.1 p) = s.1 p
-      rw [if_neg hp.2.2]
+      rw [ite_eq_right hp.2.2]
   | measure q c =>
       intro _ env aenv s p hp
       simp only [Circ.wires, List.mem_cons, List.not_mem_nil, or_false, not_or] at hp
       refine ⟨rfl, ?_⟩
       show (if p = c.eval env aenv then _ else s.2 p) = s.2 p
-      rw [if_neg hp.2]
+      rw [ite_eq_right hp.2]
   | cif c b ih =>
       intro he env aenv s p hp
       simp only [Circ.wires, List.mem_cons, not_or] at hp
@@ -406,8 +406,8 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
           = if pr.eval env aenv then a.wires env aenv else b.wires env aenv := rfl
       rw [hw] at hp
       split at hp
-      · next h => rw [if_pos h]; exact iha he.1 env aenv s p hp
-      · next h => rw [if_neg h]; exact ihb he.2 env aenv s p hp
+      · next h => rw [ite_eq_left h]; exact iha he.1 env aenv s p hp
+      · next h => rw [ite_eq_right h]; exact ihb he.2 env aenv s p hp
   | seq a b iha ihb =>
       intro he env aenv s p hp
       simp only [embedFree, Bool.and_eq_true] at he
@@ -458,12 +458,12 @@ theorem denote_frame : ∀ (c : Circ), embedFree c = true →
       by_cases hq : q.eval ((v, k) :: env) aenv = true
       · have hpb : p ∉ b.wires ((v, k) :: env) aenv := fun h =>
           hp ((mem_wires_cifPar env aenv v n c q b p).mpr (Or.inr ⟨k, hkr, hq, Or.inr h⟩))
-        rw [if_pos hq]
+        rw [ite_eq_left hq]
         split
         · obtain ⟨h1, h2⟩ := ih he ((v, k) :: env) aenv t p hpb
           exact ⟨h1.trans ht.1, h2.trans ht.2⟩
         · exact ht
-      · rw [if_neg hq]; exact ht
+      · rw [ite_eq_right hq]; exact ht
 
 /-- The qubit half, as a standalone rewrite. -/
 theorem denote_frame_qubit (env : VarEnv) (aenv : ArrEnv) (c : Circ) (he : embedFree c = true)
@@ -677,17 +677,17 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       intro env aenv s p hp
       simp only [Circ.writeWires, List.mem_cons, List.not_mem_nil, or_false] at hp
       show (if p = q.eval env aenv then _ else s.1 p) = s.1 p
-      rw [if_neg hp]
+      rw [ite_eq_right hp]
   | CX a b =>
       intro env aenv s p hp
       simp only [Circ.writeWires, List.mem_cons, List.not_mem_nil, or_false] at hp
       show (if p = b.eval env aenv then _ else s.1 p) = s.1 p
-      rw [if_neg hp]
+      rw [ite_eq_right hp]
   | CCX a b c =>
       intro env aenv s p hp
       simp only [Circ.writeWires, List.mem_cons, List.not_mem_nil, or_false] at hp
       show (if p = c.eval env aenv then _ else s.1 p) = s.1 p
-      rw [if_neg hp]
+      rw [ite_eq_right hp]
   | cif c b ih =>
       intro env aenv s p hp
       show (if s.2 (c.eval env aenv) then Circ.denote env aenv b s else s).1 p = s.1 p
@@ -708,8 +708,8 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
           = if pr.eval env aenv then a.writeWires env aenv else b.writeWires env aenv := rfl
       rw [hw] at hp
       split at hp
-      · next h => rw [if_pos h]; exact iha env aenv s p hp
-      · next h => rw [if_neg h]; exact ihb env aenv s p hp
+      · next h => rw [ite_eq_left h]; exact iha env aenv s p hp
+      · next h => rw [ite_eq_right h]; exact ihb env aenv s p hp
   | seq a b iha ihb =>
       intro env aenv s p hp
       rw [Circ.writeWires_seq] at hp
@@ -727,11 +727,11 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       by_cases hle : o.eval env aenv ≤ p
       · have hpb : p - o.eval env aenv ∉ b.writeWires env aenv :=
           fun h => hp (p - o.eval env aenv) h (by omega)
-        rw [if_pos hle,
+        rw [ite_eq_left hle,
           ih env aenv (fun j => s.1 (j + o.eval env aenv), s.2) (p - o.eval env aenv) hpb]
         show s.1 (p - o.eval env aenv + o.eval env aenv) = s.1 p
         rw [Nat.sub_add_cancel hle]
-      · rw [if_neg hle]
+      · rw [ite_eq_right hle]
   | forRange v lo hi b ih =>
       intro env aenv s p hp
       refine foldl_invariant_mem (fun t : DState => t.1 p = s.1 p) _ _ ?_ s rfl
@@ -766,11 +766,11 @@ theorem denote_frame_qubit_of_writeWires : ∀ (c : Circ) (env : VarEnv) (aenv :
       by_cases hq : q.eval ((v, k) :: env) aenv = true
       · have hpb : p ∉ b.writeWires ((v, k) :: env) aenv := fun h =>
           hp ((mem_writeWires_cifPar env aenv v n c q b p).mpr ⟨k, hkr, hq, h⟩)
-        rw [if_pos hq]
+        rw [ite_eq_left hq]
         split
         · rw [ih ((v, k) :: env) aenv t p hpb]; exact ht
         · exact ht
-      · rw [if_neg hq]; exact ht
+      · rw [ite_eq_right hq]; exact ht
 
 /-- **The target-only frame is STRICTLY STRONGER than the `wires` one** on the qubit component:
 `writeWires ⊆ wires`, so anything `denote_frame_qubit` proves this proves too, and it additionally
@@ -912,12 +912,12 @@ theorem denote_eq_applyNat :
       simp only [Circ.classicalFree] at hc
       show (if s.1 _ then Circ.denote env [] b s else s) = _
       by_cases h : s.1 (q.eval env []) = true
-      · rw [if_pos h, ih hc env s]
+      · rw [ite_eq_left h, ih hc env s]
         show _ = (if s.1 (q.eval env []) then Circ.applyNat env b s.1 else s.1, s.2)
-        rw [if_pos h]
-      · rw [if_neg h]
+        rw [ite_eq_left h]
+      · rw [ite_eq_right h]
         show _ = (if s.1 (q.eval env []) then Circ.applyNat env b s.1 else s.1, s.2)
-        rw [if_neg h]
+        rw [ite_eq_right h]
   | embed o b ih =>
       intro hc env s
       simp only [Circ.classicalFree] at hc
@@ -930,13 +930,13 @@ theorem denote_eq_applyNat :
       simp only [Circ.classicalFree, Bool.and_eq_true] at hc
       by_cases h : p.eval env [] = true
       · show (if p.eval env [] then _ else _) = _
-        rw [if_pos h, iha hc.1 env s]
+        rw [ite_eq_left h, iha hc.1 env s]
         show _ = (if p.eval env [] then _ else _, s.2)
-        rw [if_pos h]
+        rw [ite_eq_left h]
       · show (if p.eval env [] then _ else _) = _
-        rw [if_neg h, ihb hc.2 env s]
+        rw [ite_eq_right h, ihb hc.2 env s]
         show _ = (if p.eval env [] then _ else _, s.2)
-        rw [if_neg h]
+        rw [ite_eq_right h]
   | seq a b iha ihb =>
       intro hc env s
       simp only [Circ.classicalFree, Bool.and_eq_true] at hc

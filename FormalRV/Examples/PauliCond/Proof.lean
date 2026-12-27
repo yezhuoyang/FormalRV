@@ -75,10 +75,10 @@ theorem condflip_ge (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       simp only [condAct]
       by_cases hb : Nat.testBit CST M
-      · rw [if_pos hb]
-        simp only [update, if_neg (by omega : ¬ (w = M))]
+      · rw [ite_eq_left hb]
+        simp only [update, ite_eq_right (by omega : ¬ (w = M))]
         exact ih f w (by omega)
-      · rw [if_neg hb]
+      · rw [ite_eq_right hb]
         exact ih f w (by omega)
 
 /-- **AND A WIRE BELOW `N` IS XOR'd WITH ITS OWN CONSTANT BIT.**  The `w = M` case needs
@@ -98,18 +98,18 @@ theorem condflip_lt (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), w < N �
       by_cases hwM : w = M
       · subst hwM
         by_cases hb : Nat.testBit CST w
-        · rw [if_pos hb]
+        · rw [ite_eq_left hb]
           simp only [update]
           rw [condflip_ge CST w f w (le_refl w), hb]
           cases f w <;> rfl
-        · rw [if_neg hb]
+        · rw [ite_eq_right hb]
           rw [condflip_ge CST w f w (le_refl w)]
           simp [hb]
       · by_cases hb : Nat.testBit CST M
-        · rw [if_pos hb]
-          simp only [update, if_neg hwM]
+        · rw [ite_eq_left hb]
+          simp only [update, ite_eq_right hwM]
           exact ih f w (by omega)
-        · rw [if_neg hb]
+        · rw [ite_eq_right hb]
           exact ih f w (by omega)
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
@@ -153,17 +153,17 @@ theorem constLoad_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim W K
       (fun i hi g => by
         have hid : i < dim := by have := List.mem_range.mp hi; omega
         by_cases hb : Nat.testBit K i
-        · simp only [if_pos hb, condAct]; exact c_eval_x_basis dim i hid g
-        · simp only [if_neg hb, condAct]; exact c_eval_cskip_pure g)
+        · simp only [ite_eq_left hb, condAct]; exact c_eval_x_basis dim i hid g
+        · simp only [ite_eq_right hb, condAct]; exact c_eval_cskip_pure g)
       (writeBits (List.range W) j (fun _ => false))
     refine hloop.trans (congrArg (pureOf dim) ?_)
     funext w
     by_cases hw : w < W
     -- the `ensures` value arrives as a BETA-REDEX `((fun j => j.xor K) j)`, so `rw` cannot match
     --   `Nat.testBit_xor` against it; `simp` beta-reduces first.
-    · rw [condflip_lt K W _ w hw, writeBits_range, writeBits_range, if_pos hw, if_pos hw]
+    · rw [condflip_lt K W _ w hw, writeBits_range, writeBits_range, ite_eq_left hw, ite_eq_left hw]
       exact (Nat.testBit_xor j K w).symm
-    · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, if_neg hw, if_neg hw]
+    · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, ite_eq_right hw, ite_eq_right hw]
 
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`PauliCond`'s PROGRAM SATISFIES ITS FILE'S SPEC**, at a symbolic trip count AND a

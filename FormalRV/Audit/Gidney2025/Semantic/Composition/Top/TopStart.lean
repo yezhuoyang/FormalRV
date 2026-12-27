@@ -83,8 +83,8 @@ theorem hloop (u : String → Nat) (hE : u "expBase" + u "m" ≤ u "dim") :
         bandOverW_at (fun _ ↦ false) (fun i ↦ u "expBase" + i) y (u "m")
           (q - u "expBase") (by omega) (fun a b _ _ h ↦ Nat.add_left_cancel h)
       rw [show u "expBase" + (q - u "expBase") = q by omega] at e
-      rw [e, L2, if_pos hq]
-    · rw [bandOverW_off _ _ _ (u "m") q (fun i hi he ↦ hq ⟨by omega, by omega⟩), L2, if_neg hq]
+      rw [e, L2, ite_eq_left hq]
+    · rw [bandOverW_off _ _ _ (u "m") q (fun i hi he ↦ hq ⟨by omega, by omega⟩), L2, ite_eq_right hq]
       split_ifs <;> simp
   rw [outerOf, show bandMatW (u "dim") (fun i ↦ u "expBase" + i) (u "m") *
       (f_to_vec (u "dim") (fun _ ↦ false) * (f_to_vec (u "dim") (fun _ ↦ false))ᴴ) *
@@ -155,12 +155,12 @@ theorem start_inv :
       rw [hdim, uA_ne u "m" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
-            rw [hamp, α1, if_neg (by rw [Nat.add_mul_mod_self_left,
+            rw [hamp, α1, ite_eq_right (by rw [Nat.add_mul_mod_self_left,
               Nat.mod_eq_of_lt (Finset.mem_range.mp hz)]; exact hne), zero_smul])),
         Finset.smul_sum]
       refine Finset.sum_congr rfl (fun y _ ↦ ?_)
       dsimp only
-      rw [hamp, α1, if_pos (by simp), labA_L2' u hed hda]
+      rw [hamp, α1, ite_eq_left (by simp), labA_L2' u hed hda]
     rw [hv]
   have hin_names := ApproxFramed.a_in_names F cα (uA u) hwα hrα
   rw [hdim] at hin_names
@@ -215,11 +215,11 @@ theorem start_inv :
       rw [hdim, uA_ne u "m" (by decide), uA_ne u "maskBits" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
-            rw [hamp, α1, if_neg (by rw [Nat.add_mul_mod_self_left,
+            rw [hamp, α1, ite_eq_right (by rw [Nat.add_mul_mod_self_left,
               Nat.mod_eq_of_lt (Finset.mem_range.mp hz)]; exact hne), zero_div, zero_smul]))]
       refine Finset.sum_congr rfl (fun y _ ↦ ?_)
       dsimp only
-      rw [hamp, α1, if_pos (by simp), labA_L2' u hed hda, uA_ne u "P" (by decide),
+      rw [hamp, α1, ite_eq_left (by simp), labA_L2' u hed hda, uA_ne u "P" (by decide),
         uA_ne u "trunc" (by decide)]
       rfl
     rw [hv]

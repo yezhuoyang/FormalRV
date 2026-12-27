@@ -178,7 +178,7 @@ theorem labAt_meets (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") 
   have e2 := h.dlog_windows
   rcases hw with ⟨h1, h2, h3⟩ | ⟨h1, h2⟩ | h1
   · rw [labAt_low F c v hv h aenv ht T hT hold u k M z d p.1 hu hk.le h2 (fun i hi ↦ h3 i hi), labR,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
     split_ifs <;> first | rfl | omega
   · have hmono : HoareLoop3Layout.stepBase v (u + 2) 0 ≤
         HoareLoop3Layout.stepBase v (u + 2) k := by
@@ -186,9 +186,9 @@ theorem labAt_meets (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") 
     unfold labAt
     rw [writeBits_notMem _ _ _ _ (fun hm ↦ by
         rcases recW_where v h u k hu hk.le _ hm with h3 | h3 <;> omega),
-      rail1W, HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), labR,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite]
-    simp (disch := omega) only [if_pos, if_neg, ite_self]
+      rail1W, HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_self]
   · have hm := Nat.mul_le_mul_right (v "W3b") (show u + 1 ≤ v "W3a" - 2 by omega)
     rw [Nat.add_mul, Nat.one_mul] at hm
     have hsl : HoareLoop3Layout.slot v (u + 2) k = v "recBase" + u * v "W3b" + k := by
@@ -197,9 +197,9 @@ theorem labAt_meets (u k M z d : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") 
     rw [h1]
     unfold labAt
     rw [writeBits_notMem _ _ _ _ (slot_notMem_recW v h u k hu hk), rail1W,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), labR,
-      HoareConstAddCoherent.writeBits_ite3, if_neg (by omega), lab0_ite,
-      if_pos ⟨by omega, by omega⟩]
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), labR,
+      HoareConstAddCoherent.writeBits_ite3, ite_eq_right (by omega), lab0_ite,
+      ite_eq_left ⟨by omega, by omega⟩]
 
 /-- The step's words read only wires below `cb`. -/
 theorem stepWord_congr (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b")
@@ -353,16 +353,16 @@ theorem step_stage (u k : Nat) (hu : u < v "W3a" - 2) (hk : k < v "W3b") (B : Li
     (fun s f _ w hw ↦ by
       have := hB w hw
       unfold stepOut
-      rw [if_neg (show ¬ w = stepV v u k "rslot" by rw [v7]; omega),
-        if_neg (hnotR w this.1)])
+      rw [ite_eq_right (show ¬ w = stepV v u k "rslot" by rw [v7]; omega),
+        ite_eq_right (hnotR w this.1)])
     (fun s f _ w hw ↦ by
       have hne : ¬ w = HoareLoop3Layout.slot v (u + 2) k := fun he ↦
         slot_notMem_recW v h u k hu hk (he ▸ hw)
       have hcb : v "cb" ≤ w := by
         rcases recW_where v h u k hu hk.le w hw with h1 | h1 <;> omega
       unfold stepOut
-      rw [if_neg (show ¬ w = stepV v u k "rslot" by rw [v7]; exact hne),
-        if_neg (hnotR w hcb)])
+      rw [ite_eq_right (show ¬ w = stepV v u k "rslot" by rw [v7]; exact hne),
+        ite_eq_right (hnotR w hcb)])
     (fun s hs f _ ↦ by
       unfold keyL
       apply (FormalRV.QParamSpec.Hoare.bitWord_eq_iff _ _ _ hs).mpr

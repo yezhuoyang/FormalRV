@@ -70,7 +70,7 @@ theorem record_marginal_of_full_basis_rows {dim n B CB : Nat}
       rw [show E = dualOf C P from rfl, ← trace_mul_c_eval]
       rfl
     by_cases he : ewWord B n a = w
-    · rw [if_pos he, one_smul]
+    · rw [ite_eq_left he, one_smul]
       have hz : Matrix.trace ((1 - E) * (f_to_vec dim a * (f_to_vec dim a)ᴴ)) = 0 := by
         change Matrix.trace ((1 - E) * pureOf dim a) = 0
         rw [Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub, trace_pureOf, ht,
@@ -78,7 +78,7 @@ theorem record_marginal_of_full_basis_rows {dim n B CB : Nat}
       have h := mul_col_eq_zero_of_trace_eq_zero hEcompl _ hz
       rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at h
       exact h.symm
-    · rw [if_neg he, zero_smul]
+    · rw [ite_eq_right he, zero_smul]
       apply mul_col_eq_zero_of_trace_eq_zero hEpos
       change Matrix.trace (E * pureOf dim a) = 0
       rw [ht]
@@ -121,8 +121,8 @@ theorem sum_bandReadsProb_eq_trace {dim B n : Nat} (hB : B + n ≤ dim)
       have he := bitWord_eq_iff (fun j ↦ nat_to_funbool dim i.val (B + j)) n w
         (Finset.mem_range.mp hw)
       by_cases hw' : ewWord B n (nat_to_funbool dim i.val) = w
-      · rw [if_pos hw', if_pos (he.mp hw')]
-      · rw [if_neg hw', if_neg (mt he.mpr hw')]
+      · rw [ite_eq_left hw', ite_eq_left (he.mp hw')]
+      · rw [ite_eq_right hw', ite_eq_right (mt he.mpr hw')]
     _ = ρ i i := by simp [ewWord, bitWord_lt]
 
 #verify_clean mul_cellsProj_eq_of_basis_action

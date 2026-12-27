@@ -44,7 +44,7 @@ theorem writeBits_map_at (pos : Nat → Nat) (v : Nat) :
         simp only [beq_eq_false_iff_ne]
         intro he
         exact hj' (hinj j m hj (by omega) he)
-      simp only [setAt, hb, Bool.false_eq_true, if_false]
+      simp only [setAt, hb, Bool.false_eq_true, ite_false]
       exact ih (fun s t hs ht he ↦ hinj s t (by omega) (by omega) he) f j (by omega)
 
 theorem writeBits_map_off (pos : Nat → Nat) (v : Nat) :
@@ -63,7 +63,7 @@ theorem writeBits_map_off (pos : Nat → Nat) (v : Nat) :
     simp only [writeBits, hz, List.foldl_append, List.foldl_cons, List.foldl_nil]
     have hb : (q == pos m) = false := by
       simp only [beq_eq_false_iff_ne]; exact fun he ↦ h m (by omega) he.symm
-    simp only [setAt, hb, Bool.false_eq_true, if_false]
+    simp only [setAt, hb, Bool.false_eq_true, ite_false]
     exact ih f q (fun t ht ↦ h t (by omega))
 
 /-! ### The forward records' base and positions -/
@@ -202,7 +202,7 @@ theorem rd_bands :
         (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "W3b") (vv _ "ell")) (lit _ 1))
     rw [valN_toN hn]
     have hsp : ((Space.q == Space.c) = false) := by decide
-    simp only [hsp, Bool.false_eq_true, if_false, zero_add]
+    simp only [hsp, Bool.false_eq_true, ite_false, zero_add]
     apply List.map_congr_left
     intro t _
     dsimp only

@@ -43,8 +43,8 @@ theorem L0_eq (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤ TB.pr
     have h4 : cb4 v ≤ v "cb" + pW v := by unfold pW cb4 cb3 cb2; omega
     have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
     have hbd := w3_given4 TB v N hp q hq
-    simp only [hq, if_true, Nat.zero_testBit, List.not_mem_nil, ↓reduceIte]
-    rcases hbd with h | h <;> simp (disch := omega) only [if_pos, if_neg]
+    simp only [hq, ite_true, Nat.zero_testBit, List.not_mem_nil, ↓reduceIte]
+    rcases hbd with h | h <;> simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · simp only [hq, List.not_mem_nil, ↓reduceIte]
 
 section row

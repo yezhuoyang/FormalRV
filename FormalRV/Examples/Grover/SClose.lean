@@ -204,8 +204,8 @@ theorem iterate_lowering_obeys_l1Update
         = (if y = s then -(α y) else α y) := by
     intro y hy
     by_cases hyy : y = s
-    · rw [if_pos ((hone y (Finset.mem_range.mp hy)).mpr hyy), if_pos hyy]
-    · rw [if_neg (fun hc => hyy ((hone y (Finset.mem_range.mp hy)).mp hc)), if_neg hyy]
+    · rw [ite_eq_left ((hone y (Finset.mem_range.mp hy)).mpr hyy), ite_eq_left hyy]
+    · rw [ite_eq_right (fun hc => hyy ((hone y (Finset.mem_range.mp hy)).mp hc)), ite_eq_right hyy]
   refine superOf_congr _ _ _ _ (fun x hx => ?_)
   simp only [Finset.sum_congr rfl hsum, hsum x hx]
   rfl
@@ -425,7 +425,7 @@ private theorem mczCE_eval (E : VarEnv) (m : Nat)
       norm_num
   | succ m' =>
       simp only [mczCE, CostExpr.eval, GPred.eval, h, hl0, hl1, hcrz]
-      simp only [bne_iff_ne, ne_eq, Nat.succ_ne_zero, not_false_eq_true, if_true]
+      simp only [bne_iff_ne, ne_eq, Nat.succ_ne_zero, not_false_eq_true, ite_true]
       simp only [FormalRV.Examples.DJ.Spec.foldl_const_cliff, List.length_range]
       simp only [FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq]
       refine ⟨by omega, by omega, by omega, by omega, by omega⟩

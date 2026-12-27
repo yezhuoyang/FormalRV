@@ -517,7 +517,7 @@ theorem lastTagged_repeat (B : List (Bool × List Nat)) : ∀ m : Nat,
       rw [hrange, lastTagged_append, ih]
       by_cases hj : j = 0
       · subst hj; simp
-      · rw [if_neg hj, if_neg (Nat.succ_ne_zero j)]
+      · rw [ite_eq_right hj, ite_eq_right (Nat.succ_ne_zero j)]
         exact lastTagged_idem B
 
 theorem Ripple_repeat_gen (bound : Nat) (B : List (Bool × List Nat))

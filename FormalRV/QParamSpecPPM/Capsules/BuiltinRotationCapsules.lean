@@ -249,7 +249,7 @@ theorem signed_quarter_z (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
   | true =>
     apply exact_single
     intro ρ hρ
-    simp only [signedQuarterZCom, if_true, c_eval_useq]
+    simp only [signedQuarterZCom, ite_true, c_eval_useq]
     rw [quarterRotZ_encapsulates dim _ A M rr r0 r1
       hw.q_lt hw.a_lt hw.m_lt hw.rr_lt hw.r0_lt hw.r1_lt hw.qa hw.qm hw.qrr hw.qr0 hw.qr1
       hw.am hw.arr hw.ar0 hw.ar1 hw.mrr hw.mr0 hw.mr1 hw.rr0 hw.rr1 hw.r01 ρ hρ,

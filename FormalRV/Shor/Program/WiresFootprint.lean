@@ -196,7 +196,7 @@ theorem Circ.instantiate_call_eq (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat)
   -- THE ARM NOW CARRIES A DIRECTION.  `isRev n = false` is `rfl` at any literal gadget name
   -- (the marker is a `List Char` precisely so it reduces — `String.startsWith` does not), so this
   -- hypothesis costs a caller nothing while making the FORWARD reading explicit.
-  simp only [Circ.instantiate, hr, Bool.false_eq_true, if_false, hfind]
+  simp only [Circ.instantiate, hr, Bool.false_eq_true, ite_false, hfind]
   rfl
 
 /-! ## §5. The membership transfer lemmas — the peel steps. -/

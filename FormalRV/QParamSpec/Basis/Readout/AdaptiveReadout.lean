@@ -241,7 +241,7 @@ theorem kern_phase_character (φ : Nat → Nat → ℂ)
       cases hb : x.testBit w with
       | false => simp [stage, hzero]
       | true =>
-          simp only [if_true, Nat.mul_one]
+          simp only [ite_true, Nat.mul_one]
           rw [hfirst]
           exact mul_comm _ _
 
@@ -643,10 +643,10 @@ theorem sum_normSq_classes {ι κ : Type*} [DecidableEq κ] (S : Finset ι) (I :
   refine sum_congr rfl fun x' _ => ?_
   rw [sum_eq_single (key x)]
   · by_cases h : key x = key x'
-    · rw [if_pos ⟨rfl, h.symm⟩, if_pos h]
-    · rw [if_neg (fun hh => h hh.2.symm), if_neg h]
+    · rw [ite_eq_left ⟨rfl, h.symm⟩, ite_eq_left h]
+    · rw [ite_eq_right (fun hh => h hh.2.symm), ite_eq_right h]
   · intro i _ hi
-    rw [if_neg (fun hh => hi hh.1.symm)]
+    rw [ite_eq_right (fun hh => hi hh.1.symm)]
   · intro hni
     exact absurd (hkey x hx) hni
 
@@ -658,13 +658,13 @@ theorem normSq_sum_ite_of_unique {ι : Type*} (A : Finset ι) (P : ι → Prop) 
   · obtain ⟨s0, hs0, hP⟩ := h
     have e1 : (∑ s ∈ A, if P s then c else 0) = c :=
       (sum_eq_single_of_mem s0 hs0 fun s hs hne =>
-        if_neg fun hPs => hne (huniq s hs s0 hs0 hPs hP)).trans (if_pos hP)
+        ite_eq_right fun hPs => hne (huniq s hs s0 hs0 hPs hP)).trans (ite_eq_left hP)
     have e2 : (∑ s ∈ A, if P s then normSq c else 0) = normSq c :=
       (sum_eq_single_of_mem s0 hs0 fun s hs hne =>
-        if_neg fun hPs => hne (huniq s hs s0 hs0 hPs hP)).trans (if_pos hP)
+        ite_eq_right fun hPs => hne (huniq s hs s0 hs0 hPs hP)).trans (ite_eq_left hP)
     rw [e1, e2]
   · have h0 : ∀ s ∈ A, ¬ P s := fun s hs hPs => h ⟨s, hs, hPs⟩
-    rw [sum_eq_zero fun s hs => if_neg (h0 s hs), sum_eq_zero fun s hs => if_neg (h0 s hs),
+    rw [sum_eq_zero fun s hs => ite_eq_right (h0 s hs), sum_eq_zero fun s hs => ite_eq_right (h0 s hs),
       map_zero]
 
 /-- The amplitude of the readings `p.1 = r1 + 2^w1 · r2` on the class `p.2`, for two readouts `K1`,

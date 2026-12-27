@@ -103,14 +103,14 @@ theorem onPort_ops (width count : Nat) (port : Fin count) (f g : Nat → Pauli)
       (fun p ↦ opsMat width (fun i ↦ g (width * p.val + i))) := by
     funext p
     by_cases hp : p = port
-    · rw [if_pos hp]
+    · rw [ite_eq_left hp]
       apply SystemSurgeryTensor.opsMat_congr
       intro i hi
-      exact (matching p ⟨i, hi⟩).trans (if_pos hp) |>.symm
-    · rw [if_neg hp, ← opsMat_one width]
+      exact (matching p ⟨i, hi⟩).trans (ite_eq_left hp) |>.symm
+    · rw [ite_eq_right hp, ← opsMat_one width]
       apply SystemSurgeryTensor.opsMat_congr
       intro i hi
-      exact (matching p ⟨i, hi⟩).trans (if_neg hp) |>.symm
+      exact (matching p ⟨i, hi⟩).trans (ite_eq_right hp) |>.symm
   rw [he]
   exact family_ops width count g
 
@@ -156,11 +156,11 @@ theorem onPort_signed (width count : Nat) (port : Fin count)
   intro block slot
   by_cases hb : block = port
   · subst block
-    rw [if_pos rfl, ambient_at (width * count) width _ p slot.val slot.isLt]
+    rw [ite_eq_left rfl, ambient_at (width * count) width _ p slot.val slot.isLt]
     · exact (wire width count port slot).isLt
     · intro j _ h
       omega
-  · rw [if_neg hb]
+  · rw [ite_eq_right hb]
     change pauliBQ (pauliAt (ambient (width * count) width
       (fun j ↦ width * port.val + j) p) (wire width count block slot).val) = .I
     rw [ambient_absent (width * count) width _ p (wire width count block slot)]

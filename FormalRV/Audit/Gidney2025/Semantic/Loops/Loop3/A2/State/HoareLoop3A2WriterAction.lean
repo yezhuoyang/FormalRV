@@ -51,12 +51,12 @@ theorem input_spectator (F : Nat) (c : Ctx) (v : String → Nat)
   have hf := wires_range_q gDefs F c (.lit 0) (.var "dim") _ _ (evalF_lit_any _ _ _ _) (vv "dim")
   have hm := wires_one_q gDefs F c (.var "rslot") _ (vv "rslot")
   rw [input_shape]
-  simp only [basisOf, hm, List.foldl_cons, List.foldl_nil, setAt, beq_iff_eq, if_neg hr]
-  rw [hw, Nat.add_sub_cancel_left, HoareConstAddCoherent.clear_ite1, if_neg hs,
+  simp only [basisOf, hm, List.foldl_cons, List.foldl_nil, setAt, beq_iff_eq, ite_eq_right hr]
+  rw [hw, Nat.add_sub_cancel_left, HoareConstAddCoherent.clear_ite1, ite_eq_right hs,
     HoareLoop3A2PostWriter.prepend_basis, basis_off F c (common (.var "b")) rfl _ q hq]
   simp only [basisOf, hf, Nat.sub_zero, valN_toN (vv "z"),
     HoareConstAddCoherent.writeBits_ite1, Nat.zero_add, Nat.sub_zero]
-  rw [if_pos ⟨Nat.zero_le _, hfit⟩]
+  rw [ite_eq_left ⟨Nat.zero_le _, hfit⟩]
 
 theorem spectator_value (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (q : Nat) (hfit : q < v "dim")
@@ -70,8 +70,8 @@ theorem spectator_value (F : Nat) (c : Ctx) (v : String → Nat)
   simp only [spectator, basisOf, hlo, hhi, valN_toN (vv "z"), hz, Nat.sub_zero,
     HoareConstAddCoherent.writeBits_ite1, HoareConstAddCoherent.testBit_div_pow]
   by_cases hq : q < v "cb"
-  · simp (disch := omega) only [if_neg, if_pos, Nat.sub_zero]
-  · simp (disch := omega) only [if_neg, if_pos]
+  · simp (disch := omega) only [ite_eq_right, ite_eq_left, Nat.sub_zero]
+  · simp (disch := omega) only [ite_eq_right, ite_eq_left]
     congr 1
     omega
 

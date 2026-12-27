@@ -82,7 +82,7 @@ theorem gen_pos_wires (c : Ctx) (posB posS W : Nat) (hps : 0 < posS)
     rw [h1, Nat.add_mul_div_left _ _ hps, Nat.div_eq_of_lt (by omega), Nat.zero_add]
   simp only [posBand, Band.wires, SExpr.evalF, hb, hs, hW, cast_mul, cast_add,
     toN_natCast, hz]
-  simp only [Bool.false_eq_true, if_false, hcnt]
+  simp only [Bool.false_eq_true, ite_false, hcnt]
   simp
 
 /-- …and at `posStride = 0` the band is EMPTY (`Band.wires` guards the division). -/

@@ -146,7 +146,7 @@ theorem mem_state (V : String → Nat) (fresh : Bool) (x y a b : Nat) (p : Nat �
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hp)))))))
   · cases fresh
     · simp at hp
-    · simp only [if_true] at hp
+    · simp only [ite_true] at hp
       exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, hp⟩)))))))
 
 theorem state_of_cells (V : String → Nat) (f : Nat → Bool) (hf : Meets (stepCells V) f) :
@@ -203,29 +203,29 @@ theorem out_meets (V : String → Nat) (g : Geo V) (aenv : ArrEnv) (m : Nat) (f 
   have := g.pow_gt
   have hne : p.1 ≠ V "rslot" := by omega
   unfold stepOut
-  rw [if_neg hne]
+  rw [ite_eq_right hne]
   rcases mem_state V false _ _ _ _ p hp with
     rfl | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | hq | hq | hq
-  · rw [if_neg (not_rail1 V _ (Or.inr (Or.inl (by simp only [ModAddBackRow.flagW]; omega))))]
+  · rw [ite_eq_right (not_rail1 V _ (Or.inr (Or.inl (by simp only [ModAddBackRow.flagW]; omega))))]
     exact flag_cell V f hf
-  · rw [if_neg (not_rail1 V _ (Or.inr (Or.inr (by dsimp only; omega))))]
+  · rw [ite_eq_right (not_rail1 V _ (Or.inr (Or.inr (by dsimp only; omega))))]
     exact (rail_cells V f hf i hi).1
   · obtain ⟨hr, hd⟩ := rail1_at V i hi
-    rw [if_pos hr, hd]
-  · rw [if_neg (not_rail1 V _ (Or.inr (Or.inr (by dsimp only; omega))))]
+    rw [ite_eq_left hr, hd]
+  · rw [ite_eq_right (not_rail1 V _ (Or.inr (Or.inr (by dsimp only; omega))))]
     exact (rail_cells V f hf i hi).2
-  · rw [if_neg (not_rail1 V _ (Or.inl (by dsimp only; omega)))]
+  · rw [ite_eq_right (not_rail1 V _ (Or.inl (by dsimp only; omega)))]
     exact (testBit_bitWord
       (fun i ↦ f (V "dlogBase" + 3 * (V "j" * V "w3") + 1 + 3 * i)) _ _ hi).symm
-  · rw [if_neg (not_rail1 V _ (Or.inl (by dsimp only; omega)))]
+  · rw [ite_eq_right (not_rail1 V _ (Or.inl (by dsimp only; omega)))]
     exact (testBit_bitWord
       (fun i ↦ f (V "resBase" + 3 * (V "k" * V "w3") + 1 + 3 * i)) _ _ hi).symm
   · obtain ⟨i, hi, he⟩ := List.mem_map.mp hq
     have hi := List.mem_range.mp hi
-    rw [if_neg (not_rail1 V _ (Or.inr (Or.inl (by rw [← he]; dsimp only; omega))))]
+    rw [ite_eq_right (not_rail1 V _ (Or.inr (Or.inl (by rw [← he]; dsimp only; omega))))]
     exact mem_stepCells_of V f hf p (Or.inl hq)
   · obtain ⟨i, hi, he⟩ := (mem_zeroBandCells _ _ _).mp hq
-    rw [if_neg (not_rail1 V _ (Or.inr (Or.inl (by rw [he]; dsimp only; omega))))]
+    rw [ite_eq_right (not_rail1 V _ (Or.inr (Or.inl (by rw [he]; dsimp only; omega))))]
     exact mem_stepCells_of V f hf p (Or.inr (Or.inl hq))
   · exact absurd hq.1 (by decide)
 

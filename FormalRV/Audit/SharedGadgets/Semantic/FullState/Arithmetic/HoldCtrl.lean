@@ -45,6 +45,6 @@ theorem x_gate_set (c z : Nat) (hz : z.testBit c = false) : z ^^^ 2 ^ c = setReg
   rw [Nat.testBit_xor, Nat.testBit_two_pow, testBit_setRegN]
   by_cases hq : q = c
   · subst hq; simp [hz]
-  · rw [if_neg (by omega)]; simp [Ne.symm hq]
+  · rw [ite_eq_right (by omega)]; simp [Ne.symm hq]
 
 end GEFullStatePilot

@@ -910,30 +910,30 @@ theorem Lookup.cascade_step_preserves
     by_cases hi0 : i = 0
     · -- Sub-case k = i = 0: previous bit is ctrl.
       subst hi0
-      rw [if_pos rfl, update_eq]
+      rw [ite_eq_left rfl, update_eq]
       have hfand0 : f (ulookup_and_idx 0) = false := by
         have h := h_inv 0 (by omega)
-        rw [if_neg (Nat.lt_irrefl _)] at h
+        rw [ite_eq_right (Nat.lt_irrefl _)] at h
         exact h
       rw [hfand0, h_ctrl, h_addr 0 (by omega), Bool.false_xor,
-          if_pos (Nat.zero_lt_succ _)]
+          ite_eq_left (Nat.zero_lt_succ _)]
       rfl
     · -- Sub-case i = k > 0: previous bit is and_{i-1}.
-      rw [if_neg hi0, update_eq]
+      rw [ite_eq_right hi0, update_eq]
       have hfand_i : f (ulookup_and_idx i) = false := by
         have h := h_inv i (by omega)
-        rw [if_neg (Nat.lt_irrefl _)] at h
+        rw [ite_eq_right (Nat.lt_irrefl _)] at h
         exact h
       have h_pos : 0 < i := Nat.pos_of_ne_zero hi0
       have h_pred_lt : i - 1 < i := Nat.sub_lt h_pos Nat.one_pos
       have hfand_pred : f (ulookup_and_idx (i - 1)) =
           Lookup.address_and ctrl addr i := by
         have h := h_inv (i - 1) (by omega)
-        rw [if_pos h_pred_lt] at h
+        rw [ite_eq_left h_pred_lt] at h
         rw [show i - 1 + 1 = i by omega] at h
         exact h
       rw [hfand_i, hfand_pred, h_addr i hi, Bool.false_xor,
-          if_pos (Nat.lt_succ_self i)]
+          ite_eq_left (Nat.lt_succ_self i)]
       rfl
   · -- Case i ≠ k: frame condition (and_idx is injective).
     have h_neq : ulookup_and_idx i ≠ ulookup_and_idx k := by
@@ -943,21 +943,21 @@ theorem Lookup.cascade_step_preserves
       omega
     by_cases hk0 : k = 0
     · subst hk0
-      rw [if_pos rfl, update_neq _ _ _ _ h_neq]
+      rw [ite_eq_left rfl, update_neq _ _ _ _ h_neq]
       have h := h_inv i hi
       have h_not_lt_0 : ¬ i < 0 := by omega
       have h_not_lt_1 : ¬ i < 0 + 1 := by omega
-      rw [if_neg h_not_lt_0] at h
-      rw [if_neg h_not_lt_1]
+      rw [ite_eq_right h_not_lt_0] at h
+      rw [ite_eq_right h_not_lt_1]
       exact h
-    · rw [if_neg hk0, update_neq _ _ _ _ h_neq]
+    · rw [ite_eq_right hk0, update_neq _ _ _ _ h_neq]
       have h := h_inv i hi
       by_cases hilk : i < k
-      · rw [if_pos hilk] at h
-        rw [if_pos (Nat.lt_succ_of_lt hilk)]
+      · rw [ite_eq_left hilk] at h
+        rw [ite_eq_left (Nat.lt_succ_of_lt hilk)]
         exact h
-      · rw [if_neg hilk] at h
-        rw [if_neg (by omega : ¬ i < k + 1)]
+      · rw [ite_eq_right hilk] at h
+        rw [ite_eq_right (by omega : ¬ i < k + 1)]
         exact h
 
 /-! ## Frame conditions for the cascade post-state
@@ -977,8 +977,8 @@ theorem prefix_and_step_post_state_frame
   unfold prefix_and_step_post_state
   by_cases hk0 : k = 0
   · subst hk0
-    rw [if_pos rfl, update_neq _ _ _ _ h_neq]
-  · rw [if_neg hk0, update_neq _ _ _ _ h_neq]
+    rw [ite_eq_left rfl, update_neq _ _ _ _ h_neq]
+  · rw [ite_eq_right hk0, update_neq _ _ _ _ h_neq]
 
 /-- **Cascade frame for the ctrl qubit**: the n-step cascade post-state
     agrees with `f` at `ulookup_ctrl_idx`. Proof by structural recursion
@@ -1042,7 +1042,7 @@ theorem Lookup.cascade_step_invariant_holds
     intro i hi
     show prefix_and_cascade_post_state 0 f (ulookup_and_idx i) =
            if i < 0 then _ else false
-    rw [if_neg (Nat.not_lt_zero _)]
+    rw [ite_eq_right (Nat.not_lt_zero _)]
     exact h_clean i hi
   | succ k' ih =>
     have hk' : k' ≤ n := Nat.le_of_succ_le hk
@@ -1087,7 +1087,7 @@ theorem prefix_and_cascade_top_bit_eq_address_and
                   ctrl addr f h_ctrl h_addr h_clean
   have h_pred_lt : n - 1 < n := Nat.sub_lt hn Nat.one_pos
   have h := h_inv (n - 1) h_pred_lt
-  rw [if_pos h_pred_lt] at h
+  rw [ite_eq_left h_pred_lt] at h
   rw [show n - 1 + 1 = n by omega] at h
   exact h
 
@@ -1306,7 +1306,7 @@ theorem prefix_and_step_post_state_at_and_zero (f : Nat → Bool) :
       = xor (f (ulookup_and_idx 0))
             (f ulookup_ctrl_idx && f (ulookup_address_idx 0)) := by
   unfold prefix_and_step_post_state
-  rw [if_pos rfl, update_eq]
+  rw [ite_eq_left rfl, update_eq]
 
 /-- **Step post-state value at the and-bit (k>0 branch)**. -/
 theorem prefix_and_step_post_state_at_and_succ
@@ -1315,7 +1315,7 @@ theorem prefix_and_step_post_state_at_and_succ
       = xor (f (ulookup_and_idx k))
             (f (ulookup_and_idx (k - 1)) && f (ulookup_address_idx k)) := by
   unfold prefix_and_step_post_state
-  rw [if_neg hk, update_eq]
+  rw [ite_eq_right hk, update_eq]
 
 /-- **Boolean-level step involution**: applying `prefix_and_step_post_state k`
     twice yields the identity. The step's only write is to `ulookup_and_idx k`,
@@ -1345,11 +1345,11 @@ theorem prefix_and_step_post_state_involution
       have h_post_ctrl : prefix_and_step_post_state 0 f ulookup_ctrl_idx
           = f ulookup_ctrl_idx := by
         unfold prefix_and_step_post_state
-        rw [if_pos rfl, update_neq _ _ _ _ h_ctrl_ne]
+        rw [ite_eq_left rfl, update_neq _ _ _ _ h_ctrl_ne]
       have h_post_addr0 : prefix_and_step_post_state 0 f (ulookup_address_idx 0)
           = f (ulookup_address_idx 0) := by
         unfold prefix_and_step_post_state
-        rw [if_pos rfl, update_neq _ _ _ _ h_addr0_ne]
+        rw [ite_eq_left rfl, update_neq _ _ _ _ h_addr0_ne]
       rw [h_post_ctrl, h_post_addr0,
           prefix_and_step_post_state_at_and_zero f]
       -- xor (xor a X) X = a
@@ -1365,11 +1365,11 @@ theorem prefix_and_step_post_state_involution
       have h_post_andpred : prefix_and_step_post_state k f (ulookup_and_idx (k - 1))
           = f (ulookup_and_idx (k - 1)) := by
         unfold prefix_and_step_post_state
-        rw [if_neg hk0, update_neq _ _ _ _ h_andpred_ne]
+        rw [ite_eq_right hk0, update_neq _ _ _ _ h_andpred_ne]
       have h_post_addrk : prefix_and_step_post_state k f (ulookup_address_idx k)
           = f (ulookup_address_idx k) := by
         unfold prefix_and_step_post_state
-        rw [if_neg hk0, update_neq _ _ _ _ h_addrk_ne]
+        rw [ite_eq_right hk0, update_neq _ _ _ _ h_addrk_ne]
       rw [h_post_andpred, h_post_addrk,
           prefix_and_step_post_state_at_and_succ k hk0 f]
       cases f (ulookup_and_idx k) <;>

@@ -219,8 +219,8 @@ theorem P_Ite {env aenv off} {p : GPred} {a b : Circ}
            = some (if p.eval env aenv then PPMSym.rots env aenv off x
                                        else PPMSym.rots env aenv off y)
       by_cases hp : p.eval env aenv = true
-      · rw [if_pos hp, if_pos hp]; exact ha x h1
-      · rw [if_neg hp, if_neg hp]; exact hb y h2
+      · rw [ite_eq_left hp, ite_eq_left hp]; exact ha x h1
+      · rw [ite_eq_right hp, ite_eq_right hp]; exact hb y h2
 
 /-- `[P-ForRange]` — the body at EVERY iteration. -/
 theorem P_ForRange {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}

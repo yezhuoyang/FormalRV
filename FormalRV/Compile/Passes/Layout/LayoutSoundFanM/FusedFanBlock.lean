@@ -339,7 +339,7 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
     intro v hv hvd
     rw [hω', Wiring.killSrcs_src, hPo.data v hv hvd]
     simp only
-    rw [if_neg]
+    rw [ite_eq_right]
     intro hm
     obtain ⟨a, -, hya⟩ := hys _ hm
     simp only at hya
@@ -358,7 +358,7 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
           · exact Or.inr ⟨.mask a, List.mem_map.mpr ⟨a, ha, rfl⟩, h⟩
         · rw [hω', Wiring.killSrcs_src, he]
           simp only
-          rw [if_neg]
+          rw [ite_eq_right]
           intro hm
           apply hS
           obtain ⟨a, ha, hya⟩ := hys _ hm
@@ -714,7 +714,7 @@ theorem simK_fan_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
     have h : (if g.eval (ctx i).scope (ctx i).aenv then
         LeavesOK N dc lw callOK (ctx i) (.leaf (.fused .cx c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅))
         else LeavesOK N dc lw callOK (ctx i) .skip) := hok' i hlt
-    rw [if_pos hg] at h
+    rw [ite_eq_left hg] at h
     exact h
   /- §2. The control: one wire at every trip. -/
   have hcw : ∀ i, dataWire N (ctx i) c = dataWire N vctx c := fun i ↦ by
@@ -828,7 +828,7 @@ theorem simK_fan_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
       vevalBody (vLeafL N dc lw) vcall (ctx i)
         (.leaf (.fused .cx c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)) s
       else vevalBody (vLeafL N dc lw) vcall (ctx i) .skip s) = _
-    rw [if_pos hg, leafL_run, hsteps, ← Fusion.fusedLeaves_cx]
+    rw [ite_eq_left hg, leafL_run, hsteps, ← Fusion.fusedLeaves_cx]
     rfl
   have hbody_skip : ∀ i, g.eval (ctx i).scope (ctx i).aenv = false →
       body i = FormalRV.QParamPPM.Instrument.pureStep := fun i hg ↦ by
@@ -837,7 +837,7 @@ theorem simK_fan_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
       vevalBody (vLeafL N dc lw) vcall (ctx i)
         (.leaf (.fused .cx c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅)) s
       else vevalBody (vLeafL N dc lw) vcall (ctx i) .skip s) = _
-    rw [if_neg (by simp [hg])]
+    rw [ite_eq_right (by simp [hg])]
     rfl
   have hrun : vevalBody (vLeafL N dc lw) vcall vctx
       (fanV v lo hi g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅) =

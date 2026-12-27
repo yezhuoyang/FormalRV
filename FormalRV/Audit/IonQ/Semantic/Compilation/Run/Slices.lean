@@ -184,15 +184,15 @@ theorem complC_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr
       exact (hZ' u hu.1 hu.2).symm
     · have hu' : u < zB ∨ zB + kap ≤ u := by omega
       rw [seg_out hu', hg2, hg3, hg1]
-      simp only [seg, hu, if_false]
+      simp only [seg, hu, ite_false]
   -- the complement
   have r3 : ∀ i < n, g3 (tB + i) = (setRegN T 0 kap (K + T)).testBit i := fun i hi ↦ by
     have tr := lay.tr
     rw [testBit_setRegN]
     by_cases hik : i < kap
-    · rw [if_pos ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
+    · rw [ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.sub_zero]
       seg_read [hg3]
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
       seg_read [hg3]
       exact hT i hi
   have conv4 : wr (fun k ↦ tB + k) (fun k ↦ !g3 (tB + k)) n g3 =
@@ -208,7 +208,7 @@ theorem complC_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr
     · have hu' : u < tB ∨ tB + n ≤ u := by omega
       have hu2 : ¬ (tB ≤ u ∧ u < tB + kap) := by omega
       rw [seg_out hu', hg3]
-      simp only [seg, hu, hu2, if_false]
+      simp only [seg, hu, hu2, ite_false]
   -- the run, statement by statement
   rw [exec_seq]
   refine WRun.Is.after_word ((xorConst_run ae dim tape (d + 2) _ (fun u ↦ u) _ _ zB 1 kap K ?_
@@ -431,8 +431,8 @@ theorem triPad_readsA {w rr sA tW cB zB : Nat} (A Y : Nat) (g : Word)
     (fun i hi ↦ by
       rw [wA_triPad]
       by_cases hiw : i < w
-      · rw [if_pos hiw, hX i hiw]
-      · rw [if_neg hiw, hZ (i - w) (by omega), show w + (i - w) = i by omega])
+      · rw [ite_eq_left hiw, hX i hiw]
+      · rw [ite_eq_right hiw, hZ (i - w) (by omega), show w + (i - w) = i by omega])
     (fun i hi ↦ by rw [wB_triPad]; exact hY i hi)
     (fun j hj ↦ by rw [wC_triPad]; exact hC j hj)
 
@@ -447,8 +447,8 @@ theorem triPad_convA {w rr sA tW cB zB cb : Nat}
         (w + rr) (w + rr - 1) (wr (fun k ↦ cb + k) o (w + rr - 1) g) A.testBit
         (A + Y).testBit (fun _ ↦ false) =
       seg cb (w + rr - 1) o (seg tW (w + rr) (A + Y).testBit g) := by
-  rw [lab3_segPad (fun i hi ↦ by rw [wA_triPad, if_pos hi])
-    (fun j _ ↦ by rw [wA_triPad, if_neg (by omega), Nat.add_sub_cancel_left])
+  rw [lab3_segPad (fun i hi ↦ by rw [wA_triPad, ite_eq_left hi])
+    (fun j _ ↦ by rw [wA_triPad, ite_eq_right (by omega), Nat.add_sub_cancel_left])
     (fun i _ ↦ wB_triPad _ _ _ _ _ i) (fun j _ ↦ wC_triPad _ _ _ _ _ j), wr_seg]
   have h1 : seg sA w A.testBit (seg cb (w + rr - 1) o g) = seg cb (w + rr - 1) o g :=
     seg_self fun i hi ↦ by
@@ -1112,11 +1112,11 @@ theorem addBDigit_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
   · have lay' : SliceLay (ns - n / 2) n (ns - n / 2 + rr - 1) rr (ns - n / 2 + rr - 1)
         (sB + n / 2) tB cB zB cb dim :=
       lay.sub (t := 0) (Nat.le_of_eq (Nat.zero_add n)) hcw2 hzw2 (Nat.le_refl _) (by omega)
-    rw [if_pos (by simp [h0]), digitR, digitVal, if_pos h0, if_pos h0]
+    rw [ite_eq_left (by simp [h0]), digitR, digitVal, ite_eq_left h0, ite_eq_left h0]
     exact localAdd_rel ae dim tape (d + 1) _ (fun u ↦ u) _ _ (ns - n / 2) rr (sB + n / 2) tB t cB
       zB cb n (by simp [nexpr_eval]) (fun u ↦ idxVar_eval ae u _) hwr htn lay' X T s hs hX hT
       (fun j hj ↦ hC j (by omega)) (fun j hj ↦ hZ j (by omega)) (fun k hk ↦ hR k (by omega))
-  · rw [if_neg (by simp [h0]), digitR, digitVal, if_neg h0, if_neg h0]
+  · rw [ite_eq_right (by simp [h0]), digitR, digitVal, ite_eq_right h0, ite_eq_right h0]
     exact localSub_rel ae dim tape d _ (fun u ↦ u) _ _ n kap K (ns - n / 2) rr (sB + n / 2) tB t
       cB zB cb cw zw (by simp [nexpr_eval]) (fun u ↦ idxVar_eval ae u _) hkap hkn hwr htn hcw1
       hcw2 hzw1 hzw2 lay X T s hs hX hT hC hZ hR

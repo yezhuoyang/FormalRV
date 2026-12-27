@@ -541,8 +541,8 @@ theorem lowerReady_soundFF (aenv : ArrEnv) (dim recBase : Nat) :
       show (if p.eval env aenv then toBaseComFF aenv dim recBase a env off
             else toBaseComFF aenv dim recBase b env off).isSome = true
       by_cases hp : p.eval env aenv
-      · rw [if_pos hp]; exact iha hf.1 env off
-      · rw [if_neg hp]; exact ihb hf.2 env off
+      · rw [ite_eq_left hp]; exact iha hf.1 env off
+      · rw [ite_eq_right hp]; exact ihb hf.2 env off
   | seq a b iha ihb =>
       intro hlr env off
       have hf : lowerReady a = true ∧ lowerReady b = true := by
@@ -980,12 +980,12 @@ theorem ff_measure_grows_the_record (dim recBase off : Nat) (aenv : ArrEnv) (env
   rw [FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf dim
         (off + q.eval env aenv) hq _ _ f]
   by_cases h : f (off + q.eval env aenv) = true
-  · rw [if_pos h,
+  · rw [ite_eq_left h,
       FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf dim _ f _
         (f_to_vec_X_uc_eval dim (recBase + c.eval env aenv) hrec f), hclear, h]
     rfl
   · simp only [Bool.not_eq_true] at h
-    rw [if_neg (by simp [h])]
+    rw [ite_eq_right (by simp [h])]
     show c_eval (Com.cskip : BaseCom dim) (pureOf dim f) = _
     rw [BaseCom.c_eval_skip, h]
     congr 1
@@ -1026,9 +1026,9 @@ theorem ff_measure_grows_the_record_pair (dim recBase off : Nat) (aenv : ArrEnv)
         = update h (recBase + c.eval env aenv) (h (off + q.eval env aenv)) := by
     intro h hh
     by_cases hb : h (off + q.eval env aenv) = true
-    · simp only [cifSem, hb, if_true, hh, Bool.not_false]
+    · simp only [cifSem, hb, ite_true, hh, Bool.not_false]
     · simp only [Bool.not_eq_true] at hb
-      simp only [cifSem, hb, if_false, Bool.false_eq_true]
+      simp only [cifSem, hb, ite_false, Bool.false_eq_true]
       funext i
       by_cases hi : i = recBase + c.eval env aenv
       · subst hi; simp [update, hh]
@@ -1100,12 +1100,12 @@ theorem ff_mz_records_and_resets (dim recBase off : Nat) (aenv : ArrEnv) (env : 
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf dim
       (off + q.eval env aenv) hq _ _ f]
   by_cases h : f (off + q.eval env aenv) = true
-  · rw [if_pos h,
+  · rw [ite_eq_left h,
       FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf dim _ f _
         (f_to_vec_X_uc_eval dim (recBase + q.eval env aenv) hrec f), hclear,
       FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf dim
         (recBase + q.eval env aenv) hrec _ _ _]
-    rw [if_pos (by simp [update]),
+    rw [ite_eq_left (by simp [update]),
       FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf dim _ _ _
         (f_to_vec_X_uc_eval dim (off + q.eval env aenv) hq _)]
     congr 1
@@ -1116,12 +1116,12 @@ theorem ff_mz_records_and_resets (dim recBase off : Nat) (aenv : ArrEnv) (env : 
       · subst hj; simp [update, Ne.symm hne, h]
       · simp [update, hi, hj]
   · simp only [Bool.not_eq_true] at h
-    rw [if_neg (by simp [h])]
+    rw [ite_eq_right (by simp [h])]
     show c_eval (Com.meas (recBase + q.eval env aenv) _ Com.cskip)
       (c_eval (Com.cskip : BaseCom dim) (pureOf dim f)) = _
     rw [BaseCom.c_eval_skip,
       FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf dim
-        (recBase + q.eval env aenv) hrec _ _ f, if_neg (by simp [hclear])]
+        (recBase + q.eval env aenv) hrec _ _ f, ite_eq_right (by simp [hclear])]
     show c_eval (Com.cskip : BaseCom dim) (pureOf dim f) = _
     rw [BaseCom.c_eval_skip]
     congr 1

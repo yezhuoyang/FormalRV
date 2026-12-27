@@ -99,16 +99,16 @@ theorem findPartner_length (distinct : DistinctWires) (r : RotSym) :
       intro n t' h
       simp only [findPartner] at h
       by_cases hax : (s.axis == r.axis && s.exp == r.exp) = true
-      · rw [if_pos hax] at h; cases h; simp
-      · rw [if_neg hax] at h
+      · rw [ite_eq_left hax] at h; cases h; simp
+      · rw [ite_eq_right hax] at h
         by_cases hc : commutesDExact distinct s.axis r.axis = true
-        · rw [if_pos hc] at h
+        · rw [ite_eq_left hc] at h
           rcases hp : findPartner distinct r t with _ | ⟨n2, t2⟩
           · rw [hp] at h; simp at h
           · rw [hp] at h; simp only [Option.map_some] at h; cases h
             have := IH _ t2 hp
             simp only [List.length_cons]; omega
-        · rw [if_neg hc] at h; simp at h
+        · rw [ite_eq_right hc] at h; simp at h
 
 /-! ## §2. The rewrite. -/
 

@@ -46,8 +46,8 @@ theorem umaGate_gIn (n accBase addBase : Nat) :
   refine gIn_cuccaro_UMA _ _ _ _ ?_ (Or.inl ⟨n - 1 - k, by omega, rfl⟩)
     (Or.inr (Or.inl ⟨n - 1 - k, by omega, rfl⟩))
   by_cases h0 : n - 1 - k = 0
-  · rw [if_pos h0]; exact Or.inr (Or.inr rfl)
-  · rw [if_neg h0]; exact Or.inr (Or.inl ⟨n - 1 - k - 1, by omega, rfl⟩)
+  · rw [ite_eq_left h0]; exact Or.inr (Or.inr rfl)
+  · rw [ite_eq_right h0]; exact Or.inr (Or.inl ⟨n - 1 - k - 1, by omega, rfl⟩)
 
 theorem umaGate_local (n accBase addBase : Nat) :
     WindowLocal (mWin n accBase addBase)
@@ -60,10 +60,10 @@ theorem umaGate_wellTyped (dim n accBase addBase : Nat) (L : Layout dim n accBas
   refine ascGate_wellTyped _ (by omega) _ (fun k hk => ?_)
   rw [relocUmaGt_eq]
   by_cases h0 : n - 1 - k = 0
-  · rw [if_pos h0]
+  · rw [ite_eq_left h0]
     exact cuccaro_UMA_wellTyped dim _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega)
-  · rw [if_neg h0]
+  · rw [ite_eq_right h0]
     exact cuccaro_UMA_wellTyped dim _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega)
 

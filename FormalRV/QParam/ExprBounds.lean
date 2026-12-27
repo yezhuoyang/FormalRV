@@ -173,7 +173,7 @@ theorem upperBound_eval_le {v : String} {hi e ub : GExpr}
 
 /-- Existing uniform layouts retain their exact symbolic expression. -/
 theorem upperBound_of_not_free (v : String) (hi e : GExpr) (h : v ∉ e.freeVars []) :
-    upperBound v hi e = some e := by rw [upperBound.eq_def, if_pos h]
+    upperBound v hi e = some e := by rw [upperBound.eq_def, ite_eq_left h]
 
 example : upperBound "i" (.lit 2) (.div (.lit 1) (.var "i")) = some (.lit 1) := by
   decide

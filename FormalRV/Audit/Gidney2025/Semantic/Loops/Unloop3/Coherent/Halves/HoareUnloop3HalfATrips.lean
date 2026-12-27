@@ -53,7 +53,7 @@ theorem band_read_outer (dim : Nat) (ws : List Nat) (hws : ∀ w ∈ ws, w < dim
   have hc : ¬ ∀ p ∈ ws.zipIdx, f p.1 = (fun j ↦ Nat.testBit m j) p.2 := hf
   unfold bandReadsProb outerOf
   rw [← Matrix.mul_assoc, FormalRV.QParamSpec.BasisBandProj.bandProj_mul_f_to_vec dim ws _ f hws,
-    if_neg hc, Matrix.zero_mul, Matrix.trace_zero]
+    ite_eq_right hc, Matrix.zero_mul, Matrix.trace_zero]
 
 theorem band_read_pairs (dim : Nat) (ws : List Nat) (hws : ∀ w ∈ ws, w < dim) (m : Nat)
     {ι : Type} (T : Finset ι) (w : ι → ℂ) (F G : ι → Nat → Bool)
@@ -88,7 +88,7 @@ theorem band_read_diag (dim : Nat) (ws : List Nat) (hws : ∀ w ∈ ws, w < dim)
     · split_ifs <;> norm_num
     · exact hpos.diag_nonneg
   have e := (Finset.sum_eq_zero_iff_of_nonneg hnn).mp hz i (Finset.mem_univ _)
-  rw [if_pos hc, one_mul] at e
+  rw [ite_eq_left hc, one_mul] at e
   exact hi e
 
 /-- Band avoidance transports back through `forgetRest` of wires off the band, for a positive
@@ -179,13 +179,13 @@ theorem result_tab (bits p acc t : Nat) (hp : p ≤ 2 ^ bits) (hp0 : 0 < p) (ha 
       Nat.div_eq_of_lt_le (by omega) (by omega)
     have hbit : (acc + (2 ^ (bits + 1) - p)).testBit bits = true := by
       simp [Nat.testBit, Nat.shiftRight_eq_div_pow, hdiv]
-    rw [e1, e2, hbit, if_pos rfl, one_mul,
+    rw [e1, e2, hbit, ite_eq_left rfl, one_mul,
       show acc + (2 ^ (bits + 1) - p) + p = 2 ^ (bits + 1) + acc by omega, Nat.add_mod_left,
       Nat.mod_eq_of_lt (by omega), Nat.add_zero, Nat.mod_eq_of_lt ha]
   · have e1 : (2 ^ (bits + 1) - (p - t)) % 2 ^ (bits + 1) = 2 ^ (bits + 1) - p + t :=
       by rw [Nat.mod_eq_of_lt (by omega)]; omega
     have := HoareModAddBackChain.result_encoded_subtraction_mod bits p acc t hp ha ht
-    rw [if_neg hz] at this
+    rw [ite_eq_right hz] at this
     rw [e1]
     exact this
 

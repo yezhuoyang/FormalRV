@@ -113,16 +113,16 @@ theorem fixLow_div (F : GcdFacts P) {fix : Nat} {z : Bool} {B : Nat} (hB : B < 2
   refine ⟨hz, ?_⟩
   rw [fixLow_lt F.K1 (by omega : B < 2 ^ P.nb)]
   by_cases hf : fix = 0
-  · rw [if_pos hf, if_neg (fun h ↦ h.1 hf)]
-  · rw [if_neg hf, zswapVal_eq (hz hf)]
+  · rw [ite_eq_left hf, ite_eq_right (fun h ↦ h.1 hf)]
+  · rw [ite_eq_right hf, zswapVal_eq (hz hf)]
     by_cases hc : (z && topAll P.nb P.tau B) = true
     · have hc' := hc
       rw [Bool.and_eq_true] at hc'
       have hB0 : B = 0 := by
         by_contra hB0
         exact h1 ⟨hf, hc'.1, hB0, hc'.2⟩
-      rw [if_pos hc, if_pos hB0, if_pos ⟨hf, hc'.1, hB0⟩]
-    · rw [if_neg hc, if_neg]
+      rw [ite_eq_left hc, ite_eq_left hB0, ite_eq_left ⟨hf, hc'.1, hB0⟩]
+    · rw [ite_eq_right hc, ite_eq_right]
       rintro ⟨-, hzt, hB0⟩
       apply hc
       rw [hzt, hB0, topAll_zero]
@@ -153,9 +153,9 @@ theorem divStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
     refine ⟨hA, hfl, ?_⟩
     cases z
     · -- without the flag: the sum
-      rw [if_neg (fun h ↦ absurd h.2.1 (by simp))] at hB'
+      rw [ite_eq_right (fun h ↦ absurd h.2.1 (by simp))] at hB'
       subst B'
-      simp only [xorAll, Bool.false_eq_true, if_false]
+      simp only [xorAll, Bool.false_eq_true, ite_false]
       have h2' : ¬ Bad9 P ((A + B) % (2 ^ P.nb - P.K)) := fun hb ↦ h2 ⟨rfl, hb⟩
       have h6' : ¬ OddLow P ((A + B) % (2 ^ P.nb - P.K)) := fun hb ↦ h6 ⟨rfl, hb⟩
       unfold Bad9 at h2'
@@ -164,24 +164,24 @@ theorem divStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
       have hov : (A + B) % 2 ^ P.nb % 2 ^ P.kap + (if 2 ^ P.nb ≤ A + B then P.K else 0) <
           2 ^ P.kap := by
         by_cases hc : 2 ^ P.nb ≤ A + B
-        · rw [if_pos hc, mod_lt_two (by omega : A + B < 2 * 2 ^ P.nb), if_neg (by omega)]
-          rw [if_neg (by omega), show A + B - (2 ^ P.nb - P.K) - P.K = A + B - 2 ^ P.nb by
+        · rw [ite_eq_left hc, mod_lt_two (by omega : A + B < 2 * 2 ^ P.nb), ite_eq_right (by omega)]
+          rw [ite_eq_right (by omega), show A + B - (2 ^ P.nb - P.K) - P.K = A + B - 2 ^ P.nb by
             omega] at h2'
           omega
-        · rw [if_neg hc, Nat.add_zero]; exact Nat.mod_lt _ hQpos
+        · rw [ite_eq_right hc, Nat.add_zero]; exact Nat.mod_lt _ hQpos
       refine ⟨hov, ?_⟩
       rw [wrapVal_eq (by omega) (by omega) hov]
       by_cases hc : 2 ^ P.nb ≤ A + B
-      · rw [if_pos hc, mod_lt_two (by omega : A + B < 2 * 2 ^ P.nb), if_neg (by omega)]
-        rw [if_neg (by omega)] at h6'
+      · rw [ite_eq_left hc, mod_lt_two (by omega : A + B < 2 * 2 ^ P.nb), ite_eq_right (by omega)]
+        rw [ite_eq_right (by omega)] at h6'
         rw [show A + B - 2 ^ P.nb + P.K = A + B - (2 ^ P.nb - P.K) by omega]
         exact ⟨by omega, fun ho ↦ by by_contra hl; exact h6' ⟨ho, by omega⟩⟩
-      · rw [if_neg hc, Nat.add_zero, Nat.mod_eq_of_lt (by omega)]
+      · rw [ite_eq_right hc, Nat.add_zero, Nat.mod_eq_of_lt (by omega)]
         have hlt : A + B < 2 ^ P.nb - P.K := by
           by_contra hge
-          rw [if_neg hge] at h2'
+          rw [ite_eq_right hge] at h2'
           exact h2' (Or.inl (by omega))
-        rw [if_pos hlt] at h6'
+        rw [ite_eq_left hlt] at h6'
         exact ⟨hlt, fun ho ↦ by by_contra hl; exact h6' ⟨ho, by omega⟩⟩
     · -- with the flag: the difference
       have h3' : ¬ Bad3 P ((A + (2 ^ P.nb - P.K) - B) % (2 ^ P.nb - P.K)) :=
@@ -194,48 +194,48 @@ theorem divStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
       rw [mod_lt_two (by omega : B + (2 ^ P.nb - P.K) - A < 2 * (2 ^ P.nb - P.K))] at h7'
       by_cases hc : fix ≠ 0 ∧ B = 0
       · -- the swap sent `B = 0` to `p`: the complement is `K − 1`
-        rw [if_pos ⟨hc.1, rfl, hc.2⟩] at hB'
+        rw [ite_eq_left ⟨hc.1, rfl, hc.2⟩] at hB'
         subst B'
         have hA0 : A ≠ 0 := fun hA0 ↦ h5 ⟨hA0, hc.2⟩
         rw [xorAll_true_val (by omega), show 2 ^ P.nb - 1 - (2 ^ P.nb - P.K) = P.K - 1 by omega]
         have hov : (A + (P.K - 1)) % 2 ^ P.nb % 2 ^ P.kap +
             (if 2 ^ P.nb ≤ A + (P.K - 1) then P.K else 0) < 2 ^ P.kap := by
-          rw [if_neg (by omega), Nat.add_zero]; exact Nat.mod_lt _ hQpos
+          rw [ite_eq_right (by omega), Nat.add_zero]; exact Nat.mod_lt _ hQpos
         refine ⟨hov, ?_⟩
-        rw [wrapVal_eq (by omega) (by omega) hov, if_neg (by omega), Nat.add_zero,
+        rw [wrapVal_eq (by omega) (by omega) hov, ite_eq_right (by omega), Nat.add_zero,
           Nat.mod_eq_of_lt (by omega), xorAll_true_val (by omega)]
-        rw [hc.2, Nat.zero_add, if_pos (by omega)] at h7'
+        rw [hc.2, Nat.zero_add, ite_eq_left (by omega)] at h7'
         rw [show 2 ^ P.nb - 1 - (A + (P.K - 1)) = 2 ^ P.nb - P.K - A by omega]
         exact ⟨by omega, fun ho ↦ by by_contra hl; exact h7' ⟨ho, by omega⟩⟩
-      · rw [if_neg (fun h ↦ hc ⟨h.1, h.2.2⟩)] at hB'
+      · rw [ite_eq_right (fun h ↦ hc ⟨h.1, h.2.2⟩)] at hB'
         subst B'
         rw [xorAll_true_val (by omega)]
         by_cases hab : B < A
         · -- the sum carries: `A − B − 1`, then `K`
           have hov : (A + (2 ^ P.nb - 1 - B)) % 2 ^ P.nb % 2 ^ P.kap +
               (if 2 ^ P.nb ≤ A + (2 ^ P.nb - 1 - B) then P.K else 0) < 2 ^ P.kap := by
-            rw [if_pos (by omega),
-              mod_lt_two (by omega : A + (2 ^ P.nb - 1 - B) < 2 * 2 ^ P.nb), if_neg (by omega),
+            rw [ite_eq_left (by omega),
+              mod_lt_two (by omega : A + (2 ^ P.nb - 1 - B) < 2 * 2 ^ P.nb), ite_eq_right (by omega),
               show A + (2 ^ P.nb - 1 - B) - 2 ^ P.nb = A - B - 1 by omega]
-            rw [if_neg (by omega), show A + (2 ^ P.nb - P.K) - B - (2 ^ P.nb - P.K) - 1 =
+            rw [ite_eq_right (by omega), show A + (2 ^ P.nb - P.K) - B - (2 ^ P.nb - P.K) - 1 =
               A - B - 1 by omega] at h3'
             omega
           refine ⟨hov, ?_⟩
-          rw [wrapVal_eq (by omega) (by omega) hov, if_pos (by omega),
+          rw [wrapVal_eq (by omega) (by omega) hov, ite_eq_left (by omega),
             mod_lt_two (by omega : A + (2 ^ P.nb - 1 - B) < 2 * 2 ^ P.nb),
-            if_neg (by omega), xorAll_true_val (by omega)]
-          rw [if_pos (by omega)] at h7'
+            ite_eq_right (by omega), xorAll_true_val (by omega)]
+          rw [ite_eq_left (by omega)] at h7'
           rw [show 2 ^ P.nb - 1 - (A + (2 ^ P.nb - 1 - B) - 2 ^ P.nb + P.K) =
             B + (2 ^ P.nb - P.K) - A by omega]
           exact ⟨by omega, fun ho ↦ by by_contra hl; exact h7' ⟨ho, by omega⟩⟩
         · -- no carry: `B − A`
           have hov : (A + (2 ^ P.nb - 1 - B)) % 2 ^ P.nb % 2 ^ P.kap +
               (if 2 ^ P.nb ≤ A + (2 ^ P.nb - 1 - B) then P.K else 0) < 2 ^ P.kap := by
-            rw [if_neg (by omega), Nat.add_zero]; exact Nat.mod_lt _ hQpos
+            rw [ite_eq_right (by omega), Nat.add_zero]; exact Nat.mod_lt _ hQpos
           refine ⟨hov, ?_⟩
-          rw [wrapVal_eq (by omega) (by omega) hov, if_neg (by omega), Nat.add_zero,
+          rw [wrapVal_eq (by omega) (by omega) hov, ite_eq_right (by omega), Nat.add_zero,
             Nat.mod_eq_of_lt (by omega), xorAll_true_val (by omega)]
-          rw [if_neg (by omega)] at h7'
+          rw [ite_eq_right (by omega)] at h7'
           rw [show 2 ^ P.nb - 1 - (A + (2 ^ P.nb - 1 - B)) =
             B + (2 ^ P.nb - P.K) - A - (2 ^ P.nb - P.K) by omega]
           exact ⟨by omega, fun ho ↦ by by_contra hl; exact h7' ⟨ho, by omega⟩⟩
@@ -244,17 +244,17 @@ theorem divStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
     refine wrapOk_of_small (t := 0) (w := P.nb) hdn (by have := F.kd; omega) ?_
     rw [Nat.shiftRight_zero, Nat.mod_eq_of_lt (xorAll_lt z hfl)]
     cases z
-    · rw [if_neg (fun h ↦ absurd h.2.1 (by simp))] at hB'
+    · rw [ite_eq_right (fun h ↦ absurd h.2.1 (by simp))] at hB'
       subst B'
-      simp only [xorAll, Bool.false_eq_true, if_false]
+      simp only [xorAll, Bool.false_eq_true, ite_false]
       by_contra hc
       exact h8 ⟨rfl, by omega⟩
     · rw [xorAll_true_val hfl]
       by_cases hc : fix ≠ 0 ∧ B = 0
-      · rw [if_pos ⟨hc.1, rfl, hc.2⟩] at hB'
+      · rw [ite_eq_left ⟨hc.1, rfl, hc.2⟩] at hB'
         subst B'
         omega
-      · rw [if_neg (fun h ↦ hc ⟨h.1, h.2.2⟩)] at hB'
+      · rw [ite_eq_right (fun h ↦ hc ⟨h.1, h.2.2⟩)] at hB'
         subst B'
         by_contra hlt
         exact h9 ⟨rfl, by omega, hc⟩
@@ -283,7 +283,7 @@ theorem doubleVal_mod (F : GcdFacts P) {B : Nat} (hB : B < 2 ^ P.nb - P.K)
   have hn := F.n1
   have hn1 : 2 ^ P.nb = 2 * 2 ^ (P.nb - 1) := by rw [← pow_succ']; congr 1; omega
   unfold DoubleExact at h
-  rw [doubleVal_eq hn F.kn (by omega) (fun h1 ↦ ⟨F.Ko, by rwa [if_neg (by omega)] at h⟩)]
+  rw [doubleVal_eq hn F.kn (by omega) (fun h1 ↦ ⟨F.Ko, by rwa [ite_eq_right (by omega)] at h⟩)]
   split_ifs at h ⊢ with hlo
   · rw [Nat.mod_eq_of_lt h]
   · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]; omega
@@ -337,33 +337,33 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
       by_cases had : D < A
       · have hov : (A + (2 ^ P.nb - 1 - D)) % 2 ^ P.nb % 2 ^ P.kap +
             (if 2 ^ P.nb ≤ A + (2 ^ P.nb - 1 - D) then P.K else 0) < 2 ^ P.kap := by
-          rw [if_pos (by omega),
-            mod_lt_two (by omega : A + (2 ^ P.nb - 1 - D) < 2 * 2 ^ P.nb), if_neg (by omega),
+          rw [ite_eq_left (by omega),
+            mod_lt_two (by omega : A + (2 ^ P.nb - 1 - D) < 2 * 2 ^ P.nb), ite_eq_right (by omega),
             show A + (2 ^ P.nb - 1 - D) - 2 ^ P.nb = A - D - 1 by omega]
-          rw [if_neg (by omega), show A + (2 ^ P.nb - P.K) - D - (2 ^ P.nb - P.K) - 1 =
+          rw [ite_eq_right (by omega), show A + (2 ^ P.nb - P.K) - D - (2 ^ P.nb - P.K) - 1 =
             A - D - 1 by omega] at h3'
           omega
         refine ⟨hov, fun _ hc ↦ absurd hc (by simp), ?_⟩
-        rw [wrapVal_eq (by omega) (by omega) hov, if_pos (by omega),
+        rw [wrapVal_eq (by omega) (by omega) hov, ite_eq_left (by omega),
           mod_lt_two (by omega : A + (2 ^ P.nb - 1 - D) < 2 * 2 ^ P.nb),
-          if_neg (by omega), xorAll_true_val (by omega), fixLow_lt hK1 (by omega)]
+          ite_eq_right (by omega), xorAll_true_val (by omega), fixLow_lt hK1 (by omega)]
         split_ifs
         · omega
-        · unfold zswapVal; simp only [Bool.false_and, Bool.false_eq_true, if_false,
+        · unfold zswapVal; simp only [Bool.false_and, Bool.false_eq_true, ite_false,
             Nat.xor_zero]; omega
       · have hov : (A + (2 ^ P.nb - 1 - D)) % 2 ^ P.nb % 2 ^ P.kap +
             (if 2 ^ P.nb ≤ A + (2 ^ P.nb - 1 - D) then P.K else 0) < 2 ^ P.kap := by
-          rw [if_neg (by omega), Nat.add_zero]; exact Nat.mod_lt _ hQpos
+          rw [ite_eq_right (by omega), Nat.add_zero]; exact Nat.mod_lt _ hQpos
         refine ⟨hov, fun _ hc ↦ absurd hc (by simp), ?_⟩
-        rw [wrapVal_eq (by omega) (by omega) hov, if_neg (by omega), Nat.add_zero,
+        rw [wrapVal_eq (by omega) (by omega) hov, ite_eq_right (by omega), Nat.add_zero,
           Nat.mod_eq_of_lt (by omega), xorAll_true_val (by omega), fixLow_lt hK1 (by omega)]
         split_ifs
         · omega
-        · unfold zswapVal; simp only [Bool.false_and, Bool.false_eq_true, if_false,
+        · unfold zswapVal; simp only [Bool.false_and, Bool.false_eq_true, ite_false,
             Nat.xor_zero]; omega
     · -- with the flag: the sum `A + D`
       simp only [Bool.not_true]
-      simp only [xorAll, Bool.false_eq_true, if_false]
+      simp only [xorAll, Bool.false_eq_true, ite_false]
       have h2' : ¬ (Bad9 P ((A + D) % (2 ^ P.nb - P.K)) ∧
           ¬ (fix ≠ 0 ∧ (A + D) % (2 ^ P.nb - P.K) = 0)) := fun hb ↦ h2 ⟨rfl, hb⟩
       have h4' : fix ≠ 0 → ¬ TopBad P ((A + D) % (2 ^ P.nb - P.K)) :=
@@ -374,12 +374,12 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
       have hov : (A + D) % 2 ^ P.nb % 2 ^ P.kap + (if 2 ^ P.nb ≤ A + D then P.K else 0) <
           2 ^ P.kap := by
         by_cases hc : 2 ^ P.nb ≤ A + D
-        · rw [if_pos hc, mod_lt_two (by omega : A + D < 2 * 2 ^ P.nb), if_neg (by omega)]
-          rw [if_neg (by omega), show A + D - (2 ^ P.nb - P.K) - P.K = A + D - 2 ^ P.nb by
+        · rw [ite_eq_left hc, mod_lt_two (by omega : A + D < 2 * 2 ^ P.nb), ite_eq_right (by omega)]
+          rw [ite_eq_right (by omega), show A + D - (2 ^ P.nb - P.K) - P.K = A + D - 2 ^ P.nb by
             omega] at h2'
           by_contra hl
           exact h2' ⟨Or.inr ⟨by omega, by omega⟩, fun h ↦ by omega⟩
-        · rw [if_neg hc, Nat.add_zero]; exact Nat.mod_lt _ hQpos
+        · rw [ite_eq_right hc, Nat.add_zero]; exact Nat.mod_lt _ hQpos
       rw [wrapVal_eq (by omega) (by omega) hov]
       refine ⟨hov, ?_, ?_⟩
       · -- the swap fires on `0` and `p` only
@@ -387,18 +387,18 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
         rw [Bool.and_eq_true] at hc
         have h4'' := h4' hf
         by_cases hc1 : 2 ^ P.nb ≤ A + D
-        · rw [if_pos hc1, mod_lt_two (by omega : A + D < 2 * 2 ^ P.nb), if_neg (by omega)]
+        · rw [ite_eq_left hc1, mod_lt_two (by omega : A + D < 2 * 2 ^ P.nb), ite_eq_right (by omega)]
             at hc ⊢
-          rw [if_neg (by omega)] at h4''
+          rw [ite_eq_right (by omega)] at h4''
           rw [show A + D - 2 ^ P.nb + P.K = A + D - (2 ^ P.nb - P.K) by omega] at hc
           exact absurd (Or.inl ⟨by omega, hc.2⟩) h4''
-        · rw [if_neg hc1, Nat.add_zero, Nat.mod_eq_of_lt (by omega)] at hc ⊢
+        · rw [ite_eq_right hc1, Nat.add_zero, Nat.mod_eq_of_lt (by omega)] at hc ⊢
           by_cases hp : A + D < 2 ^ P.nb - P.K
-          · rw [if_pos hp] at h4''
+          · rw [ite_eq_left hp] at h4''
             left
             by_contra h0
             exact h4'' (Or.inl ⟨h0, hc.2⟩)
-          · rw [if_neg hp] at h4''
+          · rw [ite_eq_right hp] at h4''
             right
             by_contra hne
             exact h4'' (Or.inr ⟨by omega, by omega⟩)
@@ -408,9 +408,9 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
           · rw [mod_lt_two (by omega : A + D < 2 * 2 ^ P.nb)]; split_ifs <;> omega
           · rw [Nat.add_zero]; exact Nat.mod_lt _ (Nat.two_pow_pos _))]
         by_cases hc1 : 2 ^ P.nb ≤ A + D
-        · rw [if_pos hc1, mod_lt_two (by omega : A + D < 2 * 2 ^ P.nb), 
-            if_neg (show ¬ (A + D < 2 ^ P.nb) by omega)]
-          rw [if_neg (by omega)] at h4'
+        · rw [ite_eq_left hc1, mod_lt_two (by omega : A + D < 2 * 2 ^ P.nb), 
+            ite_eq_right (show ¬ (A + D < 2 ^ P.nb) by omega)]
+          rw [ite_eq_right (by omega)] at h4'
           rw [show A + D - 2 ^ P.nb + P.K = A + D - (2 ^ P.nb - P.K) by omega]
           split_ifs with hf
           · omega
@@ -418,11 +418,11 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
               by_contra ht
               exact h4' hf (Or.inl ⟨by omega, by simpa using ht⟩)
             unfold zswapVal
-            rw [ht, Bool.and_false, if_neg (by simp), Nat.xor_zero]
+            rw [ht, Bool.and_false, ite_eq_right (by simp), Nat.xor_zero]
             omega
-        · rw [if_neg hc1, Nat.add_zero, Nat.mod_eq_of_lt (by omega)]
+        · rw [ite_eq_right hc1, Nat.add_zero, Nat.mod_eq_of_lt (by omega)]
           by_cases hp : A + D < 2 ^ P.nb - P.K
-          · rw [if_pos hp] at h2' h4'
+          · rw [ite_eq_left hp] at h2' h4'
             split_ifs with hf
             · exact hp
             · have ht : topAll P.nb P.tau (A + D) = false := by
@@ -431,16 +431,16 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
                 · exact h7 ⟨by omega, hD0 (by omega)⟩
                 · exact h4' hf (Or.inl ⟨h0, by simpa using ht⟩)
               unfold zswapVal
-              rw [ht, Bool.and_false, if_neg (by simp), Nat.xor_zero]
+              rw [ht, Bool.and_false, ite_eq_right (by simp), Nat.xor_zero]
               exact hp
-          · rw [if_neg hp] at h2' h4'
+          · rw [ite_eq_right hp] at h2' h4'
             split_ifs with hf
             · exact absurd ⟨Or.inl (by omega), fun h ↦ h.1 hf⟩ h2'
             · have hs0 : A + D = 2 ^ P.nb - P.K := by
                 by_contra hne
                 exact h4' hf (Or.inr ⟨by omega, by omega⟩)
-              rw [hs0, zswapVal_eq (fun _ ↦ Or.inr rfl), F.top, Bool.and_true, if_pos rfl,
-                if_neg (by omega)]
+              rw [hs0, zswapVal_eq (fun _ ↦ Or.inr rfl), F.top, Bool.and_true, ite_eq_left rfl,
+                ite_eq_right (by omega)]
               omega
   · -- the phase comparison: its addend is `h` below the top
     have hDl : D < 2 ^ P.nb := by omega
@@ -452,7 +452,7 @@ theorem mulStep_ok (F : GcdFacts P) {fix : Nat} {z : Bool} {A B : Nat}
       rw [xorAll_true_val hDl]
       by_contra hc
       exact h6 ⟨rfl, by omega⟩
-    · simp only [Bool.not_true, xorAll, Bool.false_eq_true, if_false]
+    · simp only [Bool.not_true, xorAll, Bool.false_eq_true, ite_false]
       by_contra hc
       exact h5 ⟨rfl, by omega⟩
 

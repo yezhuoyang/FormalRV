@@ -435,9 +435,9 @@ theorem evalB_congr_NP (comb : Cost → Cost → Cost) (aenv : ArrEnv) :
             simp only [this, hs, Bool.and_self, Bool.or_true])
       simp only [CostExpr.evalB, hlo', hhi']
       by_cases hread : b.readsVarNP w = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldl_cost_congr _ _ (fun k => hunder _) _ _
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         rw [hunder]
   | sumDown w hi b ih =>
       intro env1 env2 h
@@ -458,9 +458,9 @@ theorem evalB_congr_NP (comb : Cost → Cost → Cost) (aenv : ArrEnv) :
             simp only [this, hs, Bool.and_self, Bool.or_true])
       simp only [CostExpr.evalB, hhi']
       by_cases hread : b.readsVarNP w = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldl_cost_congr _ _ (fun k => hunder _) _ _
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         rw [hunder]
 
 /-- Congruence for the CEILING — an instance of `evalB_congr_NP`.  This is the theorem that lets a
@@ -508,9 +508,9 @@ theorem eval_le_evalB_of_dominating (comb : Cost → Cost → Cost)
       intro env aenv
       simp only [CostExpr.eval, CostExpr.evalB]
       by_cases hread : b.readsVarNP v = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldl_add_le _ _ (fun k => ih _ _) _ _ _ (Cost.le_refl _)
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         have hpoint : ∀ k : Nat,
             Cost.le (b.eval ((v, lo.eval env aenv + k) :: env) aenv)
                     (b.evalB comb ((v, lo.eval env aenv) :: env) aenv) := by
@@ -528,9 +528,9 @@ theorem eval_le_evalB_of_dominating (comb : Cost → Cost → Cost)
       intro env aenv
       simp only [CostExpr.eval, CostExpr.evalB]
       by_cases hread : b.readsVarNP v = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldl_add_le _ _ (fun k => ih _ _) _ _ _ (Cost.le_refl _)
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         have hpoint : ∀ k : Nat,
             Cost.le (b.eval ((v, k) :: env) aenv)
                     (b.evalB comb ((v, 0) :: env) aenv) := by
@@ -572,9 +572,9 @@ theorem evalB_le_eval_of_dominated (comb : Cost → Cost → Cost)
       intro env aenv
       simp only [CostExpr.eval, CostExpr.evalB]
       by_cases hread : b.readsVarNP v = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldl_add_le _ _ (fun k => ih _ _) _ _ _ (Cost.le_refl _)
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         have hpoint : ∀ k : Nat,
             Cost.le (b.evalB comb ((v, lo.eval env aenv) :: env) aenv)
                     (b.eval ((v, lo.eval env aenv + k) :: env) aenv) := by
@@ -592,9 +592,9 @@ theorem evalB_le_eval_of_dominated (comb : Cost → Cost → Cost)
       intro env aenv
       simp only [CostExpr.eval, CostExpr.evalB]
       by_cases hread : b.readsVarNP v = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldl_add_le _ _ (fun k => ih _ _) _ _ _ (Cost.le_refl _)
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         have hpoint : ∀ k : Nat,
             Cost.le (b.evalB comb ((v, 0) :: env) aenv)
                     (b.eval ((v, k) :: env) aenv) := by

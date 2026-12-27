@@ -261,7 +261,7 @@ theorem link_wf : ∀ (p : QParamPPMAST) (st : LinkSt) (off : Nat) (st' : LinkSt
       · have := hw.rm k w hk; have := g1.slot; omega
       · simp at hk
     · funext j
-      simp only [LinkSt.join, g1.pm hs, if_true]
+      simp only [LinkSt.join, g1.pm hs, ite_true]
   | _ => intro st off st' h _; simp [link] at h
 
 /-! ## Reading a successful resolution -/

@@ -57,12 +57,12 @@ theorem wrapVal_eq {w kap K X T : Nat} (hX : X < 2 ^ w) (hT : T < 2 ^ w)
   rw [hs, Nat.shiftRight_zero, carryAtB_iff hX hT, setRegN_low]
   generalize (X + T) % 2 ^ w = S at hov ⊢
   by_cases hc : 2 ^ w ≤ X + T
-  · simp only [decide_eq_true hc, if_true, if_pos hc] at hov ⊢
+  · simp only [decide_eq_true hc, ite_true, ite_eq_left hc] at hov ⊢
     have hK : K < 2 ^ kap := by omega
     rw [Nat.add_mod, Nat.mod_eq_of_lt hK, Nat.mod_eq_of_lt (by omega : K + S % 2 ^ kap < 2 ^ kap)]
     have := Nat.mod_add_div S (2 ^ kap)
     omega
-  · simp only [decide_eq_false hc, if_neg hc, Bool.false_eq_true, if_false, Nat.zero_add,
+  · simp only [decide_eq_false hc, ite_eq_right hc, Bool.false_eq_true, ite_false, Nat.zero_add,
       Nat.add_zero] at hov ⊢
     exact (Nat.mod_add_div S (2 ^ kap))
 
@@ -79,9 +79,9 @@ theorem wrapVal_mod {n kap K X T : Nat} (hX : X < 2 ^ n - K) (hT : T < 2 ^ n - K
     (h : AddOk n kap K X T) : wrapVal n kap 0 K X T = (X + T) % (2 ^ n - K) := by
   rw [wrapVal_eq (by omega) (by omega) h.2]
   rcases h.1 with hs | hs
-  · rw [Nat.mod_eq_of_lt (by omega), if_neg (by omega), Nat.add_zero, Nat.mod_eq_of_lt hs]
+  · rw [Nat.mod_eq_of_lt (by omega), ite_eq_right (by omega), Nat.add_zero, Nat.mod_eq_of_lt hs]
   · have h2 : X + T < 2 * 2 ^ n := by omega
-    rw [if_pos hs, show (X + T) % 2 ^ n = X + T - 2 ^ n by
+    rw [ite_eq_left hs, show (X + T) % 2 ^ n = X + T - 2 ^ n by
         rw [Nat.mod_eq_sub_mod hs, Nat.mod_eq_of_lt (by omega)],
       Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
     omega
@@ -145,10 +145,10 @@ theorem negVal_mod {n kap tau K T : Nat} (hK1 : 1 ≤ K) (hK : K - 1 ≤ 2 ^ kap
   rw [complVal_eq (by omega) hK h1, show 2 ^ n - 1 - T - (K - 1) = 2 ^ n - K - T by omega]
   by_cases h0 : T = 0
   · subst h0
-    rw [Nat.sub_zero, htop, if_pos rfl, Nat.xor_self, Nat.mod_self]
+    rw [Nat.sub_zero, htop, ite_eq_left rfl, Nat.xor_self, Nat.mod_self]
   · rcases h2 with h2 | h2
     · exact absurd h2 h0
-    · rw [h2, if_neg Bool.false_ne_true, Nat.xor_zero, Nat.mod_eq_of_lt (by omega)]
+    · rw [h2, ite_eq_right Bool.false_ne_true, Nat.xor_zero, Nat.mod_eq_of_lt (by omega)]
 
 /-! ## Into the top bits of a register, and digits -/
 
@@ -188,18 +188,18 @@ theorem wrapVal_gen {w kap t K X T : Nat} (hT : T < 2 ^ (t + w))
   have hA : (X % 2 ^ w + T / 2 ^ t) % 2 ^ w +
       (if 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t then 2 ^ w else 0) = X % 2 ^ w + T / 2 ^ t := by
     by_cases hc : 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t
-    · rw [if_pos hc, Nat.mod_eq_sub_mod hc, Nat.mod_eq_of_lt (by omega)]
+    · rw [ite_eq_left hc, Nat.mod_eq_sub_mod hc, Nat.mod_eq_of_lt (by omega)]
       omega
-    · rw [if_neg hc, Nat.mod_eq_of_lt (by omega), Nat.add_zero]
+    · rw [ite_eq_right hc, Nat.mod_eq_of_lt (by omega), Nat.add_zero]
   have hsum := congrArg (fun z ↦ 2 ^ t * z) hA
   simp only [Nat.mul_add] at hsum
   rw [Nat.add_mod]
   by_cases hc : 2 ^ w ≤ X % 2 ^ w + T / 2 ^ t
-  · simp only [hc, decide_true, if_true] at hov hsum ⊢
+  · simp only [hc, decide_true, ite_true] at hov hsum ⊢
     have hK : K % 2 ^ kap = K := Nat.mod_eq_of_lt (by omega)
     rw [hK, Nat.add_comm K, Nat.mod_eq_of_lt (by omega), pow_add]
     omega
-  · simp only [hc, decide_false, if_false, Bool.false_eq_true, Nat.mul_zero,
+  · simp only [hc, decide_false, ite_false, Bool.false_eq_true, Nat.mul_zero,
       Nat.add_zero] at hov hsum ⊢
     rw [Nat.zero_mod, Nat.zero_add, Nat.mod_mod]
     omega

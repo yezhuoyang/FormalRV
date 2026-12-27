@@ -71,7 +71,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   -- For (F, T), CCX1 XOR = F XOR (F AND F) = F. Same no-op structure as TT.
   by_cases hq_b1 : q = b1Idx
   · rw [hq_b1]
@@ -234,7 +234,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   have h_rhs :
       toyWindow2Case3Input acc b0Idx b1Idx false true q
         = cuccaro_input_F 2 false 0 acc q := by
@@ -278,7 +278,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
       cuccaro_input_F_above_eq_false 2 bits acc q hq_above hacc_lt
     have h_F_flag : (cuccaro_input_F 2 false 0 acc) flagIdx = false := by
       unfold cuccaro_input_F
-      rw [if_pos h_flag_lo]
+      rw [ite_eq_left h_flag_lo]
     have h_update_self : update (cuccaro_input_F 2 false 0 acc) flagIdx false
                       = cuccaro_input_F 2 false 0 acc := by
       funext p
@@ -384,7 +384,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
         hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim
     have h_input : cuccaro_input_F 2 false 0 acc 1 = false := by
       unfold cuccaro_input_F
-      rw [if_pos (by omega : (1 : Nat) < 2)]
+      rw [ite_eq_left (by omega : (1 : Nat) < 2)]
     rw [h_input]
     exact h_clean
   by_cases hq_0 : q = 0

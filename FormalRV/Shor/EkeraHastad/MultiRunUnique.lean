@@ -203,7 +203,7 @@ theorem wrong_pair_mass_le (ℓ m A d d' : ℕ) (hd : d < 2 ^ m) (hd' : d' < 2 ^
         ∑ k ∈ Finset.range (2 ^ ℓ),
           (if Compatible ℓ m A d (j, k) ∧ Compatible ℓ m A d' (j, k) then ehProb ℓ m d j k else 0)
           = 0 := by
-      refine Finset.sum_eq_zero fun j hj ↦ Finset.sum_eq_zero fun k _ ↦ if_neg ?_
+      refine Finset.sum_eq_zero fun j hj ↦ Finset.sum_eq_zero fun k _ ↦ ite_eq_right ?_
       exact fun hc ↦ (Finset.mem_filter.mp hj).2 ⟨k, hc⟩
     rw [hzero, add_zero]
     refine Finset.sum_le_sum fun j _ ↦ ?_
@@ -250,11 +250,11 @@ theorem wrong_candidate_mass_le (ℓ m A d n : ℕ) (hd : d < 2 ^ m) :
       refine Finset.sum_congr rfl fun f _ ↦ ?_
       unfold runWeight
       by_cases hall : ∀ i, Compatible ℓ m A d (f i) ∧ Compatible ℓ m A d' (f i)
-      · rw [if_pos hall]
-        exact Finset.prod_congr rfl fun i _ ↦ (if_pos (hall i)).symm
-      · rw [if_neg hall]
+      · rw [ite_eq_left hall]
+        exact Finset.prod_congr rfl fun i _ ↦ (ite_eq_left (hall i)).symm
+      · rw [ite_eq_right hall]
         obtain ⟨i, hi⟩ := not_forall.mp hall
-        exact (Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)).symm
+        exact (Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)).symm
     rw [hprod, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     have hs : (∑ s ∈ Finset.range (2 ^ (ℓ + m)) ×ˢ Finset.range (2 ^ ℓ),
         if Compatible ℓ m A d s ∧ Compatible ℓ m A d' s then ehProb ℓ m d s.1 s.2 else 0) ≤
@@ -288,7 +288,7 @@ theorem wrong_candidate_mass_le (ℓ m A d n : ℕ) (hd : d < 2 ^ m) :
           · exact hw0 f
           · exact le_rfl) hd'mem)
       dsimp only
-      rw [if_pos hall]
+      rw [ite_eq_left hall]
     · exact Finset.sum_nonneg fun _ _ ↦ by
         split_ifs
         · exact hw0 f

@@ -150,9 +150,9 @@ theorem release_sweep_pair {ι : Type*} (dim : Nat)
         f g (hfr c hc) (hgr c hc) (hf c hc) (hg c hc)]
       rw [c_eval_add, c_eval_smul, c_eval_smul, ih' false, ih' true]
       have hfc : clearOn ((c :: L).map q) f (r c) = false := by
-        simp only [clearOn, if_neg hrall, hfr c hc]
+        simp only [clearOn, ite_eq_right hrall, hfr c hc]
       have hgc : clearOn ((c :: L).map q) g (r c) = false := by
-        simp only [clearOn, if_neg hrall, hgr c hc]
+        simp only [clearOn, ite_eq_right hrall, hgr c hc]
       have h0f : update (clearOn ((c :: L).map q) f) (r c) false =
           clearOn ((c :: L).map q) f := by
         simpa only [hfc] using update_self (clearOn ((c :: L).map q) f) (r c)

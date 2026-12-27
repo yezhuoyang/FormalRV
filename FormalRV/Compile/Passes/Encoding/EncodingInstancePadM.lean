@@ -124,11 +124,11 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
   by_cases hF : F = "LogicalAncilla"
   · -- a logical-ancilla block
     subst hF
-    simp only [groundWord, if_true] at hw
+    simp only [groundWord, ite_true] at hw
     split_ifs at hw with hlt
     simp only [Option.some.injEq] at hw
     subst hw
-    simp only [addressedFactorM, multiCodeP, if_true, Option.bind_some, Option.map_eq_some_iff] at ha
+    simp only [addressedFactorM, multiCodeP, ite_true, Option.bind_some, Option.map_eq_some_iff] at ha
     obtain ⟨p, hp, rfl⟩ := ha
     have hj : j < anc.k := lt_of_selectedLogical hp
     have hb : b < ca := by
@@ -159,7 +159,7 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
       rw [hanc, CanonicalLogicalAction.logical_word_axis _ kind ⟨_, hlt2⟩]
       exact hc
     · intro code g hc hg
-      simp only [multiCodeP, if_true, Option.some.injEq] at hc
+      simp only [multiCodeP, ite_true, Option.some.injEq] at hc
       subst hc
       have hfix := block_check ancCert ca b g hb hg
       have hcf := catP_fixed_right (regMatP data) (BlockRegister.certificate ancCert.block ca).matrix _ hfix
@@ -169,7 +169,7 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
       rw [hplace]
       exact hcf
   · -- a data block
-    simp only [groundWord, if_neg hF] at hw
+    simp only [groundWord, ite_eq_right hF] at hw
     rw [segLayoutP_lookup] at hw
     cases hs : segFindP data F with
     | none => rw [hs] at hw; simp at hw
@@ -180,7 +180,7 @@ theorem multi_factorP (f : GroundFactor) (w : Word) (a : PauliString)
       split_ifs at hw with hlt
       simp only [Option.some.injEq] at hw
       subst hw
-      simp only [addressedFactorM, multiCodeP, if_neg hF, hs, Option.map_some, Option.bind_some,
+      simp only [addressedFactorM, multiCodeP, ite_eq_right hF, hs, Option.map_some, Option.bind_some,
         Option.map_eq_some_iff] at ha
       obtain ⟨p, hp, rfl⟩ := ha
       have hj : j < s.code.k := lt_of_selectedLogical hp

@@ -254,7 +254,7 @@ theorem ck_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u
 theorem vk_ne (u : String → Nat) (k : Nat) (s : String) (h : s ∉ ["i", "cb"]) :
     vk u k s = u s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [vk, Symbolic.Env.update, if_neg h.1, if_neg h.2]
+  simp only [vk, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2]
 
 theorem vk_i (u : String → Nat) (k : Nat) : vk u k "i" = k := by
   simp only [vk, Symbolic.Env.update]; rfl
@@ -270,14 +270,14 @@ theorem ag_glob (c : Ctx) (u : String → Nat) (k : Nat) :
     OnePrimeFramed.Subst.Ag ["i", "cb"] (ck c u k) c := by
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hs
-  simp only [ck, lookupVar_withVar, if_neg (Ne.symm hs.2),
-    if_neg (Ne.symm hs.1)]
+  simp only [ck, lookupVar_withVar, ite_eq_right (Ne.symm hs.2),
+    ite_eq_right (Ne.symm hs.1)]
 
 theorem ag_loop (c : Ctx) (u : String → Nat) (k : Nat) :
     OnePrimeFramed.Subst.Ag ["cb"] (ck c u k) (c.withVar "i" (k : ℂ)) := by
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-  simp only [ck, lookupVar_withVar, if_neg (Ne.symm hs)]
+  simp only [ck, lookupVar_withVar, ite_eq_right (Ne.symm hs)]
 
 theorem envOK_loop : OnePrimeFramed.Subst.envOK gDefs ["cb"] = true := by decide
 

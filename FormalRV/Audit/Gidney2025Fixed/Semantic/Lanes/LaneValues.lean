@@ -83,7 +83,7 @@ theorem dl_first (v : String → Nat) (tanf : Nat → Nat) (G : Geo v) (T : Tabl
   have hrow (j a : Nat) : dAtN T' (P - i) (v "W1") (v "w1") 0 j a =
       dAtN T P (v "W1") (v "w1") i j a := by
     unfold dAtN
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     show T.dw ((0 * v "W1" + j) * 2 ^ v "w1" + a + i * v "W1" * 2 ^ v "w1") = _
     congr 1
     ring
@@ -116,7 +116,7 @@ theorem dl_tail (v : String → Nat) (tanf : Nat → Nat) (G : Geo v) (T : Table
   have hp : dPrevN T i (v "W1") (v "w1") i = dAtN T P (v "W1") (v "w1") (i - 1) := by
     funext j a
     unfold dPrevN dAtN
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   have e := dl_serial v tanf G T i i htab y hy
   rw [hp] at e
   rw [e]

@@ -136,10 +136,10 @@ theorem qftKernel_orthogonal (n : ℕ) (a a' : Fin (2 ^ n)) :
       (fun k ↦ ph (2 ^ n) a'.val k * (starRingEnd ℂ) (ph (2 ^ n) a.val k)) (2 ^ n),
     ph_sum (2 ^ n) a'.val a.val hN a'.isLt a.isLt]
   by_cases h : a = a'
-  · rw [if_pos h, if_pos (show a'.val = a.val by rw [h])]
+  · rw [ite_eq_left h, ite_eq_left (show a'.val = a.val by rw [h])]
     push_cast
     field_simp
-  · rw [if_neg h, if_neg (fun h' ↦ h (Fin.ext h'.symm)), mul_zero]
+  · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h (Fin.ext h'.symm)), mul_zero]
 
 /-- **The transform's columns are orthogonal**, each of squared norm `1/2^(n1 + n2)`. -/
 theorem dlogKernel_orthogonal (n1 n2 : ℕ) :
@@ -155,13 +155,13 @@ theorem dlogKernel_orthogonal (n1 n2 : ℕ) :
   simp only [hterm, Fintype.sum_prod_type]
   rw [← Finset.sum_mul_sum, qftKernel_orthogonal, qftKernel_orthogonal]
   by_cases h1 : e.1 = e'.1 <;> by_cases h2 : e.2 = e'.2
-  · rw [if_pos h1, if_pos h2, if_pos (Prod.ext h1 h2)]
+  · rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left (Prod.ext h1 h2)]
     push_cast
     rw [pow_add]
     field_simp
-  · rw [if_neg h2, mul_zero, if_neg (fun h ↦ h2 (congrArg Prod.snd h))]
-  · rw [if_neg h1, zero_mul, if_neg (fun h ↦ h1 (congrArg Prod.fst h))]
-  · rw [if_neg h1, zero_mul, if_neg (fun h ↦ h1 (congrArg Prod.fst h))]
+  · rw [ite_eq_right h2, mul_zero, ite_eq_right (fun h ↦ h2 (congrArg Prod.snd h))]
+  · rw [ite_eq_right h1, zero_mul, ite_eq_right (fun h ↦ h1 (congrArg Prod.fst h))]
+  · rw [ite_eq_right h1, zero_mul, ite_eq_right (fun h ↦ h1 (congrArg Prod.fst h))]
 
 /-- **One register's transform of a phase is the phase estimation's amplitude.** -/
 theorem qftKernel_amp (n : ℕ) (y : Fin (2 ^ n)) (θ : ℝ) :
@@ -240,7 +240,7 @@ theorem parseval_fin (hr : 0 < r) (F : Fin r → ℂ) :
     ring
   rw [hsum]
   simp only [ph_sum r _ _ hr (Fin.isLt _) (Fin.isLt _), Fin.val_inj, mul_ite, mul_zero,
-    Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun z _ ↦ ?_
   field_simp
@@ -270,7 +270,7 @@ theorem outcome_dlogOracle (hr : 0 < r) (v : Pair n1 n2) :
       · ring
     simp only [h1]
     rw [Finset.sum_comm]
-    simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [Fintype.sum_prod_type, ← qftKernel_amp n1 v.1 ((k : ℝ) / r),
       ← qftKernel_amp n2 v.2 (((d * k % r : ℕ) : ℝ) / r), Finset.sum_mul_sum]
     refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
@@ -291,16 +291,16 @@ theorem prob_dlogOracle (hr : 0 < r) (S : Finset (Pair n1 n2)) [DecidablePred (�
       if v ∈ S then dlogProb r d n1 n2 v.1.val v.2.val else 0 := by
     intro v
     by_cases hv : v ∈ S
-    · rw [if_pos hv, ← outcome_dlogOracle r d n1 n2 hr v]
+    · rw [ite_eq_left hv, ← outcome_dlogOracle r d n1 n2 hr v]
       refine Finset.sum_congr rfl fun z _ ↦ ?_
       simp [outOn, hv]
-    · rw [if_neg hv]
+    · rw [ite_eq_right hv]
       simp [outOn, hv]
   simp only [h1]
   calc (∑ x : Pair n1 n2, if x ∈ S then dlogProb r d n1 n2 x.1.val x.2.val else 0) =
         ∑ x ∈ S, if x ∈ S then dlogProb r d n1 n2 x.1.val x.2.val else 0 :=
-        (Finset.sum_subset (Finset.subset_univ S) fun x _ hx ↦ if_neg hx).symm
-    _ = ∑ x ∈ S, dlogProb r d n1 n2 x.1.val x.2.val := Finset.sum_congr rfl fun x hx ↦ if_pos hx
+        (Finset.sum_subset (Finset.subset_univ S) fun x _ hx ↦ ite_eq_right hx).symm
+    _ = ∑ x ∈ S, dlogProb r d n1 n2 x.1.val x.2.val := Finset.sum_congr rfl fun x hx ↦ ite_eq_left hx
 
 open scoped Classical in
 /-- The good pairs, as outcomes. -/

@@ -222,7 +222,7 @@ theorem target_output (model : OperatorModel d) (code : CodeBlock) (e : Environm
             s.quantum *
             FormalRV.PauliRotation.projHalf (tgt.protocol.plan model code e).observable b))) := by
   simp only [ValidatedAdaptive.denoteTarget, hsrc, htgt, ValidatedAdaptive.selectedOutcome,
-    hselector, if_true]
+    hselector, ite_true]
   rw [FormalRV.QEC.Semantics.CanonicalSurgery.runRepeatedThenParentRounds_eq_source
     _ _ _ _ s.quantum hv.1 hv.2.1 b hv.2.2]
 
@@ -332,7 +332,7 @@ theorem checked_sequence_correct (model : OperatorModel d) (code : CodeBlock)
   obtain ⟨hs, ht, hc, _⟩ := check_sound code decls e source target segments hcheck
   have hs' : sourceSpine source = (segments.map Segment.source).flatMap sourceSpine := by
     simpa [sourceInstructions, List.flatMap_map] using hs
-  simp only [denoteTarget, denoteSource, hs', ht, if_true]
+  simp only [denoteTarget, denoteSource, hs', ht, ite_true]
   exact run_checked model code decls e segments s outcomes hc hready
 
 /-- The equality includes each individual public classical bit, including overwritten slots. -/

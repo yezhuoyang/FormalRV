@@ -73,11 +73,11 @@ theorem testBit_joinW (cb e z q : Nat) :
   unfold joinW
   rw [GEWordContract.testBit_setRegN_one, testBit_setRegN]
   by_cases h1 : q = cb
-  · rw [if_pos h1, if_neg (by omega), if_pos h1]
-  · rw [if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_right (by omega), ite_eq_left h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : q < cb
-    · rw [if_pos ⟨Nat.zero_le _, by omega⟩, if_pos h2, Nat.sub_zero]
-    · rw [if_neg (by omega), if_neg h2, if_neg h1]
+    · rw [ite_eq_left ⟨Nat.zero_le _, by omega⟩, ite_eq_left h2, Nat.sub_zero]
+    · rw [ite_eq_right (by omega), ite_eq_right h2, ite_eq_right h1]
 
 theorem testBit_cxNat_fun (u w x : Nat) :
     Nat.testBit (cxNat u w x) = cxA u w (Nat.testBit x) := by
@@ -108,8 +108,8 @@ theorem testBit_relNat_fun (w x : Nat) : Nat.testBit (relNat w x) = relA w (Nat.
   rw [testBit_relNat]
   show _ = update (Nat.testBit x) w false j
   by_cases h : j = w
-  · subst h; rw [update_eq, if_pos rfl]
-  · rw [update_neq _ _ _ _ h, if_neg h]
+  · subst h; rw [update_eq, ite_eq_left rfl]
+  · rw [update_neq _ _ _ _ h, ite_eq_right h]
 
 /-! ## §2 The relation class and the release on a pair of labels -/
 
@@ -231,8 +231,8 @@ theorem basisOf_one_const (de : DefEnv) (fuel : Nat) (c : Ctx) (e : SExpr) (a : 
   simp only [basisOf, wires_one_q de fuel c e a he, List.foldl_cons, List.foldl_nil,
     setAt_eq_update]
   by_cases h : q = a
-  · subst h; rw [update_eq, if_pos rfl]
-  · rw [update_neq _ _ _ _ h, if_neg h]
+  · subst h; rw [update_eq, ite_eq_left rfl]
+  · rw [update_neq _ _ _ _ h, ite_eq_right h]
 
 theorem inWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hcb : c.lookupVar "cb" = (cb : ℂ)) (z : Nat) :
@@ -248,12 +248,12 @@ theorem inWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx)
     (basisOf de fuel _ (.ketE (.var "z") (.range .q (.lit 0) (.var "dim"))) (fun _ ↦ false)) q = _
   rw [basisOf_one_const de fuel _ _ cb (valN_var _ _ _ _ _ hcb'), testBit_clr1]
   by_cases hqc : q = cb
-  · rw [if_pos hqc, if_pos hqc]
-  · rw [if_neg hqc, if_neg hqc,
+  · rw [ite_eq_left hqc, ite_eq_left hqc]
+  · rw [ite_eq_right hqc, ite_eq_right hqc,
       FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
         (.var "z") (.lit 0) (.var "dim") z 0 dim q _
         (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (evalF_lit_any _ _ _ _)
-        (valN_var _ _ _ _ _ hd'), if_pos ⟨Nat.zero_le _, hq⟩, Nat.sub_zero]
+        (valN_var _ _ _ _ _ hd'), ite_eq_left ⟨Nat.zero_le _, hq⟩, Nat.sub_zero]
 
 theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (e : Nat → Nat)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hcb : c.lookupVar "cb" = (cb : ℂ))
@@ -281,12 +281,12 @@ theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (
       (.var "cb") (e z) 0 cb q _ (hE z) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hcb'),
     testBit_joinW]
   by_cases h1 : cb + 1 ≤ q ∧ q < dim
-  · rw [if_pos h1, if_neg (by omega), if_neg (by omega), ← Nat.shiftRight_eq_div_pow,
+  · rw [ite_eq_left h1, ite_eq_right (by omega), ite_eq_right (by omega), ← Nat.shiftRight_eq_div_pow,
       Nat.testBit_shiftRight, show cb + 1 + (q - (cb + 1)) = q by omega]
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : 0 ≤ q ∧ q < cb
-    · rw [if_pos h2, if_pos h2.2, Nat.sub_zero]
-    · rw [if_neg h2, if_neg (by omega), if_pos (by omega)]
+    · rw [ite_eq_left h2, ite_eq_left h2.2, Nat.sub_zero]
+    · rw [ite_eq_right h2, ite_eq_right (by omega), ite_eq_left (by omega)]
 
 /-! ## §4 The wires the two columns name -/
 
@@ -393,7 +393,7 @@ theorem forgetRest_single_word (dim cb : Nat) (hcb : cb < dim) (x x' : Nat)
     (by simpa using hx) (by simpa using hx')
 
 theorem joinW_cb (cb e z : Nat) : (joinW cb e z).testBit cb = false := by
-  rw [testBit_joinW, if_neg (by omega), if_pos rfl]
+  rw [testBit_joinW, ite_eq_right (by omega), ite_eq_left rfl]
 
 theorem sum_outer {dim : Nat} (S : Finset Nat) (a : Nat → ℂ) (v : Nat → GEWordContract.Vec dim) :
     (∑ z ∈ S, a z • v z) * (∑ z ∈ S, a z • v z)ᴴ =
@@ -466,7 +466,7 @@ theorem clsVec_single (dim s : Nat) (cls w : Nat → Nat) (z : Nat) (hz : z < 2 
   show ∑ x ∈ Finset.range (2 ^ dim), ampOf (fun x ↦ if x = z then 1 else 0) s cls x •
     word dim (w x) = _
   rw [Finset.sum_eq_single z (fun x _ hx ↦ by simp [ampOf, hx])
-    (fun hz' ↦ absurd (Finset.mem_range.mpr hz) hz'), ampOf_eq hc, if_pos rfl, one_smul]
+    (fun hz' ↦ absurd (Finset.mem_range.mpr hz) hz'), ampOf_eq hc, ite_eq_left rfl, one_smul]
 
 /-- The pair action of the command on the words of the class, read from the parsed row alone
 (polarization at two one-word amplitude tables). -/
@@ -571,7 +571,7 @@ theorem margAction_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e
 
 theorem inpOf_adm {cb s : Nat} {cls : Nat → Nat} {w0 z : Nat} (h : cls z = s)
     (hz : z.testBit cb = false) : inpOf cb s cls w0 z = z := by
-  unfold inpOf; rw [if_pos ⟨h, hz⟩]
+  unfold inpOf; rw [ite_eq_left ⟨h, hz⟩]
 
 #verify_clean relCom_pair_cls
 #verify_clean clsKet_toVec

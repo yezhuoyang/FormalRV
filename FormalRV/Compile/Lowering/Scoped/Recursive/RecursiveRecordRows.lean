@@ -117,7 +117,7 @@ theorem Rows.range (rows : Rows summary entries) (env : Environment)
           chunks i = SymbolicRecordLookup.history
             (EnvironmentTransport.bind env binder (env.eval lo + i))
             (histories i).records := by
-        simpa only [histories, dif_pos inside] using
+        simpa only [histories, dite_eq_left inside] using
           Classical.choose_spec (rows.history _ _ (steps i inside))
       have exactRows : LoopRecordHistory.actual env result histories =
           iterations chunks (env.eval hi - env.eval lo) := by

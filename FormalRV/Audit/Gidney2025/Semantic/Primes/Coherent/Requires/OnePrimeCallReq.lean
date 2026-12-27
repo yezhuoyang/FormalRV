@@ -87,7 +87,7 @@ theorem ctx1_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
   bind_values c v hv "tOff" _
 
 theorem w1v_ne (v : String → Nat) (s : String) (h : s ∉ ["tOff"]) : w1v v s = v s := by
-  simp only [w1v, Symbolic.Env.update]; rw [if_neg (by simpa using h)]
+  simp only [w1v, Symbolic.Env.update]; rw [ite_eq_right (by simpa using h)]
 
 /-- the first loop's `requires` at its call context, from the unit's -/
 theorem req1 (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))

@@ -98,7 +98,7 @@ theorem groundWord_vdata {vctx : VContext} {env : Env} (hA : Agrees fams vctx en
   have hne : ¬ f.lfam = env.logicalFamily := fun h ↦ hA.family f.lfam hf h
   have hne' : ¬ f.lfam = "LogicalAncilla" := by rw [← hA.lfam]; exact hne
   simp only [vWordL] at hw
-  simp only [groundWord, Env.ground, if_neg hne, if_neg hne', Nat.zero_add, hA.eval hp, hA.eval hl]
+  simp only [groundWord, Env.ground, ite_eq_right hne, ite_eq_right hne', Nat.zero_add, hA.eval hp, hA.eval hl]
   exact hw
 
 theorem groundWord_anc {env : Env} (hl : env.logicalFamily = "LogicalAncilla") (blk : IdxExpr)
@@ -457,7 +457,7 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     intro v hv hvd
     rw [hω', Wiring.killSrcs_src, hPo.data v hv hvd]
     simp only
-    rw [if_neg]
+    rw [ite_eq_right]
     intro hm
     obtain ⟨a, -, hya⟩ := hys _ hm
     simp only at hya
@@ -476,7 +476,7 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
           · exact Or.inr ⟨.mask a, List.mem_map.mpr ⟨a, ha, rfl⟩, h⟩
         · rw [hω', Wiring.killSrcs_src, he]
           simp only
-          rw [if_neg]
+          rw [ite_eq_right]
           intro hm
           apply hS
           obtain ⟨a, ha, hya⟩ := hys _ hm

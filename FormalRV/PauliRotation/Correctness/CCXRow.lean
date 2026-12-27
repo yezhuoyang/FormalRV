@@ -58,9 +58,9 @@ theorem xMat_mul_apply (n t : Nat) (ht : t < n)
     have : (i : Nat) = ((flipT n t ht i : Fin (2 ^ n)) : Nat) ^^^ 2 ^ t := by
       show (i : Nat) = ((i : Nat) ^^^ 2 ^ t) ^^^ 2 ^ t
       rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-    rw [if_pos this, one_mul]
+    rw [ite_eq_left this, one_mul]
   · intro k _ hk
-    rw [axisMat_single_x_apply n t ht, if_neg, zero_mul]
+    rw [axisMat_single_x_apply n t ht, ite_eq_right, zero_mul]
     intro hik
     apply hk
     apply Fin.ext
@@ -77,9 +77,9 @@ theorem mul_xMat_apply (n t : Nat) (ht : t < n)
   rw [Finset.sum_eq_single (flipT n t ht j)]
   · rw [axisMat_single_x_apply n t ht]
     have : ((flipT n t ht j : Fin (2 ^ n)) : Nat) = (j : Nat) ^^^ 2 ^ t := rfl
-    rw [if_pos this, mul_one]
+    rw [ite_eq_left this, mul_one]
   · intro k _ hk
-    rw [axisMat_single_x_apply n t ht, if_neg, mul_zero]
+    rw [axisMat_single_x_apply n t ht, ite_eq_right, mul_zero]
     intro hkj
     apply hk
     apply Fin.ext
@@ -107,62 +107,62 @@ theorem applyMat_CCX (n a b t : Nat) (hat : a ≠ t) (hbt : b ≠ t) (ht : t < n
     by_cases hk : k < n
     · rw [h k hk, Gate.applyNat_CCX, update_apply]
       by_cases hab : (j : Nat).testBit a && (j : Nat).testBit b
-      · rw [if_pos hab]
+      · rw [ite_eq_left hab]
         by_cases hkt : k = t
         · subst hkt
-          rw [if_pos rfl, Nat.testBit_xor, Nat.testBit_two_pow_self]
+          rw [ite_eq_left rfl, Nat.testBit_xor, Nat.testBit_two_pow_self]
           have h2 : ((j : Nat).testBit a && (j : Nat).testBit b) = true := hab
           simp at h2 ⊢
           simp [h2]
-        · rw [if_neg hkt, Nat.testBit_xor, Nat.testBit_two_pow,
+        · rw [ite_eq_right hkt, Nat.testBit_xor, Nat.testBit_two_pow,
               decide_eq_false (fun hh => hkt hh.symm)]
           simp
-      · rw [if_neg hab]
+      · rw [ite_eq_right hab]
         by_cases hkt : k = t
         · subst hkt
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           have h2 : ((j : Nat).testBit k
               ^^ ((j : Nat).testBit a && (j : Nat).testBit b))
               = (j : Nat).testBit k := by
             simp [hab]
           exact h2
-        · rw [if_neg hkt]
+        · rw [ite_eq_right hkt]
     · have hi : (i : Nat).testBit k = false :=
         Nat.testBit_lt_two_pow (lt_of_lt_of_le i.isLt
           (Nat.pow_le_pow_right (by norm_num) (by omega)))
       have hj2 : (if (j : Nat).testBit a && (j : Nat).testBit b
           then (j : Nat) ^^^ 2 ^ t else (j : Nat)) < 2 ^ n := by
         by_cases hab : (j : Nat).testBit a && (j : Nat).testBit b
-        · rw [if_pos hab]
+        · rw [ite_eq_left hab]
           exact Nat.xor_lt_two_pow j.isLt
             (Nat.pow_lt_pow_right (by norm_num) ht)
-        · rw [if_neg hab]
+        · rw [ite_eq_right hab]
           exact j.isLt
       rw [hi, Nat.testBit_lt_two_pow (lt_of_lt_of_le hj2
         (Nat.pow_le_pow_right (by norm_num) (by omega)))]
   · intro h k hk
     rw [h, Gate.applyNat_CCX, update_apply]
     by_cases hab : (j : Nat).testBit a && (j : Nat).testBit b
-    · rw [if_pos hab]
+    · rw [ite_eq_left hab]
       by_cases hkt : k = t
       · subst hkt
-        rw [if_pos rfl, Nat.testBit_xor, Nat.testBit_two_pow_self]
+        rw [ite_eq_left rfl, Nat.testBit_xor, Nat.testBit_two_pow_self]
         have h2 : ((j : Nat).testBit a && (j : Nat).testBit b) = true := hab
         simp at h2 ⊢
         simp [h2]
-      · rw [if_neg hkt, Nat.testBit_xor, Nat.testBit_two_pow,
+      · rw [ite_eq_right hkt, Nat.testBit_xor, Nat.testBit_two_pow,
             decide_eq_false (fun hh => hkt hh.symm)]
         simp
-    · rw [if_neg hab]
+    · rw [ite_eq_right hab]
       by_cases hkt : k = t
       · subst hkt
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         have h2 : ((j : Nat).testBit k
             ^^ ((j : Nat).testBit a && (j : Nat).testBit b))
             = (j : Nat).testBit k := by
           simp [hab]
         exact h2.symm
-      · rw [if_neg hkt]
+      · rw [ite_eq_right hkt]
 
 /-- Sorting the operand triple does not change the tested bit SET. -/
 theorem sort3_bits (f : Nat → Bool) (a b t : Nat) :

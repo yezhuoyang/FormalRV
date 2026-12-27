@@ -80,7 +80,7 @@ theorem projector_orthogonal {dim base width : Nat} (h : base + width ≤ dim)
   · have hm : ewWord base width (nat_to_funbool dim j.val) ≠ m.val := by
       intro he
       exact hmn (Fin.ext (he.symm.trans hn))
-    rw [if_pos hn, if_neg hm]
+    rw [ite_eq_left hn, ite_eq_right hm]
     simp
   · simp [hn]
 
@@ -108,7 +108,7 @@ theorem branch_branch {dim base width : Nat} (h : base + width ≤ dim)
           (projector dim base width m * projector dim base width m) := by
         simp only [Matrix.mul_assoc]
       _ = _ := by rw [projector_idempotent]
-  · rw [if_neg hmn]
+  · rw [ite_eq_right hmn]
     unfold branch
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, projector_orthogonal h m n hmn]
     simp

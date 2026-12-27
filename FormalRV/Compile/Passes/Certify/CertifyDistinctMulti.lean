@@ -52,24 +52,24 @@ theorem segFind_apart : ∀ (segs : List Seg) (F F' : String) (nb nb' kb kb' : N
       unfold segFind at h h'
       by_cases hF : t.name = F <;> by_cases hF' : t.name = F'
       · exact absurd (hF.symm.trans hF') hne
-      · rw [if_pos hF] at h
-        rw [if_neg hF'] at h'
+      · rw [ite_eq_left hF] at h
+        rw [ite_eq_right hF'] at h'
         simp only [Option.some.injEq, Prod.mk.injEq] at h
         obtain ⟨rfl, -, rfl⟩ := h
         obtain ⟨⟨a, b, s2⟩, hs, hh⟩ := Option.map_eq_some_iff.mp h'
         simp only [Prod.mk.injEq] at hh
         obtain ⟨rfl, -, rfl⟩ := hh
         left; omega
-      · rw [if_neg hF] at h
-        rw [if_pos hF'] at h'
+      · rw [ite_eq_right hF] at h
+        rw [ite_eq_left hF'] at h'
         simp only [Option.some.injEq, Prod.mk.injEq] at h'
         obtain ⟨rfl, -, rfl⟩ := h'
         obtain ⟨⟨a, b, s2⟩, hs, hh⟩ := Option.map_eq_some_iff.mp h
         simp only [Prod.mk.injEq] at hh
         obtain ⟨rfl, -, rfl⟩ := hh
         right; omega
-      · rw [if_neg hF] at h
-        rw [if_neg hF'] at h'
+      · rw [ite_eq_right hF] at h
+        rw [ite_eq_right hF'] at h'
         obtain ⟨⟨a, b, s2⟩, hs, hh⟩ := Option.map_eq_some_iff.mp h
         obtain ⟨⟨a', b', s2'⟩, hs', hh'⟩ := Option.map_eq_some_iff.mp h'
         simp only [Prod.mk.injEq] at hh hh'
@@ -257,24 +257,24 @@ theorem segFindP_apart : ∀ (segs : List SegP) (F F' : String) (nb nb' kb kb' :
       unfold segFindP at h h'
       by_cases hF : t.name = F <;> by_cases hF' : t.name = F'
       · exact absurd (hF.symm.trans hF') hne
-      · rw [if_pos hF] at h
-        rw [if_neg hF'] at h'
+      · rw [ite_eq_left hF] at h
+        rw [ite_eq_right hF'] at h'
         simp only [Option.some.injEq, Prod.mk.injEq] at h
         obtain ⟨rfl, -, rfl⟩ := h
         obtain ⟨⟨a, b, s2⟩, hs, hh⟩ := Option.map_eq_some_iff.mp h'
         simp only [Prod.mk.injEq] at hh
         obtain ⟨rfl, -, rfl⟩ := hh
         left; omega
-      · rw [if_neg hF] at h
-        rw [if_pos hF'] at h'
+      · rw [ite_eq_right hF] at h
+        rw [ite_eq_left hF'] at h'
         simp only [Option.some.injEq, Prod.mk.injEq] at h'
         obtain ⟨rfl, -, rfl⟩ := h'
         obtain ⟨⟨a, b, s2⟩, hs, hh⟩ := Option.map_eq_some_iff.mp h
         simp only [Prod.mk.injEq] at hh
         obtain ⟨rfl, -, rfl⟩ := hh
         right; omega
-      · rw [if_neg hF] at h
-        rw [if_neg hF'] at h'
+      · rw [ite_eq_right hF] at h
+        rw [ite_eq_right hF'] at h'
         obtain ⟨⟨a, b, s2⟩, hs, hh⟩ := Option.map_eq_some_iff.mp h
         obtain ⟨⟨a', b', s2'⟩, hs', hh'⟩ := Option.map_eq_some_iff.mp h'
         simp only [Prod.mk.injEq] at hh hh'

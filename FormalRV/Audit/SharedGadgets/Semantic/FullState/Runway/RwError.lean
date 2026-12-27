@@ -87,7 +87,7 @@ theorem ideal_step_goodJ (r F Fi : Nat → Nat → Nat) {k e n J0 : Nat} (hL : L
     refine Finset.mem_image.mpr ⟨((au', av'), e), ?_, ?_⟩
     · simp only [ixSet, Finset.mem_product, Finset.mem_range]; exact ⟨⟨hau', hav'⟩, he⟩
     · unfold idealT stepT rmPN rmWN
-      simp only [if_pos hk, if_neg hk1, mrAcc_addPN, hres]
+      simp only [ite_eq_left hk, ite_eq_right hk1, mrAcc_addPN, hres]
       rw [hu', hv']
   · have hk1 : (k + 1) % 2 = 0 := by omega
     have hmc := mult_cosetJ (n := nW) (F := F k e) (Fi := Fi k e) (r := r k e) (au := a2)
@@ -97,7 +97,7 @@ theorem ideal_step_goodJ (r F Fi : Nat → Nat → Nat) {k e n J0 : Nat} (hL : L
     refine Finset.mem_image.mpr ⟨((av', au'), e), ?_, ?_⟩
     · simp only [ixSet, Finset.mem_product, Finset.mem_range]; exact ⟨⟨hav', hau'⟩, he⟩
     · unfold idealT stepT rmPN rmWN
-      simp only [if_pos hk1, if_neg hk, mrAcc_addPN, hres]
+      simp only [ite_eq_left hk1, ite_eq_right hk, mrAcc_addPN, hres]
       rw [hu', hv']
 
 /-- multiplication `k` maps an ideal triple with good indices into the next ideal stage -/

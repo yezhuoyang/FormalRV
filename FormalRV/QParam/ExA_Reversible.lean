@@ -220,7 +220,7 @@ theorem CX_self_resets (q : Nat) (f : Nat → Bool) :
   simp only [Gate.applyNat_CX, update]
   by_cases hi : i = q
   · subst hi; cases f i <;> rfl
-  · simp only [if_neg hi]
+  · simp only [ite_eq_right hi]
 
 /-- **…AND IT IS THEREFORE NOT SELF-INVERSE.** The witness is any state with the wire set, and it
     is exhibited at ∀ `q`: applying `CX q q` twice does not return the input. This is the semantic
@@ -257,7 +257,7 @@ theorem f_to_vec_ne_of_flip {dim w : Nat} (hw : w < dim) (f : Nat → Bool) :
         ⟨funbool_to_nat dim (update f w (!f w)),
           funbool_to_nat_lt dim (update f w (!f w))⟩ 0 = 1 := by
       rw [f_to_vec_apply]; simp
-    rw [h, f_to_vec_apply, if_neg hne] at h1
+    rw [h, f_to_vec_apply, ite_eq_right hne] at h1
     exact zero_ne_one h1
   have hb := funbool_to_nat_agree dim _ _ hidx w hw
   simp only [update] at hb
@@ -503,7 +503,7 @@ theorem seq_X_X_identity {dim : Nat} (hd : 0 < dim) (q : GExpr) (env : VarEnv) (
     simp only [Gate.applyNat_X, update]
     by_cases hi : i = off + q.eval env aenv
     · subst hi; simp
-    · simp only [if_neg hi]
+    · simp only [ite_eq_right hi]
   rw [uc_eval_seq, Matrix.mul_assoc, h1, h2, hinv]
 
 /-! ############################################################################################
@@ -639,8 +639,8 @@ private theorem sstep_le (st₁ st₂ : Nat → Nat) (c : Nat) (h : ∀ w, st₁
   intro w
   simp only [sstep]
   by_cases hw : w ∈ s
-  · simp only [if_pos hw]; exact tick_le st₁ st₂ c h s
-  · simp only [if_neg hw]; exact h w
+  · simp only [ite_eq_left hw]; exact tick_le st₁ st₂ c h s
+  · simp only [ite_eq_right hw]; exact h w
 
 /-- **MONOTONICITY WITH AN OFFSET.** Starting a schedule from ready times that are at most `c`
     later gives a depth at most `c` later. -/
@@ -672,8 +672,8 @@ private theorem srun_le_max :
       have h2 : sstep st s w ≤ max (st w) (tick st s) := by
         simp only [sstep]
         by_cases hw : w ∈ s
-        · simp only [if_pos hw]; exact Nat.le_max_right _ _
-        · simp only [if_neg hw]; exact Nat.le_max_left _ _
+        · simp only [ite_eq_left hw]; exact Nat.le_max_right _ _
+        · simp only [ite_eq_right hw]; exact Nat.le_max_left _ _
       simp only [srun, List.foldl_cons, dep]
       refine Nat.le_trans h1 (Nat.max_le.mpr ⟨?_, ?_⟩)
       · refine Nat.le_trans h2 (Nat.max_le.mpr ⟨Nat.le_max_left _ _, ?_⟩)
@@ -799,7 +799,7 @@ private theorem asapDepth_two_same (w : Nat) : asapDepth [[w], [w]] = 2 := by
   simp
 
 private theorem asapDepth_two_diff (w₁ w₂ : Nat) (h : w₂ ≠ w₁) : asapDepth [[w₁], [w₂]] = 1 := by
-  simp only [asapDepth, dep, tick_single, sstep_single, if_neg h]
+  simp only [asapDepth, dep, tick_single, sstep_single, ite_eq_right h]
   simp
 
 private theorem circDepth?_seq_X_X_eq (q r : GExpr) (env : VarEnv) (aenv : ArrEnv) :
@@ -848,11 +848,11 @@ theorem depth_meet_but_strictly_less (u v : GExpr) (env : VarEnv) (aenv : ArrEnv
                          [0 + u.eval env aenv], [0 + v.eval env aenv]]) := rfl
   refine ⟨?_, ?_, ?_, ?_, ?_, by omega⟩
   · rw [h3]
-    simp only [asapDepth, dep, tick_single, sstep_single, if_neg hvu, if_neg huv']
+    simp only [asapDepth, dep, tick_single, sstep_single, ite_eq_right hvu, ite_eq_right huv']
     simp
   · rw [circDepth?_X_eq, asapDepth_singleton]
   · rw [h4]
-    simp only [asapDepth, dep, tick_single, sstep_single, if_neg hvu, if_neg huv']
+    simp only [asapDepth, dep, tick_single, sstep_single, ite_eq_right hvu, ite_eq_right huv']
     simp
   · simp [Circ.wires]
   · simp [Circ.wires]

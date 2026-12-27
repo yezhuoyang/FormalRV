@@ -72,7 +72,7 @@ theorem ctx3_values (TB : Tables) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.
       · subst h3; rfl
       · by_cases h4 : "modulus" = s
         · subst h4; rfl
-        · rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4,
+        · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4,
             w3v_ne TB v s (by simp; exact ⟨Ne.symm h4, Ne.symm h3, Ne.symm h2, Ne.symm h1⟩)]
 
 theorem ctx3_recBase (TB : Tables) (c : Ctx) (v : String → Nat) : (ctx3 TB c v).recBase = w3v TB v "top" := rfl
@@ -93,7 +93,7 @@ theorem req3 : SProp'.holds HoareLoop3Coherent.l3Defs FL
   have hne (s : String) (hs : s ∉ ["modulus", "tOff", "recBase", "cb", "rec"]) :
       Symbolic.Env.update (w3v TB v) "rec" k s = v s := by
     have h' : s ≠ "rec" := fun e => hs (by simp [e])
-    simp only [Symbolic.Env.update, if_neg h']
+    simp only [Symbolic.Env.update, ite_eq_right h']
     exact w3v_ne TB v s (fun hm => hs (by simp at hm ⊢; tauto))
   have hvv : ∀ s, s ∉ ["modulus", "tOff", "recBase", "cb", "rec"] →
       c3.lookupVar s = (v s : ℂ) := fun s hs => by rw [hw, hne s hs]

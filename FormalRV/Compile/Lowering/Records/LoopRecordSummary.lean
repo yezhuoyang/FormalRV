@@ -48,7 +48,7 @@ theorem latest_flatMap_select (reg : CReg) (index chosen : Nat) (indices : List 
       rw [ih (fun j hj ↦ absent j (by simp [hj]))]
       by_cases same : i = chosen
       · subst i
-        simp only [List.mem_cons_self, if_true]
+        simp only [List.mem_cons_self, ite_true]
         split <;> cases latest reg index (rows chosen) <;> rfl
       · rw [absent i (by simp) same]
         simp [same, Ne.symm same]
@@ -69,14 +69,14 @@ theorem transpose_at (reg : CReg) (index chosen : Nat) (indices sites : List Nat
     exact absent i hi different s hs w hw
   have actual := latest_flatMap_select reg index chosen indices
     (fun i ↦ sites.flatMap (cell i)) row_absent
-  simp only [present, if_true] at actual
+  simp only [present, ite_true] at actual
   change latest reg index (indices.flatMap _) = latest reg index (sites.flatMap _)
   rw [actual]
   apply latest_flatMap_congr
   intro s hs
   have column := latest_flatMap_select reg index chosen indices (fun i ↦ cell i s)
     (fun i hi different ↦ RecordLedger.absent _ _ _ (absent i hi different s hs))
-  simpa only [present, if_true] using column.symm
+  simpa only [present, ite_true] using column.symm
 
 theorem transpose (indices sites : List Nat) (cell : Nat → Nat → List Write)
     (separated : SeparatedRows indices sites cell) (reg : CReg) (index : Nat) :

@@ -65,14 +65,14 @@ theorem sum_winExpH (w mx m W y : ℕ) (hmx : mx ≤ m) (hm : m ≤ W * w) :
   rw [sum_window_bits w y
     (fun k => (if k < mx then 0 else 2 ^ (k - mx)) * (if k < m then 1 else 0)) W,
     show W * w = mx + (W * w - mx) by omega, sum_range_add,
-    sum_eq_zero fun k hk => by rw [if_pos (mem_range.mp hk), zero_mul, mul_zero], zero_add,
+    sum_eq_zero fun k hk => by rw [ite_eq_left (mem_range.mp hk), zero_mul, mul_zero], zero_add,
     ← hhigh]
   refine sum_congr rfl fun i _ => ?_
-  rw [Nat.testBit_div_two_pow, Nat.add_comm i mx, if_neg (show ¬ mx + i < mx by omega),
+  rw [Nat.testBit_div_two_pow, Nat.add_comm i mx, ite_eq_right (show ¬ mx + i < mx by omega),
     Nat.add_sub_cancel_left]
   by_cases hi : i < m - mx
-  · rw [if_pos hi, if_pos (show mx + i < m by omega), mul_one]
-  · rw [if_neg hi, if_neg (show ¬ mx + i < m by omega), mul_zero]
+  · rw [ite_eq_left hi, ite_eq_left (show mx + i < m by omega), mul_one]
+  · rw [ite_eq_right hi, ite_eq_right (show ¬ mx + i < m by omega), mul_zero]
 
 /-- ★★ **The window products multiply out to the two-base power.** For windows that cover the
 `m`-bit exponent word (`mx ≤ m ≤ W*w`), modulo `N`. -/

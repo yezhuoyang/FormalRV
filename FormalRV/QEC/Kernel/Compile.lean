@@ -287,7 +287,7 @@ theorem surgeryBlock_runs (M : Device) (L : Layout) (dE : IdxExpr) (env : String
       have hmp : LTarget.patches (ws.map (fun p => (⟨p, .lit 0, ax⟩ : LFactor))) = ws :=
         QECStmt.merge_patches ax ws
       simp only [surgeryBlock, exec, evalStmt, QECStmt.merge, hmp, step, g1, g2, g3, g5,
-                 if_true, ← hG, ← hps]
+                 ite_true, ← hG, ← hps]
 
 /-- **NO BLOCKS FOR THE ADAPTIVE PATH TOO.**  The same guarantee for `condMerge`: given a
 corridor adequate for the UNION of both branches' patches, the compiled selective destruction always
@@ -323,7 +323,7 @@ theorem surgeryBlockCond_runs (M : Device) (L : Layout) (dE : IdxExpr) (env : St
         simp [canExtract, hd]
       have g5 : canRelease ⟨live, some G, false, cyc + dE.eval env⟩ = true := by
         simp [canRelease]
-      simp only [surgeryBlockCond, exec, evalStmt, step, g1, g2, g3, g5, if_true, ← hG, ← hps]
+      simp only [surgeryBlockCond, exec, evalStmt, step, g1, g2, g3, g5, ite_true, ← hG, ← hps]
 
 /-- **SO EVERY COMPILED STATEMENT HAS A NO-BLOCKS GUARANTEE.**  The plain and adaptive paths are
 now covered by the same adequacy condition, so no source constructor compiles to something the

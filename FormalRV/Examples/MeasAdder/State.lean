@@ -72,7 +72,7 @@ theorem mxRzCell_channel_pureOf_gen (dim : Nat) (aenv : ArrEnv) (env : VarEnv)
         (c_eval (Com.embedU (BaseUCom.H (q.eval env aenv) : BaseUCom dim)) (pureOf dim f))) = _
   rw [resetCell_after_H_pureOf dim (q.eval env aenv) hq f,
     c_eval_meas_pureOf dim (q.eval env aenv) hq _ Com.cskip (update f (q.eval env aenv) false),
-    if_neg (by rw [update_eq]; simp)]
+    ite_eq_right (by rw [update_eq]; simp)]
   rfl
 
 /-! ## §X2. Measadder's fixup is inert on the `pureOf` column -/
@@ -182,11 +182,11 @@ theorem mxInto_chan_mixture (dim j s : Nat) (hj : j < dim) (hs : s < dim) (hjs :
   have hbb : b * star b = 1 / 2 := by
     rw [hb]
     by_cases h : f j
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact hneg _ FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
     · simp only [Bool.not_eq_true] at h
       rw [h]
-      simp only [Bool.false_eq_true, if_false, one_mul]
+      simp only [Bool.false_eq_true, ite_false, one_mul]
       exact FormalRV.Shor.MeasuredANDUncompute.sqrt2_half_mul_star
   -- projector actions at the MEASURED wire `j`
   have hp0v0 : BaseUCom.proj j dim false * v0 = v0 :=
@@ -306,13 +306,13 @@ theorem proj_conj_smul_pureOf (dim s : Nat) (hs : s < dim) (bb : Bool) (z : ℂ)
       = if g s = bb then z • pureOf dim g else 0 := by
   rw [Matrix.mul_smul, Matrix.smul_mul]
   by_cases h : g s = bb
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     congr 1
     show BaseUCom.proj s dim bb * (f_to_vec dim g * (f_to_vec dim g)ᴴ)
         * (BaseUCom.proj s dim bb)ᴴ = _
     rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, f_to_vec_proj_eq dim s hs bb g h]
     rfl
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     show z • (BaseUCom.proj s dim bb * (f_to_vec dim g * (f_to_vec dim g)ᴴ)
         * (BaseUCom.proj s dim bb)ᴴ) = 0
     rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, f_to_vec_proj_neq dim s hs bb g h]
@@ -343,12 +343,12 @@ theorem mxInto_output_not_pureOf (dim j s : Nat) (hs : s < dim) (hjs : j ≠ s)
   by_cases hg : g s = true
   · have hk := key false
     rw [h1s, hv0s, hg] at hk
-    simp only [Bool.true_eq_false, if_false, if_true, zero_add] at hk
+    simp only [Bool.true_eq_false, ite_false, ite_true, zero_add] at hk
     exact half_pureOf_ne_zero dim (update f j false) hk
   · simp only [Bool.not_eq_true] at hg
     have hk := key true
     rw [h1s, hv0s, hg] at hk
-    simp only [Bool.false_eq_true, if_false, if_true, add_zero] at hk
+    simp only [Bool.false_eq_true, ite_false, ite_true, add_zero] at hk
     exact half_pureOf_ne_zero dim (update (update f j false) s true) hk
 
 /-! ## §S1. The state ledger and its composition rules -/

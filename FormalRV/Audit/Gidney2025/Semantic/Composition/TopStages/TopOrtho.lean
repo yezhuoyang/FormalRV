@@ -125,19 +125,19 @@ theorem col_pair (Q : Inst) (hg : 1 ≤ Q.g) (A0 A1 T : ℤ) (b0 b1 : Nat)
   have hn := ω_half_neg Q hg
   rcases (show b0 = 0 ∨ b0 = 1 by omega) with rfl | rfl <;>
     rcases (show b1 = 0 ∨ b1 = 1 by omega) with rfl | rfl
-  · simp only [if_true, Nat.cast_zero, zero_mul, add_zero]
+  · simp only [ite_true, Nat.cast_zero, zero_mul, add_zero]
     ring
-  · simp only [show (0 : Nat) ≠ 1 by omega, if_false, Nat.cast_zero, Nat.cast_one, zero_mul,
+  · simp only [show (0 : Nat) ≠ 1 by omega, ite_false, Nat.cast_zero, Nat.cast_one, zero_mul,
       add_zero, one_mul]
     rw [show A0 - (A1 + (2 ^ (Q.g - 1) + T)) = A0 - (A1 + T) + -(2 : ℤ) ^ (Q.g - 1) by ring,
       ω_add, hn]
     ring
-  · simp only [show (1 : Nat) ≠ 0 by omega, if_false, Nat.cast_zero, Nat.cast_one, zero_mul,
+  · simp only [show (1 : Nat) ≠ 0 by omega, ite_false, Nat.cast_zero, Nat.cast_one, zero_mul,
       add_zero, one_mul]
     rw [show A0 + (2 ^ (Q.g - 1) + T) - A1 = A0 + T - A1 + (2 : ℤ) ^ (Q.g - 1) by ring,
       ω_add, hp]
     ring
-  · simp only [if_true, Nat.cast_one, one_mul]
+  · simp only [ite_true, Nat.cast_one, one_mul]
     rw [show A0 + T - (A1 + T) = A0 - A1 by ring,
       show A0 + (2 ^ (Q.g - 1) + T) - (A1 + (2 ^ (Q.g - 1) + T)) = A0 - A1 by ring]
     ring
@@ -174,18 +174,18 @@ theorem colPh_ortho (Q : Inst) (hg : 1 ≤ Q.g) : ∀ n x0 x, x0 < 2 ^ n → x <
     rw [show (2 : Nat) ^ (n + 1) = 2 ^ n + 2 ^ n by ring, Finset.sum_range_add,
       ← Finset.sum_add_distrib, Finset.sum_congr rfl hpair]
     by_cases hb : bitN x0 0 = bitN x 0
-    · simp only [hb, if_true]
+    · simp only [hb, ite_true]
       rw [← Finset.mul_sum, ih (x0 / 2) (x / 2) (by omega) (by omega)]
       rw [bitN_zero_eq, bitN_zero_eq] at hb
       by_cases hx : x0 = x
       · subst hx
-        simp only [if_true]
+        simp only [ite_true]
         ring
       · have hx2 : x0 / 2 ≠ x / 2 := by omega
-        simp only [hx, hx2, if_false, mul_zero]
-    · simp only [hb, if_false, Finset.sum_const_zero]
+        simp only [hx, hx2, ite_false, mul_zero]
+    · simp only [hb, ite_false, Finset.sum_const_zero]
       have hx : x0 ≠ x := by rintro rfl; exact hb rfl
-      simp only [hx, if_false]
+      simp only [hx, ite_false]
 
 /-- column orthogonality of the parsed readout phase word over the outcome words -/
 theorem col_ortho (Q : HoareQftMeasureState.Inst) (hg : 1 ≤ Q.g) (x0 x : Nat)

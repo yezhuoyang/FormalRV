@@ -161,7 +161,7 @@ theorem Sim.prepare (hL : L.OK) (hw : WF L st) (sp : MagicSpecies) (a : Nat)
       constructor
       · intro hwt
         refine .inr ⟨a + t, st.site + t, ?_, by rw [← hwt, hWt]; omega, by omega⟩
-        rw [if_pos ⟨by omega, by omega⟩]
+        rw [ite_eq_left ⟨by omega, by omega⟩]
         congr 1; omega
       · rintro (⟨h4, h5⟩ | ⟨j, k, hj, hwj, hek⟩)
         · omega
@@ -189,7 +189,7 @@ theorem Sim.prepare (hL : L.OK) (hw : WF L st) (sp : MagicSpecies) (a : Nat)
       constructor
       · rintro ⟨h4 | ⟨j, k, hj, hwj, hek⟩, h5⟩
         · exact .inl h4
-        · exact .inr ⟨j, k, by rw [if_neg (by omega)]; exact hj, hwj, hek⟩
+        · exact .inr ⟨j, k, by rw [ite_eq_right (by omega)]; exact hj, hwj, hek⟩
       · rintro (h4 | ⟨j, k, hj, hwj, hek⟩)
         · exact ⟨.inl h4, by omega⟩
         · split at hj

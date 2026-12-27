@@ -60,7 +60,7 @@ theorem agrees_bind_reserved {vctx : VContext} {env : Env} (h : Agrees fams vctx
     (hx : reserved x = true) (n : Nat) : Agrees fams vctx (env.bind x n) := by
   refine ⟨h.arrays, h.family, h.lfam, fun y hy ↦ ?_⟩
   have hne : x ≠ y := by rintro rfl; simp [hx] at hy
-  rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, if_neg hne]
+  rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, ite_eq_right hne]
   exact h.scalars y hy
 
 /-- Binding a source name to the same value on both sides keeps the agreement. -/
@@ -76,7 +76,7 @@ theorem agrees_bind_source {vctx : VContext} {env : Env} (h : Agrees fams vctx e
   · subst h1
     have h2 : rvDatabase ≠ v := fun h ↦ hvd h.symm
     simp [h2]
-  · simp only [if_neg h1, hs]
+  · simp only [ite_eq_right h1, hs]
 
 /-! ## §2. Logical wires of a target, and the encoding -/
 
@@ -137,7 +137,7 @@ theorem Agrees.target {vctx : VContext} {env : Env} (h : Agrees fams vctx env) {
   have hff := List.all_eq_true.mp hfree f hf
   simp only [Bool.and_eq_true] at hff
   have hne : ¬ f.lfam = env.logicalFamily := h.family _ (hfam f hf)
-  simp only [Env.ground, vground, if_neg hne, Nat.zero_add, h.eval hff.1, h.eval hff.2]
+  simp only [Env.ground, vground, ite_eq_right hne, Nat.zero_add, h.eval hff.1, h.eval hff.2]
 
 /-! ## §3b. Port bindings -/
 
@@ -184,7 +184,7 @@ theorem portTarget_words {N : PLayout} {dc k : Nat} {vctx : VContext} {env : Env
                 subst hw1
                 have hg : env.ground f =
                     (f.lfam, vctx.eval f.patch, vctx.eval f.logical, f.lkind) := by
-                  simp only [Env.ground, if_neg (hA.family _ hff), Nat.zero_add, hA.eval hp,
+                  simp only [Env.ground, ite_eq_right (hA.family _ hff), Nat.zero_add, hA.eval hp,
                     hA.eval hl]
                 refine ⟨(f.lkind, nf.lo + vctx.eval f.patch * nf.k + vctx.eval f.logical) :: ws2,
                   ?_, .cons ⟨rfl, hbound.2.1, hbound.2.1, hP.data _ hbound.2.1 hbound.2.2⟩ hrel⟩
@@ -423,7 +423,7 @@ theorem portTarget_append (fams : List String) (X : List PEntry) (R : List PEntr
       simp only [portTargetM] at h ⊢
       split at h
       · rename_i hf
-        rw [if_pos hf]
+        rw [ite_eq_left hf]
         obtain ⟨t2, ht2, rfl⟩ := Option.map_eq_some_iff.mp h
         rw [portTarget_append fams X R ops t2 ht2]
         rfl
@@ -637,41 +637,41 @@ theorem lays_pmasks {Γ Γ' : LState} {v : VProg} {q : Prog}
   | measure | measureStore => exact ⟨[], rfl, fun _ ↦ by simp [PMaskedBy]⟩
   | readout _ hfree =>
       refine ⟨[.mask _], rfl, fun env ↦ ?_⟩
-      simp only [pmasks, pmasksBy, hfree, if_true]
+      simp only [pmasks, pmasksBy, hfree, ite_true]
       exact pmaskedBy_self env _
   | readoutStore _ hfree =>
       refine ⟨[.mask _], rfl, fun env ↦ ?_⟩
-      simp only [pmasks, pmasksBy, hfree, if_true]
+      simp only [pmasks, pmasksBy, hfree, ite_true]
       exact pmaskedBy_self env _
   | fused _ _ _ _ _ _ hfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [opsFree, Bool.and_eq_true] at hfree
-      simp only [pmasks, pmasksBy, List.map_cons, List.map_nil, hfree, if_true]
+      simp only [pmasks, pmasksBy, List.map_cons, List.map_nil, hfree, ite_true]
       exact pmaskedBy_self env _
   | fusedH _ _ _ _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | hadamard _ _ _ _ _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | fusedPair _ _ _ _ _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | ccz _ _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | toffoli _ _ _ _ hpfree =>
       refine ⟨_, rfl, fun env ↦ ?_⟩
       simp only [pmasks, pmasksBy]
-      rw [List.map_congr_left (fun a ha ↦ if_pos (List.all_eq_true.mp hpfree a ha))]
+      rw [List.map_congr_left (fun a ha ↦ ite_eq_left (List.all_eq_true.mp hpfree a ha))]
       exact pmaskedBy_self env _
   | frame => exact ⟨[], rfl, fun _ ↦ by simp [PMaskedBy]⟩
   | condFrame | condFrameSrc => exact ⟨[], rfl, fun _ ↦ by simp [PMaskedBy]⟩
@@ -694,7 +694,7 @@ theorem lays_pmasks {Γ Γ' : LState} {v : VProg} {q : Prog}
       simp only [List.mem_map, List.mem_range] at he
       obtain ⟨j, hj, rfl⟩ := he
       refine ⟨.mask (portSlot slot j), ?_, hh⟩
-      simp only [pmasks, pmasksBy, hslot, if_true, List.mem_map, List.mem_range]
+      simp only [pmasks, pmasksBy, hslot, ite_true, List.mem_map, List.mem_range]
       exact ⟨j, hj, rfl⟩
   | rotate => exact ⟨[], rfl, fun _ ↦ by simp [PMaskedBy]⟩
   | @selfCall F Γ g args δ sg ri hfind hrec hlen hargs hδ hrank hpos hmir =>

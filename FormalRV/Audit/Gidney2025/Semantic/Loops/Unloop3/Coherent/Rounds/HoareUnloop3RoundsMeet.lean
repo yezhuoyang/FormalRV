@@ -36,7 +36,7 @@ theorem mx_below (w : String → Nat) (g : RdGeo w) (t : Nat) (ht : t < recNN w)
       (w "W3a" - 2) * w "W3b" + (w "W3a" - 2) * (w "ell" + 1) := by ring
   unfold recNN at ht
   unfold recPosW recPosN
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   generalize hs : t - (w "W3a" - 2) * w "W3b" = s
   have hsl : s < (w "ell" + 1) * (w "W3a" - 2) := by
     rw [Nat.mul_comm]; omega
@@ -181,7 +181,7 @@ theorem meet_in (z d q : Nat) (hq : q < v "dim") :
   by_cases hrec : ∃ t, t < recNN v ∧ recPosW (withU2 v 0) t = q
   · obtain ⟨t, ht, rfl⟩ := hrec
     have hw := rec_where v u g t ht
-    rw [if_neg (by omega), rsIn, lab_rec0 v u g _ t ht]
+    rw [ite_eq_right (by omega), rsIn, lab_rec0 v u g _ t ht]
     show _ = writeBits (recWires (trip v u)) (v "rec") (inIn T (trip v u) (zClr v z) d)
       (recPosW (withU2 v 0) t)
     rw [rt_recWires, lab_rec0 v u g _ t ht]
@@ -194,18 +194,18 @@ theorem meet_in (z d q : Nat) (hq : q < v "dim") :
     rt_ppBase, rt_helpBase, rt_dim, rt_i, HoareUnloop3RoundsCells.bandWidth_trip, rt_slotA, rt_flag, rt_RWn]
   by_cases hr : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
-  · rw [if_pos hr]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
-  rw [if_neg hr]
+  · rw [ite_eq_left hr]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  rw [ite_eq_right hr]
   by_cases c1 : q = slotA v
-  · rw [if_pos c1, if_pos c1]
-  rw [if_neg c1, if_neg c1]
+  · rw [ite_eq_left c1, ite_eq_left c1]
+  rw [ite_eq_right c1, ite_eq_right c1]
   by_cases creg : v "cb" ≤ q ∧ q < v "cb" + allW v
-  · rw [if_pos creg]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
-  rw [if_neg creg, if_neg (show ¬ (v "cb" + u * (2 * v "W3b" * bandWidth v) ≤ q ∧
+  · rw [ite_eq_left creg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  rw [ite_eq_right creg, ite_eq_right (show ¬ (v "cb" + u * (2 * v "W3b" * bandWidth v) ≤ q ∧
     q < v "cb" + u * (2 * v "W3b" * bandWidth v) + 2 * v "W3b" * bandWidth v) by omega)]
-  simp only [if_neg hr, if_neg creg]
+  simp only [ite_eq_right hr, ite_eq_right creg]
 
 /-- After the last trip the running label is the rounds' `ensures` label. -/
 theorem meet_out (z d q : Nat) (hq : q < v "dim") :
@@ -217,31 +217,31 @@ theorem meet_out (z d q : Nat) (hq : q < v "dim") :
   by_cases hrec : ∃ t, t < recNN v ∧ recPosW (withU2 v 0) t = q
   · obtain ⟨t, ht, rfl⟩ := hrec
     have hw := rec_where v u g t ht
-    rw [if_neg (by omega), rsIn, rsOut, lab_rec0 v u g _ t ht, lab_rec0 v u g _ t ht]
+    rw [ite_eq_right (by omega), rsIn, rsOut, lab_rec0 v u g _ t ht, lab_rec0 v u g _ t ht]
   push Not at hrec
   rw [rsIn, rsOut, lab_off0 v u g _ q hrec, lab_off0 v u g _ q hrec, rsInIn_ite, rsOutIn_ite]
   by_cases hr : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
-  · rw [if_pos hr]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
-  rw [if_neg hr]
+  · rw [ite_eq_left hr]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  rw [ite_eq_right hr]
   by_cases c1 : q = slotA v
-  · rw [if_pos c1, if_pos c1]
-  rw [if_neg c1, if_neg c1]
+  · rw [ite_eq_left c1, ite_eq_left c1]
+  rw [ite_eq_right c1, ite_eq_right c1]
   by_cases creg : v "cb" ≤ q ∧ q < v "cb" + allW v
-  · rw [if_pos creg]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
-  rw [if_neg creg]
+  · rw [ite_eq_left creg]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  rw [ite_eq_right creg]
   have e : (if v "cb" + allW v ≤ q ∧ q < v "cb" + allW v + (v "dim" - (v "cb" + allW v)) then
       (z >>> (v "cb" + allW v)).testBit (q - (v "cb" + allW v))
       else if 0 ≤ q ∧ q < 0 + v "cb" then z.testBit (q - 0) else false) =
       (if 0 ≤ q ∧ q < 0 + v "dim" then z.testBit (q - 0) else false) := by
     by_cases hi : v "cb" + allW v ≤ q
-    · rw [if_pos ⟨hi, by omega⟩, if_pos ⟨Nat.zero_le _, by omega⟩, Nat.testBit_shiftRight]
+    · rw [ite_eq_left ⟨hi, by omega⟩, ite_eq_left ⟨Nat.zero_le _, by omega⟩, Nat.testBit_shiftRight]
       congr 1; omega
-    · rw [if_neg (by omega), if_pos ⟨Nat.zero_le _, by omega⟩, if_pos ⟨Nat.zero_le _, by omega⟩]
+    · rw [ite_eq_right (by omega), ite_eq_left ⟨Nat.zero_le _, by omega⟩, ite_eq_left ⟨Nat.zero_le _, by omega⟩]
   rw [e]
-  simp only [if_neg hr]
+  simp only [ite_eq_right hr]
 
 /-- The running label before the first trip is the `assumes` label. -/
 theorem meet_base (z d q : Nat) (hq : q < v "dim") :
@@ -252,15 +252,15 @@ theorem meet_base (z d q : Nat) (hq : q < v "dim") :
   unfold updRes isRes
   by_cases hr : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     have hrec : ∀ t, t < recNN v → recPosW (withU2 v 0) t ≠ q := by
       intro t ht he
       have := rec_where v u g t ht
       rw [he] at this
       omega
     rw [rsIn, lab_off0 v u g _ q hrec, rsInIn_ite]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
-  · rw [if_neg hr]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  · rw [ite_eq_right hr]
 
 end meet
 

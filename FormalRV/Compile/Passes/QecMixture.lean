@@ -138,7 +138,7 @@ theorem sum_group {K : Kernel d} (hK : K.Additive) (c' : Config) :
       rw [Finset.sum_eq_single s.config]
       · simp
       · intro c _ hc
-        rw [if_neg (Ne.symm hc), Kernel.weight_zero hK]
+        rw [ite_eq_right (Ne.symm hc), Kernel.weight_zero hK]
       · intro h; exact absurd (hF s (List.mem_cons_self ..)) h
 
 theorem mix_flatMap (K : Kernel d) (L : List (State d)) (c' : Config) :

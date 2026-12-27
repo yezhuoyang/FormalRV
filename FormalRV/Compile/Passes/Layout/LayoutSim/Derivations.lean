@@ -64,8 +64,8 @@ theorem Env.eval_bind_get (env : Env) (x : String) (e : IdxExpr) :
     refine ⟨rfl, rfl, fun y _ ↦ ?_, rfl⟩
     rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons]
     by_cases hxy : x = y
-    · subst hxy; rw [if_pos rfl]; rfl
-    · rw [if_neg hxy]
+    · subst hxy; rw [ite_eq_left rfl]; rfl
+    · rw [ite_eq_right hxy]
   exact h.eval (fun y hy ↦ hy)
 
 /-- An exported family is covered by the loop body's writes. -/
@@ -370,27 +370,27 @@ theorem lookup_append (F : List Fact) (s : CSite) (X : List Entry) :
       | bound s' b' =>
           simp only [lookup, List.cons_append] at h ⊢
           split at h
-          · rename_i h1; rw [if_pos h1]; exact h
+          · rename_i h1; rw [ite_eq_left h1]; exact h
           · rename_i h1
-            rw [if_neg h1]
+            rw [ite_eq_right h1]
             split at h
-            · rename_i h2; rw [if_pos h2]; exact lookup_append F s X R b h
+            · rename_i h2; rw [ite_eq_left h2]; exact lookup_append F s X R b h
             · cases h
       | barrier s' =>
           simp only [lookup, List.cons_append] at h ⊢
           split at h
-          · rename_i h1; rw [if_pos h1]; exact lookup_append F s X R b h
+          · rename_i h1; rw [ite_eq_left h1]; exact lookup_append F s X R b h
           · cases h
       | family s' x lo hi band =>
           simp only [lookup, List.cons_append] at h ⊢
           split at h
-          · rename_i h1; rw [if_pos h1]; exact lookup_append F s X R b h
+          · rename_i h1; rw [ite_eq_left h1]; exact lookup_append F s X R b h
           · rename_i h1
-            rw [if_neg h1]
+            rw [ite_eq_right h1]
             split at h
             · exact h
             · split at h
-              · rename_i ha; rw [if_pos ha]; exact lookup_append F s X R b h
+              · rename_i ha; rw [ite_eq_left ha]; exact lookup_append F s X R b h
               · cases h
       | frozen _ _ => simp [lookup] at h
 

@@ -614,7 +614,7 @@ theorem gidneyForwardProp_correct (F : Nat) (c : Ctx) (dim M : Nat)
     obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F + (2*(M-1)+8)) cc _ _ (3*M+2)
       (vFwdNat (M-1) jx) (hWd _) hvalue p hp
     refine ⟨by omega, ?_⟩
-    simp only [hV, writeBits_range, if_pos hlt]
+    simp only [hV, writeBits_range, ite_eq_left hlt]
     exact hval.symm
   · have hin : basisOf maDefs (F + (2*(M-1)+8)) cc
         (Writer.ketE (SExpr.var "x")
@@ -831,7 +831,7 @@ theorem gidneyForward_correct (F : Nat) (c : Ctx) (dim J : Nat)
     obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F + (2*J+9)) cc _ _ (3*(J+2))
       (vLastNat (J+1) (vFwdNat J jx)) (hWd _) hvalue p hp
     refine ⟨by omega, ?_⟩
-    simp only [hV, writeBits_range, if_pos hlt]
+    simp only [hV, writeBits_range, ite_eq_left hlt]
     exact hval.symm
   · have hin : basisOf maDefs (F + (2*J+9)) cc
         (Writer.ketE (SExpr.var "x")

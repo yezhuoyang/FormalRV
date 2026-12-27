@@ -135,7 +135,7 @@ theorem surgeryBlock_measures_code (code : CodeBlock) (width : Nat) (place : Pla
             (codeModel code width place deliver).checks).length) true] := by
   have hP : (codeModel code width place deliver).logical (env.target target) =
       some (observable width I) := by
-    simp only [codeModel, hI, hcheck, if_true]
+    simp only [codeModel, hI, hcheck, ite_true]
   exact surgeryBlock_measures _ env (codeModel_laws code width place deliver) call target m
     rounds syndrome parent _ hP R hRpos hout hhelper hrounds hsyn ρ hcode r y z hfan
 

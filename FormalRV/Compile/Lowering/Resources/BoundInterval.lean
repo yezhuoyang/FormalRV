@@ -171,7 +171,7 @@ def modSymbolic (c : Certificate v lo hi a) (b : IdxExpr) (free : absent v b = t
       by_cases zero : b.eval env arrays = 0
       · simpa [zero] using (c.bounds env arrays i hl hh).2
       · have positive : 0 < b.eval env arrays := by omega
-        simp only [zero, positive, if_false, if_true, Nat.zero_mul, Nat.one_mul, Nat.zero_add]
+        simp only [zero, positive, ite_false, ite_true, Nat.zero_mul, Nat.one_mul, Nat.zero_add]
         have h := Nat.mod_lt (a.eval (Symbolic.Env.update env v i) arrays) positive
         omega)
 

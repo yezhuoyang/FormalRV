@@ -55,7 +55,7 @@ theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
       have hbM' : Nat.testBit (cst % 2^M) M = false := by
         simp [Nat.testBit_mod_two_pow]
       by_cases hc : Nat.testBit cst M
-      · rw [if_pos hc]
+      · rw [ite_eq_left hc]
         funext x
         by_cases hx : ∃ i, i < n ∧ x = a + st * i
         · obtain ⟨i, hi, rfl⟩ := hx
@@ -73,7 +73,7 @@ theorem constFlip_fold_eq (a st n cst : Nat) (hst : 0 < st) (y : Nat) :
           rw [update_neq _ _ _ _ (fun he => absurd he (hx M (by omega))),
               writeBits_stride_off a st _ n _ x (fun i hi he => absurd he (hx i hi)),
               writeBits_stride_off a st _ n _ x (fun i hi he => absurd he (hx i hi))]
-      · rw [if_neg hc]
+      · rw [ite_eq_right hc]
         refine writeBits_stride_congr a st n hst _ _ _ ?_
         intro j hj
         rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor]
@@ -122,7 +122,7 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
       have hbM' : Nat.testBit ((if d then cst else 0) % 2^M) M = false := by
         simp [Nat.testBit_mod_two_pow]
       by_cases hc : Nat.testBit cst M
-      · rw [if_pos hc, hctlv]
+      · rw [ite_eq_left hc, hctlv]
         funext x
         by_cases hx : ∃ i, i < n ∧ x = a + 1 * i
         · obtain ⟨i, hi, rfl⟩ := hx
@@ -138,7 +138,7 @@ theorem ctrlFlip_fold_eq (a n cst ctl : Nat) (hctl : ∀ i, i < n → ctl ≠ a 
           rw [update_neq _ _ _ _ (fun he => absurd he (hx M (by omega))),
               writeBits_stride_off a 1 _ n _ x (fun i hi he => absurd he (hx i hi)),
               writeBits_stride_off a 1 _ n _ x (fun i hi he => absurd he (hx i hi))]
-      · rw [if_neg hc]
+      · rw [ite_eq_right hc]
         refine writeBits_stride_congr a 1 n (by omega) _ _ _ ?_
         intro j hj
         rw [nat_xor_eq, nat_xor_eq, Nat.testBit_xor, Nat.testBit_xor]
@@ -164,12 +164,12 @@ theorem cPrepConst_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim addBas
   by_cases hbit : Nat.testBit cst k
   · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = true :=
       hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     show some (Com.embedU (BaseUCom.X (0 + (addBase + k)))) = _
     simp only [Nat.zero_add]
   · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 theorem cPrepMasked_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlIdx addBase cst k F : Nat)
@@ -184,12 +184,12 @@ theorem cPrepMasked_cell_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (dim ctrlI
   by_cases hbit : Nat.testBit cst k
   · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = true :=
       hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     show some (Com.embedU (BaseUCom.CNOT (0 + ctrlIdx) (0 + (addBase + k)))) = _
     simp only [Nat.zero_add]
   · have hp : (GPred.testBit (GExpr.lit cst) (GExpr.var "i")).eval (("i", k) :: env) aenv = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 /-- the constant-mask prep, lowered.  FUEL `F+4`: `.call` (1) + `elab_forRange` (1) + the

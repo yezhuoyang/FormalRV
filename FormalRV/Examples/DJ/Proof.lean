@@ -424,7 +424,7 @@ theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)
     (Band.range Space.c (SExpr.lit 0) (SExpr.var "n")).wires de F c
       = FormalRV.QParamSpec.QParamSpec.Bridge.recWires (djN env + 1) (djN env) := by
   simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec, beq_self_eq_true,
-    if_pos, valN_toN hNc, valN_toN (evalF_lit_any de F c 0)]
+    ite_eq_left, valN_toN hNc, valN_toN (evalF_lit_any de F c 0)]
   simp
 
 open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in

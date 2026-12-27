@@ -28,7 +28,7 @@ open HoareDlogTables (Tables)
 theorem ag_ct (c : Ctx) (u : String → Nat) : OnePrimeFramed.Subst.Ag ["cb"] (ct c u) c := by
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-  simp only [ct, lookupVar_withVar, if_neg (Ne.symm hs)]
+  simp only [ct, lookupVar_withVar, ite_eq_right (Ne.symm hs)]
 
 /-- a tail clause that is a call-free clause of the caller -/
 theorem via_free (c : Ctx) (u : String → Nat) (FL : Nat)
@@ -260,7 +260,7 @@ theorem a_trow (TT : Tables) (hT : TT.At c) (hF : 2 * u "P" + u "W1" + u "w1" + 
       simp [Ctx.withVar, Ctx.lookupVar]
     have hky (s : String) (hs : s ≠ "y") (hs' : s ≠ "cb") :
         ((ct c u).withVar "y" (k : ℂ)).lookupVar s = (u s : ℂ) := by
-      rw [lookupVar_withVar, if_neg (Ne.symm hs), hw, tv_ne u s hs']
+      rw [lookupVar_withVar, ite_eq_right (Ne.symm hs), hw, tv_ne u s hs']
     obtain ⟨G, hG⟩ : ∃ G, FL = G + 2 * u "P" + u "W1" + u "w1" + 10 :=
       ⟨FL - (2 * u "P" + u "W1" + u "w1" + 10), by omega⟩
     rw [hG]

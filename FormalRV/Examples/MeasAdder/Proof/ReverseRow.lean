@@ -716,11 +716,11 @@ theorem gidneyMeasReverse_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F+2*J+10) cc _ _ (3*(J+2))
       (vMFirstNat (vRevSegNat J J (vMLastNat (J+1) jx))) (hW _) hvalue p hp
     refine ⟨by omega, ?_⟩
-    rw [hh p.1 (by omega), hband, writeBits_range, if_pos hlt]
+    rw [hh p.1 (by omega), hband, writeBits_range, ite_eq_left hlt]
     exact hval.symm
   · rw [hbasis]
     exact MxLC_maRev dim J CB (by omega) (by omega) (by omega) _
-      (fun i hi => by rw [writeBits_range, if_neg (by omega)])
+      (fun i hi => by rw [writeBits_range, ite_eq_right (by omega)])
 
 /-- **THE TWO HALVES MEET** — the circuit is the CORPUS's own lowering. -/
 theorem gidneyMeasReverse_meets_its_spec (F : Nat) (c : Ctx) (dim J CB : Nat)

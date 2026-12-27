@@ -177,11 +177,11 @@ theorem meas {n : Nat} (hn : n < dim) {A B : BaseCom dim} {O₁ O₂ : Type} {c�
       rw [Matrix.mul_assoc, f_to_vec_proj dim n hn true f, Matrix.mul_smul]
       by_cases hb : f n = true
       · rw [hz f ⟨hf, hb⟩, smul_zero]
-      · rw [if_neg hb, zero_smul]
+      · rw [ite_eq_right hb, zero_smul]
     · refine Or.inr ⟨.inl o, fun f hf ↦ ?_⟩
       rw [Matrix.mul_assoc, f_to_vec_proj dim n hn true f, Matrix.mul_smul]
       by_cases hb : f n = true
-      · simp only [hb, if_true, one_smul]
+      · simp only [hb, ite_true, one_smul]
         exact ho f ⟨hf, hb⟩
       · simp [hb]
   · rcases hB K' hK' with hz | ⟨o, ho⟩
@@ -189,11 +189,11 @@ theorem meas {n : Nat} (hn : n < dim) {A B : BaseCom dim} {O₁ O₂ : Type} {c�
       rw [Matrix.mul_assoc, f_to_vec_proj dim n hn false f, Matrix.mul_smul]
       by_cases hb : f n = false
       · rw [hz f ⟨hf, hb⟩, smul_zero]
-      · rw [if_neg hb, zero_smul]
+      · rw [ite_eq_right hb, zero_smul]
     · refine Or.inr ⟨.inr o, fun f hf ↦ ?_⟩
       rw [Matrix.mul_assoc, f_to_vec_proj dim n hn false f, Matrix.mul_smul]
       by_cases hb : f n = false
-      · simp only [hb, if_true, one_smul]
+      · simp only [hb, ite_true, one_smul]
         simpa using ho f ⟨hf, hb⟩
       · have hb' : f n = true := by simpa using hb
         simp [hb']

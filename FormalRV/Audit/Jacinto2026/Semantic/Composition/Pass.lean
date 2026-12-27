@@ -84,7 +84,7 @@ theorem laOut_scr (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) (v : Nat �
     (aw : Nat → Nat) (msb D : Nat) {F : Nat → Bool} (hF : ScrClean cB tB W rb nR F) :
     ScrClean cB tB W rb nR (laOut v W yB jL aw msb D F) := by
   win_facts Wn
-  refine ⟨fun q h1 h2 ↦ ?_, fun q h1 h2 ↦ ?_⟩ <;> unfold laOut <;> rw [if_neg (by omega)]
+  refine ⟨fun q h1 h2 ↦ ?_, fun q h1 h2 ↦ ?_⟩ <;> unfold laOut <;> rw [ite_eq_right (by omega)]
   · exact hF.1 q h1 h2
   · exact hF.2 q h1 h2
 

@@ -107,8 +107,8 @@ theorem OKb_unrollAsc {g : Nat → Circ} (hg : ∀ k, OKb (g k) = true) :
 theorem OKb_ite {p : Prop} [Decidable p] {a b : Circ} (ha : OKb a = true) (hb : OKb b = true) :
     OKb (if p then a else b) = true := by
   by_cases h : p
-  · rw [if_pos h]; exact ha
-  · rw [if_neg h]; exact hb
+  · rw [ite_eq_left h]; exact ha
+  · rw [ite_eq_right h]; exact hb
 
 /-! ## The gadget bodies, literalised -/
 
@@ -461,10 +461,10 @@ theorem outcomeProb_pureOf (dim n : Nat) (hn : n < dim) (f : Nat → Bool) (b : 
   show (Matrix.trace (proj n dim b * pureOf dim f * (proj n dim b)ᴴ)).re = _
   rw [hcp]
   by_cases h : f n = b
-  · rw [if_pos h, f_to_vec_proj_eq dim n hn b f h]
+  · rw [ite_eq_left h, f_to_vec_proj_eq dim n hn b f h]
     show (Matrix.trace (pureOf dim f)).re = 1
     rw [trace_pureOf]; simp
-  · rw [if_neg h, f_to_vec_proj_neq dim n hn b f h]
+  · rw [ite_eq_right h, f_to_vec_proj_neq dim n hn b f h]
     simp
 
 /-! ## The two address branches, as basis-state channel facts -/
@@ -554,9 +554,9 @@ theorem demoGuard_on_basis (h : Nat → Bool) :
     c_eval (Com.meas 4 demoCorr Com.cskip) (pureOf 5 h) = pureOf 5 (demoRelBranch h) := by
   rw [FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.c_eval_meas_pureOf 5 4 (by norm_num)]
   by_cases hb : h 4 = true
-  · rw [if_pos hb, demoCorr_on_basis, demoRelBranch, if_pos hb]
+  · rw [ite_eq_left hb, demoCorr_on_basis, demoRelBranch, ite_eq_left hb]
   · simp only [Bool.not_eq_true] at hb
-    rw [if_neg (by simp [hb]), BaseCom.c_eval_skip, demoRelBranch, if_neg (by simp [hb])]
+    rw [ite_eq_right (by simp [hb]), BaseCom.c_eval_skip, demoRelBranch, ite_eq_right (by simp [hb])]
 
 /-- **PROVED — THE RECORDED X-BASIS RELEASE ON A BASIS LABEL: TWO HALF-WEIGHT BRANCHES.**
 `H 1` splits the ancilla, the recording measurement writes the outcome onto wire `4`, and the guard
@@ -641,11 +641,11 @@ theorem demoCom_record_false_slice_is_half :
     FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_smul,
     FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_pureOf 5 4 (by norm_num),
     FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_pureOf 5 4 (by norm_num),
-    if_neg (by
+    ite_eq_right (by
       show ¬ (demoOutRec1 1 4 = false)
       simp [demoOutRec1, demoRelBranch, update, demoLab5, demoLab4, demoLab3, demoLab2,
         demoLab1, demoLab0, writeAddr]),
-    if_pos (by
+    ite_eq_left (by
       show demoOutRec0 1 4 = false
       simp [demoOutRec0, demoRelBranch, update, demoLab5, demoLab4, demoLab3, demoLab2,
         demoLab1, demoLab0, writeAddr])]
@@ -662,7 +662,7 @@ theorem demoCom_is_not_the_coherent_load :
   intro heq
   have h0 := demoCom_record_false_slice_is_half
   rw [heq, FormalRV.Shor.ProgramAdapters.RecordedRelease.recSlice_pureOf 5 4 (by norm_num),
-    if_pos (by rfl)] at h0
+    ite_eq_left (by rfl)] at h0
   have htr := congrArg Matrix.trace h0
   rw [trace_pureOf, Matrix.trace_smul, trace_pureOf] at htr
   norm_num at htr
@@ -701,13 +701,13 @@ theorem lookup_N_moves_holds : lookupNmoves := by
   refine ⟨demoCom, demoCom_is_the_lowering, ?_, ?_⟩
   · rw [demoCom_on_branch 0 (by norm_num), outcomeProb_add, outcomeProb_half, outcomeProb_half,
       outcomeProb_pureOf 5 2 (by norm_num), outcomeProb_pureOf 5 2 (by norm_num),
-      if_neg (by rw [(demoOut_target_reads_the_table 0 (by norm_num)).1]; simp),
-      if_neg (by rw [(demoOut_target_reads_the_table 0 (by norm_num)).2]; simp)]
+      ite_eq_right (by rw [(demoOut_target_reads_the_table 0 (by norm_num)).1]; simp),
+      ite_eq_right (by rw [(demoOut_target_reads_the_table 0 (by norm_num)).2]; simp)]
     norm_num
   · rw [demoCom_on_branch 1 (by norm_num), outcomeProb_add, outcomeProb_half, outcomeProb_half,
       outcomeProb_pureOf 5 2 (by norm_num), outcomeProb_pureOf 5 2 (by norm_num),
-      if_pos (by rw [(demoOut_target_reads_the_table 1 (by norm_num)).1]; simp),
-      if_pos (by rw [(demoOut_target_reads_the_table 1 (by norm_num)).2]; simp)]
+      ite_eq_left (by rw [(demoOut_target_reads_the_table 1 (by norm_num)).1]; simp),
+      ite_eq_left (by rw [(demoOut_target_reads_the_table 1 (by norm_num)).2]; simp)]
     norm_num
 
 /-- …and therefore `lookup_N` is CLOSED. -/
@@ -735,9 +735,9 @@ theorem loadAt_on_anc (tbl : List Nat) (d W ab nb pb ps ctrl k i : Nat)
   have h2 : nb + i ≠ ctrl := by
     have : ps * W + pb ≥ pb := Nat.le_add_left _ _
     omega
-  simp only [loadAt, setBit, xorWord, writeAddr, if_neg h2,
+  simp only [loadAt, setBit, xorWord, writeAddr, ite_eq_right h2,
     wordBitAt_none_of_lt pb ps W (nb + i) h1]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 /-- **THE HELD CONTROL WIRE COMES BACK `|1⟩`.** -/
 theorem loadAt_on_ctrl (tbl : List Nat) (d W ab pb ps ctrl k : Nat) (f : Nat → Bool) :
@@ -753,9 +753,9 @@ theorem loadAt_on_addr (tbl : List Nat) (d W ab nb pb ps ctrl k i : Nat)
   have h2 : ab + i ≠ ctrl := by
     have : ps * W + pb ≥ pb := Nat.le_add_left _ _
     omega
-  simp only [loadAt, setBit, xorWord, writeAddr, if_neg h2,
+  simp only [loadAt, setBit, xorWord, writeAddr, ite_eq_right h2,
     wordBitAt_none_of_lt pb ps W (ab + i) h1]
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   simp
 
 /-! ## §A2. Support of a superposition with a constant bit -/
@@ -800,10 +800,10 @@ theorem sum_labels_entry (dim : Nat) (S : Finset Nat) (α : Nat → ℂ) (F : Na
       = α k0 := by
   rw [Matrix.sum_apply]
   rw [Finset.sum_eq_single k0]
-  · rw [Matrix.smul_apply, smul_eq_mul, f_to_vec_apply, if_pos rfl, mul_one]
+  · rw [Matrix.smul_apply, smul_eq_mul, f_to_vec_apply, ite_eq_left rfl, mul_one]
   · intro k hk hne
     rw [Matrix.smul_apply, smul_eq_mul, f_to_vec_apply,
-      if_neg (fun hEq => hinj k0 hk0 k hk (Ne.symm hne) hEq), mul_zero]
+      ite_eq_right (fun hEq => hinj k0 hk0 k hk (Ne.symm hne) hEq), mul_zero]
   · intro h; exact absurd hk0 h
 
 theorem pureVec_sum_ne_zero (dim : Nat) (S : Finset Nat) (α : Nat → ℂ) (F : Nat → (Nat → Bool))
@@ -815,10 +815,10 @@ theorem pureVec_sum_ne_zero (dim : Nat) (S : Finset Nat) (α : Nat → ℂ) (F :
   have hcomp : (∑ k ∈ S, α k • f_to_vec dim (F k)) i0 0 = α k0 := by
     rw [Matrix.sum_apply]
     rw [Finset.sum_eq_single k0]
-    · rw [Matrix.smul_apply, smul_eq_mul, f_to_vec_apply, if_pos rfl, mul_one]
+    · rw [Matrix.smul_apply, smul_eq_mul, f_to_vec_apply, ite_eq_left rfl, mul_one]
     · intro k hk hne
       rw [Matrix.smul_apply, smul_eq_mul, f_to_vec_apply,
-        if_neg (fun hEq => hinj k0 hk0 k hk (Ne.symm hne) hEq), mul_zero]
+        ite_eq_right (fun hEq => hinj k0 hk0 k hk (Ne.symm hne) hEq), mul_zero]
     · intro h; exact absurd hk0 h
   intro hzero
   have hentry : (pureVec dim (∑ k ∈ S, α k • f_to_vec dim (F k))) i0 i0 = 0 := by
@@ -880,7 +880,7 @@ recorded reading needs, and it is `writeAddr`'s `if` and nothing else. -/
 theorem writeAddr_below_base (base len r : Nat) (f : Nat → Bool) (w : Nat) (hw : w < base) :
     writeAddr base len r f w = f w := by
   simp only [writeAddr]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 /-- SUPPORT IS PRESERVED BY A LINEAR COMBINATION.  `SupportedAt` is `P ρ Pᴴ = ρ`, linear in `ρ`,
 so a summand-wise proof lifts. -/

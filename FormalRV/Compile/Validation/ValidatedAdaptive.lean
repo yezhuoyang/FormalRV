@@ -125,7 +125,7 @@ theorem sourceBranch_sameRecord (e : Environment) (src : SourceUnit) (P F : Matr
     sourceBranch e src P F s b = measuredState s src.destination.reg
       (recordIndex e src.destination) b (frameIf F b (projHalf P b * s.quantum * projHalf P b)) := by
   simp only [sourceBranch, measuredState, State.write, h.1, h.2, and_self,
-    if_true]
+    ite_true]
 
 noncomputable def denoteSource (model : OperatorModel d) (code : CodeBlock)
     (e : Environment) (source : QParamPPMAST) (s : State (Matrix d d ℂ)) (b : Bool) :
@@ -177,7 +177,7 @@ theorem checked_adaptive_correct (model : OperatorModel d) (code : CodeBlock)
       some (model.product code (groundTarget e tgt.frame)) := by
     simp [sourceObservable, hframe]
   simp only [denoteTarget, denoteSource, hs, ht, hsourceP, hsourceF, selectedOutcome, hselector,
-    if_true]
+    ite_true]
   rw [runRepeatedThenParentRounds_eq_source _ _ _ _ s.quantum hv.1 hv.2.1 b hv.2.2]
   rw [sourceBranch_sameRecord e src _ _ s b hrecord]
 
@@ -194,7 +194,7 @@ theorem checked_adaptive_record (model : OperatorModel d) (code : CodeBlock)
     checkAdaptive_sound code decls e source target hcheck
   have heq : src' = src := Option.some.inj (hs'.symm.trans hs)
   subst src'
-  simp only [denoteTarget, hs, ht, selectedOutcome, hselector, if_true,
+  simp only [denoteTarget, hs, ht, selectedOutcome, hselector, ite_true,
     Option.some.injEq] at hout
   rw [← hout]
   simp [measuredState, State.write]

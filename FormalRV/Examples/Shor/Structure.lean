@@ -180,8 +180,8 @@ theorem GA_embed {o : Nat} {b : Circ} (hb : GA b) : GA (Circ.embed (.lit o) b) :
 theorem GA_ite {p : Prop} [Decidable p] {a b : Circ} (ha : GA a) (hb : GA b) :
     GA (if p then a else b) := by
   by_cases h : p
-  · rw [if_pos h]; exact ha
-  · rw [if_neg h]; exact hb
+  · rw [ite_eq_left h]; exact ha
+  · rw [ite_eq_right h]; exact hb
 
 /-- Shor's gate-admissibility column as an instance of the ONE traversal — see
     `FormalRV/QParamSpec/Core/Ledger.lean`. -/

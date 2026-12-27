@@ -104,10 +104,10 @@ theorem cAddModN_lower_G (dim bits B N C CT FL F : Nat) (env venv : List (String
                     (Circ.CX (GExpr.lit CT) (GExpr.lit FL)))))))).toBaseCom [] dim venv 0 = _
   rw [FormalRV.QParam.elab_ite]
   by_cases hC : C = 0
-  · rw [if_pos (show (GPred.isZero (GExpr.lit C)).eval env [] = true by simp [GPred.eval, nexpr_eval, hC]), if_pos hC]
+  · rw [ite_eq_left (show (GPred.isZero (GExpr.lit C)).eval env [] = true by simp [GPred.eval, nexpr_eval, hC]), ite_eq_left hC]
     rfl
-  · rw [if_neg (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by simp [GPred.eval, nexpr_eval, hC]),
-        if_neg hC]
+  · rw [ite_eq_right (show ¬ ((GPred.isZero (GExpr.lit C)).eval env [] = true) by simp [GPred.eval, nexpr_eval, hC]),
+        ite_eq_right hC]
     show (Circ.seq
             (FormalRV.QParam.elabAt shGadgets [] (F+16) env
               (Circ.call "condAdd"
@@ -182,7 +182,7 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
     · simp; omega
   by_cases hge : N ≤ a
   · -- the conditional subtraction FIRES
-    rw [if_pos (by simp [hge]), Nat.one_mul,
+    rw [ite_eq_left (by simp [hge]), Nat.one_mul,
         show a + (2^bits - N) = (a - N) + 2^bits from by omega,
         Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : a - N < 2^bits)]
     refine ⟨?_, ?_⟩
@@ -198,7 +198,7 @@ theorem cAddModN_arith (bits N C u : Nat) (bd : Bool)
                       rw [ha]; simp; omega]
                 rfl
   · -- no subtraction
-    rw [if_neg (by simp [hge]), Nat.zero_mul, Nat.add_zero,
+    rw [ite_eq_right (by simp [hge]), Nat.zero_mul, Nat.add_zero,
         Nat.mod_eq_of_lt (by omega : a < 2^bits)]
     refine ⟨(Nat.mod_eq_of_lt (by omega : a < N)).symm, ?_⟩
     rw [decide_eq_false (by simpa using hge)]
@@ -233,12 +233,12 @@ theorem input_F_out (B bits a b q : Nat) (ha : a < 2^bits) (hb : b < 2^bits)
   · simp [cuccaro_input_F, h]
   · have h1 : ¬ (q < B) := by omega
     have h2 : ¬ (q - B = 0) := by omega
-    simp only [cuccaro_input_F, if_neg h1, h2, if_false]
+    simp only [cuccaro_input_F, ite_eq_right h1, h2, ite_false]
     by_cases h3 : (q - B) % 2 = 1
-    · rw [if_pos h3]
+    · rw [ite_eq_left h3]
       exact Nat.testBit_lt_two_pow
         (lt_of_lt_of_le hb (Nat.pow_le_pow_right (by omega) (by omega)))
-    · rw [if_neg h3]
+    · rw [ite_eq_right h3]
       exact Nat.testBit_lt_two_pow
         (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by omega) (by omega)))
 
@@ -334,8 +334,8 @@ theorem condAdd_step (bits B C W1 W2 v : Nat) (b1 b2 : Bool)
           (((if b1 then C else 0) + v) % 2^bits)) W1 b1) W2 b2 := by
   have hKb : (if b1 then C else 0) < 2^bits := by
     by_cases h : b1
-    · rw [if_pos h]; exact hC
-    · rw [if_neg h]; exact Nat.two_pow_pos bits
+    · rw [ite_eq_left h]; exact hC
+    · rw [ite_eq_right h]; exact Nat.two_pow_pos bits
   have hmod : ((if b1 then C else 0) + v) % 2^bits < 2^bits :=
     Nat.mod_lt _ (Nat.two_pow_pos bits)
   have hW1b : ∀ i, i < bits → W1 ≠ B + 2*i + 2 := fun i hi => by omega
@@ -460,21 +460,21 @@ theorem ctrlCompare_step (bits B C CT FL v : Nat) (bf bd : Bool)
   have hCTb : ∀ i, i < bits → CT ≠ B + 2*i + 2 := fun i hi => by omega
   have hsel : (if bd then 2^bits - C else 0) = 2^bits - (if bd then C else 2^bits) := by
     by_cases h : bd
-    · rw [if_pos h, if_pos h]
-    · rw [if_neg h, if_neg h]; omega
+    · rw [ite_eq_left h, ite_eq_left h]
+    · rw [ite_eq_right h, ite_eq_right h]; omega
   have hN0 : 0 < (if bd then C else 2^bits) := by
     by_cases h : bd
-    · rw [if_pos h]; exact hC0
-    · rw [if_neg h]; exact Nat.two_pow_pos bits
+    · rw [ite_eq_left h]; exact hC0
+    · rw [ite_eq_right h]; exact Nat.two_pow_pos bits
   have hNb : (if bd then C else 2^bits) ≤ 2^bits := by
     by_cases h : bd
-    · rw [if_pos h]; exact hCb
-    · rw [if_neg h]
+    · rw [ite_eq_left h]; exact hCb
+    · rw [ite_eq_right h]
   have hbit : decide ((if bd then C else 2^bits) ≤ v) = (bd && decide (C ≤ v)) := by
     by_cases h : bd
-    · rw [if_pos h, h, Bool.true_and]
+    · rw [ite_eq_left h, h, Bool.true_and]
     · simp only [Bool.not_eq_true] at h
-      rw [h, if_neg (by simp), Bool.false_and]
+      rw [h, ite_eq_right (by simp), Bool.false_and]
       exact decide_eq_false (by omega)
   have hPw : gWithin B (B + 2*bits + 1) (ccPrep bits B (if bd then C else 2^bits)) :=
     prepareConstRead_within B (B + 2*bits + 1) B _ bits (le_refl B) (by omega)
@@ -602,7 +602,7 @@ a constant rather than a binder is what makes the row's postcondition "the flag 
 checkable: there is no `f` to hide behind.
 
 The `if cst = 0` guard never fires under the block's own `requires` (`0 < cst`), so the
-lowering's branch is discharged by `if_neg` rather than proved twice.
+lowering's branch is discharged by `ite_eq_right` rather than proved twice.
 
 `simp only [hs0, update_comm, hchain]` does not work: `simp` re-applies `update_comm` to the result
 as well as the input, and the cells then read the two off-block wires in the wrong nesting.  Use
@@ -858,7 +858,7 @@ theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
 
 /-- **THE TWO HALVES MEET** for `cAddModN`.
     The `if cst = 0` guard never fires under the block's own `requires` (`0 < cst`), so the
-    lowering's branch is discharged by `if_neg` rather than proved twice. -/
+    lowering's branch is discharged by `ite_eq_right` rather than proved twice. -/
 theorem cAddModN_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hNc : c.lookupVar "N" = (N : ℂ)) (hCc : c.lookupVar "cst" = (C : ℂ))
@@ -873,7 +873,7 @@ theorem cAddModN_meets_its_spec (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
               [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit C,
                GExpr.lit CT, GExpr.lit FL] MapExpr.idM)).toBaseCom [] dim venv 0 = some Cm) :
     specTriple shCAddModNReq shDefs F c dim Cm := by
-  rw [cAddModN_lower_G, if_neg (show ¬ (C = 0) by omega)] at hC2
+  rw [cAddModN_lower_G, ite_eq_right (show ¬ (C = 0) by omega)] at hC2
   cases hC2
   exact cAddModN_correct F c dim bits B N C CT FL hnc hbc hNc hCc hctc hfc
     hN0 h2N hC0 hCN hCTout hFLout hne hdim hctd hfd
@@ -940,8 +940,8 @@ theorem caPM_eq_gateCom (dim B C FL : Nat) : ∀ bits,
                         (gateCom dim (cond (Nat.testBit C n) (Gate.CX FL (B + 2*n + 2)) Gate.I))
       congr 1
       unfold pmCell
-      cases Nat.testBit C n <;> simp only [cond_true, cond_false, if_true,
-        if_false, Nat.zero_add, Bool.false_eq_true] <;> rfl
+      cases Nat.testBit C n <;> simp only [cond_true, cond_false, ite_true,
+        ite_false, Nat.zero_add, Bool.false_eq_true] <;> rfl
 
 /-- `condAdd`'s lowered command IS the `sqir` conditional-add gate. -/
 theorem cmCondAdd_eq (dim bits B C CT : Nat) :
@@ -998,8 +998,8 @@ theorem cAddModN_lower_gate (dim bits B N C CT FL F : Nat) (env venv : List (Str
   congr 1
   unfold sqir_style_controlledModAddConst_gate
   by_cases h : C = 0
-  · rw [if_pos h, if_pos h]; rfl
-  · rw [if_neg h, if_neg h, cAddModN_com_eq_gateCom]
+  · rw [ite_eq_left h, ite_eq_left h]; rfl
+  · rw [ite_eq_right h, ite_eq_right h, cAddModN_com_eq_gateCom]
 
 /-- the ASCENDING loop fold IS `modmult_prefix_gate`, lowered. -/
 theorem prefixFold_eq_gateCom (dim bits N a : Nat) : ∀ n,

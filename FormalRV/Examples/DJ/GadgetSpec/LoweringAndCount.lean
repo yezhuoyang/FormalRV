@@ -123,9 +123,9 @@ theorem djOracle_elab_isGround (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE aE :
   rw [FormalRV.QParam.elab_ite]
   cases (GPred.testBit (GExpr.lit (aE.eval env aenv)) (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env aenv + k) :: env) aenv
-  · simp only [Bool.false_eq_true, if_false, FormalRV.QParam.elab_skip]
+  · simp only [Bool.false_eq_true, ite_false, FormalRV.QParam.elab_skip]
     rfl
-  · simp only [if_true, FormalRV.QParam.elab_CX]
+  · simp only [ite_true, FormalRV.QParam.elab_CX]
     rfl
 
 
@@ -238,9 +238,9 @@ theorem djOracle_elab_lowers {dim : Nat} (env : VarEnv) (f : Nat) (nE aE : GExpr
   rw [FormalRV.QParam.elab_ite]
   cases (GPred.testBit (GExpr.lit (aE.eval env [])) (GExpr.var "i")).eval
       (("i", (GExpr.lit 0).eval env [] + k) :: env) []
-  · simp only [Bool.false_eq_true, if_false, FormalRV.QParam.elab_skip]
+  · simp only [Bool.false_eq_true, ite_false, FormalRV.QParam.elab_skip]
     exact lower_skip [] env off
-  · simp only [if_true, FormalRV.QParam.elab_CX]
+  · simp only [ite_true, FormalRV.QParam.elab_CX]
     exact lower_CX [] _ _ env off
 
 /-- The joint readout band lowers: `measure ⨾ cif (CX ⨾ X)`, one rule per constructor. -/

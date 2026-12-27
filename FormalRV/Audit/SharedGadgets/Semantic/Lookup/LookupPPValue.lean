@@ -39,7 +39,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 
 theorem update_read_eq (g : BasisFn) (s : Nat) (b : Bool) : update g s b s = b := by
   show (if s = s then b else g s) = b
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 
 /-- a wire the fold never names is untouched. -/
 theorem actFold_clear_miss (base : Nat) (wr : Nat → Nat) :

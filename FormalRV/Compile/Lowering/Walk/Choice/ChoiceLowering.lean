@@ -86,7 +86,7 @@ theorem correct (cfg : Config) (env : Environment) (ctx : Instrument.Context)
         obtain ⟨input, inputMember, history⟩ := histories output member
         exact ⟨input, inputMember, ChoiceContext.left_history history result.right.after⟩
       refine ⟨after, ?_, ?_, joined⟩
-      · simpa only [Result.tree, selected, if_true, SourceComposition.expansion,
+      · simpa only [Result.tree, selected, ite_true, SourceComposition.expansion,
           SourceExecution.expandBody] using replay
       · intro output member
         obtain ⟨input, inputMember, history⟩ := joined output member
@@ -106,7 +106,7 @@ theorem correct (cfg : Config) (env : Environment) (ctx : Instrument.Context)
         exact ⟨input, inputMember, ChoiceContext.right_history
           (ChoiceContext.second_history history) result.left.after⟩
       refine ⟨after, ?_, ?_, joined⟩
-      · simpa only [Result.tree, selected, Bool.false_eq_true, if_false,
+      · simpa only [Result.tree, selected, Bool.false_eq_true, ite_false,
           SourceComposition.expansion,
           SourceExecution.expandBody] using replay
       · intro output member

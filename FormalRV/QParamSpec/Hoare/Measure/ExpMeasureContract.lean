@@ -66,9 +66,9 @@ theorem emLoop_word_contract (dim EW CB RB n e : Nat)
     simp only [zeroBandCells, wordBandCells, List.mem_append] at hp
     rcases hp with hp | hp | hp <;>
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp <;> rw [List.mem_range] at hk
-    · simpa only [if_pos hk] using (hb k hk).1
-    · simpa only [if_pos hk] using (hb k hk).2.1
-    · simpa only [if_pos hk] using (hb k hk).2.2
+    · simpa only [ite_eq_left hk] using (hb k hk).1
+    · simpa only [ite_eq_left hk] using (hb k hk).2.1
+    · simpa only [ite_eq_left hk] using (hb k hk).2.2
 
 /-- Cell support implies the one-sided word projector used by classical assertions. -/
 theorem wordBandCells_support (dim base n e : Nat) (ρ : DensityMat dim)

@@ -26,7 +26,7 @@ open FormalRV.Framework.BaseUCom
 theorem applySwapsFrom_apply (n : Nat) (f : Nat → Bool) (i : Nat) (hi : i < n) :
     applySwapsFrom n 0 f i = f (n - 1 - i) := by
   rw [applySwapsFrom_apply_region n (n - 0) 0 rfl f i]
-  rw [if_pos (by omega : (0 ≤ i ∧ i ≤ n - 1 - 0))]
+  rw [ite_eq_left (by omega : (0 ≤ i ∧ i ≤ n - 1 - 0))]
 
 /-- **Bit-reversal successor extra-bit lemma.** The value of
 `bitReversedBasisFun (n+1) x` at the extra LSB position `n` equals
@@ -153,25 +153,25 @@ theorem embedWithExtraBit_apply (n : Nat) (extra : Bool)
   rw [kron_vec_apply]
   rw [basis_vector_apply]
   by_cases h : (kron_vec_low y : Fin (2^1)).val = (if extra then 1 else 0)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have h' : (iqftLowBitLSB n y).val = (if extra then 1 else 0) := by
       unfold iqftLowBitLSB
       have := h
       unfold kron_vec_low at this
       exact this
-    rw [if_pos h']
+    rw [ite_eq_left h']
     rw [show (kron_vec_high y : Fin (2^n)) = iqftHighBitsN n y from by
       unfold kron_vec_high iqftHighBitsN
       ext; simp]
     ring
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have h' : ¬ (iqftLowBitLSB n y).val = (if extra then 1 else 0) := by
       unfold iqftLowBitLSB
       intro habs
       apply h
       unfold kron_vec_low
       exact habs
-    rw [if_neg h']
+    rw [ite_eq_right h']
     ring
 
 /-! ### Successor entry decomposition for countdownColumn
@@ -206,12 +206,12 @@ theorem inverse_qft_ladder_phase_top (n : Nat) (f : Nat → Bool) :
 theorem update_n_lt_eq (n : Nat) (f : Nat → Bool) (b : Bool) (i : Nat) (hi : i < n) :
     (update f n b) i = f i := by
   unfold update
-  rw [if_neg (by omega : i ≠ n)]
+  rw [ite_eq_right (by omega : i ≠ n)]
 
 /-- `update f n b` evaluates to `b` at position `n`. -/
 theorem update_n_eval_self (n : Nat) (f : Nat → Bool) (b : Bool) :
     (update f n b) n = b := by
-  unfold update; rw [if_pos rfl]
+  unfold update; rw [ite_eq_left rfl]
 
 /-- **HEADLINE: Corrected countdownColumn successor entry decomposition.**
 
@@ -284,16 +284,16 @@ theorem countdownColumn_succ_entry_decomp_corrected
            * (countdown_output n n
               (bitReversedBasisFun n (iqftLowBits n x))) (iqftHighBitsN n y) 0
   by_cases h_lsb : (iqftLowBitLSB n y).val = 0
-  · rw [if_pos h_lsb]
-    rw [if_pos (by simp [h_lsb] : (iqftLowBitLSB n y).val = (if false then 1 else 0))]
-    rw [if_neg (by simp [h_lsb] : ¬ (iqftLowBitLSB n y).val = (if true then 1 else 0))]
+  · rw [ite_eq_left h_lsb]
+    rw [ite_eq_left (by simp [h_lsb] : (iqftLowBitLSB n y).val = (if false then 1 else 0))]
+    rw [ite_eq_right (by simp [h_lsb] : ¬ (iqftLowBitLSB n y).val = (if true then 1 else 0))]
     simp only [smul_eq_mul]
     ring
-  · rw [if_neg h_lsb]
+  · rw [ite_eq_right h_lsb]
     have h_lsb_one : (iqftLowBitLSB n y).val = 1 := by
       have := (iqftLowBitLSB n y).isLt; omega
-    rw [if_neg (by simp [h_lsb] : ¬ (iqftLowBitLSB n y).val = (if false then 1 else 0))]
-    rw [if_pos (by simp [h_lsb_one] : (iqftLowBitLSB n y).val = (if true then 1 else 0))]
+    rw [ite_eq_right (by simp [h_lsb] : ¬ (iqftLowBitLSB n y).val = (if false then 1 else 0))]
+    rw [ite_eq_left (by simp [h_lsb_one] : (iqftLowBitLSB n y).val = (if true then 1 else 0))]
     simp only [smul_eq_mul]
     by_cases hh : (iqftHighBit n x).val = 1
     · simp [hh]; ring
@@ -368,7 +368,7 @@ theorem prod_exp_bits_eq_exp_sum_aux
     have hk_le : k ≤ n := Nat.le_of_lt hk_lt
     rw [Finset.prod_range_succ, Finset.sum_range_succ, ih hk_le]
     by_cases hbk : b k
-    · rw [if_pos hbk, if_pos hbk]
+    · rw [ite_eq_left hbk, ite_eq_left hbk]
       rw [← Complex.exp_add]; push_cast; congr 1
       have h_pow_split : (2 : ℂ)^n = 2^(n-k) * 2^k := by
         rw [← pow_add]; congr 1; omega
@@ -376,7 +376,7 @@ theorem prod_exp_bits_eq_exp_sum_aux
       have h_pow_nk_ne : (2 : ℂ)^(n-k) ≠ 0 := pow_ne_zero _ (by norm_num : (2 : ℂ) ≠ 0)
       have h_pow_k_ne : (2 : ℂ)^k ≠ 0 := pow_ne_zero _ (by norm_num : (2 : ℂ) ≠ 0)
       field_simp; rw [h_pow_split]; ring
-    · rw [if_neg hbk, if_neg hbk]; simp
+    · rw [ite_eq_right hbk, ite_eq_right hbk]; simp
 
 /-- **HEADLINE: Cumulative extra phase (true branch) = exp.** The
 cumulative extra phase scalar in the true branch of
@@ -503,7 +503,7 @@ theorem IQFT_matrix_succ_entry_decomp_mixed
   rw [show (((xH * 2^n + xL : Nat) : ℂ)) = (xH : ℂ) * 2^n + (xL : ℂ) from by push_cast; ring]
   rw [show (((yH * 2 + yL : Nat) : ℂ)) = (yH : ℂ) * 2 + (yL : ℂ) from by push_cast; ring]
   by_cases h_lsb : yL = 0
-  · rw [if_pos h_lsb]
+  · rw [ite_eq_left h_lsb]
     have h_yL_zero : (yL : ℂ) = 0 := by simp [h_lsb]
     rw [h_yL_zero]
     rw [show -(2 * (Real.pi : ℂ) * Complex.I) * ((xH : ℂ) * 2^n + (xL : ℂ))
@@ -516,7 +516,7 @@ theorem IQFT_matrix_succ_entry_decomp_mixed
         field_simp; ring]
     rw [Complex.exp_add, exp_neg_two_pi_I_mul_nat, one_mul]
     rw [inv_sqrt_pow_two_succ_factor, inv_sqrt_two_eq_sqrt_two_div_two]; ring
-  · rw [if_neg h_lsb]
+  · rw [ite_eq_right h_lsb]
     have h_yL_one : yL = 1 := by
       have h_lt : yL < 2 := (iqftLowBitLSB n y).isLt
       omega
@@ -537,9 +537,9 @@ theorem IQFT_matrix_succ_entry_decomp_mixed
     rw [inv_sqrt_pow_two_succ_factor, inv_sqrt_two_eq_sqrt_two_div_two]
     have h_xH_lt : xH < 2 := (iqftHighBit n x).isLt
     by_cases h_xH : xH = 1
-    · rw [if_pos h_xH, h_xH]; simp; ring
+    · rw [ite_eq_left h_xH, h_xH]; simp; ring
     · have h_xH_zero : xH = 0 := by omega
-      rw [if_neg h_xH, h_xH_zero]; simp; ring
+      rw [ite_eq_right h_xH, h_xH_zero]; simp; ring
 
 /-- **HEADLINE: Induction step from countdown column to IQFT matrix entry.**
 Assuming the IH that `countdownColumn n (iqftLowBits n x)` equals
@@ -568,8 +568,8 @@ theorem countdownColumn_succ_entry_eq_IQFT_entry
           (iqftHighBitsN n y) 0 := by rw [IH]
   rw [h_IH_entry]
   by_cases h_lsb : (iqftLowBitLSB n y).val = 0
-  · rw [if_pos h_lsb, if_pos h_lsb]
-  · rw [if_neg h_lsb, if_neg h_lsb]
+  · rw [ite_eq_left h_lsb, ite_eq_left h_lsb]
+  · rw [ite_eq_right h_lsb, ite_eq_right h_lsb]
     rw [cumulative_extra_phase_true_branch_eq_exp n hn x]
 
 /-- **HEADLINE: Full column theorem.** For all `n ≥ 1` and
@@ -763,14 +763,14 @@ theorem bit_reversal_loop_bridge (n : Nat) :
       show FormalRV.SQIRPort.bit_reversal_swaps.loop n k = _
       conv_lhs => unfold FormalRV.SQIRPort.bit_reversal_swaps.loop
       conv_rhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
-      rw [if_pos hk_lt2, if_pos hk_lt2]
+      rw [ite_eq_left hk_lt2, ite_eq_left hk_lt2]
       congr 1
       exact ih (n - 2 * (k+1)) (by omega) (k+1) rfl
     · show FormalRV.SQIRPort.bit_reversal_swaps.loop n k = _
       conv_lhs => unfold FormalRV.SQIRPort.bit_reversal_swaps.loop
       conv_rhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
       have : ¬ k + k + 1 < n := by omega
-      rw [if_neg this, if_neg this]
+      rw [ite_eq_right this, ite_eq_right this]
 
 /-- Top-level bridge for `bit_reversal_swaps`. -/
 theorem bit_reversal_swaps_bridge (n : Nat) :
@@ -793,13 +793,13 @@ theorem inverse_qft_phase_ladder_loop_bridge (n target : Nat) :
     · show FormalRV.SQIRPort.inverse_qft_phase_ladder.loop n target j = _
       conv_lhs => unfold FormalRV.SQIRPort.inverse_qft_phase_ladder.loop
       conv_rhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
-      rw [if_pos hj, if_pos hj]
+      rw [ite_eq_left hj, ite_eq_left hj]
       congr 1
       exact ih (n - (j+1)) (by omega) (j+1) rfl
     · show FormalRV.SQIRPort.inverse_qft_phase_ladder.loop n target j = _
       conv_lhs => unfold FormalRV.SQIRPort.inverse_qft_phase_ladder.loop
       conv_rhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
-      rw [if_neg hj, if_neg hj]
+      rw [ite_eq_right hj, ite_eq_right hj]
 
 /-- Top-level bridge for `inverse_qft_phase_ladder`. -/
 theorem inverse_qft_phase_ladder_bridge (n target : Nat) :
@@ -899,7 +899,7 @@ theorem bit_reversal_swaps_loop_map_id_bridge (m anc n : Nat) :
       show FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop n k = _
       conv_lhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
       conv_rhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
-      rw [if_pos hk_lt2, if_pos hk_lt2]
+      rw [ite_eq_left hk_lt2, ite_eq_left hk_lt2]
       show UCom.seq _ _ = UCom.seq _ _
       congr 1
       exact ih (n - 2 * (k+1)) (by omega) (k+1) rfl
@@ -907,7 +907,7 @@ theorem bit_reversal_swaps_loop_map_id_bridge (m anc n : Nat) :
       conv_lhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
       conv_rhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
       have : ¬ k + k + 1 < n := by omega
-      rw [if_neg this, if_neg this]
+      rw [ite_eq_right this, ite_eq_right this]
       rfl
 
 /-- Top-level bridge for `bit_reversal_swaps`. -/
@@ -935,14 +935,14 @@ theorem inverse_qft_phase_ladder_loop_map_id_bridge (m anc n target : Nat) :
     · show FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop n target j = _
       conv_lhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
       conv_rhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
-      rw [if_pos hj, if_pos hj]
+      rw [ite_eq_left hj, ite_eq_left hj]
       show UCom.seq _ _ = UCom.seq _ _
       congr 1
       exact ih (n - (j+1)) (by omega) (j+1) rfl
     · show FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop n target j = _
       conv_lhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
       conv_rhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
-      rw [if_neg hj, if_neg hj]
+      rw [ite_eq_right hj, ite_eq_right hj]
       rfl
 
 /-- Top-level bridge for `inverse_qft_phase_ladder`. -/

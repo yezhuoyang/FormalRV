@@ -283,12 +283,12 @@ private theorem gTrTerm (a b c d : Bool) :
   cases d with
   | false => simp
   | true =>
-    simp only [if_pos]
+    simp only [ite_eq_left]
     rw [← Matrix.mul_assoc, proj_true_on_f_to_vec 6 4 (by norm_num), gF4]
     cases c with
     | false => simp
     | true =>
-      simp only [if_pos]
+      simp only [ite_eq_left]
       have ht : Matrix.trace (f_to_vec 6 (gF a b true true)
           * (f_to_vec 6 (gF a b true true))ᴴ) = 1 :=
         FormalRV.Shor.ProgramAdapters.CircBornRail.trace_pureOf 6 (gF a b true true)

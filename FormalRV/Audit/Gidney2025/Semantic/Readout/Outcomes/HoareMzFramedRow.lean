@@ -210,7 +210,7 @@ theorem lout_off (v : String → Nat) (x z q : Nat)
 
 theorem spect_at (v : String → Nat) (z q : Nat) (hq : q < v "dim") :
     spect v z q = z.testBit q := by
-  rw [spect, writeBits_range, if_pos hq]
+  rw [spect, writeBits_range, ite_eq_left hq]
 
 /-! ### The parsed families as finite superpositions -/
 
@@ -334,7 +334,7 @@ theorem chain_pair (dim base stride cb N : Nat) (hst : 0 < stride)
     rw [MzOutcomes.mzCell, FormalRV.QParamSpec.Hoare.mzInto_pair_channel dim _ _
       (hwd M (by omega)) (by omega) (fun he ↦ hsep M M (by omega) (by omega) he)
       _ _ (by rw [hF]; exact hf M (by omega)) (by rw [hG]; exact hg M (by omega)),
-      if_pos (by rw [hwF, hwG]; exact hfg M (by omega)), one_smul]
+      ite_eq_left (by rw [hwF, hwG]; exact hfg M (by omega)), one_smul]
     rfl
 
 theorem fold_lin (v : String → Nat) (hg : Geometry v) (x z : Nat) :

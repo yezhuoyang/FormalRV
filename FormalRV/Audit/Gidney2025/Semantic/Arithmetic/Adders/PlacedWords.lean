@@ -81,11 +81,11 @@ theorem testBit_placeW_shift (off : Nat) (e : Nat → Nat) (E : (Nat → Bool) �
   rw [testBit_placeW]
   by_cases hq : off ≤ q
   · obtain ⟨j, rfl⟩ : ∃ j, q = j + off := ⟨q - off, by omega⟩
-    rw [if_neg (by omega), shiftMap_at, Nat.add_sub_cancel, hE]
+    rw [ite_eq_right (by omega), shiftMap_at, Nat.add_sub_cancel, hE]
     congr 1
     funext i
     rw [Nat.testBit_div_two_pow]
-  · rw [if_pos (by omega), shiftMap_below _ _ _ q (by omega)]
+  · rw [ite_eq_left (by omega), shiftMap_below _ _ _ q (by omega)]
 
 /-! ### Shifted gate trees -/
 
@@ -95,11 +95,11 @@ theorem shift_bits (off : Nat) (g : Gate) (e : Nat → Nat)
     Gate.applyNat (shiftGate off g) (Nat.testBit z) q = (placeW off e z).testBit q := by
   rw [applyNat_shiftGate, testBit_placeW]
   by_cases h : off ≤ q
-  · rw [if_pos h, if_neg (by omega)]
+  · rw [ite_eq_left h, ite_eq_right (by omega)]
     have hf : (fun j ↦ z.testBit (j + off)) = Nat.testBit (z / 2 ^ off) := by
       funext j; rw [Nat.testBit_div_two_pow]
     rw [hf, he]
-  · rw [if_neg h, if_pos (by omega)]
+  · rw [ite_eq_right h, ite_eq_left (by omega)]
 
 /-- A leaf's shifted gate tree is well typed wherever the unshifted one fits above `off`. -/
 theorem shift_wellTyped (off dim W : Nat) (g : Gate) (hW : off + W ≤ dim)

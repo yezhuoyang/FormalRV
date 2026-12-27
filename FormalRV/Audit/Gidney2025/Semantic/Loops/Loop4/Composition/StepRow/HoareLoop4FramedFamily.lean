@@ -180,12 +180,12 @@ theorem out_basis (F : Nat) (c : Ctx) (v : String → Nat)
   rw [FormalRV.QParamSpec.SeqBasisWriter.foldl_setAt_cells _ _ _ hout]
   beta_reduce
   by_cases hq : q ∈ (HoareLoop4Family.outputCells v a (v "res")).map Prod.fst
-  · rw [if_pos hq]
-  rw [if_neg hq]
+  · rw [ite_eq_left hq]
+  rw [ite_eq_right hq]
   by_cases hb : v "cb" ≤ q ∧ q < v "cb" + stepSize v
-  · rw [if_pos hb]
+  · rw [ite_eq_left hb]
     exact (HoareLoop4StepCoherent.lab0_rec v _ _ _ h q hb).symm
-  rw [if_neg hb]
+  rw [ite_eq_right hb]
   by_cases hs : q ∈ (HoareLoop4Window.state v (v "res") a 0).map Prod.fst
   · obtain ⟨p, hp, he⟩ := List.mem_map.mp hs
     have hr := ((HoareLoop4Family.state_output_split v a (v "res") p).mp hp).resolve_left

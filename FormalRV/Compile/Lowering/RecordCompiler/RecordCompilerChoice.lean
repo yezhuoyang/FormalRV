@@ -85,7 +85,7 @@ def certificate (indexed : ProductionPredicate.lower predicate = some index)
               (RecordChoiceSyntax.tree env serial index left.tree right.tree)) _
           rw [selectedSpine]
           simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-            if_true, chosen] using replay
+            ite_true, chosen] using replay
         · intro c member
           exact equivalent.scoped_sparse
             (ScopedChoiceContext.left_return (before := erase before.core)
@@ -125,7 +125,7 @@ def certificate (indexed : ProductionPredicate.lower predicate = some index)
               (RecordChoiceSyntax.tree env serial index left.tree right.tree)) _
           rw [selectedSpine]
           simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-            Bool.false_eq_true, if_false, chosen] using replay
+            Bool.false_eq_true, ite_false, chosen] using replay
         · intro c member
           exact equivalent.scoped_sparse
             (ScopedChoiceContext.right_return (before := erase before.core)

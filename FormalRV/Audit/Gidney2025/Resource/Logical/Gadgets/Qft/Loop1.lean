@@ -242,7 +242,7 @@ theorem gLoop1_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
               (("jOut", (GExpr.lit 0).eval (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv
                 + j) :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = true := by
           simp [GPred.eval, nexpr_eval, haenv, hb, hto]
-        rw [FormalRV.QParam.elab_ite_true gGadgets aenv f _ hq, gMaskCell, if_pos hb]
+        rw [FormalRV.QParam.elab_ite_true gGadgets aenv f _ hq, gMaskCell, ite_eq_left hb]
         cases f with
         | zero => rfl
         | succ g => exact cost_elab_CX lenv _ g _ _
@@ -251,7 +251,7 @@ theorem gLoop1_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
               (("jOut", (GExpr.lit 0).eval (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv
                 + j) :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = false := by
           simp [GPred.eval, nexpr_eval, haenv, hb, hto]
-        rw [FormalRV.QParam.elab_ite_false gGadgets aenv f _ hq, gMaskCell, if_neg hb]
+        rw [FormalRV.QParam.elab_ite_false gGadgets aenv f _ hq, gMaskCell, ite_eq_right hb]
         cases f with
         | zero => rfl
         | succ g => rfl
@@ -300,7 +300,7 @@ theorem gLoop1_vent_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                 + s) :: ("b", (GExpr.lit 0).eval eenv aenv + b) :: eenv) aenv = true := by
           simp [GPred.eval, nexpr_eval, haenv, hb, hto]
         show _ = some (gMaskCell (tb (tv + s)) b)
-        rw [FormalRV.QParam.elab_ite_true gGadgets aenv f _ hq, gMaskCell, if_pos hb]
+        rw [FormalRV.QParam.elab_ite_true gGadgets aenv f _ hq, gMaskCell, ite_eq_left hb]
         cases f with
         | zero => rfl
         | succ g => rfl
@@ -310,7 +310,7 @@ theorem gLoop1_vent_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                 + s) :: ("b", (GExpr.lit 0).eval eenv aenv + b) :: eenv) aenv = false := by
           simp [GPred.eval, nexpr_eval, haenv, hb, hto]
         show _ = some (gMaskCell (tb (tv + s)) b)
-        rw [FormalRV.QParam.elab_ite_false gGadgets aenv f _ hq, gMaskCell, if_neg hb]
+        rw [FormalRV.QParam.elab_ite_false gGadgets aenv f _ hq, gMaskCell, ite_eq_right hb]
         cases f with
         | zero => rfl
         | succ g => rfl
@@ -363,8 +363,8 @@ theorem gLoop1_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       simp only [nexpr_eval, List.find?_cons, beq_self_eq_true, Option.map_some,
         Option.getD_some, Nat.zero_add]
       rcases Nat.lt_or_ge w1v (mv - k * w1v) with h | h
-      · rw [if_pos h]; omega
-      · rw [if_neg (by omega)]; omega
+      · rw [ite_eq_left h]; omega
+      · rw [ite_eq_right (by omega)]; omega
     have hcube1 : ∀ x y : Nat, (l1Cube (.lit w1v) (.lit tv)).eval
         (("jOut", y) :: ("S", x) :: ("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv
         = tv + k * 2 ^ w1v := by

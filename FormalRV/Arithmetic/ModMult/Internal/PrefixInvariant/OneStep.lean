@@ -64,7 +64,7 @@ theorem style_controlledModAddConst_gate_commute_install
               else update (install_mult_bits_skip_j bits m j k f)
                           (mult_control_idx bits k) (m.testBit k))
             = install_mult_bits_skip_j bits m j k f
-        rw [if_pos h_kj]
+        rw [ite_eq_left h_kj]
       have h_rhs_eq : install_mult_bits_skip_j bits m j (k+1)
                       (Gate.applyNat (sqir_style_controlledModAddConst_gate bits 2 N c
                         (mult_control_idx bits j) 1) f)
@@ -79,7 +79,7 @@ theorem style_controlledModAddConst_gate_commute_install
                           (mult_control_idx bits k) (m.testBit k))
             = install_mult_bits_skip_j bits m j k
               (Gate.applyNat _ f)
-        rw [if_pos h_kj]
+        rw [ite_eq_left h_kj]
       rw [h_lhs_eq, h_rhs_eq]
       exact ih
     · have h_out : mult_control_idx bits k < 2
@@ -98,7 +98,7 @@ theorem style_controlledModAddConst_gate_commute_install
                           (mult_control_idx bits k) (m.testBit k))
             = update (install_mult_bits_skip_j bits m j k f)
                 (mult_control_idx bits k) (m.testBit k)
-        rw [if_neg h_kj]
+        rw [ite_eq_right h_kj]
       have h_rhs_eq : install_mult_bits_skip_j bits m j (k+1)
                       (Gate.applyNat (sqir_style_controlledModAddConst_gate bits 2 N c
                         (mult_control_idx bits j) 1) f)
@@ -112,7 +112,7 @@ theorem style_controlledModAddConst_gate_commute_install
                           (mult_control_idx bits k) (m.testBit k))
             = update (install_mult_bits_skip_j bits m j k (Gate.applyNat _ f))
                 (mult_control_idx bits k) (m.testBit k)
-        rw [if_neg h_kj]
+        rw [ite_eq_right h_kj]
       rw [h_lhs_eq, h_rhs_eq]
       rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N c
             (mult_control_idx bits j) (mult_control_idx bits k)
@@ -167,7 +167,7 @@ theorem cuccaro_target_val_eq_implies_bits_match
     by_cases hi_eq : i = n
     · subst hi_eq
       by_cases hvn : f (q_start + 2 * i + 1) = true
-      · rw [if_pos hvn] at h_unfold
+      · rw [ite_eq_left hvn] at h_unfold
         rw [hvn]
         have hS_eq : S = 2^i + cuccaro_target_val i q_start f := by omega
         rw [hS_eq, Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hTn_lt]
@@ -176,7 +176,7 @@ theorem cuccaro_target_val_eq_implies_bits_match
           cases hh : f (q_start + 2 * i + 1)
           · rfl
           · exact absurd hh hvn
-        rw [if_neg hvn] at h_unfold
+        rw [ite_eq_right hvn] at h_unfold
         rw [hvn_f]
         have h_eq : S = cuccaro_target_val i q_start f := by omega
         rw [h_eq]
@@ -186,10 +186,10 @@ theorem cuccaro_target_val_eq_implies_bits_match
         ih (cuccaro_target_val n q_start f) hTn_lt rfl i hi_lt_n
       rw [h_ih]
       by_cases hvn : f (q_start + 2 * n + 1) = true
-      · rw [if_pos hvn] at h_unfold
+      · rw [ite_eq_left hvn] at h_unfold
         have hS_eq : S = 2^n + cuccaro_target_val n q_start f := by omega
         rw [hS_eq, Nat.testBit_two_pow_add_gt hi_lt_n]
-      · rw [if_neg hvn] at h_unfold
+      · rw [ite_eq_right hvn] at h_unfold
         have h_eq : S = cuccaro_target_val n q_start f := by omega
         rw [h_eq]
 
@@ -209,7 +209,7 @@ theorem cuccaro_read_val_eq_implies_bits_match
     by_cases hi_eq : i = n
     · subst hi_eq
       by_cases hvn : f (q_start + 2 * i + 2) = true
-      · rw [if_pos hvn] at h_unfold
+      · rw [ite_eq_left hvn] at h_unfold
         rw [hvn]
         have hS_eq : S = 2^i + cuccaro_read_val i q_start f := by omega
         rw [hS_eq, Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hTn_lt]
@@ -218,7 +218,7 @@ theorem cuccaro_read_val_eq_implies_bits_match
           cases hh : f (q_start + 2 * i + 2)
           · rfl
           · exact absurd hh hvn
-        rw [if_neg hvn] at h_unfold
+        rw [ite_eq_right hvn] at h_unfold
         rw [hvn_f]
         have h_eq : S = cuccaro_read_val i q_start f := by omega
         rw [h_eq]
@@ -228,10 +228,10 @@ theorem cuccaro_read_val_eq_implies_bits_match
         ih (cuccaro_read_val n q_start f) hTn_lt rfl i hi_lt_n
       rw [h_ih]
       by_cases hvn : f (q_start + 2 * n + 2) = true
-      · rw [if_pos hvn] at h_unfold
+      · rw [ite_eq_left hvn] at h_unfold
         have hS_eq : S = 2^n + cuccaro_read_val n q_start f := by omega
         rw [hS_eq, Nat.testBit_two_pow_add_gt hi_lt_n]
-      · rw [if_neg hvn] at h_unfold
+      · rw [ite_eq_right hvn] at h_unfold
         have h_eq : S = cuccaro_read_val n q_start f := by omega
         rw [h_eq]
 
@@ -290,7 +290,7 @@ theorem modmult_acc_spec_eq_mul_mod_pow
     rw [nat_mod_two_pow_succ_eq m n]
     by_cases h_bit : m.testBit n = true
     · rw [modmult_acc_spec_succ_true N a m n h_bit]
-      simp only [h_bit, if_true]
+      simp only [h_bit, ite_true]
       rw [ih, Nat.mul_add, ← Nat.add_mod]
     · have h_bit_false : m.testBit n = false := by
         cases hh : m.testBit n
@@ -298,7 +298,7 @@ theorem modmult_acc_spec_eq_mul_mod_pow
         · exact absurd hh h_bit
       rw [modmult_acc_spec_succ_false N a m n h_bit_false]
       rw [h_bit_false]
-      simp only [Bool.false_eq_true, if_false, Nat.add_zero]
+      simp only [Bool.false_eq_true, ite_false, Nat.add_zero]
       exact ih
 
 /-- **Accumulator-spec equals modular product.**

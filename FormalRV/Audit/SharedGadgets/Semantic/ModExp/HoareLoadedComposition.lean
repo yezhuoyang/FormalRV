@@ -33,7 +33,7 @@ theorem pass_fold_off (we wm n es src rb : Nat) (off : Nat → Nat) (T : Nat →
   | succ count ih =>
       simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       rw [show ∀ g, loadedAddAction we wm n es (src + count * wm) rb (off count) T g q = g q
-        from fun _ => if_neg hq]
+        from fun _ => ite_eq_right hq]
       exact ih
 
 #verify_clean pass_fold_off

@@ -240,7 +240,7 @@ theorem simK_fanBlock (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
       · exact .inl ⟨h0, by simp [hQ, h0]⟩
       · refine .inr ⟨by have := hmask01 j; omega, ?_⟩
         simp only [hQ, Env.target, List.map_cons, List.map_nil, hgt j]
-        rw [if_pos (show j < n ∧ (env.bind v (env.eval lo + j)).eval mask ≠ 0 from ⟨hj, h0⟩)]
+        rw [ite_eq_left (show j < n ∧ (env.bind v (env.eval lo + j)).eval mask ≠ 0 from ⟨hj, h0⟩)]
         exact hone _ (hmemsel j hj h0))
     hband
     (fun i j ↦ by
@@ -435,10 +435,10 @@ theorem simulates_fan {F : List Fact} {Γ Γ' : LState} {v : String} {lo hi : Id
   funext s
   by_cases hpv : p.eval vctx.scope vctx.aenv = true
   · show _ = (if p.eval vctx.scope vctx.aenv then _ else _)
-    rw [if_pos hpv]
+    rw [ite_eq_left hpv]
   · have hpf : p.eval vctx.scope vctx.aenv = false := by simpa using hpv
     show _ = (if p.eval vctx.scope vctx.aenv then _ else _)
-    rw [if_neg hpv]
+    rw [ite_eq_right hpv]
     have hnone := hp vctx hpf
     set body : Nat → FormalRV.QParamPPM.Instrument.Step (Density lw) := fun i ↦
       vevalBody (vLeafL N dc lw) vcall (tripCtx vctx v lo i)
@@ -450,7 +450,7 @@ theorem simulates_fan {F : List Fact} {Γ Γ' : LState} {v : String} {lo hi : Id
       (fun i ↦ g.eval (tripCtx vctx v lo i).scope (tripCtx vctx v lo i).aenv) (fun i hg ↦ by
         funext s'
         show (if g.eval (tripCtx vctx v lo i).scope (tripCtx vctx v lo i).aenv then _ else _) = _
-        rw [if_neg (by simp [hg])]
+        rw [ite_eq_right (by simp [hg])]
         rfl)]
     have hf : (List.range (vctx.eval hi - vctx.eval lo)).filter
         (fun i ↦ g.eval (tripCtx vctx v lo i).scope (tripCtx vctx v lo i).aenv) = [] := hnone

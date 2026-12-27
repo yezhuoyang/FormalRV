@@ -503,7 +503,7 @@ theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
             (vCasNat (J+2) (vLastNat (J+1) (vFwdNat J jx))) (fun _ => false)) from
       maPrefix_chan dim J jx hdim]
     rw [MxLC_maRev dim J CB (by omega) (by omega) (by omega) _
-      (fun i hi => by rw [writeBits_range, if_neg (by omega)]),
+      (fun i hi => by rw [writeBits_range, ite_eq_right (by omega)]),
       vRev_band (3*(J+2)) J _ (by omega)]
     rfl
   refine ⟨bandMix dim CB (J+2) (writeBits (List.range (3*(J+2))) (vAllNat J jx) (fun _ => false)),
@@ -515,7 +515,7 @@ theorem gidneyAddMeasured_correct (F : Nat) (c : Ctx) (dim J CB : Nat)
     obtain ⟨hlt, hval⟩ := writerCells_range_mem maDefs (F + 2*J + 14) cc _ _ (3*(J+2))
       (vAllNat J jx) (hW _) hvalue p hp
     refine ⟨by omega, ?_⟩
-    rw [hh p.1 (by omega), writeBits_range, if_pos hlt]
+    rw [hh p.1 (by omega), writeBits_range, ite_eq_left hlt]
     exact hval.symm
   · rw [hbasis]
     exact hchan

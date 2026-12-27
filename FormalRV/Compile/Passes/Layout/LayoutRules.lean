@@ -1370,7 +1370,7 @@ theorem ofGPred_bracket {p : GPred} {g : IdxExpr} (h : ofGPred p = .ok g) :
           have hlt := Nat.mod_lt (c.eval σ aenv / 2 ^ n.eval σ aenv) (by decide : 2 > 0)
           by_cases h1 : c.eval σ aenv / 2 ^ n.eval σ aenv % 2 = 1
           · simp [h1]
-          · simp only [h1, decide_false, Bool.false_eq_true, if_false]
+          · simp only [h1, decide_false, Bool.false_eq_true, ite_false]
             omega
   | isZero e =>
       cases he : ofGExpr e with
@@ -1381,7 +1381,7 @@ theorem ofGPred_bracket {p : GPred} {g : IdxExpr} (h : ofGPred p = .ok g) :
         simp only [eqI, NExpr.eval, ofGExpr_eval e e' he σ aenv, GPred.eval]
         by_cases h0 : e.eval σ aenv = 0
         · simp [h0]
-        · simp only [beq_iff_eq, h0, if_false]
+        · simp only [beq_iff_eq, h0, ite_false]
           omega
   | nonzero e =>
       cases he : ofGExpr e with
@@ -1392,7 +1392,7 @@ theorem ofGPred_bracket {p : GPred} {g : IdxExpr} (h : ofGPred p = .ok g) :
         simp only [ltI, NExpr.eval, ofGExpr_eval e e' he σ aenv, GPred.eval]
         by_cases h0 : e.eval σ aenv = 0
         · simp [h0]
-        · simp only [bne_iff_ne, ne_eq, h0, not_false_eq_true, if_true]
+        · simp only [bne_iff_ne, ne_eq, h0, not_false_eq_true, ite_true]
           omega
 
 end bracket

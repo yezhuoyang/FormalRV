@@ -213,7 +213,7 @@ theorem Ports.bind_port (ports : Ports) (species : MagicSpecies) (source offset 
     (ports.bind species source).addressing.ancilla (source + offset) =
       some (ports.family, ports.next + offset, 0) := by
   simp only [Ports.bind]
-  rw [if_pos (by omega), Nat.add_sub_cancel_left]
+  rw [ite_eq_left (by omega), Nat.add_sub_cancel_left]
 
 theorem Ports.bind_other (ports : Ports) (species : MagicSpecies) (source i : Nat)
     (h : ¬(source ≤ i ∧ i < source + arity species)) :

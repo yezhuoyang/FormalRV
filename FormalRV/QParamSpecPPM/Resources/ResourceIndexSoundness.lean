@@ -64,9 +64,9 @@ private theorem eval_clamped_sub (de : DefEnv) (fuel : Nat) (c : Ctx)
   simp only [Nat.cast_zero, Complex.zero_re, Complex.sub_re, Complex.natCast_re]
   by_cases h : y ≤ x
   · have hc : (y : ℝ) ≤ (x : ℝ) := by exact_mod_cast h
-    rw [if_pos (sub_nonneg.mpr hc), Nat.cast_sub h]
+    rw [ite_eq_left (sub_nonneg.mpr hc), Nat.cast_sub h]
   · have hc : (x : ℝ) < (y : ℝ) := by exact_mod_cast (Nat.lt_of_not_ge h)
-    rw [if_neg (not_le.mpr (sub_neg.mpr hc)), Nat.sub_eq_zero_of_le (by omega)]
+    rw [ite_eq_right (not_le.mpr (sub_neg.mpr hc)), Nat.sub_eq_zero_of_le (by omega)]
     simp only [Nat.cast_zero]
 
 private theorem eval_ite (de : DefEnv) (fuel : Nat) (c : Ctx)

@@ -76,10 +76,10 @@ theorem All.expanded (valid : All leaf gadgets fuel ctx program) :
   | embed inside ih => simpa only [SourceComposition.expansion] using ih
   | iteTrue selected inside ih =>
       simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-        if_pos rfl] using ih
+        ite_eq_left rfl] using ih
   | iteFalse selected inside ih =>
       simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-        if_neg Bool.false_ne_true] using ih
+        ite_eq_right Bool.false_ne_true] using ih
   | range steps ih =>
       rw [SourceComposition.expansion, SourceExecution.expandBody, sequence]
       intro a ha

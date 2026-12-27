@@ -123,8 +123,8 @@ theorem calls_contracts_of (v : String → Nat) (env : VarEnv)
       (fun s ↦ if s = "dim" ∨ s = "m" then (GExpr.var s).eval env ae else v s) s := by
     intro s
     by_cases hs : s = "dim" ∨ s = "m"
-    · simp only [hs, if_true]
-    · simp only [hs, if_false]
+    · simp only [hs, ite_true]
+    · simp only [hs, ite_false]
       exact hv s (fun h ↦ hs (Or.inl h)) (fun h ↦ hs (Or.inr h))
   have A' : IqAdm (fun s ↦ if s = "dim" ∨ s = "m" then (GExpr.var s).eval env ae else v s) :=
     ⟨A.nb4, A.even, A.kap1, A.kapHalf, A.del1, A.delHalf, A.tau3, A.tauFit, A.d1, A.d2, A.d3, A.d4,
@@ -186,8 +186,8 @@ theorem calls_control_of (v : String → Nat) (env : VarEnv)
       (fun s ↦ if s = "dim" ∨ s = "m" then (GExpr.var s).eval env ae else v s) s := by
     intro s
     by_cases hs : s = "dim" ∨ s = "m"
-    · simp only [hs, if_true]
-    · simp only [hs, if_false]
+    · simp only [hs, ite_true]
+    · simp only [hs, ite_false]
       exact hv s (fun h ↦ hs (Or.inl h)) (fun h ↦ hs (Or.inr h))
   have A' : IqAdm (fun s ↦ if s = "dim" ∨ s = "m" then (GExpr.var s).eval env ae else v s) :=
     ⟨A.nb4, A.even, A.kap1, A.kapHalf, A.del1, A.delHalf, A.tau3, A.tauFit, A.d1, A.d2, A.d3, A.d4,
@@ -349,7 +349,7 @@ theorem iq_windows_ok (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : String → 
   have hm : ∀ m s, s ≠ "dim" → s ≠ "m" → (GExpr.var s).eval (("m", m) :: env0) ae = v s := by
     intro m s hd hm'
     show FormalRV.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
-    rw [FormalRV.Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hm')]
+    rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hm')]
     exact hv s hd
   refine ⟨?_, fun m hmn ↦ ?_⟩
   · exact key env0 _ _ _ (by decide)

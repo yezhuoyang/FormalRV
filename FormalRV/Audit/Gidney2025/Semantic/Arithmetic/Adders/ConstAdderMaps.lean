@@ -198,13 +198,13 @@ theorem cB2_state (m P y : Nat) (flag : Bool) (hy : y < 2 ^ (m + 2)) :
   have hin : ∀ j, Gate.applyNat (cP2 m P)
       (update (adder_input_F (m + 2) 0 y) (3 * (m + 2) + 1) flag) (carry_idx j) = false := by
     intro j
-    rw [prep2_carry, update_apply, if_neg (by unfold carry_idx; omega)]
+    rw [prep2_carry, update_apply, ite_eq_right (by unfold carry_idx; omega)]
     exact adder_input_F_at_carry_idx (m + 2) 0 y j
   funext q
   by_cases hc : q % 3 = 2
   · obtain ⟨i, rfl⟩ : ∃ i, q = carry_idx i := ⟨q / 3, by unfold carry_idx; omega⟩
     rw [cB2, prep2_carry, cV2, ncChain_carry_clean m _ hin i,
-      update_apply, if_neg (by unfold carry_idx; omega), adder_input_F_at_carry_idx (m + 2) 0 _ i]
+      update_apply, ite_eq_right (by unfold carry_idx; omega), adder_input_F_at_carry_idx (m + 2) 0 _ i]
   · have hq : ∀ mm, mm < m + 2 → q ≠ carry_idx mm :=
       fun mm _ he => hc (by rw [he]; unfold carry_idx; omega)
     rw [cB2, cV2, cP2, prepareMaskedConstRead_mod (m + 2) P (3 * (m + 2) + 1),
@@ -217,7 +217,7 @@ theorem cB2_state (m P y : Nat) (flag : Bool) (hy : y < 2 ^ (m + 2)) :
         cases flag with
         | false => rfl
         | true =>
-            simp only [if_pos]
+            simp only [ite_eq_left]
             conv_lhs => rw [Nat.add_mod, Nat.mod_mod_of_dvd _ (dvd_refl _), ← Nat.add_mod]]
 
 /-! ## §5 Locality — the two maps have different widths, so each is read on its own band
@@ -348,13 +348,13 @@ theorem testBit_split (k A B i : Nat) (hA : A % 2 ^ k = 0) (hB : B < 2 ^ k) :
     rw [hA, Nat.add_zero] at hdm
     exact hdm
   by_cases hi : i < k
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     have h1 : Nat.testBit (A + B) i = Nat.testBit ((A + B) % 2 ^ k) i := by
       rw [Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and]
     have h2 : Nat.testBit B i = Nat.testBit (B % 2 ^ k) i := by
       rw [Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and]
     rw [h1, h2, Nat.add_mod, hA, Nat.zero_add, Nat.mod_mod_of_dvd _ (dvd_refl _)]
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     obtain ⟨j, rfl⟩ : ∃ j, i = j + k := ⟨i - k, by omega⟩
     rw [Nat.testBit_add, Nat.testBit_add]
     congr 1
@@ -366,7 +366,7 @@ theorem testBit_sub_low (Y k i : Nat) (hi : k ≤ i) :
   have hle : Y % 2 ^ k ≤ Y := Nat.mod_le _ _
   have hsplit := testBit_split k (Y - Y % 2 ^ k) (Y % 2 ^ k) i (sub_mod_zero Y k)
     (Nat.mod_lt _ (by positivity))
-  rw [show Y - Y % 2 ^ k + Y % 2 ^ k = Y from by omega, if_neg (by omega)] at hsplit
+  rw [show Y - Y % 2 ^ k + Y % 2 ^ k = Y from by omega, ite_eq_right (by omega)] at hsplit
   exact hsplit.symm
 
 /-! ## §7 Each map on the whole `m+4`-cell register
@@ -387,12 +387,12 @@ theorem wideAdd_lowbit (m D x i : Nat) (hi : i < m + 3) :
     Nat.testBit (wideAdd m D x) i
       = Nat.testBit ((x % 2 ^ (m + 3) + D) % 2 ^ (m + 3)) i := by
   rw [wideAdd, testBit_split (m + 3) _ _ i (sub_mod_zero x (m + 3))
-    (Nat.mod_lt _ (by positivity)), if_pos hi]
+    (Nat.mod_lt _ (by positivity)), ite_eq_left hi]
 
 theorem wideAdd_highbit (m D x i : Nat) (hi : m + 3 ≤ i) :
     Nat.testBit (wideAdd m D x) i = Nat.testBit x i := by
   rw [wideAdd, testBit_split (m + 3) _ _ i (sub_mod_zero x (m + 3))
-    (Nat.mod_lt _ (by positivity)), if_neg (by omega)]
+    (Nat.mod_lt _ (by positivity)), ite_eq_right (by omega)]
   exact testBit_sub_low x (m + 3) i hi
 
 theorem wideCond_lowbit (m P Y i : Nat) (hi : i < m + 2) :
@@ -400,12 +400,12 @@ theorem wideCond_lowbit (m P Y i : Nat) (hi : i < m + 2) :
       = Nat.testBit ((Y % 2 ^ (m + 2)
           + (if Nat.testBit Y (m + 2) then P else 0)) % 2 ^ (m + 2)) i := by
   rw [wideCond, testBit_split (m + 2) _ _ i (sub_mod_zero Y (m + 2))
-    (Nat.mod_lt _ (by positivity)), if_pos hi]
+    (Nat.mod_lt _ (by positivity)), ite_eq_left hi]
 
 theorem wideCond_highbit (m P Y i : Nat) (hi : m + 2 ≤ i) :
     Nat.testBit (wideCond m P Y) i = Nat.testBit Y i := by
   rw [wideCond, testBit_split (m + 2) _ _ i (sub_mod_zero Y (m + 2))
-    (Nat.mod_lt _ (by positivity)), if_neg (by omega)]
+    (Nat.mod_lt _ (by positivity)), ite_eq_right (by omega)]
   exact testBit_sub_low Y (m + 2) i hi
 
 /-- **THE UNCONDITIONAL ADDER, ON A REGISTER OF ANY WIDTH `W ≥ m+3`.**
@@ -459,11 +459,11 @@ theorem cB2_wideAt (m P Y W : Nat) (hW : m + 3 ≤ W) :
     intro k hk
     rw [update_apply]
     by_cases hf : k = 3 * (m + 2) + 1
-    · rw [if_pos hf, hf, adder_input_apply,
+    · rw [ite_eq_left hf, hf, adder_input_apply,
         show (3 * (m + 2) + 1) % 3 = 1 from by omega,
         show (3 * (m + 2) + 1) / 3 = m + 2 from by omega]
       simp [show m + 2 < W from by omega]
-    · rw [if_neg hf, adder_input_apply, adder_input_apply]
+    · rw [ite_eq_right hf, adder_input_apply, adder_input_apply]
       have h3 : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
       rcases h3 with h3 | h3 | h3
       · rw [h3]; simp
@@ -477,12 +477,12 @@ theorem cB2_wideAt (m P Y W : Nat) (hW : m + 3 ≤ W) :
       cB2_state m P (Y % 2 ^ (m + 2)) (Nat.testBit Y (m + 2)) (Nat.mod_lt _ (by positivity)),
       update_apply]
     by_cases hf : q = 3 * (m + 2) + 1
-    · rw [if_pos hf, hf, adder_input_apply,
+    · rw [ite_eq_left hf, hf, adder_input_apply,
         show (3 * (m + 2) + 1) % 3 = 1 from by omega,
         show (3 * (m + 2) + 1) / 3 = m + 2 from by omega,
         wideCond_highbit m P Y (m + 2) (le_refl _)]
       simp [show m + 2 < W from by omega]
-    · rw [if_neg hf, adder_input_apply, adder_input_apply]
+    · rw [ite_eq_right hf, adder_input_apply, adder_input_apply]
       have h3 : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
       rcases h3 with h3 | h3 | h3
       · rw [h3]; simp

@@ -350,7 +350,7 @@ theorem frOut_view {P : Density lw} {words : List Word} (hPw : P = product lw wo
     ω.clean (frOut P s).quantum = ω.view (wcj 1 P R) := by
   have hd : ∀ w, ¬ ω.Live w → OffWire lw w P := by rw [hPw]; exact hfix.dead hdw
   have hl : ω.Lifts P P := by rw [hPw]; exact hfix.lifts hdw
-  simp only [frOut, frameIf, if_true, wcj, one_smul]
+  simp only [frOut, frameIf, ite_true, wcj, one_smul]
   rw [ω.clean_conj hd (fun w hw ↦ (hd w hw).conjTranspose), hq,
     ω.lifts_conj hl (ω.lifts_conjTranspose hl)]
 

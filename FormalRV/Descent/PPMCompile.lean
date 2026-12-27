@@ -295,8 +295,8 @@ theorem S_Ite {env aenv off} {p : GPred} {a b : Circ}
   show (if p.eval env aenv then Circ.rots? env aenv off a else Circ.rots? env aenv off b) = _
   show _ = (if p.eval env aenv then a.toGate? env aenv else b.toGate? env aenv).map _
   by_cases hp : p.eval env aenv = true
-  · rw [if_pos hp, if_pos hp]; exact ha
-  · rw [if_neg hp, if_neg hp]; exact hb
+  · rw [ite_eq_left hp, ite_eq_left hp]; exact ha
+  · rw [ite_eq_right hp, ite_eq_right hp]; exact hb
 
 /-- `[S-ForRange]`  Assume the body compiles correctly AT EVERY ITERATION of the loop index. -/
 theorem S_ForRange {env aenv off} {v : String} {lo hi : GExpr} {b : Circ}
@@ -604,10 +604,10 @@ theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Boo
           (if f c then Gate.applyNat g f else f) i = false := by
         intro i hi
         by_cases hfc : f c
-        · simp only [hfc, if_true]
+        · simp only [hfc, ite_true]
           rw [applyNat_above g f i (Nat.le_trans hw.1 (Nat.le_trans hmono hi))]
           exact hf i (Nat.le_trans hmono hi)
-        · simp only [hfc, if_false]
+        · simp only [hfc, ite_false]
           exact hf i (Nat.le_trans hmono hi)
       rw [ihh _ (if f c then Gate.applyNat g f else f)
             (Nat.lt_of_lt_of_le hc hmono) (Nat.le_trans hw.2 hmono) hav.2 hops.2 hf'0, hfc']

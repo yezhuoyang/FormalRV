@@ -79,23 +79,23 @@ theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
         FormalRV.QParamSpec.BasisBandProj.bandProj_mul_f_to_vec dim [w] (fun _ => b) g
           (fun x hx => by simp only [List.mem_singleton] at hx; exact hx ▸ hw)]
       by_cases h : g w = b
-      · rw [if_pos (by simpa using h), if_pos h]
+      · rw [ite_eq_left (by simpa using h), ite_eq_left h]
         rfl
-      · rw [if_neg (by simpa using h), if_neg h, Matrix.zero_mul]
+      · rw [ite_eq_right (by simpa using h), ite_eq_right h, Matrix.zero_mul]
   | succ m ih =>
       intro g hle
       have hne : w ≠ cb + m := by omega
       have hup : (update g (cb + m) true) w = g w := by
         show (if w = cb + m then true else g w) = g w
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
       show BaseUCom.proj w dim b
           * (((1 : ℂ) / 2) • (bandMix dim cb m g + bandMix dim cb m (update g (cb + m) true))) = _
       rw [Matrix.mul_smul, Matrix.mul_add, ih g (by omega),
         ih (update g (cb + m) true) (by omega), hup]
       by_cases h : g w = b
-      · rw [if_pos h, if_pos h, if_pos h]
+      · rw [ite_eq_left h, ite_eq_left h, ite_eq_left h]
         rfl
-      · rw [if_neg h, if_neg h, if_neg h, add_zero, smul_zero]
+      · rw [ite_eq_right h, ite_eq_right h, ite_eq_right h, add_zero, smul_zero]
 
 /-! ## §3  The uniform law. -/
 
@@ -131,7 +131,7 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
       have hupd : ∀ i : Nat, i < m → (update g (cb + m) true) (cb + i) = false := by
         intro i hi
         show (if cb + i = cb + m then true else g (cb + i)) = false
-        rw [if_neg (by omega)]
+        rw [ite_eq_right (by omega)]
         exact hc i (by omega)
       -- the band's top wire, and its projector
       have hproj : bandProj dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb (m + 1))
@@ -148,17 +148,17 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
           (by omega),
         hgm, show (update g (cb + m) true) (cb + m) = true from by
           show (if cb + m = cb + m then true else g (cb + m)) = true
-          rw [if_pos rfl]]
+          rw [ite_eq_left rfl]]
       cases hv : Nat.testBit v m with
       | false =>
-          rw [if_pos rfl, if_neg (by simp), Matrix.mul_zero, add_zero, Matrix.trace_smul]
+          rw [ite_eq_left rfl, ite_eq_right (by simp), Matrix.mul_zero, add_zero, Matrix.trace_smul]
           have := ih v g (fun i hi => hd i (by omega)) (fun i hi => hc i (by omega))
           show ((1 : ℂ) / 2) • Matrix.trace (bandProj dim _ _ * bandMix dim cb m g) = _
           rw [show Matrix.trace (bandProj dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m)
               (fun j => Nat.testBit v j) * bandMix dim cb m g) = ((1 : ℂ) / 2) ^ m from this, smul_eq_mul]
           ring
       | true =>
-          rw [if_neg (by simp), if_pos rfl, Matrix.mul_zero, zero_add, Matrix.trace_smul]
+          rw [ite_eq_right (by simp), ite_eq_left rfl, Matrix.mul_zero, zero_add, Matrix.trace_smul]
           have := ih v (update g (cb + m) true)
             (fun i hi => hd i (by omega)) hupd
           show ((1 : ℂ) / 2)

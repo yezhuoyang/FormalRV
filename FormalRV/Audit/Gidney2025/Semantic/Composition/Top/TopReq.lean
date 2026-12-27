@@ -245,14 +245,14 @@ theorem cA_values (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u
   bind_values c u hu "cb" (u "top")
 
 theorem uA_ne (u : String → Nat) (s : String) (h : s ≠ "cb") : uA u s = u s := by
-  simp only [uA, Symbolic.Env.update, if_neg h]
+  simp only [uA, Symbolic.Env.update, ite_eq_right h]
 
 theorem uA_cb (u : String → Nat) : uA u "cb" = u "top" := by simp [uA, Symbolic.Env.update]
 
 theorem ag_cA (c : Ctx) (u : String → Nat) : OnePrimeFramed.Subst.Ag ["cb"] (cA c u) c := by
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-  simp only [cA, lookupVar_withVar, if_neg (Ne.symm hs)]
+  simp only [cA, lookupVar_withVar, ite_eq_right (Ne.symm hs)]
 
 theorem pW_uA (u : String → Nat) : pW (uA u) = pW u :=
   ApproxFramed.pW_bind u "cb" (u "top") (by decide)

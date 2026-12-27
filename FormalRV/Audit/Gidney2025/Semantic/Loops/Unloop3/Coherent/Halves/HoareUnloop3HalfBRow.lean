@@ -138,7 +138,7 @@ theorem u3AccB_value (hl : 1 ≤ v "ell") : ∀ n, n ≤ v "W3b" → ∀ (c : Ct
     have vr := hvar "r" r (by simp [hc', u3Ctx, accVals, Ctx.lookupVar])
     have harr' : ∀ j, c'.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ) := harr
     rw [evalF_iteCmp_any, vn, evalF_lit_any,
-      if_neg (by simp [cmpHolds]; exact_mod_cast Nat.succ_ne_zero n)]
+      ite_eq_right (by simp [cmpHolds]; exact_mod_cast Nat.succ_ne_zero n)]
     have hsub1 (f : Nat) : SExpr.evalF l3Defs f c' ((SExpr.var "n").sub (.lit 1)) = (n : ℂ) := by
       have := valN_sub l3Defs f c' _ _ _ _ (vn f) (evalF_lit_any _ _ _ 1) (by omega)
       simpa using this

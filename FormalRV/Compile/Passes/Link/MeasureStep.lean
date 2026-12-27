@@ -170,7 +170,7 @@ theorem Sim.measureProgram (hL : L.OK) (hw : WF L st) (h : resolve L st off P = 
   refine ⟨_, [piece L.dim i (chanProduct ws) false τ, piece L.dim i (chanProduct ws) true τ], rfl,
     .cons (hbranch false) (.cons (hbranch true) .nil), ?_⟩
   rw [measurement_channel_clean L.dim L.ma i _ hL.fits hd hlt hmaP hiP (by omega) τ hs.parity]
-  simp only [piece, List.sum_cons, List.sum_nil, add_zero, if_true, Bool.false_eq_true, if_false]
+  simp only [piece, List.sum_cons, List.sum_nil, add_zero, ite_true, Bool.false_eq_true, ite_false]
   exact add_comm _ _
 
 /-- **A measurement into a record of the measurement layer**, on a fresh wire. -/
@@ -220,10 +220,10 @@ theorem Sim.measureLocal (hL : L.OK) (hw : WF L st) (h : resolve L st off P = so
       simp only [LinkSt.record] at hk
       by_cases hkk : k = k₀
       · subst hkk
-        rw [if_pos rfl] at hk
+        rw [ite_eq_left rfl] at hk
         cases Option.some.inj hk
         simpa [measuredState] using piece_record (by omega) hrP hclean b
-      · rw [if_neg hkk] at hk
+      · rw [ite_eq_right hkk] at hk
         have hwr := hw.rm k w hk
         have : (measuredState s .m k₀ b (projHalf (product L.lw (logicalWords ws)) b * s.quantum *
             projHalf (product L.lw (logicalWords ws)) b)).records .m k = s.records .m k := by
@@ -235,7 +235,7 @@ theorem Sim.measureLocal (hL : L.OK) (hw : WF L st) (h : resolve L st off P = so
     piece L.dim (L.mb + st.slot) (chanProduct ws) true τ], rfl,
     .cons (hbranch false) (.cons (hbranch true) .nil), ?_⟩
   rw [measurement_channel_clean L.dim L.ma _ _ hL.fits hd hlt hmaP hrP (by omega) τ hs.parity]
-  simp only [piece, List.sum_cons, List.sum_nil, add_zero, if_true, Bool.false_eq_true, if_false]
+  simp only [piece, List.sum_cons, List.sum_nil, add_zero, ite_true, Bool.false_eq_true, ite_false]
   exact add_comm _ _
 
 #verify_clean Sim.measureProgram

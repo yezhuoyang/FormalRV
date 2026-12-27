@@ -86,9 +86,9 @@ theorem branch_apply (env : Env) (band : Band) (K J : Kernel (Fin (2 ^ width))) 
       if parity u.records (env.recAt band.lo) (env.recAt band.hi) then K.apply u
       else J.apply u := by
   by_cases h : parity u.records (env.recAt band.lo) (env.recAt band.hi) = true
-  · simp only [h, if_true]; simp [Kernel.apply, Kernel.branch, State.config, h]
+  · simp only [h, ite_true]; simp [Kernel.apply, Kernel.branch, State.config, h]
   · simp only [Bool.not_eq_true] at h
-    simp only [h, Bool.false_eq_true, if_false]; simp [Kernel.apply, Kernel.branch, State.config, h]
+    simp only [h, Bool.false_eq_true, ite_false]; simp [Kernel.apply, Kernel.branch, State.config, h]
 
 variable (M) in
 /-- A guard runs as the branch on its selector. -/
@@ -101,7 +101,7 @@ theorem guard_implements (env : Env) (band : Band) (q : Prog) {Kb : Kernel (Fin 
   by_cases hbit : parity t.records (env.recAt band.lo) (env.recAt band.hi) = true
   · simp only [hbit]
     rw [hib t ht]
-    simp only [Kernel.apply, Kernel.branch, State.config, hbit, if_true]
+    simp only [Kernel.apply, Kernel.branch, State.config, hbit, ite_true]
   · simp only [Bool.not_eq_true] at hbit
     simp only [hbit]
     simp only [Kernel.apply, Kernel.branch, State.config, hbit, Kernel.relabel]; rfl
@@ -236,7 +236,7 @@ theorem view_fix {ω : Wiring lw lw} {G : Density lw} (hl : ω.Lifts G G) {x : F
       act (if β then (1 / 8 : ℂ) else 1) (if β then G else 1) (ω.view σ) := by
   cases β
   · simp [act]
-  · simp only [if_true, Wiring.view_smul, act]
+  · simp only [ite_true, Wiring.view_smul, act]
     rw [ω.lifts_conj hl (ω.lifts_conjTranspose hl), Fusion.ecol, ω.view_dead_col hx]
     have hcoef : ((if e then (0 : ℂ) else 1) * star (if e then (0 : ℂ) else 1) +
         (if e then (1 : ℂ) else 0) * star (if e then (1 : ℂ) else 0)) = 1 := by

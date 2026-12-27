@@ -46,7 +46,7 @@ theorem addback_helper (v : String → Nat) (h : Layout v) (f : Nat → Bool) (r
   obtain ⟨hb1, hb2, hb3, hb4, hb5, hb6, hb7, hb8, hb9⟩ := HoareLoop4StepCoherent.bands v h
   have hrel : v "cb" ≤ recordBase v := by omega
   simp only [label, HoareConstAddCoherent.labIn]
-  rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩,
+  rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
     show v "accBase" + (3 * k + j) - v "accBase" = 3 * k + j by omega,
     show (3 * k + j) % 3 = j by omega, show (3 * k + j) / 3 = k by omega]
 
@@ -172,7 +172,7 @@ theorem addback_flag_cells (v : String → Nat) (h : Layout v)
   refine ⟨?_, ?_⟩
   · simp [label, fixSlot]
   · simp only [label, HoareConstAddCoherent.labIn, flag, ModAddBackRow.flagW]
-    simp (disch := omega) only [if_neg, if_true, ↓reduceIte, Nat.zero_testBit, true_and]
+    simp (disch := omega) only [ite_eq_right, ite_true, ↓reduceIte, Nat.zero_testBit, true_and]
 
 #verify_clean addback_flag_cells
 

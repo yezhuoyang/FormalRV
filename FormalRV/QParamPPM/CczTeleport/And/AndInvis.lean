@@ -346,7 +346,7 @@ theorem rows_reset (t : Nat) (ρ : DensityMat dim) :
     fin_cases i <;> fin_cases j <;> cases s <;>
       simp [rowm, proj0, proj1, σx, sgn]
   rw [resetAt, c_eval_meas_X, Fintype.sum_bool]
-  simp only [conjBy, hr, sgn, if_true, Bool.false_eq_true, if_false, Matrix.conjTranspose_add,
+  simp only [conjBy, hr, sgn, ite_true, Bool.false_eq_true, ite_false, Matrix.conjTranspose_add,
     Matrix.conjTranspose_mul, Matrix.conjTranspose_neg, BaseUCom.proj_conjTranspose,
     pad_u_conjTranspose, σx_conjTranspose, Matrix.add_mul, Matrix.mul_add, Matrix.mul_assoc,
     Matrix.neg_mul, Matrix.mul_neg, one_smul, neg_smul, smul_add, smul_neg]

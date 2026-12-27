@@ -755,14 +755,14 @@ theorem sh_ofIter_value :
         intro hne
         rw [show OF_post' (K + 1) aa N o m = OF_post' K aa N o m by
           show (if OF_post' K aa N o m = 0 then _ else OF_post' K aa N o m) = _
-          rw [if_neg hne]]
+          rw [ite_eq_right hne]]
         exact hrec
       · -- artifact's ELSE (`pre = 0`) is SQIR's THEN: the modexp test
         intro heq
         rw [show OF_post' (K + 1) aa N o m
             = (if modexp aa (OF_post_step K o m) N = 1 then OF_post_step K o m else 0) by
           show (if OF_post' K aa N o m = 0 then _ else OF_post' K aa N o m) = _
-          rw [if_pos heq]]
+          rw [ite_eq_left heq]]
         have hmod : SExpr.evalF shDefs G c'
             (SExpr.app "modexpF"
               [.var "a", SExpr.app "cfStep" [SExpr.sub (.var "k") (.lit 1), .var "o", .var "m"],
@@ -775,7 +775,7 @@ theorem sh_ofIter_value :
         refine valN_iteCmp_eq shDefs G _ _ _ _ _ (aa ^ (OF_post_step K o m) % N) 1 _
           hmod (evalF_lit_any _ _ _ _) ?_ ?_
         · intro hone
-          rw [if_pos (by simpa [modexp] using hone)]
+          rw [ite_eq_left (by simpa [modexp] using hone)]
           -- this `cfStep` sits at fuel `G`, NOT at the `G-1` where `modexpF` evaluated its
           --   argument.  Same expression, different fuel, so it needs its own instance.
           have hstepG : SExpr.evalF shDefs G c'
@@ -786,7 +786,7 @@ theorem sh_ofIter_value :
             rwa [hfe] at h
           exact hstepG
         · intro hnone
-          rw [if_neg (by simpa [modexp] using hnone)]
+          rw [ite_eq_right (by simpa [modexp] using hnone)]
           exact evalF_lit_any _ _ _ _
 
 /-- **`ofPost` AT THE PARSE *IS* SQIR's `OF_post`.**  The artifact's iteration budget
@@ -847,11 +847,11 @@ theorem foldl_testBit_eq_mod (v : Nat) : ∀ m : Nat,
       rcases Nat.mod_two_eq_zero_or_one (v / 2 ^ k) with h | h
       · have hb : Nat.testBit v k = false := by
           rw [Nat.testBit_eq_decide_div_mod_eq]; simp [h]
-        simp only [hb, Bool.false_eq_true, if_false, h]
+        simp only [hb, Bool.false_eq_true, ite_false, h]
         omega
       · have hb : Nat.testBit v k = true := by
           rw [Nat.testBit_eq_decide_div_mod_eq]; simp [h]
-        simp only [hb, if_true, h]
+        simp only [hb, ite_true, h]
         omega
 
 /-- **`c[0,m)` READS THE RECORD VALUE.**  Under `eventProb`'s own `regs := testBit v`, the
@@ -944,10 +944,10 @@ theorem rFound_is_r_found (F : Nat) (c : Ctx) (m N aa r v : Nat)
   rw [rFound_decode F c m N aa r v hregs ha hNv hm hr hNpos]
   unfold r_found
   constructor
-  · intro h; rw [if_pos h]
+  · intro h; rw [ite_eq_left h]
   · intro h
     by_contra hne
-    rw [if_neg hne] at h
+    rw [ite_eq_right hne] at h
     exact absurd h (by norm_num)
 
 /-! ## §9  The record base is forced by the parse, not assumed

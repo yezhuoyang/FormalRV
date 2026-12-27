@@ -95,23 +95,23 @@ theorem uvec_fixes_wire {dim c : Nat} (hc : c < dim) (u : BaseUCom dim)
       have hcomm := FormalRV.SQIRPort.pad_u_comm_uc_eval_of_fresh c u hfr proj0
       have e1 : pad_u dim c proj0 * (uc_eval u * f_to_vec dim f) = f_to_vec dim (g f) := by
         rw [← Matrix.mul_assoc, hcomm, Matrix.mul_assoc,
-            pad_u_proj0_on_f_to_vec dim c hc f, hf, if_neg (by simp), h f]
+            pad_u_proj0_on_f_to_vec dim c hc f, hf, ite_eq_right (by simp), h f]
       rw [h f, pad_u_proj0_on_f_to_vec dim c hc (g f)] at e1
       cases hg : g f c with
       | false => rfl
       | true =>
-          rw [hg, if_pos (by simp)] at e1
+          rw [hg, ite_eq_left (by simp)] at e1
           exact absurd e1.symm (f_to_vec_ne_zero dim (g f))
   | true =>
       have hcomm := FormalRV.SQIRPort.pad_u_comm_uc_eval_of_fresh c u hfr proj1
       have e1 : pad_u dim c proj1 * (uc_eval u * f_to_vec dim f) = f_to_vec dim (g f) := by
         rw [← Matrix.mul_assoc, hcomm, Matrix.mul_assoc,
-            pad_u_proj1_on_f_to_vec dim c hc f, hf, if_pos (by simp), h f]
+            pad_u_proj1_on_f_to_vec dim c hc f, hf, ite_eq_left (by simp), h f]
       rw [h f, pad_u_proj1_on_f_to_vec dim c hc (g f)] at e1
       cases hg : g f c with
       | true => rfl
       | false =>
-          rw [hg, if_neg (by simp)] at e1
+          rw [hg, ite_eq_right (by simp)] at e1
           exact absurd e1.symm (f_to_vec_ne_zero dim (g f))
 
 /-- …and the same fact for a WHOLE compiled body, by the `Com.control?` induction. -/
@@ -212,7 +212,7 @@ theorem relabels_control? {dim c : Nat} (hc : c < dim) :
       simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
       cases hf : f c with
       | false => simp [hf]
-      | true => simp only [if_true, hcomp f, hfix1 f, hf]
+      | true => simp only [ite_true, hcomp f, hfix1 f, hf]
   | meas n a b _ _ => intro _ _ _ g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
 /-- **A controlled program's outer relabelling.**  `Com.control? c C = some C'` lifts a
@@ -227,7 +227,7 @@ theorem outerRelabel_control? {dim c : Nat} (C C' : BaseCom dim)
   simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
   cases hf : f c with
   | false => simp [hf]
-  | true => simp only [if_true, relabels_fixesWire hc C C' h g hrel f, hf]
+  | true => simp only [ite_true, relabels_fixesWire hc C C' h g hrel f, hf]
 
 /-! # §5  The `Gate` feed — every `FormalRV/Arithmetic/` correctness theorem enters here -/
 
@@ -353,8 +353,8 @@ theorem negI_action (f : Nat → Bool) :
         by_cases hj : j = 0
         · subst hj; simp [update, hf]
         · simp [update, hj]
-      rw [if_neg (by simp), one_smul, hx_act f, e0, hz_act (update f 0 true), e1,
-          if_pos rfl, Matrix.mul_smul, hx_act (update f 0 true), e2]
+      rw [ite_eq_right (by simp), one_smul, hx_act f, e0, hz_act (update f 0 true), e1,
+          ite_eq_left rfl, Matrix.mul_smul, hx_act (update f 0 true), e2]
       simp
   | true =>
       have e0 : update f 0 (!f 0) = update f 0 false := by rw [hf]; rfl
@@ -365,9 +365,9 @@ theorem negI_action (f : Nat → Bool) :
         by_cases hj : j = 0
         · subst hj; simp [update, hf]
         · simp [update, hj]
-      rw [if_pos rfl, Matrix.mul_smul, hx_act f, e0, Matrix.mul_smul,
+      rw [ite_eq_left rfl, Matrix.mul_smul, hx_act f, e0, Matrix.mul_smul,
           hz_act (update f 0 false), e1,
-          if_neg (by simp), one_smul, Matrix.mul_smul, hx_act (update f 0 false), e2]
+          ite_eq_right (by simp), one_smul, Matrix.mul_smul, hx_act (update f 0 false), e2]
       simp
 
 theorem negI_wt : UCom.WellTyped 2 negI :=
@@ -418,16 +418,16 @@ private theorem fF1 : fF 1 = false := by simp [fF]
 private theorem cneg_on : uc_eval (control 1 negI) * f_to_vec 2 fT = -(f_to_vec 2 fT) := by
   rw [FormalRV.SQIRPort.control_compile_adequate 1 negI (by norm_num) negI_supp negI_wt,
       Matrix.add_mul, Matrix.mul_assoc, negI_action fT,
-      pad_u_proj0_on_f_to_vec 2 1 (by norm_num) fT, fT1, if_pos rfl,
-      Matrix.mul_neg, pad_u_proj1_on_f_to_vec 2 1 (by norm_num) fT, fT1, if_pos rfl]
+      pad_u_proj0_on_f_to_vec 2 1 (by norm_num) fT, fT1, ite_eq_left rfl,
+      Matrix.mul_neg, pad_u_proj1_on_f_to_vec 2 1 (by norm_num) fT, fT1, ite_eq_left rfl]
   simp
 
 /-- …and on the OFF branch it is `+|f⟩`.  That relative sign is what `OuterRelabel` cannot survive. -/
 private theorem cneg_off : uc_eval (control 1 negI) * f_to_vec 2 fF = f_to_vec 2 fF := by
   rw [FormalRV.SQIRPort.control_compile_adequate 1 negI (by norm_num) negI_supp negI_wt,
       Matrix.add_mul, Matrix.mul_assoc, negI_action fF,
-      pad_u_proj0_on_f_to_vec 2 1 (by norm_num) fF, fF1, if_neg (by simp),
-      Matrix.mul_neg, pad_u_proj1_on_f_to_vec 2 1 (by norm_num) fF, fF1, if_neg (by simp)]
+      pad_u_proj0_on_f_to_vec 2 1 (by norm_num) fF, fF1, ite_eq_right (by simp),
+      Matrix.mul_neg, pad_u_proj1_on_f_to_vec 2 1 (by norm_num) fF, fF1, ite_eq_right (by simp)]
   simp
 
 /-- **THE REFUTATION.**  Every hypothesis of the task's proposed signature holds —
@@ -479,7 +479,7 @@ theorem ctrlRelabel_comp (c : Nat) (g1 g2 : (Nat → Bool) → (Nat → Bool))
   simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
   cases hf : f c with
   | false => simp [hf]
-  | true => simp only [if_true, hfix f, hf]
+  | true => simp only [ite_true, hfix f, hf]
 
 private def badG1 : (Nat → Bool) → (Nat → Bool) := fun f => update f 0 false
 private def badG2 : (Nat → Bool) → (Nat → Bool) := fun f => update f 1 true
@@ -561,10 +561,10 @@ theorem negI_not_relabels_any :
   simp only [Matrix.neg_apply] at hentry
   rw [f_to_vec_apply 2 f0 i 0, f_to_vec_apply 2 (g f0) i 0] at hentry
   have hL : (i : Fin (2 ^ 2)).val = funbool_to_nat 2 f0 := rfl
-  rw [if_pos hL] at hentry
+  rw [ite_eq_left hL] at hentry
   by_cases hc : (i : Fin (2 ^ 2)).val = funbool_to_nat 2 (g f0)
-  · rw [if_pos hc] at hentry; norm_num at hentry
-  · rw [if_neg hc] at hentry; norm_num at hentry
+  · rw [ite_eq_left hc] at hentry; norm_num at hentry
+  · rw [ite_eq_right hc] at hentry; norm_num at hentry
 
 /-- …and `Com.control?` genuinely ACCEPTS that same term — it is in the compiler's domain. -/
 theorem negI_in_domain :

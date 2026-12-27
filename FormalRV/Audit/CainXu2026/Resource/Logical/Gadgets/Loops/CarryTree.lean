@@ -250,10 +250,10 @@ theorem sum_skip_zero (h : Nat → Nat) : ∀ m,
   | zero => simp
   | succ p =>
       rw [Finset.sum_range_succ', Nat.add_sub_cancel]
-      have h0 : (if (0 : Nat) = 0 then (0 : Nat) else h 0) = 0 := if_pos rfl
+      have h0 : (if (0 : Nat) = 0 then (0 : Nat) else h 0) = 0 := ite_eq_left rfl
       rw [h0, Nat.add_zero]
       refine Finset.sum_congr rfl (fun k _ => ?_)
-      rw [if_neg (Nat.succ_ne_zero k), Nat.add_comm]
+      rw [ite_eq_right (Nat.succ_ne_zero k), Nat.add_comm]
 
 /-! ### §15c The three level pricing lemmas -/
 
@@ -578,13 +578,13 @@ theorem qclaPRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         simp [GPred.eval, nexpr_eval]
       rw [show f + 4 = f + 3 + 1 from rfl,
           FormalRV.QParam.elab_ite_false cxGadgets aenv (f + 3) _ hp,
-          FormalRV.QParam.elab_skip, toffCellOrSkip, if_pos rfl]
+          FormalRV.QParam.elab_skip, toffCellOrSkip, ite_eq_left rfl]
       rfl
     · have hp : (GPred.nonzero (GExpr.var "s")).eval (("s", k) :: eenv) aenv = true := by
         simp [GPred.eval, nexpr_eval, hk]
       rw [show f + 4 = f + 3 + 1 from rfl,
           FormalRV.QParam.elab_ite_true cxGadgets aenv (f + 3) _ hp,
-          toffCellOrSkip, if_neg hk]
+          toffCellOrSkip, ite_eq_right hk]
       exact qclaPLevel_elab_cost (aenv := aenv) _ lenv f _ _ _ _ (.var "s")
         (MapExpr.gen (.var "#i")) rfl nv k hnE (by simp [nexpr_eval])
   show (elabAt cxGadgets aenv (f + 5 + 1) eenv
@@ -632,13 +632,13 @@ theorem qclaGRoundsInv_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         simp [GPred.eval, nexpr_eval]
       rw [show f + 4 = f + 3 + 1 from rfl,
           FormalRV.QParam.elab_ite_false cxGadgets aenv (f + 3) _ hp,
-          FormalRV.QParam.elab_skip, toffCellOrSkip, if_pos rfl]
+          FormalRV.QParam.elab_skip, toffCellOrSkip, ite_eq_left rfl]
       rfl
     · have hp : (GPred.nonzero (GExpr.var "s")).eval (("s", k) :: eenv) aenv = true := by
         simp [GPred.eval, nexpr_eval, hk]
       rw [show f + 4 = f + 3 + 1 from rfl,
           FormalRV.QParam.elab_ite_true cxGadgets aenv (f + 3) _ hp,
-          toffCellOrSkip, if_neg hk]
+          toffCellOrSkip, ite_eq_right hk]
       exact qclaGLevel_elab_cost (aenv := aenv) _ lenv f _ _ _ _ _ (.var "s")
         (MapExpr.gen (.var "#i")) rfl nv k hnE (by simp [nexpr_eval])
   show (elabAt cxGadgets aenv (f + 5 + 1) eenv

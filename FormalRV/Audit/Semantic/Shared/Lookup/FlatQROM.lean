@@ -155,7 +155,7 @@ theorem togA_nil (d t : Nat) (h : ∀ k, k < d → (t + 1) % 2 ^ (k + 1) = 0) :
   intro k hk
   have := h k (List.mem_range.mp hk)
   split
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_right (by omega)]
   · rfl
 
 theorem recA_all (d t : Nat) (h : ∀ k, k < d → (t + 1) % 2 ^ (k + 1) = 0) :
@@ -163,7 +163,7 @@ theorem recA_all (d t : Nat) (h : ∀ k, k < d → (t + 1) % 2 ^ (k + 1) = 0) :
   unfold recA ladA
   apply List.flatMap_congr
   intro i hi
-  rw [if_pos (h _ (by have := List.mem_range.mp hi; omega))]
+  rw [ite_eq_left (h _ (by have := List.mem_range.mp hi; omega))]
 
 /-- a list over `range n` whose last entry is extended -/
 theorem flatMap_last {α : Type} {n : Nat} (hn : 0 < n) (f g : Nat → List α) (E : List α)
@@ -171,12 +171,12 @@ theorem flatMap_last {α : Type} {n : Nat} (hn : 0 < n) (f g : Nat → List α) 
     (List.range n).flatMap f = (List.range n).flatMap g ++ E := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   rw [List.range_succ, List.flatMap_append, List.flatMap_append, List.flatMap_singleton,
-    List.flatMap_singleton, h m (by omega), if_pos rfl, List.append_assoc]
+    List.flatMap_singleton, h m (by omega), ite_eq_left rfl, List.append_assoc]
   congr 1
   apply List.flatMap_congr
   intro i hi
   have := List.mem_range.mp hi
-  rw [h i (by omega), if_neg (by omega), List.append_nil]
+  rw [h i (by omega), ite_eq_right (by omega), List.append_nil]
 
 /-- a step in the upper half of a level-`(d+1)` block -/
 theorem step_upper (d s i : Nat) (hs : 2 ^ (d + 1) ∣ s) (hi : i < 2 ^ d) :
@@ -231,7 +231,7 @@ theorem block_atoms : ∀ (d : Nat), d ≤ D → ∀ (base cb : Nat), 2 ^ d ∣ 
         (fun i ↦ stepA aw anc msb D leaf rec d (2 ^ (D + 1) - base - 2 ^ d + i) i)
   | 0, _, base, cb, _, hb => by
       simp only [qromCom, ladA, stepA, relA, pow_zero, List.range_zero, List.flatMap_nil,
-        List.nil_append, Nat.lt_irrefl, if_false, List.append_nil, List.range_one,
+        List.nil_append, Nat.lt_irrefl, ite_false, List.append_nil, List.range_one,
         List.flatMap_singleton, Nat.add_zero, zero_add]
       rw [show 2 ^ (D + 1) - 1 - (2 ^ (D + 1) - base - 1) = base by omega]
   | d + 1, hd, base, cb, hdv, hb => by
@@ -263,8 +263,8 @@ theorem block_atoms : ∀ (d : Nat), d ≤ D → ∀ (base cb : Nat), 2 ^ d ∣ 
           rw [show s + (2 ^ d + i) = s + 2 ^ d + i by omega,
             step_lower aw anc msb D leaf rec d s i hs hi]
           by_cases hl : i + 1 = 2 ^ d
-          · rw [if_pos hl, if_pos hl, show i = 2 ^ d - 1 by omega]
-          · rw [if_neg hl, if_neg hl])
+          · rw [ite_eq_left hl, ite_eq_left hl, show i = 2 ^ d - 1 by omega]
+          · rw [ite_eq_right hl, ite_eq_right hl])
       have hrec : flatRecOf D rec d base cb = rec d (s + 2 ^ d + (2 ^ d - 1)) := by
         unfold flatRecOf
         congr 1

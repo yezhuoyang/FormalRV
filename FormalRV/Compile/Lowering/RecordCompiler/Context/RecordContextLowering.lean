@@ -360,7 +360,7 @@ theorem Lowered.correct_histories_context
           · simp only [tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              if_true, chosen] using replay
+              ite_true, chosen] using replay
           · intro c member
             exact equivalent.scoped_sparse
               (ScopedChoiceContext.left_return (validAfter c member) leftPorts leftRecords
@@ -388,7 +388,7 @@ theorem Lowered.correct_histories_context
           · simp only [tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              Bool.false_eq_true, if_false, chosen] using replay
+              Bool.false_eq_true, ite_false, chosen] using replay
           · intro c member
             exact equivalent.scoped_sparse
               (ScopedChoiceContext.right_return (validAfter c member) rightPorts rightRecords)

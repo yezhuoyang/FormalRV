@@ -104,17 +104,17 @@ theorem vwPos_value (F : Nat) (c : Ctx) (Be Ge Le Re Ve : SExpr) (bits G L R v :
   have hPG := evalF_mul_nat _ _ _ _ _ _ _ hpc (x "gSep" G rfl)
   unfold vwPosBody vwPosN
   refine valN_if_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl) hPG (fun h1 ↦ ?_) (fun h1 ↦ ?_)
-  · rw [if_pos h1]
+  · rw [ite_eq_left h1]
     exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x "R" R rfl)
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_fdiv _ _ _ _ _ _ _ (x "v" v rfl) (x "gSep" G rfl) hg)
         (x "pieceLen" L rfl))) (valN_mod _ _ _ _ _ _ _ (x "v" v rfl) (x "gSep" G rfl) hg)
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     refine valN_if_lt _ _ _ _ _ _ _ v _ _ (x "v" v rfl)
       (evalF_add_nat _ _ _ _ _ _ _ hPG (x "pieceLen" L rfl)) (fun h2 ↦ ?_) (fun h2 ↦ ?_)
-    · rw [if_pos h2]
+    · rw [ite_eq_left h2]
       exact valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x "R" R rfl)
         (evalF_mul_nat _ _ _ _ _ _ _ hpc (x "pieceLen" L rfl))) (x "v" v rfl)) hPG (by omega)
-    · rw [if_neg h2]
+    · rw [ite_eq_right h2]
       exact evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x "R" R rfl)
         (evalF_mul_nat _ _ _ _ _ _ _ hP (x "pieceLen" L rfl)))
         (valN_sub _ _ _ _ _ _ _ (valN_sub _ _ _ _ _ _ _ (x "v" v rfl) hPG (by omega))
@@ -153,11 +153,11 @@ theorem vwWindow_value (F : Nat) (c : Ctx) (Be Ge Le Re We Ke Ze : SExpr) (bits 
   refine valN_if_lt _ _ _ _ _ _ _ (k * W + i) _ _ (hix _)
     (vwWidth_value (F + 1) ci _ _ _ bits G L hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
       (x "pieceLen" L rfl _)) (fun h ↦ ?_) (fun h ↦ ?_)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact bit_value_gen newDefs new_bit_lookup (F + 4) ci _ _ z _ (x "z" z rfl _)
       (vwPos_value F ci _ _ _ _ _ bits G L R _ hb hg (x "bits" bits rfl _) (x "gSep" G rfl _)
         (x "pieceLen" L rfl _) (x "R" R rfl _) (hix _))
-  · rw [if_neg h]; exact evalF_lit_any _ _ _ _
+  · rw [ite_eq_right h]; exact evalF_lit_any _ _ _ _
 
 theorem xorReg_value (F : Nat) (c : Ctx) (Ze Be Ne Ve : SExpr) (z base n v : Nat)
     (hZ : SExpr.evalF newDefs (F + 2) c Ze = (z : ℂ))

@@ -349,7 +349,7 @@ theorem s14LabelL_rs (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "ell" 
   unfold s14LabelL
   rw [update_neq _ _ _ _ (by unfold fixup; omega)]
   simp only [s14gL, label, HoareConstAddCoherent.labIn, ModAddBackRow.flagW]
-  simp (disch := omega) only [if_neg]
+  simp (disch := omega) only [ite_eq_right]
   rw [testBit_bitWord _ _ _ hwd]
   exact HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _
     (by intro k hk; omega) (by intro k hk; omega)
@@ -364,7 +364,7 @@ theorem s14LabelL_recAB (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "el
   unfold s14LabelL
   rw [update_neq _ _ _ _ (by unfold fixup; omega)]
   simp only [s14gL, label, HoareConstAddCoherent.labIn, ModAddBackRow.flagW]
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
 
 /-- The second lookup's output reads only its input off the lookup and subtraction records. -/
 theorem out2_congr (v : String → Nat) (h : Layout v) (aenv : ArrEnv) (u u' : Nat → Bool)

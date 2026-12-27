@@ -240,16 +240,16 @@ theorem ascGate_only_trip (gt : Nat → Gate) (p : Nat) (f : BasisFn) :
       Gate.applyNat (ascGate gt m) f = if p < m then Gate.applyNat (gt p) f else f := by
   intro m
   induction m with
-  | zero => intro _ _; rw [if_neg (by omega)]; rfl
+  | zero => intro _ _; rw [ite_eq_right (by omega)]; rfl
   | succ M ih =>
       intro hidf hidg
       show Gate.applyNat (gt M) (Gate.applyNat (ascGate gt M) f) = _
       rw [ih (fun q hq => hidf q (by omega)) (fun q hq => hidg q (by omega))]
       by_cases hpM : p < M
-      · rw [if_pos hpM, if_pos (by omega), hidg M (by omega) (by omega)]
+      · rw [ite_eq_left hpM, ite_eq_left (by omega), hidg M (by omega) (by omega)]
       · by_cases hpe : p = M
-        · subst hpe; rw [if_neg (by omega), if_pos (by omega)]
-        · rw [if_neg hpM, if_neg (by omega), hidf M (by omega) (by omega)]
+        · subst hpe; rw [ite_eq_right (by omega), ite_eq_left (by omega)]
+        · rw [ite_eq_right hpM, ite_eq_right (by omega), hidf M (by omega) (by omega)]
 
 /-- ANTI-VACUITY: the hypotheses are INHABITED and the conclusion is NOT the identity — three
     trips, only trip 1 does anything, and it flips wire 0. -/
@@ -257,9 +257,9 @@ theorem ascGate_only_trip_is_satisfiable :
     Gate.applyNat (ascGate (fun q => if q = 1 then Gate.X 0 else Gate.I) 3)
       (fun _ => false) 0 = true := by
   rw [ascGate_only_trip (fun q => if q = 1 then Gate.X 0 else Gate.I) 1 (fun _ => false) 3
-      (fun q _ hq => by simp only [if_neg hq]; rfl)
-      (fun q _ hq => by simp only [if_neg hq]; rfl), if_pos (by omega)]
-  simp only [if_pos rfl]
+      (fun q _ hq => by simp only [ite_eq_right hq]; rfl)
+      (fun q _ hq => by simp only [ite_eq_right hq]; rfl), ite_eq_left (by omega)]
+  simp only [ite_eq_left rfl]
   rfl
 
 /-- ANTI-VACUITY for §12b′: the ascending tree is INHABITED and the rule computes — two `X`

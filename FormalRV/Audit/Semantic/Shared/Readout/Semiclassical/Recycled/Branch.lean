@@ -72,10 +72,10 @@ theorem semiBit_low (nA p : Nat) (b : Bool) (r r' : Nat) (hp : p < 2 * nA)
     · rw [decide_eq_true hi, Bool.true_and, Bool.true_and]
       unfold recWord
       by_cases hpn : p < nA
-      · rw [if_pos hpn, if_pos hpn]
+      · rw [ite_eq_left hpn, ite_eq_left hpn]
         rw [Nat.mod_eq_of_lt hpn] at hi
         exact h i (by omega)
-      · rw [if_neg hpn, if_neg hpn, Nat.testBit_div_two_pow, Nat.testBit_div_two_pow]
+      · rw [ite_eq_right hpn, ite_eq_right hpn, Nat.testBit_div_two_pow, Nat.testBit_div_two_pow]
         have hm : p % nA = p - nA := by
           rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
         rw [hm] at hi
@@ -94,8 +94,8 @@ theorem stage_semiBit (nA p : Nat) (a : Bool) (r' : Nat) (hnA : 0 < nA) (hp : p 
     intro t ht
     unfold recWord
     by_cases hpn : p < nA
-    · rw [if_pos hpn, Nat.mod_eq_of_lt hpn]
-    · rw [if_neg hpn, Nat.testBit_div_two_pow]
+    · rw [ite_eq_left hpn, Nat.mod_eq_of_lt hpn]
+    · rw [ite_eq_right hpn, Nat.testBit_div_two_pow]
       have hm : p % nA = p - nA := by
         rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
       rw [hm] at ht ⊢
@@ -104,8 +104,8 @@ theorem stage_semiBit (nA p : Nat) (a : Bool) (r' : Nat) (hnA : 0 < nA) (hp : p 
   have hb : r'.testBit p = (recWord nA p r').testBit (p % nA) := by
     unfold recWord
     by_cases hpn : p < nA
-    · rw [if_pos hpn, Nat.mod_eq_of_lt hpn]
-    · rw [if_neg hpn, Nat.testBit_div_two_pow]
+    · rw [ite_eq_left hpn, Nat.mod_eq_of_lt hpn]
+    · rw [ite_eq_right hpn, Nat.testBit_div_two_pow]
       have hm : p % nA = p - nA := by
         rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
       rw [hm]
@@ -174,14 +174,14 @@ theorem semiAmp_step (Pcm nA p w r b a : Nat) (x : (Nat × Nat) × Nat) (hnA : 0
     refine Finset.prod_congr rfl (fun i hi ↦ ?_)
     have hi' := Finset.mem_range.mp hi
     have ha : (x.2 + 2 ^ p * a).testBit (p + i) = a.testBit i := by
-      rw [tb_band x.2 a p (p + i) hx, if_neg (by omega), Nat.add_sub_cancel_left]
+      rw [tb_band x.2 a p (p + i) hx, ite_eq_right (by omega), Nat.add_sub_cancel_left]
     have hb : b.testBit i = (r + 2 ^ p * b).testBit (p + i) := by
-      rw [tb_band r b p (p + i) hr, if_neg (by omega), Nat.add_sub_cancel_left]
+      rw [tb_band r b p (p + i) hr, ite_eq_right (by omega), Nat.add_sub_cancel_left]
     rw [ha, hb, stageFactor_congr _ _ _ (fun t ↦ (r + 2 ^ p * b).testBit (p + i - 1 - t)) _ _
       (fun t ht ↦ by
         have ht' : t < (p + i) % nA := ht
         have := Nat.mod_le (p + i) nA
-        simp only [qpeGuard, if_pos (show t < p + i by omega)])]
+        simp only [qpeGuard, ite_eq_left (show t < p + i by omega)])]
     exact stage_semiBit nA (p + i) (a.testBit i) (r + 2 ^ p * b) hnA (by omega)
   unfold semiAmp
   simp only
@@ -232,17 +232,17 @@ theorem qpe_window_read {dim : Nat} (L : QPELayout p1 p2 PL xw wE R0 nE)
       show _ = qpeGuard p r i b t
       rw [show R0 + p + i - (1 + t) = R0 + (p + i - 1 - t) by omega,
         qpe_read_guard L _ w p y.2 r b i (p + i - 1 - t) hi hwE hr hpn (by omega), qpeGuard,
-        if_pos (by omega)])
+        ite_eq_left (by omega)])
     (fun i hi b b' hbb ↦ by
       funext t
       show qpeGuard p r i b t = qpeGuard p r i b' t
       unfold qpeGuard
       by_cases ht : t < p + i
-      · rw [if_pos ht, if_pos ht, tb_band r b p _ hr, tb_band r b' p _ hr]
+      · rw [ite_eq_left ht, ite_eq_left ht, tb_band r b p _ hr, tb_band r b' p _ hr]
         split_ifs with h
         · rfl
         · exact hbb _ (by omega)
-      · rw [if_neg ht, if_neg ht])]
+      · rw [ite_eq_right ht, ite_eq_right ht])]
   refine Finset.sum_congr rfl (fun b hb ↦ ?_)
   have hb' := Finset.mem_range.mp hb
   rw [superOf_eq_outer]

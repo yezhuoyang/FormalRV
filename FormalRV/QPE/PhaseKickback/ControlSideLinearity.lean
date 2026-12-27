@@ -118,7 +118,7 @@ theorem pad_u_control_kron_basis_factors
                        Fin (2^(m+anc-n-1)))
                     = Fin.cast (by rw [h_size]) (kron_vec_combine xL y) := by
       apply Fin.ext; simp [h_combine_eq]
-    rw [if_pos h_rH, if_pos h_cast_eq, if_pos h_rL, if_pos h_low]
+    rw [ite_eq_left h_rH, ite_eq_left h_cast_eq, ite_eq_left h_rL, ite_eq_left h_low]
     ring
   -- Case 2 (TTF)
   · have h_combine_ne : kron_vec_combine rL (kron_vec_low r) ≠
@@ -133,7 +133,7 @@ theorem pad_u_control_kron_basis_factors
                        Fin (2^(m+anc-n-1)))
                     ≠ Fin.cast (by rw [h_size]) (kron_vec_combine xL y) := by
       intro h; exact h_combine_ne ((Fin.cast_inj _).mp h)
-    rw [if_pos h_rH, if_neg h_cast_ne, if_pos h_rL, if_neg h_low]
+    rw [ite_eq_left h_rH, ite_eq_right h_cast_ne, ite_eq_left h_rL, ite_eq_right h_low]
     ring
   -- Case 3 (TFT)
   · have h_combine_ne : kron_vec_combine rL (kron_vec_low r) ≠
@@ -148,7 +148,7 @@ theorem pad_u_control_kron_basis_factors
                        Fin (2^(m+anc-n-1)))
                     ≠ Fin.cast (by rw [h_size]) (kron_vec_combine xL y) := by
       intro h; exact h_combine_ne ((Fin.cast_inj _).mp h)
-    rw [if_pos h_rH, if_neg h_cast_ne, if_neg h_rL]
+    rw [ite_eq_left h_rH, ite_eq_right h_cast_ne, ite_eq_right h_rL]
     ring
   -- Case 4 (TFF)
   · have h_combine_ne : kron_vec_combine rL (kron_vec_low r) ≠
@@ -163,7 +163,7 @@ theorem pad_u_control_kron_basis_factors
                        Fin (2^(m+anc-n-1)))
                     ≠ Fin.cast (by rw [h_size]) (kron_vec_combine xL y) := by
       intro h; exact h_combine_ne ((Fin.cast_inj _).mp h)
-    rw [if_pos h_rH, if_neg h_cast_ne, if_neg h_rL]
+    rw [ite_eq_left h_rH, ite_eq_right h_cast_ne, ite_eq_right h_rL]
     ring
   -- Cases 5-8: rH ≠ xH, first factor is 0; simp closes
   all_goals (simp [h_rH])

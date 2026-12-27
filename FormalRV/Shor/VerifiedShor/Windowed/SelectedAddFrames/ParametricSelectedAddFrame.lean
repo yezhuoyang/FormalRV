@@ -326,7 +326,7 @@ state stores `x.testBit (bits - 1 - q)`. -/
 theorem gidneyComputeInput_data (bits x acc q : Nat) (hq : q < bits) :
     gidneyComputeInput bits x acc q = x.testBit (bits - 1 - q) := by
   unfold gidneyComputeInput
-  rw [if_pos hq]
+  rw [ite_eq_left hq]
 
 /-- **Window-0 readback.** At `gidneyB0Idx bits k`, the state holds
 bit `2*k` of `x`. -/
@@ -361,16 +361,16 @@ theorem gidneyComputeInput_at_flagPos (bits x acc : Nat)
     gidneyComputeInput bits x acc (gidneyFlagPos bits) = false := by
   unfold gidneyComputeInput gidneyFlagPos
   have h_ge : ¬ bits + 2 * bits + 1 < bits := by omega
-  rw [if_neg h_ge]
+  rw [ite_eq_right h_ge]
   unfold cuccaro_input_F
   have h_not_lt : ¬ (bits + 2 * bits + 1 < bits) := by omega
-  rw [if_neg h_not_lt]
+  rw [ite_eq_right h_not_lt]
   have h_idx : bits + 2 * bits + 1 - bits = 2 * bits + 1 := by omega
   rw [h_idx]
   have h_ne_zero : ¬ (2 * bits + 1 = 0) := by omega
-  rw [if_neg h_ne_zero]
+  rw [ite_eq_right h_ne_zero]
   have h_odd : (2 * bits + 1) % 2 = 1 := by omega
-  rw [if_pos h_odd]
+  rw [ite_eq_left h_odd]
   have h_div : (2 * bits + 1 - 1) / 2 = bits := by omega
   rw [h_div]
   exact Nat.testBit_eq_false_of_lt hacc_lt

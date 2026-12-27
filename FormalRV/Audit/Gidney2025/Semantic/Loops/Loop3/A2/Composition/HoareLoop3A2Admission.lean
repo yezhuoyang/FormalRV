@@ -42,7 +42,7 @@ theorem address (F : Nat) (c : Ctx) (v : String → Nat)
   intro i hi
   apply meets F c v hv h p (_, _)
   simp only [state, rider, registers, HoareLoop3State.address, wordCells,
-    if_true, List.mem_append, List.mem_map, List.mem_range, Nat.one_mul]
+    ite_true, List.mem_append, List.mem_map, List.mem_range, Nat.one_mul]
   exact Or.inr (Or.inl (Or.inl (Or.inr ⟨i, hi, rfl⟩)))
 
 theorem control (F : Nat) (c : Ctx) (v : String → Nat)
@@ -51,7 +51,7 @@ theorem control (F : Nat) (c : Ctx) (v : String → Nat)
       (if high then p.2.2.1 else p.2.2.2.1).testBit i := by
   intro i hi
   apply meets F c v hv h p (_, _)
-  simp only [state, rider, registers, controls, wordCells, if_true,
+  simp only [state, rider, registers, controls, wordCells, ite_true,
     List.mem_append, List.mem_map, List.mem_range]
   cases high with
   | false => exact Or.inr (Or.inl (Or.inl (Or.inl (Or.inr ⟨i, hi, rfl⟩))))

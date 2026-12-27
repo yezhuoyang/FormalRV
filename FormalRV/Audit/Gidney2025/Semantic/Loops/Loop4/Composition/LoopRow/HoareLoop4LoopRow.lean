@@ -82,7 +82,7 @@ theorem lab0_step_zr (v : String → Nat) (z a r k : Nat) (hk : k < v "W4") :
   · have h0 : ¬ (v "cb" ≤ q ∧ q < v "cb" + stepSize v) := by omega
     have h1 : ¬ (v "cb" + k * stepSize v ≤ q ∧ q < v "cb" + k * stepSize v + stepSize v) := by
       omega
-    simp only [h0, h1, if_false]
+    simp only [h0, h1, ite_false]
 
 theorem outLab_canon_sp (T : Tables) (w : String → Nat) (h : Layout w) (sp : Nat → Bool) (a r : Nat)
     (hsp : ∀ q, w "dim" ≤ q → sp q = false) (ha : a < 2 ^ (w "f" + 1))
@@ -457,7 +457,7 @@ theorem lab0_off_outputCells (z a r q : Nat)
     have hWS : stepSize v ≤ v "W4" * stepSize v := Nat.le_mul_of_pos_left _ hW
     rw [HoareLoop4StepCoherent.lab0_rec _ _ _ _ hL0 _ ⟨by omega, by omega⟩]
     simp only [zr]
-    rw [if_pos ⟨by omega, by omega⟩]
+    rw [ite_eq_left ⟨by omega, by omega⟩]
   · exact HoareLoop4StepCoherent.lab0_out _ _ _ _ q
       (HoareLoop4Family.outside_of_not_state _ a r q hs)
 

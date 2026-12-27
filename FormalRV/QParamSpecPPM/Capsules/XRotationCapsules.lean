@@ -69,7 +69,7 @@ theorem ideal_quarter_x (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
       (⟨false, ⟨2⟩, [⟨off + q.eval env aenv, PKind.x⟩]⟩ : RotN) := by
     simp [RotSym.eval, PReg.offset, nexpr_eval]
   simp only [List.map_cons, List.map_nil, RotN.denoteSeq, Matrix.one_mul, heval,
-    RotN.denote, RotN.theta, RAngleN.val, Bool.false_eq_true, if_false]
+    RotN.denote, RotN.theta, RAngleN.val, Bool.false_eq_true, ite_false]
   norm_num only [pow_succ, pow_zero, one_mul]
   rw [quarter_x_matrix dim _ hq, RzDictionary.phase_conjugation]
   rfl

@@ -524,9 +524,9 @@ theorem blockProd_masked_embedU_npar (hd : 0 < dim) (msk : Nat → Bool)
     (blockProd_embedU_npar hd _ n)
   intro i _
   by_cases hm : msk i
-  · simp only [hm, if_true]
+  · simp only [hm, ite_true]
     exact c_equiv_refl _
-  · simp only [hm, Bool.false_eq_true, if_false]
+  · simp only [hm, Bool.false_eq_true, ite_false]
     exact cskip_c_equiv_embedU_ID hd
 
 #verify_clean FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra.blockProd_nested

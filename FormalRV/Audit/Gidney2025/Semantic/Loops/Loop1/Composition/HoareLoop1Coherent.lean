@@ -86,7 +86,7 @@ theorem cif_phase_superOf {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → �
   refine Finset.sum_congr rfl (fun y hy ↦ ?_)
   rw [c_eval_smul, cif_pair_channel dim n hn T id (fun f g ↦ ω f * star (ω g))
     (fun f g ↦ by simpa using hT f g) (F x) (F y)]
-  simp only [cifKappa, cifSem, id_eq, hF x hx, hF y hy, ite_self, if_true, smul_smul]
+  simp only [cifKappa, cifSem, id_eq, hF x hx, hF y hy, ite_self, ite_true, smul_smul]
   congr 1
   cases c
   · simp
@@ -289,48 +289,48 @@ variable (v : String → Nat) (tanf : Nat → Nat) (sp : Nat → Bool) (x0 y j :
 theorem lab_exp (i : Nat) (hi : i < v "m") :
     lab v tanf sp x0 y j (v "expBase" + i) = y.testBit i := by
   unfold lab
-  rw [if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+  rw [ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
 
 theorem lab_rail0 (G : Geo v) (k : Nat) (hk : k < v "D") :
     lab v tanf sp x0 y j (v "dlogBase" + 3 * k) = false := by
   have := G.exp_dlog
   unfold lab
-  rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left,
-    if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left,
+    ite_eq_right (by omega)]
 
 theorem lab_rail1 (G : Geo v) (k : Nat) (hk : k < v "D") :
     lab v tanf sp x0 y j (v "dlogBase" + 3 * k + 1) = (dl v tanf j x0 y).testBit k := by
   have := G.exp_dlog
   unfold lab
-  rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩,
+  rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
     show v "dlogBase" + 3 * k + 1 - v "dlogBase" = 3 * k + 1 by omega,
-    if_pos (by omega), show (3 * k + 1) / 3 = k by omega]
+    ite_eq_left (by omega), show (3 * k + 1) / 3 = k by omega]
 
 theorem lab_rail2 (G : Geo v) (k : Nat) (hk : k < v "D") :
     lab v tanf sp x0 y j (v "dlogBase" + 3 * k + 2) = false := by
   have := G.exp_dlog
   unfold lab
-  rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩,
-    show v "dlogBase" + 3 * k + 2 - v "dlogBase" = 3 * k + 2 by omega, if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
+    show v "dlogBase" + 3 * k + 2 - v "dlogBase" = 3 * k + 2 by omega, ite_eq_right (by omega)]
 
 theorem lab_addr (G : Geo v) (i : Nat) (hi : i < v "w1") :
     lab v tanf sp x0 y j (v "addrBase" + i) = false := by
   have := G.exp_dlog; have := G.dlog_addr
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
 
 theorem lab_pp (G : Geo v) (s : Nat) (hs : s < 2 ^ v "w1") :
     lab v tanf sp x0 y j (v "ppBase" + s) = false := by
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩]
 
 theorem lab_rec (G : Geo v) (q : Nat)
     (hq : v "cb" ≤ q ∧ q < v "cb" + v "W1" * recordStride v) :
     lab v tanf sp x0 y j q = false := by
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb; have := G.w1_pow
   unfold lab
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos hq]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hq]
 
 /-- a wire outside every named band -/
 abbrev Outside (v : String → Nat) (q : Nat) : Prop :=
@@ -343,7 +343,7 @@ abbrev Outside (v : String → Nat) (q : Nat) : Prop :=
 theorem lab_out (q : Nat) (h : Outside v q) : lab v tanf sp x0 y j q = sp q := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := h
   unfold lab
-  rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5]
+  rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5]
 
 /-- every wire is an exponent wire, a rail cell, an address wire, a product wire, a record
 slot or outside -/

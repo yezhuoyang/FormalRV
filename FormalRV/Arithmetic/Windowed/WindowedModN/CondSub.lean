@@ -89,7 +89,7 @@ theorem condSub_state_general
     · intro i hi
       rw [cuccaro_prepareConstRead_at_other bits q_start (2 ^ bits - N) _
             (fun k _ => by omega)]
-      rw [h2_tgt i hi, hfl, if_pos rfl]
+      rw [h2_tgt i hi, hfl, ite_eq_left rfl]
       rw [Nat.testBit_mod_two_pow,
           show decide (i < bits) = true from decide_eq_true hi, Bool.true_and]
     · intro i hi
@@ -118,7 +118,7 @@ theorem condSub_state_general
     · intro i hi
       rw [cuccaro_adder_sum_bits_general bits q_start x 0 f h_cin h_tgt
             (fun k hk => by rw [h_read k hk, Nat.zero_testBit]) i hi]
-      rw [hfl', if_neg (by simp), Nat.add_zero, Nat.mod_eq_of_lt hx]
+      rw [hfl', ite_eq_right (by simp), Nat.add_zero, Nat.mod_eq_of_lt hx]
     · intro i hi
       rw [(cuccaro_n_bit_adder_full_correct bits q_start f).2.2 i hi]
       exact h_read i hi

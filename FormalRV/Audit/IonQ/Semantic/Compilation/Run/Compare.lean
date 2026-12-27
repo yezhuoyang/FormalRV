@@ -60,7 +60,7 @@ theorem notTo_step (b : Nat → Bool) (m : Nat) :
   by_cases h : i = m
   · subst h
     simp [update, notTo]
-  · simp only [update, h, if_false, notTo]
+  · simp only [update, h, ite_false, notTo]
     split_ifs <;> first | rfl | omega
 
 /-- **The loop that complements the target register**: `X` on the wire `3·i + 1`, `i < d`. -/
@@ -303,7 +303,7 @@ theorem cmpReverse_run {V : Nat → Nat} {d : Nat} (hr : Rails V d d dim) (hd : 
         (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
         (sA X Y (d - k + 1)) (sB X Y (d - k + 1)) (sC X Y (d - k)))) ?_ (release _ ?_)
     · simp only [exec, execC, WRun.bind_st, WState.setWord, p1, p2, p1', p2', e_c, e_cp, cj, cjp,
-        h_cc, ne_eq, not_false_eq_true, and_self, if_true, if_false, Bool.false_eq_true]
+        h_cc, ne_eq, not_false_eq_true, and_self, ite_true, ite_false, Bool.false_eq_true]
       rfl
     · rw [show d - k + 1 = d + 1 by omega, show d - k = d by omega, fwd3_top]
       have h := cmpTopPre3 (X := X) (Y := Y)
@@ -325,7 +325,7 @@ theorem cmpReverse_run {V : Nat → Nat} {d : Nat} (hr : Rails V d d dim) (hd : 
           (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
           (sA X Y (d - k + 1)) (sB X Y (d - k + 1)) (sC X Y (d - k))))) ?_ (release _ ?_)
       · simp only [exec, execC, WRun.bind_st, WState.setWord, p1, p2, p1', p2', e2, e3, e4, c0, b1,
-          a1, h_cb, h_ca, ne_eq, not_false_eq_true, and_self, if_true, if_false,
+          a1, h_cb, h_ca, ne_eq, not_false_eq_true, and_self, ite_true, ite_false,
           Bool.false_eq_true]
         rfl
       · rw [show d - k = 1 by omega, hj0]
@@ -354,7 +354,7 @@ theorem cmpReverse_run {V : Nat → Nat} {d : Nat} (hr : Rails V d d dim) (hd : 
               (wr (fun j ↦ cb + j) (fun j ↦ tape (pos + 2 * j)) k f)
               (sA X Y (d - k + 1)) (sB X Y (d - k + 1)) (sC X Y (d - k)))))) ?_ (release _ ?_)
       · simp only [exec, execC, WRun.bind_st, WState.setWord, p1, p2, p1', p2', e_c, e_b1, e_a1,
-          e_cp, cj, bj1, aj1, cjp, h_cb, h_ca, h_cc, ne_eq, not_false_eq_true, and_self, if_true]
+          e_cp, cj, bj1, aj1, cjp, h_cb, h_ca, h_cc, ne_eq, not_false_eq_true, and_self, ite_true]
         rfl
       · rw [show d - k = d - 1 - k + 1 by omega]
         exact cmpIntPre3 (X := X) (Y := Y)
@@ -570,11 +570,11 @@ theorem mbuLT_run {V : Nat → Nat} {d : Nat} (hr : Rails V d d dim) (hd : 2 ≤
   · show _ = (Real.sqrt 2 / 2 : ℂ) ^ (d + 1) * sgn (tape pos && xor h (carryAtB X Yc d))
     rw [pow_succ]
     by_cases ht : tape pos = true
-    · rw [if_pos ht, ht, Bool.true_and, Bool.true_and, ← sgn_mul]
+    · rw [ite_eq_left ht, ht, Bool.true_and, Bool.true_and, ← sgn_mul]
       ring
     · have ht0 : tape pos = false := by simpa using ht
-      rw [if_neg ht, ht0, Bool.false_and, Bool.false_and]
-      simp only [sgn, Bool.false_eq_true, if_false]
+      rw [ite_eq_right ht, ht0, Bool.false_and, Bool.false_and]
+      simp only [sgn, Bool.false_eq_true, ite_false]
       ring
   · subst hF1
     exact lab3_congr (fun i _ ↦ by rw [sA_one, sA_zero])

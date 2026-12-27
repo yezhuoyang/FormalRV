@@ -52,12 +52,12 @@ theorem swap_one {w r a n : Nat} (hra : r + n ≤ a) :
   simp only [testBit_setRegN, testBit_natXor, testBit_getRegN]
   by_cases h1 : a ≤ q ∧ q < a + n
   · have hr : ¬(r ≤ q ∧ q < r + n) := by omega
-    simp only [if_pos h1, decide_eq_true (show q - a < n by omega), Bool.true_and]
+    simp only [ite_eq_left h1, decide_eq_true (show q - a < n by omega), Bool.true_and]
     cases w.testBit (a + (q - a)) <;> cases w.testBit (r + (q - a)) <;> rfl
   · by_cases h2 : r ≤ q ∧ q < r + n
-    · simp only [if_neg h1, if_pos h2, decide_eq_true (show q - r < n by omega), Bool.true_and]
+    · simp only [ite_eq_right h1, ite_eq_left h2, decide_eq_true (show q - r < n by omega), Bool.true_and]
       cases w.testBit (r + (q - r)) <;> cases w.testBit (a + (q - r)) <;> rfl
-    · simp only [if_neg h1, if_neg h2]
+    · simp only [ite_eq_right h1, ite_eq_right h2]
 
 /-- `x + (-cstInv)·(cst·x) ≡ 0` when `cst·cstInv ≡ 1` -/
 theorem inv_cancel {M cst cstInv : Nat} (hinv : cst * cstInv % M = 1) (hci : cstInv ≤ M)

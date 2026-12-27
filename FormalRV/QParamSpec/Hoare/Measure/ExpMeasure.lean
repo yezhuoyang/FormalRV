@@ -45,7 +45,7 @@ theorem writeCell_pair_clean (dim q r : Nat) (hq : q < dim) (hr : r < dim)
   have hlabel (a : Nat → Bool) (ha : a r = false) :
       (if a q then update a r (!a r) else a) = update a r (a q) := by
     cases he : a q
-    · simp only [Bool.false_eq_true, if_false]
+    · simp only [Bool.false_eq_true, ite_false]
       rw [← ha]
       exact (FormalRV.Framework.update_self a r).symm
     · simp [ha]

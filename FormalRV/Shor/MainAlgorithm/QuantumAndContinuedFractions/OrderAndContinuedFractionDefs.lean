@@ -66,7 +66,7 @@ theorem cf_aux_succ_pos (n o m p_prev p_curr q_prev q_curr : Nat)
                                          q_curr ((o/m) * q_curr + q_prev))
       = cf_aux n m (o % m) p_curr ((o/m) * p_curr + p_prev)
                                   q_curr ((o/m) * q_curr + q_prev)
-  rw [if_neg h_m_pos.ne']
+  rw [ite_eq_right h_m_pos.ne']
 
 /-- **`cf_aux` definitional unfold at successor with `m = 0`**: returns
 `(p_curr, q_curr)` (terminates on 0 denominator). -/
@@ -184,7 +184,7 @@ theorem eucl_iter_terminates (o m : Nat) :
       obtain ⟨j, h_le, h_eq⟩ := ih (o % m) h_mod_lt m
       refine ⟨j + 1, by omega, ?_⟩
       show (if m = 0 then (o, m) else euclidean_iter j m (o % m)).2 = 0
-      rw [if_neg h_m]
+      rw [ite_eq_right h_m]
       exact h_eq
 
 end FormalRV.SQIRPort

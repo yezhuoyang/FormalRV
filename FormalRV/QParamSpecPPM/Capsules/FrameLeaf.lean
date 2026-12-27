@@ -57,7 +57,7 @@ theorem cskip_leaf_ite {dim : Nat} (cst k : Nat) :
              else (Com.cskip : BaseCom dim))
             (if Nat.testBit cst k then Com.embedU (BaseUCom.X k) else Com.cskip) := by
   by_cases hb : Nat.testBit cst k
-  · simp only [hb, if_true]; exact BaseCom.c_cskip_useq _
-  · simp only [hb, Bool.false_eq_true, if_false]; exact c_equiv_refl _
+  · simp only [hb, ite_true]; exact BaseCom.c_cskip_useq _
+  · simp only [hb, Bool.false_eq_true, ite_false]; exact c_equiv_refl _
 
 end FormalRV.QParamSpecPPM.FrameLeaf

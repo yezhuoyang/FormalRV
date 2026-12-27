@@ -166,7 +166,7 @@ theorem u3Acc_value (v : String → Nat) (tanf : Nat → Nat) (x r F : Nat) (hl 
     have vr := hvar "r" r (by simp [hc', u3Ctx, Ctx.lookupVar])
     have harr' : ∀ j, c'.lookupArr "Tanf" j = ((tanf j : Nat) : ℂ) := harr
     rw [evalF_iteCmp_any, vn, evalF_lit_any,
-      if_neg (by simp [cmpHolds]; exact_mod_cast Nat.succ_ne_zero n)]
+      ite_eq_right (by simp [cmpHolds]; exact_mod_cast Nat.succ_ne_zero n)]
     set g := F + 2 * n + K + 4 with hg
     have hsub1 (f : Nat) : SExpr.evalF l3Defs f c' ((SExpr.var "n").sub (.lit 1)) = (n : ℂ) := by
       have := valN_sub l3Defs f c' _ _ _ _ (vn f) (evalF_lit_any _ _ _ 1) (by omega)

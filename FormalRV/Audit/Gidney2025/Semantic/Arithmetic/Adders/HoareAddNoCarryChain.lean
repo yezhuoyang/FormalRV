@@ -65,10 +65,10 @@ theorem action_branch (J k : Nat) (_hk : k ≤ J) :
   funext f
   unfold branch revAct
   by_cases h : J - k = 0
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     simp only [HoareReverseSource.action, FormalRV.Examples.MeasAdder.Spec.vMFirst, revAct0,
       revPre0, Nat.zero_add]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
     simp only [HoareReverseSource.action, FormalRV.Examples.MeasAdder.Spec.vMInt, revActI,
       revPreI, Nat.zero_add]
 
@@ -85,8 +85,8 @@ theorem branch_geometry (dim J cb k : Nat) (hk : k < J + 1) (hcb : 3*(J+2) ≤ c
   unfold HoareReverseSource.Geometry branch
   rw [vals_i, vals_cb, vals_dim]
   by_cases h : J - k = 0
-  · rw [if_pos h]; simp [HoareReverseSource.width]; omega
-  · rw [if_neg h]; simp [HoareReverseSource.width]; omega
+  · rw [ite_eq_left h]; simp [HoareReverseSource.width]; omega
+  · rw [ite_eq_right h]; simp [HoareReverseSource.width]; omega
 
 /-- trip `k`'s admitted words: class `0` and a clean record -/
 def adm (J cb k : Nat) (x : Nat) : Prop :=
@@ -127,15 +127,15 @@ theorem clsVal_congr (k : ReverseCell) (i x y : Nat) (hk : k = .first ∨ 1 ≤ 
 theorem branch_ok (J k : Nat) : branch J k = .first ∨ 1 ≤ J - k := by
   unfold branch
   by_cases h0 : J - k = 0
-  · rw [if_pos h0]; exact Or.inl rfl
-  · rw [if_neg h0]; exact Or.inr (by omega)
+  · rw [ite_eq_left h0]; exact Or.inl rfl
+  · rw [ite_eq_right h0]; exact Or.inr (by omega)
 
 theorem branch_width (J k : Nat) (hk : k ≤ J) :
     HoareReverseSource.width (branch J k) (J - k) ≤ 3*(J+2) := by
   unfold branch
   by_cases h0 : J - k = 0
-  · rw [if_pos h0]; simp only [HoareReverseSource.width]; omega
-  · rw [if_neg h0]; simp only [HoareReverseSource.width]; omega
+  · rw [ite_eq_left h0]; simp only [HoareReverseSource.width]; omega
+  · rw [ite_eq_right h0]; simp only [HoareReverseSource.width]; omega
 
 /-! ### The words reaching each release -/
 
@@ -163,12 +163,12 @@ theorem outK_bits (J cb k x : Nat) (hk : k ≤ J) (hcb : 3*(J+2) ≤ cb) (hx : a
   rw [hin, testBit_joinW, ← action_branch J k hk]
   have hl := HoareReverseSource.action_local (branch J k) (J - k)
   by_cases h1 : q < cb + k
-  · rw [if_pos h1, HoareReverseSource.testBit_word]
-  · rw [if_neg h1]
+  · rw [ite_eq_left h1, HoareReverseSource.testBit_word]
+  · rw [ite_eq_right h1]
     rw [hl.2 _ q (by omega)]
     by_cases h2 : q = cb + k
-    · subst h2; rw [if_pos rfl]; exact hx.2.symm
-    · rw [if_neg h2]
+    · subst h2; rw [ite_eq_left rfl]; exact hx.2.symm
+    · rw [ite_eq_right h2]
 
 theorem release_cls (J k : Nat) (hk : k ≤ J) (g : Nat → Bool) (F : Nat → Bool)
     (h : RevProps 0 J k F g) (x : Nat) (hx : Nat.testBit x = g) :
@@ -178,14 +178,14 @@ theorem release_cls (J k : Nat) (hk : k ≤ J) (g : Nat → Bool) (F : Nat → B
   by_cases h0 : J - k = 0
   · have hkJ : k = J := by omega
     have h' : RevProps 0 J J F g := hkJ ▸ h
-    rw [if_pos h0]
+    rw [ite_eq_left h0]
     have hr := rev_release_first 0 J F g h'
     simp only [revPre0, cxA, Nat.zero_add] at hr
     simp (disch := omega) only [update_neq] at hr
     rw [hx]
     simp only [clsL, hr]
     cases g 0 <;> cases g 1 <;> rfl
-  · rw [if_neg h0]
+  · rw [ite_eq_right h0]
     have hr := rev_release_int 0 J k F g h (by omega)
     obtain ⟨m, hm⟩ : ∃ m, J - k = m + 1 := ⟨J - k - 1, by omega⟩
     rw [hm] at hr ⊢
@@ -281,9 +281,9 @@ theorem outK_clrN (J cb k : Nat) (hk : k ≤ J) (hcb : 3*(J+2) ≤ cb) (B : List
       have := branch_width J k hk; omega)
   by_cases hq : q < 3*(J+2)
   · have hqB : q ∉ B := fun h ↦ by have := (hB q h).1; omega
-    rw [if_neg hqB]
+    rw [ite_eq_right hqB]
     exact hloc.1 _ _ (fun r hr ↦ by
-      rw [GEWordContract.testBit_clrN, if_neg (fun h ↦ by have := (hB r h).1; omega)]) q hq
+      rw [GEWordContract.testBit_clrN, ite_eq_right (fun h ↦ by have := (hB r h).1; omega)]) q hq
   · rw [hloc.2 _ q hq, hloc.2 _ q hq, GEWordContract.testBit_clrN]
 
 /-- The chain: the cascade and the releases carry any superposition of clean words to the
@@ -446,12 +446,12 @@ theorem revAct_shift (off J k : Nat) (f : Nat → Bool) :
     revAct off J k f = shiftMap off (revAct 0 J k) f := by
   unfold revAct
   by_cases h : J - k = 0
-  · simp only [if_pos h]
+  · simp only [ite_eq_left h]
     show _ = shiftMap off (fun f ↦ relA (0 + 2) (cxA (0 + 2) (0 + 3) (cxA (0 + 2) (0 + 4) f))) f
     rw [← shiftMap_comp' off (fun f ↦ cxA (0 + 2) (0 + 3) (cxA (0 + 2) (0 + 4) f)),
       ← shiftMap_comp' off (cxA (0 + 2) (0 + 4)), ← relA_shift, ← cxA_shift, ← cxA_shift]
     simp only [revAct0, revPre0, Nat.zero_add, Nat.add_comm]
-  · simp only [if_neg h]
+  · simp only [ite_eq_right h]
     show _ = shiftMap off (fun f ↦ relA (0 + (3 * (J - k) + 2))
       (cxA (0 + (3 * ((J - k) - 1) + 2)) (0 + (3 * (J - k) + 2))
         (cxA (0 + (3 * (J - k) + 2)) (0 + (3 * ((J - k) + 1)))
@@ -571,11 +571,11 @@ theorem outP_bits (J cb off k x : Nat) (hk : k ≤ J) (hcb : off + 3*(J+2) ≤ c
   unfold outP
   rw [hin, testBit_joinW]
   by_cases h1 : q < cb + k
-  · rw [if_pos h1, hbits, revAct_shift]
-  · rw [if_neg h1, hloc.2 _ q (by omega)]
+  · rw [ite_eq_left h1, hbits, revAct_shift]
+  · rw [ite_eq_right h1, hloc.2 _ q (by omega)]
     by_cases h2 : q = cb + k
-    · subst h2; rw [if_pos rfl]; exact hx.2.symm
-    · rw [if_neg h2]
+    · subst h2; rw [ite_eq_left rfl]; exact hx.2.symm
+    · rw [ite_eq_right h2]
 
 theorem release_clsP (J off k : Nat) (hk : k ≤ J) (g F : Nat → Bool)
     (h : RevProps off J k F g) (x : Nat) (hx : Nat.testBit x = g) :
@@ -658,9 +658,9 @@ theorem outK_clrNP (J cb off k : Nat) (hk : k ≤ J) (hcb : off + 3*(J+2) ≤ cb
   have hloc := revAct_localP off J k hk
   by_cases hq : q < off + 3*(J+2)
   · have hqB : q ∉ B := fun h ↦ by have := (hB q h).1; omega
-    rw [if_neg hqB]
+    rw [ite_eq_right hqB]
     exact hloc.1 _ _ (fun r hr ↦ by
-      rw [GEWordContract.testBit_clrN, if_neg (fun h ↦ by have := (hB r h).1; omega)]) q hq
+      rw [GEWordContract.testBit_clrN, ite_eq_right (fun h ↦ by have := (hB r h).1; omega)]) q hq
   · rw [hloc.2 _ q hq, hloc.2 _ q hq, GEWordContract.testBit_clrN]
 
 /-- The chain at a placement: the placed cascade and releases carry any superposition of

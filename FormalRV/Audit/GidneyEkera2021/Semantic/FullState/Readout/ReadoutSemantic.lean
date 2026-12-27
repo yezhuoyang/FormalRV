@@ -48,7 +48,7 @@ theorem ro_cwires (F : Nat) (c : Ctx) {dim bits g L pb wb nM cb : Nat}
   have vlo := valN_sub _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hc.get "cb" cb)) vwb (by omega)
   have vhi := valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
     (valN_var _ _ _ _ _ (hc.get "cb" cb)) vw) vwb (by omega)
-  simp only [roCBandE, Band.wires, valN_toN vlo, valN_toN vhi, hrb, beq_self_eq_true, if_true]
+  simp only [roCBandE, Band.wires, valN_toN vlo, valN_toN vhi, hrb, beq_self_eq_true, ite_true]
   rw [strideWires_one_eq,
     show cb + roWS bits g L - (wb + roWS bits g L) - (cb - (wb + roWS bits g L)) = roWS bits g L
       by omega]
@@ -117,7 +117,7 @@ theorem ro_semantic (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
       · have hp : 2 ^ roWS bits g L ≤ 2 ^ i := Nat.pow_le_pow_right (by omega) (by omega)
         rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (bitWord_lt _ _) hp),
           Nat.testBit_lt_two_pow (lt_of_lt_of_le (getRegN_lt _ _ _) hp)]
-    rw [if_pos hew, one_smul] at hproj
+    rw [ite_eq_left hew, one_smul] at hproj
     show bandProj dim (strideWires cb 1 (roWS bits g L)) _ * (word dim _ * (word dim _)ᴴ) = _
     rw [← Matrix.mul_assoc]
     exact congrArg (· * (word dim _)ᴴ) hproj

@@ -79,7 +79,7 @@ theorem pauliAt_ambient (W m : Nat) (pl : Nat → Nat) (p : PauliString) (j : Na
           | none => .I)
       else .I := by
   by_cases hj : j < W
-  · simp only [pauliAt, ambient, hj, if_true, List.getElem?_map, List.getElem?_range,
+  · simp only [pauliAt, ambient, hj, ite_true, List.getElem?_map, List.getElem?_range,
       Option.map_some, Option.getD_some]
     rfl
   · simp [pauliAt, ambient, hj]
@@ -104,7 +104,7 @@ theorem signed_left (n₁ n₂ m : Nat) (pl : Nat → Nat) (p : PauliString)
       opsMat n₁ (fun i ↦ pauliBQ (pauliAt (ambient n₁ m pl p) i)) := by
     apply SystemSurgeryTensor.opsMat_congr
     intro i hi
-    rw [pauliAt_ambient, pauliAt_ambient, if_pos (by omega), if_pos hi]
+    rw [pauliAt_ambient, pauliAt_ambient, ite_eq_left (by omega), ite_eq_left hi]
   have e2 : opsMat n₂ (fun i ↦ pauliBQ (pauliAt (ambient (n₁ + n₂) m pl p) (n₁ + i))) =
       (1 : Matrix (Fin (2 ^ n₂)) (Fin (2 ^ n₂)) ℂ) := by
     rw [← opsMat_one n₂]
@@ -148,7 +148,7 @@ theorem signed_right (n₁ n₂ m : Nat) (pl : Nat → Nat) (p : PauliString)
     have hf : (fun x ↦ n₁ + pl x == n₁ + i) = (fun x ↦ pl x == i) := by
       funext x
       by_cases h : pl x = i <;> simp [h]
-    rw [pauliAt_ambient, pauliAt_ambient, if_pos (by omega), if_pos hi, hf]
+    rw [pauliAt_ambient, pauliAt_ambient, ite_eq_left (by omega), ite_eq_left hi, hf]
   rw [e1, e2]
 
 /-- A single-bit axis on the low part. -/
@@ -169,7 +169,7 @@ theorem axis_right (k₁ k₂ q : Nat) (kind : FormalRV.PPM.Prog.PKind) :
     rw [← opsMat_one k₁]
     apply SystemSurgeryTensor.opsMat_congr
     intro i hi
-    rw [kindFn_single, if_neg (by omega)]
+    rw [kindFn_single, ite_eq_right (by omega)]
   have e2 : opsMat k₂ (fun i ↦ kindFn [(⟨k₁ + q, kind⟩ : FormalRV.PPM.Prog.PFactor)] (k₁ + i)) =
       opsMat k₂ (kindFn [(⟨q, kind⟩ : FormalRV.PPM.Prog.PFactor)]) := by
     apply SystemSurgeryTensor.opsMat_congr
@@ -177,7 +177,7 @@ theorem axis_right (k₁ k₂ q : Nat) (kind : FormalRV.PPM.Prog.PKind) :
     rw [kindFn_single, kindFn_single]
     by_cases h : q = i
     · subst h; simp
-    · rw [if_neg h, if_neg (by omega)]
+    · rw [ite_eq_right h, ite_eq_right (by omega)]
   rw [e1, e2]
 
 end FormalRV.Compile.Passes.LayoutM

@@ -96,7 +96,7 @@ theorem callsOKs_fuel (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b
             (staticCtx P vctx vg args δ) vg.body := by
         funext s
         show vcallAlg (N := N) (dc := dc) (lw := lw) vgs (n + 1) vctx g args δ s = _
-        simp only [vcallAlg, hvf, if_pos hlen']
+        simp only [vcallAlg, hvf, ite_eq_left hlen']
         rw [called_static R hclosed (List.mem_of_find?_eq_some hvf)
             (by rw [find_name hvf]; exact hvis') args δ hlen' n,
           veval_eq]

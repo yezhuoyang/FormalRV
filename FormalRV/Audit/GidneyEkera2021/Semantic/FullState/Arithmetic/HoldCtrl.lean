@@ -78,7 +78,7 @@ theorem hold_pairAction {dim ctrl : Nat} (hcd : ctrl < dim) :
   refine (p.precomp (fun z ↦ setRegN z ctrl 1 0)
     (fun z hz ↦ setRegN_lt hz (by omega))).congr (fun z _ ↦ ?_)
   beta_reduce
-  rw [x_gate_set ctrl _ (by rw [testBit_setRegN, if_pos ⟨le_rfl, by omega⟩, Nat.zero_testBit]),
+  rw [x_gate_set ctrl _ (by rw [testBit_setRegN, ite_eq_left ⟨le_rfl, by omega⟩, Nat.zero_testBit]),
     setRegN_setRegN_same]
 
 theorem hold_block (F dim ctrl : Nat) (c : Ctx) (hc : Binds c (holdBinds dim ctrl)) :

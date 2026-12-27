@@ -102,15 +102,15 @@ theorem vin_αf (dim q mb : Nat) (f : Nat → Bool) (hmb : f mb = false) :
   have h2 := sqrt2_mul_sqrt2
   unfold vin
   rw [sum_single dim _ hzf _ (fun z hzl hz ↦ Finset.sum_eq_zero (fun s _ ↦ Finset.sum_eq_zero
-    (fun x _ ↦ by rw [αf_at _ _ _ _ _ hzl, if_neg hz]; simp)))]
-  · simp only [αf_at _ _ _ _ _ hzf, if_true, Finset.sum_range_succ, Finset.sum_range_zero,
+    (fun x _ ↦ by rw [αf_at _ _ _ _ _ hzl, ite_eq_right hz]; simp)))]
+  · simp only [αf_at _ _ _ _ _ hzf, ite_true, Finset.sum_range_succ, Finset.sum_range_zero,
       zero_add, om_zero, om_one_zero]
     rw [← inLab_self dim q mb f hmb]
     have t0 : Nat.testBit 0 0 = false := rfl
     have t1 : Nat.testBit 1 0 = true := rfl
     unfold bit
     cases hq : f q
-    · simp only [Bool.false_eq_true, if_false, om_one_zero, t0, t1]
+    · simp only [Bool.false_eq_true, ite_false, om_one_zero, t0, t1]
       have hc : (1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) * 1 / ((Real.sqrt 2 : ℝ) : ℂ) +
           1 / ((Real.sqrt 2 : ℝ) : ℂ) * 1 / ((Real.sqrt 2 : ℝ) : ℂ) = 1 := by
         field_simp; linear_combination -h2
@@ -118,7 +118,7 @@ theorem vin_αf (dim q mb : Nat) (f : Nat → Bool) (hmb : f mb = false) :
           1 / ((Real.sqrt 2 : ℝ) : ℂ) * om 1 1 / ((Real.sqrt 2 : ℝ) : ℂ) = 0 := by
         rw [om_one_one]; ring
       rw [add_add_add_comm, ← add_smul, ← add_smul, hc, hc', one_smul, zero_smul, add_zero]
-    · simp only [if_true, t0, t1]
+    · simp only [ite_true, t0, t1]
       have hc : (1 : ℂ) / ((Real.sqrt 2 : ℝ) : ℂ) * 1 / ((Real.sqrt 2 : ℝ) : ℂ) +
           om 1 1 / ((Real.sqrt 2 : ℝ) : ℂ) * 1 / ((Real.sqrt 2 : ℝ) : ℂ) = 0 := by
         rw [om_one_one]; ring
@@ -131,8 +131,8 @@ theorem uvec_αf (dim q mb : Nat) (f : Nat → Bool) (k : Nat) :
     uvec dim q mb (αf dim q f) k = sφ q k f • f_to_vec dim (sπ q mb k f) := by
   have hzf : bitWord f dim < 2 ^ dim := bitWord_lt _ _
   unfold uvec
-  rw [sum_single dim _ hzf _ (fun z hzl hz ↦ by rw [αf_at _ _ _ _ _ hzl, if_neg hz, zero_smul])]
-  rw [αf_at _ _ _ _ _ hzf, if_pos rfl, outLab_self]
+  rw [sum_single dim _ hzf _ (fun z hzl hz ↦ by rw [αf_at _ _ _ _ _ hzl, ite_eq_right hz, zero_smul])]
+  rw [αf_at _ _ _ _ _ hzf, ite_eq_left rfl, outLab_self]
   rfl
 
 theorem vin_lin (dim q mb : Nat) (a a' : Nat → ℂ) (b0 b1 : ℂ) :
@@ -177,7 +177,7 @@ theorem two_vin (v : String → Nat) (f g : Nat → Bool) (hf : f (v "mb") = fal
             b true * αf (v "dim") (v "base" + v "k") g i))ᴴ := by
   rw [vin_lin, vin_αf _ _ _ f hf, vin_αf _ _ _ g hg',
     FormalRV.QParamSpec.BasisTransport.superOf_eq_ket, Fintype.sum_bool]
-  simp only [if_true, Bool.false_eq_true, if_false]
+  simp only [ite_true, Bool.false_eq_true, ite_false]
   rw [add_comm (b true • _)]
 
 theorem two_uvec (v : String → Nat) (f g : Nat → Bool) (k : Nat) (b : Bool → ℂ) :
@@ -192,7 +192,7 @@ theorem two_uvec (v : String → Nat) (f g : Nat → Bool) (k : Nat) (b : Bool �
             b true * αf (v "dim") (v "base" + v "k") g i) k)ᴴ := by
   rw [uvec_lin, uvec_αf, uvec_αf, FormalRV.QParamSpec.BasisTransport.superOf_eq_ket,
     Fintype.sum_bool]
-  simp only [if_true, Bool.false_eq_true, if_false, smul_smul]
+  simp only [ite_true, Bool.false_eq_true, ite_false, smul_smul]
   rw [add_comm ((b true * _) • _)]
 
 section rows

@@ -105,22 +105,22 @@ theorem bit_reversal_loop_step (n i : Nat) (hi : i + i + 1 < n) :
       = UCom.seq (FormalRV.Framework.BaseUCom.SWAP i (n - 1 - i))
           (bit_reversal_swaps.loop n (i + 1)) := by
   conv_lhs => unfold bit_reversal_swaps.loop
-  rw [if_pos hi]
+  rw [ite_eq_left hi]
 
 theorem bit_reversal_loop_base (n i : Nat) (hi : ¬ i + i + 1 < n) :
     bit_reversal_swaps.loop n i = (SKIP : FormalRV.Framework.BaseUCom n) := by
   conv_lhs => unfold bit_reversal_swaps.loop
-  rw [if_neg hi]
+  rw [ite_eq_right hi]
 
 theorem applySwapsFrom_step (n k : Nat) (f : Nat → Bool) (hk : 2 * k + 1 < n) :
     applySwapsFrom n k f = applySwapsFrom n (k+1) (swapBits f k (n-1-k)) := by
   conv_lhs => unfold applySwapsFrom
-  rw [dif_pos hk]
+  rw [dite_eq_left hk]
 
 theorem applySwapsFrom_base (n k : Nat) (f : Nat → Bool) (hk : ¬ 2 * k + 1 < n) :
     applySwapsFrom n k f = f := by
   conv_lhs => unfold applySwapsFrom
-  rw [dif_neg hk]
+  rw [dite_eq_right hk]
 
 /-- **Auxiliary recursion.** Action of the inner `bit_reversal_swaps.loop n k`
 on `f_to_vec n f` equals `f_to_vec n (applySwapsFrom n k f)`. Proved by
@@ -191,14 +191,14 @@ theorem ladder_loop_step (n target j : Nat) (hj : j < n) :
       = UCom.seq (controlled_Rz j target (-(Real.pi / (2 ^ (j - target) : ℝ))))
                  (inverse_qft_phase_ladder.loop n target (j + 1)) := by
   conv_lhs => unfold inverse_qft_phase_ladder.loop
-  rw [if_pos hj]
+  rw [ite_eq_left hj]
 
 /-- Base case unfolding: `inverse_qft_phase_ladder.loop n target n = H target`. -/
 theorem ladder_loop_base (n target j : Nat) (hj : ¬ j < n) :
     inverse_qft_phase_ladder.loop n target j
       = (FormalRV.Framework.BaseUCom.H target : FormalRV.Framework.BaseUCom n) := by
   conv_lhs => unfold inverse_qft_phase_ladder.loop
-  rw [if_neg hj]
+  rw [ite_eq_right hj]
 
 /-- **Auxiliary recursion**: action of the inner `loop k` on `f_to_vec`.
 For `target < k ≤ n`, applying `loop k` to a basis-state vector

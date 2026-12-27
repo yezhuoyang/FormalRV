@@ -274,25 +274,25 @@ theorem denote_mzPeepOf (env : VarEnv) (aenv : ArrEnv) (q c : GExpr)
   · have hstep : Circ.denote env aenv (mzPeepOf q c) s
         = Circ.denote env aenv (Circ.X q) (Circ.denote env aenv (Circ.measure q c) s) := by
       show (if (Circ.denote env aenv (Circ.measure q c) s).2 (c.eval env aenv) then _ else _) = _
-      rw [hread, if_pos h]
+      rw [hread, ite_eq_left h]
     rw [hstep]
     funext j
     show (if j = q.eval env aenv then !(s.1 (q.eval env aenv)) else s.1 j) = _
     rw [Function.update_apply, h]
     by_cases hj : j = q.eval env aenv
-    · rw [if_pos hj, if_pos hj]; rfl
-    · rw [if_neg hj, if_neg hj]
+    · rw [ite_eq_left hj, ite_eq_left hj]; rfl
+    · rw [ite_eq_right hj, ite_eq_right hj]
   · have hstep : Circ.denote env aenv (mzPeepOf q c) s
         = Circ.denote env aenv (Circ.measure q c) s := by
       show (if (Circ.denote env aenv (Circ.measure q c) s).2 (c.eval env aenv) then _ else _) = _
-      rw [hread, if_neg h]
+      rw [hread, ite_eq_right h]
     rw [hstep]
     funext j
     show s.1 j = _
     rw [Function.update_apply]
     by_cases hj : j = q.eval env aenv
-    · rw [if_pos hj, hj]; simpa using h
-    · rw [if_neg hj]
+    · rw [ite_eq_left hj, hj]; simpa using h
+    · rw [ite_eq_right hj]
 
 theorem denote_mz (env : VarEnv) (aenv : ArrEnv) (q : GExpr)
     (s : (Nat → Bool) × (Nat → Bool)) :
@@ -439,14 +439,14 @@ theorem denote_eq_toEGate :
       simp only [Circ.basisDefined, mzOnly, Circ.ctrlFree, Bool.and_eq_true] at hbd hm hf
       by_cases h : p.eval env aenv = true
       · have hL : Circ.denote env aenv (.ite p a b) s = Circ.denote env aenv a s := by
-          show (if p.eval env aenv then _ else _) = _; rw [if_pos h]
+          show (if p.eval env aenv then _ else _) = _; rw [ite_eq_left h]
         have hR : toEGate env aenv (.ite p a b) = toEGate env aenv a := by
-          show (if p.eval env aenv then _ else _) = _; rw [if_pos h]
+          show (if p.eval env aenv then _ else _) = _; rw [ite_eq_left h]
         rw [hL, hR]; exact iha hbd.1 hm.1 hf.1 env aenv s
       · have hL : Circ.denote env aenv (.ite p a b) s = Circ.denote env aenv b s := by
-          show (if p.eval env aenv then _ else _) = _; rw [if_neg h]
+          show (if p.eval env aenv then _ else _) = _; rw [ite_eq_right h]
         have hR : toEGate env aenv (.ite p a b) = toEGate env aenv b := by
-          show (if p.eval env aenv then _ else _) = _; rw [if_neg h]
+          show (if p.eval env aenv then _ else _) = _; rw [ite_eq_right h]
         rw [hL, hR]; exact ihb hbd.2 hm.2 hf.2 env aenv s
   | seq a b iha ihb =>
       intro hbd hm hf env aenv s

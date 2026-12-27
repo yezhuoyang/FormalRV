@@ -33,7 +33,7 @@ theorem resolved (code : CodeBlock) (dataCapacity sourceWidth : Nat)
   · have existsCoordinate := InventoryLogicalLayout.coordinate_available code.k inventory
       (ports.addressing.dataFamily, i.val / code.k, i.val % code.k)
     have available := existsCoordinate.mpr ⟨present i.val bound, Nat.mod_lt _ positive⟩
-    simp only [CursorLogicalLayout.resolve, PreparationOutput.resolve, bound, if_true, mapping]
+    simp only [CursorLogicalLayout.resolve, PreparationOutput.resolve, bound, ite_true, mapping]
     cases coordinate : InventoryLogicalLayout.coordinate code.k inventory
         (ports.addressing.dataFamily, i.val / code.k, i.val % code.k) with
     | none => simp [coordinate] at available
@@ -46,7 +46,7 @@ theorem injective (code : CodeBlock) (dataCapacity sourceWidth : Nat)
   intro i j value hi hj
   by_cases bi : i.val < dataCapacity
   · by_cases bj : j.val < dataCapacity
-    · simp only [mapping, if_pos bi, if_pos bj] at hi hj
+    · simp only [mapping, ite_eq_left bi, ite_eq_left bj] at hi hj
       have same := InventoryLogicalLayout.coordinate_injective code.k inventory _ _ value hi hj
       have quot := congrArg (fun p : PreparationOutput.Port ↦ p.2.1) same
       have rem := congrArg (fun p : PreparationOutput.Port ↦ p.2.2) same

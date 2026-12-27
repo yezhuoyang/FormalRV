@@ -30,7 +30,7 @@ private theorem lookup_update {c : Ctx} {v : String → Nat}
   by_cases h : key = name
   · subst name
     simp [CtxCongr.lookupVar_withVar]
-  · rw [CtxCongr.lookupVar_withVar, if_neg h, Function.update_of_ne (Ne.symm h)]
+  · rw [CtxCongr.lookupVar_withVar, ite_eq_right h, Function.update_of_ne (Ne.symm h)]
     exact hv name
 
 private def phaseDefinitions : List String :=

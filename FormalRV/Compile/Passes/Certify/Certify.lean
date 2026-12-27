@@ -185,10 +185,10 @@ theorem leavesB_sound {cb : VContext → String → List IdxExpr → IdxExpr →
       simp only [LeavesOK]
       split
       · rename_i hp
-        rw [if_pos hp] at h
+        rw [ite_eq_left hp] at h
         exact leavesB_sound hcall a vctx h
       · rename_i hp
-        rw [if_neg hp] at h
+        rw [ite_eq_right hp] at h
         exact leavesB_sound hcall b vctx h
   | .forRange v lo hi b, vctx, h => by
       simp only [leavesB, List.all_eq_true, List.mem_range] at h
@@ -351,7 +351,7 @@ theorem codeLogicalB_sound {code : CodeBlock} {width : Nat} {place : Placement}
   unfold codeLogicalB at h
   split at h
   · rename_i I hI
-    exact ⟨observable width I, by simp only [codeModel, hI, h, if_true]⟩
+    exact ⟨observable width I, by simp only [codeModel, hI, h, ite_true]⟩
   · cases h
 
 /-- The encoded delivery provides a species on in-range logical-ancilla blocks. -/
@@ -370,7 +370,7 @@ theorem encDeliverB_sound {w lw : Nat} (V : Matrix (Fin (2 ^ w)) (Fin (2 ^ lw)) 
   unfold encDeliverB at h
   unfold encDeliver
   split at h
-  · rw [dif_pos (of_decide_eq_true h)]
+  · rw [dite_eq_left (of_decide_eq_true h)]
     exact ⟨_, rfl⟩
   · rename_i d hd
     split at h
@@ -379,7 +379,7 @@ theorem encDeliverB_sound {w lw : Nat} (V : Matrix (Fin (2 ^ w)) (Fin (2 ^ lw)) 
       split
       · exact absurd rfl hd
       · simp only [hsp]
-        rw [dif_pos (of_decide_eq_true h)]
+        rw [dite_eq_left (of_decide_eq_true h)]
         exact ⟨_, rfl⟩
 
 /-! ## §4. Certified by computation -/

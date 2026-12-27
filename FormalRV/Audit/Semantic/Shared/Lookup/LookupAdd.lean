@@ -121,14 +121,14 @@ theorem la_out (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cb
     simp only [show tB + (w - tB) = w by omega] at h
     rw [h]
     unfold laOut
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     have := hT (w - tB) (by omega)
     rw [show tB + (w - tB) = w by omega] at this
     exact this.symm
   · rw [phAct_off _ W _ w (fun m hm e ↦ hTw ⟨by omega, by omega⟩)]
     unfold laOut
     by_cases hY : yB ≤ w ∧ w < yB + L
-    · rw [if_pos hY]
+    · rw [ite_eq_left hY]
       have e : w = yB + (w - yB) := by omega
       conv_lhs => rw [e]
       unfold addOut
@@ -141,7 +141,7 @@ theorem la_out (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cb
         exact (bitWord_eq_iff _ W _ (Nat.mod_lt _ (Nat.two_pow_pos W))).mpr
           (fun j hj ↦ by rw [Nat.testBit_mod_two_pow]; simp [hj])
       · exact bitWord_congr _ _ L (fun j hj ↦ wordWr_off _ (by unfold wordTgt; omega))
-    · rw [if_neg hY, addOut_off hs hc1 (by omega), wordWr_off _ (by unfold wordTgt; omega)]
+    · rw [ite_eq_right hY, addOut_off hs hc1 (by omega), wordWr_off _ (by unfold wordTgt; omega)]
 
 /-- the lookup addition does not see an `X` on a wire none of its three gadgets touches -/
 theorem la_xcov (G : LAGeom (dim := dim) W tB yB cB L r0 aw anc msb D recL cbL cbm aU LU uB awU

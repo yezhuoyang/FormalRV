@@ -181,10 +181,10 @@ private theorem foldl_add_indicator (n : ℕ) (p : ℕ → Prop) [DecidablePred 
     rw [List.range_succ, List.foldl_append, ih, Finset.range_add_one, Finset.filter_insert]
     simp only [List.foldl_cons, List.foldl_nil]
     by_cases h : p n
-    · rw [if_pos h, if_pos h, Finset.card_insert_of_notMem (by simp)]
+    · rw [ite_eq_left h, ite_eq_left h, Finset.card_insert_of_notMem (by simp)]
       push_cast
       ring
-    · rw [if_neg h, if_neg h]
+    · rw [ite_eq_right h, ite_eq_right h]
       simp
 
 private theorem toN_natCast_add_one (k : ℕ) : toN ((k : ℂ) + ((1 : ℕ) : ℂ)) = k + 1 := by
@@ -390,13 +390,13 @@ theorem shor_hterm_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
       Nat.mod_eq_of_lt hv] at hdec
   by_cases hp : SProp'.holds shDefs Fs
       { (c.withVar "r" ((j : Nat) : ℂ)) with regs := fun k => Nat.testBit v k } shPred
-  · rw [if_pos hp, hdec.mp hp, one_mul]
+  · rw [ite_eq_left hp, hdec.mp hp, one_mul]
     rw [show (List.range m).map (fun i => rec + m + i)
           = FormalRV.QParamSpec.QParamSpec.Bridge.recWires (rec + m) m from rfl,
         shorBandRead_eq_avg_qpe_prob dim rec m bits N aa j v hord hN (by omega) (by omega)
           hdim hv]
     rfl
-  · rw [if_neg hp]
+  · rw [ite_eq_right hp]
     have hne : r_found (revN m v) m j aa N ≠ 1 := fun h1 => hp (hdec.mpr h1)
     have h0 : r_found (revN m v) m j aa N = 0 := by
       unfold r_found at hne ⊢

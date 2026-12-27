@@ -62,7 +62,7 @@ theorem sum_collectAmplitude {ι κ V : Type*} [AddCommMonoid V] [Module ℂ V]
     have hcode : encode (key i) ≠ encode k := by
       intro he
       exact hne (hencode (hkey i hi) hk he).symm
-    simp only [if_neg hcode, zero_smul]
+    simp only [ite_eq_right hcode, zero_smul]
   · exact fun hnot ↦ (hnot (hkey i hi)).elim
 
 /-- Reindex the complete density, including every off-diagonal coherence. -/

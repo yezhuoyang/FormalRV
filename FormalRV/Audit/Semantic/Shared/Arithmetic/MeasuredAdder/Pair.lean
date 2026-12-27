@@ -179,9 +179,9 @@ theorem fwdSweep_pair : ∀ m, m + 1 ≤ n →
       unfold fwdCell
       by_cases h0 : m = 0
       · subst h0
-        rw [if_neg (by omega)]
+        rw [ite_eq_right (by omega)]
         exact fwdFirst_pair lay X Y X' Y' f g
-      · rw [if_pos h0]
+      · rw [ite_eq_left h0]
         exact fwdInt_pair lay X Y X' Y' f g (by omega) (by omega)
 
 theorem fwdLast_pair :
@@ -190,7 +190,7 @@ theorem fwdLast_pair :
       outerOf dim (fwdLab aB bB cB n L X Y f n n n) (fwdLab aB bB cB n L X' Y' g n n n) := by
   lay_facts lay
   unfold fwdLast
-  rw [if_pos (show n - 1 ≠ 0 by omega), c_eval_useq,
+  rw [ite_eq_left (show n - 1 ≠ 0 by omega), c_eval_useq,
     embedU_CCX_pair dim _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega) (by omega),
     embedU_CNOT_pair dim _ _ (by omega) (by omega) (by omega), one_smul]
   exact congrArg₂ (outerOf dim) (last_lab f lay.sep lay.hn lay.hnL)
@@ -448,7 +448,7 @@ theorem revLast_xcov {r w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
   lay_facts lay
   obtain ⟨hwa, hwb, hwc⟩ := hwo
   unfold revLast
-  rw [if_pos (by omega)]
+  rw [ite_eq_left (by omega)]
   exact XCov_useq dim w _ _ (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega)
     (by omega)) h
 
@@ -496,7 +496,7 @@ theorem revLast_pair {r : Nat} (hr : r < dim) (hro : OffRegs aB bB cB n L r) (hf
   simp only [Nat.add_sub_cancel]
   lay_facts lay
   unfold revLast
-  rw [if_pos (by omega), c_eval_useq, embedU_CNOT_pair dim _ _ (by omega) (by omega) (by omega),
+  rw [ite_eq_left (by omega), c_eval_useq, embedU_CNOT_pair dim _ _ (by omega) (by omega) (by omega),
     one_smul]
   change c_eval _ (outerOf dim (cxA (cB + (i - 1)) (cB + i) (revLab aB bB cB (i + 1) L X Y f (i + 1)
     (i + 1))) (cxA (cB + (i - 1)) (cB + i) (revLab aB bB cB (i + 1) L X' Y' g (i + 1) (i + 1)))) = _
@@ -738,7 +738,7 @@ theorem adder_xcov {w : Nat} (hw : w < dim) (hwo : OffRegs aB bB cB n L w)
   have hfwd : XCov dim w (fwdCom dim aB bB cB n) := by
     refine XCov_useq dim w _ _ (XCov_comAsc _ _ hcell) ?_
     unfold fwdLast
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
     exact XCov_useq dim w _ _ (XCov_CCX dim w _ _ _ hw (by omega) (by omega) (by omega)
       (by omega) (by omega) (by omega) (by omega) (by omega) (by omega))
       (XCov_CNOT dim w _ _ hw (by omega) (by omega) (by omega) (by omega) (by omega))

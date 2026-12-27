@@ -176,11 +176,11 @@ theorem s14LabelL_facts (v : String → Nat) (h : Layout v) (r : Fin (2 ^ (v "f"
   refine ⟨(addback_flag_cells v h u r.val _ m.val).1, fun k hk ↦ ?_, fun k hk ↦ ?_, ?_⟩
   · have e := addback_helper v h u r.val (result (v "f") (v "trunc") (accW v u)) m.val k 0 hk
       (by decide)
-    simp only [Nat.add_zero, if_neg (show (0 : Nat) ≠ 1 by decide)] at e
+    simp only [Nat.add_zero, ite_eq_right (show (0 : Nat) ≠ 1 by decide)] at e
     exact e
   · have e := addback_helper v h u r.val (result (v "f") (v "trunc") (accW v u)) m.val k 1 hk
       (by decide)
-    rw [if_pos (rfl : (1 : Nat) = 1)] at e
+    rw [ite_eq_left (rfl : (1 : Nat) = 1)] at e
     exact e
   · apply bitWord_congr
     intro t ht
@@ -270,9 +270,9 @@ theorem carry_wrap_sign (bits p a s : Nat) (hp : p ≤ 2 ^ bits) (ha : a < p) (h
   unfold HoareCompareSweep.comparisonPhase
   by_cases has : a < s
   · have hc : 2 ^ (bits + 1) ≤ 2 ^ (bits + 1) - (p - s) + (a + p - s) := by omega
-    rw [if_pos has, if_pos has, if_pos hc, pow_one]
+    rw [ite_eq_left has, ite_eq_left has, ite_eq_left hc, pow_one]
   · have hc : ¬ 2 ^ (bits + 1) ≤ 2 ^ (bits + 1) - (p - s) + (a - s) := by omega
-    rw [if_neg has, if_neg has, if_neg hc, pow_zero]
+    rw [ite_eq_right has, ite_eq_right has, ite_eq_right hc, pow_zero]
 
 /-- The reading weight of a statement-15 reading: the selected reading needs the flag reading
 one, the unselected reading needs it zero. -/

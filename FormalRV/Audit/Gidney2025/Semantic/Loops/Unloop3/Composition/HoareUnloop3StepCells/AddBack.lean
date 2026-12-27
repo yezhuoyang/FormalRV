@@ -808,7 +808,7 @@ theorem flag_dance_pair (v : String → Nat) (h : Layout v) (f g : Nat → Bool)
       hns, hns.symm, hnm, hnm.symm, c_eval_smul, c_eval_zero,
       update_update, update_self, ↓reduceIte, Bool.false_eq_true, Bool.true_eq_false,
       Bool.not_false, Bool.not_true, Bool.false_xor, Bool.true_xor,
-      one_smul, zero_smul, mul_one, if_true, if_false]
+      one_smul, zero_smul, mul_one, ite_true, ite_false]
 
   all_goals
     congr 1 <;> funext q <;>
@@ -900,7 +900,7 @@ theorem addback_readout_off (v : String → Nat) (f : Nat → Bool) (r b m q : N
         (v "ell" + 1) r f) (v "dim")) b m q = f q := by
   unfold fixup at hband
   simp only [label, HoareConstAddCoherent.labIn, ModAddBackRow.flagW]
-  simp (disch := omega) only [if_neg]
+  simp (disch := omega) only [ite_eq_right]
   rw [testBit_bitWord _ _ _ hq]
   exact HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _
     (by intro k hk; omega) (by intro k hk; omega)
@@ -938,7 +938,7 @@ theorem addback_flag_cells (v : String → Nat) (h : Layout v)
   refine ⟨?_, ?_, off _ (by omega) hnext, off _ (by omega) hsaved⟩
   · simp [label, fixup]
   · simp only [label, HoareConstAddCoherent.labIn, flag, ModAddBackRow.flagW]
-    simp (disch := omega) only [if_neg, if_pos, Nat.zero_testBit, true_and]
+    simp (disch := omega) only [ite_eq_right, ite_eq_left, Nat.zero_testBit, true_and]
 
 #verify_clean addback_flag_cells
 

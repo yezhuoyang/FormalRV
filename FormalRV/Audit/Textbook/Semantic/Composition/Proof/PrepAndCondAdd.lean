@@ -70,23 +70,23 @@ theorem testBit_xorLow (u C : Nat) :
       intro j
       show Nat.testBit (if Nat.testBit C m then (xorLow m u C) ^^^ 2^m else xorLow m u C) j = _
       by_cases hb : Nat.testBit C m
-      · rw [if_pos hb, Nat.testBit_xor, Nat.testBit_two_pow, ih j]
+      · rw [ite_eq_left hb, Nat.testBit_xor, Nat.testBit_two_pow, ih j]
         by_cases hjm : j = m
         · subst hjm; simp [hb]
         · have h1 : ¬ (m = j) := by omega
           rw [decide_eq_false h1]
           by_cases hlt : j < m
-          · rw [if_pos hlt, if_pos (by omega)]; simp
-          · rw [if_neg hlt, if_neg (by omega)]; simp
-      · rw [if_neg hb, ih j]
+          · rw [ite_eq_left hlt, ite_eq_left (by omega)]; simp
+          · rw [ite_eq_right hlt, ite_eq_right (by omega)]; simp
+      · rw [ite_eq_right hb, ih j]
         by_cases hjm : j = m
         · subst hjm
-          rw [if_neg (by omega), if_pos (by omega)]
+          rw [ite_eq_right (by omega), ite_eq_left (by omega)]
           simp only [Bool.not_eq_true] at hb
           rw [hb]
         · by_cases hlt : j < m
-          · rw [if_pos hlt, if_pos (by omega)]
-          · rw [if_neg hlt, if_neg (by omega)]
+          · rw [ite_eq_left hlt, ite_eq_left (by omega)]
+          · rw [ite_eq_right hlt, ite_eq_right (by omega)]
 
 abbrev pcBody : Circ :=
   Circ.ite (GPred.testBit (GExpr.var "cst") (GExpr.var "b"))
@@ -103,12 +103,12 @@ theorem pcCell_lower_F (dim bits B C k F : Nat) :
   by_cases hbit : Nat.testBit C k
   · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
         [("b", k), ("bits", bits), ("base", B), ("cst", C)] [] = true := hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
         [("b", k), ("bits", bits), ("base", B), ("cst", C)] [] = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 theorem pcCell_lower_G (dim B C k F : Nat) (env venv : List (String × Nat)) :
@@ -119,11 +119,11 @@ theorem pcCell_lower_G (dim B C k F : Nat) (env venv : List (String × Nat)) :
   unfold pcCell
   by_cases hbit : Nat.testBit C k
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true := hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 theorem prepConst_lower_G (dim bits B C F : Nat) (env venv : List (String × Nat)) :
@@ -278,12 +278,12 @@ theorem pmCell_basis (dim B C FL k : Nat) (ht : B + 2*k + 2 < dim) (hf : FL < di
     c_eval (pmCell dim 0 B C FL k) (pureOf dim f) = pureOf dim (pmAct B C FL k f) := by
   unfold pmCell pmAct
   by_cases hb : Nat.testBit C k
-  · rw [if_pos hb, if_pos hb]
+  · rw [ite_eq_left hb, ite_eq_left hb]
     have e1 : (0 : Nat) + FL = FL := by omega
     have e2 : (0 : Nat) + (B + 2*k + 2) = B + 2*k + 2 := by omega
     rw [e1, e2]
     exact c_eval_cx_basis dim FL (B + 2*k + 2) hf ht hne f
-  · rw [if_neg hb, if_neg hb]
+  · rw [ite_eq_right hb, ite_eq_right hb]
     exact c_eval_cskip_pure f
 
 /-! ### the fold, pointwise — the form a composite needs
@@ -299,8 +299,8 @@ theorem pmAct_at (B C FL m : Nat) (X : BasisFn) :
     pmAct B C FL m X (B + 2*m + 2) = xor (X (B + 2*m + 2)) (Nat.testBit C m && X FL) := by
   unfold pmAct
   by_cases hb : Nat.testBit C m
-  · rw [if_pos hb, update_eq, hb]; simp
-  · rw [if_neg hb]
+  · rw [ite_eq_left hb, update_eq, hb]; simp
+  · rw [ite_eq_right hb]
     simp only [Bool.not_eq_true] at hb
     rw [hb]; simp
 
@@ -309,8 +309,8 @@ theorem pmAct_off (B C FL m : Nat) (X : BasisFn) (w : Nat) (h : w ≠ B + 2*m + 
     pmAct B C FL m X w = X w := by
   unfold pmAct
   by_cases hb : Nat.testBit C m
-  · rw [if_pos hb, update_neq _ _ _ _ h]
-  · rw [if_neg hb]
+  · rw [ite_eq_left hb, update_neq _ _ _ _ h]
+  · rw [ite_eq_right hb]
 
 theorem pm_fold_off (B C FL : Nat) (g : BasisFn) (w : Nat) :
     ∀ k, (∀ i, i < k → w ≠ B + 2*i + 2) →
@@ -368,8 +368,8 @@ theorem pm_fold (B C FL bits u : Nat) (init : BasisFn) (Cm : Nat)
       rw [e]; exact writeBits_stride_at (B+2) 2 _ (by omega) bits init j hj
     rw [hrhs, testBit_xorLow]
     by_cases hjk : j < k
-    · rw [pm_fold_at B C FL _ k j hjk hFLk, hbase, hbaseFL, if_pos hjk, hCm j]
-    · rw [pm_fold_off B C FL _ _ k (fun i hi => by omega), hbase, if_neg hjk]
+    · rw [pm_fold_at B C FL _ k j hjk hFLk, hbase, hbaseFL, ite_eq_left hjk, hCm j]
+    · rw [pm_fold_off B C FL _ _ k (fun i hi => by omega), hbase, ite_eq_right hjk]
       simp
   · push_neg at hw
     rw [pm_fold_off B C FL _ w k (fun i hi => hw i (by omega)),
@@ -394,12 +394,12 @@ theorem pmCell_lower_F (dim bits B C FL k F : Nat) :
   by_cases hbit : Nat.testBit C k
   · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
         [("b", k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)] [] = true := hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.var "cst") (GExpr.var "b")).eval
         [("b", k), ("bits", bits), ("base", B), ("cst", C), ("flag", FL)] [] = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 theorem pmCell_lower_G (dim B C FL k F : Nat) (env venv : List (String × Nat)) :
@@ -410,11 +410,11 @@ theorem pmCell_lower_G (dim B C FL k F : Nat) (env venv : List (String × Nat)) 
   unfold pmCell
   by_cases hbit : Nat.testBit C k
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true := hbit
-    rw [if_pos hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_left hbit, FormalRV.QParam.elab_ite, hp]
     rfl
   · have hp : (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false := by
       simpa using hbit
-    rw [if_neg hbit, FormalRV.QParam.elab_ite, hp]
+    rw [ite_eq_right hbit, FormalRV.QParam.elab_ite, hp]
     rfl
 
 theorem prepMasked_lower_G (dim bits B C FL F : Nat) (env venv : List (String × Nat)) :
@@ -544,7 +544,7 @@ theorem prepMasked_correct (F : Nat) (c : Ctx) (dim bits B C FL : Nat)
       refine ⟨by simp only [hqe]; omega, ?_⟩
       simp only [hqe, hpre, pm_fold B C FL bits ju _ (jf*C) hCm hoff bits (le_refl bits)]
       rw [writeBits_stride_at (B+2) 2 (xorLow bits ju (jf*C)) (by omega) bits _ q.2 hlt,
-          testBit_xorLow, if_pos hlt, testBit_xorNN ju (jf*C) bits q.2 hlt]
+          testBit_xorLow, ite_eq_left hlt, testBit_xorNN ju (jf*C) bits q.2 hlt]
   · simp only [hpre]
     exact c_eval_loop_basis (dim := dim) (pmCell dim 0 B C FL) (pmAct B C FL)
       (List.range bits)
@@ -782,7 +782,7 @@ theorem input_F_a_congr (B bits a a' b w : Nat) (ha : a < 2^bits) (ha' : a' < 2^
       · have hm : bits ≤ (w - B - 2) / 2 := by
           by_contra hc
           exact hne ((w - B - 2) / 2) (by omega) (by omega)
-        simp only [cuccaro_input_F, if_neg h1, h2, if_false, if_neg h3,
+        simp only [cuccaro_input_F, ite_eq_right h1, h2, ite_false, ite_eq_right h3,
           Nat.testBit_lt_two_pow (lt_of_lt_of_le ha (Nat.pow_le_pow_right (by omega) hm)),
           Nat.testBit_lt_two_pow (lt_of_lt_of_le ha' (Nat.pow_le_pow_right (by omega) hm))]
 
@@ -839,19 +839,19 @@ theorem condAdd_basisOf (F : Nat) (c : Ctx) (B bits FL ju jf : Nat)
         -- off every band: both sides are `false`
         unfold cuccaro_input_F
         by_cases h1 : w < B
-        · rw [if_pos h1]
-        · rw [if_neg h1]
+        · rw [ite_eq_left h1]
+        · rw [ite_eq_right h1]
           by_cases h2 : w - B = 0
           · simp [h2]
-          · simp only [h2, if_false]
+          · simp only [h2, ite_false]
             by_cases h3 : (w - B) % 2 = 1
-            · rw [if_pos h3]
+            · rw [ite_eq_left h3]
               have hm : bits ≤ (w - B - 1) / 2 := by
                 by_contra hc
                 exact hod ((w - B - 1) / 2) (by omega) (by omega)
               exact (Nat.testBit_lt_two_pow
                 (lt_of_lt_of_le hju (Nat.pow_le_pow_right (by omega) hm))).symm
-            · rw [if_neg h3]
+            · rw [ite_eq_right h3]
               simp
 
 noncomputable abbrev caPM (dim B C FL bits : Nat) : BaseCom dim :=

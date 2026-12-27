@@ -100,7 +100,7 @@ theorem bare_measure (R : Matrix d d ℂ) (e : Bool) :
       if e then 0 else R ⊗ₖ plusState := by
   rw [extractCheck_eq _ _ bare_hermitian, bare_left]
   cases e
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     rw [bare_right]; simp
   · simp
 
@@ -342,7 +342,7 @@ theorem stmt_extract (target : LTarget) (name : String) (rounds : IdxExpr)
     M.checks) (env.synAt syndrome.lo)
     (R * ((parentBlocks (env.target target)).flatMap M.checks).length)) s trivial
   simp only [stmt, extractionSite, hs', Env.extractParents_none, List.Subset.refl, and_self,
-    if_true, hrounds, hsyn]
+    ite_true, hrounds, hsyn]
   exact hm
 
 theorem stmt_split (target : LTarget) (name : String) (h : Nat) :
@@ -350,7 +350,7 @@ theorem stmt_split (target : LTarget) (name : String) (h : Nat) :
       (stmt M env (.split (some { sblk := name, yields := target }))) Kernel.split := by
   intro s hs
   have hs' : s.seam = .merged name (env.target target) h := hs
-  simp only [stmt, hs', List.prefix_refl, and_self, if_true]
+  simp only [stmt, hs', List.prefix_refl, and_self, ite_true]
   rfl
 
 /-! ## §9. The block -/

@@ -34,7 +34,7 @@ theorem values_eq_zero (xs : Sparse P) (i : P) (h : ∀ e ∈ xs, e.1 ≠ i) : v
   | cons e xs ih =>
       obtain ⟨j, c⟩ := e
       have hj : j ≠ i := h (j, c) List.mem_cons_self
-      simp only [values, Pi.add_apply, Pi.single_apply, if_neg (Ne.symm hj), zero_add]
+      simp only [values, Pi.add_apply, Pi.single_apply, ite_eq_right (Ne.symm hj), zero_add]
       exact ih fun e he ↦ h e (List.mem_cons_of_mem _ he)
 
 /-- Two sparse columns agree at every index they list. -/
@@ -156,7 +156,7 @@ theorem columns_mul_signed (k : Nat) (word : PauliString) (cols : Fin (2 ^ k) �
       scale (ExactPauliAction.signed k word j).2 (cols (ExactPauliAction.signed k word j).1) := by
   funext i j
   simp only [Matrix.mul_apply, ExactPauliAction.signed_entry, mul_ite, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true, columns, values_scale]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, columns, values_scale]
 
 /-! ## The four checks -/
 
@@ -223,7 +223,7 @@ theorem completeCheck_of_chunks {code : CodeBlock} {normSquared : Nat}
   have hc := List.all_eq_true.mp (h _ hidx) _ hr
   have heq : size * (j.val / size) + j.val % size = j.val := Nat.div_add_mod j.val size
   have hlt : size * (j.val / size) + j.val % size < 2 ^ code.n := by rw [heq]; exact j.isLt
-  rw [dif_pos hlt] at hc
+  rw [dite_eq_left hlt] at hc
   convert hc using 2
   exact Fin.ext heq.symm
 

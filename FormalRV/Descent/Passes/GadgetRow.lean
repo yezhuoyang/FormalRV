@@ -120,16 +120,16 @@ theorem transportRow_spec {src : SpecBlock} {u : String} {E : Option SExpr} {l :
     | none =>
       unfold relax at h
       by_cases hn : noNeB src.outcomes = true
-      · simp only [hn, if_true, Option.map_some, Option.some.injEq] at h
+      · simp only [hn, ite_true, Option.map_some, Option.some.injEq] at h
         subst h
         exact ⟨rfl, rfl, rfl, hn, rfl⟩
       · simp [hn] at h
     | some e =>
       unfold relax at h
       by_cases hn : noNeB src.outcomes = true
-      · simp only [hn, if_true, Option.bind_some] at h
+      · simp only [hn, ite_true, Option.bind_some] at h
         by_cases hn' : noNeB (renest (widen e src.outcomes)) = true
-        · simp only [hn', if_true, Option.map_some, Option.some.injEq] at h
+        · simp only [hn', ite_true, Option.map_some, Option.some.injEq] at h
           subst h
           exact ⟨rfl, rfl, rfl, hn, rfl⟩
         · simp [hn'] at h

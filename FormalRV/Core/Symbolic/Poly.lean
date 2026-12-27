@@ -942,12 +942,12 @@ theorem Poly.ifLt_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (x y a
     · split
       · next hle =>
           have := Poly.le?_sound env aenv y x hle
-          rw [if_neg (by omega)]
+          rw [ite_eq_right (by omega)]
       · split
         · next hlt =>
             have := Poly.le?_sound env aenv _ _ hlt
             rw [Poly.add_eval, Poly.const_eval] at this
-            rw [if_pos (by omega)]
+            rw [ite_eq_left (by omega)]
         · rw [Poly.atom_eval]; simp only [NExpr.eval, Poly.toExpr_eval]
 
 /-! ## §14 The normaliser and its soundness

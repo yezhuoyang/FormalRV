@@ -93,7 +93,7 @@ theorem top_step {F : Nat → Bool} (h2 : 2 ≤ nL) :
   unfold topA
   by_cases hw : w = zB + nL - 1
   · subst hw
-    simp (disch := omega) only [update_at, update_neq, fwdLab, revLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, fwdLab, revLab, ite_eq_left, ite_eq_right]
     rw [show cB + nL - 2 - cB + 1 = nL - 1 by omega, show zB + nL - 1 - zB = nL - 1 by omega,
       sum_bit F (by omega), show zB + (nL - 1) = zB + nL - 1 by omega]
     cases F ctl <;> cases K.testBit (nL - 1) <;> cases F (zB + nL - 1) <;>
@@ -115,9 +115,9 @@ theorem rev_release {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j + 1 < nL
       (xor (revLab zB cB nL ctl K F (j + 1) (cB + j)) (revLab zB cB nL ctl K F (j + 1) (cB + j - 1)))))
       = addC ctl K F := by
     unfold addC
-    simp (disch := omega) only [update_neq, revLab, if_neg]
+    simp (disch := omega) only [update_neq, revLab, ite_eq_right]
   simp only [togA, hA]
-  simp (disch := omega) only [update_at, update_neq, revLab, if_pos, if_neg]
+  simp (disch := omega) only [update_at, update_neq, revLab, ite_eq_left, ite_eq_right]
   rw [show cB + j - cB + 1 = j + 1 by omega, show cB + j - 1 - cB + 1 = j by omega,
     show zB + j - zB = j by omega]
   simp only [cin, carryAtB_succ, hZ, testBit_addC]
@@ -134,15 +134,15 @@ theorem rev_step {F : Nat → Bool} {j : Nat} (h1 : 1 ≤ j) (hj : j + 1 < nL)
   simp only [togA, testBit_addC]
   by_cases hw1 : w = cB + j
   · subst hw1
-    simp (disch := omega) only [update_at, update_neq, revLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, revLab, ite_eq_left, ite_eq_right]
     exact hF.symm
   by_cases hw2 : w = cB + j - 1
   · subst hw2
-    simp (disch := omega) only [update_at, update_neq, revLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, revLab, ite_eq_left, ite_eq_right]
     simp
   by_cases hw3 : w = zB + j
   · subst hw3
-    simp (disch := omega) only [update_at, update_neq, revLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, revLab, ite_eq_left, ite_eq_right]
     rw [show zB + j - zB = j by omega, sum_bit F (by omega)]
     cases F ctl <;> cases K.testBit j <;> cases F (zB + j) <;>
       cases cin zB nL (addC ctl K) F j <;> rfl
@@ -157,7 +157,7 @@ theorem final_release {F : Nat → Bool} (h2 : 2 ≤ nL) (hK : K.testBit 0 = tru
   unfold ChainW at hctl
   have hZ : (zWord zB nL F).testBit 0 = F zB := by
     rw [testBit_bitWord _ _ _ (by omega), Nat.add_zero]
-  simp (disch := omega) only [revLab, if_pos, if_neg]
+  simp (disch := omega) only [revLab, ite_eq_left, ite_eq_right]
   rw [show cB - cB + 1 = 1 by omega]
   simp only [cin, hZ, testBit_addC, hK, carryAtB, maj3B]
   cases F ctl <;> cases F zB <;> rfl
@@ -170,11 +170,11 @@ theorem final_step {F : Nat → Bool} (h2 : 2 ≤ nL) (hK : K.testBit 0 = true) 
   unfold finalA
   by_cases hw1 : w = cB
   · rw [hw1]
-    simp (disch := omega) only [update_at, update_neq, revLab, if_neg]
+    simp (disch := omega) only [update_at, update_neq, revLab, ite_eq_right]
     exact hF0.symm
   by_cases hw2 : w = zB
   · rw [hw2]
-    simp (disch := omega) only [update_at, update_neq, revLab, if_pos, if_neg]
+    simp (disch := omega) only [update_at, update_neq, revLab, ite_eq_left, ite_eq_right]
     rw [show zB - zB = 0 by omega, sum_bit F (by omega), hK]
     simp only [cin, carryAtB, Nat.add_zero]
     cases F ctl <;> cases F zB <;> rfl
@@ -192,11 +192,11 @@ theorem init_step {F : Nat → Bool} (h1 : 1 ≤ nL) (hF0 : F cB = false) :
   unfold initA fwdLab
   by_cases hw : w = cB
   · rw [hw]
-    simp (disch := omega) only [if_pos]
+    simp (disch := omega) only [ite_eq_left]
     rw [show cB - cB + 1 = 1 by omega]
     simp only [cin, carryAtB, hZ, testBit_addC, maj3B]
     cases hK : K.testBit 0 <;> cases F ctl <;> cases F zB <;> simp [hF0]
-  · cases K.testBit 0 <;> simp (disch := omega) [update_neq, if_neg]
+  · cases K.testBit 0 <;> simp (disch := omega) [update_neq, ite_eq_right]
 
 omit hctl in
 /-- with the constant even there is no first carry to release -/
@@ -207,13 +207,13 @@ theorem final_skip {F : Nat → Bool} (h2 : 2 ≤ nL) (hK : K.testBit 0 = false)
   funext w
   by_cases hw1 : w = cB
   · rw [hw1]
-    simp (disch := omega) only [revLab, if_pos, if_neg]
+    simp (disch := omega) only [revLab, ite_eq_left, ite_eq_right]
     rw [show cB - cB + 1 = 1 by omega]
     simp only [cin, carryAtB, hZ, testBit_addC, hK, maj3B, hF0]
     cases F ctl <;> cases F zB <;> rfl
   by_cases hw2 : w = zB
   · rw [hw2]
-    simp (disch := omega) only [revLab, if_pos, if_neg]
+    simp (disch := omega) only [revLab, ite_eq_left, ite_eq_right]
     rw [show zB - zB = 0 by omega, sum_bit F (by omega), hK]
     simp only [cin, carryAtB, Nat.add_zero]
     cases F ctl <;> cases F zB <;> rfl
@@ -274,7 +274,7 @@ theorem ctlTog_pair (hc : ctl < dim) {i : Nat} (hw : cB + i - 1 < dim) (hne : ct
   cases hK : K.testBit i
   · simp only [Bool.and_false, Bool.xor_false, update_self]
     exact c_eval_skip _
-  · simp only [Bool.and_true, if_true]
+  · simp only [Bool.and_true, ite_true]
     rw [embedU_CNOT_pair dim _ _ hc hw hne, one_smul]
 
 theorem ctlTog2_pair (hc : ctl < dim) {j : Nat} (hw : cB + j - 1 < dim) (hz : zB + j < dim)
@@ -290,7 +290,7 @@ theorem ctlTog2_pair (hc : ctl < dim) {j : Nat} (hw : cB + j - 1 < dim) (hz : zB
   cases hK : K.testBit j
   · simp only [Bool.and_false, Bool.xor_false, update_self]
     exact c_eval_skip _
-  · simp only [Bool.and_true, if_true, c_eval_useq]
+  · simp only [Bool.and_true, ite_true, c_eval_useq]
     rw [embedU_CNOT_pair dim _ _ hc hw hne, one_smul, embedU_CNOT_pair dim _ _ hc hz hne', one_smul,
       update_neq _ _ _ _ hne, update_neq _ _ _ _ hne]
 
@@ -368,7 +368,7 @@ theorem finC_pair (Ly : AddLay dim zB cB nL ctl r0) (hK : K.testBit 0 = true) (L
   have e : ∀ ρ, c_eval (finC (dim := dim) zB cB ctl K (r0 + (nL - 2))) ρ =
       c_eval (Com.embedU (BaseUCom.CNOT ctl zB))
         (c_eval (relCell (czCom dim ctl zB) cB (r0 + (nL - 2))) ρ) := fun ρ ↦ by
-    simp only [finC, hK, if_true, relCell, c_eval_useq]
+    simp only [finC, hK, ite_true, relCell, c_eval_useq]
   have hX : ∀ w ∈ [r0 + (nL - 2)], XCov dim w (Com.embedU (BaseUCom.CNOT ctl zB) : BaseCom dim) := by
     intro w hw
     rw [List.mem_singleton] at hw
@@ -401,7 +401,7 @@ theorem top_pair (Ly : AddLay dim zB cB nL ctl r0) (L L' : Nat → Bool) :
   cases hK : K.testBit (nL - 1)
   · simp only [Bool.and_false, Bool.xor_false, update_self]
     exact c_eval_skip _
-  · simp only [Bool.and_true, if_true]
+  · simp only [Bool.and_true, ite_true]
     rw [embedU_CNOT_pair dim _ _ (by omega) (by omega) (by omega), one_smul]
 
 /-- reverse cell `j` does not see an `X` on a wire it does not touch -/
@@ -480,7 +480,7 @@ theorem ctrlAdd_mix (Ly : AddLay dim zB cB nL ctl r0) :
     fun i h1 hi G G' ↦ ctlTog_pair (by omega) (by omega) (by omega) G G'
   have hoff : ∀ (F : Nat → Bool) j k, j ≤ nL - 1 → k < nL - 1 →
       revLab zB cB nL ctl K F j (r0 + k) = F (r0 + k) :=
-    fun F j k hj hk ↦ by unfold revLab; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    fun F j k hj hk ↦ by unfold revLab; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   intro F G hF hG
   have hF0 : F cB = false := by simpa using hF.1 0 (by omega)
   have hG0 : G cB = false := by simpa using hG.1 0 (by omega)
@@ -526,7 +526,7 @@ theorem ctrlAdd_mix (Ly : AddLay dim zB cB nL ctl r0) :
         (final_release hctl hsep (by omega) hK0) (final_release hctl hsep (by omega) hK0)),
       final_step hctl hsep (by omega) hK0 hF0, final_step hctl hsep (by omega) hK0 hG0, mix_smul, smul_smul,
       ← FormalRV.QParamSpec.Basis.mix_append]
-    simp only [if_true, List.length_append, List.length_singleton, pow_succ]
+    simp only [ite_true, List.length_append, List.length_singleton, pow_succ]
 
 /-- the adder never touches a wire off its register, carries, control and records -/
 theorem ctrlAdd_avoids (Ly : AddLay dim zB cB nL ctl r0) {w : Nat} (hwz : w < zB ∨ zB + nL ≤ w)

@@ -125,7 +125,7 @@ theorem CtxAgree.eval {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 
   rw [Symbolic.ScalarEnv.get_cons, Symbolic.ScalarEnv.get_cons]
   by_cases hd : rvDatabase = x
   · simp [hd, h.base]
-  · simp only [if_neg hd]
+  · simp only [ite_eq_right hd]
     exact h.env x (he x hx) (Ne.symm hd)
 
 theorem CtxAgree.pred {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 c2) {p : GPred}
@@ -149,7 +149,7 @@ theorem CtxAgree.bind {xs : List String} {c1 c2 : VContext} (h : CtxAgree xs c1 
   simp only [Symbolic.ScalarEnv.get_cons]
   by_cases hv : v = x
   · simp [hv]
-  · simp only [if_neg hv]
+  · simp only [ite_eq_right hv]
     exact h.env x (hys x hx (Ne.symm hv)) hd
 
 /-! ## §3. The leaves read only their own names -/
@@ -172,11 +172,11 @@ theorem injectLeaves_fv (ops : List Operand) (a : GExpr) (ra rb : CSite) (u : Bo
     simp [opsFv, Operand.fv]
   have hxa : opsFv [.port a .x] = a.freeVars [] := by simp [opsFv, Operand.fv]
   cases u
-  · simp only [injectLeaves, Bool.false_eq_true, if_false, List.append_nil, List.mem_cons,
+  · simp only [injectLeaves, Bool.false_eq_true, ite_false, List.append_nil, List.mem_cons,
       List.not_mem_nil, or_false] at hl
     rcases hl with rfl | rfl | rfl | rfl | rfl <;>
       simp only [VLeaf.fv, hz, hxa, List.mem_append] at hx <;> tauto
-  · simp only [injectLeaves, if_true, List.cons_append, List.nil_append, List.mem_cons,
+  · simp only [injectLeaves, ite_true, List.cons_append, List.nil_append, List.mem_cons,
       List.not_mem_nil, or_false] at hl
     rcases hl with rfl | rfl | rfl | rfl | rfl | rfl <;>
       simp only [VLeaf.fv, hz, hxa, List.mem_append] at hx <;> tauto
@@ -538,7 +538,7 @@ theorem get_append_notKey (x : String) :
   | [], _, _ => rfl
   | p :: pre, e, h => by
       simp only [List.map_cons, List.mem_cons, not_or] at h
-      rw [List.cons_append, Symbolic.ScalarEnv.get_cons, if_neg (fun hp ↦ h.1 hp.symm)]
+      rw [List.cons_append, Symbolic.ScalarEnv.get_cons, ite_eq_right (fun hp ↦ h.1 hp.symm)]
       exact get_append_notKey x pre e h.2
 
 theorem get_append_key (x : String) :
@@ -618,7 +618,7 @@ theorem visible_bind {K : List String} {P : VarEnv} {vctx : VContext} (h : Visib
   intro x hx hd
   show ScalarEnv.get ((v, n) :: vctx.env) x = _
   have hne : v ≠ x := by rintro rfl; exact hv hx
-  rw [Symbolic.ScalarEnv.get_cons, if_neg hne]
+  rw [Symbolic.ScalarEnv.get_cons, ite_eq_right hne]
   exact h x hx hd
 
 end FormalRV.Compile.Passes.Select

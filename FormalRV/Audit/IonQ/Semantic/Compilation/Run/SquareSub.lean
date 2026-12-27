@@ -1052,7 +1052,7 @@ theorem sqCross_run (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
   have hA0' : ∀ i < n / 2 + 1, g (xB + n / 2 + i) = A5.testBit i := fun i hi ↦ by
     have hinv := acc_inv 0 (n / 2) 1 X (X >>> (n / 2))
     unfold accVal at hinv
-    rw [if_neg (show ¬ (1 - 0 = 0) by omega), if_pos rfl, ← hA1, ← hA5] at hinv
+    rw [ite_eq_right (show ¬ (1 - 0 = 0) by omega), ite_eq_left rfl, ← hA1, ← hA5] at hinv
     exact (hA0 i hi).trans (testBit_of_mod_eq hinv hi).symm
   have hV0 : ∀ i < 2 * (n / 2 + 1), g (vB + i) = (0 : Nat).testBit i := fun i hi ↦ by
     rw [Nat.zero_testBit]

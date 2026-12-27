@@ -693,7 +693,7 @@ theorem iqT_facts (v : String → Nat) {a x y : Nat} (A : IqAdm v) (hxn : x < 2 
   have hctlQ : 2 * (v "nb" + 1) ≤ iqCtl v := by simp only [iqCtl, iqXw]; omega
   have hd : ∀ w, ¬ (iqXw v ≤ w ∧ w < iqXw v + v "w0") → w < iqQ v →
       B w = (ptData v x y).testBit w := fun w h1 h2 ↦ by
-    rw [hT w h2]; unfold iqW; rw [if_neg h1, if_pos h2]
+    rw [hT w h2]; unfold iqW; rw [ite_eq_right h1, ite_eq_left h2]
   have hdb := ptData_testBit v (by omega : x < 2 ^ (v "nb" + 1))
     (by omega : y < 2 ^ (v "nb" + 1)) hctlQ
   have hb : ∀ {z D q : Nat}, z < 2 ^ D → D ≤ q → z.testBit q = false := fun hz hq ↦
@@ -704,33 +704,33 @@ theorem iqT_facts (v : String → Nat) {a x y : Nat} (A : IqAdm v) (hxn : x < 2 
     rw [seg_self (b := v "nb" + 1 + v "gM") (n := v "nb") (a := (0 : Nat).testBit) (f := B)
         (fun i hi ↦ by
           rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb,
-            if_neg (by omega), if_neg (by omega),
+            ite_eq_right (by omega), ite_eq_right (by omega),
             decide_eq_false (by simp only [iqCtl, iqXw]; omega)];
           simp),
       seg_self (b := 2 * v "nb" + 9 + 2 * v "gM") (n := v "nb") (a := (0 : Nat).testBit) (f := B)
         (fun i hi ↦ by
           rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb,
-            if_neg (by omega), if_neg (by omega),
+            ite_eq_right (by omega), ite_eq_right (by omega),
             decide_eq_false (by simp only [iqCtl, iqXw]; omega)];
           simp),
       seg_self (b := 0) (n := v "nb" + 1) (a := y.testBit) (f := B)
         (fun i hi ↦ by
-          rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_pos (by omega),
+          rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, ite_eq_left (by omega),
             Nat.zero_add]),
       seg_self (b := v "nb" + 1) (n := v "nb") (a := x.testBit) (f := B)
         (fun i hi ↦ by
-          rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_neg (by omega),
-            if_pos (by omega), show v "nb" + 1 + i - (v "nb" + 1) = i by omega])]
-  · rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_neg (by omega)]
+          rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, ite_eq_right (by omega),
+            ite_eq_left (by omega), show v "nb" + 1 + i - (v "nb" + 1) = i by omega])]
+  · rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, ite_eq_right (by omega)]
     split_ifs with h
     · exact hb hxn (by omega)
     · exact decide_eq_false (by simp only [iqCtl, iqXw]; omega)
-  · rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, if_neg (by omega),
-      if_neg (by omega)]
+  · rw [hd _ (by simp only [iqXw]; omega) (by simp only [iqQ]; omega), hdb, ite_eq_right (by omega),
+      ite_eq_right (by omega)]
     simp [iqCtl, iqXw]
   · rw [regVal_eq_mod (a := a) (fun i hi ↦ by
       rw [hT _ (by simp only [iqQ]; omega)]; unfold iqW
-      rw [if_pos (by simp only [iqXw]; omega)]
+      rw [ite_eq_left (by simp only [iqXw]; omega)]
       congr 1; simp only [iqXw]; omega), Nat.mod_eq_of_lt ha]
 
 set_option maxHeartbeats 16000000 in
@@ -816,27 +816,27 @@ theorem iq_addExact (aenv : ArrEnv) (v : String → Nat) (m a x y : Nat) [hP : F
   have hQ : iqQ v = 3 * v "nb" + 10 + 2 * v "gM" + 2 * v "w0" := rfl
   have hC : iqCtl v = 3 * v "nb" + 9 + 2 * v "gM" + 2 * v "w0" := rfl
   by_cases hwa : iqWin v i ∨ (iqAnc v ≤ i ∧ i < iqAnc v + (v "wWin" - 1))
-  · rw [if_pos hwa]
+  · rw [ite_eq_left hwa]
     simp only [iqWin, iqAnc, iqXw] at hwa
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     exact (decide_eq_false (by omega)).symm
-  · rw [if_neg hwa]
+  · rw [ite_eq_right hwa]
     simp only [iqWin, iqAnc, iqXw] at hwa
     by_cases h1 : i < v "nb" + 1
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       unfold stW
       rw [seg_out (by omega), seg_in (b := 0) (n := v "nb" + 1) (by omega) (by omega),
         Nat.sub_zero]
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       by_cases h2 : i < 2 * (v "nb" + 1)
-      · rw [if_pos h2]
+      · rw [ite_eq_left h2]
         by_cases h3 : i < 2 * v "nb" + 1
         · unfold stW
           rw [seg_in (by omega) (by omega)]
         · rw [stW_off _ _ _ _ _ (by omega) (by omega) (by omega) (by omega),
-            hd i (by simp only [iqXw]; omega) hi, hdb, if_neg h1, if_pos h2,
+            hd i (by simp only [iqXw]; omega) hi, hdb, ite_eq_right h1, ite_eq_left h2,
             show i - (v "nb" + 1) = v "nb" by omega, hb hxn (le_refl _), hb hXl (le_refl _)]
-      · rw [if_neg h2]
+      · rw [ite_eq_right h2]
         by_cases h4 : (2 * v "nb" + 9 + 2 * v "gM" ≤ i ∧ i < 3 * v "nb" + 9 + 2 * v "gM") ∨
             (v "nb" + 1 + v "gM" ≤ i ∧ i < 2 * v "nb" + 1 + v "gM")
         · have hz : stW (v "nb") (v "gM") X Y 0 0 B i = false := by
@@ -849,7 +849,7 @@ theorem iq_addExact (aenv : ArrEnv) (v : String → Nat) (m a x y : Nat) [hP : F
           rw [hz]
           exact (decide_eq_false (by omega)).symm
         · rw [stW_off _ _ _ _ _ (by omega) (by omega) (by omega) (by omega),
-            hd i (by simp only [iqXw]; omega) hi, hdb, if_neg h1, if_neg h2]
+            hd i (by simp only [iqXw]; omega) hi, hdb, ite_eq_right h1, ite_eq_right h2]
 
 #verify_clean aff_word
 #verify_clean affOut_sum

@@ -193,13 +193,13 @@ theorem cuccaro_input_F_at_b
     cuccaro_input_F q_start c_in a b (q_start + 2 * i + 1) = b.testBit i := by
   unfold cuccaro_input_F
   have h1 : ¬ (q_start + 2 * i + 1 < q_start) := by omega
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   have h2 : q_start + 2 * i + 1 - q_start = 2 * i + 1 := by omega
   rw [h2]
   have h3 : ¬ (2 * i + 1 = 0) := by omega
-  rw [if_neg h3]
+  rw [ite_eq_right h3]
   have h4 : (2 * i + 1) % 2 = 1 := by omega
-  rw [if_pos h4]
+  rw [ite_eq_left h4]
   have h5 : (2 * i + 1 - 1) / 2 = i := by omega
   rw [h5]
 
@@ -209,13 +209,13 @@ theorem cuccaro_input_F_at_a
     cuccaro_input_F q_start c_in a b (q_start + 2 * i + 2) = a.testBit i := by
   unfold cuccaro_input_F
   have h1 : ¬ (q_start + 2 * i + 2 < q_start) := by omega
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   have h2 : q_start + 2 * i + 2 - q_start = 2 * i + 2 := by omega
   rw [h2]
   have h3 : ¬ (2 * i + 2 = 0) := by omega
-  rw [if_neg h3]
+  rw [ite_eq_right h3]
   have h4 : ¬ ((2 * i + 2) % 2 = 1) := by omega
-  rw [if_neg h4]
+  rw [ite_eq_right h4]
   have h5 : (2 * i + 2 - 2) / 2 = i := by omega
   rw [h5]
 

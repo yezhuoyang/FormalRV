@@ -35,7 +35,7 @@ def vvOf (v : String → Nat) (R : Nat) : String → Nat := Symbolic.Env.update 
 
 theorem vb_ne (v : String → Nat) (ms : Nat) (s : String) (h1 : s ≠ "cb") (h2 : s ≠ "ms") :
     vbOf v ms s = v s := by
-  simp only [vbOf, Symbolic.Env.update, if_neg h2, halfBValues, withCb_ne v _ s h1]
+  simp only [vbOf, Symbolic.Env.update, ite_eq_right h2, halfBValues, withCb_ne v _ s h1]
 
 theorem vb_cb (v : String → Nat) (ms : Nat) : vbOf v ms "cb" = hEnd v := by
   simp [vbOf, Symbolic.Env.update, halfBValues, withCb, hEnd]
@@ -182,8 +182,8 @@ theorem canonV (v : String → Nat) (R : Nat) (f : Nat → Bool) (hf : Meets (LV
   unfold HoareVent.lab
   rw [e1, e2, e3, e6, e7, writeBits_ite1, writeBits_ite1]
   by_cases c1 : ventBase v ≤ q ∧ q < ventBase v + (v "ell" + 1)
-  · rw [if_pos c1, ← hw _ (by omega), show ventBase v + (q - ventBase v) = q by omega]
-  · rw [if_neg c1, if_pos (by omega), Nat.sub_zero, testBit_bitWord _ _ _ hq]
+  · rw [ite_eq_left c1, ← hw _ (by omega), show ventBase v + (q - ventBase v) = q by omega]
+  · rw [ite_eq_right c1, ite_eq_left (by omega), Nat.sub_zero, testBit_bitWord _ _ _ hq]
 
 theorem phV_congr (v : String → Nat) (R : Nat) (h : HLay v) (f f' : Nat → Bool)
     (hoff : ∀ w, w < v "dim" → w ∉ bandA v → f w = f' w) : phV v R f = phV v R f' := by
@@ -267,7 +267,7 @@ theorem piB_keepA (f : Nat → Bool) (w : Nat) (hw : w ∈ bandA v) : piB v ms t
   have := (mem_bandA v w).mp hw
   unfold piB
   rw [hLabB_ite]
-  simp (disch := omega) only [if_pos, if_neg, if_true, if_false, Nat.sub_zero]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.sub_zero]
   exact testBit_bitWord _ _ _ (by omega)
 
 theorem piB_congr (f f' : Nat → Bool) (hoff : ∀ w, w < v "dim" → w ∉ bandA v → f w = f' w) :
@@ -293,12 +293,12 @@ theorem piB_congr (f f' : Nat → Bool) (hoff : ∀ w, w < v "dim" → w ∉ ban
         show hEnd (vbOf v ms) + (w - hEnd (vbOf v ms)) = w by omega,
         testBit_bitWord _ _ _ hw, testBit_bitWord _ _ _ hw]
       exact hoff w hw hwn
-    simp only [if_pos c10]
+    simp only [ite_eq_left c10]
     rw [e]
-  · simp only [if_neg c10]
+  · simp only [ite_eq_right c10]
     by_cases c11 : 0 ≤ w ∧ w < 0 + vbOf v ms "cb"
     · rw [Nat.sub_zero, testBit_bitWord _ _ _ hw, testBit_bitWord _ _ _ hw, hoff w hw hwn]
-    · simp only [if_neg c11]
+    · simp only [ite_eq_right c11]
 
 theorem phB_congr (f f' : Nat → Bool) (hoff : ∀ w, w < v "dim" → w ∉ bandA v → f w = f' w) :
     phB v ms tanf f = phB v ms tanf f' := by

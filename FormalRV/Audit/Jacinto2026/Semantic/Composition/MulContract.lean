@@ -142,7 +142,7 @@ theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.table
     intro b n h
     rw [← bitWord_reg]
     refine FormalRV.QParamSpec.Hoare.bitWord_congr _ _ n (fun j hj ↦ ?_)
-    rw [hF, testBit_setRegN, if_neg (by omega), testBit_setRegN, if_neg (by omega)]
+    rw [hF, testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_right (by omega)]
   have hY0 := jc_sum_mrAcc aenv (nF := nF) (W := W) (jL := jL) (E := E) (wM := wM) (tS := tS) T hTT m 0
     (getRegN z r0 jL) (getRegN z r1 jL) (getRegN z eB E) hnW (getRegN_lt _ _ _) (getRegN_lt _ _ _)
   rw [jc_pass_value Pl0 aenv _ tS F, jc_pass_value Pl1 aenv _ tS _]
@@ -199,7 +199,7 @@ theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
     unfold jcMulPre
     rw [jc_two_pass_word aenv T hTT m hnW aB bB Pl0 Pl1 htB z q]
     unfold jcMulOut GERunway.rmPN GERunway.rmWN
-    simp only [testBit_setRegN, Nat.zero_testBit, if_pos hm]
+    simp only [testBit_setRegN, Nat.zero_testBit, ite_eq_left hm]
     split_ifs <;> first | rfl | omega
   · have e0 : jcSrc aB bB m 0 = bB := by unfold jcSrc; simp [hm]; omega
     have e1 : jcTgt aB bB m 0 = aB := by unfold jcTgt; simp [Nat.add_mod, hm]
@@ -212,7 +212,7 @@ theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
     rw [jc_two_pass_word aenv T hTT m hnW bB aB Pl0 Pl1 htB z q]
     have hm' : ¬ m % 2 = 0 := by omega
     unfold jcMulOut GERunway.rmPN GERunway.rmWN
-    simp only [testBit_setRegN, Nat.zero_testBit, if_neg hm']
+    simp only [testBit_setRegN, Nat.zero_testBit, ite_eq_right hm']
     split_ifs <;> first | rfl | omega
 
 /-- **The multiplication's marginal action**: its two passes, their records forgotten, are
@@ -260,7 +260,7 @@ theorem jc_mul_marg (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
     simp only [testBit_setRegN, Nat.zero_testBit]
     split_ifs <;> first | rfl | omega
   · unfold jcMulPre
-    rw [testBit_setRegN, if_pos ⟨h1, h2⟩, Nat.zero_testBit]
+    rw [testBit_setRegN, ite_eq_left ⟨h1, h2⟩, Nat.zero_testBit]
 
 /-! ## At the point -/
 

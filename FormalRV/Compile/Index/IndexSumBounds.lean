@@ -37,7 +37,7 @@ theorem consume_sound (accepted : consume e k xs = some ys)
         have bound := Nat.mul_le_mul_left (e.eval env arrays) enough
         omega
       · simp [consume, enough] at accepted
-    · simp only [consume, if_neg same] at accepted
+    · simp only [consume, ite_eq_right same] at accepted
       cases found : consume e k xs with
       | none => simp [found] at accepted
       | some rest =>

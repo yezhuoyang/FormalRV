@@ -267,7 +267,7 @@ theorem dlog_cell_copy (w : String → Nat) (h : Layout w) (hD : ∀ p ∈ dlogW
           p.1 ≠ HoareLoop3CopyContract.values w true "tBase" +
             HoareLoop3CopyContract.values w true "tStride" * i)) := by
   have := h.help_addr; have := h.dlog_res; have := h.res_help
-  simp only [HoareLoop3CopyContract.values, if_true]
+  simp only [HoareLoop3CopyContract.values, ite_true]
   obtain ⟨k, hk, rfl⟩ := (FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells _ _ _ _ _).mp hp
   dsimp only
   by_cases hin : w "j" * w "w3" ≤ k ∧ k < w "j" * w "w3" + w "w3"

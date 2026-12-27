@@ -488,7 +488,7 @@ theorem sqir_style_controlledModAddConst_candidate_control_true_state_eq
       = update (Gate.applyNat (sqir_style_modAddConst_clean_candidate bits 2 N c 1)
                   (update (cuccaro_input_F 2 false 0 x) 1 false)) controlIdx true := by
   have h_F_at_1 : cuccaro_input_F 2 false 0 x 1 = false := by
-    unfold cuccaro_input_F; rw [if_pos (by omega : (1 : Nat) < 2)]
+    unfold cuccaro_input_F; rw [ite_eq_left (by omega : (1 : Nat) < 2)]
   have h_F_1_eq : update (cuccaro_input_F 2 false 0 x) 1 false
                 = cuccaro_input_F 2 false 0 x := by
     funext q
@@ -781,10 +781,10 @@ theorem sqir_style_controlledModAddConst_candidate_target_decode
           (update (cuccaro_input_F 2 false 0 x) controlIdx control))
       = if control then (x + c) % N else x := by
   cases control
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     exact sqir_style_controlledModAddConst_candidate_target_decode_control_false bits N c x
       controlIdx hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
-  · simp only [if_true]
+  · simp only [ite_true]
     exact sqir_style_controlledModAddConst_candidate_target_decode_control_true bits N c x
       controlIdx hbits hN_pos hN hN2 hc_pos hc hx hcontrol_out hcontrol_ne_flag
 
@@ -988,7 +988,7 @@ conjuncts reduce to facts about the input state.
 Mirrors `sqir_style_controlledModAddConst_gate_zero_clean` (line
 2150) with general `q_start`, `flagPos`, and free `dim`.  Uses
 `cuccaro_input_F_at_outside_eq_false` for the flag conjunct
-instead of the hard-coded `unfold + if_pos`. -/
+instead of the hard-coded `unfold + ite_eq_left`. -/
 theorem sqir_style_controlledModAddConst_gate_zero_clean_qstart
     (bits q_start N x dim controlIdx flagPos : Nat) (control : Bool)
     (hbits : 1 ≤ bits)

@@ -65,7 +65,7 @@ theorem result_encoded_subtraction (bits p acc x : Nat)
       Nat.div_eq_of_lt_le (by omega) (by omega)
     have hbit : (acc + (2 ^ (bits + 1) - p + x)).testBit bits = true := by
       simp [Nat.testBit, Nat.shiftRight_eq_div_pow, hdiv]
-    simp only [hz, if_false, Nat.mod_eq_of_lt hraw, hbit, if_true, one_mul]
+    simp only [hz, ite_false, Nat.mod_eq_of_lt hraw, hbit, ite_true, one_mul]
     have he : acc + (2 ^ (bits + 1) - p + x) + p = 2 ^ (bits + 1) + (acc + x) := by omega
     rw [he, Nat.add_mod]
     simp [Nat.mod_eq_of_lt (show acc + x < 2 ^ (bits + 1) by omega)]
@@ -89,7 +89,7 @@ theorem result_encoded_subtraction_mod (bits p acc x : Nat)
     have he : acc + (2 ^ (bits + 1) - p + x) = 2 ^ (bits + 1) + (acc + x - p) := by omega
     have hb : (acc + (2 ^ (bits + 1) - p + x)) % 2 ^ (bits + 1) = acc + x - p := by
       rw [he, Nat.add_mod_left, Nat.mod_eq_of_lt hl'']
-    simp only [hn, if_false, hb, Nat.testBit_eq_false_of_lt hl', Bool.false_eq_true, zero_mul, add_zero]
+    simp only [hn, ite_false, hb, Nat.testBit_eq_false_of_lt hl', Bool.false_eq_true, zero_mul, add_zero]
     rw [Nat.mod_eq_of_lt hl'', Nat.mod_eq_sub_mod (by omega : acc + x ≥ p),
       Nat.mod_eq_of_lt hl]
 
@@ -219,7 +219,7 @@ theorem sequence (dim bits p cb rOff b : Nat) (c : Ctx) (h : Layout dim bits cb 
   have hcall := HoareConstAddCaller.source_cells dim (bits+1) cb p (flagW bits)
     (wrap bits b) b c h.child (by unfold flagW; omega) (by unfold wrap; split <;> omega) hb
   simp only [HoareConstAddChain.state, HoareConstAddChain.tail, HoarePrepCallCells.flags,
-    if_true, Bool.false_eq_true, if_false, List.append_nil, List.singleton_append,
+    ite_true, Bool.false_eq_true, ite_false, List.append_nil, List.singleton_append,
     HoareConstAddChain.read_rail, hw, Nat.add_sub_cancel, List.append_assoc] at hcall
   have hcall' : CellStep dim (HoareConstAddChain.command true dim (bits+1) cb p (flagW bits))
       (((flagW bits,b.testBit bits)::data bits b) ++ zeroBandCells cb bits)

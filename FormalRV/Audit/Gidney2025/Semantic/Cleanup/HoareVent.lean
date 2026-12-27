@@ -55,7 +55,7 @@ theorem kappa_product (mb st tb ts : Nat) (f g : BasisFn) (N : Nat)
     simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one,
       vcSign, star_mul']
     have hr := hrec w (by omega)
-    simp only [ventCellKappa, hr, if_true]
+    simp only [ventCellKappa, hr, ite_true]
     cases g (mb + st * w) <;> cases f (tb + ts * w) <;>
       cases g (tb + ts * w) <;> simp
 
@@ -317,7 +317,7 @@ theorem source_channel (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v
     (fun k hk ↦ (lab_record v h x k hk).trans (lab_record v h y k hk).symm),
     sign_value v h x _ le_rfl, sign_value v h y _ le_rfl, smul_smul]
   congr 1
-  simp only [coef, Bool.false_eq_true, if_false, if_true, mul_one, star_mul']
+  simp only [coef, Bool.false_eq_true, ite_false, ite_true, mul_one, star_mul']
   have hs : star ((-1 : ℂ) ^ cnt v y (v "width")) = (-1 : ℂ) ^ cnt v y (v "width") := by
     simp
   rw [hs]

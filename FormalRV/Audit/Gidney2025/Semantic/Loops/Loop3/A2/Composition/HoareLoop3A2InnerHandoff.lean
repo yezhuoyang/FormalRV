@@ -141,7 +141,7 @@ theorem child_input (v : String → Nat) (h : Layout v) (j k x r b : Nat)
     ∀ p ∈ state (values v j k) true (window (v "w3") j x)
       (window (v "w3") k r) 0 b, p ∈ inner v j k x r b := by
   intro p hp
-  simp only [state, if_true, List.mem_append] at hp
+  simp only [state, ite_true, List.mem_append] at hp
   rcases hp with hp | hp | hp
   · exact List.mem_append_left _ (List.mem_append_right _ hp)
   · exact List.mem_append_left _ (List.mem_append_left _

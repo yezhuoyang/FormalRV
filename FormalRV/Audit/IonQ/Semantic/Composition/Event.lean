@@ -175,7 +175,7 @@ theorem eventWidth_value (F : Nat) (c : Ctx) (v : String → Nat)
   have he := sEnd_value iqDefs F c v (fun s _ ↦ hv s)
   simp only [eventWidth, iqEvent, goodTest, nearLow, nearHigh, firstWord, secondWord, sN1, sN2,
     SProp'.cBands, SExpr.cBands, List.map, List.foldl, List.append_nil, List.nil_append,
-    List.cons_append, beq_self_eq_true, if_true, hm, he, toN_natCast]
+    List.cons_append, beq_self_eq_true, ite_true, hm, he, toN_natCast]
   have h1 : iqRb v + iqNA v ≤ iqRb v + iqNE v := by omega
   simp [Nat.max_eq_right h1]
 

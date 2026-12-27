@@ -137,8 +137,8 @@ theorem common_mem (F : Nat) (c : Ctx) (v : String → Nat)
     HoareModAddBackPlacement.output, HoareModAddBackPlacement.data, HoareAddNoCarry.dataCellsAt,
     HoareAddNoCarry.dataCells, HoareAddNoCarry.rail, wordCells, zeroBandCells,
     ModAddBackRow.flagW, List.map_append, List.map_map, Function.comp_def,
-    List.mem_append, List.mem_cons, List.not_mem_nil, Bool.false_eq_true, if_false,
-    if_true, List.append_nil, Nat.add_sub_cancel_left, Nat.one_mul, Nat.add_zero,
+    List.mem_append, List.mem_cons, List.not_mem_nil, Bool.false_eq_true, ite_false,
+    ite_true, List.append_nil, Nat.add_sub_cancel_left, Nat.one_mul, Nat.add_zero,
     Nat.zero_add, Nat.zero_testBit, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
   tauto
 
@@ -167,7 +167,7 @@ theorem input_mem (F : Nat) (c : Ctx) (v : String → Nat)
     (wires_one_q _ _ _ _ _ (valN_var _ _ _ _ _ (hv "rslot")))]
   simp only [List.mem_append]
   rw [common_mem F c v hv _ (v "b") (valN_var _ _ _ _ _ (hv "b"))]
-  simp only [state, records, Bool.false_eq_true, if_false, if_true, List.append_nil,
+  simp only [state, records, Bool.false_eq_true, ite_false, ite_true, List.append_nil,
     List.mem_append]
   tauto
 

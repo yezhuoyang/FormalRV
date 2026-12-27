@@ -191,7 +191,7 @@ theorem mz_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (W cb : Nat)
   have hhi : SExpr.evalF de F c ((SExpr.var "cb").add (SExpr.var "W"))
       = ((cb + W : Nat) : ℂ) := evalF_add_nat de F c _ _ cb W hcb hW
   simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec,
-    beq_self_eq_true, if_pos, valN_toN hcb, valN_toN hhi, Nat.add_sub_cancel_left,
+    beq_self_eq_true, ite_eq_left, valN_toN hcb, valN_toN hhi, Nat.add_sub_cancel_left,
     Nat.zero_add]
 
 /-- **`mzDescending`'s BORN COLUMN.**  The record band reads `x` with probability `1`,

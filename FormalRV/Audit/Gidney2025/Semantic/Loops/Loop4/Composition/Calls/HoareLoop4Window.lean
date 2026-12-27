@@ -261,7 +261,7 @@ theorem work_cells (F : Nat) (c : Ctx) (v : String → Nat)
       strideWires (v "accBase" + if carry then 2 else 0) 3
         (v "f" + if carry then 2 else 1) := by
     cases carry <;>
-      simp only [workBand, Bool.false_eq_true, if_false, if_true] at hlo hhi ⊢
+      simp only [workBand, Bool.false_eq_true, ite_false, ite_true] at hlo hhi ⊢
     all_goals
       rw [wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi (evalF_lit_any _ _ _ _) (by decide),
         Nat.add_sub_cancel_left,
@@ -314,7 +314,7 @@ theorem source_cells (F : Nat) (c : Ctx) (v : String → Nat)
     simp only [input, addressed, inputWith, writerCells_tensor, work_cells F c v hv,
       addressBand, productBand, recordBand, vz, vw, pp, ac, re, rr,
       Nat.add_sub_cancel_left, state, wordCells, zeroBandCells,
-      Bool.false_eq_true, if_false, if_true, Nat.add_zero, Nat.one_mul, Nat.zero_testBit]
+      Bool.false_eq_true, ite_false, ite_true, Nat.add_zero, Nat.one_mul, Nat.zero_testBit]
 
 theorem state_fit (v : String → Nat) (h : StepGuard v) (r acc a : Nat) :
     ∀ p ∈ state v r acc a, p.1 < v "dim" := by

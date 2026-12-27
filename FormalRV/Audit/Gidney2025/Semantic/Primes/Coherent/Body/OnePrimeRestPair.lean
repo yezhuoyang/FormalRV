@@ -41,7 +41,7 @@ theorem superOf_two_ne {dim : Nat} {ι : Type} [DecidableEq ι] (p q : ι) (hpq 
   unfold superOf
   rw [Finset.sum_pair hpq, Finset.sum_pair hpq, Finset.sum_pair hpq, Fintype.sum_bool,
     Fintype.sum_bool, Fintype.sum_bool]
-  simp only [if_true, if_false, if_neg hpq, Bool.false_eq_true]
+  simp only [ite_true, ite_false, ite_eq_right hpq, Bool.false_eq_true]
   abel
 
 /-- a Bool-indexed family of one member twice is the family on that member, at the summed
@@ -167,15 +167,15 @@ theorem rIn_eq (x : Nat × Nat × Nat) (q : Nat) :
     have hW := w3_given4 TB v N hp q hq
     have hlhs : oneLab v (givenW (w3v TB v)) x.1 x.2.1 (D1 v aenv (dAf TB v) x.2.1) x.2.2 0 0 q
         = false := by
-      unfold oneLab; rw [if_pos hq, Nat.zero_testBit]
+      unfold oneLab; rw [ite_eq_left hq, Nat.zero_testBit]
     rw [hlhs]
     unfold oneLab
     have htop : v "top" ≤ q := wpos_top v (w3v TB v) g (w3_rel TB v N hp) q hq
-    rw [if_neg List.not_mem_nil]
+    rw [ite_eq_right List.not_mem_nil]
     have := g.exp_dlog; have := g.dlog_acc; have := g.acc_res; have := g.res_help
     have := g.help_addr; have := g.addr_top; have := g.top_cb
-    rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
-      if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+      ite_eq_right (by omega)]
     split_ifs with h1 h2
     · rfl
     · rfl
@@ -184,7 +184,7 @@ theorem rIn_eq (x : Nat × Nat × Nat) (q : Nat) :
       · exact h2 ⟨h.1, by omega⟩
       · exact h1 ⟨by omega, by omega⟩
   · unfold oneLab
-    rw [if_neg hq, if_neg List.not_mem_nil]
+    rw [ite_eq_right hq, ite_eq_right List.not_mem_nil]
 
 include N hp hv2 hr2 hv5 ht5 hb5 hT5 hr5 hv6 hr6 in
 /-- the five calls' records lie in this prime's record band or its third-loop band -/

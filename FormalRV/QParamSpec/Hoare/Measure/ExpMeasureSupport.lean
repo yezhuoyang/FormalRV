@@ -182,7 +182,7 @@ theorem emLoop_zero_input (dim EW CB RB N : Nat)
     rw [emLoop_pair dim EW CB RB N hE hC hR hEC hRC hER f g (hrec f hf) (hrec g hg),
       emFold_zero_input EW CB RB N f (hsrc f hf) (hrec f hf),
       emFold_zero_input EW CB RB N g (hsrc g hg) (hrec g hg),
-      if_pos (fun k hk ↦ (hsrc f hf k hk).trans (hsrc g hg k hk).symm), one_smul]
+      ite_eq_left (fun k hk ↦ (hsrc f hf k hk).trans (hsrc g hg k hk).symm), one_smul]
     rfl
 
 #verify_clean emFold_source_zero

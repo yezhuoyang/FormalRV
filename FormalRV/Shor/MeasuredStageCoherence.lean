@@ -70,13 +70,13 @@ theorem measReset_outer (dim q : Nat) (hq : q < dim) (f₁ f₂ : Nat → Bool) 
       proj_false_on_f_to_vec dim q hq f₁, proj_false_on_f_to_vec dim q hq f₂]
   by_cases hfq : f₁ q = true
   · have hfq2 : f₂ q = true := hf ▸ hfq
-    rw [if_pos hfq, if_pos hfq2, if_pos hfq, if_pos hfq2, Matrix.zero_mul, add_zero,
+    rw [ite_eq_left hfq, ite_eq_left hfq2, ite_eq_left hfq, ite_eq_left hfq2, Matrix.zero_mul, add_zero,
         f_to_vec_X_uc_eval dim q hq f₁, f_to_vec_X_uc_eval dim q hq f₂, hfq, hfq2]
     simp only [Bool.not_true]
   · have hfq1 : f₁ q = false := Bool.not_eq_true _ ▸ hfq
     have hfq2 : f₂ q = false := hf ▸ hfq1
-    rw [if_neg hfq, if_neg (show ¬ f₂ q = true by rw [hfq2]; simp), Matrix.mul_zero,
-        Matrix.zero_mul, zero_add, if_neg hfq, if_neg (show ¬ f₂ q = true by rw [hfq2]; simp)]
+    rw [ite_eq_right hfq, ite_eq_right (show ¬ f₂ q = true by rw [hfq2]; simp), Matrix.mul_zero,
+        Matrix.zero_mul, zero_add, ite_eq_right hfq, ite_eq_right (show ¬ f₂ q = true by rw [hfq2]; simp)]
     rw [show update f₁ q false = f₁ from by rw [← hfq1]; exact update_self f₁ q,
         show update f₂ q false = f₂ from by rw [← hfq2]; exact update_self f₂ q]
 

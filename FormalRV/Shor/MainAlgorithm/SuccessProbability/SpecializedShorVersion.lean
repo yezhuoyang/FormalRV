@@ -118,7 +118,7 @@ theorem Shor_correct_var_conditional
             ≤ r_found (s_closest m i r) m r a N *
                 prob_partial_meas (basis_vector (2^m) (s_closest m i r))
                   (Shor_final_state m n anc u)
-      rw [if_pos hcop, one_mul]
+      rw [ite_eq_left hcop, one_mul]
       have h_rf : r_found (s_closest m i r) m r a N = 1 :=
         r_found_1 a r N m n i
           ⟨⟨h_a_pos, h_a_lt⟩, h_ord, ⟨h_Nsq_lt, h_2m⟩, ⟨h_N_lt, h_2n⟩⟩ hi hcop
@@ -128,7 +128,7 @@ theorem Shor_correct_var_conditional
     · -- non-coprime case: g(i) = 0 ≤ f(s_closest)
       show (if Nat.gcd i r = 1 then (1:ℝ) else 0) * (4 / (Real.pi^2 * (r:ℝ)))
             ≤ f (s_closest m i r)
-      rw [if_neg hcop, zero_mul]
+      rw [ite_eq_right hcop, zero_mul]
       exact hf_nonneg _
   -- Step 3: Σ g over [0, r) = (4/(π²·r)) · ϕ(r)
   have h_step3 :

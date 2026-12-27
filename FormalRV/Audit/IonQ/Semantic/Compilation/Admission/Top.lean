@@ -178,7 +178,7 @@ theorem main_admitCall (v : String → Nat) (env : VarEnv)
     by_cases hs : s = "dim"
     · subst hs
       simp
-    · simp only [hs, if_false]
+    · simp only [hs, ite_false]
       exact hv s hs
   have A' : IqAdm (fun s ↦ if s = "dim" then (GExpr.var "dim").eval env ae else v s) :=
     ⟨A.nb4, A.even, A.kap1, A.kapHalf, A.del1, A.delHalf, A.tau3, A.tauFit, A.d1, A.d2, A.d3, A.d4,

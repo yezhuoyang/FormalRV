@@ -62,10 +62,10 @@ theorem xor_packed (w a x y : Nat) (hy : y < 2 ^ w) :
     rw [Nat.add_comm y, Nat.testBit_two_pow_mul_add x hy i,
       Nat.add_comm (xorNN w (low w a) y), Nat.testBit_two_pow_mul_add _ hlo i]
     by_cases hlow : i < w
-    · simp only [if_pos hlow, testBit_xorNN _ _ _ _ hlow]
+    · simp only [ite_eq_left hlow, testBit_xorNN _ _ _ _ hlow]
       simp [low, Nat.testBit_mod_two_pow, hlow]
     · have hd : i - w < w := by omega
-      simp only [if_neg hlow, testBit_xorNN _ _ _ _ hd, high, Nat.testBit_div_two_pow,
+      simp only [ite_eq_right hlow, testBit_xorNN _ _ _ _ hd, high, Nat.testBit_div_two_pow,
         Nat.sub_add_cancel (by omega : w ≤ i)]
   · have hp : 2 ^ (2 * w) ≤ 2 ^ i := Nat.pow_le_pow_right (by decide) (by omega)
     rw [Nat.testBit_eq_false_of_lt ((xorNN_lt _ _ _).trans_le hp),

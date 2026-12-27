@@ -42,13 +42,13 @@ theorem keyBranch_superOf {dim : Nat} {ι : Type} (ws : List Nat) (hws : ∀ w �
   change ∑ x ∈ S, ∑ y ∈ S, (a x * star (a y)) • keyBranch dim ws k (outerOf dim (lab x) (lab y))
     = _
   by_cases h : k = m
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     refine Finset.sum_congr rfl (fun x hx ↦ Finset.sum_congr rfl (fun y hy ↦ ?_))
-    rw [keyBranch_outerOf ws hws k hk, if_pos ⟨(hkey x hx).trans h.symm,
+    rw [keyBranch_outerOf ws hws k hk, ite_eq_left ⟨(hkey x hx).trans h.symm,
       (hkey y hy).trans h.symm⟩, one_smul]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     refine Finset.sum_eq_zero (fun x hx ↦ Finset.sum_eq_zero (fun y hy ↦ ?_))
-    rw [keyBranch_outerOf ws hws k hk, if_neg (fun he ↦ h (he.1.symm.trans (hkey x hx))),
+    rw [keyBranch_outerOf ws hws k hk, ite_eq_right (fun he ↦ h (he.1.symm.trans (hkey x hx))),
       zero_smul, smul_zero]
 
 /-- A sum of terms each holding one reading is classical on the records. -/
@@ -67,9 +67,9 @@ theorem classical_of_keyed_sum {dim : Nat} (ws : List Nat) (n : Nat) (hn : ws.le
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun m _ ↦ ?_)
   rw [Finset.sum_eq_single m]
-  · rw [hT m m.val m.isLt, if_pos rfl]
+  · rw [hT m m.val m.isLt, ite_eq_left rfl]
   · intro k _ hne
-    rw [hT m k.val k.isLt, if_neg (fun h ↦ hne (Fin.ext h))]
+    rw [hT m k.val k.isLt, ite_eq_right (fun h ↦ hne (Fin.ext h))]
   · intro hn
     exact absurd (Finset.mem_univ _) hn
 
@@ -204,11 +204,11 @@ theorem mx_pair (k : Nat) (hk : k < 2 ^ v "W") (f g : Nat → Bool) (hf : MxAdm 
       change ∑ m : Fin (2 ^ v "W"), keyBranch (v "dim") ws k _ = _
       rw [Finset.sum_eq_single ⟨k, hk⟩]
       · rw [keyBranch_superOf ws hwsd _ _ _ k (fun z _ ↦ keyL_branch _ _ _ _ _ hk _) _
-          (by rw [hlen]; exact hk), if_pos rfl]
+          (by rw [hlen]; exact hk), ite_eq_left rfl]
         rfl
       · intro m _ hne
         rw [keyBranch_superOf ws hwsd _ _ _ m.val (fun z _ ↦ keyL_branch _ _ _ _ _ m.isLt _) _
-          (by rw [hlen]; exact hk), if_neg (fun he ↦ hne (Fin.ext he.symm))]
+          (by rw [hlen]; exact hk), ite_eq_right (fun he ↦ hne (Fin.ext he.symm))]
       · intro hn; exact absurd (Finset.mem_univ _) hn)
   simpa using hp
 

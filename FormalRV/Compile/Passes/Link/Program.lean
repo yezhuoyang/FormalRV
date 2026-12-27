@@ -96,7 +96,7 @@ theorem start_rel (hL : L.OK) {ρ : DensityMat L.dim} (h : CleanStart L ρ) :
       exact .inl ⟨rfl, hlt.1⟩
     · simp at he
   · rintro (⟨he, hlt⟩ | ⟨j, k, hj, _⟩)
-    · rw [dif_pos ⟨by omega, by omega⟩]
+    · rw [dite_eq_left ⟨by omega, by omega⟩]
       exact congrArg some (Fin.ext he)
     · simp at hj
 

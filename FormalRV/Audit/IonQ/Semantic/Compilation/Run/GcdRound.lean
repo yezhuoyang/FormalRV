@@ -45,9 +45,9 @@ theorem shlVal_shrVal {D : Nat} (hD : 1 ≤ D) (V : Nat) : shlVal D (shrVal D V)
   · rw [testBit_shlVal hi, Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and]
     by_cases h0 : i = 0
     · subst h0
-      rw [if_pos rfl, testBit_shrVal (by omega), if_neg (by omega)]
-    · rw [if_neg h0, testBit_shrVal (by omega), if_neg (by omega), testBit_shrVal (by omega),
-        if_pos (by omega), show i - 1 + 1 = i by omega, ← Bool.xor_assoc, Bool.xor_self,
+      rw [ite_eq_left rfl, testBit_shrVal (by omega), ite_eq_right (by omega)]
+    · rw [ite_eq_right h0, testBit_shrVal (by omega), ite_eq_right (by omega), testBit_shrVal (by omega),
+        ite_eq_left (by omega), show i - 1 + 1 = i by omega, ← Bool.xor_assoc, Bool.xor_self,
         Bool.false_xor]
   · rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le (shlVal_lt D _)
       (Nat.pow_le_pow_right (by norm_num) (by omega))),
@@ -63,7 +63,7 @@ theorem guW_gsW {D : Nat} (hD : 1 ≤ D) {U W : Nat} (hW : W < 2 ^ D) :
   have hN := Nat.two_pow_pos D
   generalize hN' : 2 ^ D = N at hW hN ⊢
   cases a
-  · simp only [Bool.not_false, xorAll, if_true, Bool.false_eq_true, if_false, cmplN]
+  · simp only [Bool.not_false, xorAll, ite_true, Bool.false_eq_true, ite_false, cmplN]
     rw [hN']
     have h1 := Nat.div_add_mod (U + W) N
     have hr := Nat.mod_lt (U + W) hN
@@ -73,7 +73,7 @@ theorem guW_gsW {D : Nat} (hD : 1 ≤ D) {U W : Nat} (hW : W < 2 ^ D) :
     have e : U + (N - 1 - r) = N * q + (N - 1 - W) := by omega
     rw [e, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)]
     omega
-  · simp only [Bool.not_true, xorAll, Bool.false_eq_true, if_false, if_true, cmplN]
+  · simp only [Bool.not_true, xorAll, Bool.false_eq_true, ite_false, ite_true, cmplN]
     rw [hN', Nat.mod_eq_of_lt hW]
     have h1 := Nat.div_add_mod (U + (N - 1 - W)) N
     have hr := Nat.mod_lt (U + (N - 1 - W)) hN
@@ -253,22 +253,22 @@ theorem xorCW_xorCW (b n C : Nat) (g : Word) : xorCW b n C (xorCW b n C g) = g :
 /-- **The ascending chain undoes the descending one.** -/
 theorem shrW_shlS (b m : Nat) (g : Word) : shrW b m (shlS b m m g) = g := by
   have hb : shlS b m m g b = g (b + m) := by
-    unfold shlS; rw [Nat.sub_self, Nat.add_zero, if_neg (by omega), if_pos rfl]
+    unfold shlS; rw [Nat.sub_self, Nat.add_zero, ite_eq_right (by omega), ite_eq_left rfl]
   have hi : ∀ i < m, shlS b m m g (b + i + 1) = xor (g (b + m)) (g (b + i)) := by
     intro i hi
-    unfold shlS; rw [Nat.sub_self, Nat.add_zero, if_pos (by omega),
+    unfold shlS; rw [Nat.sub_self, Nat.add_zero, ite_eq_left (by omega),
       show b + i + 1 - 1 = b + i by omega]
   have ho : ∀ u, (u < b ∨ b + m < u) → shlS b m m g u = g u := by
     intro u hu
-    unfold shlS; rw [Nat.sub_self, Nat.add_zero, if_neg (by omega), if_neg (by omega)]
+    unfold shlS; rw [Nat.sub_self, Nat.add_zero, ite_eq_right (by omega), ite_eq_right (by omega)]
   funext u
   unfold shrW
   by_cases hu : b ≤ u ∧ u < b + (m + 1)
   · rw [seg_in hu.1 hu.2, hb]
     by_cases hlt : u - b < m
-    · rw [if_pos hlt, hi _ hlt, ← Bool.xor_assoc, Bool.xor_self, Bool.false_xor,
+    · rw [ite_eq_left hlt, hi _ hlt, ← Bool.xor_assoc, Bool.xor_self, Bool.false_xor,
         show b + (u - b) = u by omega]
-    · rw [if_neg hlt, show u = b + m by omega]
+    · rw [ite_eq_right hlt, show u = b + m by omega]
   · rw [seg_out (by omega), ho u (by omega)]
 
 /-- The complement of a sum with a complement: `¬(a + ¬(a + b)) = b` on `N` bits. -/

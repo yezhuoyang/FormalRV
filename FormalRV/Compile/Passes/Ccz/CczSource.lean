@@ -136,7 +136,7 @@ theorem runK_thead (ctx : VContext) (ops : List Operand) (words : List Word) (a 
       some ⟨_, FormalRV.Compile.CanonicalPreparation.partition lw (dc + ctx.eval a)
         (arity .tState) hy⟩ := by
     unfold FormalRV.Compile.CanonicalPreparation.carrier
-    rw [dif_pos (show dc + ctx.eval a + arity .tState ≤ lw from hy)]
+    rw [dite_eq_left (show dc + ctx.eval a + arity .tState ≤ lw from hy)]
   have hP1 : product lw (words ++ [(.z, dc + ctx.eval a)]) =
       product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.Z).toMatrix := by
     rw [product_append]
@@ -172,7 +172,7 @@ theorem runK_inject (ctx : VContext) (ops : List Operand) (words : List Word) (a
       some ⟨_, FormalRV.Compile.CanonicalPreparation.partition lw (dc + ctx.eval a)
         (arity .yState) hy⟩ := by
     unfold FormalRV.Compile.CanonicalPreparation.carrier
-    rw [dif_pos (show dc + ctx.eval a + arity .yState ≤ lw from hy)]
+    rw [dite_eq_left (show dc + ctx.eval a + arity .yState ≤ lw from hy)]
   have hP1 : product lw (words ++ [(.z, dc + ctx.eval a)]) =
       product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.Z).toMatrix := by
     rw [product_append]
@@ -184,7 +184,7 @@ theorem runK_inject (ctx : VContext) (ops : List Operand) (words : List Word) (a
     fun h ↦ hab ⟨h.1.symm, h.2.symm⟩
   cases u <;>
   simp only [injectLeaves, List.cons_append, List.nil_append, List.append_nil, runK, vBase, hcar,
-    hw1, hw2, carrier_channel, if_true, if_false, Bool.false_eq_true, follow_single,
+    hw1, hw2, carrier_channel, ite_true, ite_false, Bool.false_eq_true, follow_single,
     sourceMeasurement, sourcePlan, follow_ok_eq, hP1, hP2, condFrame_step ctx ops words hops] <;>
   simp only [frame_step ctx ops words hops, follow_single, collect_comp, ← collect_flatMap] <;>
   congr 1 <;>
@@ -217,13 +217,13 @@ theorem tOut_records (P : Density lw) (y : Fin lw) (W : Fin (arity .tState) → 
     (tOut P y W ra rb s x z).records reg i = s.records reg i := by
   obtain ⟨ha, hb⟩ := h
   simp only [tOut, State.write]
-  rw [if_neg (fun h' ↦ hb (Prod.ext h'.2 h'.1)), if_neg (fun h' ↦ ha (Prod.ext h'.2 h'.1))]
+  rw [ite_eq_right (fun h' ↦ hb (Prod.ext h'.2 h'.1)), ite_eq_right (fun h' ↦ ha (Prod.ext h'.2 h'.1))]
 
 theorem tOut_ra (P : Density lw) (y : Fin lw) (W : Fin (arity .tState) → Fin lw)
     (ra rb : Nat × CReg) (hab : ra ≠ rb) (s : State (Density lw)) (x z : Bool) :
     (tOut P y W ra rb s x z).records ra.2 ra.1 = x := by
   simp only [tOut, State.write]
-  rw [if_neg (fun h' ↦ hab (Prod.ext h'.2 h'.1))]
+  rw [ite_eq_right (fun h' ↦ hab (Prod.ext h'.2 h'.1))]
   simp
 
 /-- The `T` a head leaves: `T` when its first outcome is `0`, `T†` when it is `1`; the unit's
@@ -370,11 +370,11 @@ theorem runGItems_trail (ctx : VContext) (ops : List Operand) (words : List Word
         fun t ↦ (unitV dc lw ctx words u n ha hq hn).trail t s) := by
   cases n with
   | none =>
-      simp only [trailItems, List.nil_append, Option.isSome_none, Bool.false_eq_true, if_false,
+      simp only [trailItems, List.nil_append, Option.isSome_none, Bool.false_eq_true, ite_false,
         List.map_cons, List.map_nil, collect_single]
       rfl
   | some q =>
-      simp only [trailItems, Option.isSome_some, if_true]
+      simp only [trailItems, Option.isSome_some, ite_true]
       rw [runGItems_leaves, runK_inject ctx ops words q.a q.r₀ q.r₁ true _ hops (hn q rfl)
         (hn01 q rfl) s, quad_eq]
       rfl
@@ -414,12 +414,12 @@ theorem runGItems_tItems (ctx : VContext) (ops : List Operand) (words : List Wor
     obtain ⟨x, z⟩ := p
     cases x with
     | false =>
-        simp only [Bool.false_eq_true, if_false, pureStep_follow, List.flatMap_cons,
+        simp only [Bool.false_eq_true, ite_false, pureStep_follow, List.flatMap_cons,
           List.flatMap_nil, List.append_nil]
         rw [runGItems_trail ctx ops words u n rest hops ha hq hn hn01]
         rfl
     | true =>
-        simp only [if_true]
+        simp only [ite_true]
         rw [runBase_runK, runK_inject ctx ops words u.q u.q₀ u.q₁ false _ hops hq hq01,
           collect_pureStep, follow_ok_eq, quad_eq,
           collect_bind_ccz _ (runGItems dc lw k ctx rest) _
@@ -505,12 +505,12 @@ theorem mem_tbitsL {neg : Bool} {b : TBits} (hb : b ∈ tbitsL neg) :
   · intro hx
     simp only at hx
     rw [hx] at hq
-    simp only [Bool.false_eq_true, if_false, List.mem_singleton] at hq
+    simp only [Bool.false_eq_true, ite_false, List.mem_singleton] at hq
     rw [hq]
     exact ⟨rfl, rfl⟩
   · intro hn
     rw [hn] at ht
-    simp only [Bool.false_eq_true, if_false, List.mem_singleton] at ht
+    simp only [Bool.false_eq_true, ite_false, List.mem_singleton] at ht
     rw [ht]
     exact ⟨rfl, rfl⟩
 
@@ -518,12 +518,12 @@ theorem mem_tbitsL {neg : Bool} {b : TBits} (hb : b ∈ tbitsL neg) :
 
 /-- `P`'s quarter after the head's `T†` is a `T`. -/
 theorem tQ_quarter {P : Density lw} (hP : P * P = 1) : injQ P false * tQ P true = tQ P false := by
-  rw [injQ, tQ, tQ, rot_mul hP, injPhase_false, tPhase, tPhase, if_pos rfl, if_neg (by simp),
+  rw [injQ, tQ, tQ, rot_mul hP, injPhase_false, tPhase, tPhase, ite_eq_left rfl, ite_eq_right (by simp),
     quarter_tdag]
 
 /-- A negative unit's trailing quarter after a `T` is a `T†`. -/
 theorem tQ_neg {P : Density lw} (hP : P * P = 1) : injQ P true * tQ P false = tQ P true := by
-  rw [injQ, tQ, tQ, rot_mul hP, injPhase_true, tPhase, tPhase, if_neg (by simp), if_pos rfl,
+  rw [injQ, tQ, tQ, rot_mul hP, injPhase_true, tPhase, tPhase, ite_eq_right (by simp), ite_eq_left rfl,
     negquarter_t]
 
 theorem smul_conj_smul (c c' : ℂ) (Q Q' R : Density lw) :
@@ -587,30 +587,30 @@ theorem out_view {U : TUnitV lw} (hU : U.Good dc) {ω : Wiring lw lw} (hfix : Da
     cases hx : b.x with
     | false =>
         rw [hx] at h1
-        simp only [Bool.false_eq_true, if_false, mul_one]
+        simp only [Bool.false_eq_true, ite_false, mul_one]
         exact kill_view h1 [U.yq]
     | true =>
         rw [hx] at h1
-        simp only [if_true]
+        simp only [ite_true]
         rw [inj_view hU.sq hU.herm (hU.off hU.yq) U.Wq hU.Wq false U.qa U.qb (hU.dead hfix₁)
           (hU.lifts hfix₂ _) h1 b.q₀ b.q₁, smul_conj_smul, tQ_quarter hU.sq, mul_comm]
   -- the trailing quarter
   unfold TUnitV.out TUnitV.trail TUnitV.ports
   cases htn : U.tn with
   | none =>
-      simp only [List.nil_append, Option.isSome_none, Bool.false_eq_true, if_false, mul_one]
+      simp only [List.nil_append, Option.isSome_none, Bool.false_eq_true, ite_false, mul_one]
       rw [show ([U.yq, U.y] : List (Fin lw)) = [U.yq] ++ [U.y] from rfl, Wiring.killSrcs_append]
       simpa [tbWt] using h2
   | some t =>
       obtain ⟨yn, Wn, na, nb⟩ := t
       obtain ⟨hyn, hWn⟩ := hU.tn _ (by rw [htn]; rfl)
-      simp only [Option.isSome_some, if_true]
+      simp only [Option.isSome_some, ite_true]
       rw [Wiring.killSrcs_append,
         show ([U.yq, U.y] : List (Fin lw)) = [U.yq] ++ [U.y] from rfl, Wiring.killSrcs_append,
         inj_view hU.sq hU.herm (hU.off hyn) Wn hWn true na nb (hU.dead hfix₂)
           (hU.lifts (hfix₂.kill1 hyn) _) h2 b.t₀ b.t₁, smul_conj_smul, tQ_neg hU.sq]
       congr 2
-      simp only [tbWt, if_true]
+      simp only [tbWt, ite_true]
       ring
 
 theorem out_records (U : TUnitV lw) (b : TBits) (s : State (Density lw)) (reg : CReg) (i : Nat)
@@ -932,7 +932,7 @@ theorem ccz_source (ctx : VContext) {a b c : LFactor} {ya yb yc : Fin lw} {κ : 
       tQ (product lw [wa, wc]) true) * tQ (product lw [wa, wb]) true) * tQ (product lw [wc]) false) *
       tQ (product lw [wb]) false) * tQ (product lw [wa]) false) = _
     rw [hPabc, hPbc, hPac, hPab, hPc, hPb, hPa, ← tRots_ccz htri]
-    simp only [tQ, tPhase, Bool.false_eq_true, if_false, if_true, Matrix.one_mul, Matrix.mul_assoc]
+    simp only [tQ, tPhase, Bool.false_eq_true, ite_false, ite_true, Matrix.one_mul, Matrix.mul_assoc]
   · intro rest s
     have hrun := runGItems_units_rest (dc := dc) (lw := lw) (k := k) ctx
       [(tItems [.data a] u₁ none, U₁), (tItems [.data b] u₂ none, U₂), (tItems [.data c] u₃ none, U₃),

@@ -128,7 +128,7 @@ def maskPerm (base : Nat) (p : Nat → Bool) (n : Nat) (g : Nat → Bool) : Nat 
 
 theorem maskPerm_zero (base : Nat) (p : Nat → Bool) (g : Nat → Bool) :
     maskPerm base p 0 g = g := by
-  funext j; simp only [maskPerm]; rw [if_neg]; omega
+  funext j; simp only [maskPerm]; rw [ite_eq_right]; omega
 
 /-- **THE MASK IS SELF-INVERSE** — the hypothesis `conj_perm` consumes. -/
 theorem maskPerm_involutive (base : Nat) (p : Nat → Bool) (n : Nat) (g : Nat → Bool) :
@@ -136,8 +136,8 @@ theorem maskPerm_involutive (base : Nat) (p : Nat → Bool) (n : Nat) (g : Nat �
   funext j
   simp only [maskPerm]
   by_cases h : base ≤ j ∧ j < base + n ∧ p (j - base) = false
-  · rw [if_pos h, if_pos h, Bool.not_not]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_left h, ite_eq_left h, Bool.not_not]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 /-- The X-mask band's matrix: an `X` on wire `base + k` exactly where the mask bit is FALSE. -/
 noncomputable def maskMat (dim base : Nat) (p : Nat → Bool) : Nat → Square dim
@@ -151,7 +151,7 @@ theorem maskPerm_succ (base : Nat) (p : Nat → Bool) (k : Nat) (g : Nat → Boo
         else update (maskPerm base p k g) (base + k) (!(maskPerm base p k g) (base + k)) := by
   have hbk : base + k - base = k := by omega
   by_cases hk : p k = true
-  · rw [if_pos hk]
+  · rw [ite_eq_left hk]
     funext j
     simp only [maskPerm]
     by_cases hj : j = base + k
@@ -164,14 +164,14 @@ theorem maskPerm_succ (base : Nat) (p : Nat → Bool) (k : Nat) (g : Nat → Boo
         exact Bool.noConfusion h2
       have hn2 : ¬ (base ≤ base + k ∧ base + k < base + k ∧ p (base + k - base) = false) :=
         fun h => absurd h.2.1 (by omega)
-      rw [if_neg hn1, if_neg hn2]
+      rw [ite_eq_right hn1, ite_eq_right hn2]
     · by_cases hb : base ≤ j ∧ j < base + k ∧ p (j - base) = false
-      · exact (if_pos ⟨hb.1, by have := hb.2.1; omega, hb.2.2⟩).trans (if_pos hb).symm
-      · refine (if_neg ?_).trans (if_neg hb).symm
+      · exact (ite_eq_left ⟨hb.1, by have := hb.2.1; omega, hb.2.2⟩).trans (ite_eq_left hb).symm
+      · refine (ite_eq_right ?_).trans (ite_eq_right hb).symm
         intro hc
         exact hb ⟨hc.1, by have := hc.2.1; omega, hc.2.2⟩
   · simp only [Bool.not_eq_true] at hk
-    rw [if_neg (by simp [hk])]
+    rw [ite_eq_right (by simp [hk])]
     funext j
     by_cases hj : j = base + k
     · subst hj
@@ -181,12 +181,12 @@ theorem maskPerm_succ (base : Nat) (p : Nat → Bool) (k : Nat) (g : Nat → Boo
           ∧ p (base + k - base) = false := ⟨by omega, by omega, by rw [hbk]; exact hk⟩
       have hn2 : ¬ (base ≤ base + k ∧ base + k < base + k ∧ p (base + k - base) = false) :=
         fun h => absurd h.2.1 (by omega)
-      rw [if_pos hp1, if_neg hn2]
+      rw [ite_eq_left hp1, ite_eq_right hn2]
     · rw [update_neq _ _ _ _ hj]
       simp only [maskPerm]
       by_cases hb : base ≤ j ∧ j < base + k ∧ p (j - base) = false
-      · exact (if_pos ⟨hb.1, by have := hb.2.1; omega, hb.2.2⟩).trans (if_pos hb).symm
-      · refine (if_neg ?_).trans (if_neg hb).symm
+      · exact (ite_eq_left ⟨hb.1, by have := hb.2.1; omega, hb.2.2⟩).trans (ite_eq_left hb).symm
+      · refine (ite_eq_right ?_).trans (ite_eq_right hb).symm
         intro hc
         exact hb ⟨hc.1, by have := hc.2.1; omega, hc.2.2⟩
 
@@ -209,9 +209,9 @@ theorem BasisAct.maskBand (dim base : Nat) (p : Nat → Bool) :
             (fun g => maskPerm base p k g) := by
           show BasisAct dim ((if p k then (1 : Square dim)
               else uc_eval (BaseUCom.X (base + k) : BaseUCom dim)) * maskMat dim base p k) _ _
-          rw [if_pos hp]
+          rw [ite_eq_left hp]
           intro g; rw [Matrix.one_mul]; exact hprev g
-        exact hstep.congr (fun _ => rfl) (fun g => by rw [maskPerm_succ, if_pos hp])
+        exact hstep.congr (fun _ => rfl) (fun g => by rw [maskPerm_succ, ite_eq_left hp])
       · simp only [Bool.not_eq_true] at hp
         have hstep := hprev.comp (BasisAct.X dim (base + k) hk)
         have hm : maskMat dim base p (k + 1)
@@ -221,7 +221,7 @@ theorem BasisAct.maskBand (dim base : Nat) (p : Nat → Bool) :
           rw [hp]; simp
         rw [hm]
         exact hstep.congr (fun _ => by simp)
-          (fun g => by rw [maskPerm_succ, if_neg (by simp [hp])])
+          (fun g => by rw [maskPerm_succ, ite_eq_right (by simp [hp])])
 
 /-! ### §1.3 The oracle, assembled — mask · (sign flip) · mask -/
 
@@ -342,9 +342,9 @@ theorem bandAssign_orthonormal (dim base n y z : Nat) (hfit : base + n ≤ dim)
       = if y = z then 1 else 0 := by
   by_cases h : y = z
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact FormalRV.Shor.ProgramAdapters.CircPairRail.f_to_vec_unit dim _
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     refine f_to_vec_ortho dim _ _ (fun hc => h ?_)
     exact (FormalRV.QParam.Ex1.f_to_vec_bandAssign_inj dim base n z y hfit hz hy
       (by unfold f_to_vec; rw [hc])).symm
@@ -367,9 +367,9 @@ theorem uniform_overlap (dim base n x : Nat) (hfit : base + n ≤ dim) (hx : x <
     Matrix.sum_mul]
   congr 1
   rw [Finset.sum_eq_single x]
-  · rw [bandAssign_orthonormal dim base n x x hfit hx hx, if_pos rfl]
+  · rw [bandAssign_orthonormal dim base n x x hfit hx hx, ite_eq_left rfl]
   · intro y hy hne
-    rw [bandAssign_orthonormal dim base n y x hfit (Finset.mem_range.mp hy) hx, if_neg hne]
+    rw [bandAssign_orthonormal dim base n y x hfit (Finset.mem_range.mp hy) hx, ite_eq_right hne]
   · intro hx'; exact absurd (Finset.mem_range.mpr hx) hx'
 
 /-! ### §2.3 The diagonal middle `X-band ⨾ mcz ⨾ X-band` -/
@@ -402,18 +402,18 @@ theorem mid_on_bandSpan (dim base n : Nat) (Dmid : Square dim)
       ((if y = 0 then (2 : ℂ) * c 0 else 0) • f_to_vec dim (bandAssign base n y))
       = ((2 : ℂ) * c 0) • f_to_vec dim (bandAssign base n 0) := by
     rw [Finset.sum_eq_single 0]
-    · rw [if_pos rfl]
-    · intro b _ hne; rw [if_neg hne, zero_smul]
+    · rw [ite_eq_left rfl]
+    · intro b _ hne; rw [ite_eq_right hne, zero_smul]
     · intro h; exact absurd (Finset.mem_range.mpr hpos) h
   rw [Matrix.mul_sum, ← hone, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl (fun y hy => ?_)
   rw [Matrix.mul_smul, hDmid]
   by_cases hy0 : y = 0
   · subst hy0
-    rw [if_pos ((bandZero_iff base n 0 hpos).mpr rfl), if_pos rfl]
+    rw [ite_eq_left ((bandZero_iff base n 0 hpos).mpr rfl), ite_eq_left rfl]
     module
-  · rw [if_neg (fun hcon => hy0 ((bandZero_iff base n y (Finset.mem_range.mp hy)).mp hcon)),
-      if_neg hy0]
+  · rw [ite_eq_right (fun hcon => hy0 ((bandZero_iff base n y (Finset.mem_range.mp hy)).mp hcon)),
+      ite_eq_right hy0]
     module
 
 /-! ### §2.4 Reading off the `y = 0` coefficient, and the basis-level diffusion -/
@@ -437,11 +437,11 @@ theorem c_zero_eq (dim base n x : Nat) (hfit : base + n ≤ dim) (hx : x < 2 ^ n
       (f_to_vec dim (bandAssign base n 0))ᴴ * (c y • f_to_vec dim (bandAssign base n y))
       = c 0 • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
     rw [Finset.sum_eq_single 0]
-    · rw [Matrix.mul_smul, bandAssign_orthonormal dim base n 0 0 hfit hpos hpos, if_pos rfl]
+    · rw [Matrix.mul_smul, bandAssign_orthonormal dim base n 0 0 hfit hpos hpos, ite_eq_left rfl]
     · intro b hb hne
       rw [Matrix.mul_smul,
         bandAssign_orthonormal dim base n 0 b hfit hpos (Finset.mem_range.mp hb),
-        if_neg (fun h => hne h.symm), smul_zero]
+        ite_eq_right (fun h => hne h.symm), smul_zero]
     · intro h; exact absurd (Finset.mem_range.mpr hpos) h
   rw [key2] at key
   have hfin := congrFun (congrFun key 0) 0
@@ -643,10 +643,10 @@ theorem masked_bit (base n s x i : Nat) (hi : i < n) :
   simp only [maskPerm]
   rw [show base + i - base = i by omega]
   by_cases hs : Nat.testBit s i = false
-  · rw [if_pos ⟨by omega, by omega, hs⟩, bandAssign_band_bit base n x i hi, hs]
+  · rw [ite_eq_left ⟨by omega, by omega, hs⟩, bandAssign_band_bit base n x i hi, hs]
     cases hx : Nat.testBit x i <;> simp
   · simp only [Bool.not_eq_false] at hs
-    rw [if_neg (by intro h; rw [hs] at h; exact Bool.noConfusion h.2.2),
+    rw [ite_eq_right (by intro h; rw [hs] at h; exact Bool.noConfusion h.2.2),
       bandAssign_band_bit base n x i hi, hs]
 
 /-- **THE ORACLE MARKS EXACTLY ONE LABEL.**  `mark` = "every band wire set" (the `mcz` mark),
@@ -696,10 +696,10 @@ theorem midSpec_of_basisAct {dim base n : Nat} {M : Square dim} {mark : (Nat →
   rw [hg]
   by_cases hmk : mark g = true
   · rw [show signFlip mark g = (-1 : ℂ) from by simp [signFlip, hmk],
-      if_pos ((hm g).mp hmk)]
+      ite_eq_left ((hm g).mp hmk)]
     simp
   · rw [show signFlip mark g = (1 : ℂ) from by simp [signFlip, hmk],
-      if_neg (fun hc => hmk ((hm g).mpr hc))]
+      ite_eq_right (fun hc => hmk ((hm g).mpr hc))]
     simp
 
 /-- Band width 0: inhabited, but DEGENERATE — the "diffusion" is `-1` times the identity, and
@@ -707,7 +707,7 @@ theorem midSpec_of_basisAct {dim base n : Nat} {M : Square dim} {mark : (Nat →
     evidence. -/
 theorem midSpec_zero (dim base : Nat) : MidSpec dim base 0 (-1) := by
   intro g
-  rw [if_pos (fun i hi => absurd hi (Nat.not_lt_zero i)), Matrix.neg_mul, Matrix.one_mul]
+  rw [ite_eq_left (fun i hi => absurd hi (Nat.not_lt_zero i)), Matrix.neg_mul, Matrix.one_mul]
   simp
 
 /-- Band width 1: inhabited by the language's own `Z`, X-masked. -/
@@ -717,7 +717,7 @@ theorem midSpec_one (dim base : Nat) (hfit : base + 1 ≤ dim) :
     (BasisAct.maskedOracle dim base (fun _ => false) 1 hfit
       (BasisAct.langZ dim base (by omega))) (fun g => ?_)⟩
   simp only [maskPerm]
-  rw [if_pos ⟨by omega, by omega, trivial⟩]
+  rw [ite_eq_left ⟨by omega, by omega, trivial⟩]
   constructor
   · intro h i hi
     have hi0 : i = 0 := by omega
@@ -740,7 +740,7 @@ theorem midSpec_two (dim base : Nat) (hfit : base + 2 ≤ dim) :
     (BasisAct.maskedOracle dim base (fun _ => false) 2 hfit
       (BasisAct.langCZ dim base (base + 1) (by omega) (by omega) (by omega))) (fun g => ?_)⟩
   simp only [maskPerm]
-  rw [if_pos ⟨by omega, by omega, trivial⟩, if_pos ⟨by omega, by omega, trivial⟩]
+  rw [ite_eq_left ⟨by omega, by omega, trivial⟩, ite_eq_left ⟨by omega, by omega, trivial⟩]
   constructor
   · intro h i hi
     have hb : g base = false := by

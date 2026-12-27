@@ -73,7 +73,7 @@ theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : S
       ∀ K, (∃ o, FirstBranch dim ae v K o) → FirstBranch dim ae v K (out K) := by
     classical
     exact ⟨fun K ↦ if h : ∃ o, FirstBranch dim ae v K o then Classical.choose h else fun _ ↦ false,
-      fun K h ↦ by simp only [dif_pos h]; exact Classical.choose_spec h⟩
+      fun K h ↦ by simp only [dite_eq_left h]; exact Classical.choose_spec h⟩
   classical
   refine ⟨fun K ↦ ρ (out K),
     fun K ↦ if ∃ o, FirstBranch dim ae v K o then (Real.sqrt 2 / 2 : ℂ) ^ (2 ^ v "w0" - 1) else 0,
@@ -93,16 +93,16 @@ theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : S
     simp only [blkWord_bit] at h
     rw [← h]
     by_cases h1 : iqR0 v ≤ w ∧ w < iqR0 v + iqNE v
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       exact Nat.zero_testBit _
-    · rw [if_neg h1, if_pos (hw.resolve_left h1)]
+    · rw [ite_eq_right h1, ite_eq_left (hw.resolve_left h1)]
       exact Nat.zero_testBit _
   obtain ⟨hca, hcr⟩ := hF.clean z hcl
   have hP : QromPre (v "w0") (iqAnc v) (iqQ v) f := by
     refine ⟨fun i hi ↦ ?_, fun j hj ↦ ?_⟩
-    · rw [hfw, if_neg (by omega), if_neg (by omega)]
+    · rw [hfw, ite_eq_right (by omega), ite_eq_right (by omega)]
       exact hca i hi
-    · rw [hfw, if_neg (by omega), if_neg (by omega)]
+    · rw [hfw, ite_eq_right (by omega), ite_eq_right (by omega)]
       exact hcr j hj
   have hword : word dim (blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) a 0 z) = f_to_vec dim f := by
     rw [hf]
@@ -116,32 +116,32 @@ theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : S
     refine Nat.eq_of_testBit_eq fun w ↦ ?_
     rw [blkWord_bit]
     by_cases hR : iqR0 v ≤ w ∧ w < iqR0 v + iqNE v
-    · rw [if_pos hR, Nat.zero_testBit, hz'bits w (by omega)]
+    · rw [ite_eq_left hR, Nat.zero_testBit, hz'bits w (by omega)]
       simp only [firstBits]
-      rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
       exact (hzc w (Or.inl hR)).symm
-    · rw [if_neg hR]
+    · rw [ite_eq_right hR]
       by_cases hX : iqXw v ≤ w ∧ w < iqXw v + v "w0"
-      · rw [if_pos hX, Nat.zero_testBit, hz'bits w (by omega)]
+      · rw [ite_eq_left hX, Nat.zero_testBit, hz'bits w (by omega)]
         simp only [firstBits]
-        rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
         exact (hzc w (Or.inr hX)).symm
-      · rw [if_neg hX]
+      · rw [ite_eq_right hX]
   obtain ⟨m1, m2, m3⟩ := hρ (out K) a z z' ha' hz hcan hcl hG hz'lt hz'bits
   refine ⟨z', hz'lt, hcan', m1, m2, m3, ?_⟩
   beta_reduce
   rw [hword]
   by_cases hb : ∃ o, FirstBranch dim ae v K o
-  · rw [hout K hb f hP, if_pos hb]
+  · rw [hout K hb f hP, ite_eq_left hb]
     congr 1
     show _ = f_to_vec dim (Nat.testBit (blkWord (iqXw v) (v "w0") (iqR0 v) (iqNE v) a 0 z'))
     refine f_to_vec_congr dim _ _ fun w hw ↦ ?_
     have hbv : regVal (iqXw v) (v "w0") f = a := by
       rw [regVal_eq_mod (D := v "w0") (fun i hi ↦ by
-        rw [hfw, if_neg (by omega), if_pos (by omega), Nat.add_sub_cancel_left]),
+        rw [hfw, ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel_left]),
         Nat.mod_eq_of_lt ha']
     have hfc : f (iqCtl v) = z.testBit (iqCtl v) := by
-      rw [hfw, if_neg (by omega), if_neg (by omega)]
+      rw [hfw, ite_eq_right (by omega), ite_eq_right (by omega)]
     rw [blkWord_bit, hz'bits w hw]
     simp only [qromWord, lookWord, xorWord, firstBits, hbv, hfc, Nat.zero_add, Nat.zero_le,
       true_and, Nat.sub_zero, Nat.zero_testBit]
@@ -150,20 +150,20 @@ theorem first_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : S
     · have hrec : ¬ (iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1)) := by omega
       have ho1 : ¬ (v "nb" + 1 ≤ w ∧ w < v "nb" + 1 + v "nb") := by omega
       have ho2 : ¬ w < v "nb" := by omega
-      simp only [hR, hrec, ho1, ho2, if_true, if_false]
+      simp only [hR, hrec, ho1, ho2, ite_true, ite_false]
     · by_cases hX : iqXw v ≤ w ∧ w < iqXw v + v "w0"
       · have hrec : ¬ (iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1)) := by omega
         have ho1 : ¬ (v "nb" + 1 ≤ w ∧ w < v "nb" + 1 + v "nb") := by omega
         have ho2 : ¬ w < v "nb" := by omega
-        simp only [hR, hX, hrec, ho1, ho2, if_true, if_false]
+        simp only [hR, hX, hrec, ho1, ho2, ite_true, ite_false]
       · by_cases hrec : iqQ v ≤ w ∧ w < iqQ v + (2 ^ v "w0" - 1)
-        · simp only [hR, hX, hrec, if_true, if_false]
+        · simp only [hR, hX, hrec, ite_true, ite_false]
         · by_cases ho1 : v "nb" + 1 ≤ w ∧ w < v "nb" + 1 + v "nb"
-          · simp only [hR, hX, hrec, ho1, if_true, if_false]
+          · simp only [hR, hX, hrec, ho1, ite_true, ite_false]
           · by_cases ho2 : w < v "nb"
-            · simp only [hR, hX, hrec, ho1, ho2, if_true, if_false]
-            · simp only [hR, hX, hrec, ho1, ho2, if_true, if_false]
-  · rw [(hcomp K hK).resolve_right hb f hP, if_neg hb, zero_smul]
+            · simp only [hR, hX, hrec, ho1, ho2, ite_true, ite_false]
+            · simp only [hR, hX, hrec, ho1, ho2, ite_true, ite_false]
+  · rw [(hcomp K hK).resolve_right hb f hP, ite_eq_right hb, zero_smul]
 
 #verify_clean first_exact
 

@@ -70,7 +70,7 @@ theorem mmSwapG_applyNat (x y : Nat) (hne : x ≠ y) (f : BasisFn) :
   -- `applyNat (CX c t) f = update f t (xor (f t) (f c))` (`FormalRV/Arithmetic/Correctness.lean`),
   -- and `update` is an `if … = …`, so after unfolding everything is a nest of decidable `if`s.
   -- HAND-DRIVING THE `if`s DOES NOT WORK: `simp only [update]` rewrites `w = w` to `True` but
-  --   leaves `if True then …`, so every `if_pos rfl` written against it fails to match.  The
+  --   leaves `if True then …`, so every `ite_eq_left rfl` written against it fails to match.  The
   --   three-wire case split plus `simp_all` is what closes it; the residue is one `Bool` identity,
   --   `f x ^^ (f y ^^ f x) = f y`, which the `cases` tail discharges.
   simp only [mmSwapG, Gate.applyNat, update, swapAct]

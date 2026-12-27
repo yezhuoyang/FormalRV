@@ -99,19 +99,19 @@ theorem pp_pairAction {dim ab pp k : Nat} (hk : 0 < k) (hsep : ab + k ≤ pp)
         (Nat.testBit (ppPreN pp k z))
         (fun s hs ↦ by
           unfold ppPreN
-          rw [testBit_setRegN, if_pos ⟨by omega, by omega⟩, Nat.zero_testBit])
+          rw [testBit_setRegN, ite_eq_left ⟨by omega, by omega⟩, Nat.zero_testBit])
         (fun j hj ↦ by
           unfold ppPreN
-          rw [testBit_setRegN, if_neg (show ¬(pp ≤ ab + j ∧ ab + j < pp + 2 ^ k) by omega),
+          rw [testBit_setRegN, ite_eq_right (show ¬(pp ≤ ab + j ∧ ab + j < pp + 2 ^ k) by omega),
             testBit_getRegN, decide_eq_true hj, Bool.true_and])
       have h := hb (q - pp) (by omega)
       rw [show pp + (q - pp) = q by omega] at h
       rw [h]
       unfold ppPostN
-      rw [testBit_setRegN, if_pos hin, testBit_ppWordN k _ (q - pp) (by omega)]
+      rw [testBit_setRegN, ite_eq_left hin, testBit_ppWordN k _ (q - pp) (by omega)]
     · rw [action_off ab pp k hk _ q (by omega)]
       unfold ppPreN ppPostN
-      rw [testBit_setRegN, if_neg hin, testBit_setRegN, if_neg hin]
+      rw [testBit_setRegN, ite_eq_right hin, testBit_setRegN, ite_eq_right hin]
   intro z z' _ _
   rw [word_outer, whole_pair dim ab pp k hk hsep hdim]
   show f_to_vec dim _ * (f_to_vec dim _)ᴴ = f_to_vec dim _ * (f_to_vec dim _)ᴴ

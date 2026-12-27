@@ -309,12 +309,12 @@ theorem rm_final (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl 
         (q < ob ∨ ob + P * (L + 1) ≤ q) ∧ (q < az ∨ az + lwS wE wM ≤ q) ∧ q ≠ ctrl ∧
         (q < cb ∨ cb + 2 * nW * laM (wE + wM) W ≤ q)) := by omega
   rcases hpar with ⟨hm, rfl, rfl⟩ | ⟨hm, rfl, rfl⟩
-  · rw [if_pos hm, if_pos hm]
+  · rw [ite_eq_left hm, ite_eq_left hm]
     rcases hr with h | h | h | h | h | h | h | h | h | h <;>
       simp (disch := omega) only [mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
         Nat.zero_testBit, Nat.sub_self]
   · have hm' : ¬ m % 2 = 0 := by omega
-    rw [if_neg hm', if_neg hm']
+    rw [ite_eq_right hm', ite_eq_right hm']
     rcases hr with h | h | h | h | h | h | h | h | h | h <;>
       simp (disch := omega) only [mrPreN, mrClrN, testBit_setRegN_in, testBit_setRegN_out,
         Nat.zero_testBit, Nat.sub_self]

@@ -93,11 +93,11 @@ theorem lv_word {j fB cB : Nat}
     rw [show cB + 2 ^ j - 1 + 1 * k - (cB + 2 ^ j - 1) = k by omega,
       show fB + 1 * k - fB = k by omega, decide_eq_true hk, Bool.and_true]
     by_cases hb : z.testBit (cB + 2 ^ j - 1)
-    · have hbn : bitN z (cB + 2 ^ j - 1) = 1 := by unfold bitN; rw [if_pos hb]
+    · have hbn : bitN z (cB + 2 ^ j - 1) = 1 := by unfold bitN; rw [ite_eq_left hb]
       rw [hbn, Nat.mul_one, ← Nat.shiftLeft_eq, Nat.testBit_shiftLeft, hb,
         decide_eq_false (by omega : ¬(k ≥ 2 ^ j))]
       simp
-    · have hbn : bitN z (cB + 2 ^ j - 1) = 0 := by unfold bitN; rw [if_neg hb]
+    · have hbn : bitN z (cB + 2 ^ j - 1) = 0 := by unfold bitN; rw [ite_eq_right hb]
       rw [hbn, Nat.mul_zero, pow_zero, Nat.mul_one, testBit_getRegN, decide_eq_true hk]
       simp [hb]
   · by_cases hB : fB + 2 ^ j ≤ q ∧ q < fB + 2 ^ (j + 1)
@@ -110,12 +110,12 @@ theorem lv_word {j fB cB : Nat}
       rw [show cB + 2 ^ j - 1 + 1 * k - (cB + 2 ^ j - 1) = k by omega,
         show fB + 2 ^ j + 1 * k - fB = 2 ^ j + k by omega, decide_eq_true hk, Bool.and_true]
       by_cases hb : z.testBit (cB + 2 ^ j - 1)
-      · have hbn : bitN z (cB + 2 ^ j - 1) = 1 := by unfold bitN; rw [if_pos hb]
+      · have hbn : bitN z (cB + 2 ^ j - 1) = 1 := by unfold bitN; rw [ite_eq_left hb]
         rw [hbn, Nat.mul_one, ← Nat.shiftLeft_eq, Nat.testBit_shiftLeft, hb,
           decide_eq_true (by omega : 2 ^ j + k ≥ 2 ^ j), Nat.add_sub_cancel_left,
           testBit_getRegN, decide_eq_true hk]
         simp
-      · have hbn : bitN z (cB + 2 ^ j - 1) = 0 := by unfold bitN; rw [if_neg hb]
+      · have hbn : bitN z (cB + 2 ^ j - 1) = 0 := by unfold bitN; rw [ite_eq_right hb]
         rw [hbn, Nat.mul_zero, pow_zero, Nat.mul_one, testBit_getRegN,
           decide_eq_false (by omega : ¬(2 ^ j + k < 2 ^ j))]
         simp [hb]

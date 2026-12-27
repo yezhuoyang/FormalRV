@@ -124,7 +124,7 @@ theorem eval_levels (env : Env) (c : Nat) (r : String) :
 theorem levelsN_step {c : Nat} (hc : c = 1 ∨ c = 2) (r : Nat) :
     levelsN c r = 1 + c * (if r = 0 then 0 else levelsN c (r - 1)) := by
   rcases hc with rfl | rfl
-  · simp only [levelsN, if_true]
+  · simp only [levelsN, ite_true]
     split_ifs <;> omega
   · have e : ∀ m, levelsN 2 m = 2 ^ (m + 1) - 1 := fun m ↦ by simp [levelsN]
     rw [e, e]

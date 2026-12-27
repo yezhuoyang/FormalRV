@@ -187,7 +187,7 @@ theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
   simp only [qromSub]
   rw [show f + 12 = f + 11 + 1 from rfl, FormalRV.QParam.elab_ite,
       show (GPred.nonzero (GExpr.lit 0)).eval eenv aenv = false from rfl]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   rw [show f + 11 = f + 10 + 1 from rfl, FormalRV.QParam.elab_forRange]
   have hcell : ∀ k, (elabAt geGadgets aenv (f + 10)
       (("j", (GExpr.lit 0).eval eenv aenv + k) :: eenv)
@@ -207,8 +207,8 @@ theorem qrom_leaf_cost {aenv : ArrEnv} (tb : Nat → Nat)
       simp [GPred.eval, nexpr_eval, hT]
     rw [hp]
     by_cases hb : (tb (tOff + base)).testBit (Wv - 1 - k) = true
-    · rw [if_pos hb]; simp only [hb, if_true]; rfl
-    · rw [if_neg hb]; simp only [hb, Bool.false_eq_true, if_false]; rfl
+    · rw [ite_eq_left hb]; simp only [hb, ite_true]; rfl
+    · rw [ite_eq_right hb]; simp only [hb, Bool.false_eq_true, ite_false]; rfl
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_sum lenv aenv 0
     (fun k => ({ cliff := if (tb (tOff + base)).testBit (Wv - 1 - k) then 1 else 0 } : Cost))
     hcell _) ?_
@@ -244,7 +244,7 @@ theorem qrom_node_cost {aenv : ArrEnv} (h : Nat) (eenv lenv : VarEnv)
     simp [GPred.eval, nexpr_eval, hdv]
   simp only [qromSub]
   rw [show h + 13 = h + 12 + 1 from rfl, FormalRV.QParam.elab_ite, hpred]
-  simp only [if_true]
+  simp only [ite_true]
   refine Eq.trans (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ t := 7, toff := 1 } : Cost)) rfl
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := c1) hc1
       (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq (x := ({ cliff := 1 } : Cost)) rfl

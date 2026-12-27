@@ -96,10 +96,10 @@ theorem Execution.range (env : Environment) (binder : String) (lo hi) (body : Su
   let chunks := fun i ↦ if h : i < count then Classical.choose (steps i h) else []
   have valid (i : Nat) (inside : i < count) :
       Represents (bind env binder (env.eval lo + i)) body (chunks i) := by
-    simpa only [chunks, dif_pos inside] using (Classical.choose_spec (steps i inside)).1
+    simpa only [chunks, dite_eq_left inside] using (Classical.choose_spec (steps i inside)).1
   have transition (i : Nat) (inside : i < count) :
       (states (i + 1)).lookup = (RecordLedger.apply (chunks i) (states i)).lookup := by
-    simpa only [chunks, dif_pos inside] using (Classical.choose_spec (steps i inside)).2
+    simpa only [chunks, dite_eq_left inside] using (Classical.choose_spec (steps i inside)).2
   have accumulated (n : Nat) (within : n ≤ count) :
       (states n).lookup = (RecordLedger.apply (iterations chunks n) (states 0)).lookup := by
     induction n with

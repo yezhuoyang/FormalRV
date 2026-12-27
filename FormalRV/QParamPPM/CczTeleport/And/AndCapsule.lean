@@ -230,7 +230,7 @@ theorem and_channel {J5 J6 : DensityMat dim → DensityMat dim} {WB5 WB6 WJ5 WJ6
   simp only [andJunk]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun o _ ↦ ?_
-  rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
+  rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
   unfold andJunkAt
   congr 1
   rw [andKo, andK_eq W hw.hW, conjBy_smul]

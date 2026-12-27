@@ -189,12 +189,12 @@ theorem unfold_fold {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
     exact setRegN_eq_self (by rw [← this, Nat.zero_mod])
   have xz : x.testBit zP = false := by
     have := congrArg (fun w ↦ Nat.testBit w zP) hxz
-    simp only [testBit_setRegN, if_pos (show zP ≤ zP ∧ zP < zP + 1 by omega), Nat.sub_self,
+    simp only [testBit_setRegN, ite_eq_left (show zP ≤ zP ∧ zP < zP + 1 by omega), Nat.sub_self,
       Nat.zero_testBit] at this
     exact this.symm
   have xa : ∀ q, add ≤ q → q < add + (cm + 2) → x.testBit q = false := fun q h1 h2 ↦ by
     have := congrArg (fun w ↦ Nat.testBit w q) hxa
-    simp only [testBit_setRegN, if_pos (show add ≤ q ∧ q < add + (cm + 2) by omega),
+    simp only [testBit_setRegN, ite_eq_left (show add ≤ q ∧ q < add + (cm + 2) by omega),
       Nat.zero_testBit] at this
     exact this.symm
   unfold unfoldOutN
@@ -204,15 +204,15 @@ theorem unfold_fold {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
   rw [ey]
   simp only [testBit_setRegN]
   by_cases hq1 : zP ≤ q ∧ q < zP + 1
-  · rw [if_pos hq1, Nat.zero_testBit, show q = zP by omega, xz]
-  rw [if_neg hq1]
+  · rw [ite_eq_left hq1, Nat.zero_testBit, show q = zP by omega, xz]
+  rw [ite_eq_right hq1]
   by_cases hq2 : acc ≤ q ∧ q < acc + cm
-  · rw [if_pos hq2, hl, testBit_getRegN, decide_eq_true (show q - acc < cm by omega),
+  · rw [ite_eq_left hq2, hl, testBit_getRegN, decide_eq_true (show q - acc < cm by omega),
       Bool.true_and, show acc + (q - acc) = q by omega]
-  rw [if_neg hq2]
+  rw [ite_eq_right hq2]
   by_cases hq3 : add ≤ q ∧ q < add + (cm + 2)
-  · rw [if_pos hq3, Nat.zero_testBit, xa q hq3.1 hq3.2]
-  rw [if_neg hq3, if_neg hq1, if_neg hq2]
+  · rw [ite_eq_left hq3, Nat.zero_testBit, xa q hq3.1 hq3.2]
+  rw [ite_eq_right hq3, ite_eq_right hq1, ite_eq_right hq2]
 
 end GERunway
 

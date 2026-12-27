@@ -48,7 +48,7 @@ theorem applyNat_relabelGate (σ : Nat → Nat) (hσ : Function.Injective σ) (g
     unfold update
     by_cases h : p = q
     · subst h; simp
-    · rw [if_neg (fun hc => h (hσ hc)), if_neg h]
+    · rw [ite_eq_right (fun hc => h (hσ hc)), ite_eq_right h]
   | CX c t =>
     intro f p
     show update f (σ t) (xor (f (σ t)) (f (σ c))) (σ p)
@@ -56,7 +56,7 @@ theorem applyNat_relabelGate (σ : Nat → Nat) (hσ : Function.Injective σ) (g
     unfold update
     by_cases h : p = t
     · subst h; simp
-    · rw [if_neg (fun hc => h (hσ hc)), if_neg h]
+    · rw [ite_eq_right (fun hc => h (hσ hc)), ite_eq_right h]
   | CCX a b c =>
     intro f p
     show update f (σ c) (xor (f (σ c)) (f (σ a) && f (σ b))) (σ p)
@@ -64,7 +64,7 @@ theorem applyNat_relabelGate (σ : Nat → Nat) (hσ : Function.Injective σ) (g
     unfold update
     by_cases h : p = c
     · subst h; simp
-    · rw [if_neg (fun hc => h (hσ hc)), if_neg h]
+    · rw [ite_eq_right (fun hc => h (hσ hc)), ite_eq_right h]
   | seq g₁ g₂ ih₁ ih₂ =>
     intro f p
     show Gate.applyNat (relabelGate σ g₂) (Gate.applyNat (relabelGate σ g₁) f) (σ p)
@@ -182,7 +182,7 @@ theorem deinterleave_augend (n q i : Nat) (hi : i < n) :
   have h1 : ¬ (q + 2 * i + 1 ≤ q) := by omega
   have h2 : q + 2 * i + 1 < q + 2 * n + 1 := by omega
   have h3 : (q + 2 * i + 1 - q) % 2 = 1 := by omega
-  rw [if_neg h1, if_pos h2, if_pos h3]
+  rw [ite_eq_right h1, ite_eq_left h2, ite_eq_left h3]
   omega
 
 theorem deinterleave_addend (n q i : Nat) (hi : i < n) :
@@ -191,7 +191,7 @@ theorem deinterleave_addend (n q i : Nat) (hi : i < n) :
   have h1 : ¬ (q + 2 * i + 2 ≤ q) := by omega
   have h2 : q + 2 * i + 2 < q + 2 * n + 1 := by omega
   have h3 : ¬ ((q + 2 * i + 2 - q) % 2 = 1) := by omega
-  rw [if_neg h1, if_pos h2, if_neg h3]
+  rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3]
   omega
 
 /-- `reinterleave` is a left inverse of `deinterleave`, hence the latter is

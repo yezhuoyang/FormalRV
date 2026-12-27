@@ -27,7 +27,7 @@ theorem leaf_record_advance (cfg : Placement) (st : Cursor) (r : RotSym)
   split
   · simp_all only [quarterCursor, advance_eval, Nat.mul_one]
   · cases hn : r.neg <;>
-      simp_all only [injection_next_eval, Bool.false_eq_true, if_false, if_true, Nat.reduceMul]
+      simp_all only [injection_next_eval, Bool.false_eq_true, ite_false, ite_true, Nat.reduceMul]
   · simp
 
 theorem record_advance (cfg : Placement) (st : Cursor) (rs : List RotSym)

@@ -51,12 +51,12 @@ theorem rangeValue_at (de : DefEnv) (fuel : Nat) (c : Ctx)
       if l ≤ q ∧ q < h then v.testBit (q - l) else f q := by
   simp only [basisOf, wires_range_q de fuel c lo hi l h hl hh, valN_toN hv]
   by_cases hq : l ≤ q ∧ q < h
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     have hq' : l + 1 * (q - l) = q := by omega
     rw [← hq']
     simpa only [hq'] using writeBits_stride_at l 1 v (by decide) (h - l) f (q - l)
       (by omega)
-  · rw [if_neg hq]
+  · rw [ite_eq_right hq]
     exact writeBits_stride_off l 1 v (h - l) f q (by intro i hi; omega)
 
 #verify_clean rangeValue_at
@@ -123,7 +123,7 @@ theorem fullKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e : 
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
     (.lit 0) (.var "dim") (e z) 0 dim q _ (hE z) (evalF_lit_any _ _ _ _)
-    (valN_var _ _ _ _ _ hd'), if_pos (by omega), Nat.sub_zero]
+    (valN_var _ _ _ _ _ hd'), ite_eq_left (by omega), Nat.sub_zero]
 
 theorem fullKet_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr)
     (hd : c.lookupVar "dim" = (dim : ℂ)) :
@@ -155,8 +155,8 @@ noncomputable def outKet (dim : Nat) (out : Nat → Vec dim) : (Nat → ℂ) →
 theorem outKet_single (dim : Nat) (out : Nat → Vec dim) (z : Nat) (hz : z < 2 ^ dim) :
     outKet dim out (fun w ↦ if w = z then 1 else 0) = out z := by
   show ∑ w ∈ Finset.range (2 ^ dim), (if w = z then (1 : ℂ) else 0) • out w = _
-  rw [Finset.sum_eq_single z (fun w _ hw ↦ by rw [if_neg hw, zero_smul])
-    (fun hz' ↦ absurd (Finset.mem_range.mpr hz) hz'), if_pos rfl, one_smul]
+  rw [Finset.sum_eq_single z (fun w _ hw ↦ by rw [ite_eq_right hw, zero_smul])
+    (fun hz' ↦ absurd (Finset.mem_range.mpr hz) hz'), ite_eq_left rfl, one_smul]
 
 /-- the amplitude-weighted word vector -/
 noncomputable abbrev wordKet (dim : Nat) (e : Nat → Nat) : (Nat → ℂ) →ₗ[ℂ] Vec dim :=
@@ -361,11 +361,11 @@ theorem testBit_setRegN (z base n v q : Nat) :
     unfold setRegN; rw [pow_add]; ring
   rw [hg, Nat.testBit_two_pow_mul_add _ (Nat.mod_lt z (Nat.two_pow_pos base)) q]
   by_cases hq : q < base
-  · rw [if_pos hq, Nat.testBit_mod_two_pow, if_neg (by omega)]; simp [hq]
-  · rw [if_neg hq, Nat.testBit_two_pow_mul_add _ (Nat.mod_lt v (Nat.two_pow_pos n))]
+  · rw [ite_eq_left hq, Nat.testBit_mod_two_pow, ite_eq_right (by omega)]; simp [hq]
+  · rw [ite_eq_right hq, Nat.testBit_two_pow_mul_add _ (Nat.mod_lt v (Nat.two_pow_pos n))]
     by_cases hn : q - base < n
-    · rw [if_pos hn, Nat.testBit_mod_two_pow, if_pos (by omega)]; simp [hn]
-    · rw [if_neg hn, if_neg (by omega), Nat.testBit_shiftRight]
+    · rw [ite_eq_left hn, Nat.testBit_mod_two_pow, ite_eq_left (by omega)]; simp [hn]
+    · rw [ite_eq_right hn, ite_eq_right (by omega), Nat.testBit_shiftRight]
       congr 1; omega
 
 theorem lt_of_bits {dim w : Nat} (h : ∀ q, dim ≤ q → w.testBit q = false) : w < 2 ^ dim := by
@@ -377,7 +377,7 @@ theorem setRegN_lt {dim z base n v : Nat} (hz : z < 2 ^ dim) (hb : base + n ≤ 
     setRegN z base n v < 2 ^ dim := by
   apply lt_of_bits
   intro q hq
-  rw [testBit_setRegN, if_neg (by omega)]
+  rw [testBit_setRegN, ite_eq_right (by omega)]
   exact Nat.testBit_lt_two_pow (hz.trans_le (Nat.pow_le_pow_right (by decide) hq))
 
 theorem testBit_natXor (a b i : Nat) :
@@ -389,14 +389,14 @@ theorem getRegN_setRegN_off {z b n v b' n' : Nat} (h : b' + n' ≤ b ∨ b + n �
   apply Nat.eq_of_testBit_eq; intro j
   simp only [testBit_getRegN, testBit_setRegN]
   by_cases hj : j < n'
-  · rw [if_neg (show ¬(b ≤ b' + j ∧ b' + j < b + n) by omega)]
+  · rw [ite_eq_right (show ¬(b ≤ b' + j ∧ b' + j < b + n) by omega)]
   · simp [hj]
 
 theorem getRegN_setRegN_same (z b n v : Nat) : getRegN (setRegN z b n v) b n = v % 2 ^ n := by
   apply Nat.eq_of_testBit_eq; intro j
   simp only [testBit_getRegN, testBit_setRegN, Nat.testBit_mod_two_pow]
   by_cases hj : j < n
-  · rw [if_pos (show b ≤ b + j ∧ b + j < b + n by omega), Nat.add_sub_cancel_left]
+  · rw [ite_eq_left (show b ≤ b + j ∧ b + j < b + n by omega), Nat.add_sub_cancel_left]
   · simp [hj]
 
 /-! ### Strided registers
@@ -443,7 +443,7 @@ theorem testBit_maskN (m ta ts : Nat) (b : Nat → Nat) (hts : 0 < ts) (hb : ∀
     have hlt : ∀ k, k < m → ta + ts * k < ta + ts * m := fun k hk ↦ by
       have := Nat.mul_lt_mul_of_pos_left hk hts; omega
     by_cases hq : q < ta + ts * m
-    · rw [if_pos hq, ih]
+    · rw [ite_eq_left hq, ih]
       constructor
       · rintro ⟨k, hk, h1, h2⟩; exact ⟨k, by omega, h1, h2⟩
       · rintro ⟨k, hk, h1, h2⟩
@@ -451,7 +451,7 @@ theorem testBit_maskN (m ta ts : Nat) (b : Nat → Nat) (hts : 0 < ts) (hb : ∀
         rcases Nat.lt_succ_iff_lt_or_eq.mp hk with h | h
         · exact h
         · subst h; omega
-    · rw [if_neg hq]
+    · rw [ite_eq_right hq]
       have hbm := hb m
       constructor
       · intro h
@@ -655,8 +655,8 @@ theorem testBit_setRegN_one (x w q : Nat) :
     (setRegN x w 1 0).testBit q = if q = w then false else x.testBit q := by
   rw [testBit_setRegN]
   by_cases h : q = w
-  · subst h; rw [if_pos ⟨le_rfl, by omega⟩, if_pos rfl, Nat.zero_testBit]
-  · rw [if_neg (by omega), if_neg h]
+  · subst h; rw [ite_eq_left ⟨le_rfl, by omega⟩, ite_eq_left rfl, Nat.zero_testBit]
+  · rw [ite_eq_right (by omega), ite_eq_right h]
 
 theorem testBit_clrN : ∀ (rs : List Nat) (x q : Nat),
     (clrN rs x).testBit q = if q ∈ rs then false else x.testBit q
@@ -704,14 +704,14 @@ theorem resetAt_word_pair (dim w : Nat) (hw : w < dim) (x x' : Nat) :
     funext q
     rw [testBit_setRegN_one]
     by_cases hy : y.testBit w
-    · rw [if_pos hy]
+    · rw [ite_eq_left hy]
       by_cases hq : q = w
       · subst hq; simp [update, hy]
       · simp [update, hq]
-    · rw [if_neg hy]
+    · rw [ite_eq_right hy]
       by_cases hq : q = w
-      · subst hq; simp only [if_true]; simpa using hy
-      · rw [if_neg hq]
+      · subst hq; simp only [ite_true]; simpa using hy
+      · rw [ite_eq_right hq]
   show c_eval (writeCell dim w w) (outerOf dim (Nat.testBit x) (Nat.testBit x')) = _
   rw [writeCell_pair_channel dim w w hw hw, hflip x, hflip x']
   rfl
@@ -722,7 +722,7 @@ theorem forgetRest_word_pair (dim : Nat) : ∀ (rs : List Nat), (∀ w ∈ rs, w
       (if ∀ w ∈ rs, x.testBit w = x'.testBit w then (1 : ℂ) else 0) •
         (word dim (clrN rs x) * (word dim (clrN rs x'))ᴴ)
   | [], _, x, x' => by
-    rw [if_pos (fun w hw ↦ absurd hw List.not_mem_nil), one_smul]
+    rw [ite_eq_left (fun w hw ↦ absurd hw List.not_mem_nil), one_smul]
     rfl
   | w :: t, h, x, x' => by
     rw [forgetRest_cons, resetAt_word_pair dim w (h w List.mem_cons_self), forgetRest_smul,
@@ -740,22 +740,22 @@ theorem forgetRest_word_pair (dim : Nat) : ∀ (rs : List Nat), (∀ w ∈ rs, w
             rw [testBit_setRegN_one, testBit_setRegN_one] at this
             by_cases hvw : v = w
             · subst hvw; exact hw
-            · rwa [if_neg hvw, if_neg hvw] at this
+            · rwa [ite_eq_right hvw, ite_eq_right hvw] at this
         · intro ht v hv
           rw [testBit_setRegN_one, testBit_setRegN_one]
           split
           · rfl
           · exact ht v (List.mem_cons_of_mem _ hv)
-      rw [if_pos hw, one_mul]
+      rw [ite_eq_left hw, one_mul]
       by_cases hall : ∀ v ∈ w :: t, x.testBit v = x'.testBit v
-      · rw [if_pos (hiff.mpr hall), if_pos hall]
-      · rw [if_neg (fun h' ↦ hall (hiff.mp h')), if_neg hall]
-    · rw [if_neg hw, zero_mul, if_neg (fun h' ↦ hw (h' w List.mem_cons_self))]
+      · rw [ite_eq_left (hiff.mpr hall), ite_eq_left hall]
+      · rw [ite_eq_right (fun h' ↦ hall (hiff.mp h')), ite_eq_right hall]
+    · rw [ite_eq_right hw, zero_mul, ite_eq_right (fun h' ↦ hw (h' w List.mem_cons_self))]
 
 theorem forgetRest_word_pair_clean (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs, w < dim)
     {x x' : Nat} (hx : ∀ w ∈ rs, x.testBit w = false) (hx' : ∀ w ∈ rs, x'.testBit w = false) :
     forgetRest dim rs (word dim x * (word dim x')ᴴ) = word dim x * (word dim x')ᴴ := by
-  rw [forgetRest_word_pair dim rs hrs, if_pos (fun w hw ↦ by rw [hx w hw, hx' w hw]), one_smul,
+  rw [forgetRest_word_pair dim rs hrs, ite_eq_left (fun w hw ↦ by rw [hx w hw, hx' w hw]), one_smul,
     clrN_eq_self rs hx, clrN_eq_self rs hx']
 
 /-! ### Order of forgetting -/
@@ -797,7 +797,7 @@ theorem word_inner (dim : Nat) {x y : Nat} (hx : x < 2 ^ dim) (hy : y < 2 ^ dim)
     (word dim x)ᴴ * word dim y = if x = y then 1 else 0 := by
   by_cases h : x = y
   · subst h
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     ext i j
     fin_cases i; fin_cases j
     rw [Matrix.mul_apply, Finset.sum_eq_single
@@ -807,7 +807,7 @@ theorem word_inner (dim : Nat) {x y : Nat} (hx : x < 2 ^ dim) (hy : y < 2 ^ dim)
       have : b.val ≠ funbool_to_nat dim (Nat.testBit x) := fun h' ↦ hb (Fin.ext h')
       simp [word, Matrix.conjTranspose_apply, f_to_vec_apply, this]
     · intro h'; exact absurd (Finset.mem_univ _) h'
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     obtain ⟨q, hq, hb⟩ := word_testBit_ne hx hy h
     have hidx : funbool_to_nat dim (Nat.testBit x) ≠ funbool_to_nat dim (Nat.testBit y) := by
       intro he
@@ -847,8 +847,8 @@ theorem setProj_word (dim : Nat) (adm : Nat → Prop) {y : Nat} (hy : y < 2 ^ di
     · rw [Matrix.mul_zero]
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq']
   by_cases h : adm y
-  · rw [if_pos (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hy, h⟩), if_pos h, one_smul]
-  · rw [if_neg (fun hm ↦ h (Finset.mem_filter.mp hm).2), if_neg h, zero_smul]
+  · rw [ite_eq_left (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hy, h⟩), ite_eq_left h, one_smul]
+  · rw [ite_eq_right (fun hm ↦ h (Finset.mem_filter.mp hm).2), ite_eq_right h, zero_smul]
 
 open Classical in
 theorem setProj_f (dim : Nat) (adm : Nat → Prop) (f : Nat → Bool) :
@@ -899,7 +899,7 @@ theorem SetFrame.clrN_adm {adm : Nat → Prop} : ∀ (B : List Nat), (∀ w ∈ 
   | w :: t, h, x, hx => by
     show adm (clrN t (setRegN x w 1 0))
     apply SetFrame.clrN_adm t (fun v hv ↦ h v (List.mem_cons_of_mem _ hv))
-    exact (h w List.mem_cons_self x _ (fun q hq ↦ by rw [testBit_setRegN_one, if_neg hq])).mp hx
+    exact (h w List.mem_cons_self x _ (fun q hq ↦ by rw [testBit_setRegN_one, ite_eq_right hq])).mp hx
 
 theorem setProj_X_comm (dim : Nat) (adm : Nat → Prop) {w : Nat} (hw : w < dim)
     (hs : SetFrame adm w) :
@@ -914,8 +914,8 @@ theorem setProj_X_comm (dim : Nat) (adm : Nat → Prop) {w : Nat} (hw : w < dim)
       · rw [testBit_bitWord _ dim q hqd, testBit_bitWord _ dim q hqd, update_neq _ _ _ _ hq]
       · rw [testBit_bitWord_high _ dim q (by omega), testBit_bitWord_high _ dim q (by omega)])
   by_cases h : adm (bitWord f dim)
-  · rw [if_pos (hiff.mpr h), if_pos h]
-  · rw [if_neg (fun h' ↦ h (hiff.mp h')), if_neg h]
+  · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
+  · rw [ite_eq_right (fun h' ↦ h (hiff.mp h')), ite_eq_right h]
 
 theorem c_eval_resetAt_shape' (dim w : Nat) (ρ : DensityMat dim) :
     c_eval (resetAt dim w) ρ
@@ -1080,8 +1080,8 @@ theorem MargAction.forget_pair {dim : Nat} {C : BaseCom dim} {inp g : Nat → Na
   by_cases hall : ∀ w ∈ B, x.testBit w = x'.testBit w
   · have hg' : ∀ w ∈ B, (g x).testBit w = (g x').testBit w := fun w hw ↦ by
       rw [hgB x hx ha w hw, hgB x' hx' ha' w hw]; exact hall w hw
-    rw [if_pos hall, if_pos hg']
-  · rw [if_neg hall, if_neg (fun h' ↦ hall (fun w hw ↦ by
+    rw [ite_eq_left hall, ite_eq_left hg']
+  · rw [ite_eq_right hall, ite_eq_right (fun h' ↦ hall (fun w hw ↦ by
       rw [← hgB x hx ha w hw, ← hgB x' hx' ha' w hw]; exact h' w hw))]
 
 open Classical in
@@ -1109,8 +1109,8 @@ theorem MargAction.forget_comm {dim : Nat} {C : BaseCom dim} {inp g : Nat → Na
   · have h0 : (if adm (bitWord (labelOf dim i) dim) then (1 : ℂ) else 0) *
         star (if adm (bitWord (labelOf dim j) dim) then (1 : ℂ) else 0) = 0 := by
       rcases not_and_or.mp hij with h | h
-      · rw [if_neg h, zero_mul]
-      · rw [if_neg h, star_zero, mul_zero]
+      · rw [ite_eq_right h, zero_mul]
+      · rw [ite_eq_right h, star_zero, mul_zero]
     rw [h0, mul_zero, zero_smul, zero_smul]
 
 /-! ### Parsed measuring columns -/

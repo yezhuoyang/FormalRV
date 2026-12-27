@@ -74,12 +74,12 @@ theorem ctEps_le_depth (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthes
       unfold mode at hm
       rw [he] at hm
       intro h3
-      simp only [h3, if_true] at hm
+      simp only [h3, ite_true] at hm
       split at hm <;> simp at hm
     have h32 := cert_range hc
     simp only
     unfold ctDepthEps
-    rw [if_neg h3, if_pos h32]
+    rw [ite_eq_right h3, ite_eq_left h32]
     have hw : certEps e q.neg = w.eps := by simp [certEps, hc]
     have hle : w.eps ≤ max (certEps e false) (certEps e true) := by
       cases hq : q.neg
@@ -93,7 +93,7 @@ theorem ctEps_le_depth (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthes
       exact cert_some e q.neg (by omega) (by omega) hc
     simp only
     unfold ctDepthEps
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     have ht := truncEps_le_sharp ae q
     rw [he] at ht
     simpa only [FormalRV.Symbolic.NExpr.eval] using ht

@@ -80,14 +80,14 @@ theorem emQN_bit {xw rb cb n z q : Nat} (her : xw + n ≤ rb) (hrc : rb + n ≤ 
   unfold emQN
   rw [testBit_setRegN, testBit_setRegN, testBit_setRegN, testBit_getRegN, testBit_getRegN]
   by_cases h1 : cb ≤ q ∧ q < cb + n
-  · rw [if_pos h1, if_pos h1]; simp [show q - cb < n by omega]
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1]; simp [show q - cb < n by omega]
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h2 : rb ≤ q ∧ q < rb + n
-    · rw [if_pos h2, if_pos h2]; simp [show q - rb < n by omega]
-    · rw [if_neg h2, if_neg h2]
+    · rw [ite_eq_left h2, ite_eq_left h2]; simp [show q - rb < n by omega]
+    · rw [ite_eq_right h2, ite_eq_right h2]
       by_cases h3 : xw ≤ q ∧ q < xw + n
-      · rw [if_pos h3, if_pos h3]; simp
-      · rw [if_neg h3, if_neg h3]
+      · rw [ite_eq_left h3, ite_eq_left h3]; simp
+      · rw [ite_eq_right h3, ite_eq_right h3]
 
 theorem emPN_lt {dim rb cb n z : Nat} (hz : z < 2 ^ dim) (hr : rb + n ≤ dim)
     (hc : cb + n ≤ dim) : emPN rb cb n z < 2 ^ dim :=
@@ -113,9 +113,9 @@ theorem em_action {dim wE xw rb nM cb : Nat} (G : EMGeom dim wE xw rb nM cb) (z 
   have hbands := FormalRV.QParamSpec.BasisMeasBasis.emFold_bands xw cb rb n (getRegN z xw n)
     (Nat.testBit p) (fun a b ha hb ↦ by omega) (fun a b ha hb ↦ by omega)
     (fun a b ha hb ↦ by omega)
-    (fun i hi ↦ by rw [hpb, if_neg (by omega), if_neg (by omega), testBit_getRegN]; simp [hi])
-    (fun i hi ↦ by rw [hpb, if_neg (by omega), if_pos (by omega)])
-    (fun i hi ↦ by rw [hpb, if_pos (by omega)]) n le_rfl
+    (fun i hi ↦ by rw [hpb, ite_eq_right (by omega), ite_eq_right (by omega), testBit_getRegN]; simp [hi])
+    (fun i hi ↦ by rw [hpb, ite_eq_right (by omega), ite_eq_left (by omega)])
+    (fun i hi ↦ by rw [hpb, ite_eq_left (by omega)]) n le_rfl
   have h := FormalRV.QParamSpec.BasisMeasBasis.emLoop_basis dim xw cb rb n (fun k hk ↦ by omega)
     (fun k hk ↦ by omega) (fun k hk ↦ by omega) (fun k hk ↦ by omega) (Nat.testBit p)
   change c_eval _ (f_to_vec dim (Nat.testBit p) * (f_to_vec dim (Nat.testBit p))ᴴ) = _
@@ -130,19 +130,19 @@ theorem em_action {dim wE xw rb nM cb : Nat} (G : EMGeom dim wE xw rb nM cb) (z 
   rw [emQN_bit her hrc]
   by_cases h1 : cb ≤ q ∧ q < cb + n
   · obtain ⟨i, rfl⟩ : ∃ i, q = cb + i := ⟨q - cb, by omega⟩
-    rw [(hbands i (by omega)).2.2, if_pos (by omega), if_pos h1, testBit_getRegN]
+    rw [(hbands i (by omega)).2.2, ite_eq_left (by omega), ite_eq_left h1, testBit_getRegN]
     simp [show i < n by omega]
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : rb ≤ q ∧ q < rb + n
     · obtain ⟨i, rfl⟩ : ∃ i, q = rb + i := ⟨q - rb, by omega⟩
-      rw [(hbands i (by omega)).2.1, if_pos (by omega), if_pos h2, testBit_getRegN]
+      rw [(hbands i (by omega)).2.1, ite_eq_left (by omega), ite_eq_left h2, testBit_getRegN]
       simp [show i < n by omega]
-    · rw [if_neg h2]
+    · rw [ite_eq_right h2]
       by_cases h3 : xw ≤ q ∧ q < xw + n
       · obtain ⟨i, rfl⟩ : ∃ i, q = xw + i := ⟨q - xw, by omega⟩
-        rw [(hbands i (by omega)).1, if_pos (by omega), if_pos h3]
-      · rw [if_neg h3, FormalRV.QParamSpec.BasisMeasBasis.emFold_off xw cb rb n _ q
-          (fun k hk ↦ ⟨by omega, by omega, by omega⟩) n le_rfl, hpb, if_neg h1, if_neg h2]
+        rw [(hbands i (by omega)).1, ite_eq_left (by omega), ite_eq_left h3]
+      · rw [ite_eq_right h3, FormalRV.QParamSpec.BasisMeasBasis.emFold_off xw cb rb n _ q
+          (fun k hk ↦ ⟨by omega, by omega, by omega⟩) n le_rfl, hpb, ite_eq_right h1, ite_eq_right h2]
 
 /-! ### GE2021's `gExpAllMeasure` row -/
 

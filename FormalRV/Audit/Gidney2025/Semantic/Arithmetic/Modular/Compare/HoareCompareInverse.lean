@@ -234,8 +234,8 @@ theorem forward_prefix_succ (off n m : Nat) (hn : 2 ≤ n) (hm : m < n)
     simp [forwardPrefix, hlast, cellForward, forwardAt, hj,
       show n - 1 = m by omega]
   · have hk : n - 1 - m ≠ 0 := by omega
-    simp only [forwardPrefix, if_pos (show m + 1 < n by omega), cellForward,
-      if_neg hk, hi, propAt, applyNat_ascGate_succ]
+    simp only [forwardPrefix, ite_eq_left (show m + 1 < n by omega), cellForward,
+      ite_eq_right hk, hi, propAt, applyNat_ascGate_succ]
 
 /-- At every descending step the data is exactly the remaining forward prefix.
 Released record wires form the existing independent mixture, including off-diagonal data pairs. -/
@@ -279,7 +279,7 @@ theorem prefix_inverse_pair (dim off n cb m : Nat) (hn : 2 ≤ n) (hm : m ≤ n)
             (1 / 2 : ℂ) ^ m • mix dim (releaseRecords n cb m)
               (outerOf dim (update f r v) (update g r v)) := by
         rw [← prop_update off m f r v hpr, ← prop_update off m g r v hpr]
-        have hprefix : forwardPrefix off n m = propAt off m := if_pos hmn
+        have hprefix : forwardPrefix off n m = propAt off m := ite_eq_left hmn
         rw [← hprefix]
         apply ih (by omega)
         · intro i hi
@@ -326,7 +326,7 @@ theorem forward_inverse_pair (dim off n cb : Nat) (hn : 2 ≤ n)
       (outerOf dim (Gate.applyNat (forwardAt off (n - 2)) f)
         (Gate.applyNat (forwardAt off (n - 2)) g)) =
       (1 / 2 : ℂ) ^ n • mix dim (releaseRecords n cb n) (outerOf dim f g) := by
-  simpa only [forwardPrefix, lt_self_iff_false, if_false] using
+  simpa only [forwardPrefix, lt_self_iff_false, ite_false] using
     prefix_inverse_pair dim off n cb n hn le_rfl hcb hd f g hfq hgq
       (fun i hi ↦ hfr _ (by omega)) (fun i hi ↦ hgr _ (by omega))
 

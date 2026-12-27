@@ -98,14 +98,14 @@ theorem trace_outerOf_delta (dim : Nat) (f g : Nat → Bool) :
     Matrix.trace (outerOf dim f g)
       = if funbool_to_nat dim f = funbool_to_nat dim g then 1 else 0 := by
   by_cases h : funbool_to_nat dim f = funbool_to_nat dim g
-  · rw [if_pos h, trace_outerOf]
+  · rw [ite_eq_left h, trace_outerOf]
     have hfg : f_to_vec dim f = f_to_vec dim g := by
       show basis_vector (2 ^ dim) (funbool_to_nat dim f)
           = basis_vector (2 ^ dim) (funbool_to_nat dim g)
       rw [h]
     rw [hfg, f_to_vec_unit]
     simp
-  · rw [if_neg h, trace_outerOf_of_ne dim f g h]
+  · rw [ite_eq_right h, trace_outerOf_of_ne dim f g h]
 
 /-! ## §2b. Step 2 — the Born weights are the amplitudes squared -/
 
@@ -128,11 +128,11 @@ theorem trace_superOf (dim : Nat) {ι : Type} [DecidableEq ι] (S : Finset ι) (
   refine Finset.sum_congr rfl (fun x hx => ?_)
   rw [Matrix.trace_sum]
   rw [Finset.sum_eq_single x]
-  · rw [Matrix.trace_smul, trace_outerOf_delta, if_pos rfl]
+  · rw [Matrix.trace_smul, trace_outerOf_delta, ite_eq_left rfl]
     simp
   · intro y hy hne
     rw [Matrix.trace_smul, trace_outerOf_delta,
-      if_neg (fun hc => hinj x hx y hy (fun hxy => hne (hxy ▸ rfl)) hc)]
+      ite_eq_right (fun hc => hinj x hx y hy (fun hxy => hne (hxy ▸ rfl)) hc)]
     simp
   · intro hx'; exact absurd hx hx'
 

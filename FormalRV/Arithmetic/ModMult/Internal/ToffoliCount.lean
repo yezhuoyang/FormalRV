@@ -134,7 +134,7 @@ theorem tcount_sqir_style_controlledModAddConst_gate_eq
     (bits q N c ci f : Nat) (hc : c ≠ 0) :
     tcount (sqir_style_controlledModAddConst_gate bits q N c ci f) = 56 * bits := by
   unfold sqir_style_controlledModAddConst_gate
-  rw [if_neg hc, tcount_sqir_style_controlledModAddConst_candidate]
+  rw [ite_eq_right hc, tcount_sqir_style_controlledModAddConst_candidate]
 
 theorem tcount_sqir_modmult_step_gate_eq
     (bits N a j : Nat) (h : (a * 2 ^ j) % N ≠ 0) :

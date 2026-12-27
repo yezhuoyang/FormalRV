@@ -34,7 +34,7 @@ theorem state_spectator (v : String → Nat) (a y q : Nat) (hq : q ∉ owned v t
       (∀ j < v "W", q ≠ v "posBase" + v "posStride" * j) ∧
       (∀ j < 2 ^ v "a", q ≠ v "ppBase" + j) ∧
       (∀ j < records v, q ≠ v "cb" + j) := by
-    simpa only [owned, if_true, List.mem_append, strideWires, List.mem_map,
+    simpa only [owned, ite_true, List.mem_append, strideWires, List.mem_map,
       List.mem_range, Nat.one_mul, not_or, not_exists, not_and, ne_eq, eq_comm,
       and_assoc] using hq
   exact state_off v a y q hs.2.1 hs.1

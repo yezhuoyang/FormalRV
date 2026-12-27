@@ -112,12 +112,12 @@ theorem quarter (r : RotSym) (he : r.exp.eval env aenv = 2)
   rw [ideal_quarter aenv dim env cfg.ancBase cfg.dataOff r he hq hd hv]
   cases hn : r.neg with
   | false =>
-    simp only [signedQuarter, hn, Bool.false_eq_true, if_false, quarterCom_eq]
+    simp only [signedQuarter, hn, Bool.false_eq_true, ite_false, quarterCom_eq]
     exact quarterCommand_channel dim A M rr r₀ r₁ P hres hPd hPv
       (hS A (by simp)) (hS M (by simp)) (hS rr (by simp))
       (hS r₀ (by simp)) (hS r₁ (by simp)) F hF ρ hρ
   | true =>
-    simp only [signedQuarter, hn, if_true, quarterCom_eq, c_eval_useq]
+    simp only [signedQuarter, hn, ite_true, quarterCom_eq, c_eval_useq]
     rw [hF, quarterCommand_reduced dim A M rr r₀ r₁ P hres hPd hPv
       (hS A (by simp)) (hS M (by simp)) (hS r₀ (by simp)) (hS r₁ (by simp)) F hF ρ
       (hρ M (by simp))]

@@ -359,7 +359,7 @@ theorem addback_helper (v : String → Nat) (h : Layout v) (f : Nat → Bool) (r
   have hpow := Nat.lt_two_pow_self (n := 2 * v "w3")
   have hrel : v "cb" ≤ release v := by unfold release; omega
   simp only [label, HoareConstAddCoherent.labIn]
-  rw [if_neg (by omega), if_pos ⟨by omega, by omega⟩,
+  rw [ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
     show v "helpBase" + (3 * k + j) - v "helpBase" = 3 * k + j by omega,
     show (3 * k + j) % 3 = j by omega, show (3 * k + j) / 3 = k by omega]
 
@@ -836,7 +836,7 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
       apply satCells_smul
       by_cases hmF : ewWord (v "addrBase") (2 * v "w3") (Fl x) = m.val
       · by_cases hmG : ewWord (v "addrBase") (2 * v "w3") (Gl x) = m.val
-        · rw [if_pos ⟨hmF, hmG⟩, one_smul]
+        · rw [ite_eq_left ⟨hmF, hmG⟩, one_smul]
           have cellsOf (u : Nat → Bool) (hu : ReadoutAdm v tbl u)
               (hm : ewWord (v "addrBase") (2 * v "w3") u = m.val) : ∀ p ∈ L m, u p.1 = p.2 := by
             intro p hp'
@@ -848,9 +848,9 @@ theorem supported_readout (v : String → Nat) (h : Layout v) (tbl : Nat → Nat
               rw [hm] at this
               exact this
           exact satCells_outerOf (L m) (hL m) _ _ (cellsOf _ hF hmF) (cellsOf _ hG hmG)
-        · rw [if_neg (fun hc ↦ hmG hc.2), zero_smul]
+        · rw [ite_eq_right (fun hc ↦ hmG hc.2), zero_smul]
           simp only [satCells, Matrix.mul_zero, Matrix.zero_mul]
-      · rw [if_neg (fun hc ↦ hmF hc.1), zero_smul]
+      · rw [ite_eq_right (fun hc ↦ hmF hc.1), zero_smul]
         simp only [satCells, Matrix.mul_zero, Matrix.zero_mul])
     i j hij
   have conv (z : Fin (2 ^ v "dim"))
@@ -951,13 +951,13 @@ theorem flag_marginal
   unfold s14Weight
   by_cases hag : s14g v x.1 x.2.1 x.2.2.1 q0 = s14g v x.1 x.2.1 x.2.2.2 q0
   · simp only [q0] at hag
-    simp only [q0, hag, if_true]
+    simp only [q0, hag, ite_true]
     rfl
   · have hz : c_eval (resetChain (v "dim") rs) (0 : DensityMat (v "dim")) = 0 := by
       simpa using forgetRest_smul (v "dim") rs 0
         (0 : DensityMat (v "dim"))
     simp only [q0] at hag
-    simp only [q0, hag, if_false, zero_smul, hz, smul_zero]
+    simp only [q0, hag, ite_false, zero_smul, hz, smul_zero]
 
 include h hv ht hpp hrec hin lookupRow subRow hcAB hrAB callees in
 /-- The actual reverse step through the selected reading of its conditional arm, up to the

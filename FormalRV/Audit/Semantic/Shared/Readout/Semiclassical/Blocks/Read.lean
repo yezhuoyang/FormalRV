@@ -57,7 +57,7 @@ theorem blkWord_bit (xw wE R0 nE a r z q : Nat) :
   unfold blkWord
   rw [qpeWord_bit]
   have h0 : ¬ (0 ≤ q ∧ q < 0 + 0) := by omega
-  simp only [if_neg h0]
+  simp only [ite_eq_right h0]
 
 /-- The amplitudes folded onto the words with clear exponent wires and records. -/
 noncomputable def blkFold (dim xw wE R0 nE : Nat) (u : Nat → ℂ) (c : Nat) : ℂ :=
@@ -112,7 +112,7 @@ theorem blk_branch_read (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (r v : N
     FormalRV.QParamSpec.BasisBandFibreProbability.bandReadsProb_eq_fibre_sum dim _ v
       (Finset.range (2 ^ dim)) _ _ (fun _ ↦ r) (fun z ↦ blkWord xw wE R0 nE 0 0 z) (2 ^ dim) hws
       (fun z _ ↦ band_holds_iff R0 nE r v _ (fun j hj ↦ by
-        rw [blkWord_bit, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]) hr hv)
+        rw [blkWord_bit, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]) hr hv)
       (fun a ha b hb ↦ by
         rw [word_label_iff (hlt a ha r) (hlt b hb r)]
         constructor
@@ -135,10 +135,10 @@ theorem blk_branch_read (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (r v : N
       unfold blkFold
       refine Finset.sum_congr rfl fun z _ ↦ ?_
       split_ifs <;> simp
-    rw [if_pos hrv, Finset.filter_true_of_mem (fun _ _ ↦ hrv)]
+    rw [ite_eq_left hrv, Finset.filter_true_of_mem (fun _ _ ↦ hrv)]
     refine Finset.sum_congr rfl fun c _ ↦ ?_
     rw [hin c.val]
-  · rw [if_neg hrv, Finset.filter_false_of_mem (fun _ _ ↦ hrv)]
+  · rw [ite_eq_right hrv, Finset.filter_false_of_mem (fun _ _ ↦ hrv)]
     simp
 
 /-- **The records after a sum of record branches** read `v` with the folded amplitudes of the
@@ -156,7 +156,7 @@ theorem blk_read_prob (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (v : Nat) 
   rw [bandReadsProb_sum,
     Finset.sum_congr rfl (fun r hr ↦
       blk_branch_read hx hfit r v (Finset.mem_range.mp hr) hv (A J r)),
-    Finset.sum_ite_eq' (Finset.range (2 ^ nE)) v, if_pos (Finset.mem_range.mpr hv)]
+    Finset.sum_ite_eq' (Finset.range (2 ^ nE)) v, ite_eq_left (Finset.mem_range.mpr hv)]
 
 /-- **The readout's distribution.**  After the `n` windows, whatever their commands do on the work
 registers, the records read `v` with the probability of the outcome `v` of the transform with

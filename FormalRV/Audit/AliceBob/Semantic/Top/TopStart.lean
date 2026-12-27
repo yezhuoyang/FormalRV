@@ -151,12 +151,12 @@ theorem ab_start_inv : StartInv T u C := by
       rw [hdim, uA_ne u "m" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
-            rw [hamp, α1, if_neg (by rw [Nat.add_mul_mod_self_left,
+            rw [hamp, α1, ite_eq_right (by rw [Nat.add_mul_mod_self_left,
               Nat.mod_eq_of_lt (Finset.mem_range.mp hz)]; exact hne), zero_smul])),
         Finset.smul_sum]
       refine Finset.sum_congr rfl (fun y _ ↦ ?_)
       dsimp only
-      rw [hamp, α1, if_pos (by simp), labA_L2' u hed hda]
+      rw [hamp, α1, ite_eq_left (by simp), labA_L2' u hed hda]
     rw [hv]
   have hin_names := famIn_names_of_lay _ hF2 cα (uA u) hwα L p4 p10 p13
   rw [hdim] at hin_names
@@ -208,11 +208,11 @@ theorem ab_start_inv : StartInv T u C := by
       rw [hdim, uA_ne u "m" (by decide), uA_ne u "maskBits" (by decide), Finset.sum_product,
         Finset.sum_eq_single_of_mem 0 (Finset.mem_range.mpr (Nat.two_pow_pos _))
           (fun z hz hne ↦ Finset.sum_eq_zero (fun y _ ↦ by
-            rw [hamp, α1, if_neg (by rw [Nat.add_mul_mod_self_left,
+            rw [hamp, α1, ite_eq_right (by rw [Nat.add_mul_mod_self_left,
               Nat.mod_eq_of_lt (Finset.mem_range.mp hz)]; exact hne), zero_div, zero_smul]))]
       refine Finset.sum_congr rfl (fun y _ ↦ ?_)
       dsimp only
-      rw [hamp, α1, if_pos (by simp), labA_L2' u hed hda, uA_ne u "P" (by decide),
+      rw [hamp, α1, ite_eq_left (by simp), labA_L2' u hed hda, uA_ne u "P" (by decide),
         uA_ne u "trunc" (by decide)]
       rfl
     rw [hv]

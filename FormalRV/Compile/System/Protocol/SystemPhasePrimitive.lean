@@ -76,7 +76,7 @@ theorem controlledRots_denote (width c t : Nat) (kind : PKind) (hct : c ≠ t)
       (by simp [PauliProduct.width]; omega)
       (commF_singles_disjoint c t .z kind (fun h ↦ hct h.symm))
   simp only [controlledRots, seqDenote, Rot.denote, Rot.theta, RAngle.val,
-    Bool.false_eq_true, if_false, if_true, Matrix.one_mul]
+    Bool.false_eq_true, ite_false, ite_true, Matrix.one_mul]
   rw [axisMat_mk2_split width c t .z kind hct]
   exact rot_controlled_pauli (axisMat_mul_self width _) (axisMat_mul_self width _) hcomm
 
@@ -119,7 +119,7 @@ theorem controlledMatrix_high (n q : Nat) (kind : PKind) (hq : q < n) :
 theorem phaseMatrix_eq_axis (width c : Nat) :
     phaseMatrix width c = axisMat width [⟨c, .z⟩] := by
   simp only [phaseMatrix, phaseRots, seqDenote, Rot.denote, Rot.theta, RAngle.val,
-    Bool.false_eq_true, if_false, Matrix.one_mul, rotOf_pi_div_two, smul_smul]
+    Bool.false_eq_true, ite_false, Matrix.one_mul, rotOf_pi_div_two, smul_smul]
   simp
 
 theorem phaseMatrix_high (n : Nat) :

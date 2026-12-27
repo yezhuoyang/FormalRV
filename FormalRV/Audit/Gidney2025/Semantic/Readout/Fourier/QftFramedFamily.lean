@@ -54,11 +54,11 @@ theorem testBit_mod_low (s u j : Nat) (hj : j < u) : (s % 2 ^ u).testBit j = s.t
 
 theorem testBit_key_low (m u k' j : Nat) (hm : m < 2 ^ u) (hj : j < u) :
     (m + 2 ^ u * k').testBit j = m.testBit j := by
-  rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ hm, if_pos hj]
+  rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ hm, ite_eq_left hj]
 
 theorem testBit_key_top (m u k' : Nat) (hm : m < 2 ^ u) :
     (m + 2 ^ u * k').testBit u = k'.testBit 0 := by
-  rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ hm, if_neg (lt_irrefl u), Nat.sub_self]
+  rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ hm, ite_eq_right (lt_irrefl u), Nat.sub_self]
 
 /-- the next bit of a word, as its residue modulo the next power -/
 theorem mod_succ (s u : Nat) :
@@ -115,7 +115,7 @@ theorem reindex_core (Q : Inst) (u m s x z : Nat) (A : ℂ) :
       ∑ k ∈ Finset.range (2 ^ Q.g), (if s % 2 ^ u = m then A * preAmp (Qr Q s) u x k else 0) •
         f_to_vec Q.dim (labZ (Qr Q m) z u u x k) := by
   by_cases hsm : s % 2 ^ u = m
-  · simp only [if_pos hsm]
+  · simp only [ite_eq_left hsm]
     rw [kickWord_congr Q s m u x hsm]
     have e := shift_sum (Qr Q s) (-(P (Qr Q s) u x : ℤ)) (kickWord (Qr Q s) u x)
       (A * nrm (Qr Q s) u) (fun k ↦ f_to_vec Q.dim (labZ (Qr Q m) z u u x k))
@@ -129,7 +129,7 @@ theorem reindex_core (Q : Inst) (u m s x z : Nat) (A : ℂ) :
       intro k; unfold preAmp amp; ring
     simp only [hl, hr]
     exact e
-  · simp only [if_neg hsm, zero_smul]
+  · simp only [ite_eq_right hsm, zero_smul]
 
 /-! ### The combination at a stage -/
 
@@ -165,7 +165,7 @@ theorem scal (c : ℂ) (b : Bool) (k' : Nat) (hk : k' < 2) :
         ((if b then (-1 : ℂ) else 1) * c) * (om k' 1 / ((Real.sqrt 2 : ℝ) : ℂ)) =
       if (if b then 1 else 0) = k' then ((Real.sqrt 2 : ℝ) : ℂ) * c else 0 := by
   interval_cases k' <;> cases b <;>
-    simp only [om_zero, om_one_zero, om_one_one, Bool.false_eq_true, if_false, if_true,
+    simp only [om_zero, om_one_zero, om_one_one, Bool.false_eq_true, ite_false, ite_true,
       one_mul, neg_mul, one_ne_zero, zero_ne_one] <;>
     first | ring1 | (rw [← sq2_comb c]; try ring1)
 
@@ -213,16 +213,16 @@ theorem hcomb_core (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (s : Nat)
     exact e
   have hL0 := hL false
   have hL1 := hL true
-  simp only [Bool.false_eq_true, if_false, if_true, zero_add] at hL0 hL1
+  simp only [Bool.false_eq_true, ite_false, ite_true, zero_add] at hL0 hL1
   have hb0 := bit_labZ Q G u hu m z x k hmw hx false
   have hb1 := bit_labZ Q G u hu m z x k hmw hx true
-  simp only [Bool.false_eq_true, if_false, if_true, zero_add] at hb0 hb1
+  simp only [Bool.false_eq_true, ite_false, ite_true, zero_add] at hb0 hb1
   rw [hL0, hL1, ← add_smul]
   congr 1
   unfold sφ
   rw [hb0, hb1]
   by_cases hsm : s % 2 ^ u = m
-  · rw [if_pos hsm, if_pos hsm]
+  · rw [ite_eq_left hsm, ite_eq_left hsm]
     obtain ⟨h1, h2⟩ := amp_split (Qr Q s) (geo_r Q G s hs) u hu x hx k
     have h2' : preAmp (Qr Q s) u (2 ^ (Q.w - 1 - u) + x) k =
         (if s.testBit u then (-1 : ℂ) else 1) * amp (Qr Q s) u x k := h2
@@ -230,13 +230,13 @@ theorem hcomb_core (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (s : Nat)
     have e := scal (A * amp (Qr Q s) u x k) (s.testBit u) k' hk'
     have ek := key_eq_iff m u (if s.testBit u then 1 else 0) k'
     by_cases hc : (if s.testBit u then 1 else 0) = k'
-    · rw [if_pos (ek.mpr hc)]
-      rw [if_pos hc] at e
+    · rw [ite_eq_left (ek.mpr hc)]
+      rw [ite_eq_left hc] at e
       linear_combination e
-    · rw [if_neg (fun h ↦ hc (ek.mp h))]
-      rw [if_neg hc] at e
+    · rw [ite_eq_right (fun h ↦ hc (ek.mp h))]
+      rw [ite_eq_right hc] at e
       linear_combination e
-  · rw [if_neg hsm, if_neg hsm]
+  · rw [ite_eq_right hsm, ite_eq_right hsm]
     have hne : s % 2 ^ (u + 1) ≠ m + 2 ^ u * k' := by
       intro h
       apply hsm
@@ -245,7 +245,7 @@ theorem hcomb_core (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (s : Nat)
       have h2 : (m + 2 ^ u * k') % 2 ^ u = m := by
         rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hm]
       rw [← h1, h, h2]
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
     ring
 
 #verify_clean reindex_core

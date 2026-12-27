@@ -61,20 +61,20 @@ theorem erCell_basis (dim q c : Nat) (hq : q < dim) (hc : c < dim) (f : BasisFn)
   rw [c_eval_meas_pure dim q hq _ _ f]
   unfold erAct
   by_cases hfq : f q = true
-  · rw [if_pos hfq]
-    simp only [hfq, if_true]
+  · rw [ite_eq_left hfq]
+    simp only [hfq, ite_true]
     rw [c_eval_x_pure dim c hc f, c_eval_meas_pure dim c hc _ _ _]
     by_cases h1 : (update f c (!f c)) c = true
-    · rw [if_pos h1, if_pos h1, c_eval_x_pure dim q hq _]
-    · rw [if_neg h1, if_neg h1]; rfl
+    · rw [ite_eq_left h1, ite_eq_left h1, c_eval_x_pure dim q hq _]
+    · rw [ite_eq_right h1, ite_eq_right h1]; rfl
   · simp only [Bool.not_eq_true] at hfq
-    rw [if_neg (by simp [hfq])]
-    simp only [hfq, Bool.false_eq_true, if_false]
+    rw [ite_eq_right (by simp [hfq])]
+    simp only [hfq, Bool.false_eq_true, ite_false]
     show c_eval (Com.meas c _ _) (pureOf dim f) = _
     rw [c_eval_meas_pure dim c hc _ _ f]
     by_cases h1 : f c = true
-    · rw [if_pos h1, if_pos h1, c_eval_x_pure dim q hq _, hfq]
-    · rw [if_neg h1, if_neg h1]; rfl
+    · rw [ite_eq_left h1, ite_eq_left h1, c_eval_x_pure dim q hq _, hfq]
+    · rw [ite_eq_right h1, ite_eq_right h1]; rfl
 
 /-- the record slot ends holding the measured bit -/
 theorem erAct_slot (q c : Nat) (f : BasisFn) (hs : f c = false) (hqc : q ≠ c) :
@@ -121,7 +121,7 @@ theorem erFold_bands (EW CB N e : Nat) (f : BasisFn)
   | zero =>
       intro _ i hi
       rw [erFold_zero]
-      simp only [Nat.not_lt_zero, if_false]
+      simp only [Nat.not_lt_zero, ite_false]
       exact ⟨hE i hi, hC i hi⟩
   | succ n ih =>
       intro hn i hi
@@ -138,19 +138,19 @@ theorem erFold_bands (EW CB N e : Nat) (f : BasisFn)
       by_cases hin : i = n
       · subst hin
         refine ⟨?_, ?_⟩
-        · rw [erAct_src (EW + i) (CB + i) g hgCn (fun h => hEC i i hi hi h), if_pos (by omega)]
-        · rw [erAct_slot (EW + i) (CB + i) g hgCn (fun h => hEC i i hi hi h), if_pos (by omega),
+        · rw [erAct_src (EW + i) (CB + i) g hgCn (fun h => hEC i i hi hi h), ite_eq_left (by omega)]
+        · rw [erAct_slot (EW + i) (CB + i) g hgCn (fun h => hEC i i hi hi h), ite_eq_left (by omega),
             hgEn]
       · refine ⟨?_, ?_⟩
         · rw [erAct_off (EW + n) (CB + n) g (EW + i) (by omega) (fun h => hEC i n hi hnN h), ihE]
           by_cases h : i < n
-          · rw [if_pos h, if_pos (by omega)]
-          · rw [if_neg h, if_neg (by omega)]
+          · rw [ite_eq_left h, ite_eq_left (by omega)]
+          · rw [ite_eq_right h, ite_eq_right (by omega)]
         · rw [erAct_off (EW + n) (CB + n) g (CB + i) (fun h => hEC n i hnN hi h.symm)
             (by omega), ihC]
           by_cases h : i < n
-          · rw [if_pos h, if_pos (by omega)]
-          · rw [if_neg h, if_neg (by omega)]
+          · rw [ite_eq_left h, ite_eq_left (by omega)]
+          · rw [ite_eq_right h, ite_eq_right (by omega)]
 
 /-- a wire off both bands never moves -/
 theorem erFold_off (EW CB N : Nat) (f : BasisFn) (w : Nat)
@@ -385,11 +385,11 @@ theorem erQN_bit {xw cb n z q : Nat} :
   unfold erQN
   rw [testBit_setRegN, testBit_setRegN, testBit_getRegN]
   by_cases h1 : cb ≤ q ∧ q < cb + n
-  · rw [if_pos h1, if_pos h1]; simp [show q - cb < n by omega]
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1]; simp [show q - cb < n by omega]
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h3 : xw ≤ q ∧ q < xw + n
-    · rw [if_pos h3, if_pos h3]; simp
-    · rw [if_neg h3, if_neg h3]
+    · rw [ite_eq_left h3, ite_eq_left h3]; simp
+    · rw [ite_eq_right h3, ite_eq_right h3]
 
 /-- The leaf's word action, from its own cells. -/
 theorem er_action {dim wE xw nM cb : Nat} (G : ERGeom dim wE xw nM cb) (z : Nat) :
@@ -404,8 +404,8 @@ theorem er_action {dim wE xw nM cb : Nat} (G : ERGeom dim wE xw nM cb) (z : Nat)
     simp only [p, erPN, testBit_setRegN, Nat.zero_testBit]
   have hbands := erFold_bands xw cb n (getRegN z xw n) (Nat.testBit p)
     (fun a b ha hb ↦ by omega)
-    (fun i hi ↦ by rw [hpb, if_neg (by omega), testBit_getRegN]; simp [hi])
-    (fun i hi ↦ by rw [hpb, if_pos (by omega)]) n le_rfl
+    (fun i hi ↦ by rw [hpb, ite_eq_right (by omega), testBit_getRegN]; simp [hi])
+    (fun i hi ↦ by rw [hpb, ite_eq_left (by omega)]) n le_rfl
   have h := erLoop_basis dim xw cb n (fun k hk ↦ by omega) (fun k hk ↦ by omega) (Nat.testBit p)
   change c_eval _ (f_to_vec dim (Nat.testBit p) * (f_to_vec dim (Nat.testBit p))ᴴ) = _
   rw [show f_to_vec dim (Nat.testBit p) * (f_to_vec dim (Nat.testBit p))ᴴ =
@@ -419,14 +419,14 @@ theorem er_action {dim wE xw nM cb : Nat} (G : ERGeom dim wE xw nM cb) (z : Nat)
   rw [erQN_bit]
   by_cases h1 : cb ≤ q ∧ q < cb + n
   · obtain ⟨i, rfl⟩ : ∃ i, q = cb + i := ⟨q - cb, by omega⟩
-    rw [(hbands i (by omega)).2, if_pos (by omega), if_pos h1, testBit_getRegN]
+    rw [(hbands i (by omega)).2, ite_eq_left (by omega), ite_eq_left h1, testBit_getRegN]
     simp [show i < n by omega]
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h3 : xw ≤ q ∧ q < xw + n
     · obtain ⟨i, rfl⟩ : ∃ i, q = xw + i := ⟨q - xw, by omega⟩
-      rw [(hbands i (by omega)).1, if_pos (by omega), if_pos h3]
-    · rw [if_neg h3, erFold_off xw cb n _ q (fun k hk ↦ ⟨by omega, by omega⟩) n le_rfl, hpb,
-        if_neg h1]
+      rw [(hbands i (by omega)).1, ite_eq_left (by omega), ite_eq_left h3]
+    · rw [ite_eq_right h3, erFold_off xw cb n _ q (fun k hk ↦ ⟨by omega, by omega⟩) n le_rfl, hpb,
+        ite_eq_right h1]
 
 theorem erPN_lt {dim cb n z : Nat} (hz : z < 2 ^ dim) (hc : cb + n ≤ dim) :
     erPN cb n z < 2 ^ dim :=

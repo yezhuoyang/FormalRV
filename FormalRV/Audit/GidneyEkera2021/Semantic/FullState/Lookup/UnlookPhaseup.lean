@@ -190,9 +190,9 @@ theorem neg_one_parN_flip (W kL kH pl ph tv : Nat) (tb : Nat → Nat) (r r' z j 
   unfold bitN
   rw [hjb]
   cases r.testBit j
-  · simp only [Bool.not_false, if_true, one_mul, Bool.false_eq_true, if_false, zero_mul,
+  · simp only [Bool.not_false, ite_true, one_mul, Bool.false_eq_true, ite_false, zero_mul,
       zero_add, pow_add]
-  · simp only [Bool.not_true, Bool.false_eq_true, if_false, zero_mul, zero_add, if_true, one_mul,
+  · simp only [Bool.not_true, Bool.false_eq_true, ite_false, zero_mul, zero_add, ite_true, one_mul,
       pow_add]
     rw [← mul_assoc, FormalRV.Framework.neg_one_pow_mul_self, one_mul]
 
@@ -297,9 +297,9 @@ theorem upp_pair {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
         (uppPreN W pb ps sl ss kL kH pl ph tv cb tb z).testBit (ph + S) = z.testBit (ph + S)) := by
     intro z
     refine ⟨fun S hS ↦ ?_, fun S hS ↦ ?_⟩
-    · rw [hnotpos _ (fun j hj he ↦ G.hlo j hj S hS he.symm), testBit_setRegN, if_neg (by omega)]
+    · rw [hnotpos _ (fun j hj he ↦ G.hlo j hj S hS he.symm), testBit_setRegN, ite_eq_right (by omega)]
     · rw [hnotpos _ (fun j hj he ↦ G.hhi j hj S hS he.symm), testBit_setRegN,
-        if_neg (by have := G.hhc; omega)]
+        ite_eq_right (by have := G.hhc; omega)]
   have hfv : ∀ z, z < 2 ^ dim → ∀ i, i < W →
       (uppPreN W pb ps sl ss kL kH pl ph tv cb tb z).testBit (posOf pb ps sl ss i) =
         uppBeta dim W kL kH pl ph tv tb i
@@ -318,7 +318,7 @@ theorem upp_pair {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
       false := by
     intro z i hi
     rw [hnotpos _ (fun j hj he ↦ by have := G.hcb j hj; omega), testBit_setRegN,
-      if_pos ⟨by omega, by omega⟩, Nat.zero_testBit]
+      ite_eq_left ⟨by omega, by omega⟩, Nat.zero_testBit]
   have hbits : ∀ z q, q < dim → phAct (posOf pb ps sl ss) W
       (Nat.testBit (uppPreN W pb ps sl ss kL kH pl ph tv cb tb z)) q =
       (setRegN (uppQN W pb ps sl ss z) cb (cb + W - cb) 0).testBit q := by
@@ -326,7 +326,7 @@ theorem upp_pair {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat → Nat}
     by_cases hq : ∃ j, j < W ∧ q = posWireN pb ps sl ss j
     · obtain ⟨j, hj, rfl⟩ := hq
       have hjc := G.hcb j hj
-      rw [← hpo, phAct_at _ _ W j hj, hpo, testBit_setRegN, if_neg (by omega), uppQN,
+      rw [← hpo, phAct_at _ _ W j hj, hpo, testBit_setRegN, ite_eq_right (by omega), uppQN,
         testBit_posSetN_at _ _ _ _ _ _ _ _ G.hinj hj, Nat.zero_testBit]
     · have hq' : ∀ j, j < W → q ≠ posWireN pb ps sl ss j := fun j hj he ↦ hq ⟨j, hj, he⟩
       rw [phAct_off _ W _ q (fun j hj he ↦ hq' j hj (by rw [he]; rfl)), hnotpos q hq' z,

@@ -65,16 +65,16 @@ theorem qpeWord_setWin (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) 
   intro q
   rw [testBit_setRegN, qpeWord_bit, qpeWord_bit]
   by_cases h1 : xw ≤ q ∧ q < xw + n
-  · rw [if_pos h1, if_neg (by omega), if_pos ⟨h1.1, by omega⟩]
-  · rw [if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_right (by omega), ite_eq_left ⟨h1.1, by omega⟩]
+  · rw [ite_eq_right h1]
     by_cases hR : R0 ≤ q ∧ q < R0 + nE
-    · rw [if_pos hR, if_pos hR]
-    · rw [if_neg hR, if_neg hR]
+    · rw [ite_eq_left hR, ite_eq_left hR]
+    · rw [ite_eq_right hR, ite_eq_right hR]
       by_cases h2 : xw ≤ q ∧ q < xw + wE
-      · rw [if_pos h2, if_pos h2, Nat.zero_testBit]
+      · rw [ite_eq_left h2, ite_eq_left h2, Nat.zero_testBit]
         exact (Nat.testBit_eq_false_of_lt (lt_of_lt_of_le ha
           (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm
-      · rw [if_neg h2, if_neg h2]
+      · rw [ite_eq_right h2, ite_eq_right h2]
 
 /-- **The readout's output label on a word**: the window wires cleared and the outcome word
 written on the window's records, `r ↦ r + 2^p·b`. -/
@@ -96,24 +96,24 @@ theorem qpeWord_readOut (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat)
   by_cases h1 : xw ≤ q ∧ q < xw + n
   · have hR : ¬ (R0 ≤ q ∧ q < R0 + nE) := by omega
     have hx : xw ≤ q ∧ q < xw + wE := ⟨h1.1, by omega⟩
-    simp only [if_pos h1, if_neg hR, if_pos hx, Nat.zero_testBit]
+    simp only [ite_eq_left h1, ite_eq_right hR, ite_eq_left hx, Nat.zero_testBit]
   · by_cases h2 : R0 + p ≤ q ∧ q < R0 + p + n
     · have hR : R0 ≤ q ∧ q < R0 + nE := ⟨by omega, by omega⟩
       have hp : ¬ (q - R0 < p) := by omega
-      simp only [if_neg h1, if_pos h2, if_pos hR, if_neg hp]
+      simp only [ite_eq_right h1, ite_eq_left h2, ite_eq_left hR, ite_eq_right hp]
       congr 1
       omega
     · by_cases h3 : R0 ≤ q ∧ q < R0 + nE
-      · simp only [if_neg h1, if_neg h2, if_pos h3]
+      · simp only [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3]
         by_cases h4 : q - R0 < p
-        · simp only [if_pos h4]
-        · simp only [if_neg h4]
+        · simp only [ite_eq_left h4]
+        · simp only [ite_eq_right h4]
           rw [hrb _ (by omega), hbb _ (by omega)]
-      · simp only [if_neg h1, if_neg h2, if_neg h3]
+      · simp only [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]
         by_cases h5 : xw ≤ q ∧ q < xw + wE
-        · simp only [if_pos h5, Nat.zero_testBit]
+        · simp only [ite_eq_left h5, Nat.zero_testBit]
           exact hab _ (by omega)
-        · simp only [if_neg h5]
+        · simp only [ite_eq_right h5]
 
 /-- After `i` stages of the readout, the record of stage `i` is still clear. -/
 theorem qpe_read_fresh (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) (n p a r b i : Nat)
@@ -125,7 +125,7 @@ theorem qpe_read_fresh (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) 
   have c1 : ¬ (xw ≤ R0 + p + i ∧ R0 + p + i < xw + i) := by omega
   have c2 : ¬ (R0 + p ≤ R0 + p + i ∧ R0 + p + i < R0 + p + i) := by omega
   have c3 : R0 ≤ R0 + p + i ∧ R0 + p + i < R0 + nE := ⟨by omega, by omega⟩
-  simp only [if_neg c1, if_neg c2, qpeWord_bit, if_pos c3, show R0 + p + i - R0 = p + i by omega]
+  simp only [ite_eq_right c1, ite_eq_right c2, qpeWord_bit, ite_eq_left c3, show R0 + p + i - R0 = p + i by omega]
   exact Nat.testBit_eq_false_of_lt (lt_of_lt_of_le hr (Nat.pow_le_pow_right (by norm_num)
     (by omega)))
 
@@ -142,11 +142,11 @@ theorem qpe_read_guard (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) 
   by_cases hjp : p ≤ j
   · have c2 : R0 + p ≤ R0 + j ∧ R0 + j < R0 + p + i := ⟨by omega, by omega⟩
     have c3 : ¬ (j < p) := by omega
-    simp only [if_neg c1, if_pos c2, if_neg c3, show R0 + j - (R0 + p) = j - p by omega]
+    simp only [ite_eq_right c1, ite_eq_left c2, ite_eq_right c3, show R0 + j - (R0 + p) = j - p by omega]
   · have c2 : ¬ (R0 + p ≤ R0 + j ∧ R0 + j < R0 + p + i) := by omega
     have c3 : j < p := by omega
     have c4 : R0 ≤ R0 + j ∧ R0 + j < R0 + nE := ⟨by omega, by omega⟩
-    simp only [if_neg c1, if_neg c2, if_pos c3, qpeWord_bit, if_pos c4, Nat.add_sub_cancel_left]
+    simp only [ite_eq_right c1, ite_eq_right c2, ite_eq_left c3, qpeWord_bit, ite_eq_left c4, Nat.add_sub_cancel_left]
 
 /-- After `i` stages, the data bit of stage `i` is still the window's bit `a_i`. -/
 theorem qpe_read_data (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) (n p a r b i : Nat)
@@ -159,7 +159,7 @@ theorem qpe_read_data (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) (
   have c2 : ¬ (R0 + p ≤ xw + i ∧ xw + i < R0 + p + i) := by omega
   have c3 : ¬ (R0 ≤ xw + i ∧ xw + i < R0 + nE) := by omega
   have c4 : xw ≤ xw + i ∧ xw + i < xw + wE := ⟨by omega, by omega⟩
-  simp only [if_neg c1, if_neg c2, qpeWord_bit, if_neg c3, if_pos c4, Nat.add_sub_cancel_left]
+  simp only [ite_eq_right c1, ite_eq_right c2, qpeWord_bit, ite_eq_right c3, ite_eq_left c4, Nat.add_sub_cancel_left]
 
 /-- The registers read back from a word. -/
 theorem qpeWord_regs (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat)
@@ -170,15 +170,15 @@ theorem qpeWord_regs (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat)
   refine ⟨Nat.eq_of_testBit_eq (fun i ↦ ?_), Nat.eq_of_testBit_eq (fun i ↦ ?_)⟩
   · rw [testBit_getRegN, qpeWord_bit]
     by_cases hi : i < PL
-    · rw [decide_eq_true hi, Bool.true_and, if_neg (by omega), if_neg (by omega), if_neg (by omega),
-        if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+    · rw [decide_eq_true hi, Bool.true_and, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
     · rw [decide_eq_false hi, Bool.false_and]
       exact (Nat.testBit_eq_false_of_lt (lt_of_lt_of_le h1
         (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm
   · rw [testBit_getRegN, qpeWord_bit]
     by_cases hi : i < PL
-    · rw [decide_eq_true hi, Bool.true_and, if_neg (by omega), if_neg (by omega),
-        if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+    · rw [decide_eq_true hi, Bool.true_and, ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
     · rw [decide_eq_false hi, Bool.false_and]
       exact (Nat.testBit_eq_false_of_lt (lt_of_lt_of_le h2
         (Nat.pow_le_pow_right (by norm_num) (by omega)))).symm
@@ -191,7 +191,7 @@ theorem qpeWord_win (L : QPELayout p1 p2 PL xw wE R0 nE) (regs : Nat × Nat) (a 
   intro i
   rw [testBit_getRegN, qpeWord_bit]
   by_cases hi : i < wE
-  · rw [decide_eq_true hi, Bool.true_and, if_neg (by omega), if_pos ⟨by omega, by omega⟩,
+  · rw [decide_eq_true hi, Bool.true_and, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩,
       Nat.add_sub_cancel_left]
   · rw [decide_eq_false hi, Bool.false_and]
     exact (Nat.testBit_eq_false_of_lt (lt_of_lt_of_le ha

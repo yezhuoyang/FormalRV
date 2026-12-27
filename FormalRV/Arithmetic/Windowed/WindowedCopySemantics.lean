@@ -183,7 +183,7 @@ theorem encodeReg_window_bit (yBase w numWin y j i : Nat) (hi : i < w) (hj : j <
       omega
     have h2 : (j + 1) * w ≤ numWin * w := Nat.mul_le_mul (by omega) (Nat.le_refl w)
     omega
-  rw [if_pos ⟨by omega, by omega⟩]
+  rw [ite_eq_left ⟨by omega, by omega⟩]
   congr 1
   omega
 

@@ -138,7 +138,7 @@ theorem gp_pair (z z' : Nat) (hz : z < 2 ^ dim) (hz' : z' < 2 ^ dim) :
     show ∑ x ∈ Finset.range (2 ^ dim), (if x = y then (1 : ℂ) else 0) •
       f_to_vec dim (lin dim A M x) = _
     rw [Finset.sum_eq_single_of_mem y (Finset.mem_range.mpr hy) (fun x _ hne ↦ by
-      rw [if_neg hne, zero_smul]), if_pos rfl, one_smul]
+      rw [ite_eq_right hne, zero_smul]), ite_eq_left rfl, one_smul]
   rw [hd z hz, hd z' hz'] at hp
   exact hp
 
@@ -163,7 +163,7 @@ theorem prep_stage {ι : Type} (W B : List Nat) (hW : ∀ w ∈ W, w < dim)
       rw [lin_band dim A M _ i hi, hf i hi]
     · push Not at hb
       rw [lin, bandOverW_off _ _ _ M q (fun i hi he ↦ hb i hi he), spect,
-        writeBits_range, if_pos hq, testBit_bitWord _ _ _ hq]
+        writeBits_range, ite_eq_left hq, testBit_bitWord _ _ _ hq]
   have rows : ∀ f g, Adm f → Adm g →
       forgetRest dim ([] ++ B) (frameP dim A M C (outerOf dim f g)) =
         forgetRest dim ([] ++ B) (((1 : ℂ) * star (1 : ℂ)) • outerOf dim f g) := by

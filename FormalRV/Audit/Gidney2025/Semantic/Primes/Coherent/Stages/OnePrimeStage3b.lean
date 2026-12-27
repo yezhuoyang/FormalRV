@@ -49,7 +49,7 @@ theorem outLab_key {w : String → Nat} (G : L3Geo w) (hend : endN w ≤ w "recB
   refine keyL_of_bits _ G.nodup _ k hk (fun q hq ↦ ?_)
   have hmz : ¬ (mzB w ≤ q ∧ q < mzB w + (w "ell" + 1)) := by
     rcases G.given q hq with h | h <;> omega
-  rw [outLab_ite w G.nodup, if_neg hmz, if_pos hq]
+  rw [outLab_ite w G.nodup, ite_eq_right hmz, ite_eq_left hq]
 
 section rec
 variable (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)

@@ -115,26 +115,26 @@ theorem u3_stage (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb :
     (fun m z x ↦ tpOut TB (Symbolic.Env.update w "rec" m) z x)
     (fun m z x q hq hqW ↦ by
       show tpIn _ _ z x q = _
-      rw [hIn, if_neg hqW]
+      rw [hIn, ite_eq_right hqW]
       exact tpInIn_spect TB (Symbolic.Env.update w "rec" m) z x q (hsp q hq hqW))
     (fun m z z' x q hq ↦ by
       show tpIn _ _ z x q = tpIn _ _ z' x q
-      rw [hIn, hIn, if_neg hq.2, if_neg hq.2]
+      rw [hIn, hIn, ite_eq_right hq.2, ite_eq_right hq.2]
       exact tpInIn_reg TB (Symbolic.Env.update w "rec" m) z z' x q hq.1)
     (fun m hm z x ↦ keyL_of_bits W hWn _ m hm (fun q hq ↦ by
       show tpIn _ _ z x q = _
-      rw [hIn, if_pos hq]))
+      rw [hIn, ite_eq_left hq]))
     (fun m z x q hq hqW ↦ by
       show tpOut _ _ z x q = _
-      rw [hOut, if_neg hqW]
+      rw [hOut, ite_eq_right hqW]
       exact tpOutIn_spect TB (Symbolic.Env.update w "rec" m) z x q (hsp q hq hqW))
     (fun m z z' x q hq ↦ by
       show tpOut _ _ z x q = tpOut _ _ z' x q
-      rw [hOut, hOut, if_neg hq.2, if_neg hq.2]
+      rw [hOut, hOut, ite_eq_right hq.2, ite_eq_right hq.2]
       exact tpOutIn_reg TB (Symbolic.Env.update w "rec" m) hcb z z' x q hq.1)
     (fun m hm z x ↦ keyL_of_bits W hWn _ m hm (fun q hq ↦ by
       show tpOut _ _ z x q = _
-      rw [hOut, if_pos hq]))
+      rw [hOut, ite_eq_left hq]))
     (fun m d ↦ sgnS TB (Symbolic.Env.update w "rec" m) d) (HoareUnloop3TopLowering.command w aenv tb)
     (fun m _ z hz x hx z' hz' x' hx' ↦ by
       have hp := u3_pair F (cc.withVar "rec" (m : ℂ)) (Symbolic.Env.update w "rec" m) aenv tb

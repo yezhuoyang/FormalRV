@@ -232,10 +232,10 @@ theorem loadAt_cons (ts : List Task) (a : Task) (u : Nat) (r : Res) :
         + loadAt noBackground ts u r := by
   simp only [loadAt_eq_sum, noBackground, Nat.zero_add, List.filter_cons]
   by_cases h : a.start ≤ u ∧ u < a.start + a.dur
-  · rw [if_pos (show (decide (a.start ≤ u) && decide (u < a.fin)) = true by
-          simpa [Task.fin] using h), if_pos h]; simp
-  · rw [if_neg (show ¬ (decide (a.start ≤ u) && decide (u < a.fin)) = true by
-          simpa [Task.fin] using h), if_neg h]; simp
+  · rw [ite_eq_left (show (decide (a.start ≤ u) && decide (u < a.fin)) = true by
+          simpa [Task.fin] using h), ite_eq_left h]; simp
+  · rw [ite_eq_right (show ¬ (decide (a.start ≤ u) && decide (u < a.fin)) = true by
+          simpa [Task.fin] using h), ite_eq_right h]; simp
 
 /-- `∑_{u<M} [s ≤ u < s+d] · w = w·d`, provided the window fits inside `[0, M)`.
 THIS IS THE WHOLE "AREA" IDEA: a task's contribution to the total work is its demand counted once
@@ -263,12 +263,12 @@ theorem filter_map_sum_le {α : Type} (f : α → Nat) (p q : α → Bool) :
       simp only [List.filter_cons]
       by_cases hp : p a = true
       · have hq : q a = true := h a (by simp) hp
-        simp only [if_pos hp, if_pos hq, List.map_cons, List.sum_cons]
+        simp only [ite_eq_left hp, ite_eq_left hq, List.map_cons, List.sum_cons]
         omega
-      · simp only [if_neg hp]
+      · simp only [ite_eq_right hp]
         by_cases hq : q a = true
-        · simp only [if_pos hq, List.map_cons, List.sum_cons]; omega
-        · simp only [if_neg hq]; exact ht
+        · simp only [ite_eq_left hq, List.map_cons, List.sum_cons]; omega
+        · simp only [ite_eq_right hq]; exact ht
 
 /-- **PULLING ONE TASK OUT OF A FILTERED SUM — AND `Nodup` IS WHAT MAKES IT AN EQUALITY.**
 
@@ -293,17 +293,17 @@ theorem taskSum_split (f : Task → Nat) (p : Task → Bool) :
           simp only [bne_iff_ne, ne_eq]
           intro hEq
           exact hnd.1 (hEq ▸ List.mem_map_of_mem hx)
-        simp only [List.filter_cons, if_pos hpb, bne_self_eq_false, Bool.false_eq_true,
-          if_false, hrest, List.map_cons, List.sum_cons]
+        simp only [List.filter_cons, ite_eq_left hpb, bne_self_eq_false, Bool.false_eq_true,
+          ite_false, hrest, List.map_cons, List.sum_cons]
       · have hne : (a.idx != b.idx) = true := by
           simp only [bne_iff_ne, ne_eq]
           intro hEq
           exact hnd.1 (hEq ▸ List.mem_map_of_mem hbt)
         have hIH := ih b hbt hnd.2 hpb
-        simp only [List.filter_cons, if_pos hne]
+        simp only [List.filter_cons, ite_eq_left hne]
         by_cases hpa : p a = true
-        · simp only [if_pos hpa, List.map_cons, List.sum_cons, hIH]; omega
-        · simp only [if_neg hpa, hIH]
+        · simp only [ite_eq_left hpa, List.map_cons, List.sum_cons, hIH]; omega
+        · simp only [ite_eq_right hpa, hIH]
 
 /-- Load is monotone along any relabelling of instants that keeps every window it met. -/
 theorem loadAt_mono (ts : List Task) (u v : Nat) (r : Res)
@@ -373,7 +373,7 @@ theorem areaBound_le (cap : Res → Option Nat) (ts : List Task) (r : Res) (M : 
         have hb : (c == 0) = false := by simp [hc0]
         show (if (c == 0) = true then 0 else (workOn ts r + c - 1) / c) ≤ M
         rw [hb]
-        simp only [Bool.false_eq_true, if_false]
+        simp only [Bool.false_eq_true, ite_false]
         have hring : (M + 1) * c = c * M + c := by ring
         have hlt : workOn ts r + c - 1 < (M + 1) * c := by omega
         have := (Nat.div_lt_iff_lt_mul hcpos).mpr hlt
@@ -628,8 +628,8 @@ theorem tasksOfRegion_idx_nodup (P : SysParams) (env : String → Nat) (G : List
       rw [hs] at ht
       dsimp only at ht
       by_cases ho : Sched.isIdleOp o = true
-      · rw [if_pos ho] at ht; simp at ht
-      · rw [if_neg ho] at ht
+      · rw [ite_eq_left ho] at ht; simp at ht
+      · rw [ite_eq_right ho] at ht
         injection ht with h
         subst h
         rfl

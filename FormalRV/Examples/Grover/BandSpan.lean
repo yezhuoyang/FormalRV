@@ -32,13 +32,13 @@ value; `bandUpd_bandAssign` shows the band-update of a `bandAssign` is a `bandAs
 
 theorem bandUpd_zero (base : Nat) (g : Nat → Bool) (y : Nat) :
     bandUpd base 0 g y = g := by
-  funext j; simp only [bandUpd]; rw [if_neg]; omega
+  funext j; simp only [bandUpd]; rw [ite_eq_right]; omega
 
 /-- The wire just above the band is untouched by the band update — this is what makes the
     Hadamard's sign factor CONSTANT in `y`, so one splice covers the whole sum. -/
 theorem bandUpd_at_top (base n : Nat) (g : Nat → Bool) (y : Nat) :
     bandUpd base n g y (base + n) = g (base + n) := by
-  simp only [bandUpd]; rw [if_neg]; omega
+  simp only [bandUpd]; rw [ite_eq_right]; omega
 
 theorem bandUpd_snoc_false (base n : Nat) (g : Nat → Bool) (y : Nat) (hy : y < 2 ^ n) :
     update (bandUpd base n g y) (base + n) false = bandUpd base (n + 1) g y := by
@@ -47,13 +47,13 @@ theorem bandUpd_snoc_false (base n : Nat) (g : Nat → Bool) (y : Nat) (hy : y <
   · subst hj
     rw [update_eq]
     simp only [bandUpd]
-    rw [if_pos (by omega), show base + n - base = n by omega]
+    rw [ite_eq_left (by omega), show base + n - base = n by omega]
     exact (Nat.testBit_lt_two_pow hy).symm
   · rw [update_neq _ _ _ _ hj]
     simp only [bandUpd]
     by_cases hb : base ≤ j ∧ j < base + n
-    · rw [if_pos hb, if_pos (by omega)]
-    · rw [if_neg hb, if_neg (by omega)]
+    · rw [ite_eq_left hb, ite_eq_left (by omega)]
+    · rw [ite_eq_right hb, ite_eq_right (by omega)]
 
 theorem bandUpd_snoc_true (base n : Nat) (g : Nat → Bool) (y : Nat) (hy : y < 2 ^ n) :
     update (bandUpd base n g y) (base + n) true = bandUpd base (n + 1) g (2 ^ n + y) := by
@@ -62,15 +62,15 @@ theorem bandUpd_snoc_true (base n : Nat) (g : Nat → Bool) (y : Nat) (hy : y < 
   · subst hj
     rw [update_eq]
     simp only [bandUpd]
-    rw [if_pos (by omega), show base + n - base = n by omega,
+    rw [ite_eq_left (by omega), show base + n - base = n by omega,
       Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hy]
     rfl
   · rw [update_neq _ _ _ _ hj]
     simp only [bandUpd]
     by_cases hb : base ≤ j ∧ j < base + n
-    · rw [if_pos hb, if_pos (by omega),
+    · rw [ite_eq_left hb, ite_eq_left (by omega),
         Nat.testBit_two_pow_add_gt (by omega : j - base < n)]
-    · rw [if_neg hb, if_neg (by omega)]
+    · rw [ite_eq_right hb, ite_eq_right (by omega)]
 
 /-- Overwriting the band of a `bandAssign` gives a `bandAssign` — this is what specialises the
     general span lemma below back to `BandSpan`'s statement. -/
@@ -79,8 +79,8 @@ theorem bandUpd_bandAssign (base n x y : Nat) :
   funext j
   simp only [bandUpd, bandAssign]
   by_cases hb : base ≤ j ∧ j < base + n
-  · simp only [if_pos hb]
-  · simp only [if_neg hb]
+  · simp only [ite_eq_left hb]
+  · simp only [ite_eq_right hb]
 
 /-! ## §2. The coefficient splice — the `2^(n+1) = 2^n + 2^n` bookkeeping, as a named function -/
 
@@ -91,12 +91,12 @@ noncomputable def splice (n : Nat) (a b : ℂ) (c : Nat → ℂ) : Nat → ℂ :
 
 theorem splice_lo (n : Nat) (a b : ℂ) (c : Nat → ℂ) (z : Nat) (h : z < 2 ^ n) :
     splice n a b c z = c z * a := by
-  simp only [splice, if_pos h]
+  simp only [splice, ite_eq_left h]
 
 theorem splice_hi (n : Nat) (a b : ℂ) (c : Nat → ℂ) (z : Nat) :
     splice n a b c (2 ^ n + z) = c z * b := by
   simp only [splice]
-  rw [if_neg (by omega), show 2 ^ n + z - 2 ^ n = z by omega]
+  rw [ite_eq_right (by omega), show 2 ^ n + z - 2 ^ n = z by omega]
 
 /-! ## §3. The general band-span lemma -/
 

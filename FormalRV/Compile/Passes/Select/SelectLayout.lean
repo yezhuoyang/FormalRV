@@ -619,8 +619,8 @@ theorem famsBody_sound {cb : VContext → String → List GExpr → GExpr → Bo
       simp only [famsBody] at h
       simp only [InFamBody]
       split
-      · rename_i hp; rw [if_pos hp] at h; exact iha _ _ _ h
-      · rename_i hp; rw [if_neg hp] at h; exact ihb _ _ _ h
+      · rename_i hp; rw [ite_eq_left hp] at h; exact iha _ _ _ h
+      · rename_i hp; rw [ite_eq_right hp] at h; exact ihb _ _ _ h
   | cond s b ih => intro bs δ vctx h; exact ih _ _ _ h
   | condNot s b ih => intro bs δ vctx h; exact ih _ _ _ h
   | embed e b ih => intro bs δ vctx h; exact ih _ _ _ h
@@ -889,9 +889,9 @@ theorem evalBodyL_sound (ca : CallAlgebra (Density lw)) (cb : VCallAlgebra (Dens
       simp only [vevalBody, evalBody, hp]
       rw [hp] at hok
       by_cases hc : pr.eval ctx.env ctx.aenv = true
-      · rw [if_pos hc] at hok; rw [if_pos hc, if_pos hc]
+      · rw [ite_eq_left hc] at hok; rw [ite_eq_left hc, ite_eq_left hc]
         exact congrFun (iha hfree.1.2 ctx vctx hA hok) s
-      · rw [if_neg hc] at hok; rw [if_neg hc, if_neg hc]
+      · rw [ite_eq_right hc] at hok; rw [ite_eq_right hc, ite_eq_right hc]
         exact congrFun (ihb hfree.2 ctx vctx hA hok) s
   | @condFrame bs δ site ps ops hops =>
       intro hfree ctx vctx hA hok
@@ -1461,9 +1461,9 @@ theorem veval_single {vgs : List VGadget} (hvgs : ∀ vg ∈ vgs, vg.body.inFam 
       | some vg =>
           dsimp only
           by_cases hl : vg.params.length = args.length
-          · rw [if_pos hl, if_pos hl]
+          · rw [ite_eq_left hl, ite_eq_left hl]
             exact congrFun (veval_single hvgs fuel _ _ (hvgs vg (List.mem_of_find?_eq_some hvg))) s
-          · rw [if_neg hl, if_neg hl]
+          · rw [ite_eq_right hl, ite_eq_right hl]
 
 end Single
 

@@ -47,7 +47,7 @@ theorem eucl_iter_match_stream (o m : Nat) (h_m_pos : 0 < m) (i : Nat)
     -- Goal: ⌊(Int.fract (o/m))⁻¹⌋ = ((euclidean_iter 1 o m).1 / .2 : Nat) : ℝ
     have h_iter_1 : (euclidean_iter 1 o m) = (m, o % m) := by
       show (if m = 0 then (o, m) else euclidean_iter 0 m (o%m)) = _
-      rw [if_neg h_m_pos.ne']; rfl
+      rw [ite_eq_right h_m_pos.ne']; rfl
     rw [h_iter_1]
     -- Goal: ↑⌊(Int.fract (o/m))⁻¹⌋ = ((m / (o%m) : Nat) : ℝ)
     rw [Int.fract_div_natCast_eq_div_natCast_mod, inv_div]
@@ -93,7 +93,7 @@ theorem eucl_iter_match_stream (o m : Nat) (h_m_pos : 0 < m) (i : Nat)
     -- Goal: euclidean_iter (j+1) m (o%m) = euclidean_iter (j+2) o m.
     have h_shift : euclidean_iter (j+2) o m = euclidean_iter (j+1) m (o%m) := by
       show (if m = 0 then (o, m) else euclidean_iter (j+1) m (o%m)) = _
-      rw [if_neg h_m_pos.ne']
+      rw [ite_eq_right h_m_pos.ne']
     rw [h_shift]
 
 /-- **`cf_aux_full_matches_mathlib_strong`**: cf_aux_full's depth-(n+2) output
@@ -122,7 +122,7 @@ theorem cf_aux_full_matches_mathlib_strong (o m : Nat) (h_m_pos : 0 < m)
   have h_peel : cf_aux_full (n+2) o m 0 1 1 0
       = cf_aux_full (n+1) m (o%m) 1 (o/m) 0 1 := by
     show (if m = 0 then _ else cf_aux_full (n+1) m (o%m) 1 ((o/m)*1+0) 0 ((o/m)*0+1)) = _
-    rw [if_neg h_m_pos.ne']
+    rw [ite_eq_right h_m_pos.ne']
     simp [Nat.mul_zero, Nat.mul_one]
   rw [h_peel]
   -- Apply general lemma. v0 := o/m, K := 0, (o', m') := (m, o%m), n' := n+1.
@@ -175,7 +175,7 @@ theorem cf_aux_full_matches_mathlib_strong (o m : Nat) (h_m_pos : 0 < m)
     have h_shift : euclidean_iter (i+1) o m = euclidean_iter i m (o%m) := by
       show (if m = 0 then (o, m) else euclidean_iter i m (o%m))
           = euclidean_iter i m (o%m)
-      rw [if_neg h_m_pos.ne']
+      rw [ite_eq_right h_m_pos.ne']
     rw [h_shift]
   -- Apply general lemma.
   have h_not_term' : ¬ (GenContFract.of (((o : Nat) : ℝ) / ((m : Nat) : ℝ))).TerminatedAt (0 + (n+1)) := by

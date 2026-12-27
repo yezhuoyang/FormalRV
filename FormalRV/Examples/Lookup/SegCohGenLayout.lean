@@ -270,18 +270,18 @@ theorem g_wrapW_basis (e : SExpr) (i : Nat) :
   · rw [writeBits_bandOf_miss ct 1 ju i _ (by omega)]
     by_cases hanc : ancB ≤ i ∧ i < ancB + d
     · rw [FormalRV.QParamSpec.BasisRail.foldl_setAtBit_mem false (bandOf ancB d) _ i ((mem_bandOf ancB d i).mpr hanc)]
-      simp only [gBasisAt, if_neg hct, if_pos hanc]
+      simp only [gBasisAt, ite_eq_right hct, ite_eq_left hanc]
     · rw [FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf ancB d) _ i
         (fun hm => hanc ((mem_bandOf ancB d i).mp hm))]
       by_cases hpos : posB ≤ i ∧ i < posB + W
       · rw [writeBits_bandOf_hit' posB W _ i hpos]
-        simp only [gBasisAt, if_neg hct, if_neg hanc, if_pos hpos]
+        simp only [gBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_left hpos]
       · rw [writeBits_bandOf_miss posB W _ i _ hpos]
         by_cases hadr : addrB ≤ i ∧ i < addrB + d
         · rw [writeBits_bandOf_hit' addrB d j i hadr]
-          simp only [gBasisAt, if_neg hct, if_neg hanc, if_neg hpos, if_pos hadr]
+          simp only [gBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos, ite_eq_left hadr]
         · rw [writeBits_bandOf_miss addrB d j i _ hadr]
-          simp only [gBasisAt, if_neg hct, if_neg hanc, if_neg hpos, if_neg hadr]
+          simp only [gBasisAt, ite_eq_right hct, ite_eq_right hanc, ite_eq_right hpos, ite_eq_right hadr]
 
 end Basis
 
@@ -291,19 +291,19 @@ end Basis
 
 theorem gBasisAt_ctl (d W addrB ancB posB ct av pv cv : Nat) :
     gBasisAt d W addrB ancB posB ct av pv cv ct = Nat.testBit cv 0 := by
-  unfold gBasisAt; rw [if_pos rfl]
+  unfold gBasisAt; rw [ite_eq_left rfl]
 
 theorem gBasisAt_pos (d W addrB ancB posB ct av pv cv i : Nat)
     (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct) (h : posB ≤ i ∧ i < posB + W) :
     gBasisAt d W addrB ancB posB ct av pv cv i = Nat.testBit pv (i - posB) := by
   unfold gBasisAt
-  rw [if_neg (by omega), if_neg (by omega), if_pos h]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h]
 
 theorem gBasisAt_addr (d W addrB ancB posB ct av pv cv i : Nat)
     (haa : addrB + d ≤ ancB) (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct) (hi : i < d) :
     gBasisAt d W addrB ancB posB ct av pv cv (addrB + i) = Nat.testBit av i := by
   unfold gBasisAt
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
   congr 1
   omega
 
@@ -312,20 +312,20 @@ theorem gBasisAt_off_pos (d W addrB ancB posB ct av pv pv' cv i : Nat)
     gBasisAt d W addrB ancB posB ct av pv cv i = gBasisAt d W addrB ancB posB ct av pv' cv i := by
   unfold gBasisAt
   by_cases h1 : i = ct
-  · rw [if_pos h1, if_pos h1]
-  · rw [if_neg h1, if_neg h1]
+  · rw [ite_eq_left h1, ite_eq_left h1]
+  · rw [ite_eq_right h1, ite_eq_right h1]
     by_cases h2 : ancB ≤ i ∧ i < ancB + d
-    · rw [if_pos h2, if_pos h2]
-    · rw [if_neg h2, if_neg h2, if_neg h, if_neg h]
+    · rw [ite_eq_left h2, ite_eq_left h2]
+    · rw [ite_eq_right h2, ite_eq_right h2, ite_eq_right h, ite_eq_right h]
 
 theorem gBasisAt_eq_false (d W addrB ancB posB ct av pv cv i : Nat)
     (h1 : i ≠ ct) (h2 : ¬(posB ≤ i ∧ i < posB + W)) (h3 : ¬(addrB ≤ i ∧ i < addrB + d)) :
     gBasisAt d W addrB ancB posB ct av pv cv i = false := by
   unfold gBasisAt
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   by_cases ha : ancB ≤ i ∧ i < ancB + d
-  · rw [if_pos ha]
-  · rw [if_neg ha, if_neg h2, if_neg h3]
+  · rw [ite_eq_left ha]
+  · rw [ite_eq_right ha, ite_eq_right h2, ite_eq_right h3]
 
 /-! ## §4 The spec states, at the general layout and an arbitrary Nat-valued table
 
@@ -455,7 +455,7 @@ theorem g_segTerm_is_cxFold (hap : ancB + d ≤ posB) (hpc : posB + W ≤ ct) (h
     cases hb : Nat.testBit (tv (tOff + base + j)) (i - posB)
     · simp
     · simp [hin.1, hin.2]
-  · rw [if_neg (by rintro ⟨h1, _⟩; exact hin h1)]
+  · rw [ite_eq_right (by rintro ⟨h1, _⟩; exact hin h1)]
     exact gBasisAt_off_pos d W addrB ancB posB ct j jy _ ju i hin
 
 /-- **CONJUNCT 2, AT THE GENERAL LAYOUT.** -/

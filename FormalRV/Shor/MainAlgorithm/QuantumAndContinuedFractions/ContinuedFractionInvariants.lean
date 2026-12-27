@@ -39,7 +39,7 @@ theorem cf_aux_full_succ_step :
           else cf_aux_full 0 m (o % m) p_curr ((o / m) * p_curr + p_prev)
                                        q_curr ((o / m) * q_curr + q_prev))
         = (p_curr, (o / m) * p_curr + p_prev, q_curr, (o / m) * q_curr + q_prev)
-    rw [if_neg h_m_pos.ne']
+    rw [ite_eq_right h_m_pos.ne']
     rfl
   | succ N' ih =>
     intros o m p_prev p_curr q_prev q_curr h_eucl_pos
@@ -53,7 +53,7 @@ theorem cf_aux_full_succ_step :
     -- Unfold (eucl_iter (N'+1) o m) using m > 0.
     have h_eucl_shift : euclidean_iter (N' + 1) o m = euclidean_iter N' m (o % m) := by
       show (if m = 0 then (o, m) else euclidean_iter N' m (o % m)) = _
-      rw [if_neg h_m_pos.ne']
+      rw [ite_eq_right h_m_pos.ne']
     rw [h_eucl_shift] at h_eucl_pos
     -- h_eucl_pos : (eucl_iter N' m (o%m)).2 > 0.
     -- Apply IH at (m, o%m).
@@ -64,7 +64,7 @@ theorem cf_aux_full_succ_step :
           else cf_aux_full (N' + 1) m (o % m) p_curr ((o / m) * p_curr + p_prev)
                                               q_curr ((o / m) * q_curr + q_prev))
         = _
-    rw [if_neg h_m_pos.ne']
+    rw [ite_eq_right h_m_pos.ne']
     -- Now LHS = cf_aux_full (N'+1) m (o%m) (mutated state).
     -- By IH: this = step-at-end of cf_aux_full N' m (o%m) (mutated state).
     rw [h_ih]
@@ -89,7 +89,7 @@ theorem cf_aux_full_succ_step :
       show (if m = 0 then (p_prev, p_curr, q_prev, q_curr)
             else cf_aux_full N' m (o % m) p_curr ((o / m) * p_curr + p_prev)
                                           q_curr ((o / m) * q_curr + q_prev)) = _
-      rw [if_neg h_m_pos.ne']
+      rw [ite_eq_right h_m_pos.ne']
     rw [h_unfold]
     rw [h_eucl_shift]
 
@@ -144,7 +144,7 @@ theorem cf_aux_full_depth_invariant :
           conv_lhs => rw [h_j_eq]
           show (if m = 0 then (o, m) else euclidean_iter (j - 1) m (o % m))
               = euclidean_iter (j - 1) m (o % m)
-          rw [if_neg h_m]
+          rw [ite_eq_right h_m]
         rw [h_unfold] at h_eq
         exact h_eq
       have h_ih_cond : ∃ j', j' ≤ N' ∧ (euclidean_iter j' m (o % m)).2 = 0 :=
@@ -156,7 +156,7 @@ theorem cf_aux_full_depth_invariant :
           = (if m = 0 then (p_prev, p_curr, q_prev, q_curr)
              else cf_aux_full N' m (o % m) p_curr ((o / m) * p_curr + p_prev)
                                    q_curr ((o / m) * q_curr + q_prev))
-      rw [if_neg h_m, if_neg h_m]
+      rw [ite_eq_right h_m, ite_eq_right h_m]
       exact ih m (o % m) p_curr ((o / m) * p_curr + p_prev)
               q_curr ((o / m) * q_curr + q_prev) h_ih_cond
 
@@ -194,7 +194,7 @@ theorem eucl_iter_stable :
     · -- m > 0: unfold via the (n+1) pattern at both ends, apply ih.
       have h_unfold_lhs : euclidean_iter (j' + 1) o m = euclidean_iter j' m (o % m) := by
         show (if m = 0 then (o, m) else euclidean_iter j' m (o % m)) = _
-        rw [if_neg h_m]
+        rw [ite_eq_right h_m]
       rw [h_unfold_lhs] at h
       -- h : (euclidean_iter j' m (o%m)).2 = 0
       have h_succ : (euclidean_iter (j' + k) m (o % m)).2 = 0 := ih m (o % m) k h
@@ -202,7 +202,7 @@ theorem eucl_iter_stable :
       have h_assoc : j' + 1 + k = (j' + k) + 1 := by ring
       rw [h_assoc]
       show (if m = 0 then (o, m) else euclidean_iter (j' + k) m (o % m)).2 = 0
-      rw [if_neg h_m]
+      rw [ite_eq_right h_m]
       exact h_succ
 
 

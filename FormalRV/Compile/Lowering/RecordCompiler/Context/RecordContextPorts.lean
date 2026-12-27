@@ -132,7 +132,7 @@ theorem of_replay
             simp only [Lowered.tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              if_true, chosen] using canonical) nonempty
+              ite_true, chosen] using canonical) nonempty
           subst after
           intro c member
           obtain ⟨initial, present, family, delta⟩ := ports c member
@@ -159,7 +159,7 @@ theorem of_replay
             simp only [Lowered.tree]
             rw [selectedSpine]
             simpa only [SourceComposition.expansion, SourceExecution.expandBody, selected,
-              Bool.false_eq_true, if_false, chosen] using canonical) nonempty
+              Bool.false_eq_true, ite_false, chosen] using canonical) nonempty
           subst after
           intro c member
           obtain ⟨initial, present, family, delta⟩ := ports c member

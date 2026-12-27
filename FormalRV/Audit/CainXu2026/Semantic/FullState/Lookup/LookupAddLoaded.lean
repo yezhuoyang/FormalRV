@@ -115,8 +115,8 @@ theorem valN_max {de : DefEnv} {fu : Nat} {cc : Ctx} {a b : SExpr} {x y : Nat}
     SExpr.evalF de fu cc (.max a b) = ((max x y : Nat) : ℂ) := by
   rw [evalF_max_any, ha, hb, Complex.natCast_re, Complex.natCast_re]
   by_cases h : x ≤ y
-  · rw [if_pos (by exact_mod_cast h), max_eq_right h]
-  · rw [if_neg (by exact_mod_cast h), max_eq_left (by omega)]
+  · rw [ite_eq_left (by exact_mod_cast h), max_eq_right h]
+  · rw [ite_eq_right (by exact_mod_cast h), max_eq_left (by omega)]
 
 /-- the adder's own layout facts at this level, and the decoded lookup's: its copies of the
 `wExp + wMul` address bits fit the register band (`DecFit`) -/

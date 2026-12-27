@@ -684,12 +684,12 @@ theorem cAddModNG_toGate (env) (bits q : Nat) (NE cE ctrlE flagE : GExpr)
   rw [cAddModNG, toGate_ite]
   by_cases h0 : cE.eval env = 0
   · have hp : (GPred.isZero cE).eval env = true := by simp [GPred.eval, h0]
-    rw [hp, sqir_style_controlledModAddConst_gate, if_pos h0]
+    rw [hp, sqir_style_controlledModAddConst_gate, ite_eq_left h0]
     simp [toGate_skip]
   · have hp : (GPred.isZero cE).eval env = false := by simp [GPred.eval, h0]
-    rw [hp, sqir_style_controlledModAddConst_gate, if_neg h0,
+    rw [hp, sqir_style_controlledModAddConst_gate, ite_eq_right h0,
         sqir_style_controlledModAddConst_candidate]
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     rw [toGate_seq, toGate_seq, toGate_seq, toGate_seq,
         condAddG_toGate env bits q cE ctrlE hc hctrl,
         compareConstG_toGate env bits q NE flagE hN,

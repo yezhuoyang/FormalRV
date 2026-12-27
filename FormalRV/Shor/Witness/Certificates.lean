@@ -37,7 +37,7 @@ theorem pmAux_spec (m : ℕ) : ∀ (f b e acc : ℕ), e < 2 ^ f →
     intro b e acc he
     by_cases h0 : e = 0
     · subst h0; simp [pmAux]
-    · simp only [pmAux, h0, if_false]
+    · simp only [pmAux, h0, ite_false]
       have he2 : e / 2 < 2 ^ f := by
         rw [pow_succ] at he; omega
       rw [ih _ _ _ he2]
@@ -48,9 +48,9 @@ theorem pmAux_spec (m : ℕ) : ∀ (f b e acc : ℕ), e < 2 ^ f →
       have hsq : (b * b % m) ^ (e / 2) ≡ (b * b) ^ (e / 2) [MOD m] :=
         Nat.ModEq.pow _ (Nat.mod_modEq _ _)
       rcases Nat.mod_two_eq_zero_or_one e with h | h
-      · simp only [h, zero_ne_one, if_false, pow_zero, mul_one]
+      · simp only [h, zero_ne_one, ite_false, pow_zero, mul_one]
         exact Nat.ModEq.mul_left acc hsq
-      · simp only [h, if_true, pow_one]
+      · simp only [h, ite_true, pow_one]
         have := (Nat.mod_modEq (acc * b) m).mul hsq
         calc acc * b % m * (b * b % m) ^ (e / 2) % m
             = acc * b * (b * b) ^ (e / 2) % m := this

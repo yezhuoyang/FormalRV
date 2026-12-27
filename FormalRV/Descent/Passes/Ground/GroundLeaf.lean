@@ -178,7 +178,7 @@ theorem scopeL_quarter (genv : PPMGadgetEnv) (F bb : Nat) (am : AMap) (a m0 m1 :
     frame_inline genv (F + 16) (.lit (bb + 1)) [] r.axis hq
   cases hn : r.neg <;>
     simp only [NamedQuarterAllocation.instructions, hn, List.cons_append, List.nil_append,
-      List.append_nil, if_true, if_false, Bool.false_eq_true, scopeL_cons genv _ _ e1,
+      List.append_nil, ite_true, ite_false, Bool.false_eq_true, scopeL_cons genv _ _ e1,
       scopeL_cons genv _ _ e2, scopeL_cons genv _ _ e3, scopeL_cons genv _ _ e4,
       scopeL_cons genv _ _ e5, scopeL_cons genv _ _ e6, scopeL_nil, Option.map_some]
 
@@ -225,7 +225,7 @@ theorem scopeL_tmpl (genv : PPMGadgetEnv) (F bb : Nat) (am : AMap) (a b c : GExp
     have tail := scopeL_quarter genv F (bb + 2) [] c (m 4) (m 5) ⟨true, .lit 2, r.axis⟩ hq
     cases hn : r.neg <;>
       simp only [NamedTAllocation.instructions, hn, List.cons_append, List.nil_append,
-        List.append_nil, if_true, if_false, Bool.false_eq_true, scopeL_cons genv _ _ e1,
+        List.append_nil, ite_true, ite_false, Bool.false_eq_true, scopeL_cons genv _ _ e1,
         scopeL_cons genv _ _ e2, scopeL_cons genv _ _ e3, scopeL_cons genv _ _ e4,
         scopeL_cons genv _ _ e5, scopeL_nil, Option.map_some, tail, Nat.add_assoc]
 

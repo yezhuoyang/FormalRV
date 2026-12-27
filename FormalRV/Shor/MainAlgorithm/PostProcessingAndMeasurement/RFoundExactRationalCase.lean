@@ -72,11 +72,11 @@ theorem TODO_r_found_1_core_exact_rational
                then OF_post_step 0 0 m else 0)
             else pre) = 1
       have h_pre : OF_post' 0 1 N 0 m = 0 := rfl
-      simp only [h_pre, if_true]
+      simp only [h_pre, ite_true]
       rw [OF_post_step_zero]
       have h_modexp : modexp 1 1 N = 1 := by
         unfold modexp; simp [Nat.mod_eq_of_lt h_N_ge_2]
-      rw [if_pos h_modexp]
+      rw [ite_eq_left h_modexp]
     -- Extend OF_post' 1 = 1 to OF_post' (2m+2) = 1 via OF_post'_nonzero_equal.
     unfold OF_post
     have h_2m2_decomp : 2 * m + 2 = (2 * m + 2 - 1) + 1 := by omega
@@ -195,10 +195,10 @@ theorem TODO_r_found_1_core_exact_rational
             else pre) = r
       by_cases h_pre : OF_post' (je - 1) a N s m = 0
       · -- Case A: pre = 0. Result = OF_post_step (je-1) = r (modexp passes).
-        simp only [h_pre, if_true]
-        rw [h_step_je_minus_1, if_pos h_modexp_at_r]
+        simp only [h_pre, ite_true]
+        rw [h_step_je_minus_1, ite_eq_left h_modexp_at_r]
       · -- Case B: pre ≠ 0. Result = pre = r.
-        simp only [h_pre, if_false]
+        simp only [h_pre, ite_false]
         have h_dvd : r ∣ OF_post' (je - 1) a N s m := by
           rcases OF_post'_dvd_r (je - 1) a N s m h_a_pos h_a_lt r h_ord with
             h0 | hd

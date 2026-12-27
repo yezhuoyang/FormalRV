@@ -122,11 +122,11 @@ noncomputable def windowPre (W M a v : Nat) : Nat :=
   if h : InWindow W M a v then h.choose else 0
 
 theorem windowPre_lt {W M a v : Nat} (h : InWindow W M a v) : windowPre W M a v < W := by
-  rw [windowPre, dif_pos h]; exact h.choose_spec.1
+  rw [windowPre, dite_eq_left h]; exact h.choose_spec.1
 
 theorem windowPre_spec {W M a v : Nat} (h : InWindow W M a v) :
     (windowPre W M a v + a) % M = v := by
-  rw [windowPre, dif_pos h]; exact h.choose_spec.2
+  rw [windowPre, dite_eq_left h]; exact h.choose_spec.2
 
 /-- **`|ψ̃₁⟩` REGROUPED BY OUTPUT VALUE — the paper's `|ψ₂⟩` fibres.**
 

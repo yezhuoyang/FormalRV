@@ -455,7 +455,7 @@ theorem conv_of_chunks {q q' : FormalRV.QParamQEC.Syntax.Prog} (cuts : List (Nat
     have e3 := congrArg (fun l ↦ l[m - cuts[i].1]?) h
     have hr : m - cuts[i].1 < cuts[i].2 := by omega
     have hidx : cuts[i].1 + (m - cuts[i].1) = m := by omega
-    simp only [List.getElem?_take, hr, if_true, List.getElem?_drop, hidx] at e3
+    simp only [List.getElem?_take, hr, ite_true, List.getElem?_drop, hidx] at e3
     rw [List.getElem?_eq_getElem hm, List.getElem?_eq_getElem hm'] at e3
     exact Option.some.inj e3
   simp only [Conv.conv, KEq.prog_iff]

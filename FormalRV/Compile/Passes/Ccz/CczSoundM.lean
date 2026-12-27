@@ -172,7 +172,7 @@ theorem simK_ccz (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
           · exact Or.inr ⟨.mask a, List.mem_map.mpr ⟨a, ha, rfl⟩, h⟩
         · rw [hω', Wiring.killSrcs_src, he]
           simp only
-          rw [if_neg]
+          rw [ite_eq_right]
           intro hm
           apply hS
           obtain ⟨a, ha, hya⟩ := hys' _ hm

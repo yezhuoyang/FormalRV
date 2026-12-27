@@ -161,7 +161,7 @@ theorem coset_add_sum_boundary {β : Type*} [AddCommGroup β] (f : Nat → β)
       else f ((offset + (2 ^ cm - 1) * N + addend) % 2 ^ bits) -
         f ((offset + addend) % N) := by
   by_cases hc : offset + addend < N
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     suffices he : (∑ j ∈ range (2 ^ cm), f ((offset + j * N + addend) % 2 ^ bits)) =
         ∑ j ∈ range (2 ^ cm), f ((offset + addend) % N + j * N) by
       rw [he, sub_self]
@@ -170,7 +170,7 @@ theorem coset_add_sum_boundary {β : Type*} [AddCommGroup β] (f : Nat → β)
     have hterm := coset_term_lt bits cm N (offset + addend) j hfit hc (mem_range.mp hj)
     rw [show offset + j * N + addend = offset + addend + j * N by omega,
       Nat.mod_eq_of_lt hterm, Nat.mod_eq_of_lt hc]
-  · rw [if_neg hc]
+  · rw [ite_eq_right hc]
     have hN : 0 < N := by omega
     have hdiv : (offset + addend) / N = 1 := by
       have hlo := Nat.div_pos (by omega : N ≤ offset + addend) hN

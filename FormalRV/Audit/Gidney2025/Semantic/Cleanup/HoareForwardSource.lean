@@ -431,7 +431,7 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
           exact lt_of_local (Gate.applyNat firstGate) (vFwdNat 0)
             (WindowLocal.ofGIn _ _ (first_geometry (dim - off) (by omega)).2) (by omega)
             first_bits _ hw
-        · simp only [tripWord, if_neg hk0]
+        · simp only [tripWord, ite_eq_right hk0]
           exact lt_of_local (Gate.applyNat (interiorGate k)) (vIntNat k)
             (WindowLocal.ofGIn _ _ (interior_geometry (dim - off) k (by omega) (by omega)).2)
             (by omega) (interior_bits k) _ hw

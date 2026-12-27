@@ -136,7 +136,7 @@ theorem eh_shortvec_le (ℓ m d r₀ : ℕ) (hℓm : 1 ≤ ℓ + m) (hr : r₀ �
     intro j _
     by_cases h : NoShort (ℓ + m) r₀ j
     · simp [h]
-    · simp only [h, not_false_eq_true, if_true]
+    · simp only [h, not_false_eq_true, ite_true]
       exact eh_marginal_le ℓ m d j hℓm
   refine (Finset.sum_le_sum hrow).trans ?_
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
@@ -222,11 +222,11 @@ theorem eh_recover (ℓ m d A r₀ R : ℕ) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A)
         exact mul_nonneg (by positivity) (Finset.sum_nonneg (fun _ _ ↦ Complex.normSq_nonneg _))
       by_cases h1 : |arg ℓ m d j k| < A
       · by_cases h2 : NoShort (ℓ + m) r₀ j
-        · rw [if_pos ⟨h1, h2⟩]
+        · rw [ite_eq_left ⟨h1, h2⟩]
           split_ifs <;> linarith
-        · rw [if_neg (fun h ↦ h2 h.2), if_pos h2]
+        · rw [ite_eq_right (fun h ↦ h2 h.2), ite_eq_left h2]
           split_ifs <;> linarith
-      · rw [if_neg (fun h ↦ h1 h.1), if_pos (by omega)]
+      · rw [ite_eq_right (fun h ↦ h1 h.1), ite_eq_left (by omega)]
         split_ifs <;> linarith
     have hs : ∑ j ∈ Finset.range (2 ^ (ℓ + m)), ∑ k ∈ Finset.range (2 ^ ℓ),
         (if |arg ℓ m d j k| < A ∧ NoShort (ℓ + m) r₀ j then 0 else ehProb ℓ m d j k) ≤

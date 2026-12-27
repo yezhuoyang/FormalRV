@@ -126,7 +126,7 @@ theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
     have := (mem1 w).mp hw
     show labIn false dlogBase (n + 1) (cb + (n - 1)) 0 _ _ _ w = f w
     unfold labIn
-    rw [if_neg (by omega), if_neg (by simp), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by simp), ite_eq_right (by omega)]
     exact testBit_bitWord _ _ _ (by omega)
   have hpi : ∀ f f', Meets L2 f → Meets L2 f' → (∀ w, w < dim → w ∉ rs1 → f w = f' w) →
       ∀ w, w < dim → w ∉ rs1 → pi f w = pi f' w := by
@@ -139,7 +139,7 @@ theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
       (canonical false dim dlogBase (n + 1) 0 f).1 _ _ w = labOut false dlogBase (n + 1)
       (cb + (n - 1)) 0 thr (canonical false dim dlogBase (n + 1) 0 f').1 _ _ w
     unfold labOut canonical
-    simp only [Bool.false_eq_true, if_false, hx]
+    simp only [Bool.false_eq_true, ite_false, hx]
     unfold labIn
     split_ifs <;> first | rfl |
       (rw [testBit_bitWord _ _ _ hw, testBit_bitWord _ _ _ hw]; exact hag w hw hwr)
@@ -166,7 +166,7 @@ theorem step_channel (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : Nat)
         (labMid dim n cl modulus dlogBase cb (z i, x i)) = _
       conv_lhs => rw [hM]
       rw [canonical_labIn false dim dlogBase (n + 1) (cb + (n - 1)) 0 hL2 _ _ _
-        (by simp only [Bool.false_eq_true, if_false]) (x2_lt n cl modulus (x i)),
+        (by simp only [Bool.false_eq_true, ite_false]) (x2_lt n cl modulus (x i)),
         ← hM]
       rfl
     show labOut false dlogBase (n + 1) (cb + (n - 1)) 0 thr

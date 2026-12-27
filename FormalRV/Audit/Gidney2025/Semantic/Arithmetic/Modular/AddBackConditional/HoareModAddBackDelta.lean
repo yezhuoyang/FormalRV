@@ -64,7 +64,7 @@ theorem delta_amplitude (c : Ctx) (dim bits m : Nat) (k i : Index)
   rw [ha, delta]
   by_cases he : i = k
   · subst i; simp
-  · rw [if_neg he, if_neg (fun hh ↦ he (encode_injective dim bits i k hi hk hh))]
+  · rw [ite_eq_right he, ite_eq_right (fun hh ↦ he (encode_injective dim bits i k hi hk hh))]
 
 theorem sum_delta (post : Bool) (c : Ctx) (v : String → Nat) (m : Nat) (k : Index)
     (hk : k ∈ indices (v "dim") (v "bits")) (L : Index → Nat → Bool) :
@@ -82,7 +82,7 @@ theorem sum_delta (post : Bool) (c : Ctx) (v : String → Nat) (m : Nat) (k : In
   · intro i hi hik
     rw [coeff]
     change (amplitude (reading c (delta (v "dim") k) m) (v "dim") i * _) • _ = _
-    rw [delta_amplitude c (v "dim") (v "bits") m k i hk hi, if_neg hik]
+    rw [delta_amplitude c (v "dim") (v "bits") m k i hk hi, ite_eq_right hik]
     simp
   · exact fun hnot ↦ False.elim (hnot hk)
 

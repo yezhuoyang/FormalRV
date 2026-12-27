@@ -103,13 +103,13 @@ theorem copied_address (v : String → Nat) (h : StepLayout v) (f : Nat → Bool
   · have hc := copied_at v h false f i hlo
     change copied v f (v "addrBase" + i) =
       (f (v "addrBase" + i) ^^ f (values v false "cBase" + 3 * i)) at hc
-    rw [hc, ha i hi, hy' i hlo, if_pos hlo]
+    rw [hc, ha i hi, hy' i hlo, ite_eq_left hlo]
   · have hj : i - v "w3" < v "w3" := by omega
     have he : values v true "tBase" + (i - v "w3") = v "addrBase" + i := by
       simp [values]; omega
     have hc := copied_at v h true f (i - v "w3") hj
     rw [he, ha i hi, hx _ hj] at hc
-    rw [hc, if_neg hlo]
+    rw [hc, ite_eq_right hlo]
 
 theorem copies (F : Nat) (c : Ctx) (v : String → Nat)
     (h : ∀ high, HoareCascadeContract.Geometry (values v high))

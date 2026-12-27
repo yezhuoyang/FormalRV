@@ -104,7 +104,7 @@ theorem lt_of_selectedLogical {code : CodeBlock} {kind : FormalRV.PPM.Prog.PKind
     {p : PauliString} (h : selectedLogical code kind i = some p) : i < code.k := by
   unfold selectedLogical at h
   by_contra hi
-  rw [if_neg hi] at h
+  rw [ite_eq_right hi] at h
   cases h
 
 section factor
@@ -131,11 +131,11 @@ theorem multi_factor (f : GroundFactor) (w : Word) (a : PauliString)
   by_cases hF : F = "LogicalAncilla"
   · -- a logical-ancilla block
     subst hF
-    simp only [groundWord, if_true] at hw
+    simp only [groundWord, ite_true] at hw
     split_ifs at hw with hlt
     simp only [Option.some.injEq] at hw
     subst hw
-    simp only [addressedFactorM, multiCode, if_true, Option.bind_some, Option.map_eq_some_iff] at ha
+    simp only [addressedFactorM, multiCode, ite_true, Option.bind_some, Option.map_eq_some_iff] at ha
     obtain ⟨p, hp, rfl⟩ := ha
     have hj : j < anc.k := lt_of_selectedLogical hp
     have hb : b < ca := by
@@ -166,7 +166,7 @@ theorem multi_factor (f : GroundFactor) (w : Word) (a : PauliString)
       rw [hanc, CanonicalLogicalAction.logical_word_axis _ kind ⟨_, hlt2⟩]
       exact hc
     · intro code g hc hg
-      simp only [multiCode, if_true, Option.some.injEq] at hc
+      simp only [multiCode, ite_true, Option.some.injEq] at hc
       subst hc
       have hfix := block_check ancCert ca b g hb hg
       have hcf := cat_fixed_right (regCert data) (BlockRegister.certificate ancCert.block ca) _ hfix
@@ -176,7 +176,7 @@ theorem multi_factor (f : GroundFactor) (w : Word) (a : PauliString)
       rw [hplace]
       exact hcf
   · -- a data block
-    simp only [groundWord, if_neg hF] at hw
+    simp only [groundWord, ite_eq_right hF] at hw
     rw [segLayout_lookup] at hw
     cases hs : segFind data F with
     | none => rw [hs] at hw; simp at hw
@@ -187,7 +187,7 @@ theorem multi_factor (f : GroundFactor) (w : Word) (a : PauliString)
       split_ifs at hw with hlt
       simp only [Option.some.injEq] at hw
       subst hw
-      simp only [addressedFactorM, multiCode, if_neg hF, hs, Option.map_some, Option.bind_some,
+      simp only [addressedFactorM, multiCode, ite_eq_right hF, hs, Option.map_some, Option.bind_some,
         Option.map_eq_some_iff] at ha
       obtain ⟨p, hp, rfl⟩ := ha
       have hj : j < s.code.k := lt_of_selectedLogical hp

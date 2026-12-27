@@ -43,7 +43,7 @@ theorem Functions.apply_composed_value (f : Functions) (de : DefEnv) (c : Counts
   rw [evalF_app_any _ _ _ _ _ _ _ definitions.1,
     evalF_app_any _ _ _ _ _ _ _ definitions.2.1,
     evalF_app_any _ _ _ _ _ _ _ definitions.2.2]
-  simp only [noSynthesis, Bool.false_eq_true, if_false, evalF_lit_any, Nat.cast_zero]
+  simp only [noSynthesis, Bool.false_eq_true, ite_false, evalF_lit_any, Nat.cast_zero]
   exact ⟨body.1, body.2.1, body.2.2.1, trivial⟩
 
 /-- A recursive body certificate with sufficient fuel gives a caller certificate with one

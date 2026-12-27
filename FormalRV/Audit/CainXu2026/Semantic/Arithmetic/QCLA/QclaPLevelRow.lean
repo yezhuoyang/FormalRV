@@ -96,7 +96,7 @@ theorem xWord_value (F : Nat) (cc : Ctx) (b hi lo : Nat) (Hi Lo : SExpr)
     SExpr.evalF de F cc (xWord Hi Lo) = (sel b hi lo : ℂ) := by
   unfold xWord sel
   exact valN_iteCmp_eq de F cc _ _ _ _ b 1 _ (valN_var _ _ _ _ _ hb) (evalF_lit_any _ _ _ _)
-    (fun h => by rw [if_pos h]; exact hhi) (fun h => by rw [if_neg h]; exact hlo)
+    (fun h => by rw [ite_eq_left h]; exact hhi) (fun h => by rw [ite_eq_right h]; exact hlo)
 
 theorem px_wires_P (Fc : Nat) (cc : Ctx) (qb st n : Nat) (hst : 0 < st)
     (hqb : cc.lookupVar "qb" = (qb : ℂ)) (hs : cc.lookupVar "st" = (st : ℂ))
@@ -152,7 +152,7 @@ theorem level_value (n qb st qx pv m : Nat) (hst : 0 < st) (f : BasisFn)
     exact hbits i hi
   · rw [pTreeBitB_succ]
     by_cases hin : pBase n m + 1 ≤ w ∧ w + 1 ≤ pBase n m + n / 2 ^ (m + 1)
-    · rw [if_pos hin]
+    · rw [ite_eq_left hin]
       have hk : w - pBase n m - 1 < n / 2 ^ (m + 1) - 1 := by omega
       rw [show qx + w = qx + pBase n m + 1 + 1 * (w - pBase n m - 1) from by omega]
       cases m with
@@ -197,11 +197,11 @@ theorem level_value (n qb st qx pv m : Nat) (hst : 0 < st) (f : BasisFn)
               = ccxLevel (qx + pBase n T + 2) 2 (qx + pBase n T + 3) 2
                   (qx + pBase n (T + 1) + 1) 1 (n / 2 ^ (T + 2) - 1) from rfl,
             hup, show 1 + (w - pBase n (T + 1) - 1) = w - pBase n (T + 1) from by omega]
-    · rw [if_neg hin, pLevelGate_off n qb st qx m f _ (fun k hk => by omega)]
+    · rw [ite_eq_right hin, pLevelGate_off n qb st qx m f _ (fun k hk => by omega)]
       exact hx w hw
 
-theorem sel_one (hi lo : Nat) : sel 1 hi lo = hi := if_pos rfl
-theorem sel_ne {b : Nat} (hb : b ≠ 1) (hi lo : Nat) : sel b hi lo = lo := if_neg hb
+theorem sel_one (hi lo : Nat) : sel 1 hi lo = hi := ite_eq_left rfl
+theorem sel_ne {b : Nat} (hb : b ≠ 1) (hi lo : Nat) : sel b hi lo = lo := ite_eq_right hb
 
 /-- the level's action on ANY basis state of the row's `assumes` shape: forward for `b = 0`
 by the value lemma, backward for `b = 1` by the involution. -/
@@ -225,13 +225,13 @@ theorem level_action (n qb st qx s pv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
     have hf₀b : ∀ i, i < n → f₀ (qb + st * i) = Nat.testBit pv i := by
       intro i hi
       show (if qx ≤ qb + st * i ∧ qb + st * i < qx + n then _ else f (qb + st * i)) = _
-      rw [if_neg, hfb i hi]
+      rw [ite_eq_right, hfb i hi]
       rintro ⟨h1, h2⟩
       exact hbx i hi (qb + st * i - qx) (by omega) (by omega)
     have hf₀x : ∀ w, w < n → f₀ (qx + w) = pTreeBitB n pv m w := by
       intro w hw
       show (if qx ≤ qx + w ∧ qx + w < qx + n then pTreeBitB n pv m (qx + w - qx) else _) = _
-      rw [if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+      rw [ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
     obtain ⟨hgb, hgx⟩ := level_value n qb st qx pv m hst f₀ hf₀b hf₀x hbx
     have hgf₀ : Gate.applyNat (pLevelGate n qb st qx m) f₀ = f := by
       funext q
@@ -241,7 +241,7 @@ theorem level_action (n qb st qx s pv b : Nat) (hst : 0 < st) (hs1 : 1 ≤ s)
         · rw [hgx w hw, hfx w hw, pTreeWordN, testBit_bitWord _ n w hw]
       · rw [(pLevelGate_local n qb st qx m).2 f₀ q hq]
         show (if qx ≤ q ∧ q < qx + n then _ else f q) = f q
-        rw [if_neg (fun hc => hq (Or.inr ⟨q - qx, by omega, by omega⟩))]
+        rw [ite_eq_right (fun hc => hq (Or.inr ⟨q - qx, by omega, by omega⟩))]
     rw [← hgf₀, pLevelGate_involutive n qb st qx hst hbx m f₀]
     exact ⟨hf₀b, fun w hw => by rw [hf₀x w hw, pTreeWordN, testBit_bitWord _ n w hw]⟩
   · rw [sel_ne hb] at hfx

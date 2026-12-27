@@ -427,7 +427,7 @@ theorem bit_app (F : Nat) (c : Ctx) (ax am : SExpr) (x m : Nat)
       { c with vars := (["e","k"].zip [((x:Nat):ℂ), ((m:Nat):ℂ)]) ++ c.vars }
       (SExpr.lit 2) = ((2:Nat) : ℂ) := by simp only [SExpr.evalF]
   rw [SExpr.evalF, hshr, hlit2, toI_natCast, toI_natCast,
-    if_neg (by norm_num : ¬ (((2:Nat):ℤ) = 0)),
+    ite_eq_right (by norm_num : ¬ (((2:Nat):ℤ) = 0)),
     show Int.emod (((x / 2^m : Nat)):ℤ) (((2:Nat)):ℤ) = ((((x / 2^m) % 2 : Nat)):ℤ) from
       (Int.natCast_mod _ _).symm,
     FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit]
@@ -472,7 +472,7 @@ theorem xorLow_body : ∀ (n F : Nat), n + 1 ≤ F → ∀ (c : Ctx) (x z : Nat)
         simp only [SExpr.evalF]; exact hk
       have hr : SExpr.evalF lkDefs F c (SExpr.lit 0) = ((0:Nat):ℂ) := by
         simp only [SExpr.evalF]
-      rw [hl, hr, if_pos (by simp [cmpHolds])]
+      rw [hl, hr, ite_eq_left (by simp [cmpHolds])]
       simp only [SExpr.evalF, xorLowN]
   | succ m ih =>
       intro F hF c x z hk hx hy
@@ -510,7 +510,7 @@ theorem xorLow_body : ∀ (n F : Nat), n + 1 ≤ F → ∀ (c : Ctx) (x z : Nat)
         simp only [SExpr.evalF, hdec (F2+1)]
         exact pow2_cast m
       rw [xorLowBody, SExpr.evalF, hl, hr,
-        if_neg (by
+        ite_eq_right (by
           simp only [cmpHolds, decide_eq_true_eq, Nat.cast_zero]
           exact_mod_cast Nat.succ_ne_zero m), SExpr.evalF, hA, SExpr.evalF,
         hpow, SExpr.evalF, hbx, hbz, toN_natCast, toN_natCast, cast_mul, cast_add, xorLowN]
@@ -555,25 +555,25 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
       FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf d d) _ i (fun hm => absurd ((mem_bandOf d d i).mp hm) (by omega)),
       writeBits_bandOf_miss (2*d) W _ i _ (by omega),
       writeBits_bandOf_hit' 0 d j i ⟨by omega, by omega⟩]
-    simp only [segBasisAt, if_pos h1, Nat.sub_zero]
+    simp only [segBasisAt, ite_eq_left h1, Nat.sub_zero]
   · rcases Nat.lt_or_ge i (2*d) with h2 | h2
     · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
         FormalRV.QParamSpec.BasisRail.foldl_setAtBit_mem false (bandOf d d) _ i ((mem_bandOf d d i).mpr ⟨by omega, by omega⟩)]
-      simp only [segBasisAt, if_neg (by omega : ¬ (i < d)),
-        if_neg (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)), if_neg (by omega : ¬ (i = 2*d + W))]
+      simp only [segBasisAt, ite_eq_right (by omega : ¬ (i < d)),
+        ite_eq_right (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)), ite_eq_right (by omega : ¬ (i = 2*d + W))]
     · rcases Nat.lt_or_ge i (2*d + W) with h3 | h3
       · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
           FormalRV.QParamSpec.BasisRail.foldl_setAtBit_notMem false (bandOf d d) _ i
             (fun hm => absurd ((mem_bandOf d d i).mp hm) (by omega)),
           writeBits_bandOf_hit' (2*d) W _ i ⟨by omega, by omega⟩]
-        simp only [segBasisAt, if_neg (by omega : ¬ (i < d)),
-          if_pos (⟨by omega, by omega⟩ : 2*d ≤ i ∧ i < 2*d + W)]
+        simp only [segBasisAt, ite_eq_right (by omega : ¬ (i < d)),
+          ite_eq_left (⟨by omega, by omega⟩ : 2*d ≤ i ∧ i < 2*d + W)]
       · rcases Nat.lt_or_ge i (2*d + W + 1) with h4 | h4
         · have hi : i = 2*d + W := by omega
           subst hi
           rw [writeBits_bandOf_hit' (2*d+W) 1 ju (2*d+W) ⟨by omega, by omega⟩]
-          simp only [segBasisAt, if_neg (by omega : ¬ (2*d + W < d)),
-            if_neg (by omega : ¬ (2*d ≤ 2*d + W ∧ 2*d + W < 2*d + W)), if_pos (rfl : 2*d+W = 2*d+W),
+          simp only [segBasisAt, ite_eq_right (by omega : ¬ (2*d + W < d)),
+            ite_eq_right (by omega : ¬ (2*d ≤ 2*d + W ∧ 2*d + W < 2*d + W)), ite_eq_left (rfl : 2*d+W = 2*d+W),
             Nat.sub_self]
           simp
         · rw [writeBits_bandOf_miss (2*d+W) 1 ju i _ (by omega),
@@ -581,8 +581,8 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
               (fun hm => absurd ((mem_bandOf d d i).mp hm) (by omega)),
             writeBits_bandOf_miss (2*d) W _ i _ (by omega),
             writeBits_bandOf_miss 0 d j i _ (by omega)]
-          simp only [segBasisAt, if_neg (by omega : ¬ (i < d)),
-            if_neg (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)), if_neg (by omega : ¬ (i = 2*d + W))]
+          simp only [segBasisAt, ite_eq_right (by omega : ¬ (i < d)),
+            ite_eq_right (by omega : ¬ (2*d ≤ i ∧ i < 2*d + W)), ite_eq_right (by omega : ¬ (i = 2*d + W))]
 
 end Basis
 
@@ -628,28 +628,28 @@ theorem cxFold_basis (dim ctl pb z : Nat) (hctl : ctl < dim) :
       rw [cxFold_succ, Matrix.mul_assoc, hIH]
       set gm : BasisFn := fun w => if (pb ≤ w ∧ w < pb + m) ∧ Nat.testBit z (w - pb)
                                     then xor (f w) (f ctl) else f w with hgm
-      have hgctl : gm ctl = f ctl := by simp only [hgm]; rw [if_neg (by omega)]
-      have hgtgt : gm (pb + m) = f (pb + m) := by simp only [hgm]; rw [if_neg (by omega)]
+      have hgctl : gm ctl = f ctl := by simp only [hgm]; rw [ite_eq_right (by omega)]
+      have hgtgt : gm (pb + m) = f (pb + m) := by simp only [hgm]; rw [ite_eq_right (by omega)]
       by_cases hb : Nat.testBit z m
-      · rw [if_pos hb, f_to_vec_CNOT_proved dim ctl (pb + m) gm hctl hlt hcne]
+      · rw [ite_eq_left hb, f_to_vec_CNOT_proved dim ctl (pb + m) gm hctl hlt hcne]
         refine f_to_vec_congr dim _ _ (fun i _ => ?_)
         by_cases hi : i = pb + m
         · subst hi
-          rw [update_eq, hgctl, hgtgt, if_pos ⟨⟨by omega, by omega⟩, by
+          rw [update_eq, hgctl, hgtgt, ite_eq_left ⟨⟨by omega, by omega⟩, by
             rw [show pb + m - pb = m from by omega]; exact hb⟩]
         · rw [update_neq _ _ _ _ hi]
           simp only [hgm]
           by_cases hin : (pb ≤ i ∧ i < pb + m) ∧ Nat.testBit z (i - pb)
-          · rw [if_pos hin, if_pos ⟨⟨by omega, by omega⟩, hin.2⟩]
-          · rw [if_neg hin, if_neg (by
+          · rw [ite_eq_left hin, ite_eq_left ⟨⟨by omega, by omega⟩, hin.2⟩]
+          · rw [ite_eq_right hin, ite_eq_right (by
               rintro ⟨⟨ha, hbb⟩, hc⟩
               exact hin ⟨⟨ha, by omega⟩, hc⟩)]
-      · rw [if_neg hb, Matrix.one_mul]
+      · rw [ite_eq_right hb, Matrix.one_mul]
         refine f_to_vec_congr dim _ _ (fun i _ => ?_)
         simp only [hgm]
         by_cases hin : (pb ≤ i ∧ i < pb + m) ∧ Nat.testBit z (i - pb)
-        · rw [if_pos hin, if_pos ⟨⟨by omega, by omega⟩, hin.2⟩]
-        · rw [if_neg hin, if_neg (by
+        · rw [ite_eq_left hin, ite_eq_left ⟨⟨by omega, by omega⟩, hin.2⟩]
+        · rw [ite_eq_right hin, ite_eq_right (by
             rintro ⟨⟨ha, hbb⟩, hc⟩
             rcases Nat.lt_or_ge i (pb + m) with h | h
             · exact hin ⟨⟨ha, h⟩, hc⟩
@@ -675,17 +675,17 @@ theorem cxFold_one_is_cnot (dim ctl pb : Nat) :
       cxFold dim ctl pb 1 m = uc_eval (BaseUCom.CNOT ctl pb : BaseUCom dim)
   | 0,     h => absurd h (by omega)
   | 1,     _ => by
-      rw [cxFold_succ, cxFold_zero, Matrix.mul_one, if_pos (by decide : Nat.testBit 1 0 = true)]
+      rw [cxFold_succ, cxFold_zero, Matrix.mul_one, ite_eq_left (by decide : Nat.testBit 1 0 = true)]
       norm_num
   | m + 2, _ => by
-      rw [cxFold_succ, if_neg (by rw [testBit_one_succ]; exact Bool.false_ne_true),
+      rw [cxFold_succ, ite_eq_right (by rw [testBit_one_succ]; exact Bool.false_ne_true),
         Matrix.one_mul, cxFold_one_is_cnot dim ctl pb (m+1) (by omega)]
 
 /-- **AT `T ≡ 0` THE FOLD IS THE IDENTITY** — no bit of the table entry is set. -/
 theorem cxFold_zero_table (dim ctl pb : Nat) : ∀ (m : Nat), cxFold dim ctl pb 0 m = 1
   | 0     => rfl
   | m + 1 => by
-      rw [cxFold_succ, if_neg (by simp), Matrix.one_mul, cxFold_zero_table dim ctl pb m]
+      rw [cxFold_succ, ite_eq_right (by simp), Matrix.one_mul, cxFold_zero_table dim ctl pb m]
 
 #print axioms cxFold_basis
 #print axioms cxFold_one_is_cnot
@@ -695,19 +695,19 @@ theorem cxFold_zero_table (dim ctl pb : Nat) : ∀ (m : Nat), cxFold dim ctl pb 
 theorem segBasisAt_pos (d W av pv cv w : Nat) (h : 2*d ≤ w ∧ w < 2*d + W) :
     segBasisAt d W av pv cv w = Nat.testBit pv (w - 2*d) := by
   unfold segBasisAt
-  rw [if_neg (by omega), if_pos h]
+  rw [ite_eq_right (by omega), ite_eq_left h]
 
 theorem segBasisAt_ctl (d W av pv cv : Nat) :
     segBasisAt d W av pv cv (2*d + W) = Nat.testBit cv 0 := by
   unfold segBasisAt
-  rw [if_neg (by omega), if_neg (by omega), if_pos rfl]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left rfl]
 
 theorem segBasisAt_off_pos (d W av pv pv' cv i : Nat) (h : ¬ (2*d ≤ i ∧ i < 2*d + W)) :
     segBasisAt d W av pv cv i = segBasisAt d W av pv' cv i := by
   unfold segBasisAt
   by_cases h1 : i < d
-  · rw [if_pos h1, if_pos h1]
-  · rw [if_neg h1, if_neg h1, if_neg h, if_neg h]
+  · rw [ite_eq_left h1, ite_eq_left h1]
+  · rw [ite_eq_right h1, ite_eq_right h1, ite_eq_right h, ite_eq_right h]
 
 /-- `u < 2` IS LOAD-BEARING: the block's control band is ONE wire, so the circuit can only see
     `testBit u 0` — and only at `u < 2` does `u · T[k]` agree with "`T[k]`, gated on that bit". -/
@@ -815,7 +815,7 @@ theorem segTerm_is_cxFold (hju : ju < 2) (j : Nat) :
     cases hb : Nat.testBit (tv j) (i - 2*d)
     · simp
     · simp [hin.1, hin.2]
-  · rw [if_neg (by rintro ⟨h1, _⟩; exact hin h1)]
+  · rw [ite_eq_right (by rintro ⟨h1, _⟩; exact hin h1)]
     exact segBasisAt_off_pos d W j jy _ ju i hin
 
 /-- **CONJUNCT 2, AT A SYMBOLIC `d`, `W` AND AN ARBITRARY Nat-VALUED TABLE.**

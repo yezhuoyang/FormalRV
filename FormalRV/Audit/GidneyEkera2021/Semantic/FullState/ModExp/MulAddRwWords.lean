@@ -88,7 +88,7 @@ theorem testBit_rwFoldN_out {z q : Nat} (hGL : G ≤ L)
       rwa [show (n + 2) * L = (n + 1) * L + L by ring] at this
     have c1 : ¬(R + P * L + n ≤ q ∧ q < R + P * L + n + 1) := by omega
     have c2 : ¬(R + (n + 1) * L ≤ q ∧ q < R + (n + 1) * L + (L - G)) := by omega
-    rw [rwFoldN, testBit_setRegN, if_neg c1, testBit_setRegN, if_neg c2, ih (by omega)]
+    rw [rwFoldN, testBit_setRegN, ite_eq_right c1, testBit_setRegN, ite_eq_right c2, ih (by omega)]
 
 /-- the fold's bits depend on its register and the bit itself -/
 theorem rwFoldN_congr {x y q : Nat} (hGL : G ≤ L)

@@ -100,7 +100,7 @@ theorem writeCell_frame (dim q r : Nat) (hq : q < dim) (hr : r < dim)
     intro p hp
     have hfix := ha p hp
     have hne := hoff p hp
-    split <;> simpa only [update, if_neg hne] using hfix
+    split <;> simpa only [update, ite_eq_right hne] using hfix
   exact satCells_smul _ (satCells_outerOf L hL _ _ (hlabel f hf) (hlabel g hg))
 
 /-- The actual readout loop frames arbitrary supported states, through the canonical

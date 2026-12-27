@@ -156,7 +156,7 @@ theorem sum_k_fibre (ℓ m d j : ℕ) (e : ℤ) :
       simp [this, hbb]
   rw [Finset.sum_congr rfl fun b hb ↦ Finset.sum_congr rfl fun b' hb' ↦ hinner b hb b' hb']
   simp only [Finset.sum_ite_eq]
-  rw [Finset.sum_congr rfl fun b hb ↦ if_pos hb, Finset.sum_const, nsmul_eq_mul]
+  rw [Finset.sum_congr rfl fun b hb ↦ ite_eq_left hb, Finset.sum_const, nsmul_eq_mul]
   push_cast
   ring
 

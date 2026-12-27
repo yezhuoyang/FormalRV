@@ -566,7 +566,7 @@ theorem choose_family {n : Nat} {P : Nat → BaseCom dim → Prop} (h : ∀ k < 
     ∃ Y : Nat → BaseCom dim, ∀ k < n, P k (Y k) := by
   classical
   refine ⟨fun k ↦ if hk : k < n then Classical.choose (h k hk) else Com.cskip, fun k hk ↦ ?_⟩
-  simp only [hk, dif_pos]
+  simp only [hk, dite_eq_left]
   exact Classical.choose_spec (h k hk)
 
 end Rel

@@ -203,7 +203,7 @@ theorem block (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   · intro q hq
     apply (family_mem _ cc v hv' h true q).mpr
     have hh := (family_mem _ cc v hv' h false q).mp hq
-    simp only [owned, Bool.false_eq_true, if_false, if_true, List.append_nil,
+    simp only [owned, Bool.false_eq_true, ite_false, ite_true, List.append_nil,
       List.mem_append] at hh ⊢
     tauto
   · intro q hq

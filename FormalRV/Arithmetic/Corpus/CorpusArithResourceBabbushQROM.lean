@@ -88,13 +88,13 @@ theorem leafCell_cost (F SEL WB WS TV : Nat) (env : VarEnv) (aenv : ArrEnv) (mas
   intro k
   rw [Nat.zero_add]
   by_cases h : Nat.testBit TV k
-  · rw [if_pos h,
+  · rw [ite_eq_left h,
       FormalRV.QParam.elab_ite_true bqG aenv (F+1) (("j", k) :: env)
         (show (GPred.testBit mask (GExpr.var "j")).eval (("j", k) :: env) aenv = true from by
           show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = true
           rw [hm]; exact h) _ _]
     rfl
-  · rw [if_neg h,
+  · rw [ite_eq_right h,
       FormalRV.QParam.elab_ite_false bqG aenv (F+1) (("j", k) :: env)
         (show (GPred.testBit mask (GExpr.var "j")).eval (("j", k) :: env) aenv = false from by
           show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = false
@@ -109,7 +109,7 @@ theorem leafCellRev_cost (F SEL WB WS NW TV : Nat) (env : VarEnv) (aenv : ArrEnv
   intro k
   rw [Nat.zero_add]
   by_cases h : Nat.testBit TV (NW - 1 - k)
-  · rw [if_pos h,
+  · rw [ite_eq_left h,
       FormalRV.QParam.elab_ite_true bqG aenv (F+1) (("j", k) :: env)
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit NW) (GExpr.lit 1)) (GExpr.var "j"))).eval
@@ -117,7 +117,7 @@ theorem leafCellRev_cost (F SEL WB WS NW TV : Nat) (env : VarEnv) (aenv : ArrEnv
           show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = true
           rw [hm]; exact h) _ _]
     rfl
-  · rw [if_neg h,
+  · rw [ite_eq_right h,
       FormalRV.QParam.elab_ite_false bqG aenv (F+1) (("j", k) :: env)
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit NW) (GExpr.lit 1)) (GExpr.var "j"))).eval

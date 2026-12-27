@@ -47,7 +47,7 @@ theorem orbitSum_norm (address : S × L → P) (hinj : Function.Injective addres
       (Fintype.card S : ℂ) • (1 : Matrix L L ℂ) := by
   simp only [orbitSum, Matrix.conjTranspose_sum, Matrix.sum_mul, Matrix.mul_sum,
     slice_orthogonal address hinj]
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true, Finset.sum_const, Finset.card_univ]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ]
   exact (Nat.cast_smul_eq_nsmul ℂ (Fintype.card S) (1 : Matrix L L ℂ)).symm
 
 /-- Normalize by the number of computational-basis representatives, not the code's distance. -/

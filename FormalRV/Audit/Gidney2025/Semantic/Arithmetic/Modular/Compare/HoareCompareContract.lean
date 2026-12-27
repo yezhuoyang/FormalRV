@@ -34,7 +34,7 @@ theorem command_avoids (dim off n cb q : Nat) (hn : 2 ≤ n)
   have sep : (∀ i < n, q ≠ off + 3 * i) ∧ (∀ i < n, q ≠ off + (3 * i + 1)) ∧
       (∀ i < n, q ≠ off + (3 * i + 2)) ∧ q ≠ off + (3 * n + 2) ∧
         (∀ k < n, q ≠ cb + k) := by
-    simpa only [owned, Bool.false_eq_true, if_false, List.mem_append, strideWires,
+    simpa only [owned, Bool.false_eq_true, ite_false, List.mem_append, strideWires,
       List.mem_map, List.mem_range, List.mem_singleton, Nat.zero_add, Nat.one_mul,
       not_or, not_exists, not_and, ne_eq, eq_comm, Nat.add_comm 1, Nat.add_comm 2,
       Nat.add_assoc, and_assoc] using hq

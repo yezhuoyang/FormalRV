@@ -99,7 +99,7 @@ theorem rwPiece_lt_all {G cm P g t p : Nat} (hp : p < P) :
   by_cases h : p + 1 < P
   · exact rwPiece_lt h
   · unfold rwPieceN
-    rw [if_neg h]
+    rw [ite_eq_right h]
     have h1 := rwUpper_lt G cm P g t p
     obtain rfl : p = P - 1 := by omega
     have := pred_mul_add (G := G) (show 0 < P by omega)
@@ -120,7 +120,7 @@ theorem pcN_rwEnc {G cm P g t p : Nat} (hp : p < P) :
 theorem rwPiece_digit {G cm P g t p : Nat} (hp : p + 1 < P) :
     rwPieceN G cm P g t p >>> G = rwDigitN cm t p := by
   unfold rwPieceN
-  rw [if_pos hp, Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
+  rw [ite_eq_left hp, Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
     Nat.div_eq_of_lt (Nat.mod_lt _ (Nat.two_pow_pos _)), Nat.zero_add]
 
 theorem digN_rwEnc {G cm P g t : Nat} (ht : t < 2 ^ ((P - 1) * cm)) :
@@ -198,10 +198,10 @@ theorem decN_rwEnc_eq {G cm P g t : Nat} (hP : 0 < P) :
         rwDigitN cm t p * 2 ^ ((p + 1) * G) := fun p hp ↦ by
     have hp := Finset.mem_range.mp hp
     unfold rwPieceN
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
     ring
   have htop : rwPieceN G cm (Q + 1) g t Q = rwUpperN G cm (Q + 1) g t Q := by
-    unfold rwPieceN; rw [if_neg (by omega)]
+    unfold rwPieceN; rw [ite_eq_right (by omega)]
   rw [Finset.sum_congr rfl hlow, Finset.sum_add_distrib, ← rwGN_lowbits Q (by omega),
     ← rwDsum_sum, htop, rwUpper_eq, Nat.shiftRight_eq_div_pow]
   have := Nat.mod_add_div (rwGN G cm (Q + 1) g t Q) (2 ^ (Q * G))

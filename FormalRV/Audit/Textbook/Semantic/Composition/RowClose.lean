@@ -151,8 +151,8 @@ theorem slEmbed_toBaseCom_gateCom (dim : Nat) (aenv : ArrEnv) :
           = some g := hg
       rw [hlow]
       by_cases hp : p.eval env aenv
-      · rw [if_pos hp]; rw [if_pos hp] at hgi; exact iha hfa env off g hgi
-      · rw [if_neg hp]; rw [if_neg hp] at hgi; exact ihb hfb env off g hgi
+      · rw [ite_eq_left hp]; rw [ite_eq_left hp] at hgi; exact iha hfa env off g hgi
+      · rw [ite_eq_right hp]; rw [ite_eq_right hp] at hgi; exact ihb hfb env off g hgi
   | forRange v lo hi b ih =>
       intro hfrag env off g hg
       have hfb : slEmbed b = true := by
@@ -494,7 +494,7 @@ theorem nparH_then_loop (dim m bits N aa ainv R : Nat)
             ((Real.sqrt 2 / 2 : ℂ)) ^ m
               • f_to_vec dim (mcpState m bits y (modexpAcc m N aa m y)))ᴴ := by
   have hbg : ∀ i, i < m → bandAssign m bits R (0 + i) = false := by
-    intro i hi; simp only [bandAssign]; rw [if_neg]; omega
+    intro i hi; simp only [bandAssign]; rw [ite_eq_right]; omega
   have hmcp : ∀ x, FormalRV.QParam.Ex1W.bandOverW (bandAssign m bits R) (fun i => 0 + i) m x
       = mcpState m bits x 1 := by
     intro x

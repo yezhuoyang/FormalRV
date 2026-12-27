@@ -289,11 +289,11 @@ theorem mem_freeVars_iff (x : String) : ∀ (e : GExpr) (bound : List String),
       intro bound
       simp only [FormalRV.Symbolic.NExpr.freeVars, mentions, beq_iff_eq]
       by_cases hb : bound.contains s = true
-      · rw [if_pos hb]
+      · rw [ite_eq_left hb]
         simp only [List.not_mem_nil, false_iff, not_and, not_not]
         rintro rfl
         simpa using hb
-      · rw [if_neg hb]
+      · rw [ite_eq_right hb]
         simp only [List.mem_singleton]
         constructor
         · rintro rfl; exact ⟨rfl, by simpa using hb⟩
@@ -352,12 +352,12 @@ theorem freeze_eval (y : GExpr) (env env₂ : VarEnv) (w : Nat) :
   simp only [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?_append, find_map_pair]
   by_cases hxi : x = idxVar
   · subst hxi
-    rw [if_neg (by simp)]
+    rw [ite_eq_right (by simp)]
     simp
   · have hmem : x ∈ (y.freeVars [idxVar]).filter (fun v => v != idxVar) := by
       rw [List.mem_filter, mem_freeVars_iff]
       exact ⟨⟨hx, by simpa using hxi⟩, by simpa using hxi⟩
-    rw [if_pos hmem]
+    rw [ite_eq_left hmem]
     have hne : (idxVar == x) = false := beq_eq_false_iff_ne.mpr (Ne.symm hxi)
     simp [hne, FormalRV.Symbolic.NExpr.eval]
 
@@ -529,7 +529,7 @@ theorem callBody_frozen {env : VarEnv} {d : GadgetDef} {args : List GExpr} {y : 
   unfold callBody at h
   simp only [hz] at h
   by_cases hid : (MapExpr.gen y).isId = true
-  · rw [if_pos hid] at h
+  · rw [ite_eq_left hid] at h
     cases h
     have hy : y = .var idxVar := by
       revert hid
@@ -537,7 +537,7 @@ theorem callBody_frozen {env : VarEnv} {d : GadgetDef} {args : List GExpr} {y : 
     subst hy
     exact ⟨.var idxVar, frozen_id ae, fun w ↦ by simp [wOf, FormalRV.Symbolic.NExpr.eval],
       place_id _ (by rw [shapeB_substE]; exact hs) (by rw [noEmbed_substE]; exact hn)⟩
-  · rw [if_neg hid] at h
+  · rw [ite_eq_right hid] at h
     have hfz := frozen_freeze ae y env
     have hfe := fun w ↦ freeze_eval ae y env [] w
     simp only [MapExpr.freeze, MapExpr.freeVars, MapExpr.subst] at h hfz hfe
@@ -723,9 +723,9 @@ theorem at_call {g : Nat} {n : String} {d : GadgetDef} {args : List GExpr} {m : 
   split at hb
   · rename_i hm
     cases hb
-    simp only [hm, if_true]
+    simp only [hm, ite_true]
   · rename_i hm
-    simp only [hm, Bool.false_eq_true, if_false, hb, Option.getD_some]
+    simp only [hm, Bool.false_eq_true, ite_false, hb, Option.getD_some]
 
 theorem atFrom_call {f : Nat} {n : String} {d : GadgetDef} {args : List GExpr} {m : MapExpr}
     {b : Circ} (hd : G.find n = some d) (hr : isRev n = false)

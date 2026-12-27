@@ -71,9 +71,9 @@ theorem mult_input_control_bit
     modmult_input_F bits m acc (mult_control_idx bits j) = m.testBit j := by
   unfold modmult_input_F mult_control_idx
   have h1 : ¬ (2 + (2 * bits + 1) + j < 2 + 2 * bits + 1) := by omega
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   have h2 : 2 + (2 * bits + 1) + j < 2 + 2 * bits + 1 + bits := by omega
-  rw [if_pos h2]
+  rw [ite_eq_left h2]
   congr 1
   omega
 
@@ -86,7 +86,7 @@ theorem mult_input_target_decode
     intro i hi
     unfold modmult_input_F
     have h1 : 2 + 2 * i + 1 < 2 + 2 * bits + 1 := by omega
-    rw [if_pos h1]
+    rw [ite_eq_left h1]
     exact cuccaro_input_F_at_b 2 i false 0 acc
   rw [h_eq]
   exact Nat.mod_eq_of_lt hacc
@@ -100,7 +100,7 @@ theorem mult_input_read_decode
     intro i hi
     unfold modmult_input_F
     have h1 : 2 + 2 * i + 2 < 2 + 2 * bits + 1 := by omega
-    rw [if_pos h1]
+    rw [ite_eq_left h1]
     rw [cuccaro_input_F_at_a 2 i false 0 acc]
   rw [h_eq]
   simp
@@ -110,17 +110,17 @@ theorem mult_input_flag_0_false
     (bits m acc : Nat) :
     modmult_input_F bits m acc 0 = false := by
   unfold modmult_input_F
-  rw [if_pos (by omega : (0 : Nat) < 2 + 2 * bits + 1)]
+  rw [ite_eq_left (by omega : (0 : Nat) < 2 + 2 * bits + 1)]
   unfold cuccaro_input_F
-  rw [if_pos (by omega : (0 : Nat) < 2)]
+  rw [ite_eq_left (by omega : (0 : Nat) < 2)]
 
 theorem mult_input_flag_1_false
     (bits m acc : Nat) :
     modmult_input_F bits m acc 1 = false := by
   unfold modmult_input_F
-  rw [if_pos (by omega : (1 : Nat) < 2 + 2 * bits + 1)]
+  rw [ite_eq_left (by omega : (1 : Nat) < 2 + 2 * bits + 1)]
   unfold cuccaro_input_F
-  rw [if_pos (by omega : (1 : Nat) < 2)]
+  rw [ite_eq_left (by omega : (1 : Nat) < 2)]
 
 /-- **Top carry is false (when bits ≥ 1).**  The top carry position
 `2 + 2*bits = 2 + 2*(bits-1) + 2` is the highest read register bit
@@ -129,7 +129,7 @@ theorem mult_input_top_carry_false
     (bits m acc : Nat) (hbits : 1 ≤ bits) :
     modmult_input_F bits m acc (2 + 2 * bits) = false := by
   unfold modmult_input_F
-  rw [if_pos (by omega : (2 + 2 * bits : Nat) < 2 + 2 * bits + 1)]
+  rw [ite_eq_left (by omega : (2 + 2 * bits : Nat) < 2 + 2 * bits + 1)]
   have h_eq : (2 + 2 * bits : Nat) = 2 + 2 * (bits - 1) + 2 := by omega
   rw [h_eq, cuccaro_input_F_at_a 2 (bits - 1) false 0 acc]
   exact Nat.zero_testBit _
@@ -158,9 +158,9 @@ theorem modmult_acc_spec_lt (N a m k : Nat) (hN_pos : 0 < N) :
   | succ n ih =>
     unfold modmult_acc_spec
     by_cases h : m.testBit n
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact Nat.mod_lt _ hN_pos
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       exact ih
 
 theorem modmult_prefix_gate_zero_eq_I
@@ -215,7 +215,7 @@ theorem style_controlledModAddConst_gate_commute_update_outside_fun
   unfold sqir_style_controlledModAddConst_gate
   by_cases hc : c = 0
   · simp [hc, Gate.applyNat_I]
-  · simp only [hc, if_false]
+  · simp only [hc, ite_false]
     unfold sqir_style_controlledModAddConst_candidate
     simp only [Gate.applyNat_seq]
     rw [sqir_conditionalAddConstGate_commute_update_outside_fun bits 2 c controlIdx updateIdx v f
@@ -278,9 +278,9 @@ theorem mult_input_control_bit_qstart
         (mult_control_idx_qstart bits q_start j) = m.testBit j := by
   unfold mult_input_F_qstart mult_control_idx_qstart
   have h1 : ¬ (q_start + (2 * bits + 1) + j < q_start + 2 * bits + 1) := by omega
-  rw [if_neg h1]
+  rw [ite_eq_right h1]
   have h2 : q_start + (2 * bits + 1) + j < q_start + 2 * bits + 1 + bits := by omega
-  rw [if_pos h2]
+  rw [ite_eq_left h2]
   congr 1
   omega
 
@@ -310,7 +310,7 @@ theorem style_controlledModAddConst_gate_commute_update_outside_fun_qstart
   unfold sqir_style_controlledModAddConst_gate
   by_cases hc : c = 0
   · simp [hc, Gate.applyNat_I]
-  · simp only [hc, if_false]
+  · simp only [hc, ite_false]
     unfold sqir_style_controlledModAddConst_candidate
     simp only [Gate.applyNat_seq]
     rw [sqir_conditionalAddConstGate_commute_update_outside_fun bits q_start c controlIdx
@@ -336,8 +336,8 @@ theorem install_mult_bits_skip_j_at_workspace_eq
   | succ k ih =>
     unfold install_mult_bits_skip_j
     by_cases h_eq : k = j
-    · rw [if_pos h_eq]; exact ih
-    · rw [if_neg h_eq]
+    · rw [ite_eq_left h_eq]; exact ih
+    · rw [ite_eq_right h_eq]
       have h_ne : q ≠ mult_control_idx bits k := by
         have h_ctrl_ge : mult_control_idx bits k ≥ 2 + 2 * bits + 1 := by
           unfold mult_control_idx; omega
@@ -357,11 +357,11 @@ theorem install_mult_bits_skip_j_at_mult_k_eq
   | succ n ih =>
     unfold install_mult_bits_skip_j
     by_cases h_eq : n = j
-    · rw [if_pos h_eq]
+    · rw [ite_eq_left h_eq]
       -- After skip, recurse with smaller num_bits.  Need k < n.
       apply ih
       omega
-    · rw [if_neg h_eq]
+    · rw [ite_eq_right h_eq]
       by_cases h_kn : k = n
       · rw [h_kn, update_eq]
       · have h_ne : mult_control_idx bits k ≠ mult_control_idx bits n := by
@@ -383,8 +383,8 @@ theorem install_mult_bits_skip_j_at_j_eq
   | succ k ih =>
     unfold install_mult_bits_skip_j
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]; exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_left h_kj]; exact ih
+    · rw [ite_eq_right h_kj]
       have h_ne : mult_control_idx bits j ≠ mult_control_idx bits k :=
         fun heq => h_kj (mult_control_idx_injective bits j k heq).symm
       rw [update_neq _ _ _ _ h_ne]
@@ -402,8 +402,8 @@ theorem install_mult_bits_skip_j_at_above_eq
   | succ k ih =>
     unfold install_mult_bits_skip_j
     by_cases h_eq : k = j
-    · rw [if_pos h_eq]; exact ih (by omega)
-    · rw [if_neg h_eq]
+    · rw [ite_eq_left h_eq]; exact ih (by omega)
+    · rw [ite_eq_right h_eq]
       have h_ne : q ≠ mult_control_idx bits k := by
         have h_ctrl_lt : mult_control_idx bits k < 2 + 2 * bits + 1 + bits := by
           unfold mult_control_idx; omega

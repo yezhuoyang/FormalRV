@@ -395,12 +395,12 @@ theorem eh_row_far_le (ℓ m d j : ℕ) (hℓm : 1 ≤ ℓ + m) (A : ℕ) (hA : 
       have hb := ehProb_le ℓ m d j k hℓm hne
       have hb' : ehProb ℓ m d j k ≤ c * (1 / ((arg ℓ m d j k : ℝ) ^ 2)) := by
         rw [hc]; refine hb.trans (le_of_eq ?_); field_simp
-      rw [if_pos hfar]
+      rw [ite_eq_left hfar]
       rcases le_abs'.mp hfar with h | h
-      · rw [if_neg (by omega), if_pos (by omega)]
+      · rw [ite_eq_right (by omega), ite_eq_left (by omega)]
         push_cast; rw [neg_sq]; linarith
-      · rw [if_pos h, if_neg (by omega)]; linarith
-    · rw [if_neg hfar]
+      · rw [ite_eq_left h, ite_eq_right (by omega)]; linarith
+    · rw [ite_eq_right hfar]
       have h1 : 0 ≤ (if (A : ℤ) ≤ arg ℓ m d j k then c * (1 / ((arg ℓ m d j k : ℝ) ^ 2))
           else 0) := by
         split_ifs <;> positivity
@@ -603,8 +603,8 @@ theorem eh_marginal_le (ℓ m d j : ℕ) (hℓm : 1 ≤ ℓ + m) :
     intro k _
     push_cast
     by_cases h : |arg ℓ m d j k| < (2 : ℤ) ^ m
-    · rw [if_pos h, if_neg (by omega), add_zero]
-    · rw [if_neg h, if_pos (by omega), zero_add]
+    · rw [ite_eq_left h, ite_eq_right (by omega), add_zero]
+    · rw [ite_eq_right h, ite_eq_left (by omega), zero_add]
   rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib]
   have hnear : ∑ k ∈ Finset.range (2 ^ ℓ),
       (if |arg ℓ m d j k| < (2 : ℤ) ^ m then ehProb ℓ m d j k else 0) ≤ 4 / (2 : ℝ) ^ (ℓ + m) := by
@@ -847,12 +847,12 @@ theorem sum_cnt_le (ℓ m τ : ℕ) :
       (if x = 0 then 2 ^ (ℓ + m) else 0) + (2 * B + 2 ^ m) := by
     intro x hx
     rcases eq_or_ne x 0 with h | h
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       have := Finset.card_filter_le (Finset.range (2 ^ (ℓ + m)))
         (fun j : ℕ ↦ |cresid (x * (j : ℤ)) (2 ^ (ℓ + m))| < ((B : ℕ) : ℤ))
       rw [Finset.card_range] at this
       exact this.trans (Nat.le_add_right _ _)
-    · rw [if_neg h, zero_add]
+    · rw [ite_eq_right h, zero_add]
       have hxm : |x| < 2 ^ m := by
         rw [abs_lt]; exact ⟨(Finset.mem_Ioo.mp hx).1, (Finset.mem_Ioo.mp hx).2⟩
       have hxa : x.natAbs < 2 ^ m := by
@@ -861,7 +861,7 @@ theorem sum_cnt_le (ℓ m τ : ℕ) :
       exact (count_x_le (ℓ + m) m B (by omega) x h hxm).trans (by omega)
   refine (Finset.sum_le_sum hpt).trans ?_
   rw [Finset.sum_add_distrib, Finset.sum_ite_eq' I 0 (fun _ ↦ 2 ^ (ℓ + m)),
-    if_pos (Finset.mem_Ioo.mpr ⟨by
+    ite_eq_left (Finset.mem_Ioo.mpr ⟨by
       have : (0 : ℤ) < 2 ^ m := by positivity
       linarith, by positivity⟩),
     Finset.sum_const, smul_eq_mul]
@@ -885,13 +885,13 @@ theorem eh_bad_le (ℓ m d τ V : ℕ) (hℓm : 1 ≤ ℓ + m) (hV : 0 < V) :
       6 / (2 : ℝ) ^ (ℓ + m) * ((cnt ℓ m τ j : ℝ) / V) := by
     intro j _
     by_cases h : V < cnt ℓ m τ j
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       refine (eh_marginal_le ℓ m d j hℓm).trans ?_
       have : (1 : ℝ) ≤ (cnt ℓ m τ j : ℝ) / V := by
         rw [le_div_iff₀ hVpos, one_mul]; exact_mod_cast h.le
       have h6 : (0 : ℝ) ≤ 6 / (2 : ℝ) ^ (ℓ + m) := by positivity
       nlinarith
-    · simp only [if_neg h, Finset.sum_const_zero]
+    · simp only [ite_eq_right h, Finset.sum_const_zero]
       positivity
   refine (Finset.sum_le_sum hpt).trans (le_of_eq ?_)
   rw [← Finset.mul_sum, ← Finset.sum_div]
@@ -1106,12 +1106,12 @@ theorem eh_row_band_le (ℓ m d j : ℕ) (A : ℕ) (hA : 0 < A) :
       have hb := ehProb_le_small ℓ m d j k hne hfar.2
       have hb' : ehProb ℓ m d j k ≤ c * (1 / ((arg ℓ m d j k : ℝ) ^ 2)) := by
         rw [hc]; refine hb.trans (le_of_eq ?_); field_simp
-      rw [if_pos hfar]
+      rw [ite_eq_left hfar]
       rcases le_abs'.mp hfar.1 with h | h
-      · rw [if_neg (by omega), if_pos (by omega)]
+      · rw [ite_eq_right (by omega), ite_eq_left (by omega)]
         push_cast; rw [neg_sq]; linarith
-      · rw [if_pos h, if_neg (by omega)]; linarith
-    · rw [if_neg hfar]
+      · rw [ite_eq_left h, ite_eq_right (by omega)]; linarith
+    · rw [ite_eq_right hfar]
       have h1 : 0 ≤ (if (A : ℤ) ≤ arg ℓ m d j k then c * (1 / ((arg ℓ m d j k : ℝ) ^ 2))
           else 0) := by split_ifs <;> positivity
       have h2 : 0 ≤ (if (A : ℤ) ≤ -arg ℓ m d j k then

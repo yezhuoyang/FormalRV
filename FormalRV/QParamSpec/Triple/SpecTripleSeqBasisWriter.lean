@@ -99,11 +99,11 @@ theorem cellsInd_eq_one_iff (L : List (Nat × Bool)) (f : BasisFn) :
     cellsInd L f = 1 ↔ ∀ p ∈ L, f p.1 = p.2 := by
   unfold cellsInd
   by_cases h : L.all (fun p => f p.1 == p.2)
-  · simp only [h, if_true, true_iff]
+  · simp only [h, ite_true, true_iff]
     intro p hp
     have := List.all_eq_true.mp h p hp
     exact beq_iff_eq.mp this
-  · simp only [h, Bool.false_eq_true, if_false, zero_ne_one, false_iff]
+  · simp only [h, Bool.false_eq_true, ite_false, zero_ne_one, false_iff]
     intro hall
     apply h
     exact List.all_eq_true.mpr (fun p hp => beq_iff_eq.mpr (hall p hp))
@@ -240,7 +240,7 @@ theorem basisOf_agrees (de : DefEnv) (fuel : Nat) (c : Ctx) (w : Writer)
     ∀ q ∈ Writer.wires de fuel c w, basisOf de fuel c w f0 q = f q := by
   intro q hq
   rw [basisOf_eq_foldl de fuel c w hw f0, foldl_setAt_cells f _ f0 hf q,
-    writerCells_map_fst de fuel c w hw, if_pos hq]
+    writerCells_map_fst de fuel c w hw, ite_eq_left hq]
 
 /-! ## §4  A scalar-action projector conjugates a basis pair by a scalar -/
 

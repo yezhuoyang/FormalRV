@@ -354,9 +354,9 @@ theorem Frames_prepareConstRead (B : Nat) :
       have hstep : Frames B
           (Gate.applyNat (if c.testBit p then Gate.X (read_idx p) else Gate.I)) := by
         by_cases hb : c.testBit p
-        · rw [if_pos hb]
+        · rw [ite_eq_left hb]
           exact Frames_applyNat_X B (read_idx p) (by unfold read_idx; omega)
-        · rw [if_neg hb]; exact Frames_id B
+        · rw [ite_eq_right hb]; exact Frames_id B
       show Frames B (fun f => Gate.applyNat (if c.testBit p then Gate.X (read_idx p) else Gate.I)
         (Gate.applyNat (prepareConstRead p c) f))
       exact Frames_comp B _ _ (ih c (by omega)) hstep
@@ -432,9 +432,9 @@ theorem Frames_prepareMaskedConstRead (B FL : Nat) (hfl : FL < B) :
       have hstep : Frames B
           (Gate.applyNat (if P.testBit p then Gate.CX FL (read_idx p) else Gate.I)) := by
         by_cases hb : P.testBit p
-        · rw [if_pos hb]
+        · rw [ite_eq_left hb]
           exact Frames_applyNat_CX B FL (read_idx p) hfl (by unfold read_idx; omega)
-        · rw [if_neg hb]; exact Frames_id B
+        · rw [ite_eq_right hb]; exact Frames_id B
       -- both factors pinned: with `_ _` the unifier takes `F := id` (same trap as
       --   `AddConstIsAddition` §3).
       exact Frames_comp B (Gate.applyNat (prepareMaskedConstRead p P FL))

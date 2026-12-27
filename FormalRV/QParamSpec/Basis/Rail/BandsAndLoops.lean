@@ -46,13 +46,13 @@ theorem writeBits_range (v : Nat) : ∀ (n : Nat) (f : BasisFn) (w : Nat),
       by_cases hw : w = m
       · subst hw; simp [setAt]
       · have hb : (w == m) = false := by simp [hw]
-        simp only [setAt, hb, Bool.false_eq_true, if_false]
+        simp only [setAt, hb, Bool.false_eq_true, ite_false]
         have hprev := ih f w
         simp only [writeBits] at hprev
         rw [hprev]
         by_cases h2 : w < m
-        · rw [if_pos h2, if_pos (by omega)]
-        · rw [if_neg h2, if_neg (by omega)]
+        · rw [ite_eq_left h2, ite_eq_left (by omega)]
+        · rw [ite_eq_right h2, ite_eq_right (by omega)]
 
 /-- …and a contiguous `q[0, E)` names exactly `List.range n`, whatever `E` evaluates to. -/
 theorem wires_range_zero (de : DefEnv) (F : Nat) (c : Ctx) (E : SExpr) (n : Nat)
@@ -61,7 +61,7 @@ theorem wires_range_zero (de : DefEnv) (F : Nat) (c : Ctx) (E : SExpr) (n : Nat)
   have h0 : toN (SExpr.evalF de F c (SExpr.lit 0)) = 0 := valN_toN (evalF_lit_any _ _ _ _)
   have hn : toN (SExpr.evalF de F c E) = n := valN_toN hE
   have hsp : ((Space.q == Space.c) = false) := by decide
-  simp only [Band.wires, h0, hn, hsp, Bool.false_eq_true, if_false]
+  simp only [Band.wires, h0, hn, hsp, Bool.false_eq_true, ite_false]
   simp
 
 /-- the two together, in the form a row consumes: the assignment `|e⟩_q[0, E)` prepares. -/
@@ -120,10 +120,10 @@ theorem update_writeBits_range (W t v w : Nat) (ht : t < W)
   funext k
   by_cases hk : k = t
   · subst hk; simp [update, writeBits_range, ht]
-  · simp only [update, if_neg hk, writeBits_range]
+  · simp only [update, ite_eq_right hk, writeBits_range]
     by_cases hlt : k < W
-    · rw [if_pos hlt, if_pos hlt]; exact (hO k hk).symm
-    · rw [if_neg hlt, if_neg hlt]
+    · rw [ite_eq_left hlt, ite_eq_left hlt]; exact (hO k hk).symm
+    · rw [ite_eq_right hlt, ite_eq_right hlt]
 
 /-- ANTI-VACUITY for §9c: `hO` is INHABITED at a value that really does differ in one bit —
     `0` and `1` agree everywhere but bit `0` — and the rule then computes.
@@ -189,7 +189,7 @@ theorem specTriple_of_range_row
   · intro p hp
     obtain ⟨hlt, hval⟩ := writerCells_range_mem de fuel cc E Vexpr W (vNat j) (hW j) (hV j) p hp
     refine ⟨by omega, ?_⟩
-    simp only [hVj, writeBits_range, if_pos hlt]
+    simp only [hVj, writeBits_range, ite_eq_left hlt]
     exact hval.symm
   · have hin : basisOf de fuel cc
         (Writer.ketE (SExpr.var xv) (Band.range Space.q (SExpr.lit 0) E)) (fun _ => false)
@@ -288,7 +288,7 @@ theorem writeBits_stride_at (a st v : Nat) (hst : 0 < st) :
       · have hb : ((a + st * j) == (a + st * m)) = false := by
           simp
           exact ⟨hj', by omega⟩
-        simp only [setAt, hb, Bool.false_eq_true, if_false]
+        simp only [setAt, hb, Bool.false_eq_true, ite_false]
         exact ih f j (by omega)
 
 /-- …and a wire the band does NOT name keeps its old value.  No `0 < st` needed: this is
@@ -308,7 +308,7 @@ theorem writeBits_stride_off (a st v : Nat) :
         simp
       simp only [writeBits, hz, List.foldl_append, List.foldl_cons, List.foldl_nil]
       have hb : (w == (a + st * m)) = false := by simp [h m (by omega)]
-      simp only [setAt, hb, Bool.false_eq_true, if_false]
+      simp only [setAt, hb, Bool.false_eq_true, ite_false]
       exact ih f w (fun i hi => h i (by omega))
 
 /-- a CONTIGUOUS band at ANY base — §9's `wires_range_zero` generalised off `lo = 0`. -/
@@ -316,7 +316,7 @@ theorem wires_range_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi : SExpr) (a b : N
     (hlo : SExpr.evalF de F c lo = (a : ℂ)) (hhi : SExpr.evalF de F c hi = (b : ℂ)) :
     Band.wires de F c (Band.range Space.q lo hi) = strideWires a 1 (b - a) := by
   have hsp : ((Space.q == Space.c) = false) := by decide
-  simp only [Band.wires, valN_toN hlo, valN_toN hhi, hsp, Bool.false_eq_true, if_false]
+  simp only [Band.wires, valN_toN hlo, valN_toN hhi, hsp, Bool.false_eq_true, ite_false]
   simp [strideWires]
 
 /-- …and the STRIDED band.  The cell count is `⌈(hi-lo)/st⌉`, written as
@@ -329,7 +329,7 @@ theorem wires_strided_q (de : DefEnv) (F : Nat) (c : Ctx) (lo hi s : SExpr) (a b
   have hsp : ((Space.q == Space.c) = false) := by decide
   have hst0 : (st == 0) = false := by simp; omega
   simp only [Band.wires, valN_toN hlo, valN_toN hhi, valN_toN hs, hsp, hst0,
-             Bool.false_eq_true, if_false]
+             Bool.false_eq_true, ite_false]
   simp [strideWires]
 
 /-- the CELL COUNT of `q[qb, qb + st*n : st)` is `n`.  `Band.wires` computes
@@ -391,14 +391,14 @@ theorem update_writeBits_stride (a n v w j : Nat) (base : BasisFn) (hj : j < n)
     rw [writeBits_stride_at a 2 w (by omega) n _ i hi]
     by_cases hij : i = j
     · subst hij
-      simp only [update, eq_self_iff_true, if_true]
+      simp only [update, eq_self_iff_true, ite_true]
     · have hne : ¬ (a + 2*i = a + 2*j) := by omega
-      simp only [update, if_neg hne]
+      simp only [update, ite_eq_right hne]
       rw [writeBits_stride_at a 2 v (by omega) n _ i hi]
       exact (hO i hij).symm
   · push_neg at hx
     have hnj : ¬ (x = a + 2*j) := fun h => absurd h (hx j hj)
-    simp only [update, if_neg hnj]
+    simp only [update, ite_eq_right hnj]
     rw [writeBits_stride_off a 2 v n _ x (fun i hi h => absurd h (hx i hi)),
         writeBits_stride_off a 2 w n _ x (fun i hi h => absurd h (hx i hi))]
 
@@ -408,7 +408,7 @@ theorem wires_one_q (de : DefEnv) (F : Nat) (c : Ctx) (e : SExpr) (a : Nat)
     (he : SExpr.evalF de F c e = (a : ℂ)) :
     Band.wires de F c (Band.one Space.q e) = [a] := by
   have hsp : ((Space.q == Space.c) = false) := by decide
-  simp only [Band.wires, valN_toN he, hsp, Bool.false_eq_true, if_false]
+  simp only [Band.wires, valN_toN he, hsp, Bool.false_eq_true, ite_false]
   simp
 
 /-- the one-wire WRITE.  `writeBits` closes over `setAt` (a `==` test) and `update` uses

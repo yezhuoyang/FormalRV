@@ -71,15 +71,15 @@ theorem wire2_mul {y x : Fin n} (hyx : y ≠ x) (M N : Matrix (Fin 2 × Fin 2) (
   rw [← Finset.sum_filter, filter_agree2 hyx, Finset.sum_image
     (fun a _ b _ h ↦ update2_injective hyx bi h)]
   by_cases hij : ∀ v, v ≠ y → v ≠ x → bi v = bj v
-  · rw [if_pos hij, Matrix.mul_apply]
+  · rw [ite_eq_left hij, Matrix.mul_apply]
     refine Finset.sum_congr rfl fun p _ ↦ ?_
     have hag : ∀ v, v ≠ y → v ≠ x →
         Function.update (Function.update bi y p.1) x p.2 v = bj v := by
       intro v hvy hvx
       rw [Function.update_of_ne hvx, Function.update_of_ne hvy]; exact hij v hvy hvx
-    rw [if_pos hag]
+    rw [ite_eq_left hag]
     simp only [Function.update_self, Function.update_of_ne hyx]
-  · rw [if_neg hij]
+  · rw [ite_eq_right hij]
     refine Finset.sum_eq_zero fun p _ ↦ ?_
     have : ¬ ∀ v, v ≠ y → v ≠ x →
         Function.update (Function.update bi y p.1) x p.2 v = bj v := by
@@ -88,7 +88,7 @@ theorem wire2_mul {y x : Fin n} (hyx : y ≠ x) (M N : Matrix (Fin 2 × Fin 2) (
       intro v hvy hvx
       have := h v hvy hvx
       rwa [Function.update_of_ne hvx, Function.update_of_ne hvy] at this
-    rw [if_neg this, mul_zero]
+    rw [ite_eq_right this, mul_zero]
 
 theorem wire2_add {y x : Fin n} (M N : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     wire2 n y x M + wire2 n y x N = wire2 n y x (M + N) := by
@@ -103,32 +103,32 @@ theorem wireOp_eq_wire2_left {y x : Fin n} (hyx : y ≠ x) (U : Matrix (Fin 2) (
   ext i j
   simp only [wireOp, wire2, Matrix.kroneckerMap_apply, Matrix.one_apply]
   by_cases h : ∀ v, v ≠ y → bits i v = bits j v
-  · rw [if_pos h, if_pos (fun v hvy _ ↦ h v hvy), if_pos (h x (Ne.symm hyx)), mul_one]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, ite_eq_left (fun v hvy _ ↦ h v hvy), ite_eq_left (h x (Ne.symm hyx)), mul_one]
+  · rw [ite_eq_right h]
     by_cases h2 : ∀ v, v ≠ y → v ≠ x → bits i v = bits j v
-    · rw [if_pos h2]
+    · rw [ite_eq_left h2]
       have : bits i x ≠ bits j x := fun hx ↦ h fun v hvy ↦ by
         by_cases hvx : v = x
         · subst hvx; exact hx
         · exact h2 v hvy hvx
-      rw [if_neg this, mul_zero]
-    · rw [if_neg h2]
+      rw [ite_eq_right this, mul_zero]
+    · rw [ite_eq_right h2]
 
 theorem wireOp_eq_wire2_right {y x : Fin n} (hyx : y ≠ x) (U : Matrix (Fin 2) (Fin 2) ℂ) :
     wireOp n x U = wire2 n y x (Matrix.kroneckerMap (· * ·) 1 U) := by
   ext i j
   simp only [wireOp, wire2, Matrix.kroneckerMap_apply, Matrix.one_apply]
   by_cases h : ∀ v, v ≠ x → bits i v = bits j v
-  · rw [if_pos h, if_pos (fun v _ hvx ↦ h v hvx), if_pos (h y hyx), one_mul]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, ite_eq_left (fun v _ hvx ↦ h v hvx), ite_eq_left (h y hyx), one_mul]
+  · rw [ite_eq_right h]
     by_cases h2 : ∀ v, v ≠ y → v ≠ x → bits i v = bits j v
-    · rw [if_pos h2]
+    · rw [ite_eq_left h2]
       have : bits i y ≠ bits j y := fun hy ↦ h fun v hvx ↦ by
         by_cases hvy : v = y
         · subst hvy; exact hy
         · exact h2 v hvy hvx
-      rw [if_neg this, zero_mul]
-    · rw [if_neg h2]
+      rw [ite_eq_right this, zero_mul]
+    · rw [ite_eq_right h2]
 
 theorem one_eq_wire2 {y x : Fin n} (hyx : y ≠ x) :
     (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) = wire2 n y x 1 := by

@@ -153,7 +153,7 @@ theorem branch_operator {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D)
           (FormalRV.PauliRotation.projHalf B o₁ * W)) := by
   cases o₀ <;> cases o₁ <;>
     simp only [branchAmplitude, FormalRV.PauliRotation.projHalf, Bool.false_eq_true,
-      if_false, if_true, one_smul, neg_one_smul, ← sub_eq_add_neg, one_mul, neg_one_mul,
+      ite_false, ite_true, one_smul, neg_one_smul, ← sub_eq_add_neg, one_mul, neg_one_mul,
       neg_mul, neg_smul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, Matrix.one_mul]
   · rw [← branch_00 c s hcs hA hC hAB hCA hT, smul_smul]
     congr 1
@@ -212,7 +212,7 @@ theorem corrected_branch_operator {A B C : Matrix (Fin D) (Fin D) ℂ}
     have hm : (Real.cos θ : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) +
         ((Real.sin θ : ℂ) * I) • C = rotOf (-θ) C := by
       simp [rotOf, neg_smul, sub_neg_eq_add]
-    simp only [if_true, one_mul, hm]
+    simp only [ite_true, one_mul, hm]
     rw [← Matrix.mul_assoc, rotOf_mul_same hC, show 2 * θ + -θ = θ by ring]
 
 /-- Negative T rotations are the same positive injection followed by the emitted negative

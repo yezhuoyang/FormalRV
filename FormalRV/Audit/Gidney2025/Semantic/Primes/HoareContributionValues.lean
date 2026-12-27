@@ -95,9 +95,9 @@ theorem contribOf_app_value_any (F : Nat) (c : Ctx) (L P : SExpr) (l p : Nat)
     (hp : SExpr.evalF gDefs (F + 2) c P = (p : ℂ)) :
     SExpr.evalF gDefs (F + 3) c (.app "contribOf" [L, P]) = (contribN l p : ℂ) := by
   by_cases hgt : 1 < p
-  · rw [contribN, if_pos hgt]
+  · rw [contribN, ite_eq_left hgt]
     exact contribOf_app_value F c L P l p hl hp hgt
-  · rw [contribN, if_neg hgt]
+  · rw [contribN, ite_eq_right hgt]
     have hd : gDefs.find? (fun q ↦ q.1 == "contribOf") =
         some ("contribOf", ⟨["LL", "p"], [], .mul (.fdiv (.var "LL") (.var "p"))
           (.app "modInv" [.fdiv (.var "LL") (.var "p"), .var "p"])⟩) := rfl
@@ -134,9 +134,9 @@ theorem valN_srcMod (F : Nat) (c : Ctx) (a b : SExpr) (x y : Nat)
   by_cases hy : y = 0
   · subst hy
     have h0 : toI (((0 : ℕ) : ℂ)) = 0 := by simp [toI]
-    rw [evalF_mod_any, hb, if_pos h0]
+    rw [evalF_mod_any, hb, ite_eq_left h0]
     simp [srcMod]
-  · rw [srcMod, if_neg hy]
+  · rw [srcMod, ite_eq_right hy]
     exact valN_mod _ _ _ _ _ _ _ ha hb (Nat.pos_of_ne_zero hy)
 
 /-- **The residue-system modulus** `resProd(P) = Π i < P . pAt(i)` at the instance's primes. -/
@@ -206,7 +206,7 @@ theorem windowContribution_eq (T : Tables) (P N t w i j addr : Nat) (hp1 : 1 < T
       ((crtCoefficient (resProdN T P) (T.pr i) * 2 ^ (j * w) * addr % resProdN T P % N)
         / 2 ^ t) % (N / 2 ^ t) := by
   unfold windowContribution
-  rw [contribN, if_pos hp1, srcMod_of_pos _ _ hL, srcMod_of_pos _ _ hN]
+  rw [contribN, ite_eq_left hp1, srcMod_of_pos _ _ hL, srcMod_of_pos _ _ hN]
   unfold srcMod
   split
   · next h0 =>
@@ -320,7 +320,7 @@ theorem residueValue_of_lt (T : Tables) (p d w j i y : Nat) (hp1 : 1 < T.pr i) :
     residueValue T p d w j i y =
       T.gr i ^ (HoareDlogTelescoping.weightedWindows j w y
         (HoareDlogValues.dPrevN T p j w (i + 1)) % 2 ^ d) % T.pr i := by
-  rw [residueValue, if_pos hp1]
+  rw [residueValue, ite_eq_left hp1]
 
 /-- Evaluate the actual nested contribution of the residue produced at prime i. -/
 theorem accResidue_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
@@ -342,7 +342,7 @@ theorem accResidue_app_value (i F : Nat) (c : Ctx) (I Y : SExpr)
     · rw [residueValue_of_lt T p d w j i y hp1]
       exact HoarePrimeResidueValue.resAt_app_value i (F + w4 + 5) c I Y
         p mx d w j y T hT hp1 hp hm hd hw hj (hi _) (hy _)
-    · rw [residueValue, if_neg hp1, Nat.cast_zero]
+    · rw [residueValue, ite_eq_right hp1, Nat.cast_zero]
       exact HoarePrimeResidueValue.resAt_app_value_le_one (F + w4 + 5 + 2 * i + j + w) c I Y
         i T hT (by omega) (hi _)
   have hval := accContrib_app_value (F + 2 * i + j + w + 14) c I

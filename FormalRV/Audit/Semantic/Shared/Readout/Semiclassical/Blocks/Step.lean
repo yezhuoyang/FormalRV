@@ -158,18 +158,18 @@ theorem blk_read (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim)
         show windowOut (fun j ↦ xw + j) (fun j ↦ R0 + p + j) i b
           (qpeWord x.2 0 0 0 xw wE R0 nE (0, 0) x.1 r).testBit (R0 + (p + i - 1 - t)) = _
         rw [qpe_read_guard L (0, 0) w p x.1 r b i (p + i - 1 - t) hi hwE hr hpn (by omega),
-          qpeGuard, if_pos (by omega)])
+          qpeGuard, ite_eq_left (by omega)])
       (fun i hi b b' hbb ↦ by
         funext t
         show qpeGuard p r i b t = qpeGuard p r i b' t
         unfold qpeGuard
         by_cases ht : t < p + i
-        · rw [if_pos ht, if_pos ht, FormalRV.QParamSpec.QftInv.tb_band r b p _ hr,
+        · rw [ite_eq_left ht, ite_eq_left ht, FormalRV.QParamSpec.QftInv.tb_band r b p _ hr,
             FormalRV.QParamSpec.QftInv.tb_band r b' p _ hr]
           split_ifs with h
           · rfl
           · exact hbb _ (by omega)
-        · rw [if_neg ht, if_neg ht])]
+        · rw [ite_eq_right ht, ite_eq_right ht])]
   refine Finset.sum_congr rfl fun b hb ↦ ?_
   have hb' := Finset.mem_range.mp hb
   rw [superOf_eq_outer]

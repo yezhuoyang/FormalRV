@@ -260,7 +260,7 @@ theorem fv_subst_lit (β : List (String × Nat)) :
       | none =>
           simp only [hf, Option.map_none] at hx
           simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
-            if_false, List.mem_singleton] at hx ⊢
+            ite_false, List.mem_singleton] at hx ⊢
           subst hx
           exact ⟨rfl, (find_none_iff β x).mp hf⟩
       | some p => simp [hf, FormalRV.Symbolic.NExpr.freeVars] at hx
@@ -646,10 +646,10 @@ theorem elab_agree (gs : GadgetEnv) (ae : ArrEnv)
               · exact Or.inl (Or.inr ⟨Or.inr hx, hv⟩)
               · exact Or.inr hx))
         by_cases hkp : parKeeps v b = true
-        · rw [if_pos hkp, if_pos hkp, ← parLeaf_elab_cons v 0 f e₁ b hkp,
+        · rw [ite_eq_left hkp, ite_eq_left hkp, ← parLeaf_elab_cons v 0 f e₁ b hkp,
             ← parLeaf_elab_cons v 0 f e₂ b hkp, hbk 0]
           simp only [hqk, hck]
-        · rw [if_neg hkp, if_neg hkp]
+        · rw [ite_eq_right hkp, ite_eq_right hkp]
           congr 1
           funext k
           rw [hqk k, hck k, hbk k]
@@ -822,10 +822,10 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
         have hkeq := parKeeps_substE v _ hkS hvS b
         rw [Circ.substE, litSub_filter, elab_cifPar, elab_cifPar, eval_subst_lit, hkeq]
         by_cases hkp : parKeeps v b = true
-        · rw [if_pos hkp, if_pos hkp, ← parLeaf_elab_cons v 0 f env _ (hkeq.trans hkp), hbk 0,
+        · rw [ite_eq_left hkp, ite_eq_left hkp, ← parLeaf_elab_cons v 0 f env _ (hkeq.trans hkp), hbk 0,
             parLeaf_elab_cons v 0 f _ b hkp]
           simp only [hck, hqk]
-        · rw [if_neg hkp, if_neg hkp]
+        · rw [ite_eq_right hkp, ite_eq_right hkp]
           congr 1
           funext k
           rw [hqk k, hck k, hbk k]

@@ -261,9 +261,9 @@ private theorem eval_clamped (de : DefEnv) (fuel : Nat) (c : Ctx) (a b : SExpr) 
   simp only [Nat.cast_zero, Complex.zero_re, Complex.sub_re, Complex.natCast_re]
   by_cases h : y ≤ x
   · have hc : (y : ℝ) ≤ (x : ℝ) := by exact_mod_cast h
-    rw [if_pos (sub_nonneg.mpr hc), Nat.cast_sub h]
+    rw [ite_eq_left (sub_nonneg.mpr hc), Nat.cast_sub h]
   · have hc : (x : ℝ) < (y : ℝ) := by exact_mod_cast (Nat.lt_of_not_ge h)
-    rw [if_neg (not_le.mpr (sub_neg.mpr hc)), Nat.sub_eq_zero_of_le (by omega)]
+    rw [ite_eq_right (not_le.mpr (sub_neg.mpr hc)), Nat.sub_eq_zero_of_le (by omega)]
     simp only [Nat.cast_zero]
 
 /-- **The index translation evaluates to the index**, in an agreeing context. -/
@@ -298,7 +298,7 @@ theorem sidx_value {S A : List String} {env : VarEnv} {ae : ArrEnv} {c : Ctx}
              · simp [cmpHolds, hz, va, nexpr_eval]
              · have hc : (b.eval env ae : ℂ) ≠ 0 := by exact_mod_cast hz
                rw [show cmpHolds .eq (b.eval env ae : ℂ) (0 : ℂ) = false by simp [cmpHolds, hc]]
-               simp only [Bool.false_eq_true, if_false]
+               simp only [Bool.false_eq_true, ite_false]
                rw [evalF_mod_nat de fuel c _ _ _ _ (Nat.pos_of_ne_zero hz) va vb]
                simp [nexpr_eval])
   | .idx nm i, s, hs, he => by
@@ -657,10 +657,10 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
               List.sum_nil, add_zero, zero_add, hv]
             split at hG
             · rename_i hcnd
-              rw [if_pos hcnd, Lin.toExpr_val]
+              rw [ite_eq_left hcnd, Lin.toExpr_val]
               exact ih env a G hG la ha hp.1.2 c hc hw F (by omega)
             · rename_i hcnd
-              rw [if_neg hcnd, Lin.toExpr_val]
+              rw [ite_eq_right hcnd, Lin.toExpr_val]
               exact ih env b G hG lb hb hp.2 c hc hw F (by omega)
     | forRange v lo hi b | forRangeH v lo hi b =>
       simp only [inst] at hG
@@ -717,10 +717,10 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
                   by_cases hj : j < lo.eval env ae
                   · have : cmpHolds .lt ((j : ℕ) : ℂ) ((lo.eval env ae : ℕ) : ℂ) = true := by
                       simp [cmpHolds, hj]
-                    rw [if_pos this, if_pos hj, evalF_lit_any]; simp
+                    rw [ite_eq_left this, ite_eq_left hj, evalF_lit_any]; simp
                   · have : cmpHolds .lt ((j : ℕ) : ℂ) ((lo.eval env ae : ℕ) : ℂ) = false := by
                       simp [cmpHolds, hj]
-                    rw [if_neg (by simp [this]), if_neg hj, Lin.toExpr_val]
+                    rw [ite_eq_right (by simp [this]), ite_eq_right hj, Lin.toExpr_val]
                 simp only [hterm]
                 rw [sum_range_guard (fun j ↦ lb.val de F (c.withVar v ((j : ℕ) : ℂ)))]
                 exact htot

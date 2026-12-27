@@ -189,10 +189,10 @@ theorem Shape.setB {dim n lg qa qb st qz qx : Nat} (K : CmpFacts dim n lg qa qb 
   refine Shape.congrF (Shape.xorB K (V := Nat.xor (getRegSN w qb st m) V) hm h)
     (fun _ _ ↦ rfl) (fun i hi ↦ ?_) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
   by_cases him : i < m
-  · rw [if_pos him, if_pos him, testBit_natXor, testBit_getRegSN, decide_eq_true him,
+  · rw [ite_eq_left him, ite_eq_left him, testBit_natXor, testBit_getRegSN, decide_eq_true him,
       Bool.true_and, ← h.b i hi]
     cases w.testBit (qb + st * i) <;> cases V.testBit i <;> rfl
-  · rw [if_neg him, if_neg him]
+  · rw [ite_eq_right him, ite_eq_right him]
 
 /-! ### The stage words -/
 
@@ -246,8 +246,8 @@ theorem ipS0 (z : Nat) :
   refine Shape.congrF (Shape.setQZ K (k := n + 1) (V := 0) le_rfl
     (Shape.setQX K (k := n) (V := 0) le_rfl (Shape.self z))) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun j hj ↦ ?_) (fun v hv ↦ ?_)
-  · rw [if_pos (by omega)]; simp
-  · rw [if_pos hv]; simp
+  · rw [ite_eq_left (by omega)]; simp
+  · rw [ite_eq_left hv]; simp
 
 theorem ipS1 (z : Nat) :
     Shape n qa qb st qz qx z (ipW1 n qa qb st qz qx z) (bA qa st z) (bB qb st z)
@@ -256,8 +256,8 @@ theorem ipS1 (z : Nat) :
   refine Shape.congrF (Shape.initG K (m := n - 1) (by omega) (ipS0 K h2 z)) (fun _ _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun j hj ↦ ?_) (fun _ _ ↦ rfl)
   by_cases hin : 1 ≤ j ∧ j ≤ n - 1
-  · rw [if_pos hin, decide_eq_true hin]; simp
-  · rw [if_neg hin, decide_eq_false hin]; simp
+  · rw [ite_eq_left hin, decide_eq_true hin]; simp
+  · rw [ite_eq_right hin, decide_eq_false hin]; simp
 
 theorem ipS2 (z : Nat) :
     Shape n qa qb st qz qx z (ipW2 n qa qb st qz qx z) (bA qa st z)
@@ -266,7 +266,7 @@ theorem ipS2 (z : Nat) :
       (fun _ ↦ false) := by
   have h := Shape.initP K (m := n) (o := 0) (by omega) (ipS1 K h2 z)
   simp only [Nat.mul_zero, Nat.add_zero] at h
-  exact Shape.congrF h (fun _ _ ↦ rfl) (fun i hi ↦ by rw [if_pos ⟨by omega, by omega⟩])
+  exact Shape.congrF h (fun _ _ ↦ rfl) (fun i hi ↦ by rw [ite_eq_left ⟨by omega, by omega⟩])
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 theorem ipS3 (z : Nat) :
@@ -278,7 +278,7 @@ theorem ipS3 (z : Nat) :
     (Shape.setQX K (k := n - 1) (V := 0) (by omega) h2s)) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun j hj ↦ ?_) (fun v hv ↦ by simp)
   by_cases hjn : j < n
-  · rw [if_pos (by omega), testBit_bitWord _ _ _ (by omega), decide_eq_true hjn, Bool.true_and]
+  · rw [ite_eq_left (by omega), testBit_bitWord _ _ _ (by omega), decide_eq_true hjn, Bool.true_and]
     refine cPG_eq_carryAtB_below _ _ _ _ (n - 1) (fun i hi ↦ ?_) (fun i h1 hi ↦ ?_) j (by omega)
     · rw [Gz, testBit_getRegN, decide_eq_true hi, Bool.true_and,
         show qz + 1 + i = qz + (i + 1) by omega, h2s.z (i + 1) (by omega),
@@ -286,7 +286,7 @@ theorem ipS3 (z : Nat) :
         ipU_bit K h2 z i (by omega), ipV_bit K h2 z i (by omega)]
     · rw [Pz, testBit_getRegSN, decide_eq_true hi, Bool.true_and, h2s.b i (by omega),
         ipU_bit K h2 z i (by omega), ipV_bit K h2 z i (by omega), Bool.xor_comm]
-  · rw [if_neg (by omega), decide_eq_false hjn, Bool.false_and]
+  · rw [ite_eq_right (by omega), decide_eq_false hjn, Bool.false_and]
     simp only [Bool.and_eq_false_iff]
     left; exact decide_eq_false (by omega)
 
@@ -298,9 +298,9 @@ theorem ipS4 (z : Nat) :
     (fun i hi ↦ ?_) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
   rw [ipS_bit K h2 z i hi]
   by_cases hin : 1 ≤ i ∧ i ≤ n - 1
-  · rw [if_pos hin, decide_eq_true hi, Bool.true_and]
+  · rw [ite_eq_left hin, decide_eq_true hi, Bool.true_and]
     cases bA qa st z i <;> cases bB qb st z i <;> cases cc n qa qb st z i <;> rfl
-  · rw [if_neg hin, show i = 0 by omega]
+  · rw [ite_eq_right hin, show i = 0 by omega]
     simp [cc, Bool.xor_comm]
 
 theorem ipS5 (z : Nat) :
@@ -319,11 +319,11 @@ theorem ipS6 (z : Nat) :
   simp only [Nat.mul_one] at h
   refine Shape.congrF h (fun _ _ ↦ rfl) (fun i hi ↦ ?_) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
   by_cases hin : 1 ≤ i ∧ i < 1 + (n - 2)
-  · rw [if_pos hin, if_pos (by omega), if_pos (by omega), decide_eq_true hin.1, Bool.true_and]
+  · rw [ite_eq_left hin, ite_eq_left (by omega), ite_eq_left (by omega), decide_eq_true hin.1, Bool.true_and]
   · by_cases hi1 : i < n - 1
-    · rw [if_neg hin, if_pos hi1, if_pos hi1, decide_eq_false (by omega), Bool.false_and,
+    · rw [ite_eq_right hin, ite_eq_left hi1, ite_eq_left hi1, decide_eq_false (by omega), Bool.false_and,
         Bool.xor_false]
-    · rw [if_neg hin, if_neg hi1, if_neg hi1]
+    · rw [ite_eq_right hin, ite_eq_right hi1, ite_eq_right hi1]
 
 /-- the compute-inverse row, read at `qb := ¬s` (low `n−1` bits), is stage 6 -/
 theorem ip_join7 (z : Nat) :
@@ -343,7 +343,7 @@ theorem ip_join7 (z : Nat) :
       = (ipW n (ipS n qa qb st z)).testBit i :=
     fun i hi ↦ by
       rw [ciV, testBit_getRegSN, decide_eq_true hi, Bool.true_and, ipY7, hy.b i (by omega),
-        if_pos hi]
+        ite_eq_left hi]
   have hcarry : ∀ j, j ≤ n - 1 → carryAtB (ciU (n - 1) qa st (ipY7 n qa qb st qz qx z))
       (ciV (n - 1) qb st (ipY7 n qa qb st qz qx z)) j = cc n qa qb st z j := by
     intro j hj
@@ -360,21 +360,21 @@ theorem ip_join7 (z : Nat) :
     (Shape.setQX K (k := n - 1) (V := 0) (by omega) hx)
   refine Shape.eq hin h6 (fun _ _ ↦ rfl) (fun i hi ↦ ?_) (fun j hj ↦ ?_) (fun v hv ↦ ?_)
   · by_cases hi1 : i < n - 1
-    · rw [if_pos hi1, if_pos hi1, if_pos hi1, hW i hi1]
+    · rw [ite_eq_left hi1, ite_eq_left hi1, ite_eq_left hi1, hW i hi1]
       rcases Nat.eq_zero_or_pos i with h0 | hpos
       · subst h0
         rw [testBit_clear_low_zero, Bool.xor_false, decide_eq_false (by omega), Bool.false_and,
           Bool.xor_false]
       · rw [testBit_clear_low _ _ hpos, hu' i hi1, ipU_bit K h2 z i (by omega),
           decide_eq_true (show 1 ≤ i by omega), Bool.true_and]
-    · rw [if_neg hi1, if_neg hi1]
+    · rw [ite_eq_right hi1, ite_eq_right hi1]
   · by_cases hjn : j < n
-    · rw [if_pos (by omega), testBit_bitWord _ _ _ (by omega), hcarry j (by omega),
+    · rw [ite_eq_left (by omega), testBit_bitWord _ _ _ (by omega), hcarry j (by omega),
         decide_eq_true hjn, Bool.true_and]
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
   · by_cases hv1 : v < n - 1
-    · rw [if_pos hv1]; simp
-    · rw [if_neg hv1]
+    · rw [ite_eq_left hv1]; simp
+    · rw [ite_eq_right hv1]
 
 theorem ipS8 (z : Nat) :
     Shape n qa qb st qz qx z (ipW8 n qa qb st qz qx z) (bA qa st z)
@@ -385,20 +385,20 @@ theorem ipS8 (z : Nat) :
   refine Shape.congrF (Shape.notB K (m := n - 1) (by omega) h7) (fun _ _ ↦ rfl) (fun i hi ↦ ?_)
     (fun j hj ↦ ?_) (fun v hv ↦ ?_)
   · by_cases hi1 : i < n - 1
-    · rw [if_pos hi1, if_pos hi1, testBit_ipW, decide_eq_true hi1, Bool.xor_true, Bool.not_not]
-    · rw [if_neg hi1, if_neg hi1, if_neg hi1]
+    · rw [ite_eq_left hi1, ite_eq_left hi1, testBit_ipW, decide_eq_true hi1, Bool.xor_true, Bool.not_not]
+    · rw [ite_eq_right hi1, ite_eq_right hi1, ite_eq_right hi1]
   · by_cases hjn : j < n - 1 + 1
-    · rw [if_pos hjn]; simp
-    · rw [if_neg hjn, show j = n by omega]
+    · rw [ite_eq_left hjn]; simp
+    · rw [ite_eq_right hjn, show j = n by omega]
       simp
   · by_cases hv1 : v < n - 1
-    · rw [if_pos hv1]; simp
-    · rw [if_neg hv1]
+    · rw [ite_eq_left hv1]; simp
+    · rw [ite_eq_right hv1]
 
 /-- after the eight rows, `qb` holds `(u + v) % 2^n` and both ancilla bands are clear -/
 theorem ip_join_out (z : Nat) : ipW8 n qa qb st qz qx z = ipOut n qa qb st qz qx z := by
   have ho := Shape.setB K (m := n) (V := ipS n qa qb st z) le_rfl (ipS0 K h2 z)
-  exact Shape.eq (ipS8 K h2 z) ho (fun _ _ ↦ rfl) (fun i hi ↦ by rw [if_pos hi])
+  exact Shape.eq (ipS8 K h2 z) ho (fun _ _ ↦ rfl) (fun i hi ↦ by rw [ite_eq_left hi])
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- the carry row reads stage 2 as its own clean input -/
@@ -409,11 +409,11 @@ theorem ip_join3 (z : Nat) :
     (by omega) h2s)
   refine Shape.eq h h2s (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun j hj ↦ ?_) (fun v hv ↦ ?_)
   · by_cases hj0 : j < 1
-    · rw [if_pos hj0, show j = 0 by omega]; simp
-    · rw [if_neg hj0]
+    · rw [ite_eq_left hj0, show j = 0 by omega]; simp
+    · rw [ite_eq_right hj0]
   · by_cases hv1 : v < n - 1
-    · rw [if_pos hv1]; simp
-    · rw [if_neg hv1]
+    · rw [ite_eq_left hv1]; simp
+    · rw [ite_eq_right hv1]
 
 end Joins
 
@@ -717,10 +717,10 @@ theorem setRegSN_one (w b n V : Nat) : setRegSN w b 1 n V = setRegN w b n V := b
   intro q
   rw [testBit_setRegN]
   by_cases hq : b ≤ q ∧ q < b + n
-  · rw [if_pos hq, show q = b + 1 * (q - b) by omega, setRegSN_at Nat.one_pos (by omega)]
+  · rw [ite_eq_left hq, show q = b + 1 * (q - b) by omega, setRegSN_at Nat.one_pos (by omega)]
     congr 1
     omega
-  · rw [if_neg hq, setRegSN_off Nat.one_pos (fun i hi he ↦ hq ⟨by omega, by omega⟩)]
+  · rw [ite_eq_right hq, setRegSN_off Nat.one_pos (fun i hi he ↦ hq ⟨by omega, by omega⟩)]
 
 section Piece
 

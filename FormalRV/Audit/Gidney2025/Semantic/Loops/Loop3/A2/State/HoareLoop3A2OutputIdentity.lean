@@ -68,12 +68,12 @@ theorem retained (F : Nat) (c : Ctx) (v : String → Nat)
     if q ∈ Writer.wires gDefs (fuel F v) (context c p) (common resultExpr) then _
     else p.1.testBit q) = _
   by_cases hr : q = v "rslot"
-  · rw [if_pos hr, hr]
+  · rw [ite_eq_left hr, hr]
     exact (HoareLoop3A2OutputWork.output_record v aenv h _ _ _ _).symm
-  rw [if_neg hr]
+  rw [ite_eq_right hr]
   by_cases hq : q ∈ Writer.wires gDefs (fuel F v) (context c p) (common resultExpr)
-  · rw [if_pos hq]
-  rw [if_neg hq]
+  · rw [ite_eq_left hq]
+  rw [ite_eq_right hq]
   have hg := HoareLoop3A2CommonFrame.frame (fuel F v) (context c p)
     (HoareLoop3A2Contexts.values v p) (HoareLoop3A2Contexts.context_values c v p hv)
     resultExpr q hq

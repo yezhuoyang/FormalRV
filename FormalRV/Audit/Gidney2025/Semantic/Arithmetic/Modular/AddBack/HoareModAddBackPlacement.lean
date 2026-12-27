@@ -97,7 +97,7 @@ theorem sequence (dim off bits p cb rOff b : Nat) (c : Ctx)
   have hcall := HoareConditionalAddPlacement.sequence dim off (bits+1) cb p
     (flagW bits) (wrap bits b) b c h.child (by unfold wrap; split <;> omega) hb
   rw [HoareConditionalAddPlacement.state_data,HoareConditionalAddPlacement.state_data] at hcall
-  simp only [HoareConditionalAddPlacement.records,if_true,Bool.false_eq_true,if_false,
+  simp only [HoareConditionalAddPlacement.records,ite_true,Bool.false_eq_true,ite_false,
     List.append_nil,hw,Nat.add_sub_cancel] at hcall
   have hcall' : CellStep dim (HoareConditionalAddPlacement.command dim off (bits+1) cb p (flagW bits))
       (((off+flagW bits,b.testBit bits)::data off bits b) ++ zeroBandCells cb bits)
@@ -162,14 +162,14 @@ theorem input_placement (dim off bits cb rOff b : Nat) (h : Layout dim off bits 
   simp only [HoareModAddBackChain.input,records,List.map_cons,List.map_append,List.map_nil,
     data_placement,hr,input]
   have hflag : flagW bits < 3*(bits+2) := by unfold flagW; omega
-  simp only [placement,HoareAddNoCarryPlacement.placeCell,hflag,if_true,
-    show ¬ cb+rOff < 3*(bits+2) by omega,if_false]
+  simp only [placement,HoareAddNoCarryPlacement.placeCell,hflag,ite_true,
+    show ¬ cb+rOff < 3*(bits+2) by omega,ite_false]
 
 theorem output_placement (off bits b : Nat) :
     (HoareModAddBackChain.output bits b).map (placement off bits) = output off bits b := by
   simp only [HoareModAddBackChain.output,List.map_cons,data_placement,output]
   have hflag : flagW bits < 3*(bits+2) := by unfold flagW; omega
-  simp only [placement,HoareAddNoCarryPlacement.placeCell,hflag,if_true]
+  simp only [placement,HoareAddNoCarryPlacement.placeCell,hflag,ite_true]
 
 theorem requires_of_layout (F dim off bits cb rOff : Nat) (c : Ctx)
     (hw : c.lookupVar "bits" = (bits : ℂ)) (hc : c.lookupVar "cb" = (cb : ℂ))

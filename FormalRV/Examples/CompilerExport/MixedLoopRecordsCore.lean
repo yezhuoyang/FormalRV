@@ -207,7 +207,7 @@ theorem body_row (n i : Nat) :
     (by decide +kernel)
   have sites : family.sites = [0] := rfl
   simp only [sites, List.flatMap_cons, List.flatMap_nil, SymbolicLoopRecords.cell, yes,
-    if_true, List.append_nil, List.map_cons, List.map_nil]
+    ite_true, List.append_nil, List.map_cons, List.map_nil]
   simp [RecordLedger.shifted, SymbolicLoopRecords.pairs, RecordFamilies.Family.context,
     RecordFamilies.Family.entry, family_shape, Environment.eval, environment, nexpr_eval,
     ResourcePitch.band, Symbolic.Env.update, Nat.add_assoc]

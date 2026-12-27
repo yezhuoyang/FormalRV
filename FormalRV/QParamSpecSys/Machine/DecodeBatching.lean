@@ -32,7 +32,7 @@ theorem emitted_jobs (rounds capacity : Nat) :
     1 - (1 - rounds) + (rounds - 1) / capacity = jobs rounds capacity := by
   by_cases empty : rounds = 0
   · simp [empty, jobs]
-  · simp only [jobs, if_neg empty]
+  · simp only [jobs, ite_eq_right empty]
     omega
 
 theorem rate_fits {units latency bandwidth : Nat} (positive : 0 < latency)
@@ -106,13 +106,13 @@ theorem member_iff (rounds capacity index round : Nat) (positive : 0 < capacity)
       rw [Nat.mul_comm capacity (round / capacity)] at decomposition
       omega
     have count := Nat.div_le_div_right (show round ≤ rounds - 1 by omega) (c := capacity)
-    simp only [jobs, if_neg (show rounds ≠ 0 by omega), size]
+    simp only [jobs, ite_eq_right (show rounds ≠ 0 by omega), size]
     omega
 
 theorem positive_size {rounds capacity index : Nat} (positive : 0 < capacity)
     (present : index < jobs rounds capacity) : 0 < size rounds capacity index := by
   have nonzero : rounds ≠ 0 := by intro empty; simp [jobs, empty] at present
-  simp only [jobs, if_neg nonzero] at present
+  simp only [jobs, ite_eq_right nonzero] at present
   have before : index * capacity ≤ rounds - 1 :=
     (Nat.le_div_iff_mul_le positive).mp (by omega)
   unfold size

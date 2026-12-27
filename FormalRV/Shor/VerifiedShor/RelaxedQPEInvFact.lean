@@ -71,7 +71,7 @@ theorem shor_sum_ge_totient
     · show (if Nat.gcd i r = 1 then (1:ℝ) else 0) * (4 / (Real.pi^2 * (r:ℝ)))
             ≤ FormalRV.SQIRPort.r_found (FormalRV.SQIRPort.s_closest m i r) m r a N
                 * P (FormalRV.SQIRPort.s_closest m i r)
-      rw [if_pos hcop, one_mul]
+      rw [ite_eq_left hcop, one_mul]
       have h_rf : FormalRV.SQIRPort.r_found
           (FormalRV.SQIRPort.s_closest m i r) m r a N = 1 :=
         r_found_1_relaxed a r N m n i h_basic_r hi hcop
@@ -79,7 +79,7 @@ theorem shor_sum_ge_totient
       exact hP_peak i hi
     · show (if Nat.gcd i r = 1 then (1:ℝ) else 0) * (4 / (Real.pi^2 * (r:ℝ)))
             ≤ f (FormalRV.SQIRPort.s_closest m i r)
-      rw [if_neg hcop, zero_mul]
+      rw [ite_eq_right hcop, zero_mul]
       exact hf_nonneg _
   have h_step3 :
       ∑ i ∈ Finset.range r, g i

@@ -76,7 +76,7 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   -- For (T, T), the inner CCX1 XOR computes false XOR (true AND false) = false.
   -- This means the C1 update at flagIdx is a no-op (value already false).
   -- After update_idem on b1Idx layers and reordering, the M's input is
@@ -261,7 +261,7 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
-    rw [if_pos h_flag_lo]
+    rw [ite_eq_left h_flag_lo]
   -- Now q ≠ b0Idx, q ≠ b1Idx, q ≠ flagIdx.
   -- Simplify the RHS to cuccaro_input_F 2 false 0 acc q.
   have h_rhs :
@@ -318,7 +318,7 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
     -- Simpler: show update at flagIdx with false is no-op since F flagIdx = false.
     have h_F_flag : (cuccaro_input_F 2 false 0 acc) flagIdx = false := by
       unfold cuccaro_input_F
-      rw [if_pos h_flag_lo]
+      rw [ite_eq_left h_flag_lo]
     have h_update_self : update (cuccaro_input_F 2 false 0 acc) flagIdx false
                       = cuccaro_input_F 2 false 0 acc := by
       funext p
@@ -429,7 +429,7 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
         hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim
     have h_input : cuccaro_input_F 2 false 0 acc 1 = false := by
       unfold cuccaro_input_F
-      rw [if_pos (by omega : (1 : Nat) < 2)]
+      rw [ite_eq_left (by omega : (1 : Nat) < 2)]
     rw [h_input]
     exact h_clean
   by_cases hq_0 : q = 0

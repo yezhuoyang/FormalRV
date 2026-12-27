@@ -126,16 +126,16 @@ theorem revPerm_transpose (n : Nat) : (revPerm n)ᵀ = revPerm n := by
   ext i j
   rw [Matrix.transpose_apply, revPerm_apply, revPerm_apply]
   by_cases h : j = revFin n i
-  · rw [if_pos h, if_pos (by rw [h, revFin_involutive])]
-  · rw [if_neg h, if_neg (fun hc => h (by rw [hc, revFin_involutive]))]
+  · rw [ite_eq_left h, ite_eq_left (by rw [h, revFin_involutive])]
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h (by rw [hc, revFin_involutive]))]
 
 /-- `revPerm` has real entries, so its conjugate transpose is its transpose — hence itself. -/
 theorem revPerm_conjTranspose (n : Nat) : (revPerm n)ᴴ = revPerm n := by
   ext i j
   rw [Matrix.conjTranspose_apply, revPerm_apply, revPerm_apply]
   by_cases h : j = revFin n i
-  · rw [if_pos h, if_pos (by rw [h, revFin_involutive])]; simp
-  · rw [if_neg h, if_neg (fun hc => h (by rw [hc, revFin_involutive]))]; simp
+  · rw [ite_eq_left h, ite_eq_left (by rw [h, revFin_involutive])]; simp
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h (by rw [hc, revFin_involutive]))]; simp
 
 /-! ## §3. Conjugation by `revPerm` is index reversal. -/
 
@@ -144,10 +144,10 @@ theorem revPerm_mul (n : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     revPerm n * A = A.submatrix (revFin n) id := by
   ext i j
   rw [Matrix.mul_apply, Finset.sum_eq_single (revFin n i)]
-  · rw [revPerm_apply, if_pos (revFin_involutive n i).symm, one_mul]
+  · rw [revPerm_apply, ite_eq_left (revFin_involutive n i).symm, one_mul]
     rfl
   · intro k _ hk
-    rw [revPerm_apply, if_neg (fun hc => hk (by rw [hc, revFin_involutive])), zero_mul]
+    rw [revPerm_apply, ite_eq_right (fun hc => hk (by rw [hc, revFin_involutive])), zero_mul]
   · intro hc; exact absurd (Finset.mem_univ _) hc
 
 /-- Right multiplication by `revPerm` reverses the COLUMN index. -/
@@ -155,10 +155,10 @@ theorem mul_revPerm (n : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     A * revPerm n = A.submatrix id (revFin n) := by
   ext i j
   rw [Matrix.mul_apply, Finset.sum_eq_single (revFin n j)]
-  · rw [revPerm_apply, if_pos rfl, mul_one]
+  · rw [revPerm_apply, ite_eq_left rfl, mul_one]
     rfl
   · intro k _ hk
-    rw [revPerm_apply, if_neg hk, mul_zero]
+    rw [revPerm_apply, ite_eq_right hk, mul_zero]
   · intro hc; exact absurd (Finset.mem_univ _) hc
 
 /-- **Conjugation by `revPerm` = reversing BOTH indices.** -/
@@ -173,8 +173,8 @@ theorem revPerm_mul_self (n : Nat) : revPerm n * revPerm n = 1 := by
   ext i j
   rw [Matrix.submatrix_apply, id, revPerm_apply, Matrix.one_apply]
   by_cases h : i = j
-  · rw [if_pos h, if_pos (by rw [h])]
-  · rw [if_neg h, if_neg (fun hc => h (revFin_injective n hc))]
+  · rw [ite_eq_left h, ite_eq_left (by rw [h])]
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h (revFin_injective n hc))]
 
 /-- `revPerm` is unitary. -/
 theorem revPerm_unitary (n : Nat) : (revPerm n)ᴴ * revPerm n = 1 := by
@@ -202,8 +202,8 @@ theorem revPerm_conj_diagonal (n : Nat) (d : Fin (2 ^ n) → ℂ) :
   ext i j
   rw [Matrix.submatrix_apply, Matrix.diagonal_apply, Matrix.diagonal_apply]
   by_cases h : i = j
-  · rw [if_pos h, if_pos (by rw [h])]
-  · rw [if_neg h, if_neg (fun hc => h (revFin_injective n hc))]
+  · rw [ite_eq_left h, ite_eq_left (by rw [h])]
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h (revFin_injective n hc))]
 
 /-! ## §4. The per-gate dictionary entry: the controlled phase.
 
@@ -227,7 +227,7 @@ theorem diagonal_mul_f_to_vec (n : Nat) (d : Fin (2 ^ n) → ℂ) (f : Nat → B
   · rw [show i = (⟨funbool_to_nat n f, funbool_to_nat_lt n f⟩ : Fin (2 ^ n)) from Fin.ext h]
   · have hz : f_to_vec n f i j = 0 := by
       show (if (i : Nat) = funbool_to_nat n f then (1 : ℂ) else 0) = 0
-      rw [if_neg h]
+      rw [ite_eq_right h]
     rw [hz, mul_zero, mul_zero]
 
 /-- **`uc_eval (controlled_Rz q t lam)` IN EXPLICIT DIAGONAL FORM** at dimension `2^n`, in the
@@ -397,8 +397,8 @@ theorem revPerm_mul_basis (n v : Nat) (hv : v < 2 ^ n) :
   show (if i = revFin n ⟨v, hv⟩ then (1 : ℂ) else 0)
       = if (i : Nat) = bitReverseVal n v then 1 else 0
   by_cases h : (i : Nat) = bitReverseVal n v
-  · rw [if_pos h, if_pos (Fin.ext h)]
-  · rw [if_neg h, if_neg (fun hc => h (congrArg Fin.val hc))]
+  · rw [ite_eq_left h, ite_eq_left (Fin.ext h)]
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h (congrArg Fin.val hc))]
 
 /-- A diagonal matrix acting on a basis vector. -/
 theorem diagonal_mul_basis_vector (n v : Nat) (hv : v < 2 ^ n) (d : Fin (2 ^ n) → ℂ) :
@@ -410,8 +410,8 @@ theorem diagonal_mul_basis_vector (n v : Nat) (hv : v < 2 ^ n) (d : Fin (2 ^ n) 
       = d ⟨v, hv⟩ * (if (i : Nat) = v then 1 else 0)
   by_cases h : (i : Nat) = v
   · have hie : i = (⟨v, hv⟩ : Fin (2 ^ n)) := Fin.ext h
-    rw [if_pos hie, if_pos h, mul_one, hie]
-  · rw [if_neg (fun hc => h (congrArg Fin.val hc)), if_neg h, mul_zero]
+    rw [ite_eq_left hie, ite_eq_left h, mul_one, hie]
+  · rw [ite_eq_right (fun hc => h (congrArg Fin.val hc)), ite_eq_right h, mul_zero]
 
 /-- `Z_q` acting on a basis vector: the bit-parity sign. -/
 theorem axisMat_z_mul_basis (n q v : Nat) (hq : q < n) (hv : v < 2 ^ n) :
@@ -453,9 +453,9 @@ theorem revPerm_flip_funbool (n q : Nat) (_hq : q < n) (f : Nat → Bool) (b : B
         bitReverseVal_funbool n f (n - 1 - i) (by omega), Nat.testBit_two_pow,
         funbool_to_nat_testBit n _ i hi, update_apply]
     by_cases h : n - 1 - i = q
-    · rw [if_pos h, decide_eq_true h.symm, h]
+    · rw [ite_eq_left h, decide_eq_true h.symm, h]
       rcases hfq : f q <;> rfl
-    · rw [if_neg h, decide_eq_false (fun hc => h hc.symm)]
+    · rw [ite_eq_right h, decide_eq_false (fun hc => h hc.symm)]
       rcases hf : f (n - 1 - i) <;> rfl
   · rw [Nat.testBit_lt_two_pow
           (lt_of_lt_of_le (bitReverseVal_lt n _) (Nat.pow_le_pow_right (by norm_num) (by omega))),
@@ -501,16 +501,16 @@ theorem hadamard_dictionary (n q : Nat) (hq : q < n) :
       funext k
       rw [update_apply]
       by_cases h : k = q
-      · rw [if_pos h, h, hfq]
-      · rw [if_neg h]
+      · rw [ite_eq_left h, h, hfq]
+      · rw [ite_eq_right h]
     rw [h1]
     simp
   · have h1 : update f q true = f := by
       funext k
       rw [update_apply]
       by_cases h : k = q
-      · rw [if_pos h, h, hfq]
-      · rw [if_neg h]
+      · rw [ite_eq_left h, h, hfq]
+      · rw [ite_eq_right h]
     rw [h1]
     simp [add_comm]
 
@@ -542,10 +542,10 @@ theorem cnot_dictionary (n c t : Nat) (hc : c < n) (ht : t < n) (hct : c ≠ t) 
   rw [revPerm_mul_basis n _ hV, applyMat_CX_mul_basis n c t _ hct ht hW,
       bitReverseVal_funbool n f c hc]
   rcases hfc : f c with _ | _
-  · rw [if_neg (by simp), revPerm_mul_basis n _ hW, bitReverseVal_involutive n _ hV,
+  · rw [ite_eq_right (by simp), revPerm_mul_basis n _ hW, bitReverseVal_involutive n _ hV,
         Bool.xor_false, update_self]
     rfl
-  · rw [if_pos (by simp), revPerm_mul_basis n _ hWx,
+  · rw [ite_eq_left (by simp), revPerm_mul_basis n _ hWx,
         revPerm_flip_funbool n t ht f (!(f t)) rfl, Bool.xor_true]
     rfl
 

@@ -326,8 +326,8 @@ theorem toBaseCom_cifPar_foldl (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
     | cons k ks ih =>
         intro c0
         by_cases hq : q.eval ((v, k) :: env) aenv = true
-        · simp only [List.foldl_cons, hq, if_true, hbody k]; exact ih _
-        · simp only [List.foldl_cons, hq, Bool.false_eq_true, if_false]; exact ih _
+        · simp only [List.foldl_cons, hq, ite_true, hbody k]; exact ih _
+        · simp only [List.foldl_cons, hq, Bool.false_eq_true, ite_false]; exact ih _
   exact step _ _
 
 /-- `toBaseCom` of a `forRangeH`, match-eliminated. -/
@@ -540,8 +540,8 @@ theorem lowerReady_sound (dim : Nat) (aenv : ArrEnv) :
       show (if p.eval env aenv then a.toBaseCom aenv dim env off
             else b.toBaseCom aenv dim env off).isSome = true
       by_cases hp : p.eval env aenv
-      · rw [if_pos hp]; exact iha hf.1 env off
-      · rw [if_neg hp]; exact ihb hf.2 env off
+      · rw [ite_eq_left hp]; exact iha hf.1 env off
+      · rw [ite_eq_right hp]; exact ihb hf.2 env off
   | seq a b iha ihb =>
       intro hlr env off
       have hf : lowerReady a = true ∧ lowerReady b = true := by
@@ -893,12 +893,12 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
               (if isRev n then (d.body.substE (d.params.zip args)).reverse
                else d.body.substE (d.params.zip args)) = true := by
             by_cases hrv : isRev n
-            · simp only [hrv, if_true]; exact lowerReadyUC_reverse _ hbody0
-            · simp only [hrv, Bool.false_eq_true, if_false]; exact hbody0
+            · simp only [hrv, ite_true]; exact lowerReadyUC_reverse _ hbody0
+            · simp only [hrv, Bool.false_eq_true, ite_false]; exact hbody0
           simp only [hf]
           by_cases hm : m.isId = true
           · simpa [hm] using hbody
-          · simp only [hm, Bool.false_eq_true, if_false]
+          · simp only [hm, Bool.false_eq_true, ite_false]
             cases hpl : Circ.place m (if isRev n then (d.body.substE (d.params.zip args)).reverse
                                       else d.body.substE (d.params.zip args)) with
             | none => rfl
@@ -1151,7 +1151,7 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
                 refine ih env _ ?_
                 by_cases hm : m.isId = true
                 · simpa [hm] using hbody
-                · simp only [hm, Bool.false_eq_true, if_false]
+                · simp only [hm, Bool.false_eq_true, ite_false]
                   cases hpl : Circ.place (m.freeze env aenv) (d.body.substE (d.params.zip
                       (args.map (fun e => GExpr.lit (e.eval env aenv))))) with
                   | none => rfl
@@ -1162,10 +1162,10 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
               -- whether to reverse, once inside the place-refusal fallback's NAME — so `hrv` has
               -- to be pushed through `hinner` as well as through the goal.
               by_cases hrv : isRev nm
-              · simp only [hrv, if_true]
-                exact lowerReadyUC_reverse _ (by simpa only [hrv, if_true] using hinner)
-              · simp only [hrv, Bool.false_eq_true, if_false]
-                simpa only [hrv, Bool.false_eq_true, if_false] using hinner
+              · simp only [hrv, ite_true]
+                exact lowerReadyUC_reverse _ (by simpa only [hrv, ite_true] using hinner)
+              · simp only [hrv, Bool.false_eq_true, ite_false]
+                simpa only [hrv, Bool.false_eq_true, ite_false] using hinner
           | none => simp only [hf]; rfl
       | cif cq b => exact ih env b h
       | ctrl q b => exact ctrlRz_instantiate genv aenv n env b h
@@ -1176,8 +1176,8 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
           show lowerReadyUC (if p.eval env aenv then Circ.instantiate genv aenv n env a
                              else Circ.instantiate genv aenv n env b) = true
           by_cases hp : p.eval env aenv
-          · rw [if_pos hp]; exact ih env a hf.1
-          · rw [if_neg hp]; exact ih env b hf.2
+          · rw [ite_eq_left hp]; exact ih env a hf.1
+          · rw [ite_eq_right hp]; exact ih env b hf.2
       | seq a b =>
           have hf : lowerReadyUC a = true ∧ lowerReadyUC b = true := by
             have := h; simp only [lowerReadyUC, Bool.and_eq_true] at this; exact this

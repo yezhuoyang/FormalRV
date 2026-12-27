@@ -361,7 +361,7 @@ theorem sched_singleWireBand (st : Sched) : ∀ n : Nat,
       have hfold : ([k] : List Nat).foldl
           (fun a r => max a (if r < k then 1 + st.ready r else st.ready r)) 0 = st.ready k := by
         show max 0 (if k < k then 1 + st.ready k else st.ready k) = _
-        rw [if_neg (Nat.lt_irrefl k), Nat.zero_max]
+        rw [ite_eq_right (Nat.lt_irrefl k), Nat.zero_max]
       rw [hfold]
       have hready : (fun q => if ([k] : List Nat).contains q then 1 + st.ready k
                               else (if q < k then 1 + st.ready q else st.ready q))
@@ -369,11 +369,11 @@ theorem sched_singleWireBand (st : Sched) : ∀ n : Nat,
         funext q
         by_cases hq : q = k
         · subst hq
-          rw [if_pos (by simp), if_pos (by omega)]
-        · rw [if_neg (by simp; omega)]
+          rw [ite_eq_left (by simp), ite_eq_left (by omega)]
+        · rw [ite_eq_right (by simp; omega)]
           by_cases hlt : q < k
-          · rw [if_pos hlt, if_pos (by omega)]
-          · rw [if_neg hlt, if_neg (by omega)]
+          · rw [ite_eq_left hlt, ite_eq_left (by omega)]
+          · rw [ite_eq_right hlt, ite_eq_right (by omega)]
       rw [hready]
       rfl
 
@@ -399,7 +399,7 @@ theorem popCountBelow_mono (a : Nat) : ∀ m n, m ≤ n → popCountBelow m a �
 theorem popCountBelow_lt_of_testBit (a n k : Nat) (hk : k < n) (hb : a.testBit k) :
     popCountBelow k a + 1 ≤ popCountBelow n a := by
   have h1 : popCountBelow (k + 1) a = popCountBelow k a + 1 := by
-    rw [popCountBelow_succ, if_pos hb]
+    rw [popCountBelow_succ, ite_eq_left hb]
   rw [← h1]
   exact popCountBelow_mono a (k + 1) n (by omega)
 
@@ -413,8 +413,8 @@ theorem popCountBelow_last (a : Nat) : ∀ n, 0 < popCountBelow n a →
   | succ k ih =>
       intro h
       by_cases hb : a.testBit k
-      · exact ⟨k, by omega, hb, by rw [popCountBelow_succ, if_pos hb]⟩
-      · rw [popCountBelow_succ, if_neg hb, Nat.add_zero] at h ⊢
+      · exact ⟨k, by omega, hb, by rw [popCountBelow_succ, ite_eq_left hb]⟩
+      · rw [popCountBelow_succ, ite_eq_right hb, Nat.add_zero] at h ⊢
         obtain ⟨j, hj, hjb, hjc⟩ := ih h
         exact ⟨j, by omega, hjb, hjc⟩
 
@@ -452,7 +452,7 @@ theorem sched_oracleBand (st : Sched) (a c : Nat)
       rw [schedAll_append, ih (by omega)]
       by_cases hb : a.testBit k
       · -- a CNOT fires: it runs one tick after the target, and drags wire `k` up with it
-        rw [if_pos hb]
+        rw [ite_eq_left hb]
         show stepAll _ [k, c] = _
         have hkc : k ≠ c := by omega
         have hfold : ([k, c] : List Nat).foldl (fun x r => max x
@@ -463,7 +463,7 @@ theorem sched_oracleBand (st : Sched) (a c : Nat)
             = st.ready c + popCountBelow k a := by
           show max (max 0 (if k = c then _ else if k < k then _ else st.ready k))
                 (if c = c then st.ready c + popCountBelow k a else _) = _
-          rw [if_pos rfl, if_neg hkc, if_neg (Nat.lt_irrefl k), Nat.zero_max]
+          rw [ite_eq_left rfl, ite_eq_right hkc, ite_eq_right (Nat.lt_irrefl k), Nat.zero_max]
           exact Nat.max_eq_right (le_trans (hdom k) (Nat.le_add_right _ _))
         show (⟨fun q => if ([k, c] : List Nat).contains q
                 then 1 + ([k, c] : List Nat).foldl (fun x r => max x
@@ -482,7 +482,7 @@ theorem sched_oracleBand (st : Sched) (a c : Nat)
                     else if r < k then
                       (if a.testBit r then st.ready c + popCountBelow r a + 1 else st.ready r)
                     else st.ready r)) 0)⟩ : Sched) = _
-        rw [hfold, popCountBelow_succ, if_pos hb]
+        rw [hfold, popCountBelow_succ, ite_eq_left hb]
         have hready : (fun q => if ([k, c] : List Nat).contains q
                         then 1 + (st.ready c + popCountBelow k a)
                         else (if q = c then st.ready c + popCountBelow k a
@@ -504,15 +504,15 @@ theorem sched_oracleBand (st : Sched) (a c : Nat)
               · simp [hqc, hqk, hlt, show ¬ q < k + 1 by omega]
         rw [hready]
         have hne : ¬ (popCountBelow k a + 1 = 0) := by omega
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
         congr 1
         by_cases hp : popCountBelow k a = 0
-        · rw [if_pos hp]; omega
-        · rw [if_neg hp]; omega
+        · rw [ite_eq_left hp]; omega
+        · rw [ite_eq_right hp]; omega
       · -- no CNOT: the band contributes nothing at this index
-        rw [if_neg hb]
+        rw [ite_eq_right hb]
         show schedAll _ [] = _
-        rw [popCountBelow_succ, if_neg hb, Nat.add_zero]
+        rw [popCountBelow_succ, ite_eq_right hb, Nat.add_zero]
         show (⟨_, _⟩ : Sched) = _
         congr 1
         funext q
@@ -641,13 +641,13 @@ theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
         rw [hBdef]
         show (if k < k then st.ready k + 2
               else if rec ≤ k ∧ k - rec < k then st.ready (k - rec) + 2 else st.ready k) = _
-        rw [if_neg (Nat.lt_irrefl k), if_neg (by omega)]
+        rw [ite_eq_right (Nat.lt_irrefl k), ite_eq_right (by omega)]
       have hBR : B.ready (rec + k) = st.ready (rec + k) := by
         rw [hBdef]
         show (if rec + k < k then st.ready (rec + k) + 2
               else if rec ≤ rec + k ∧ rec + k - rec < k then st.ready (rec + k - rec) + 2
               else st.ready (rec + k)) = _
-        rw [if_neg (by omega), if_neg (by omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       -- ── the two operations of the cell, innermost first ──
       show stepAll (stepAll B [k, rec + k]) [k, rec + k] = _
       rw [stepAll_eval B [k, rec + k] (st.ready k)
@@ -657,10 +657,10 @@ theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
          max B.depth (1 + st.ready k)⟩ with hCdef
       have hC : C.ready k = 1 + st.ready k := by
         rw [hCdef]; show (if ([k, rec + k] : List Nat).contains k then _ else _) = _
-        rw [if_pos (by simp)]
+        rw [ite_eq_left (by simp)]
       have hCR : C.ready (rec + k) = 1 + st.ready k := by
         rw [hCdef]; show (if ([k, rec + k] : List Nat).contains (rec + k) then _ else _) = _
-        rw [if_pos (by simp)]
+        rw [ite_eq_left (by simp)]
       rw [stepAll_eval C [k, rec + k] (1 + st.ready k)
         (by
           show max (max 0 (C.ready k)) (C.ready (rec + k)) = _
@@ -673,25 +673,25 @@ theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
                else if rec ≤ q ∧ q - rec < k + 1 then st.ready (q - rec) + 2 else st.ready q)
         by_cases hq : q = k
         · have hr : st.ready q = st.ready k := by rw [hq]
-          rw [if_pos (by simp [hq]), if_pos (show q < k + 1 by omega)]
+          rw [ite_eq_left (by simp [hq]), ite_eq_left (show q < k + 1 by omega)]
           omega
         · by_cases hqr : q = rec + k
           · have hr : st.ready (q - rec) = st.ready k := by
               congr 1; omega
-            rw [if_pos (by simp [hqr]), if_neg (show ¬ q < k + 1 by omega),
-              if_pos (show rec ≤ q ∧ q - rec < k + 1 from ⟨by omega, by omega⟩)]
+            rw [ite_eq_left (by simp [hqr]), ite_eq_right (show ¬ q < k + 1 by omega),
+              ite_eq_left (show rec ≤ q ∧ q - rec < k + 1 from ⟨by omega, by omega⟩)]
             omega
-          · rw [if_neg (by simp; omega)]
+          · rw [ite_eq_right (by simp; omega)]
             show (if ([k, rec + k] : List Nat).contains q then 1 + st.ready k else B.ready q) = _
-            rw [if_neg (by simp; omega), hBdef]
+            rw [ite_eq_right (by simp; omega), hBdef]
             show (if q < k then st.ready q + 2
                   else if rec ≤ q ∧ q - rec < k then st.ready (q - rec) + 2 else st.ready q) = _
             by_cases hlt : q < k
-            · rw [if_pos hlt, if_pos (show q < k + 1 by omega)]
-            · rw [if_neg hlt, if_neg (show ¬ q < k + 1 by omega)]
+            · rw [ite_eq_left hlt, ite_eq_left (show q < k + 1 by omega)]
+            · rw [ite_eq_right hlt, ite_eq_right (show ¬ q < k + 1 by omega)]
               by_cases hin : rec ≤ q ∧ q - rec < k
-              · rw [if_pos hin, if_pos ⟨hin.1, by omega⟩]
-              · rw [if_neg hin, if_neg (by rintro ⟨h1, h2⟩; exact hin ⟨h1, by omega⟩)]
+              · rw [ite_eq_left hin, ite_eq_left ⟨hin.1, by omega⟩]
+              · rw [ite_eq_right hin, ite_eq_right (by rintro ⟨h1, h2⟩; exact hin ⟨h1, by omega⟩)]
       · show max C.depth (1 + (1 + st.ready k))
             = maxUpTo (fun j => st.ready j + 2) (k + 1) st.depth
         rw [hCdef, hBdef]
@@ -749,7 +749,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
   set r3 : Nat → Nat := fun q => if q = n then 2 else if q < n then 1 else 0 with hr3
   have h3n : r3 n = 2 := by rw [hr3]; simp
   have h3k : ∀ k, k < n → r3 k = 1 := by
-    intro k hk; rw [hr3]; simp only []; rw [if_neg (by omega), if_pos hk]
+    intro k hk; rw [hr3]; simp only []; rw [ite_eq_right (by omega), ite_eq_left hk]
   rw [sched_oracleBand ⟨r3, 2⟩ a n
     (fun k => by
       show r3 k ≤ r3 n
@@ -766,14 +766,14 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
   -- band before `B6` has ever touched a record wire: `ready (rec + q)` is still `0`.
   rw [sched_recordBand _ rec n (by omega) (fun q hq => by
     show (if rec + q < n then 1 + _ else _) ≤ _
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
     show (if rec + q = n then (⟨r3, 2⟩ : Sched).ready n + popCountBelow n a
           else if rec + q < n then _ else (⟨r3, 2⟩ : Sched).ready (rec + q)) ≤ _
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     show r3 (rec + q) ≤ _
     rw [hr3]
     simp only []
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     exact Nat.zero_le _)]
   -- what is left is `Nat` arithmetic over two nested `maxUpTo`s
   have hR4 : ∀ k, k < n →
@@ -781,7 +781,7 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
        else if k < n then (if a.testBit k then 2 + popCountBelow k a + 1 else r3 k) else r3 k)
         = (if a.testBit k then 3 + popCountBelow k a else 1) := by
     intro k hk
-    rw [if_neg (by omega), if_pos hk, h3k k hk]
+    rw [ite_eq_right (by omega), ite_eq_left hk, h3k k hk]
     by_cases hb : a.testBit k <;> simp [hb] <;> omega
   show maxUpTo (fun k => (if k < n then 1 + _ else _) + 2) n
         (maxUpTo (fun k => 1 + _) n (if popCountBelow n a = 0 then (⟨r3, 2⟩ : Sched).depth
@@ -795,37 +795,37 @@ theorem dj_depth_eq (env : VarEnv) (hn : 0 < djN env) (hnr : djN env < djRec env
       have := popCountBelow_lt_of_testBit a n k hk (by simpa using hb)
       omega
     rw [maxUpTo_eq_max _ _ 4 n
-        (fun k hk => by simp only []; rw [if_pos hk, hR4 k hk, hnb k hk]; simp)
-        ⟨0, hn, by simp only []; rw [if_pos hn, hR4 0 hn, hnb 0 hn]; simp⟩]
+        (fun k hk => by simp only []; rw [ite_eq_left hk, hR4 k hk, hnb k hk]; simp)
+        ⟨0, hn, by simp only []; rw [ite_eq_left hn, hR4 0 hn, hnb 0 hn]; simp⟩]
     rw [maxUpTo_eq_max _ _ 2 n
         (fun k hk => by simp only []; rw [hR4 k hk, hnb k hk]; simp)
         ⟨0, hn, by simp only []; rw [hR4 0 hn, hnb 0 hn]; simp⟩,
-      if_pos hp]
-    rw [if_pos hp]
+      ite_eq_left hp]
+    rw [ite_eq_left hp]
     omega
   · obtain ⟨j, hjn, hjb, hjc⟩ := popCountBelow_last a n (by omega)
     rw [maxUpTo_eq_max _ _ (5 + popCountBelow n a) n
         (fun k hk => by
           simp only []
-          rw [if_pos hk, hR4 k hk]
+          rw [ite_eq_left hk, hR4 k hk]
           by_cases hb : a.testBit k
-          · rw [if_pos hb]
+          · rw [ite_eq_left hb]
             have := popCountBelow_lt_of_testBit a n k hk hb
             omega
-          · rw [if_neg hb]; omega)
-        ⟨j, hjn, by simp only []; rw [if_pos hjn, hR4 j hjn, if_pos hjb]; omega⟩]
+          · rw [ite_eq_right hb]; omega)
+        ⟨j, hjn, by simp only []; rw [ite_eq_left hjn, hR4 j hjn, ite_eq_left hjb]; omega⟩]
     rw [maxUpTo_eq_max _ _ (3 + popCountBelow n a) n
         (fun k hk => by
           simp only []
           rw [hR4 k hk]
           by_cases hb : a.testBit k
-          · rw [if_pos hb]
+          · rw [ite_eq_left hb]
             have := popCountBelow_lt_of_testBit a n k hk hb
             omega
-          · rw [if_neg hb]; omega)
-        ⟨j, hjn, by simp only []; rw [hR4 j hjn, if_pos hjb]; omega⟩,
-      if_neg hp]
-    rw [if_neg hp]
+          · rw [ite_eq_right hb]; omega)
+        ⟨j, hjn, by simp only []; rw [hR4 j hjn, ite_eq_left hjb]; omega⟩,
+      ite_eq_right hp]
+    rw [ite_eq_right hp]
     omega
 
 /-- **DISCHARGED — `DJObligations.R_depth_holds`, THE LAST FIELD.** -/

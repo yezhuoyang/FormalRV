@@ -42,17 +42,17 @@ theorem powModAux_eq (m : ℕ) : ∀ (fuel b e acc : ℕ), e < 2 ^ fuel → acc 
       have hsq : acc * b ^ e % m = acc * b ^ (e % 2) * (b * b % m) ^ (e / 2) % m := by
         conv_lhs => rw [← Nat.mod_add_div e 2, pow_add, pow_mul, ← mul_assoc]
         rw [Nat.mul_mod, Nat.pow_mod (b ^ 2), ← Nat.mul_mod, pow_two]
-      rw [if_neg (by simpa using h0)]
+      rw [ite_eq_right (by simpa using h0)]
       rcases Nat.mod_two_eq_zero_or_one e with h | h
-      · rw [if_neg (by simp [h]), powModAux_eq m fuel _ _ _ he2 hacc, hsq, h, pow_zero, mul_one]
-      · rw [if_pos (by simp [h]), powModAux_eq m fuel _ _ _ he2 (Nat.mod_lt _ hm), hsq, h,
+      · rw [ite_eq_right (by simp [h]), powModAux_eq m fuel _ _ _ he2 hacc, hsq, h, pow_zero, mul_one]
+      · rw [ite_eq_left (by simp [h]), powModAux_eq m fuel _ _ _ he2 (Nat.mod_lt _ hm), hsq, h,
           pow_one, Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]
 
 /-- `powMod b e m` is `b ^ e % m` at a modulus above `1`, for exponents below `2 ^ 128` (the
 fuel of the repeated squaring). -/
 theorem powMod_eq_pow_mod (b e m : ℕ) (hm : 1 < m) (he : e < 2 ^ 128) :
     powMod b e m = b ^ e % m := by
-  rw [powMod, if_neg (by omega), powModAux_eq m 128 _ _ _ he hm, one_mul, ← Nat.pow_mod]
+  rw [powMod, ite_eq_right (by omega), powModAux_eq m 128 _ _ _ he hm, one_mul, ← Nat.pow_mod]
 
 /-- `contribOf L p` is `(L / p) * ((L / p) ^ (p - 2) % p)` for a modulus `1 < p < 2 ^ 128`. -/
 theorem contribOf_eq (L p : ℕ) (hp : 1 < p) (hsmall : p < 2 ^ 128) :

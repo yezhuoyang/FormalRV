@@ -80,7 +80,7 @@ theorem applyNat_realized (n : Nat) :
       by_cases hbq : b = q
       · subst hbq
         simp [Bool.xor_comm]
-      · rw [if_neg hbq, decide_eq_false (fun hh => hbq hh.symm)]
+      · rw [ite_eq_right hbq, decide_eq_false (fun hh => hbq hh.symm)]
         simp
   | CX c t =>
       intro hw j
@@ -94,14 +94,14 @@ theorem applyNat_realized (n : Nat) :
         by_cases hbt : b = t
         · subst hbt
           simp [hcj, Bool.xor_comm]
-        · rw [if_neg hbt, decide_eq_false (fun hh => hbt hh.symm)]
+        · rw [ite_eq_right hbt, decide_eq_false (fun hh => hbt hh.symm)]
           simp
       · refine ⟨j, fun b => ?_⟩
         rw [Gate.applyNat_CX, update_apply]
         by_cases hbt : b = t
         · subst hbt
           simp [hcj]
-        · rw [if_neg hbt]
+        · rw [ite_eq_right hbt]
   | CCX a b' t =>
       intro hw j
       simp only [width] at hw
@@ -114,14 +114,14 @@ theorem applyNat_realized (n : Nat) :
         by_cases hbt : b = t
         · subst hbt
           simp [hcj, Bool.xor_comm]
-        · rw [if_neg hbt, decide_eq_false (fun hh => hbt hh.symm)]
+        · rw [ite_eq_right hbt, decide_eq_false (fun hh => hbt hh.symm)]
           simp
       · refine ⟨j, fun b => ?_⟩
         rw [Gate.applyNat_CCX, update_apply]
         by_cases hbt : b = t
         · subst hbt
           simp [hcj]
-        · rw [if_neg hbt]
+        · rw [ite_eq_right hbt]
   | seq g₁ g₂ ih₁ ih₂ =>
       intro hw j
       simp only [width] at hw
@@ -143,7 +143,7 @@ theorem applyMat_seq (n : Nat) (g₁ g₂ : FormalRV.Framework.Gate)
   rw [Matrix.mul_apply, Finset.sum_eq_single k₀]
   · show applyMat n (.seq g₁ g₂) i j = _
     unfold applyMat
-    rw [if_pos (fun b _ => (hk₀ b).symm), mul_one,
+    rw [ite_eq_left (fun b _ => (hk₀ b).symm), mul_one,
         Gate.applyNat_seq,
         show Gate.applyNat g₁ (fun c => (j : Nat).testBit c)
           = fun c => (k₀ : Nat).testBit c from funext hk₀]
@@ -163,7 +163,7 @@ theorem applyMat_seq (n : Nat) (g₁ g₂ : FormalRV.Framework.Gate)
             (Nat.pow_le_pow_right (by norm_num) (by omega))),
             Nat.testBit_lt_two_pow (lt_of_lt_of_le k₀.isLt
             (Nat.pow_le_pow_right (by norm_num) (by omega)))]
-    rw [if_neg hfalse, mul_zero]
+    rw [ite_eq_right hfalse, mul_zero]
   · intro hmem
     exact absurd (Finset.mem_univ _) hmem
 

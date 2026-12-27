@@ -69,8 +69,8 @@ theorem cpStep_off {addBase cst k w q : Nat} (hq : q ≠ addBase + k) :
     (cpStep addBase cst k w).testBit q = w.testBit q := by
   unfold cpStep
   by_cases h : cst.testBit k = true
-  · rw [if_pos h, testBit_flip, decide_eq_false (Ne.symm hq), Bool.xor_false]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, testBit_flip, decide_eq_false (Ne.symm hq), Bool.xor_false]
+  · rw [ite_eq_right h]
 
 theorem cp_fold_bits (addBase cst z : Nat) : ∀ m q,
     (foldWord (cpStep addBase cst) m z).testBit q =
@@ -78,20 +78,20 @@ theorem cp_fold_bits (addBase cst z : Nat) : ∀ m q,
       else z.testBit q := by
   intro m
   induction m with
-  | zero => intro q; rw [if_neg (show ¬(addBase ≤ q ∧ q < addBase + 0) by omega)]; rfl
+  | zero => intro q; rw [ite_eq_right (show ¬(addBase ≤ q ∧ q < addBase + 0) by omega)]; rfl
   | succ m ih =>
     intro q
     rw [foldWord_succ]
     by_cases hq : q = addBase + m
     · subst hq
       rw [cpStep_at, ih (addBase + m),
-        if_neg (show ¬(addBase ≤ addBase + m ∧ addBase + m < addBase + m) by omega),
-        if_pos (show addBase ≤ addBase + m ∧ addBase + m < addBase + (m + 1) by omega),
+        ite_eq_right (show ¬(addBase ≤ addBase + m ∧ addBase + m < addBase + m) by omega),
+        ite_eq_left (show addBase ≤ addBase + m ∧ addBase + m < addBase + (m + 1) by omega),
         Nat.add_sub_cancel_left]
     · rw [cpStep_off hq, ih q]
       by_cases hin : addBase ≤ q ∧ q < addBase + m
-      · rw [if_pos hin, if_pos (show addBase ≤ q ∧ q < addBase + (m + 1) by omega)]
-      · rw [if_neg hin, if_neg (show ¬(addBase ≤ q ∧ q < addBase + (m + 1)) by omega)]
+      · rw [ite_eq_left hin, ite_eq_left (show addBase ≤ q ∧ q < addBase + (m + 1) by omega)]
+      · rw [ite_eq_right hin, ite_eq_right (show ¬(addBase ≤ q ∧ q < addBase + (m + 1)) by omega)]
 
 theorem cp_fold_eq (addBase cst n z : Nat) :
     foldWord (cpStep addBase cst) n z = xorRegN z addBase n cst :=
@@ -240,22 +240,22 @@ theorem cm_fold_bits {ctrl addBase n : Nat} (hctrl : ctrl < addBase ∨ addBase 
   intro m
   induction m with
   | zero =>
-    intro _ q; rw [if_neg (show ¬(addBase ≤ q ∧ q < addBase + 0) by omega)]; rfl
+    intro _ q; rw [ite_eq_right (show ¬(addBase ≤ q ∧ q < addBase + 0) by omega)]; rfl
   | succ m ih =>
     intro hm q
     rw [foldWord_succ]
     have hc : (foldWord (cmStep ctrl addBase cst) m z).testBit ctrl = z.testBit ctrl := by
-      rw [ih (by omega) ctrl, if_neg (show ¬(addBase ≤ ctrl ∧ ctrl < addBase + m) by omega)]
+      rw [ih (by omega) ctrl, ite_eq_right (show ¬(addBase ≤ ctrl ∧ ctrl < addBase + m) by omega)]
     by_cases hq : q = addBase + m
     · subst hq
       rw [cmStep_at, hc, ih (by omega) (addBase + m),
-        if_neg (show ¬(addBase ≤ addBase + m ∧ addBase + m < addBase + m) by omega),
-        if_pos (show addBase ≤ addBase + m ∧ addBase + m < addBase + (m + 1) by omega),
+        ite_eq_right (show ¬(addBase ≤ addBase + m ∧ addBase + m < addBase + m) by omega),
+        ite_eq_left (show addBase ≤ addBase + m ∧ addBase + m < addBase + (m + 1) by omega),
         Nat.add_sub_cancel_left]
     · rw [cmStep_off hq, ih (by omega) q]
       by_cases hin : addBase ≤ q ∧ q < addBase + m
-      · rw [if_pos hin, if_pos (show addBase ≤ q ∧ q < addBase + (m + 1) by omega)]
-      · rw [if_neg hin, if_neg (show ¬(addBase ≤ q ∧ q < addBase + (m + 1)) by omega)]
+      · rw [ite_eq_left hin, ite_eq_left (show addBase ≤ q ∧ q < addBase + (m + 1) by omega)]
+      · rw [ite_eq_right hin, ite_eq_right (show ¬(addBase ≤ q ∧ q < addBase + (m + 1)) by omega)]
 
 theorem cm_fold_eq {ctrl addBase n : Nat} (hctrl : ctrl < addBase ∨ addBase + n ≤ ctrl)
     (cst z : Nat) :

@@ -35,7 +35,7 @@ private theorem run_commute {P I : Type*} [Fintype P]
   | cons i is ih =>
       simp only [run, ih]
       by_cases hb : b i = true
-      · simp only [hb, if_true, Matrix.mulVec_mulVec, hc]
+      · simp only [hb, ite_true, Matrix.mulVec_mulVec, hc]
       · simp [hb]
 
 private theorem run_toggle {P I : Type*} [Fintype P] [DecidableEq P] [DecidableEq I]

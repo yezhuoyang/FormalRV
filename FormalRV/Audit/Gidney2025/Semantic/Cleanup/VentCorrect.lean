@@ -125,9 +125,9 @@ theorem vcCell_pure (dim mB st tB tS k : Nat) (hm : mB + st * k < dim) (ht : tB 
   show c_eval (Com.meas (mB + st * k) _ Com.cskip) (pureOf dim f) = _
   rw [FormalRV.QParamSpec.BasisMeasBasis.c_eval_meas_pure dim (mB + st * k) hm _ _ f]
   by_cases hf : f (mB + st * k)
-  · rw [if_pos hf]
+  · rw [ite_eq_left hf]
     exact c_eval_rz_pure dim (tB + tS * k) ht vcAngle f
-  · rw [if_neg hf]
+  · rw [ite_eq_right hf]
     rfl
 
 /-- **THE VENT IS THE IDENTITY ON A BASIS STATE.**  Every wire, every trip count. -/
@@ -200,9 +200,9 @@ theorem vcU_vec (dim mB st tB tS N : Nat) (ht : ∀ k, k < N → tB + tS * k < d
       rw [vcU, vcSign, Matrix.mul_assoc, vcU_vec dim mB st tB tS N ht f W (by omega),
         Matrix.mul_smul]
       by_cases hm : f (mB + st * W) = true
-      · rw [if_pos hm, vcCell_vec dim tB tS W (ht W (by omega)) f, smul_smul, hm,
+      · rw [ite_eq_left hm, vcCell_vec dim tB tS W (ht W (by omega)) f, smul_smul, hm,
           Bool.true_and, mul_comm]
-      · rw [if_neg hm, Matrix.one_mul]
+      · rw [ite_eq_right hm, Matrix.one_mul]
         simp only [Bool.not_eq_true] at hm
         rw [hm]
         simp

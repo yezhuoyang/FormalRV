@@ -40,7 +40,7 @@ theorem ctDepthEps_eq_wordEps (d : ℕ) (hd : d < 30) :
     simp
   · have h3 : ¬ d + 3 ≤ 3 := by omega
     have h32 : d + 3 ≤ 32 := by omega
-    rw [if_neg h3, if_pos h32, if_neg h0]
+    rw [ite_eq_right h3, ite_eq_left h32, ite_eq_right h0]
 
 /-- The 29 certified words together, exactly, in `ℚ`. -/
 theorem wordEps_sum_le : ∑ d ∈ Finset.range 30, wordEps d ≤ 18390 / 10 ^ 12 := by
@@ -65,7 +65,7 @@ theorem ctDepthEps_tail_le (e : ℕ) (he : 33 ≤ e) :
   have h3 : ¬ e ≤ 3 := by omega
   have h32 : ¬ e ≤ 32 := by omega
   unfold ctDepthEps
-  rw [if_neg h3, if_neg h32]
+  rw [ite_eq_right h3, ite_eq_right h32]
   have hpow : (2 : ℝ) ^ 33 ≤ 2 ^ e := pow_le_pow_right₀ (by norm_num) he
   have h33 : (2 : ℝ) ^ 33 = 8589934592 := by norm_num
   rw [h33] at hpow

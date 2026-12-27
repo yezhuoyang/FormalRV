@@ -59,7 +59,7 @@ theorem normalized (initial : CReg → Nat → Bool) (outcomes : TargetExecution
     exact physical.2.trans ((EncodingIsometry.trace_encode c.encoder c.isometry ρ).trans normalized)
   have sourceMass : ((outputs.map observe).map (fun next ↦ Matrix.trace next.quantum)).sum = 1 := by
     have he := result.2.2.2 (fun _ ↦ true)
-    simp only [ExecutionObservation.eventWeight, if_true] at he
+    simp only [ExecutionObservation.eventWeight, ite_true] at he
     have he' : ((outputs.map observe).map (fun next ↦ Matrix.trace next.quantum)).sum =
         PreparationMass.mass (outputs.map GuardedObservation.State.physical) := by
       simpa only [PreparationMass.mass, List.map_map] using he

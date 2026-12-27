@@ -302,12 +302,12 @@ theorem ideal_cxPair (c t u : GExpr) (z : RotSym) (hz : z.axis = [⟨c, .z, .q�
     simp only [rotU]
     rw [hZ, hz, frameMatrix_one (f := ⟨c, .z, .q⟩) rfl, rotOf_mul_same hZZ, rotSym_theta,
       rotSym_theta, hze]
-    simp only [pauliMatrix, hZm, if_true, FormalRV.Symbolic.NExpr.eval]
+    simp only [pauliMatrix, hZm, ite_true, FormalRV.Symbolic.NExpr.eval]
     have h4 : -(Real.pi / 2 ^ 2) + -(Real.pi / 2 ^ 2) = -(Real.pi / 2) := by ring
     rw [h4]
     cases z.neg
     · refine ⟨-1, by simp, ?_⟩
-      simp only [Bool.false_eq_true, if_false, pow_one]
+      simp only [Bool.false_eq_true, ite_false, pow_one]
       rw [rotOf_neg_pi_div_two, rotOf_pi_div_two, smul_smul]
       norm_num
     · exact ⟨1, by simp, by simp⟩

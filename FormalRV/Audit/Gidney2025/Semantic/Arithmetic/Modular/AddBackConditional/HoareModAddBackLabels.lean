@@ -36,12 +36,12 @@ theorem copied_flag (off bits cb rOff b : Nat) (f : BasisFn)
     (hf : InputFacts off bits cb rOff b f) :
     copied off bits f (off + flagW bits) = b.testBit bits := by
   change update f _ (xor (f _) (f _)) _ = _
-  rw [update_apply, if_pos rfl, hf.flag, Bool.false_xor, hf.rail1 bits (by omega)]
+  rw [update_apply, ite_eq_left rfl, hf.flag, Bool.false_xor, hf.rail1 bits (by omega)]
 
 theorem copied_off (off bits q : Nat) (f : BasisFn) (hq : q ≠ off + flagW bits) :
     copied off bits f q = f q := by
   change update f _ (xor (f _) (f _)) q = _
-  rw [update_apply, if_neg hq]
+  rw [update_apply, ite_eq_right hq]
 
 theorem wrap_bit (bits b : Nat) : (wrap bits b).testBit 0 = b.testBit bits := by
   unfold wrap
@@ -95,7 +95,7 @@ theorem afterAdd_persistent (dim off bits cb rOff p b : Nat) (f : BasisFn)
   have hr := h.records_fit
   have hflag : cb + rOff ≠ off + flagW bits := by unfold flagW; omega
   unfold afterAdd labOut labIn
-  rw [if_neg (by omega), if_neg (by simpa using hflag), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by simpa using hflag), ite_eq_right (by omega)]
   change (bitWord (copied off bits f) dim).testBit (cb + rOff) = false
   rw [testBit_bitWord _ _ _ (by omega), copied_off off bits _ f hflag]
   exact hf.persistent

@@ -174,10 +174,10 @@ theorem declared_rank (c : FormalRV.QEC.StabilizerCode) (p : PauliString)
     Module.finrank (ZMod 2) W)
     (CodeRankAddressed.merged_span_congr _ _ hs.symm (pauliVector c.n p))).trans
   by_cases h : pauliVector c.n p ∈ span c
-  · rw [if_pos h, MergedRank.merged_rank_of_mem _ _ hi (by simpa [← hs, span] using h)]
+  · rw [ite_eq_left h, MergedRank.merged_rank_of_mem _ _ hi (by simpa [← hs, span] using h)]
     simp [span]
     rfl
-  · rw [if_neg h, MergedRank.merged_rank _ _ hi (by simpa [← hs, span] using h)]
+  · rw [ite_eq_right h, MergedRank.merged_rank _ _ hi (by simpa [← hs, span] using h)]
     simp [span]
     rfl
 

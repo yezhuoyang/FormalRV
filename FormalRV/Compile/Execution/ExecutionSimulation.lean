@@ -47,7 +47,7 @@ theorem observe_bind_write (records : Records) (initial : CReg → Nat → Bool)
   funext r i
   by_cases hkey : r = reg ∧ i = index
   · simp [hkey]
-  · simp only [hkey, if_false]
+  · simp only [hkey, ite_false]
     cases hlookup : records.lookup r i with
     | none => rfl
     | some old =>

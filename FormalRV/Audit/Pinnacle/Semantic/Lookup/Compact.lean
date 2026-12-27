@@ -406,7 +406,7 @@ theorem release_record_log2 (aenv : ArrEnv) (env : VarEnv)
     have hhigh := Nat.lt_log2_self (n := m)
     interval_cases hlog : m.log2 <;>
       norm_num [hlog] at hlow hhigh ⊢ <;>
-      simp (disch := omega) only [one_sub_div_indicator, if_pos, if_neg]
+      simp (disch := omega) only [one_sub_div_indicator, ite_eq_left, ite_eq_right]
   change cb + ((m - (2 ^ k - 1) - 2) -
     (((1 - 1 / (m + 1)) + (1 - 2 / (m + 1)) + (1 - 4 / (m + 1)) +
       (1 - 8 / (m + 1)) + (1 - 16 / (m + 1)) + (1 - 32 / (m + 1)) +

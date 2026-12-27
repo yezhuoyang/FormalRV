@@ -154,8 +154,8 @@ theorem gradPhase_eq (g k : Nat) (hk : k < 2 ^ g) :
             * Complex.I) := by
     intro i _
     by_cases hb : Nat.testBit k i
-    · rw [if_pos hb, if_pos hb]
-    · rw [if_neg hb, if_neg hb]
+    · rw [ite_eq_left hb, ite_eq_left hb]
+    · rw [ite_eq_right hb, ite_eq_right hb]
       norm_num
   -- and each angle is the wire's WEIGHT times one common factor
   have hstep : ∀ i ∈ Finset.range g,
@@ -165,10 +165,10 @@ theorem gradPhase_eq (g k : Nat) (hk : k < 2 ^ g) :
     intro i hi
     rw [Finset.mem_range] at hi
     by_cases hb : Nat.testBit k i
-    · rw [if_pos hb, if_pos hb, gradAngle_eq g i hi]
+    · rw [ite_eq_left hb, ite_eq_left hb, gradAngle_eq g i hi]
       push_cast
       field_simp
-    · rw [if_neg hb, if_neg hb]
+    · rw [ite_eq_right hb, ite_eq_right hb]
       norm_num
   have hangle : (∑ i ∈ Finset.range g,
         (((if Nat.testBit k i then gradAngle g i else 0) : ℝ) : ℂ))

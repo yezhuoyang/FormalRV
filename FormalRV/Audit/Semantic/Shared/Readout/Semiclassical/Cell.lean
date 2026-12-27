@@ -108,7 +108,7 @@ theorem rotKappa_fixed (q : Nat) (wire : Nat → Nat) (angle : Nat → ℝ) (D :
     intro t ht
     have ht' := Finset.mem_range.mp ht
     unfold rotKappa cifKappa
-    rw [hf t ht', hg t ht', if_pos rfl]
+    rw [hf t ht', hg t ht', ite_eq_left rfl]
     cases c t <;> simp
   rw [Finset.prod_congr rfl hstep, Finset.prod_mul_distrib]
   have hrot : ∀ (h : Nat → Bool), ∏ t ∈ Finset.range D,
@@ -162,7 +162,7 @@ theorem stageCell_superOf {ι : Type} (dim q k D : Nat) (wire : Nat → Nat) (an
     smul_add, smul_smul, smul_smul]
   congr 1 <;> congr 1 <;> unfold stageFactor <;> rw [star_mul', star_mul', hs, ← hhalf] <;>
     cases hfx : F x q <;> cases hfy : F y q <;>
-    simp only [hfx, hfy, if_true, if_false, Bool.false_eq_true, star_one, star_mul', star_neg] <;>
+    simp only [hfx, hfy, ite_true, ite_false, Bool.false_eq_true, star_one, star_mul', star_neg] <;>
     ring_nf
 
 #verify_clean rotCells_pair

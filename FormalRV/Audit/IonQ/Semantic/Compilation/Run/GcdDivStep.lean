@@ -102,9 +102,9 @@ theorem gcdDivStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
   show Shaped _ _ (divStepDesc tape n kap del tau fix pos cb) _
   rw [exec_seq, exec_ite]
   by_cases hfix : fix = 0
-  · have hB0' : B0 = B := hB0.trans (if_pos hfix)
-    rw [if_neg (by simp [GPred.eval, nexpr_eval, hfix]),
-      show divStepDesc tape n kap del tau fix = divAddDesc tape n kap del from if_pos hfix]
+  · have hB0' : B0 = B := hB0.trans (ite_eq_left hfix)
+    rw [ite_eq_right (by simp [GPred.eval, nexpr_eval, hfix]),
+      show divStepDesc tape n kap del tau fix = divAddDesc tape n kap del from ite_eq_left hfix]
     refine cswapLow_after ae dim tape (dp + 6) _ _ _ _ n zM aB bB cb0 rw ?_ ?_ L.aLt L.bLt hm
       L.ab L.ar hma hmb hmr (s := ⟨c, g, none, pos⟩) (D := divAddDesc tape n kap del pos cb)
       ((divAddDesc_fits tape n kap del pos cb).mono hcb1 (by
@@ -120,10 +120,10 @@ theorem gcdDivStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
     · exact fun u ↦ idxVar_eval ae u _
     · ev
     · exact fun u ↦ idxVar_eval ae u _
-  · have hB0' : B0 = setRegN B 0 n (zswapVal n tau K z B) := hB0.trans (if_neg hfix)
-    rw [if_pos (by simp [GPred.eval, nexpr_eval, hfix]),
+  · have hB0' : B0 = setRegN B 0 n (zswapVal n tau K z B) := hB0.trans (ite_eq_right hfix)
+    rw [ite_eq_left (by simp [GPred.eval, nexpr_eval, hfix]),
       show divStepDesc tape n kap del tau fix =
-        Desc.then (relDesc tape tau) (divAddDesc tape n kap del) from if_neg hfix, exec_seq]
+        Desc.then (relDesc tape tau) (divAddDesc tape n kap del) from ite_eq_right hfix, exec_seq]
     obtain ⟨Rz, hRz⟩ : ∃ Rz : Word, Rz = seg cb tau (relOut tape pos) g := ⟨_, rfl⟩
     obtain ⟨g1, hg1⟩ : ∃ g1 : Word, g1 = seg bB (n + 1) B0.testBit Rz := ⟨_, rfl⟩
     have conv1 : seg cb tau (relOut tape pos)

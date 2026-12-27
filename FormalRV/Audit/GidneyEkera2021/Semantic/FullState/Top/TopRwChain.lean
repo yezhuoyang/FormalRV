@@ -106,15 +106,15 @@ theorem rtw_get_wide {pb wb xw n B ctrl PL : Nat} (hpw : pb + PL ≤ wb) (hwx : 
   intro i
   rw [testBit_getRegN, rtw_bit]
   by_cases hi : i < n
-  · rw [decide_eq_true (by omega), Bool.true_and, if_neg (by omega), if_pos (by omega)]
+  · rw [decide_eq_true (by omega), Bool.true_and, ite_eq_right (by omega), ite_eq_left (by omega)]
     congr 1
     omega
   · have ht : t.1.testBit i = false := Nat.testBit_eq_false_of_lt
       (lt_of_lt_of_le he (Nat.pow_le_pow_right (by norm_num) (by omega)))
     rw [ht]
     by_cases hB : i < B
-    · rw [decide_eq_true hB, Bool.true_and, if_neg (by omega), if_neg (by omega),
-        if_neg (by omega), if_neg (by omega)]
+    · rw [decide_eq_true hB, Bool.true_and, ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_right (by omega), ite_eq_right (by omega)]
     · rw [decide_eq_false hB, Bool.false_and]
 
 /-- the mod-exp row's output on a prepared word is the actual register pair; the exponent is
@@ -208,13 +208,13 @@ theorem rw_meas {dim n xw cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
       obtain ⟨_, h8c⟩ := cells_append.mp h78
       refine cells_append.mpr ⟨cells_append.mpr ⟨?_, ?_⟩, ?_⟩
       · refine cells_zeroBand.mpr (fun i hi ↦ ?_)
-        rw [q7, if_neg (by omega), if_neg (by omega)]
+        rw [q7, ite_eq_right (by omega), ite_eq_right (by omega)]
         exact (cells_zeroBand.mp h8c) i hi
       · refine cells_zeroBand.mpr (fun i hi ↦ ?_)
-        rw [q7, if_neg (by omega), if_pos (by omega)]
+        rw [q7, ite_eq_right (by omega), ite_eq_left (by omega)]
       · intro p hp
         have := hZ p hp
-        rw [q7, if_neg (by omega), if_neg (by omega)]
+        rw [q7, ite_eq_right (by omega), ite_eq_right (by omega)]
         exact hz p hp
   refine ⟨fun w hw ↦ ?_, ?_, ?_, c_eval_psd_preserving C8 _ hρ7⟩
   · rw [marginal_of_wordAction (B := cb7) (by omega) (by omega) L8 lt8 C8 hOK8
@@ -223,7 +223,7 @@ theorem rw_meas {dim n xw cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
           (fun p hp ↦ List.mem_append_left _ (List.mem_append_left _ hp)) _ S7) w hw,
       marginal_of_wordAction (B := xw) (by omega) (by omega) L7 lt7 C7 hOK7
         (erQN xw cb7 n) h7 (fun x _ _ i hi ↦ by
-          rw [q7, if_pos (by omega)]; congr 1; omega) ρ hρL7 w hw]
+          rw [q7, ite_eq_left (by omega)]; congr 1; omega) ρ hρL7 w hw]
   · apply cells_of_wordAction (L8 ++ zeroBandCells xw n ++ Zc) _
       (fit_app (fit_app lt8 ltE) hZlt) (fit_app ltE hZlt) C8 (roQN ab cb8 RW) _ _
       (c_eval C7 ρ) hρ7 S7
@@ -377,9 +377,9 @@ theorem rw_top_chain {dim bits cm N G L P pb wb ob add az nZ xw ctrl wE wM nM nW
     intro x v' p hp
     rw [hL6false p hp]
     have hq := hL6pos p hp
-    rw [testBit_setRegN, if_neg (by omega), hw5d]
+    rw [testBit_setRegN, ite_eq_right (by omega), hw5d]
     dsimp only
-    rw [rtw_bit, if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    rw [rtw_bit, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   have hfix6 : cellsProj dim L6 * v6 = v6 := by
     simp only [v6, rwV6, BandSup, Matrix.mul_sum, Matrix.mul_smul]
     refine Finset.sum_congr rfl (fun x _ ↦ ?_)

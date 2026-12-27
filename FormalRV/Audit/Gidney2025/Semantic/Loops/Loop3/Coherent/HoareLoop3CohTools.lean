@@ -144,14 +144,14 @@ theorem keyBranch_outerOf {dim : Nat} (ws : List Nat) (hws : ∀ w ∈ ws, w < d
   have kf := key_pattern_iff ws f m hm
   have kg := key_pattern_iff ws g m hm
   by_cases h1 : keyL ws f = m
-  · rw [if_pos (kf.mpr h1)]
+  · rw [ite_eq_left (kf.mpr h1)]
     by_cases h2 : keyL ws g = m
-    · rw [if_pos (kg.mpr h2), if_pos ⟨h1, h2⟩, one_smul]
-    · rw [if_neg (show ¬ (∀ p ∈ ws.zipIdx, g p.1 = m.testBit p.2) from fun h ↦ h2 (kg.mp h)),
-        if_neg (show ¬ (keyL ws f = m ∧ keyL ws g = m) from fun h ↦ h2 h.2), zero_smul]
+    · rw [ite_eq_left (kg.mpr h2), ite_eq_left ⟨h1, h2⟩, one_smul]
+    · rw [ite_eq_right (show ¬ (∀ p ∈ ws.zipIdx, g p.1 = m.testBit p.2) from fun h ↦ h2 (kg.mp h)),
+        ite_eq_right (show ¬ (keyL ws f = m ∧ keyL ws g = m) from fun h ↦ h2 h.2), zero_smul]
       simp
-  · rw [if_neg (show ¬ (∀ p ∈ ws.zipIdx, f p.1 = m.testBit p.2) from fun h ↦ h1 (kf.mp h)),
-      if_neg (show ¬ (keyL ws f = m ∧ keyL ws g = m) from fun h ↦ h1 h.1), zero_smul]
+  · rw [ite_eq_right (show ¬ (∀ p ∈ ws.zipIdx, f p.1 = m.testBit p.2) from fun h ↦ h1 (kf.mp h)),
+      ite_eq_right (show ¬ (keyL ws f = m ∧ keyL ws g = m) from fun h ↦ h1 h.1), zero_smul]
     simp
 
 theorem keyBranch_forgetRest {dim : Nat} (ws rs : List Nat)
@@ -168,7 +168,7 @@ theorem keyBranch_diag {dim : Nat} (ws : List Nat) (hws : ∀ w ∈ ws, w < dim)
     (key_pattern_iff ws (labelOf dim i) _ (bitWord_lt _ _)).mpr rfl
   simp only [keyBranch, FormalRV.QParamSpec.BasisReadoutEvent.bandProj_eq_diagonal dim _ _ hws,
     Matrix.diagonal_conjTranspose, Matrix.diagonal_mul, Matrix.mul_diagonal,
-    Pi.star_apply, if_pos hpat, star_one, mul_one, one_mul]
+    Pi.star_apply, ite_eq_left hpat, star_one, mul_one, one_mul]
 
 /-- Admission cells chosen by a key word held on other wires: a positive state whose marginal
 is a family of admitted labels is supported on admitted labels. -/
@@ -204,13 +204,13 @@ theorem keyed_supported {dim : Nat} {ι : Type} (ws : List Nat) (hws : ∀ w ∈
       unfold keyBranch at e
       rw [e]
       by_cases hxy : keyL ws (lab x) = m ∧ keyL ws (lab y) = m
-      · rw [if_pos hxy, one_smul]
+      · rw [ite_eq_left hxy, one_smul]
         have hx' := hlab x hx
         have hy' := hlab y hy
         rw [hxy.1] at hx'
         rw [hxy.2] at hy'
         exact satCells_outerOf (L m) (hL m) _ _ hx' hy'
-      · rw [if_neg hxy, zero_smul]
+      · rw [ite_eq_right hxy, zero_smul]
         simp [satCells]
     have hs : satCells dim (L m) (keyBranch dim ws m sigma) := by
       apply satCells_of_forgetRest (L m) K (hL m) hK (hLK m) _ hpos'

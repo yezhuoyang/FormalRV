@@ -104,9 +104,9 @@ theorem Renamed.bind {a b : String} {c1 c2 : Ctx} (h : Renamed a b c1 c2) (v : S
     Renamed a b (c1.withVar (if v = a then b else v) j) (c2.withVar v j) where
   hit := by
     by_cases hv : v = a
-    · rw [if_pos hv, lookupVar_withVar, lookupVar_withVar]
+    · rw [ite_eq_left hv, lookupVar_withVar, lookupVar_withVar]
       simp [hv]
-    · rw [if_neg hv, lookupVar_withVar, lookupVar_withVar, if_neg hv, if_neg hvb]
+    · rw [ite_eq_right hv, lookupVar_withVar, lookupVar_withVar, ite_eq_right hv, ite_eq_right hvb]
       exact h.hit
   off := by
     refine ⟨fun s hs => ?_, h.off.arrs, h.off.amps, h.off.regs, h.off.rbase⟩
@@ -114,13 +114,13 @@ theorem Renamed.bind {a b : String} {c1 c2 : Ctx} (h : Renamed a b c1 c2) (v : S
     have hsb : s ≠ b := fun hc => hs (by simp [hc])
     rw [lookupVar_withVar, lookupVar_withVar]
     by_cases hv : v = a
-    · simp only [hv, if_pos rfl]
-      rw [if_neg (fun hc => hsb hc.symm), if_neg (fun hc => hsa hc.symm)]
+    · simp only [hv, ite_eq_left rfl]
+      rw [ite_eq_right (fun hc => hsb hc.symm), ite_eq_right (fun hc => hsa hc.symm)]
       exact h.off.vars s hs
-    · simp only [if_neg hv]
+    · simp only [ite_eq_right hv]
       by_cases hvs : v = s
       · simp [hvs]
-      · simp only [if_neg hvs]
+      · simp only [ite_eq_right hvs]
         exact h.off.vars s hs
 
 /-! ## §2 The congruence on `SExpr` -/
@@ -145,9 +145,9 @@ theorem evalF_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) 
       cases fuel <;>
         · simp only [SExpr.rename, SExpr.evalF]
           by_cases hs : s = a
-          · simp only [hs, if_pos rfl]
+          · simp only [hs, ite_eq_left rfl]
             exact h.hit
-          · simp only [if_neg hs]
+          · simp only [ite_eq_right hs]
             refine h.off.vars s ?_
             simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, not_or]
             exact ⟨hs, fun hc => hb hc.symm⟩

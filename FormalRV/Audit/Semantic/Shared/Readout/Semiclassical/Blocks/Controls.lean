@@ -62,8 +62,8 @@ theorem vecAt_sum_smul {dim : Nat} {ι : Type} (s : Finset ι) (c : ι → ℂ) 
     (k : Nat) : vecAt (∑ i ∈ s, c i • V i) k = ∑ i ∈ s, c i * vecAt (V i) k := by
   unfold vecAt
   by_cases h : k < 2 ^ dim
-  · simp only [dif_pos h, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-  · simp only [dif_neg h, mul_zero, Finset.sum_const_zero]
+  · simp only [dite_eq_left h, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  · simp only [dite_eq_right h, mul_zero, Finset.sum_const_zero]
 
 theorem wordAmp_sum_smul {dim : Nat} {ι : Type} (s : Finset ι) (c : ι → ℂ) (V : ι → Vec dim)
     (x : Nat) : wordAmp (∑ i ∈ s, c i • V i) x = ∑ i ∈ s, c i * wordAmp (V i) x :=
@@ -72,10 +72,10 @@ theorem wordAmp_sum_smul {dim : Nat} {ι : Type} (s : Finset ι) (c : ι → ℂ
 theorem wordAmp_word {dim x y : Nat} (hx : x < 2 ^ dim) (hy : y < 2 ^ dim) :
     wordAmp (word dim y) x = if x = y then 1 else 0 := by
   unfold wordAmp vecAt
-  rw [dif_pos (revN_lt dim x), word_eq_basis, basis_vector_apply]
+  rw [dite_eq_left (revN_lt dim x), word_eq_basis, basis_vector_apply]
   by_cases h : x = y
-  · rw [if_pos h, if_pos (by rw [h])]
-  · rw [if_neg h, if_neg]
+  · rw [ite_eq_left h, ite_eq_left (by rw [h])]
+  · rw [ite_eq_right h, ite_eq_right]
     intro h'
     apply h
     have := congrArg (revN dim) h'
@@ -98,9 +98,9 @@ theorem vec_expand {dim : Nat} (V : Vec dim) :
     unfold wordAmp
     rw [revN_revN dim a (Finset.mem_range.mp ha)]
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq (Finset.range (2 ^ dim)) i.val,
-    if_pos (Finset.mem_range.mpr i.isLt)]
+    ite_eq_left (Finset.mem_range.mpr i.isLt)]
   unfold vecAt
-  rw [dif_pos i.isLt]
+  rw [dite_eq_left i.isLt]
 
 /-- **The amplitudes of a projected vector**: those of the words with the projected bit. -/
 theorem wordAmp_proj {dim q : Nat} (hq : q < dim) (b : Bool) (V : Vec dim) {x : Nat}
@@ -122,7 +122,7 @@ theorem wordAmp_proj {dim q : Nat} (hq : q < dim) (b : Bool) (V : Vec dim) {x : 
     rw [wordAmp_word hx (Finset.mem_range.mp hy)]
     split_ifs <;> simp
   rw [Finset.sum_congr rfl h2, Finset.sum_ite_eq (Finset.range (2 ^ dim)) x,
-    if_pos (Finset.mem_range.mpr hx)]
+    ite_eq_left (Finset.mem_range.mpr hx)]
   split_ifs <;> simp
 
 /-- **An operator that commutes with a projector keeps its range.** -/
@@ -133,7 +133,7 @@ theorem wordAmp_sector {dim q : Nat} (hq : q < dim) (b : Bool) (K : Square dim)
   have h : K * V = BaseUCom.proj q dim b * (K * V) := by
     conv_lhs => rw [← hV]
     rw [← Matrix.mul_assoc, hK, Matrix.mul_assoc]
-  rw [h, wordAmp_proj hq b _ hx, if_neg hbit]
+  rw [h, wordAmp_proj hq b _ hx, ite_eq_right hbit]
 
 /-! ## The records' flips -/
 
@@ -150,9 +150,9 @@ theorem recFlip_comm {dim R0 nE : Nat} (K : Square dim)
       have ih := recFlip_comm K hrec r j (by omega)
       unfold recFlip
       by_cases hb : r.testBit j
-      · rw [if_pos hb, ← Matrix.mul_assoc, hrec (R0 + j) (by omega) (by omega) σx,
+      · rw [ite_eq_left hb, ← Matrix.mul_assoc, hrec (R0 + j) (by omega) (by omega) σx,
           Matrix.mul_assoc, ih, Matrix.mul_assoc]
-      · rw [if_neg hb, Matrix.one_mul]
+      · rw [ite_eq_right hb, Matrix.one_mul]
         exact ih
 
 section Blocks
@@ -176,41 +176,41 @@ theorem recFlip_word (hfit : R0 + nE ≤ dim) (a r z : Nat) :
       unfold recFlip
       rw [Matrix.mul_assoc, ih, FormalRV.Arithmetic.nat_mod_two_pow_succ_eq r j]
       by_cases hb : r.testBit j
-      · rw [if_pos hb, hb, show word dim (blkWord xw wE R0 nE a (r % 2 ^ j) z) =
+      · rw [ite_eq_left hb, hb, show word dim (blkWord xw wE R0 nE a (r % 2 ^ j) z) =
           f_to_vec dim (Nat.testBit (blkWord xw wE R0 nE a (r % 2 ^ j) z)) from rfl,
           pad_u_f_to_vec dim (R0 + j) (by omega)]
         have hbit : (blkWord xw wE R0 nE a (r % 2 ^ j) z).testBit (R0 + j) = false := by
-          rw [blkWord_bit, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left,
+          rw [blkWord_bit, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left,
             Nat.testBit_mod_two_pow]
           simp
         simp only [hbit]
         have h0 : σx 0 ⟨0, by omega⟩ = 0 := by simp [σx]
         have h1 : σx 1 ⟨0, by omega⟩ = 1 := by simp [σx]
-        simp only [Bool.false_eq_true, if_false, h0, h1, zero_smul, one_smul, zero_add]
+        simp only [Bool.false_eq_true, ite_false, h0, h1, zero_smul, one_smul, zero_add]
         show _ = f_to_vec dim (Nat.testBit (blkWord xw wE R0 nE a (r % 2 ^ j + 2 ^ j * bnat true) z))
         apply f_to_vec_congr
         intro q _
         have hlt : r % 2 ^ j < 2 ^ j := Nat.mod_lt _ (Nat.two_pow_pos j)
         by_cases hq : q = R0 + j
         · subst hq
-          rw [update_eq, blkWord_bit, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left,
-            tb_band _ _ j j hlt, if_neg (by omega), Nat.sub_self]
+          rw [update_eq, blkWord_bit, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left,
+            tb_band _ _ j j hlt, ite_eq_right (by omega), Nat.sub_self]
           rfl
         · rw [update_neq _ _ _ _ hq, blkWord_bit, blkWord_bit]
           by_cases hR : R0 ≤ q ∧ q < R0 + nE
-          · rw [if_pos hR, if_pos hR, tb_band _ _ j _ hlt]
+          · rw [ite_eq_left hR, ite_eq_left hR, tb_band _ _ j _ hlt]
             by_cases hqj : q - R0 < j
-            · rw [if_pos hqj]
-            · rw [if_neg hqj, Nat.testBit_mod_two_pow]
+            · rw [ite_eq_left hqj]
+            · rw [ite_eq_right hqj, Nat.testBit_mod_two_pow]
               have h1 : (bnat true).testBit (q - R0 - j) = false := by
                 show (1 : Nat).testBit (q - R0 - j) = false
                 exact Nat.testBit_eq_false_of_lt (Nat.one_lt_two_pow (by omega))
               rw [h1]
               simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]
               left; omega
-          · rw [if_neg hR, if_neg hR]
+          · rw [ite_eq_right hR, ite_eq_right hR]
       · have hb' : r.testBit j = false := by simpa using hb
-        rw [if_neg hb, hb', Matrix.one_mul]
+        rw [ite_eq_right hb, hb', Matrix.one_mul]
         simp [bnat]
 
 /-- The branch of the records `r` is the flipped branch of clear records. -/
@@ -243,11 +243,11 @@ theorem blkBlock_linear (K : Square dim) (a : Nat) :
   funext c
   unfold blkBlock
   by_cases hc : blkWord xw wE R0 nE 0 0 c = c
-  · simp only [if_pos hc]
+  · simp only [ite_eq_left hc]
     rw [blkVec_sum, Matrix.mul_sum]
     simp only [Matrix.mul_smul]
     rw [wordAmp_sum_smul]
-  · simp only [if_neg hc, mul_zero, Finset.sum_const_zero]
+  · simp only [ite_eq_right hc, mul_zero, Finset.sum_const_zero]
 
 /-- A branch lies in the range of the projector of each of its exponent and record bits. -/
 theorem blkVec_proj (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (a r : Nat) (u : Nat → ℂ)
@@ -263,9 +263,9 @@ theorem blkVec_proj (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (a r : Nat) 
   simp only [blkWord_bit]
   rcases hq with hq | hq
   · by_cases hR : R0 ≤ q ∧ q < R0 + nE
-    · rw [if_pos hR, if_pos hR]
-    · rw [if_neg hR, if_neg hR, if_pos hq, if_pos hq]
-  · rw [if_pos hq, if_pos hq]
+    · rw [ite_eq_left hR, ite_eq_left hR]
+    · rw [ite_eq_right hR, ite_eq_right hR, ite_eq_left hq, ite_eq_left hq]
+  · rw [ite_eq_left hq, ite_eq_left hq]
 
 /-- **The block equation on clear records.** -/
 theorem blk_block_zero (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (K : Square dim)
@@ -286,7 +286,7 @@ theorem blk_block_zero (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (K : Squa
     have hqr : (xw ≤ q ∧ q < xw + wE) ∨ (R0 ≤ q ∧ q < R0 + nE) := by
       by_contra hno
       apply hq
-      rw [blkWord_bit, if_neg (fun h ↦ hno (Or.inr h)), if_neg (fun h ↦ hno (Or.inl h))]
+      rw [blkWord_bit, ite_eq_right (fun h ↦ hno (Or.inr h)), ite_eq_right (fun h ↦ hno (Or.inl h))]
     have hbit : x.testBit q ≠ (blkWord xw wE R0 nE a 0 0).testBit q := by
       intro h
       apply hq
@@ -294,9 +294,9 @@ theorem blk_block_zero (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (K : Squa
       simp only [blkWord_bit]
       rcases hqr with h' | h'
       · by_cases hR : R0 ≤ q ∧ q < R0 + nE
-        · rw [if_pos hR, if_pos hR]
-        · rw [if_neg hR, if_neg hR, if_pos h', if_pos h']
-      · rw [if_pos h', if_pos h']
+        · rw [ite_eq_left hR, ite_eq_left hR]
+        · rw [ite_eq_right hR, ite_eq_right hR, ite_eq_left h', ite_eq_left h']
+      · rw [ite_eq_left h', ite_eq_left h']
     apply hne
     rw [hV]
     exact wordAmp_sector (by omega) _ K (hproj q hqr _) _ (blkVec_proj hx hfit a 0 u q hqr) hx' hbit
@@ -314,7 +314,7 @@ theorem blk_block_zero (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (K : Squa
         apply hne
         show blkBlock dim xw wE R0 nE K a u c • word dim (blkWord xw wE R0 nE a 0 c) = 0
         unfold blkBlock
-        rw [if_neg hc', zero_smul])]
+        rw [ite_eq_right hc', zero_smul])]
   refine Finset.sum_nbij' (fun x ↦ blkWord xw wE R0 nE 0 0 x) (fun c ↦ blkWord xw wE R0 nE a 0 c)
     ?_ ?_ ?_ ?_ ?_
   · intro x hx'
@@ -337,7 +337,7 @@ theorem blk_block_zero (hx : xw + wE ≤ dim) (hfit : R0 + nE ≤ dim) (K : Squa
       blkBlock dim xw wE R0 nE K a u (blkWord xw wE R0 nE 0 0 x) •
         word dim (blkWord xw wE R0 nE a 0 (blkWord xw wE R0 nE 0 0 x))
     unfold blkBlock
-    rw [if_pos (blkWord_blkWord 0 0 0 0 x), blkWord_blkWord, hx'.2, hV]
+    rw [ite_eq_left (blkWord_blkWord 0 0 0 0 x), blkWord_blkWord, hx'.2, hV]
 
 /-- **The blocks of a window that reads the exponent wires as controls.**  An operator that
 commutes with every single-wire operator on the readout's records and with the basis projectors

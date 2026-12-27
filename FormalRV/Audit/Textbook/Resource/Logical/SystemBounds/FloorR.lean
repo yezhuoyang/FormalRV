@@ -475,9 +475,9 @@ theorem evalFloorR_congr (aenv : ArrEnv) :
             simp only [hne, hs, Bool.and_self, Bool.or_true])
       simp only [CostExpr.evalFloorR, hlo', hhi']
       by_cases hread : b.readsVarNP w = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldlCostCongrR _ _ (fun k => hunder _) _ _
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         rw [hunder]
   | sumDown w hi b ih =>
       intro env1 env2 h
@@ -498,9 +498,9 @@ theorem evalFloorR_congr (aenv : ArrEnv) :
             simp only [hne, hs, Bool.and_self, Bool.or_true])
       simp only [CostExpr.evalFloorR, hhi']
       by_cases hread : b.readsVarNP w = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldlCostCongrR _ _ (fun k => hunder _) _ _
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         rw [hunder]
 
 /-! ### §4. The headline: the refined floor really is a floor -/
@@ -545,11 +545,11 @@ theorem evalFloorR_le_eval :
       intro env aenv hside
       simp only [CostExpr.eval, CostExpr.evalFloorR]
       by_cases hread : b.readsVarNP v = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         refine foldl_add_le_mem _ _ _ ?_ _ _ (Cost.le_refl _)
         intro k hk
         exact ih _ _ (hside k (List.mem_range.mp hk))
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         have hpoint : ∀ k ∈ List.range (hi.eval env aenv - lo.eval env aenv),
             Cost.le (b.evalFloorR ((v, lo.eval env aenv) :: env) aenv)
                     (b.eval ((v, lo.eval env aenv + k) :: env) aenv) := by
@@ -566,11 +566,11 @@ theorem evalFloorR_le_eval :
       intro env aenv hside
       simp only [CostExpr.eval, CostExpr.evalFloorR]
       by_cases hread : b.readsVarNP v = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         refine foldl_add_le_mem _ _ _ ?_ _ _ (Cost.le_refl _)
         intro k hk
         exact ih _ _ (hside k (List.mem_range.mp (List.mem_reverse.mp hk)))
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         have hpoint : ∀ k ∈ (List.range (hi.eval env aenv)).reverse,
             Cost.le (b.evalFloorR ((v, 0) :: env) aenv) (b.eval ((v, k) :: env) aenv) := by
           intro k hk
@@ -647,17 +647,17 @@ theorem evalFloor_le_evalFloorR :
       intro env aenv
       simp only [CostExpr.evalFloor, CostExpr.evalB, CostExpr.evalFloorR]
       by_cases hread : b.readsVarNP v = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldl_add_le _ _ (fun k => ih _ aenv) _ _ _ (Cost.le_refl _)
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         exact Cost.scale_le_scale _ (ih _ aenv)
   | sumDown v hi b ih =>
       intro env aenv
       simp only [CostExpr.evalFloor, CostExpr.evalB, CostExpr.evalFloorR]
       by_cases hread : b.readsVarNP v = true
-      · simp only [if_pos hread]
+      · simp only [ite_eq_left hread]
         exact foldl_add_le _ _ (fun k => ih _ aenv) _ _ _ (Cost.le_refl _)
-      · simp only [if_neg hread]
+      · simp only [ite_eq_right hread]
         exact Cost.scale_le_scale _ (ih _ aenv)
 
 #verify_clean FormalRV.Shor.Program.GateLang.evalFloor_le_evalFloorR

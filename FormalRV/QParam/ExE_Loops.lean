@@ -814,7 +814,7 @@ theorem run_outside : ∀ (l : List (List Nat)) (t : Nat → Nat) (w : Nat),
   | cons W rest ih =>
       intro t w hw
       simp only [List.flatten_cons, List.mem_append, not_or] at hw
-      rw [run, ih _ _ hw.2, step, if_neg hw.1]
+      rw [run, ih _ _ hw.2, step, ite_eq_right hw.1]
 
 /-- **LOCALITY — THE LEMMA PARALLELISM RESTS ON.**  The schedule of a gate sequence, restricted to
 the wires it touches, depends only on the initial ready-times of those wires.  ⇒ two gate sequences
@@ -832,13 +832,13 @@ theorem run_congr : ∀ (l : List (List Nat)) (t₁ t₂ : Nat → Nat),
       have hstep : ∀ x ∈ rest.flatten, step W t₁ x = step W t₂ x := by
         intro x hx
         by_cases hxW : x ∈ W
-        · simp only [step, if_pos hxW, hpk]
-        · simp only [step, if_neg hxW]; exact h x (Or.inr hx)
+        · simp only [step, ite_eq_left hxW, hpk]
+        · simp only [step, ite_eq_right hxW]; exact h x (Or.inr hx)
       rcases hw with hw | hw
       · by_cases hrest : w ∈ rest.flatten
         · exact ih _ _ hstep w hrest
         · rw [run, run, run_outside _ _ _ hrest, run_outside _ _ _ hrest,
-            step, step, if_pos hw, if_pos hw, hpk]
+            step, step, ite_eq_left hw, ite_eq_left hw, hpk]
       · exact ih _ _ hstep w hw
 
 /-- **DISJOINT SUPPORTS ⇒ THE DEPTHS DO NOT ADD, THEY MAX.**  ∀ two gate sequences whose
@@ -871,7 +871,7 @@ theorem run_shared_ge (q : Nat) : ∀ (l : List (List Nat)), (∀ W ∈ l, q ∈
       have hq : q ∈ W := h W (List.mem_cons_self ..)
       have hpk : t q ≤ peak t W := peak_mem hq
       have hstep : 1 + t q ≤ step W t q := by
-        simp only [step, if_pos hq]
+        simp only [step, ite_eq_left hq]
         omega
       have hrec := ih (fun X hX => h X (List.mem_cons_of_mem _ hX)) (step W t)
       show t q + (W :: rest).length ≤ run rest (step W t) q
@@ -909,7 +909,7 @@ theorem layerDepth_of_all_singleton (q : Nat) : ∀ (l : List (List Nat)), (∀ 
         subst hq
         rw [run, ih (fun X hX => hW X (List.mem_cons_of_mem _ hX)) (step [q] t)]
         have : step [q] t q = t q + 1 := by
-          simp only [step, if_pos (List.mem_cons_self ..), peak]
+          simp only [step, ite_eq_left (List.mem_cons_self ..), peak]
           omega
         simp only [this, List.length_cons]
         omega

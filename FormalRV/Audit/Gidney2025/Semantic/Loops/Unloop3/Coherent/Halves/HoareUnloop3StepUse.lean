@@ -215,7 +215,7 @@ theorem vIn_single (w : String → Nat) (m : Nat) (p : Member) (hp : p ∈ famId
   rw [vIn_apply, Finset.sum_eq_single p]
   · simp
   · intro q hq hne
-    rw [Pi.single_apply, if_neg (fun he ↦ hne (famEnc_injective w q p hq hp he)), zero_smul]
+    rw [Pi.single_apply, ite_eq_right (fun he ↦ hne (famEnc_injective w q p hq hp he)), zero_smul]
   · intro h; exact absurd hp h
 
 theorem vOut_single (w : String → Nat) (aenv : ArrEnv) (m : Nat) (p : Member)
@@ -225,7 +225,7 @@ theorem vOut_single (w : String → Nat) (aenv : ArrEnv) (m : Nat) (p : Member)
   rw [vOut_apply, Finset.sum_eq_single p]
   · simp
   · intro q hq hne
-    rw [Pi.single_apply, if_neg (fun he ↦ hne (famEnc_injective w q p hq hp he)), zero_mul,
+    rw [Pi.single_apply, ite_eq_right (fun he ↦ hne (famEnc_injective w q p hq hp he)), zero_mul,
       zero_smul]
   · intro h; exact absurd hp h
 
@@ -391,59 +391,59 @@ theorem inL_canon (w : String → Nat) (h : Layout w) (m : Nat) (f : Nat → Boo
   rw [inLabel_ite]
   unfold flag at h5 ⊢
   by_cases c1 : q = w "cb" + w "rOff"
-  · rw [if_pos c1, c1]; exact h7.symm
-  rw [if_neg c1]
+  · rw [ite_eq_left c1, c1]; exact h7.symm
+  rw [ite_eq_right c1]
   by_cases c2 : w "cb" ≤ q ∧ q < w "cb" + bandWidth w
-  · rw [if_pos c2]
+  · rw [ite_eq_left c2]
     have := h6 (q - w "cb") (by omega)
     rw [show w "cb" + (q - w "cb") = q by omega] at this; exact this.symm
-  rw [if_neg c2]
+  rw [ite_eq_right c2]
   by_cases c3 : q = w "helpBase" + 3 * (w "ell" + 1) + 2
-  · rw [if_pos c3, c3]; exact h5.symm
-  rw [if_neg c3]
+  · rw [ite_eq_left c3, c3]; exact h5.symm
+  rw [ite_eq_right c3]
   by_cases c4 : w "helpBase" + 2 ≤ q ∧ q < w "helpBase" + 2 + 3 * (w "ell" + 1) ∧
       (q - (w "helpBase" + 2)) % 3 = 0
-  · rw [if_pos c4]
+  · rw [ite_eq_left c4]
     have := h4 ((q - (w "helpBase" + 2)) / 3) (by omega)
     rw [show w "helpBase" + 2 + 3 * ((q - (w "helpBase" + 2)) / 3) = q by omega] at this
     exact this.symm
-  rw [if_neg c4]
+  rw [ite_eq_right c4]
   by_cases c5 : w "helpBase" + 1 ≤ q ∧ q < w "helpBase" + 1 + 3 * (w "ell" + 1) ∧
       (q - (w "helpBase" + 1)) % 3 = 0
-  · rw [if_pos c5]
+  · rw [ite_eq_left c5]
     unfold HoareUnloop3StepCells.accW
     rw [testBit_bitWord _ _ _ (by omega)]
     congr 1; omega
-  rw [if_neg c5]
+  rw [ite_eq_right c5]
   by_cases c6 : w "helpBase" ≤ q ∧ q < w "helpBase" + 3 * (w "ell" + 1) ∧
       (q - w "helpBase") % 3 = 0
-  · rw [if_pos c6]
+  · rw [ite_eq_left c6]
     have := h3 ((q - w "helpBase") / 3) (by omega)
     rw [show w "helpBase" + 3 * ((q - w "helpBase") / 3) = q by omega] at this
     exact this.symm
-  rw [if_neg c6]
+  rw [ite_eq_right c6]
   by_cases c7 : w "ppBase" ≤ q ∧ q < w "ppBase" + 2 ^ (2 * w "w3")
-  · rw [if_pos c7]
+  · rw [ite_eq_left c7]
     have := h2 (q - w "ppBase") (by omega)
     rw [show w "ppBase" + (q - w "ppBase") = q by omega] at this; exact this.symm
-  rw [if_neg c7]
+  rw [ite_eq_right c7]
   by_cases c8 : w "addrBase" ≤ q ∧ q < w "addrBase" + 2 * w "w3"
-  · rw [if_pos c8]
+  · rw [ite_eq_left c8]
     have := h1 (q - w "addrBase") (by omega)
     rw [show w "addrBase" + (q - w "addrBase") = q by omega] at this; exact this.symm
-  rw [if_neg c8]
+  rw [ite_eq_right c8]
   by_cases c9 : w "resBase" + 3 * (w "k" * w "w3") + 1 ≤ q ∧
       q < w "resBase" + 3 * (w "k" * w "w3") + 1 + 3 * w "w3" ∧
       (q - (w "resBase" + 3 * (w "k" * w "w3") + 1)) % 3 = 0
-  · rw [if_pos c9, testBit_bitWord _ _ _ (by omega)]
+  · rw [ite_eq_left c9, testBit_bitWord _ _ _ (by omega)]
     congr 1; omega
-  rw [if_neg c9]
+  rw [ite_eq_right c9]
   by_cases c10 : w "dlogBase" + 3 * (w "j" * w "w3") + 1 ≤ q ∧
       q < w "dlogBase" + 3 * (w "j" * w "w3") + 1 + 3 * w "w3" ∧
       (q - (w "dlogBase" + 3 * (w "j" * w "w3") + 1)) % 3 = 0
-  · rw [if_pos c10, testBit_bitWord _ _ _ (by omega)]
+  · rw [ite_eq_left c10, testBit_bitWord _ _ _ (by omega)]
     congr 1; omega
-  rw [if_neg c10, if_pos (by omega : 0 ≤ q ∧ q < 0 + w "dim"), Nat.sub_zero,
+  rw [ite_eq_right c10, ite_eq_left (by omega : 0 ≤ q ∧ q < 0 + w "dim"), Nat.sub_zero,
     testBit_bitWord _ _ _ hq]
 
 /-- The parsed row on the pair of any two labels meeting its cells with an accumulator below

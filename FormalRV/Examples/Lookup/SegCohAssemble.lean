@@ -78,14 +78,14 @@ theorem segLeafCell_elab_gen (genv : GadgetEnv)
         (((GExpr.lit W).sub (GExpr.lit 1)).sub (GExpr.var "j"))) = _
     rw [hrow, hbit]
   by_cases hb : Nat.testBit (arrAt aenv "T" (tOff + base)) (W - 1 - k)
-  · rw [segLeafCell, elab_ite_true _ _ _ _ (by rw [hp, hb]), if_pos hb, elab_CX]
+  · rw [segLeafCell, elab_ite_true _ _ _ _ (by rw [hp, hb]), ite_eq_left hb, elab_CX]
     congr 1
     show GExpr.lit ((posB + segS * ((W - 1 - (0 + k)) / segL))
         + posS * ((W - 1 - (0 + k)) % segL)) = GExpr.lit (leafTgt posB posS segL segS (W - 1 - k))
     rw [show W - 1 - (0 + k) = W - 1 - k from by omega]
     rfl
   · rw [segLeafCell, elab_ite_false _ _ _ _ (by rw [hp]; exact Bool.eq_false_iff.mpr hb),
-      if_neg hb, elab_skip]
+      ite_eq_right hb, elab_skip]
 
 /-- **THE LEAF ELABORATES TO THE FOLD, AT AN ARBITRARY TABLE.** -/
 theorem segLeaf_elab_gen (genv : GadgetEnv)
@@ -110,8 +110,8 @@ theorem segLeaf_ground_gen (genv : GadgetEnv)
   rw [segLeaf_elab_gen genv W posB posS segL segS ctl base tOff env aenv f]
   refine isGround_unrollAsc (fun k => ?_) W
   by_cases h : Nat.testBit (arrAt aenv "T" (tOff + base)) (W - 1 - k)
-  · rw [if_pos h]; rfl
-  · rw [if_neg h]; rfl
+  · rw [ite_eq_left h]; rfl
+  · rw [ite_eq_right h]; rfl
 
 /-! ### §1b The leaf as a `BaseCom`, and as a matrix -/
 
@@ -148,9 +148,9 @@ theorem leafComG_toBaseCom (dim W posB posS segL segS ctl base tOff : Nat) (env 
       refine toBaseCom_seq_some aenv dim env 0 _ _ _ _
         (leafComG_toBaseCom dim W posB posS segL segS ctl base tOff env aenv n) ?_
       by_cases hb : Nat.testBit (arrAt aenv "T" (tOff + base)) (W - 1 - n)
-      · rw [if_pos hb, if_pos hb]
+      · rw [ite_eq_left hb, ite_eq_left hb]
         exact toBaseCom_CX aenv dim env _ _
-      · rw [if_neg hb, if_neg hb]
+      · rw [ite_eq_right hb, ite_eq_right hb]
         rfl
 
 /-- **THE LEAF IS PURE** — the useq chain conjugates by `leafMatG`. -/
@@ -166,11 +166,11 @@ theorem leafComG_pure (dim W posB posS segL segS ctl z : Nat) :
       show c_eval (Com.useq _ _) (x * xᴴ) = _
       rw [c_eval_useq, leafComG_pure dim W posB posS segL segS ctl z n x, leafMatG]
       by_cases hb : Nat.testBit z (W - 1 - n)
-      · rw [if_pos hb, if_pos hb]
+      · rw [ite_eq_left hb, ite_eq_left hb]
         show c_eval (Com.embedU _) _ = _
         rw [c_eval_embedU_pure]
         simp only [Matrix.mul_assoc]
-      · rw [if_neg hb, if_neg hb, c_eval_skip, Matrix.one_mul]
+      · rw [ite_eq_right hb, ite_eq_right hb, c_eval_skip, Matrix.one_mul]
 
 
 
@@ -294,7 +294,7 @@ theorem leafMatG_basis (dim W posB posS segL segS ctl z : Nat)
       intro _ f
       rw [leafMatG_zero, Matrix.one_mul]
       exact f_to_vec_congr dim _ _ (fun i _ => by
-        rw [if_neg (by rintro ⟨⟨h1, h2⟩, h3, -⟩; omega)])
+        rw [ite_eq_right (by rintro ⟨⟨h1, h2⟩, h3, -⟩; omega)])
   | succ n ih =>
       intro hn f
       have hIH := ih (by omega) f
@@ -304,30 +304,30 @@ theorem leafMatG_basis (dim W posB posS segL segS ctl z : Nat)
                                         ∧ W - n ≤ w - posB ∧ Nat.testBit z (w - posB)
                                     then xor (f w) (f ctl) else f w with hgm
       have hgctl : gm ctl = f ctl := by
-        simp only [hgm]; rw [if_neg (fun hc => hne hc.1)]
+        simp only [hgm]; rw [ite_eq_right (fun hc => hne hc.1)]
       have hgtgt : gm (posB + (W - 1 - n)) = f (posB + (W - 1 - n)) := by
-        simp only [hgm]; rw [if_neg (by rintro ⟨-, h3, -⟩; omega)]
+        simp only [hgm]; rw [ite_eq_right (by rintro ⟨-, h3, -⟩; omega)]
       rw [leafMatG_succ, Matrix.mul_assoc, hIH, htg]
       by_cases hb : Nat.testBit z (W - 1 - n)
-      · rw [if_pos hb,
+      · rw [ite_eq_left hb,
           f_to_vec_CNOT_proved dim ctl (posB + (W - 1 - n)) gm hctl (by omega) (by omega)]
         refine f_to_vec_congr dim _ _ (fun i _ => ?_)
         by_cases hi : i = posB + (W - 1 - n)
         · subst hi
           rw [update_eq, hgctl, hgtgt,
-            if_pos ⟨⟨by omega, by omega⟩, by omega, by
+            ite_eq_left ⟨⟨by omega, by omega⟩, by omega, by
               rw [show posB + (W - 1 - n) - posB = W - 1 - n from by omega]; exact hb⟩]
         · rw [update_neq _ _ _ _ hi]
           simp only [hgm]
           by_cases hin : posB ≤ i ∧ i < posB + W
           · by_cases hbb : Nat.testBit z (i - posB)
             · by_cases hge : W - n ≤ i - posB
-              · rw [if_pos ⟨hin, hge, hbb⟩, if_pos ⟨hin, by omega, hbb⟩]
-              · rw [if_neg (by rintro ⟨-, h, -⟩; omega), if_neg (by rintro ⟨-, h, -⟩; omega)]
-            · rw [if_neg (by rintro ⟨-, -, h⟩; exact hbb h),
-                if_neg (by rintro ⟨-, -, h⟩; exact hbb h)]
-          · rw [if_neg (fun hc => hin hc.1), if_neg (fun hc => hin hc.1)]
-      · rw [if_neg hb, Matrix.one_mul]
+              · rw [ite_eq_left ⟨hin, hge, hbb⟩, ite_eq_left ⟨hin, by omega, hbb⟩]
+              · rw [ite_eq_right (by rintro ⟨-, h, -⟩; omega), ite_eq_right (by rintro ⟨-, h, -⟩; omega)]
+            · rw [ite_eq_right (by rintro ⟨-, -, h⟩; exact hbb h),
+                ite_eq_right (by rintro ⟨-, -, h⟩; exact hbb h)]
+          · rw [ite_eq_right (fun hc => hin hc.1), ite_eq_right (fun hc => hin hc.1)]
+      · rw [ite_eq_right hb, Matrix.one_mul]
         refine f_to_vec_congr dim _ _ (fun i _ => ?_)
         simp only [hgm]
         by_cases hin : posB ≤ i ∧ i < posB + W
@@ -335,11 +335,11 @@ theorem leafMatG_basis (dim W posB posS segL segS ctl z : Nat)
           · have hne2 : i - posB ≠ W - 1 - n := by
               intro hc; rw [hc] at hbb; exact hb hbb
             by_cases hge : W - n ≤ i - posB
-            · rw [if_pos ⟨hin, hge, hbb⟩, if_pos ⟨hin, by omega, hbb⟩]
-            · rw [if_neg (by rintro ⟨-, h, -⟩; omega), if_neg (by rintro ⟨-, h, -⟩; omega)]
-          · rw [if_neg (by rintro ⟨-, -, h⟩; exact hbb h),
-              if_neg (by rintro ⟨-, -, h⟩; exact hbb h)]
-        · rw [if_neg (fun hc => hin hc.1), if_neg (fun hc => hin hc.1)]
+            · rw [ite_eq_left ⟨hin, hge, hbb⟩, ite_eq_left ⟨hin, by omega, hbb⟩]
+            · rw [ite_eq_right (by rintro ⟨-, h, -⟩; omega), ite_eq_right (by rintro ⟨-, h, -⟩; omega)]
+          · rw [ite_eq_right (by rintro ⟨-, -, h⟩; exact hbb h),
+              ite_eq_right (by rintro ⟨-, -, h⟩; exact hbb h)]
+        · rw [ite_eq_right (fun hc => hin hc.1), ite_eq_right (fun hc => hin hc.1)]
 
 /-- **THE LEAF THE LOWERING EMITS IS `SegCohSpecSide.cxFold`** — the operator the SPEC side
     independently derived from the `ensures`. -/
@@ -354,8 +354,8 @@ theorem leafMatG_is_cxFold (dim W posB posS segL segS ctl z : Nat)
     FormalRV.Examples.Lookup.SegCohSpecSide.cxFold_basis dim ctl posB z hctl W hpos hne f]
   refine f_to_vec_congr dim _ _ (fun i _ => ?_)
   by_cases hin : (posB ≤ i ∧ i < posB + W) ∧ Nat.testBit z (i - posB)
-  · rw [if_pos ⟨hin.1, by omega, hin.2⟩, if_pos hin]
-  · rw [if_neg (fun hc => hin ⟨hc.1, hc.2.2⟩), if_neg hin]
+  · rw [ite_eq_left ⟨hin.1, by omega, hin.2⟩, ite_eq_left hin]
+  · rw [ite_eq_right (fun hc => hin ⟨hc.1, hc.2.2⟩), ite_eq_right hin]
 
 /-- **…AND IT IS THE GENERIC REALISER `ctlMat` AT THE TABLE ROW `z`.**  This is the bridge
     the `RealiserFamily` file left open on the CIRCUIT side. -/
@@ -438,9 +438,9 @@ theorem XCov_leafComG (dim W posB posS segL segS : Nat) (hpos : posB + W ≤ dim
       rw [leafComG_succ]
       refine XCov_useq dim w _ _ (ih (by omega)) ?_
       by_cases hb : Nat.testBit z (W - 1 - n)
-      · rw [if_pos hb, htgt (W - 1 - n) (by omega)]
+      · rw [ite_eq_left hb, htgt (W - 1 - n) (by omega)]
         exact XCov_CNOT dim w ct' (posB + (W - 1 - n)) hw hct (by omega) (by omega) hne (by omega)
-      · rw [if_neg hb]; exact XCov_skip dim w
+      · rw [ite_eq_right hb]; exact XCov_skip dim w
 
 /-! ### §4b The packed layout — the one the corpus uses, and the one the spec side is stated at -/
 
@@ -526,8 +526,8 @@ theorem addrVal_of_testBit (addrB : Nat) (f : BasisFn) :
       rw [addrVal_succ, addrVal_of_testBit addrB f e j (fun i hi => hf i (by omega)),
         hf e (Nat.lt_succ_self e), mod_two_pow_succ j e, FormalRV.QParamSpec.BasisRail.div_mod_two_eq_bit j e]
       cases hb : Nat.testBit j e
-      · rw [cond_false, if_neg (by simp), Nat.mul_zero, Nat.add_zero]
-      · rw [cond_true, if_pos rfl, Nat.mul_one]
+      · rw [cond_false, ite_eq_right (by simp), Nat.mul_zero, Nat.add_zero]
+      · rw [cond_true, ite_eq_left rfl, Nat.mul_one]
         omega
 
 /-! ### §5b The `assumes` basis states -/
@@ -535,13 +535,13 @@ theorem addrVal_of_testBit (addrB : Nat) (f : BasisFn) :
 theorem segBasisAt_addr (d W av pv cv i : Nat) (h : i < d) :
     segBasisAt d W av pv cv i = Nat.testBit av i := by
   unfold segBasisAt
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 theorem segBasisAt_false (d W av pv cv w : Nat) (h1 : ¬ w < d)
     (h2 : ¬(2*d ≤ w ∧ w < 2*d + W)) (h3 : w ≠ 2*d + W) :
     segBasisAt d W av pv cv w = false := by
   unfold segBasisAt
-  rw [if_neg h1, if_neg h2, if_neg h3]
+  rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]
 
 /-- **TERM `k` OF THE `assumes` IS MOVED BY `cxFold (T[k])`, NOT BY A FIXED OPERATOR.**
     The depth-`d` realiser, applied to the address-`j` basis state, IS the fold of `CX`s the row

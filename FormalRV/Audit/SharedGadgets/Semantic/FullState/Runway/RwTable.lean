@@ -69,7 +69,7 @@ theorem src_windows_sum {P G L W nW : Nat} (hP : 0 < P) (hG : 0 < G) (hGL : G < 
   rw [h0, Nat.add_zero, ← vw_decode (y := y) hP hG hGL hL2]
   refine Finset.sum_congr rfl (fun v hv ↦ ?_)
   rw [hF]
-  simp only [if_pos (Finset.mem_range.mp hv)]
+  simp only [ite_eq_left (Finset.mem_range.mp hv)]
 
 /-- a pass's entries sum to the factor (or the inverse's negation) times the decoded
 source, modulo `N` -/

@@ -193,7 +193,7 @@ theorem gL2Fix_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
       by_cases h : yv.testBit nv
       · exact h
       · simp [h] at hx
-    rw [l2fixNat, if_pos hb]
+    rw [l2fixNat, ite_eq_left hb]
     exact evalF_add_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ yv (yv % 2 ^ nv) (vy _) hmody (Nat.mod_le _ _))
       (valN_mod _ _ _ _ _ _ (2 ^ nv)
@@ -202,7 +202,7 @@ theorem gL2Fix_value (F : Nat) (c : Ctx) (CL MD Y N : SExpr) (clv mdv yv nv : Na
       by_cases h : yv.testBit nv
       · simp [h] at hx
       · simpa using h
-    rw [l2fixNat, if_neg (by simp [hb])]
+    rw [l2fixNat, ite_eq_right (by simp [hb])]
     exact vy _
 
 /-! ## §4 `loop2Step` -/
@@ -323,7 +323,7 @@ theorem gU2Borrow_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv :
       by_cases h : xv.testBit nv
       · exact h
       · simp [h] at hx2
-    rw [u2borrowNat, if_pos hb]
+    rw [u2borrowNat, ite_eq_left hb]
     refine evalF_add_nat _ _ _ _ _ _ _
       (valN_sub _ _ _ _ _ xv (xv % 2 ^ nv) (vx _) (hmodx _) (Nat.mod_le _ _)) ?_
     refine valN_mod _ _ _ _ _ _ (2 ^ nv) ?_ (hpow _) hpos
@@ -335,7 +335,7 @@ theorem gU2Borrow_value (F : Nat) (c : Ctx) (CL MD X N : SExpr) (clv mdv xv nv :
       by_cases h : xv.testBit nv
       · simp [h] at hx2
       · simpa using h
-    rw [u2borrowNat, if_neg (by simp [hb])]
+    rw [u2borrowNat, ite_eq_right (by simp [hb])]
     exact vx _
 
 theorem gU2Add_lookup :

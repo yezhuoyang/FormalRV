@@ -55,14 +55,14 @@ theorem regLab_b (hs : Sep aB bB cB n L) {j : Nat} (hj : j < L) :
     regLab aB bB cB n L f a b c (bB + j) = b j := by
   have := hs.ab
   unfold regLab
-  rw [if_neg (by omega), if_pos (by omega), Nat.add_sub_cancel_left]
+  rw [ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel_left]
 
 theorem regLab_c (hs : Sep aB bB cB n L) {j : Nat} (hj : j < L - 1) :
     regLab aB bB cB n L f a b c (cB + j) = c j := by
   have := hs.ac
   have := hs.bc
   unfold regLab
-  rw [if_neg (by omega), if_neg (by omega), if_pos (by omega), Nat.add_sub_cancel_left]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega), Nat.add_sub_cancel_left]
 
 theorem regLab_a0 (h : 0 < n) : regLab aB bB cB n L f a b c aB = a 0 := regLab_a (i := 0) h
 
@@ -77,7 +77,7 @@ theorem regLab_c0 (hs : Sep aB bB cB n L) (h : 0 < L - 1) :
 theorem regLab_off {w : Nat} (ha : w < aB ∨ aB + n ≤ w) (hb : w < bB ∨ bB + L ≤ w)
     (hc : w < cB ∨ cB + (L - 1) ≤ w) : regLab aB bB cB n L f a b c w = f w := by
   unfold regLab
-  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem upd_a {i : Nat} (hi : i < n) (v : Bool) :
     update (regLab aB bB cB n L f a b c) (aB + i) v =
@@ -159,14 +159,14 @@ def casB (a b : Nat → Bool) (m i : Nat) : Bool := if i < m then xor (b i) (a i
 
 variable {X Y}
 
-theorem sA_lt {p i : Nat} (h : i < p) : sA X Y p i = xor (X.testBit i) (carryAtB X Y i) := if_pos h
-theorem sA_ge {p i : Nat} (h : p ≤ i) : sA X Y p i = X.testBit i := if_neg (by omega)
-theorem sB_lt {p i : Nat} (h : i < p) : sB X Y p i = xor (Y.testBit i) (carryAtB X Y i) := if_pos h
-theorem sB_ge {p i : Nat} (h : p ≤ i) : sB X Y p i = Y.testBit i := if_neg (by omega)
-theorem sC_lt {p i : Nat} (h : i < p) : sC X Y p i = carryAtB X Y (i + 1) := if_pos h
-theorem sC_ge {p i : Nat} (h : p ≤ i) : sC X Y p i = false := if_neg (by omega)
-theorem uB_lt {p i : Nat} (h : i < p) : uB X Y p i = xor (X.testBit i) (Y.testBit i) := if_pos h
-theorem uB_ge {p i : Nat} (h : p ≤ i) : uB X Y p i = (X + Y).testBit i := if_neg (by omega)
+theorem sA_lt {p i : Nat} (h : i < p) : sA X Y p i = xor (X.testBit i) (carryAtB X Y i) := ite_eq_left h
+theorem sA_ge {p i : Nat} (h : p ≤ i) : sA X Y p i = X.testBit i := ite_eq_right (by omega)
+theorem sB_lt {p i : Nat} (h : i < p) : sB X Y p i = xor (Y.testBit i) (carryAtB X Y i) := ite_eq_left h
+theorem sB_ge {p i : Nat} (h : p ≤ i) : sB X Y p i = Y.testBit i := ite_eq_right (by omega)
+theorem sC_lt {p i : Nat} (h : i < p) : sC X Y p i = carryAtB X Y (i + 1) := ite_eq_left h
+theorem sC_ge {p i : Nat} (h : p ≤ i) : sC X Y p i = false := ite_eq_right (by omega)
+theorem uB_lt {p i : Nat} (h : i < p) : uB X Y p i = xor (X.testBit i) (Y.testBit i) := ite_eq_left h
+theorem uB_ge {p i : Nat} (h : p ≤ i) : uB X Y p i = (X + Y).testBit i := ite_eq_right (by omega)
 
 theorem sA_zero : sA X Y 0 = X.testBit := by funext i; simp [sA]
 theorem sB_zero : sB X Y 0 = Y.testBit := by funext i; simp [sB]
@@ -189,7 +189,7 @@ theorem sB_one : sB X Y 1 = sB X Y 0 := by
 theorem uB_one : uB X Y 1 = uB X Y 0 := by
   funext i
   rcases Nat.eq_zero_or_pos i with rfl | h
-  · simp only [uB, Nat.lt_irrefl, if_false, Nat.zero_lt_one, if_true,
+  · simp only [uB, Nat.lt_irrefl, ite_false, Nat.zero_lt_one, ite_true,
       testBit_add_eq_carry_xor, FormalRV.QParamSpec.BasisCarryTree.carryAtB_zero,
       Bool.false_xor]
   · simp [uB, show ¬ i < 1 by omega]
@@ -203,7 +203,7 @@ theorem sA_step (p : Nat) :
   by_cases h : i = p
   · subst h
     simp [update, sA]
-  · simp only [update, h, if_false, sA]
+  · simp only [update, h, ite_false, sA]
     split_ifs <;> first | rfl | omega
 
 theorem sB_step (p : Nat) :
@@ -212,7 +212,7 @@ theorem sB_step (p : Nat) :
   by_cases h : i = p
   · subst h
     simp [update, sB]
-  · simp only [update, h, if_false, sB]
+  · simp only [update, h, ite_false, sB]
     split_ifs <;> first | rfl | omega
 
 theorem sC_step (k : Nat) : update (sC X Y k) k (carryAtB X Y (k + 1)) = sC X Y (k + 1) := by
@@ -220,7 +220,7 @@ theorem sC_step (k : Nat) : update (sC X Y k) k (carryAtB X Y (k + 1)) = sC X Y 
   by_cases h : i = k
   · subst h
     simp [update, sC]
-  · simp only [update, h, if_false, sC]
+  · simp only [update, h, ite_false, sC]
     split_ifs <;> first | rfl | omega
 
 /-- a released carry cell is clear -/
@@ -229,7 +229,7 @@ theorem sC_drop (j : Nat) : update (sC X Y (j + 1)) j false = sC X Y j := by
   by_cases h : i = j
   · subst h
     simp [update, sC]
-  · simp only [update, h, if_false, sC]
+  · simp only [update, h, ite_false, sC]
     split_ifs <;> first | rfl | omega
 
 /-- the reverse sweep restores an addend cell -/
@@ -239,7 +239,7 @@ theorem sA_unstep (p : Nat) :
   by_cases h : i = p
   · subst h
     simp [update, sA]
-  · simp only [update, h, if_false, sA]
+  · simp only [update, h, ite_false, sA]
     split_ifs <;> first | rfl | omega
 
 /-- the comparator's reverse sweep restores a target cell -/
@@ -249,7 +249,7 @@ theorem sB_unstep (p : Nat) :
   by_cases h : i = p
   · subst h
     simp [update, sB]
-  · simp only [update, h, if_false, sB]
+  · simp only [update, h, ite_false, sB]
     split_ifs <;> first | rfl | omega
 
 /-- ...and writes a sum bit -/
@@ -258,10 +258,10 @@ theorem uB_unstep (p : Nat) :
   funext i
   by_cases h : i = p
   · subst h
-    simp only [update, if_true, uB, Nat.lt_succ_self, Nat.lt_irrefl, if_false,
+    simp only [update, ite_true, uB, Nat.lt_succ_self, Nat.lt_irrefl, ite_false,
       testBit_add_eq_carry_xor]
     cases X.testBit i <;> cases Y.testBit i <;> cases carryAtB X Y i <;> rfl
-  · simp only [update, h, if_false, uB]
+  · simp only [update, h, ite_false, uB]
     split_ifs <;> first | rfl | omega
 
 theorem casB_step (a b : Nat → Bool) (m : Nat) :
@@ -270,7 +270,7 @@ theorem casB_step (a b : Nat → Bool) (m : Nat) :
   by_cases h : i = m
   · subst h
     simp [update, casB]
-  · simp only [update, h, if_false, casB]
+  · simp only [update, h, ite_false, casB]
     split_ifs <;> first | rfl | omega
 
 /-! ## The carries the cells compute -/
@@ -330,9 +330,9 @@ theorem cas_uB {n L i : Nat} (hX : ∀ i, n ≤ i → X.testBit i = false) (hi :
     casB (sA X Y n) (sB X Y L) n i = uB X Y n i := by
   unfold casB
   by_cases h : i < n
-  · rw [if_pos h, sA_lt h, sB_lt (by omega), uB_lt h]
+  · rw [ite_eq_left h, sA_lt h, sB_lt (by omega), uB_lt h]
     cases X.testBit i <;> cases Y.testBit i <;> cases carryAtB X Y i <;> rfl
-  · rw [if_neg h, sB_lt hi, uB_ge (by omega),
+  · rw [ite_eq_right h, sB_lt hi, uB_ge (by omega),
       testBit_add_eq_carry_xor, hX i (by omega)]
     cases Y.testBit i <;> cases carryAtB X Y i <;> rfl
 

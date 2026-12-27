@@ -90,17 +90,17 @@ theorem parStep_run (gs : GadgetEnv) (d : Nat) (E : VarEnv) (v : String) (k : GE
       (if T.testBit j = true then 1 else 0) := by
   rw [hq]
   by_cases hb : T.testBit j = true
-  · rw [if_pos hb]
+  · rw [ite_eq_left hb]
     have g := exec_guardPhase gs ae dim true tape d ((v, j) :: E) (fun w ↦ w) hs k
       (.ctrl a (.Rz t (.lit 0))) (by rw [hk]; exact wk) (fun f ↦ sgn (f ca && f ta))
       (fun s' hs' ↦ by
         rw [exec_CZ gs ae dim true tape d _ (fun w ↦ w) hs' a t (.lit 0) rfl
           (by rw [ha]; exact wa) (by rw [ht]; exact wt) (by rw [ha, ht]; exact hat), ha, ht])
     rw [hk] at g
-    refine g.congr ⟨fun h _ ↦ h, fun h ↦ h hb⟩ (fun _ ↦ ?_) (fun _ ↦ rfl) (by rw [if_pos hb])
+    refine g.congr ⟨fun h _ ↦ h, fun h ↦ h hb⟩ (fun _ ↦ ?_) (fun _ ↦ rfl) (by rw [ite_eq_left hb])
     rw [hb]
     cases s.word (cbX + j) <;> simp
-  · rw [if_neg hb]
+  · rw [ite_eq_right hb]
     have hb' : T.testBit j = false := by simpa using hb
     refine (WRun.Is.st hs).congr ⟨fun _ h ↦ absurd h hb, fun _ ↦ trivial⟩
       (fun _ ↦ by rw [hb']; simp) (fun _ ↦ rfl) (by rw [hb']; rfl)
@@ -605,13 +605,13 @@ theorem phaseFix_run (d : Nat) (E : VarEnv) (lo top : GExpr) (args : List GExpr)
       apply seg_congr
       intro l hl
       unfold pfBefore
-      rw [if_neg (by omega), Nat.add_sub_cancel]
+      rw [ite_eq_right (by omega), Nat.add_sub_cancel]
       exact pfLv_congr_lt hc ha hl
   · -- the start
     rw [hw]
     show _ = seg ancB L (pfBefore f aTop ctl L 0) f
     unfold pfBefore
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   · -- the records of the release are clear
     intro i hi
     rw [pfRecs_off tape (2 ^ L) _ (Or.inr (by omega)),
@@ -622,7 +622,7 @@ theorem phaseFix_run (d : Nat) (E : VarEnv) (lo top : GExpr) (args : List GExpr)
     apply seg_congr
     intro l hl
     unfold pfBefore
-    rw [if_neg (by have := Nat.one_le_two_pow (n := L); omega)]
+    rw [ite_eq_right (by have := Nat.one_le_two_pow (n := L); omega)]
     exact pfLv_congr_lt (offR _ ctl (by omega)).symm (fun l' _ ↦ (offR _ _ (by omega)).symm) hl
   · -- the sign
     rw [Bool.xor_false]

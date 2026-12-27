@@ -41,11 +41,11 @@ theorem groundWord_single {f : GroundFactor} {w : Word}
   unfold groundWord at h
   unfold Layout.groundWord
   by_cases hA : f.1 = "LogicalAncilla"
-  · rw [if_pos hA] at h
-    rw [if_pos hA]
+  · rw [ite_eq_left hA] at h
+    rw [ite_eq_left hA]
     exact ⟨h, Or.inr hA⟩
-  · rw [if_neg hA] at h
-    rw [if_neg hA]
+  · rw [ite_eq_right hA] at h
+    rw [ite_eq_right hA]
     by_cases hf : fam = f.1
     · have hl : (singlePoint fam k dc).lookup f.1 = some ⟨fam, k, 0, dc⟩ := by
         simp [PLayout.lookup, singlePoint, hf]
@@ -53,11 +53,11 @@ theorem groundWord_single {f : GroundFactor} {w : Word}
       simp only [Nat.zero_add] at h
       refine ⟨?_, Or.inl hf.symm⟩
       by_cases hc : f.2.1 * k + f.2.2.1 < lw ∧ f.2.1 * k + f.2.2.1 < dc
-      · simp only [hc, and_self, if_true] at h ⊢
+      · simp only [hc, and_self, ite_true] at h ⊢
         exact h
       · have hc' : ¬ (f.2.1 * k + f.2.2.1 < dc ∧ f.2.1 * k + f.2.2.1 < lw ∧
             f.2.1 * k + f.2.2.1 < dc) := fun h3 ↦ hc ⟨h3.2.1, h3.1⟩
-        rw [if_neg hc'] at h
+        rw [ite_eq_right hc'] at h
         cases h
     · have hl : (singlePoint fam k dc).lookup f.1 = none := by
         simp [PLayout.lookup, singlePoint, hf]
@@ -149,8 +149,8 @@ theorem leavesOK_single {callOK callOK' : VContext → String → List IdxExpr �
       intro vctx hin h
       simp only [LeavesOK, Layout.LeavesOK] at h ⊢
       split
-      · rename_i hp; rw [if_pos hp] at h; exact iha vctx hin.1 h
-      · rename_i hp; rw [if_neg hp] at h; exact ihb vctx hin.2 h
+      · rename_i hp; rw [ite_eq_left hp] at h; exact iha vctx hin.1 h
+      · rename_i hp; rw [ite_eq_right hp] at h; exact ihb vctx hin.2 h
   | guard site b ih =>
       intro vctx hin h
       exact ih vctx hin h

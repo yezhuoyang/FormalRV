@@ -198,11 +198,11 @@ theorem OF_post'_zero_or_modexp (step a N o m : Nat) :
     unfold OF_post'
     by_cases h_pre : OF_post' k a N o m = 0
     · rw [h_pre]
-      simp only [if_true]
+      simp only [ite_true]
       by_cases h_modexp : modexp a (OF_post_step k o m) N = 1
-      · right; rw [if_pos h_modexp]; exact h_modexp
-      · left; rw [if_neg h_modexp]
-    · simp only [h_pre, if_false]
+      · right; rw [ite_eq_left h_modexp]; exact h_modexp
+      · left; rw [ite_eq_right h_modexp]
+    · simp only [h_pre, ite_false]
       rcases ih with hpre0 | hmod
       · exact absurd hpre0 h_pre
       · right; exact hmod
@@ -243,8 +243,8 @@ theorem OF_post'_nonzero_pre (step a N o m : Nat)
       rw [h_unfold] at h_ne ⊢
       by_cases h_mod : modexp a (OF_post_step k o m) N = 1
       · refine ⟨k, by omega, ?_⟩
-        rw [if_pos h_mod]
-      · exact absurd (by rw [if_neg h_mod]) h_ne
+        rw [ite_eq_left h_mod]
+      · exact absurd (by rw [ite_eq_right h_mod]) h_ne
     · -- At step k+1, pre ≠ 0. Result = pre. Apply IH.
       have h_unfold : OF_post' (k+1) a N o m = OF_post' k a N o m := by
         show (let pre := OF_post' k a N o m
@@ -273,7 +273,7 @@ theorem OF_post'_nonzero_equal (x step a N o m : Nat)
              then OF_post_step (x' + step) o m else 0)
           else pre) = OF_post' step a N o m
     have h_ih_ne : OF_post' (x' + step) a N o m ≠ 0 := by rw [ih]; exact h_ne
-    simp only [if_neg h_ih_ne]
+    simp only [ite_eq_right h_ih_ne]
     exact ih
 
 end FormalRV.SQIRPort

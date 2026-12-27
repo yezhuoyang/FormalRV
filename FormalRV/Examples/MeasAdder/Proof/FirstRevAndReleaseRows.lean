@@ -632,7 +632,7 @@ theorem mar_cells (F : Nat) (cc : Ctx) (dim A jx : Nat)
   by_cases hpa : p.1 = A
   · subst hpa
     rw [update_eq, relNat_bit_self]
-  · rw [update_neq _ _ _ _ hpa, writeBits_range, if_pos hlt, relNat_bit_other _ _ _ hpa]
+  · rw [update_neq _ _ _ _ hpa, writeBits_range, ite_eq_left hlt, relNat_bit_other _ _ _ hpa]
 
 /-! ### §16h The row -/
 
@@ -663,7 +663,7 @@ theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
   set f0 : BasisFn := writeBits (List.range (A+1)) jx (fun _ => false) with hf0
   -- the record slot lies ABOVE the band, so it starts CLEAR — this is `anc < s` being spent.
   have hfS : f0 S = false := by
-    rw [hf0, writeBits_range, if_neg (by omega)]
+    rw [hf0, writeBits_range, ite_eq_right (by omega)]
   have hbasis : basisOf maDefs (F+2) cc
       (Writer.ketE (SExpr.var "x")
         (Band.range Space.q (SExpr.lit 0) (SExpr.add (.var "anc") (.lit 1))))

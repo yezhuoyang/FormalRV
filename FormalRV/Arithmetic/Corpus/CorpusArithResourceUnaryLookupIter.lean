@@ -111,13 +111,13 @@ theorem afCell_cost (F W V : Nat) (env : VarEnv) (aenv : ArrEnv) : ∀ k,
   intro k
   rw [Nat.zero_add]
   by_cases h : Nat.testBit V (W - 1 - k)
-  · rw [if_pos h,
+  · rw [ite_eq_left h,
       FormalRV.QParam.elab_ite_true ulG aenv (F+1) (("k", k) :: env)
         (show (GPred.testBit (GExpr.lit V)
             (GExpr.sub (GExpr.sub (GExpr.lit W) (GExpr.lit 1)) (GExpr.var "k"))).eval
               (("k", k) :: env) aenv = true from h) _ _]
     rfl
-  · rw [if_neg h,
+  · rw [ite_eq_right h,
       FormalRV.QParam.elab_ite_false ulG aenv (F+1) (("k", k) :: env)
         (show (GPred.testBit (GExpr.lit V)
             (GExpr.sub (GExpr.sub (GExpr.lit W) (GExpr.lit 1)) (GExpr.var "k"))).eval
@@ -271,7 +271,7 @@ theorem wcCell_cost {genv : GadgetEnv} (F : Nat) (ctrl : GExpr) (WD PB PS TV : N
   intro k
   rw [Nat.zero_add]
   by_cases h : Nat.testBit TV (WD - 1 - k)
-  · rw [if_pos h,
+  · rw [ite_eq_left h,
       FormalRV.QParam.elab_ite_true genv aenv (F+1) (("k", k) :: env)
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k"))).eval
@@ -279,7 +279,7 @@ theorem wcCell_cost {genv : GadgetEnv} (F : Nat) (ctrl : GExpr) (WD PB PS TV : N
           show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("k", k) :: env) aenv mask) _ = true
           rw [hm]; exact h) _ _]
     rfl
-  · rw [if_neg h,
+  · rw [ite_eq_right h,
       FormalRV.QParam.elab_ite_false genv aenv (F+1) (("k", k) :: env)
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k"))).eval

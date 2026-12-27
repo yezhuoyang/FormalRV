@@ -68,7 +68,7 @@ theorem comparator_input (v : String → Nat) (h : StepGuard v) (tanf : Nat → 
     refine ⟨?_, ?_, ?_⟩
     · rw [afterLookup, HoareLookupInput.restore_owned]
       · exact HoareLookupWriters.state_position (values v) hl addr _ i hi
-      · simp only [HoareLookupContract.owned, if_true, List.mem_append, strideWires,
+      · simp only [HoareLookupContract.owned, ite_true, List.mem_append, strideWires,
           List.mem_map, List.mem_range, values]
         exact Or.inl (Or.inl (Or.inr ⟨i, hi, rfl⟩))
     · apply hf (v "accBase" + (3 * i + 1), b.testBit i)
@@ -97,7 +97,7 @@ theorem lookup_released_bounds (v : String → Nat) (q : Nat)
       HoareLookupContract.owned (values v) false ++
         strideWires (HoareLoop4LookupPrefix.tailBase v) 1
           (HoareLookupWriters.records (values v)) := by
-    simp only [HoareLookupContract.owned, if_true, Bool.false_eq_true, if_false,
+    simp only [HoareLookupContract.owned, ite_true, Bool.false_eq_true, ite_false,
       List.append_nil, values]
   rw [hs, List.mem_append] at ho
   have hm := ho.resolve_left hr.2

@@ -142,7 +142,7 @@ theorem lookup_mem (v : String → Nat) (h : Layout v) (t cb' : Nat)
     HoareLookupWriters.state_above _ hl addr y q (by simpa only [lkv_ppBase] using hq)
   cases fresh
   · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned,
-      Bool.false_eq_true, if_false, List.append_nil, List.mem_append, strideWires,
+      Bool.false_eq_true, ite_false, List.append_nil, List.mem_append, strideWires,
       List.mem_range, addrC, rail0, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, mem_zeroBandCells, lkv_a, lkv_W,
       lkv_posBase, lkv_posStride, lkv_addrBase, lkv_ppBase, Nat.one_mul, false_and, or_false]
     constructor
@@ -154,7 +154,7 @@ theorem lookup_mem (v : String → Nat) (h : Layout v) (t cb' : Nat)
       · exact ⟨_, Or.inl (Or.inl ⟨i, hi, rfl⟩), by rw [hA i hi]⟩
       · exact ⟨_, Or.inl (Or.inr ⟨i, hi, rfl⟩), by rw [hP i hi]⟩
       · exact ⟨_, Or.inr ⟨i, hi, rfl⟩, by rw [hZ _ (by omega)]⟩
-  · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned, if_true,
+  · simp only [HoareLookupCells.cells, List.mem_map, HoareLookupContract.owned, ite_true,
       List.mem_append, strideWires, List.mem_range, addrC, rail0, ppZ, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells,
       mem_zeroBandCells, lkv_a, lkv_W, lkv_posBase, lkv_posStride, lkv_addrBase, lkv_ppBase,
       lkv_cb, HoareLookupWriters.records, lkRecords, Nat.one_mul, true_and]

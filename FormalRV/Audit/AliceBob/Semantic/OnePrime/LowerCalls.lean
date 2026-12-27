@@ -46,7 +46,7 @@ theorem g25_call_elab (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (n : String)
     elabAt abGadgets aenv fuel env (.call n args m) =
       elabAt gGadgets aenv fuel env (.call n args m) := by
   refine ab_g25_elab aenv fuel env _ (fun x hx ↦ ?_)
-  simp only [callNames, CxGenvCongr.resolved, hr, Bool.false_eq_true, if_false,
+  simp only [callNames, CxGenvCongr.resolved, hr, Bool.false_eq_true, ite_false,
     List.mem_singleton] at hx
   exact hx ▸ hn
 

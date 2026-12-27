@@ -31,7 +31,7 @@ theorem ideal_x (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
   unfold idealRotations
   rw [heval]
   simp only [RotN.denoteSeq, Matrix.one_mul, RotN.denote, RotN.theta, RAngleN.val,
-    Bool.false_eq_true, if_false, pow_one]
+    Bool.false_eq_true, ite_false, pow_one]
   rw [rotOf_pi_div_two, Matrix.mul_smul, Matrix.smul_mul, x_matrix_dictionary _ _ hq,
     unit_scalar_conjugation dim (-Complex.I) (by simp)]
   rfl
@@ -46,7 +46,7 @@ theorem ideal_x_signed (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)
     unfold idealRotations
     simp only [RotSym.eval, List.map, PReg.offset,
       nexpr_eval, List.mergeSort_singleton, RotN.denoteSeq, Matrix.one_mul,
-      RotN.denote, RotN.theta, RAngleN.val, if_true, pow_one]
+      RotN.denote, RotN.theta, RAngleN.val, ite_true, pow_one]
     rw [rotOf_neg_pi_div_two, Matrix.mul_smul, Matrix.smul_mul,
       x_matrix_dictionary _ _ hq, unit_scalar_conjugation dim Complex.I (by simp)]
     rfl

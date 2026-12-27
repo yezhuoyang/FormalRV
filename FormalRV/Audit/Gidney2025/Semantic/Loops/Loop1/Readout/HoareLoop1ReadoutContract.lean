@@ -147,7 +147,7 @@ theorem readout_contract_at_iteration (F G : Nat) (c : Ctx) (v : String → Nat)
           (ReadoutGraphAssertions.var_value _ _ vv hc _ (by
             simp [ReadoutGraphAssertions.names])))] at hm
     refine ⟨req, ?_⟩
-    simpa only [ReadoutGraphSemantic.values, if_false, if_true, String.reduceEq] using
+    simpa only [ReadoutGraphSemantic.values, ite_false, ite_true, String.reduceEq] using
       ReadoutGraphSemantic.at_row F (ReadoutGraphSemantic.reading cc m a b)
         (ReadoutGraphSemantic.values vv m) hc' rfl hm' req
 

@@ -214,7 +214,7 @@ theorem in_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (hf : QAdm Q f) :
   have hzf : bitWord f Q.dim < 2 ^ Q.dim := bitWord_lt _ _
   rw [Finset.sum_eq_single_of_mem (bitWord f Q.dim) (Finset.mem_range.mpr hzf) (fun z hz hne ↦
     Finset.sum_eq_zero (fun s _ ↦ Finset.sum_eq_zero (fun x _ ↦ Finset.sum_eq_zero (fun k _ ↦ by
-      rw [αf_at Q f z s (Finset.mem_range.mp hz), if_neg hne, zero_mul, zero_smul]))))]
+      rw [αf_at Q f z s (Finset.mem_range.mp hz), ite_eq_right hne, zero_mul, zero_smul]))))]
   simp only [αf_at Q f _ _ hzf, ↓reduceIte]
   rw [Finset.sum_comm]
   simp only [Finset.sum_comm (s := Finset.range (2 ^ Q.w)) (t := Finset.range (2 ^ Q.g))]
@@ -223,9 +223,9 @@ theorem in_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (hf : QAdm Q f) :
   rw [Finset.sum_eq_single_of_mem (xw Q f) (Finset.mem_range.mpr hxf) (fun x hx hne ↦
     Finset.sum_eq_zero (fun k _ ↦ by
       rw [← Finset.sum_smul, in_coef Q hg1 f x k (Finset.mem_range.mp hx),
-        if_neg (Ne.symm hne), zero_smul]))]
+        ite_eq_right (Ne.symm hne), zero_smul]))]
   refine Finset.sum_congr rfl (fun k _ ↦ ?_)
-  rw [← Finset.sum_smul, in_coef Q hg1 f _ k hxf, if_pos rfl]
+  rw [← Finset.sum_smul, in_coef Q hg1 f _ k hxf, ite_eq_left rfl]
   congr 1
   apply f_to_vec_congr
   intro q hq
@@ -262,12 +262,12 @@ theorem out_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (r : Nat)
     Finset.sum_eq_zero (fun s _ ↦ Finset.sum_eq_zero (fun x _ ↦ Finset.sum_eq_zero (fun k _ ↦ by
       unfold camp
       split_ifs
-      · rw [αf_at Q f z s (Finset.mem_range.mp hz), if_neg hne, zero_mul, zero_smul]
+      · rw [αf_at Q f z s (Finset.mem_range.mp hz), ite_eq_right hne, zero_mul, zero_smul]
       · rw [zero_smul]))))]
   rw [Finset.sum_eq_single_of_mem r (Finset.mem_range.mpr hr) (fun s hs hne ↦
     Finset.sum_eq_zero (fun x _ ↦ Finset.sum_eq_zero (fun k _ ↦ by
       unfold camp
-      rw [if_neg (by rw [Nat.mod_eq_of_lt (Finset.mem_range.mp hs)]; exact hne), zero_smul])))]
+      rw [ite_eq_right (by rw [Nat.mod_eq_of_lt (Finset.mem_range.mp hs)]; exact hne), zero_smul])))]
   rw [Nat.sub_self, pow_zero, Finset.sum_range_one]
   have hamp (k : Nat) : amp (Qr Q r) Q.w 0 k =
       GradientPrepFramed.gph Q.g k / (Real.sqrt ((2 : ℝ) ^ Q.g) : ℂ) := by
@@ -279,7 +279,7 @@ theorem out_f (Q : Inst) (G : Geo Q) (f : Nat → Bool) (r : Nat)
     rfl
   refine Finset.sum_congr rfl (fun k _ ↦ ?_)
   unfold camp
-  rw [if_pos (Nat.mod_eq_of_lt hr), αf_at Q f _ _ hzf, if_pos rfl, hamp k, smul_smul]
+  rw [ite_eq_left (Nat.mod_eq_of_lt hr), αf_at Q f _ _ hzf, ite_eq_left rfl, hamp k, smul_smul]
   congr 1
   apply f_to_vec_congr
   intro q _

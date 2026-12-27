@@ -149,8 +149,8 @@ theorem toGate?_eq_some_toGate :
       show (if p.eval env [] then a.toGate? env [] else b.toGate? env [])
         = some (if p.eval env then a.toGate env else b.toGate env)
       by_cases hp : p.eval env []
-      · rw [if_pos hp, if_pos hp, iha h.1 env]
-      · rw [if_neg hp, if_neg hp, ihb h.2 env]
+      · rw [ite_eq_left hp, ite_eq_left hp, iha h.1 env]
+      · rw [ite_eq_right hp, ite_eq_right hp, ihb h.2 env]
   | seq a b iha ihb =>
       intro h env
       simp only [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine,
@@ -254,8 +254,8 @@ theorem toGate?_eq_some_toGate_of_arrFree (aenv : ArrEnv) :
         = some (if p.eval env then a.toGate env else b.toGate env)
       rw [FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance.gpred_eval_congr p ha.1.1 env aenv []]
       by_cases hp : p.eval env []
-      · rw [if_pos hp, if_pos hp, iha h.1 ha.1.2 env]
-      · rw [if_neg hp, if_neg hp, ihb h.2 ha.2 env]
+      · rw [ite_eq_left hp, ite_eq_left hp, iha h.1 ha.1.2 env]
+      · rw [ite_eq_right hp, ite_eq_right hp, ihb h.2 ha.2 env]
   | seq a b iha ihb =>
       intro h ha env
       simp only [FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.straightLine,
@@ -396,17 +396,17 @@ theorem uc_eval_proj_comm (dim p : Nat) (hp : p < dim) (b : Bool) (g : Gate)
         proj_false_on_f_to_vec dim p hp (Gate.applyNat g (nat_to_funbool dim k.val)),
         hframe (nat_to_funbool dim k.val)]
       by_cases hf : nat_to_funbool dim k.val p
-      · rw [if_pos hf, if_pos hf]; simp
-      · rw [if_neg hf, if_neg hf]
+      · rw [ite_eq_left hf, ite_eq_left hf]; simp
+      · rw [ite_eq_right hf, ite_eq_right hf]
         exact uc_eval_toUCom_acts_on_basis dim g hwt (nat_to_funbool dim k.val)
   | true =>
       rw [proj_true_on_f_to_vec dim p hp (nat_to_funbool dim k.val),
         proj_true_on_f_to_vec dim p hp (Gate.applyNat g (nat_to_funbool dim k.val)),
         hframe (nat_to_funbool dim k.val)]
       by_cases hf : nat_to_funbool dim k.val p
-      · rw [if_pos hf, if_pos hf]
+      · rw [ite_eq_left hf, ite_eq_left hf]
         exact uc_eval_toUCom_acts_on_basis dim g hwt (nat_to_funbool dim k.val)
-      · rw [if_neg hf, if_neg hf]; simp
+      · rw [ite_eq_right hf, ite_eq_right hf]; simp
 
 /-- **HENCE MEASUREMENT DEFERS PAST SUCH A GATE.**
 

@@ -32,11 +32,11 @@ theorem rangeZero_at (de : DefEnv) (fuel : Nat) (c : Ctx)
       if l ≤ q ∧ q < h then false else f q := by
   simp only [basisOf, wires_range_q de fuel c lo hi l h hl hh]
   by_cases hq : l ≤ q ∧ q < h
-  · rw [if_pos hq]
+  · rw [ite_eq_left hq]
     apply foldl_setAtBit_mem
     simp only [strideWires, List.mem_map, List.mem_range]
     exact ⟨q - l, by omega, by omega⟩
-  · rw [if_neg hq]
+  · rw [ite_eq_right hq]
     apply foldl_setAtC_notMem
     intro x hx
     simp only [strideWires, List.mem_map, List.mem_range] at hx

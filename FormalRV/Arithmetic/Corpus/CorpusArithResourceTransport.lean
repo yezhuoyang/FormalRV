@@ -168,8 +168,8 @@ theorem ge_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (xv yv : Nat)
     rw [evalF_var_any]; show SExpr.evalF adD (F + 1) c B = _; exact hB
   · show SExpr.evalF adD (F + 1) _ (SExpr.var "x") = _
     rw [evalF_var_any]; show SExpr.evalF adD (F + 1) c A = _; exact hA
-  · intro h; rw [if_pos h]; exact evalF_lit_any _ _ _ 1
-  · intro h; rw [if_neg h]; exact evalF_lit_any _ _ _ 0
+  · intro h; rw [ite_eq_left h]; exact evalF_lit_any _ _ _ 1
+  · intro h; rw [ite_eq_right h]; exact evalF_lit_any _ _ _ 0
 
 /-- `isOne(n)` is `ge(n,1) * ge(1,n)` — `1` exactly at `n = 1`.
     Fuel `F + 3`: one `.app` for `isOne` and one for each `ge` it calls. -/
@@ -200,12 +200,12 @@ theorem adGidneyAt_specCostOK_at_two_or_more (F : Nat) (c : Ctx) (M : Nat)
       = (((1 : Nat) : ℕ) : ℂ) := by
     refine Eq.trans (ge_app_eval (F+1) c (SExpr.var "bits") (SExpr.lit 2) (M+2) 2
       (by rw [evalF_var_any]; exact hb) (evalF_lit_any _ _ _ 2)) ?_
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
   have hone : SExpr.evalF adD (F + 3) c (SExpr.app "isOne" [SExpr.var "bits"])
       = (((0 : Nat) : ℕ) : ℂ) := by
     refine Eq.trans (isOne_app_eval F c (SExpr.var "bits") (M+2)
       (by rw [evalF_var_any]; exact hb)) ?_
-    rw [if_pos (by omega), if_neg (by omega)]
+    rw [ite_eq_left (by omega), ite_eq_right (by omega)]
     try norm_num
   intro key val hmem
   rw [adGidneyAt_resource_is_the_parse] at hmem

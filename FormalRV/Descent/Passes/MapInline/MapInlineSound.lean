@@ -301,12 +301,12 @@ theorem Rel.mapEval {σ : List (String × GExpr)} {π : Option GExpr} {Fi Fo D :
     apply eval_congr_mentions
     intro z hz
     have hz' : z ≠ idxVar := by rintro rfl; simp [hpm] at hz
-    rw [Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hz')]
+    rw [Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hz')]
   rw [hsv]
   by_cases hyi : y = idxVar
   · subst hyi
-    rw [get_filter_cons_self, Symbolic.ScalarEnv.get_cons, if_pos rfl]
-  · rw [get_filter_cons_ne _ _ hyi, Symbolic.ScalarEnv.get_cons, if_neg (Ne.symm hyi)]
+    rw [get_filter_cons_self, Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
+  · rw [get_filter_cons_ne _ _ hyi, Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hyi)]
     exact (R.look y (hx y hy hyi)).symm
 
 theorem sigVals_zip (params : List String) (actuals : List GExpr) (Fi D : VarEnv) :
@@ -699,13 +699,13 @@ theorem walk_sound {gs' : GadgetEnv} {K : Nat} (hI : InlinedLib gs gs' K) (hlib 
           refine ⟨.ite (p.subst (litSub To)) ua0 ub0,
             by simp only [Circ.substE, Circ.place, hua0, hub0], GAt.ite_iff.mpr ?_⟩
           by_cases hpv : (p.subst (litSub To)).eval D ae = true
-          · rw [if_pos hpv] at h ⊢
+          · rw [ite_eq_left hpv] at h ⊢
             obtain ⟨ua, hua, hgA⟩ := iha st σ π a' hs.1 hn.1 hidc.1.2 Ti To D ei eo off C ta hei
               heo hTi hTo (Rel.sub gs ae R (fun x hx ↦ by simp [freeIn, hx])) hta h ha'
             rw [hua0] at hua
             cases hua
             exact hgA
-          · rw [if_neg hpv] at h ⊢
+          · rw [ite_eq_right hpv] at h ⊢
             obtain ⟨ub, hub, hgB⟩ := ihb st σ π b' hs.2 hn.2 hidc.2 Ti To D ei eo off C tb hei
               heo hTi hTo (Rel.sub gs ae R (fun x hx ↦ by simp [freeIn, hx])) htb h hb'
             rw [hub0] at hub
@@ -813,7 +813,7 @@ theorem walk_sound {gs' : GadgetEnv} {K : Nat} (hI : InlinedLib gs gs' K) (hlib 
         refine GAt.ite_iff.mpr ?_
         by_cases hqv : (q.subst (litSub (To.filter (fun p => p.1 != v)))).eval
             ((v, (GExpr.lit 0).eval D ae + j) :: D) ae = true
-        · rw [if_pos hqv] at h2 ⊢
+        · rw [ite_eq_left hqv] at h2 ⊢
           obtain ⟨B, hB, hXe⟩ := atFrom_cif h2
           obtain ⟨ub', hub', hgB⟩ := ih st σ' π b' hs hn hidc.2 _ _ _ ei eo off B tb hei heo
             (keysOK_filter hTi v) (keysOK_filter hTo v)
@@ -822,7 +822,7 @@ theorem walk_sound {gs' : GadgetEnv} {K : Nat} (hI : InlinedLib gs gs' K) (hlib 
           cases hub'
           refine GAt.cif_iff.mpr ⟨B, hgB, ?_⟩
           rw [hXe, expr_rel gs ae Rj r (fun x hx ↦ by simp [freeIn, hx])]
-        · rw [if_neg hqv] at h2 ⊢
+        · rw [ite_eq_right hqv] at h2 ⊢
           rw [atFrom_skip h2]
           exact GAt.skip _ _
       · exact absurd hw (by simp)

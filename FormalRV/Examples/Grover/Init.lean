@@ -201,8 +201,8 @@ theorem l1Update_smul (n s : Nat) (c : ℂ) (α : Nat → ℂ) :
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl (fun y _ => ?_)
     by_cases hy : y = s
-    · rw [if_pos hy, if_pos hy, mul_neg]
-    · rw [if_neg hy, if_neg hy]
+    · rw [ite_eq_left hy, ite_eq_left hy, mul_neg]
+    · rw [ite_eq_right hy, ite_eq_right hy]
   funext x
   show (if x = s then -(c * α x) else c * α x)
       - 2 * ((∑ y ∈ Finset.range (2 ^ n), (if y = s then -(c * α y) else c * α y))
@@ -211,8 +211,8 @@ theorem l1Update_smul (n s : Nat) (c : ℂ) (α : Nat → ℂ) :
       - 2 * ((∑ y ∈ Finset.range (2 ^ n), (if y = s then -(α y) else α y)) / ((2 : ℂ) ^ n)))
   rw [hsum]
   by_cases hx : x = s
-  · rw [if_pos hx, if_pos hx]; ring
-  · rw [if_neg hx, if_neg hx]; ring
+  · rw [ite_eq_left hx, ite_eq_left hx]; ring
+  · rw [ite_eq_right hx, ite_eq_right hx]; ring
 
 theorem groverAmp_succ (n k : Nat) :
     L3.groverAmp n (k + 1) = L3.rawStep ((2 : ℝ) ^ n) (L3.groverAmp n k) := by

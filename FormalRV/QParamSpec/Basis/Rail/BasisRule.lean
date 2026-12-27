@@ -511,9 +511,9 @@ theorem add_two_pow_eq_xor (x k : Nat) (h : Nat.testBit x k = false) :
   · rw [Nat.add_comm, Nat.testBit_two_pow_add_eq, h]
     simp
   · have key : (x + 2^k).testBit j = x.testBit j := by
-      rw [e2, Nat.testBit_two_pow_mul_add _ hb2, if_neg (by omega)]
+      rw [e2, Nat.testBit_two_pow_mul_add _ hb2, ite_eq_right (by omega)]
       conv_rhs => rw [← e1]
-      rw [Nat.testBit_two_pow_mul_add _ hb1, if_neg (by omega)]
+      rw [Nat.testBit_two_pow_mul_add _ hb1, ite_eq_right (by omega)]
     rw [key]
     have : ¬ (k = j) := by omega
     simp [this]
@@ -525,9 +525,9 @@ theorem add_two_pow_eq_xor (x k : Nat) (h : Nat.testBit x k = false) :
 theorem flip_eq_xor (x k : Nat) :
     (if Nat.testBit x k then x - 2^k else x + 2^k) = x ^^^ 2^k := by
   cases h : Nat.testBit x k
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     exact add_two_pow_eq_xor x k h
-  · simp only [if_true]
+  · simp only [ite_true]
     have hyk : Nat.testBit (x ^^^ 2^k) k = false := by
       rw [Nat.testBit_xor, Nat.testBit_two_pow, h]; simp
     have hx : (x ^^^ 2^k) + 2^k = x := by

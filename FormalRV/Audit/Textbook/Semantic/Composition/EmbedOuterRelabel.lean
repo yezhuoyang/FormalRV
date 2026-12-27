@@ -259,8 +259,8 @@ theorem dephase_pureOf (dim q : Nat) (hq : q < dim) (f : Nat → Bool) :
         (f_to_vec dim f) (f_to_vec dim f),
       proj_true_on_f_to_vec dim q hq f, proj_false_on_f_to_vec dim q hq f]
   by_cases hf : f q
-  · rw [if_pos hf, if_pos hf]; simp [pureOf]
-  · rw [if_neg hf, if_neg hf]; simp [pureOf]
+  · rw [ite_eq_left hf, ite_eq_left hf]; simp [pureOf]
+  · rw [ite_eq_right hf, ite_eq_right hf]; simp [pureOf]
 
 /-- …and it is NOT an `OuterRelabel`: on the pair `(0…0, 0…0[q:=1])` it outputs `0`, while
 `OuterRelabel _ _ id` demands the (nonzero) outer product back. -/

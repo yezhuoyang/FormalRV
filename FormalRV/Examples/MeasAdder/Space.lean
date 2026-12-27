@@ -686,7 +686,7 @@ theorem cx_out_of_band_target_acts_as_identity (dim m n : Nat) (hn : dim ≤ n) 
     uc_eval (BaseUCom.CNOT m n : BaseUCom dim) * f_to_vec dim f = f_to_vec dim f := by
   rw [cx_out_of_band_target_is_proj0 dim m n hn]
   show FormalRV.Framework.BaseUCom.proj m dim false * f_to_vec dim f = _
-  rw [FormalRV.Framework.proj_false_on_f_to_vec dim m hm f, if_neg (by rw [hf]; exact Bool.false_ne_true)]
+  rw [FormalRV.Framework.proj_false_on_f_to_vec dim m hm f, ite_eq_right (by rw [hf]; exact Bool.false_ne_true)]
 
 /-- …and therefore the whole `Com.embedU` cell is the identity CHANNEL on that basis state. -/
 theorem cx_out_of_band_channel_is_identity (dim m n : Nat) (hn : dim ≤ n) (hm : m < dim)

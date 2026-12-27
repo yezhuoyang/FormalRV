@@ -429,8 +429,8 @@ theorem hp_of_int {Ω : Type*} [Fintype Ω] (v0 : String → Nat) (aenv : Ω →
   refine le_trans (Finset.sum_le_sum fun ω _ ↦ ?_) (hp e)
   by_cases h : Exact.IqIntEx (aenv ω) v0 (v0 "nWin" + 1)
     (expWord (iqNA v0) (iqNE v0 - iqNA v0) e)
-  · rw [if_pos (Exact.iq_exact_of_intEx (aenv ω) v0 dim A P e hNA h), if_pos h]
-  · rw [if_neg h, mul_one]
+  · rw [ite_eq_left (Exact.iq_exact_of_intEx (aenv ω) v0 dim A P e hNA h), ite_eq_left h]
+  · rw [ite_eq_right h, mul_one]
     split_ifs
     · rw [mul_zero]; exact hw0 ω
     · rw [mul_one]

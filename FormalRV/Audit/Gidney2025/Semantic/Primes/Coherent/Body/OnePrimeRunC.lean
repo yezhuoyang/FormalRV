@@ -111,7 +111,7 @@ theorem run5 (B4 : List Nat) (hB4d : ∀ x ∈ B4, x < v "dim")
       have := (u3_wpos v (w5v TB v) _ h U3 _ hm).1; have := h.res_help; have := h.help_addr
       have := h.addr_top; have := h.acc_res; omega
     unfold oneLab
-    rw [if_neg hn, if_neg (by omega), if_pos ⟨by omega, by omega⟩, if_pos (by omega)]
+    rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
     congr 1
     omega
   have hpl (y : Nat) : py3 TB v aenv md dA y < 2 ^ (v "ell" + 1) := by

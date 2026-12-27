@@ -56,16 +56,16 @@ theorem exists_reading {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ
     intro y y'
     rw [hg _ (hrepS y) _ (hrepS y'), hrepv, hrepv]
     by_cases h : y = y'
-    · rw [if_pos h, if_pos (by rw [h])]
-    · rw [if_neg h, if_neg (fun h' ↦ h (Subtype.ext h'))]
+    · rw [ite_eq_left h, ite_eq_left (by rw [h])]
+    · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h (Subtype.ext h'))]
   have hb : Orthonormal ℂ (fun y : {y : Y // ∃ e, e ∈ S ∧ val e = y} ↦
       (basisState y.val : EuclideanSpace ℂ Y)) := by
     rw [orthonormal_iff_ite]
     intro y y'
     rw [basisState_inner]
     by_cases h : y = y'
-    · rw [if_pos h, if_pos (by rw [h])]
-    · rw [if_neg h, if_neg (fun h' ↦ h (Subtype.ext h'))]
+    · rw [ite_eq_left h, ite_eq_left (by rw [h])]
+    · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h (Subtype.ext h'))]
   obtain ⟨T, hTdef⟩ : ∃ T : H →ₗ[ℂ] EuclideanSpace ℂ Y, ∀ x, T x =
       ∑ y : {y : Y // ∃ e, e ∈ S ∧ val e = y}, inner ℂ (g (rep y)) x • basisState y.val :=
     ⟨∑ y : {y : Y // ∃ e, e ∈ S ∧ val e = y},
@@ -92,9 +92,9 @@ theorem exists_reading {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ
     exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
   · rw [hTdef]
     rw [Finset.sum_eq_single (⟨val e, e, he, rfl⟩ : {y : Y // ∃ e, e ∈ S ∧ val e = y})]
-    · rw [hg _ (hrepS _) _ he, hrepv, if_pos rfl, one_smul]
+    · rw [hg _ (hrepS _) _ he, hrepv, ite_eq_left rfl, one_smul]
     · intro y _ hy
-      rw [hg _ (hrepS _) _ he, hrepv, if_neg, zero_smul]
+      rw [hg _ (hrepS _) _ he, hrepv, ite_eq_right, zero_smul]
       intro h
       exact hy (Subtype.ext h)
     · intro h
@@ -153,9 +153,9 @@ theorem blkMass_indicator (nE z0 : ℕ) (hz0 : z0 < 2 ^ dim)
     blkMass dim xw wE R0 nE u0 = 1 := by
   unfold blkMass
   rw [Finset.sum_eq_single z0]
-  · rw [blkFold_indicator u0 z0 hz0 hc0 1 hu0 z0, if_pos rfl, Complex.normSq_one]
+  · rw [blkFold_indicator u0 z0 hz0 hc0 1 hu0 z0, ite_eq_left rfl, Complex.normSq_one]
   · intro c _ hc
-    rw [blkFold_indicator u0 z0 hz0 hc0 1 hu0 c, if_neg hc, Complex.normSq_zero]
+    rw [blkFold_indicator u0 z0 hz0 hc0 1 hu0 c, ite_eq_right hc, Complex.normSq_zero]
   · intro h
     exact absurd (Finset.mem_range.mpr hz0) h
 
@@ -207,12 +207,12 @@ theorem workState_exact_inner {δ : Type} [DecidableEq δ] (n1 n2 : ℕ) (hx : x
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [Finset.sum_eq_single (⟨a i, ha i⟩ : Fin (2 ^ dim))]
-    · simp only [if_true]
+    · simp only [ite_true]
       by_cases h : a i = b i
-      · rw [if_pos h, if_pos h, mul_comm]
-      · rw [if_neg h, if_neg h, zero_mul]
+      · rw [ite_eq_left h, ite_eq_left h, mul_comm]
+      · rw [ite_eq_right h, ite_eq_right h, zero_mul]
     · intro c _ hc
-      rw [if_neg (fun h ↦ hc (Fin.ext h)), map_zero, mul_zero]
+      rw [ite_eq_right (fun h ↦ hc (Fin.ext h)), map_zero, mul_zero]
     · intro h
       exact absurd (Finset.mem_univ _) h
   -- the coefficients have unit mass
@@ -228,20 +228,20 @@ theorem workState_exact_inner {δ : Type} [DecidableEq δ] (n1 n2 : ℕ) (hx : x
       (workState dim xw wE R0 n1 n2 M (fun _ K a ↦ blkBlock dim xw wE R0 (n1 + n2) K a) wid u0
         n e)
     rw [hw, hform zf zf (fun i ↦ (hzf i).1)] at h1
-    simp only [if_true] at h1
+    simp only [ite_true] at h1
     rw [h1, ← hw, (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by norm_num)).mp hnorm]
     simp
   rw [hw, hw', hform zf zf' (fun i ↦ (hzf i).1)]
   by_cases hd : trData wid nx (dat z0) n (expWord n1 n2 e) =
       trData wid nx (dat z0) n (expWord n1 n2 e')
-  · rw [if_pos hd, ← hone]
+  · rw [ite_eq_left hd, ← hone]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [if_pos]
+    rw [ite_eq_left]
     exact hinj _ _ (hzf i).1 (hzf' i).1 (hzf i).2.1 (hzf' i).2.1
       (by rw [(hzf i).2.2.1, (hzf' i).2.2.1, hd]) (by rw [(hzf i).2.2.2, (hzf' i).2.2.2])
-  · rw [if_neg hd]
+  · rw [ite_eq_right hd]
     refine Finset.sum_eq_zero fun i _ ↦ ?_
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h
     apply hd
     rw [← (hzf i).2.2.1, ← (hzf' i).2.2.1, h]
@@ -310,8 +310,8 @@ theorem exact_controls_good {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq �
       (rest ω) (Cl ω) (G ω) (nx ω) (rs ω) (cf ω) (hwin ω) (hinj ω) z0 hz0 hc0 (hcl0 ω) u0 hu0
       e e' he he']
     by_cases h : val e = val e'
-    · rw [if_pos h, if_pos ((hcurve ω e e' he he').mpr ((hval e e').mp h))]
-    · rw [if_neg h, if_neg (fun h' ↦ h ((hval e e').mpr ((hcurve ω e e' he he').mp h')))]
+    · rw [ite_eq_left h, ite_eq_left ((hcurve ω e e' he he').mpr ((hval e e').mp h))]
+    · rw [ite_eq_right h, ite_eq_right (fun h' ↦ h ((hval e e').mpr ((hcurve ω e e' he he').mp h')))]
   choose T hT hTe using hread
   have hmain := windowed_controls_good r d n1 n2 hr hn1 hn2 hn hx hfit hdis M wid u0 n hwid hpos
     hM hrec hexp (le_of_eq (blkMass_indicator (n1 + n2) z0 hz0 hc0 u0 hu0)) val hval w hw0 hw1 T
@@ -326,8 +326,8 @@ theorem exact_controls_good {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq �
       congr 1
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
       by_cases h : trExact wid (G ω) (nx ω) (dat ω z0) n (expWord n1 n2 e)
-      · rw [if_neg (not_not.mpr h), if_pos h]
-      · rw [if_pos h, if_neg h])
+      · rw [ite_eq_right (not_not.mpr h), ite_eq_left h]
+      · rw [ite_eq_left h, ite_eq_right h])
   rw [hvec] at hmain
   exact hmain
 

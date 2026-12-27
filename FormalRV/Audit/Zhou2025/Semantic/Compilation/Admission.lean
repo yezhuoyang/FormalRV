@@ -78,7 +78,7 @@ theorem ok_driver : GadgetKP zhSourceGadgets (SynthOK D ae) D ae (ZK Q D) "zhRec
   subst hd
   simp [dict, fuse] at hR
   subst hR
-  simp only [ZK, if_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv] at hpre ⊢
+  simp only [ZK, ite_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv] at hpre ⊢
   obtain ⟨rfl, ⟨⟨⟨hg, hgL, hb, hW⟩, hw, hpw, hwo, hoz, hzn, heb, hcQ⟩, hm1, hi1, hm2, hi2,
     hQcb, hrb, hD⟩, hwr⟩ := hpre
   simp only [preMulFromLow, preInsert, preAdder, Disj, pieces, regW, zone] at *
@@ -125,7 +125,7 @@ theorem libKP (hQD : Q ≤ D) : LibKP zhSourceGadgets (SynthOK D ae) D ae (ZK Q 
   · have hne : g ≠ "zhRecycled" := by
       rintro rfl
       exact absurd hg (by decide)
-    simp only [ZK, if_neg hne]
+    simp only [ZK, ite_eq_right hne]
   · by_cases h : g = "zhRecycled"
     · subst h
       exact ok_driver Q D ae
@@ -171,14 +171,14 @@ theorem main_admitted (v : String → Nat) (env : VarEnv)
       FormalRV.Audit.GidneyEkera2021.ResourceProof.measLookupAddN,
       FormalRV.Audit.GidneyEkera2021.ResourceProof.measUnlookN] at pw wo oz zx xc oa ac wr
     norm_num at pw wo oz zx xc oa ac wr
-    simp (disch := decide) only [ZK, if_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+    simp (disch := decide) only [ZK, ite_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
       nexpr_eval, List.map, List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp [preDriver, Geo, Runway, preMulFromLow, preInsert, preAdder, Disj, pieces, regW, zone,
       span, e "gSep" (by decide), e "pieceLen" (by decide), e "bits" (by decide), e "W" (by decide), e "wExp" (by decide), e "wMul" (by decide), e "pBase" (by decide), e "wBase" (by decide), e "outBase" (by decide), e "addrZone" (by decide), e "expWire" (by decide), e "ctrl" (by decide), e "cm" (by decide), e "addBase" (by decide), e "numMults" (by decide), e "nA" (by decide), e "ehL" (by decide), e "windowRecords" (by decide), e "readBase" (by decide), e "numWinMul" (by decide)]
     simp only [Rq.piece, Rq.W, Rq.bits, Rq.gSep, Rq.cm, Rq.wExp, Rq.wMul, hQ]
     norm_num
     omega
-  · simp (disch := decide) only [ZK, if_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+  · simp (disch := decide) only [ZK, ite_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
       nexpr_eval, List.map, List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp [e "wExp" (by decide), e "wMul" (by decide)]
 

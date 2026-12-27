@@ -31,14 +31,14 @@ theorem axisMat_cons_distinct (dim : Nat) (f : PFactor) (P : PauliProduct)
         simp only [beq_iff_eq]
         exact fun he ↦ hd (List.mem_map.mpr ⟨g, hg, he⟩))]
     · left
-      rw [kindFn_single, if_neg hf])]
+      rw [kindFn_single, ite_eq_right hf])]
   congr 1
   funext i
   rw [mulP, kindFn_single]
   by_cases hf : f.qubit = i
-  · rw [if_pos hf, if_neg (pkindToBQ_ne_I _)]
+  · rw [ite_eq_left hf, ite_eq_right (pkindToBQ_ne_I _)]
     simp [kindFn, hf]
-  · rw [if_neg hf, if_pos rfl]
+  · rw [ite_eq_right hf, ite_eq_left rfl]
     simp [kindFn, hf]
 
 theorem kindFn_of_mem_distinct (P : PauliProduct) (f : PFactor)
@@ -107,7 +107,7 @@ theorem y_axis_exact_phase (dim q : Nat) (hq : q < dim) :
   rw [axisMat_single_y_apply dim q hq, Matrix.smul_apply, Matrix.mul_diagonal,
     axisMat_single_x_apply dim q hq]
   by_cases h : i.val = j.val ^^^ 2 ^ q
-  · simp only [h, if_true, one_mul, smul_eq_mul]
+  · simp only [h, ite_true, one_mul, smul_eq_mul]
     split_ifs <;> simp
   · simp [h]
 

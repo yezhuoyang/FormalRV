@@ -107,7 +107,7 @@ theorem phaseLeaf_pair {c b : Nat} (hc : c < dim) (hct : ¬ phaseTgt W cb uB nU 
     unfold phasePhi phaseCount
     cases hac : a c
     · simp [ind]
-    · simp only [Bool.and_true, if_true]
+    · simp only [Bool.and_true, ite_true]
   rw [key F, key G]
   congr 1
   split <;> simp [phasePhi, star_pow]

@@ -36,9 +36,9 @@ theorem jcAw_eval (eB we sB d : Nat) :
   unfold jcAw
   by_cases h : d < we
   · have h1 : 1 ≤ we / (d + 1) := (Nat.one_le_div_iff (by omega)).mpr (by omega)
-    rw [if_pos h, show 1 - we / (d + 1) = 0 by omega]
+    rw [ite_eq_left h, show 1 - we / (d + 1) = 0 by omega]
     omega
-  · rw [if_neg h, Nat.div_eq_of_lt (by omega)]
+  · rw [ite_eq_right h, Nat.div_eq_of_lt (by omega)]
     omega
 
 /-- the same at any nonzero depth `d`, as the admission obligations state it -/

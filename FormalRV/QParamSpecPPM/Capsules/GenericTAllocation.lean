@@ -78,7 +78,7 @@ theorem injection_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv) (dim
     ⟨false, .lit 2, r.axis⟩
   obtain ⟨Qc, hdC, heC⟩ := quarterCirc_pin cfg
     (quarterCursor cfg (prefixCursor cfg st) 2 3) aenv dim env c ⟨true, .lit 2, r.axis⟩
-  simp only [Bool.false_eq_true, if_false, if_true] at hdB heB hdC heC
+  simp only [Bool.false_eq_true, ite_false, ite_true] at hdB heB hdC heC
   let A := (GExpr.add cfg.ancBase a).eval env aenv
   let rr := (record cfg st.base 0).eval env aenv
   let r0 := (record cfg st.base 1).eval env aenv
@@ -90,7 +90,7 @@ theorem injection_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv) (dim
     (Com.useq J (Com.useq X (Com.useq (Com.meas r1 F Com.cskip) tail)))
   refine ⟨injectionCirc cfg st a b c r, actual, injection_alloc cfg st a b c r, ?_, ?_⟩
   · cases hn : r.neg <;>
-      simp only [injectionCirc, hn, Bool.false_eq_true, if_false, if_true,
+      simp only [injectionCirc, hn, Bool.false_eq_true, ite_false, ite_true,
         Circ.toBaseCom, hdJ, hdX, hdB, hdC, frameCirc_lower]
     all_goals
       simp [Circ.mzInto, ToCirc.tGate, ToCirc.tdgGate, ToCirc.sGate, ToCirc.zGate,
@@ -98,7 +98,7 @@ theorem injection_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv) (dim
         mzIntoComC, prepTCom, hn, nexpr_eval]
   · intro ρ
     cases hn : r.neg <;>
-      simp only [actual, tail, correction, hn, Bool.false_eq_true, if_false, if_true,
+      simp only [actual, tail, correction, hn, Bool.false_eq_true, ite_false, ite_true,
         injectionCommand, prefixCommand, c_eval_useq, heJ, heX, A, rr, r0, r1, F]
     all_goals
       simp only [c_eval_meas, heB, heC, c_eval_useq, c_eval_skip]

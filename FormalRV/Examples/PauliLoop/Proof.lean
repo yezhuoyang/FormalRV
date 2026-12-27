@@ -58,7 +58,7 @@ theorem flip_fold_apply_ge : ∀ (N : Nat) (f : BasisFn) (w : Nat), N ≤ w →
   | succ M ih =>
       intro f w hw
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      simp only [update, if_neg (by omega : ¬ (w = M))]
+      simp only [update, ite_eq_right (by omega : ¬ (w = M))]
       exact ih f w (by omega)
 
 /-- **AND IT FLIPS EVERY WIRE BELOW `N`, EXACTLY ONCE.**  The `w = M` case is where
@@ -78,7 +78,7 @@ theorem flip_fold_apply_lt : ∀ (N : Nat) (f : BasisFn) (w : Nat), w < N →
         -- `subst` renames `M` to `w`; the last trip flips what the first `w` trips left, and
         --   they left it alone by `flip_fold_apply_ge` at `w ≤ w`.
         simp [update, flip_fold_apply_ge w f w (le_refl w)]
-      · simp only [update, if_neg hwM]
+      · simp only [update, ite_eq_right hwM]
         exact ih f w (by omega)
 
 
@@ -127,9 +127,9 @@ theorem loop_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim N : Nat)
     -- both sides agree wire by wire
     funext w
     by_cases hw : w < N
-    · rw [flip_fold_apply_lt N _ w hw, writeBits_range, writeBits_range, if_pos hw, if_pos hw,
+    · rw [flip_fold_apply_lt N _ w hw, writeBits_range, writeBits_range, ite_eq_left hw, ite_eq_left hw,
           testBit_xor_mask N j w hw]
     · rw [flip_fold_apply_ge N _ w (by omega), writeBits_range, writeBits_range,
-          if_neg hw, if_neg hw]
+          ite_eq_right hw, ite_eq_right hw]
 
 end FormalRV.Examples.PauliLoop

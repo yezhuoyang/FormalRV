@@ -130,7 +130,7 @@ theorem blkVec_cells (hdis : xw + wE ≤ R0 ∨ R0 + nE ≤ xw) (L : List (Nat �
   · rfl
   · intro p hp
     obtain ⟨h1, h2, h3⟩ := hL p hp
-    rw [h3, blkWord_bit, if_neg (by omega), if_pos ⟨h1, h2⟩, Nat.zero_testBit]
+    rw [h3, blkWord_bit, ite_eq_right (by omega), ite_eq_left ⟨h1, h2⟩, Nat.zero_testBit]
 
 /-- **The exponent wires end clear.**  After the loop of windows that avoid the readout's records
 and read the exponent wires as controls, from a branch with clear exponent wires and records, the

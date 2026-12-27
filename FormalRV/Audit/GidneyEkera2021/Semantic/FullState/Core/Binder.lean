@@ -72,7 +72,7 @@ theorem wordKet_reindex (dim : Nat) (P U : Nat → Nat) (β : Nat → ℂ)
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun z hz ↦ ?_)
   rw [Finset.sum_ite_eq (Finset.range (2 ^ dim)) (U z) (fun y ↦ β z • word dim (P y)),
-    if_pos (Finset.mem_range.mpr (hU z (Finset.mem_range.mp hz))),
+    ite_eq_left (Finset.mem_range.mpr (hU z (Finset.mem_range.mp hz))),
     hfix z (Finset.mem_range.mp hz)]
 
 /-- two word maps, each a function of the other, have the same fibres -/

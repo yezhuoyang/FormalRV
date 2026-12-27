@@ -396,17 +396,17 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
       brX v m₁ u q = if ∃ k < W, q = v "resBase" + 1 + 3 * k then false else u q := by
     by_cases hd : ∃ k < W, q = v "resBase" + 1 + 3 * k
     · obtain ⟨k, hk, rfl⟩ := hd
-      rw [if_pos ⟨k, hk, rfl⟩, brData u m₁ k hk]
-    · rw [if_neg hd]
+      rw [ite_eq_left ⟨k, hk, rfl⟩, brData u m₁ k hk]
+    · rw [ite_eq_right hd]
       push Not at hd
       exact brOff u m₁ q hd (fun k hk he ↦ hn ((inT q).mpr ⟨by omega, by omega⟩))
   have onT (u : Nat → Bool) (e : Nat) (hu : TailIn T v u e) (m₁ q : Nat) (hq : q ∈ tailRecs v) :
       brX v m₁ u q = if mr ≤ q ∧ q < mr + W then m₁.testBit (q - mr) else false := by
     obtain ⟨hq1, hq2⟩ := (inT q).mp hq
     by_cases hr : mr ≤ q ∧ q < mr + W
-    · rw [if_pos hr, show q = mr + (q - mr) by omega, brRec u m₁ _ (by omega)]
+    · rw [ite_eq_left hr, show q = mr + (q - mr) by omega, brRec u m₁ _ (by omega)]
       congr 1; omega
-    · rw [if_neg hr, brOff u m₁ q (fun k _ ↦ by omega) (fun k hk ↦ by omega)]
+    · rw [ite_eq_right hr, brOff u m₁ q (fun k _ ↦ by omega) (fun k hk ↦ by omega)]
       exact hu.recs q hq1 hq2
   have hcoll : ∀ m ∈ Finset.range (2 ^ W), c_eval (resetChain (v "dim") (tailRecs v))
       ((1 / 2 : ℂ) ^ W • outerOf (v "dim") (brX v m f) (brX v m g)) =

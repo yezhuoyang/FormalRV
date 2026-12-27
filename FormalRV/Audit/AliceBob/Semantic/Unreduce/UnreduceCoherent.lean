@@ -77,12 +77,12 @@ theorem valU_succ_testBit (D cl modulus x0 k : Nat) (hmd : modulus < 2 ^ cl) (j 
     exact hw
   rw [hval, Nat.add_comm, Nat.testBit_two_pow_mul_add _ (Nat.mod_lt _ (Nat.two_pow_pos k))]
   by_cases hj : j < k
-  · rw [if_pos hj, if_pos hj, Nat.testBit_mod_two_pow, decide_eq_true hj, Bool.true_and]
-  · rw [if_neg hj, if_neg hj]
+  · rw [ite_eq_left hj, ite_eq_left hj, Nat.testBit_mod_two_pow, decide_eq_true hj, Bool.true_and]
+  · rw [ite_eq_right hj, ite_eq_right hj]
     by_cases hj2 : j < k + (cl + 2)
-    · rw [if_pos hj2]
+    · rw [ite_eq_left hj2]
       exact (unloop2StepNat_testBit_mod cl cl modulus _ hthr _ (by omega)).symm
-    · rw [if_neg hj2, unloop2StepNat_testBit_high cl cl modulus _ hthr _ (by omega),
+    · rw [ite_eq_right hj2, unloop2StepNat_testBit_high cl cl modulus _ hthr _ (by omega),
         testBit_div_pow]
       congr 1
       omega
@@ -115,13 +115,13 @@ theorem labU_is_step (dim D cl modulus dlogBase cb k z x0 : Nat)
   have hcb : cb ≤ cbAt cl cb k := Nat.le_add_right _ _
   apply HoareLoop2Coherent.labS_of_facts dim (dlogBase + 3 * k) cl (cbAt cl cb k) _ _
     ⟨by omega, by omega⟩
-  · intro i hi; unfold labU HoareLoop2Coherent.labL; rw [if_pos (by omega), if_neg (by omega)]
+  · intro i hi; unfold labU HoareLoop2Coherent.labL; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
   · intro i hi; unfold labU HoareLoop2Coherent.labL
-    rw [if_pos (by omega), if_pos (by omega),
+    rw [ite_eq_left (by omega), ite_eq_left (by omega),
       show (dlogBase + 3 * k + (3 * i + 1) - dlogBase) / 3 = k + i by omega,
       Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and, testBit_div_pow]
-  · intro i hi; unfold labU HoareLoop2Coherent.labL; rw [if_pos (by omega), if_neg (by omega)]
-  · intro j hj; unfold labU HoareLoop2Coherent.labL; rw [if_neg (by omega), if_pos (by omega)]
+  · intro i hi; unfold labU HoareLoop2Coherent.labL; rw [ite_eq_left (by omega), ite_eq_right (by omega)]
+  · intro j hj; unfold labU HoareLoop2Coherent.labL; rw [ite_eq_right (by omega), ite_eq_left (by omega)]
   · intro q hq; exact labL_high dim D cl modulus dlogBase cb z _ h hz q hq
 
 /-- the step's output label at the window of trip `k` is the loop's label after `k+1` trips -/
@@ -157,23 +157,23 @@ theorem labSOut_is_next (dim D cl modulus dlogBase cb k z x0 : Nat)
         (cbAt cl cb k + (2 * cl - 1) ≤ q ∧ q < cb + (D - cl) * (D + cl - 2)) ∨
         (cb + (D - cl) * (D + cl - 2) ≤ q) by omega) with
       hc | hc | hc | hc | hc | hc | hc | hc | hc | hc | hc
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-      rw [hbit, if_pos (by omega)]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos]
-      rw [hbit, if_neg (by omega), if_pos (by omega)]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+      rw [hbit, ite_eq_left (by omega)]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left]
+      rw [hbit, ite_eq_right (by omega), ite_eq_left (by omega)]
       congr 1
       omega
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-      rw [hbit, if_neg (by omega), if_neg (by omega)]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-    · simp (disch := omega) only [if_pos, if_neg]
-  · rw [if_neg (by omega), if_neg (by omega), testBit_bitWord_high _ _ _ (by omega)]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+      rw [hbit, ite_eq_right (by omega), ite_eq_right (by omega)]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+    · simp (disch := omega) only [ite_eq_left, ite_eq_right]
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega), testBit_bitWord_high _ _ _ (by omega)]
     exact (labL_high dim D cl modulus dlogBase cb z _ h hz q (by omega)).symm
 
 /-! ## §4 The step's context at the window -/

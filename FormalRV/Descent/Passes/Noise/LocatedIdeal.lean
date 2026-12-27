@@ -118,12 +118,12 @@ theorem comOK_of_circOKB (ae : ArrEnv) : ∀ (c : Circ) (env : VarEnv) (off : Na
   | .ite p a b, env, off, C, hok, h => by
       cases hp : p.eval env ae with
       | true =>
-        simp only [circOKB, hp, if_true] at hok
-        simp only [Circ.toBaseCom, hp, if_true] at h
+        simp only [circOKB, hp, ite_true] at hok
+        simp only [Circ.toBaseCom, hp, ite_true] at h
         exact comOK_of_circOKB ae a env off C hok h
       | false =>
-        simp only [circOKB, hp, Bool.false_eq_true, if_false] at hok
-        simp only [Circ.toBaseCom, hp, Bool.false_eq_true, if_false] at h
+        simp only [circOKB, hp, Bool.false_eq_true, ite_false] at hok
+        simp only [Circ.toBaseCom, hp, Bool.false_eq_true, ite_false] at h
         exact comOK_of_circOKB ae b env off C hok h
   | .cifPar _ _ _ _ _, _, _, _, hok, _ => by simp [circOKB] at hok
   | .ctrl _ _, _, _, _, hok, _ => by simp [circOKB] at hok
@@ -156,13 +156,13 @@ theorem toBaseCom_some_of_circOKB (ae : ArrEnv) : ∀ (c : Circ) (env : VarEnv) 
   | .ite p a b, env, off, hok => by
       cases hp : p.eval env ae with
       | true =>
-        simp only [circOKB, hp, if_true] at hok
+        simp only [circOKB, hp, ite_true] at hok
         obtain ⟨A, hA⟩ := toBaseCom_some_of_circOKB ae a env off hok
-        exact ⟨A, by simp only [Circ.toBaseCom, hp, if_true, hA]⟩
+        exact ⟨A, by simp only [Circ.toBaseCom, hp, ite_true, hA]⟩
       | false =>
-        simp only [circOKB, hp, Bool.false_eq_true, if_false] at hok
+        simp only [circOKB, hp, Bool.false_eq_true, ite_false] at hok
         obtain ⟨B, hB⟩ := toBaseCom_some_of_circOKB ae b env off hok
-        exact ⟨B, by simp only [Circ.toBaseCom, hp, Bool.false_eq_true, if_false, hB]⟩
+        exact ⟨B, by simp only [Circ.toBaseCom, hp, Bool.false_eq_true, ite_false, hB]⟩
   | .cifPar _ _ _ _ _, _, _, hok => by simp [circOKB] at hok
   | .ctrl _ _, _, _, hok => by simp [circOKB] at hok
   | .embed _ _, _, _, hok => by simp [circOKB] at hok

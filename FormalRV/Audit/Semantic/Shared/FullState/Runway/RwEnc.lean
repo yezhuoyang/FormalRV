@@ -199,7 +199,7 @@ theorem rwPieces_extend {G cm P g t d k : Nat} (ht : t < 2 ^ (k * cm)) :
 
 theorem rwPiece_lt {G cm P g t q : Nat} (hq : q + 1 < P) :
     rwPieceN G cm P g t q < 2 ^ (G + cm) := by
-  unfold rwPieceN; rw [if_pos hq]
+  unfold rwPieceN; rw [ite_eq_left hq]
   have h1 : rwUpperN G cm P g t q % 2 ^ G < 2 ^ G := Nat.mod_lt _ (Nat.two_pow_pos _)
   have h2 : rwDigitN cm t q < 2 ^ cm := Nat.mod_lt _ (Nat.two_pow_pos _)
   have h3 : 2 ^ G * rwDigitN cm t q ≤ 2 ^ G * (2 ^ cm - 1) := Nat.mul_le_mul_left _ (by omega)
@@ -252,7 +252,7 @@ theorem rwPart_step {G cm P g t d k : Nat} (hk : k + 1 < P) (ht : t < 2 ^ (k * c
   unfold rwPartN
   rw [rwPiecesN, rwPieces_extend ht k le_rfl]
   unfold rwPieceN
-  rw [if_pos hk, rwUpper_extend ht le_rfl, rwDigitN_new ht hd]
+  rw [ite_eq_left hk, rwUpper_extend ht le_rfl, rwDigitN_new ht hd]
   rw [show (k + 1) * (G + cm) = k * (G + cm) + G + cm by ring, pow_add, pow_add]
   ring
 
@@ -265,7 +265,7 @@ theorem rwPart_top {G cm P g t : Nat} (hP : 0 < P) :
   obtain ⟨Q, rfl⟩ : ∃ Q, P = Q + 1 := ⟨P - 1, by omega⟩
   rw [Nat.add_sub_cancel, rwPiecesN]
   unfold rwPieceN
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
 
 end GERunway
 

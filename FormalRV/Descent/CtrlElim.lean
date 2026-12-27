@@ -156,7 +156,7 @@ theorem applyNat_ctrlAnc1 (c anc : Nat) : ∀ (g : Gate) (f : Nat → Bool),
       -- THE REUSE STEP: the shared ancilla is `0` again before `h` starts.
       have hanc' : (if f c then Gate.applyNat g f else f) anc = false := by
         by_cases hfc : f c
-        · simp only [hfc, if_true]; rw [applyNat_above g f anc hw.1]; exact hanc
+        · simp only [hfc, ite_true]; rw [applyNat_above g f anc hw.1]; exact hanc
         · simpa [hfc] using hanc
       rw [ihh _ hc hw.2 hav.2 hops.2 hanc', hfc']
       by_cases hfc : f c
@@ -391,12 +391,12 @@ theorem R_CtrlIte (anc cw : GExpr) (env : VarEnv) (pr : GPred) {x y x' y' : Circ
     rw [hx, hy]
   · show (if pr.eval env then Circ.toGate env x' else Circ.toGate env y') = _
     by_cases h : pr.eval env = true
-    · rw [if_pos h, ihx]
+    · rw [ite_eq_left h, ihx]
       show _ = ctrlAnc1 _ _ (if pr.eval env then _ else _)
-      rw [if_pos h]
-    · rw [if_neg h, ihy]
+      rw [ite_eq_left h]
+    · rw [ite_eq_right h, ihy]
       show _ = ctrlAnc1 _ _ (if pr.eval env then _ else _)
-      rw [if_neg h]
+      rw [ite_eq_right h]
 
 /-- `R_CtrlForRange` — THE RULE THE PER-TOFFOLI ANCILLA COUNTER COULD NOT STATE.  The
 control is pushed INTO the loop body and the SAME `anc` serves every iteration; with
@@ -775,42 +775,42 @@ theorem applyNat_above_toGate : ∀ (c : Circ) (env : VarEnv) (f : Nat → Bool)
   | X q =>
       intro env f i hle; simp only [Circ.toGate, width] at hle
       show setBit f (q.eval env) _ i = f i
-      simp only [setBit]; rw [if_neg (by omega)]
+      simp only [setBit]; rw [ite_eq_right (by omega)]
   | CX a b =>
       intro env f i hle; simp only [Circ.toGate, width, Nat.max_le] at hle
       show setBit f (b.eval env) _ i = f i
-      simp only [setBit]; rw [if_neg (by omega)]
+      simp only [setBit]; rw [ite_eq_right (by omega)]
   | CCX a b t =>
       intro env f i hle; simp only [Circ.toGate, width, Nat.max_le] at hle
       show setBit f (t.eval env) _ i = f i
-      simp only [setBit]; rw [if_neg (by omega)]
+      simp only [setBit]; rw [ite_eq_right (by omega)]
   | ctrl cw b ih =>
       intro env f i hle
       show (if f (cw.eval env) then Circ.applyNat env b f else f) i = f i
       by_cases hc : f (cw.eval env)
-      · rw [if_pos hc]; exact ih env f i hle
-      · rw [if_neg hc]
+      · rw [ite_eq_left hc]; exact ih env f i hle
+      · rw [ite_eq_right hc]
   | embed o b ih =>
       intro env f i hle
       show (if o.eval env ≤ i then
               Circ.applyNat env b (fun j => f (j + o.eval env)) (i - o.eval env) else f i) = f i
       by_cases hd : o.eval env ≤ i
-      · rw [if_pos hd, ih env _ (i - o.eval env) (width_gateShift_le _ _ i hle)]
+      · rw [ite_eq_left hd, ih env _ (i - o.eval env) (width_gateShift_le _ _ i hle)]
         congr 1; omega
-      · rw [if_neg hd]
+      · rw [ite_eq_right hd]
   | ite pr x y ihx ihy =>
       intro env f i hle
       show (if pr.eval env then Circ.applyNat env x f else Circ.applyNat env y f) i = f i
       by_cases hp : pr.eval env = true
-      · rw [if_pos hp]
+      · rw [ite_eq_left hp]
         refine ihx env f i ?_
         have : Circ.toGate env (.ite pr x y) = Circ.toGate env x := by
-          show (if pr.eval env then _ else _) = _; rw [if_pos hp]
+          show (if pr.eval env then _ else _) = _; rw [ite_eq_left hp]
         rwa [this] at hle
-      · rw [if_neg hp]
+      · rw [ite_eq_right hp]
         refine ihy env f i ?_
         have : Circ.toGate env (.ite pr x y) = Circ.toGate env y := by
-          show (if pr.eval env then _ else _) = _; rw [if_neg hp]
+          show (if pr.eval env then _ else _) = _; rw [ite_eq_right hp]
         rwa [this] at hle
   | seq x y ihx ihy =>
       intro env f i hle
@@ -956,13 +956,13 @@ theorem elimCtrl_id_of_ctrlFree (sup : Nat → GExpr) :
   | ctrl cw b _ => intro _ h; simp [Circ.ctrlFree] at h
   | cif c b _ => intro d h; rw [show Circ.elimCtrl sup d (.cif c b)
         = (if b.ctrlFree then some (Circ.cif c b) else none) from rfl,
-        if_pos (show b.ctrlFree = true from h)]
+        ite_eq_left (show b.ctrlFree = true from h)]
   | cifPar v n c q b _ => intro d h; rw [show Circ.elimCtrl sup d (.cifPar v n c q b)
         = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl,
-        if_pos (show b.ctrlFree = true from h)]
+        ite_eq_left (show b.ctrlFree = true from h)]
   | embed o b _ => intro d h; rw [show Circ.elimCtrl sup d (.embed o b)
         = (if b.ctrlFree then some (Circ.embed o b) else none) from rfl,
-        if_pos (show b.ctrlFree = true from h)]
+        ite_eq_left (show b.ctrlFree = true from h)]
   | seq x y ihx ihy =>
       intro d h; simp only [Circ.ctrlFree, Bool.and_eq_true] at h
       rw [elimCtrl_seq_eq, ihx d h.1, ihy d h.2]
@@ -1001,28 +1001,28 @@ theorem elimCtrl_ctrlFree (sup : Nat → GExpr) :
       intro d p h
       by_cases hb : b.ctrlFree = true
       · rw [show Circ.elimCtrl sup d (.cif c b) = (if b.ctrlFree then some (Circ.cif c b) else none)
-              from rfl, if_pos hb] at h
+              from rfl, ite_eq_left hb] at h
         cases Option.some.inj h; exact hb
       · rw [show Circ.elimCtrl sup d (.cif c b) = (if b.ctrlFree then some (Circ.cif c b) else none)
-              from rfl, if_neg hb] at h
+              from rfl, ite_eq_right hb] at h
         exact absurd h (by simp)
   | cifPar v n c q b _ =>
       intro d p h
       by_cases hb : b.ctrlFree = true
       · rw [show Circ.elimCtrl sup d (.cifPar v n c q b)
-              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, if_pos hb] at h
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, ite_eq_left hb] at h
         cases Option.some.inj h; exact hb
       · rw [show Circ.elimCtrl sup d (.cifPar v n c q b)
-              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, if_neg hb] at h
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, ite_eq_right hb] at h
         exact absurd h (by simp)
   | embed o b _ =>
       intro d p h
       by_cases hb : b.ctrlFree = true
       · rw [show Circ.elimCtrl sup d (.embed o b) = (if b.ctrlFree then some (Circ.embed o b) else none)
-              from rfl, if_pos hb] at h
+              from rfl, ite_eq_left hb] at h
         cases Option.some.inj h; exact hb
       · rw [show Circ.elimCtrl sup d (.embed o b) = (if b.ctrlFree then some (Circ.embed o b) else none)
-              from rfl, if_neg hb] at h
+              from rfl, ite_eq_right hb] at h
         exact absurd h (by simp)
   | ctrl cw b ih =>
       intro d p h
@@ -1214,8 +1214,8 @@ theorem R_Ite (anc : Nat) (env : VarEnv) (pr : GPred) {x y x' y' : Circ}
   show (if pr.eval env then Circ.applyNat env x' f else Circ.applyNat env y' f)
       = (if pr.eval env then Circ.applyNat env x f else Circ.applyNat env y f)
   by_cases hp : pr.eval env = true
-  · rw [if_pos hp, if_pos hp]; exact ihx f hf
-  · rw [if_neg hp, if_neg hp]; exact ihy f hf
+  · rw [ite_eq_left hp, ite_eq_left hp]; exact ihx f hf
+  · rw [ite_eq_right hp, ite_eq_right hp]; exact ihy f hf
 
 /-- `R_ForRange` — LOCAL OBLIGATION: the body is sound at every EXECUTED iteration's
 environment and fits below the scratch wire there.  The scratch wire is the SAME for all
@@ -1308,28 +1308,28 @@ theorem elimCtrl_applyNat (sup : Nat → GExpr) (anc : Nat) :
       intro p h env _
       by_cases hb : b.ctrlFree = true
       · rw [show Circ.elimCtrl sup 0 (.cif c b)
-              = (if b.ctrlFree then some (Circ.cif c b) else none) from rfl, if_pos hb] at h
+              = (if b.ctrlFree then some (Circ.cif c b) else none) from rfl, ite_eq_left hb] at h
         cases Option.some.inj h; exact R_Leaf anc env _
       · rw [show Circ.elimCtrl sup 0 (.cif c b)
-              = (if b.ctrlFree then some (Circ.cif c b) else none) from rfl, if_neg hb] at h
+              = (if b.ctrlFree then some (Circ.cif c b) else none) from rfl, ite_eq_right hb] at h
         exact absurd h (by simp)
   | cifPar v n c q b _ =>
       intro p h env _
       by_cases hb : b.ctrlFree = true
       · rw [show Circ.elimCtrl sup 0 (.cifPar v n c q b)
-              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, if_pos hb] at h
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, ite_eq_left hb] at h
         cases Option.some.inj h; exact R_Leaf anc env _
       · rw [show Circ.elimCtrl sup 0 (.cifPar v n c q b)
-              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, if_neg hb] at h
+              = (if b.ctrlFree then some (Circ.cifPar v n c q b) else none) from rfl, ite_eq_right hb] at h
         exact absurd h (by simp)
   | embed o b _ =>
       intro p h env _
       by_cases hb : b.ctrlFree = true
       · rw [show Circ.elimCtrl sup 0 (.embed o b)
-              = (if b.ctrlFree then some (Circ.embed o b) else none) from rfl, if_pos hb] at h
+              = (if b.ctrlFree then some (Circ.embed o b) else none) from rfl, ite_eq_left hb] at h
         cases Option.some.inj h; exact R_Leaf anc env _
       · rw [show Circ.elimCtrl sup 0 (.embed o b)
-              = (if b.ctrlFree then some (Circ.embed o b) else none) from rfl, if_neg hb] at h
+              = (if b.ctrlFree then some (Circ.embed o b) else none) from rfl, ite_eq_right hb] at h
         exact absurd h (by simp)
   | ctrl cw b _ =>
       intro p h env hOK
@@ -1460,7 +1460,7 @@ theorem elimCtrl_embed_eq_none (sup : Nat → GExpr) (d : Nat) (o : GExpr) (b : 
     (h : b.ctrlFree = false) : Circ.elimCtrl sup d (.embed o b) = none := by
   rw [show Circ.elimCtrl sup d (.embed o b)
         = (if b.ctrlFree then some (Circ.embed o b) else none) from rfl,
-     if_neg (by rw [h]; exact Bool.false_ne_true)]
+     ite_eq_right (by rw [h]; exact Bool.false_ne_true)]
 
 /-! ## §9. Axiom-cleanliness gates. -/
 

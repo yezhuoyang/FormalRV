@@ -184,11 +184,11 @@ theorem mpf_arg_lower (genv : GadgetEnv) (hdef : MpfDefines genv) (dim f : Nat) 
           Circ.ctrl (GExpr.lit (ppLow + i)) (Circ.Rz (GExpr.lit (ppHigh + j)) (GExpr.lit 0))
         else Circ.skip) := by
     by_cases hbit : Nat.testBit (tb (tOff + i)) j
-    · rw [if_pos hbit, if_pos hbit]
+    · rw [ite_eq_left hbit, ite_eq_left hbit]
       show Circ.ctrl (GExpr.lit (ppLow + (0 + i)))
           (Circ.Rz (GExpr.lit (ppHigh + (0 + j))) (GExpr.lit 0)) = _
       rw [Nat.zero_add, Nat.zero_add]
-    · rw [if_neg hbit, if_neg hbit]
+    · rw [ite_eq_right hbit, ite_eq_right hbit]
       rfl
   rw [hcell]
   exact toBaseCom_czCell dim _ (ppLow + i) (ppHigh + j) aenv venv

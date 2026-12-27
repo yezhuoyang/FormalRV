@@ -339,8 +339,8 @@ theorem eventProb_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S)
   have hh := holds_congr de S hde fuel pr hp.appL _ _ hr
   simp only [hb]
   by_cases hq : SProp'.holds de fuel { c1 with regs := fun k ↦ Nat.testBit v k } pr
-  · rw [if_pos hq, if_pos (hh.mp hq)]
-  · rw [if_neg hq, if_neg (fun h2 ↦ hq (hh.mpr h2))]
+  · rw [ite_eq_left hq, ite_eq_left (hh.mp hq)]
+  · rw [ite_eq_right hq, ite_eq_right (fun h2 ↦ hq (hh.mpr h2))]
 
 theorem outcomesHolds_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S)
     (fuel : Nat) (c1 c2 : Ctx) (h : CtxAgreeOff S c1 c2) (ρ : DensityMat dim) :

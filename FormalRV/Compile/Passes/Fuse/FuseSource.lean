@@ -147,7 +147,7 @@ theorem runBase_inject (ctx : VContext) (ops : List Operand) (words : List Word)
       some ⟨_, FormalRV.Compile.CanonicalPreparation.partition lw (dc + ctx.eval a)
         (FormalRV.Compile.PreparationExecution.arity .yState) hy⟩ := by
     unfold FormalRV.Compile.CanonicalPreparation.carrier
-    rw [dif_pos (show dc + ctx.eval a + FormalRV.Compile.PreparationExecution.arity .yState ≤ lw
+    rw [dite_eq_left (show dc + ctx.eval a + FormalRV.Compile.PreparationExecution.arity .yState ≤ lw
       from hy)]
   have hP1 : product lw (words ++ [(.z, dc + ctx.eval a)]) =
       product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.Z).toMatrix := by
@@ -160,7 +160,7 @@ theorem runBase_inject (ctx : VContext) (ops : List Operand) (words : List Word)
     fun h ↦ hab ⟨h.1.symm, h.2.symm⟩
   cases u <;>
   simp only [injectLeaves, List.cons_append, List.nil_append, runBase, vBase, hcar, hw1, hw2,
-    carrier_channel, if_true, if_false, Bool.false_eq_true, follow_single, sourceMeasurement,
+    carrier_channel, ite_true, ite_false, Bool.false_eq_true, follow_single, sourceMeasurement,
     sourcePlan, follow_ok_eq, hP1, hP2, condFrame_step ctx ops words hops] <;>
   simp only [frame_step ctx ops words hops, follow_single, collect_comp, ← collect_flatMap] <;>
   congr 1 <;>
@@ -239,7 +239,7 @@ theorem injOut_records (P : Density lw) (y : Fin lw)
     (injOut P y W ra rb u s x z).records reg i = s.records reg i := by
   obtain ⟨ha, hb⟩ := h
   simp only [injOut, State.write]
-  rw [if_neg (fun h' ↦ hb (Prod.ext h'.2 h'.1)), if_neg (fun h' ↦ ha (Prod.ext h'.2 h'.1))]
+  rw [ite_eq_right (fun h' ↦ hb (Prod.ext h'.2 h'.1)), ite_eq_right (fun h' ↦ ha (Prod.ext h'.2 h'.1))]
 
 theorem mem_quad {α : Type*} (F : Bool → Bool → α) (a : α) :
     a ∈ ([false, true].flatMap fun x ↦ [false, true].map fun z ↦ F x z) ↔ ∃ x z, F x z = a := by
@@ -865,7 +865,7 @@ theorem hadBranches_view (xFirst : Bool) {y y₀ y₁ y₂ : Fin lw}
   have hkeep : (ω.killSrcs [y₀, y₁, y₂]).src y = some y := by
     rw [Wiring.killSrcs_src, hωy]
     simp only
-    rw [if_neg]
+    rw [ite_eq_right]
     intro hm
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
     rcases hm with h | h | h <;> exact hy _ (by simp [h]) h

@@ -110,7 +110,7 @@ theorem denote_cczRots {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r 
       tPhase7 • ccz3 (zW q) (zW r) (zW s) := by
   have h8 : Real.pi / 2 ^ 3 = Real.pi / 8 := by norm_num
   simp only [RotN.denoteSeq, RotN.denote, FormalRV.Descent.AngleDepth.RotN.theta, FormalRV.Descent.AngleDepth.RAngleN.val, h8, Bool.false_eq_true,
-    if_false, if_true, axis_z1, axis_zz hqr, axis_zz hqs, axis_zz hrs, axis_zzz hqr hqs hrs,
+    ite_false, ite_true, axis_z1, axis_zz hqr, axis_zz hqs, axis_zz hrs, axis_zzz hqr hqs hrs,
     rotOf_eighth, rotOf_neg_eighth, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
   rw [← tRots_ccz (zW_tri hqr hqs hrs)]
   simp only [Matrix.mul_assoc]

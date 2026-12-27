@@ -34,7 +34,7 @@ theorem portTarget_map (I : Interp) (fams : List String) (ports : List DPEntry) 
   | .data f :: ops => by
       simp only [portTargetM, rtarget]
       by_cases h : f.lfam ∈ fams
-      · simp only [h, if_true, portTarget_map I fams ports ops]
+      · simp only [h, ite_true, portTarget_map I fams ports ops]
         cases rtarget fams ports ops <;> simp [toTarget, toFactor]
       · simp [h]
   | .port e kind :: ops => by
@@ -77,12 +77,12 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
         have htarget : portTargetM fams (Δ.ports.map (toPEntry I)) ops = some (toTarget I rops) := by
           rw [portTarget_map, hops]; rfl
         by_cases hm : dst.reg ∈ Δ.mirror
-        · simp only [hm, decide_true, if_true]
+        · simp only [hm, decide_true, ite_true]
           have h := Lays.measureStore (fams := fams) (ck := ck) (sums := sums) (C := C)
             (F := F) (Γ := toLState I Γ Δ) width reserve htarget hfree hdst hwidth hreserve hm
           convert h using 1
           simp [toLState, toEntry, bandOf, hleaf]
-        · simp only [hm, decide_false, Bool.false_eq_true, if_false]
+        · simp only [hm, decide_false, Bool.false_eq_true, ite_false]
           have h := Lays.measure (fams := fams) (ck := ck) (sums := sums) (C := C)
             (F := F) (Γ := toLState I Γ Δ) width reserve htarget hfree hdst hwidth hreserve hm
           convert h using 1
@@ -95,12 +95,12 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
             some [toFactor I (.port p kind)] := by
           rw [portTarget_map, hops]; rfl
         by_cases hm : dst.reg ∈ Δ.mirror
-        · simp only [hm, decide_true, if_true]
+        · simp only [hm, decide_true, ite_true]
           have h := Lays.readoutStore (fams := fams) (π := πm) (ck := ck) (sums := sums)
             (C := C) (F := F) (Γ := toLState I Γ Δ) htarget hfree hdst hw hw0 hm
           convert h using 1
           simp [toLState, toEntry, toPEntry, bandOf, hleaf, LState.afterReadout]
-        · simp only [hm, decide_false, Bool.false_eq_true, if_false]
+        · simp only [hm, decide_false, Bool.false_eq_true, ite_false]
           have h := Lays.readout (fams := fams) (π := πm) (ck := ck) (sums := sums)
             (C := C) (F := F) (Γ := toLState I Γ Δ) htarget hfree hdst hw hw0 hm
           convert h using 1

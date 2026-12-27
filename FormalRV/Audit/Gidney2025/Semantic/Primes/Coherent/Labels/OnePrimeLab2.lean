@@ -31,7 +31,7 @@ theorem one_rail (k : Nat) (hk : k < v "D" + 2) :
   have hn : v "dlogBase" + 1 + 3 * k ∉ W := fun hm ↦
     hW _ hm (Or.inl ⟨by omega, by omega⟩)
   unfold oneLab
-  rw [if_neg hn, if_neg (by omega), if_pos ⟨by omega, by omega⟩, if_pos (by omega)]
+  rw [ite_eq_right hn, ite_eq_right (by omega), ite_eq_left ⟨by omega, by omega⟩, ite_eq_left (by omega)]
   congr 1
   omega
 
@@ -47,9 +47,9 @@ theorem l2_in_region (d' : Nat) (q : Nat) (hq : Reg2 (v "D") (v "cl") (v "dlogBa
   have hc := hc1
   unfold Reg2 at hq
   unfold HoareLoop2Coherent.labL oneLab
-  simp only [hn, if_false]
+  simp only [hn, ite_false]
   unfold l2W at hcb
-  rcases hq with hq | hq <;> simp (disch := omega) only [if_pos, if_neg]
+  rcases hq with hq | hq <;> simp (disch := omega) only [ite_eq_left, ite_eq_right]
 
 omit h hW hc1 hc2 in
 /-- the master label off the dlog register does not read the dlog word -/

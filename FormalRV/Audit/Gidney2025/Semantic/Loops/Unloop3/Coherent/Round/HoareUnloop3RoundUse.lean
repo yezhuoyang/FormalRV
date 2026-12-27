@@ -145,7 +145,7 @@ theorem rowA_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     rw [Finset.sum_eq_single w]
     · simp
     · intro q' hq' hne
-      rw [Pi.single_apply, if_neg (fun he ↦ hne (hEnc_injective v q' w hq' hw he)), zero_smul]
+      rw [Pi.single_apply, ite_eq_right (fun he ↦ hne (hEnc_injective v q' w hq' hw he)), zero_smul]
     · intro hn; exact absurd hw hn
   rw [vInA_apply, vInA_apply, vOutA_apply, vOutA_apply,
     single p hp (fun p' ↦ hLab v p'.1 p'.2.1 p'.2.2 0),
@@ -279,7 +279,7 @@ theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     rw [Finset.sum_eq_single w]
     · simp
     · intro q' hq' hne
-      rw [Pi.single_apply, if_neg (fun he ↦ hne (hbEnc_injective v q' w hq' hw he)), zero_smul]
+      rw [Pi.single_apply, ite_eq_right (fun he ↦ hne (hbEnc_injective v q' w hq' hw he)), zero_smul]
     · intro hn; exact absurd hw hn
   simp only [vInB, vOutB, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
     LinearMap.proj_apply] at hc
@@ -310,7 +310,7 @@ theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   have hBA := HoareVentFull.blockAt F cc v hvc h
   have hin := HoareVentFull.family_density F cc v hvc h false
   have hout := HoareVentFull.family_density F cc v hvc h true
-  simp only [Bool.false_eq_true, if_false, if_true] at hin hout
+  simp only [Bool.false_eq_true, ite_false, ite_true] at hin hout
   have hvec1 : vInV v g = ∑ z ∈ Finset.range (2 ^ v "dim"),
       HoareVent.coef cc v false z • f_to_vec (v "dim") (lab v z) := by
     simp only [vInV, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
@@ -366,7 +366,7 @@ theorem rowV_members (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     rw [Finset.sum_eq_single w]
     · simp
     · intro q _ hne
-      rw [Pi.single_apply, if_neg hne, zero_smul]
+      rw [Pi.single_apply, ite_eq_right hne, zero_smul]
     · intro hn; exact absurd (Finset.mem_range.mpr hw) hn
   simp only [vInV, vOutV, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
     LinearMap.proj_apply] at hc

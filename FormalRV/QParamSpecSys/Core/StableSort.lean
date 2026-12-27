@@ -21,7 +21,7 @@ private theorem insert_at {α : Type} (r : α → α → Prop) [DecidableRel r] 
     | nil => rfl
     | cons b rest => simp [after b (by simp)]
   | cons b rest ih =>
-    simp only [List.cons_append, List.orderedInsert, if_neg (before b (by simp))]
+    simp only [List.cons_append, List.orderedInsert, ite_eq_right (before b (by simp))]
     rw [ih (fun c h ↦ before c (by simp [h]))]
 
 /-- Stable merge sort equals stable insertion sort even when different items have equal keys. -/

@@ -43,7 +43,7 @@ theorem qPhase_norm : qPhase * star qPhase = 1 := by
 theorem rotOf_quarter (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     rotOf (Real.pi / 4) P = qPhase • injQ P false := by
   rw [rotOf_eig, Real.cos_pi_div_four, Real.sin_pi_div_four]
-  simp only [injQ, injPhase, Bool.false_eq_true, if_false, qPhase, smul_add, smul_smul]
+  simp only [injQ, injPhase, Bool.false_eq_true, ite_false, qPhase, smul_add, smul_smul]
   congr 1
   · congr 1; push_cast; ring
   · congr 1; push_cast; ring_nf; rw [Complex.I_sq]; ring
@@ -82,7 +82,7 @@ theorem denote_ccxWindow {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : 
   have h2 : Real.pi / 2 ^ 1 = Real.pi / 2 := by norm_num
   rw [RotN.denoteSeq_append, RotN.denoteSeq_append, denote_cczRots hqr hqs hrs]
   simp only [RotN.denoteSeq, RotN.denote, FormalRV.Descent.AngleDepth.RotN.theta,
-    FormalRV.Descent.AngleDepth.RAngleN.val, h4, h2, Bool.false_eq_true, if_false,
+    FormalRV.Descent.AngleDepth.RAngleN.val, h4, h2, Bool.false_eq_true, ite_false,
     axis_z1, axis_x1, rotOf_quarter, Matrix.one_mul]
   rw [rotOf_half]
   have key := quarter_ccz hqr hqs hrs

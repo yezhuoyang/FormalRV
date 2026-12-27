@@ -271,7 +271,7 @@ theorem extremes_sound {v : String} {lo hi : IdxExpr} (hlo : lo.eval σ aenv ≤
             refine ⟨Nat.zero_le _, ?_⟩
             simp only [NExpr.eval, eval_modHigh]
             have hb0 : b.eval σ aenv = 0 := by omega
-            simp only [hb0, if_true, Nat.mod_zero]
+            simp only [hb0, ite_true, Nat.mod_zero]
             exact h2
         · obtain ⟨⟨la, ha⟩, hA, hr⟩ := Option.map_eq_some_iff.mp hx
           simp only [Prod.mk.injEq] at hr

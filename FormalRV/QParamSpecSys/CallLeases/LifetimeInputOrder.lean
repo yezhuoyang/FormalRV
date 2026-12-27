@@ -76,7 +76,7 @@ theorem run_permuted {timing : SysParams} {env : String → Nat} {ops : List Sys
       obtain ⟨middle, first, tail⟩ := Option.bind_eq_some_iff.mp accepted
       have valid := same.valid (step_valid first)
       have step : Lifetimes.step timing env actual op =
-          some (advance timing env actual op) := by simp only [Lifetimes.step, valid, if_true]
+          some (advance timing env actual op) := by simp only [Lifetimes.step, valid, ite_true]
       have next := same.advance timing env op
       rw [← step_eq_advance first] at next
       obtain ⟨result, ran, related⟩ := ih tail next

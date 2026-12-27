@@ -297,14 +297,14 @@ theorem mppCount_word (W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (z r : Nat)
       parN W kL kH pl ph tv tb r z := by
   have hrec : ∀ k, k < W → (setRegN z cb W r).testBit (cb + k) = r.testBit k := by
     intro k hk
-    rw [testBit_setRegN, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+    rw [testBit_setRegN, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
   have hlo : ∀ i, i < 2 ^ kL → (setRegN z cb W r).testBit (pl + i) = z.testBit (pl + i) := by
     intro i hi
     have := Nat.two_pow_pos kH
-    rw [testBit_setRegN, if_neg (by omega)]
+    rw [testBit_setRegN, ite_eq_right (by omega)]
   have hhi : ∀ j, j < 2 ^ kH → (setRegN z cb W r).testBit (ph + j) = z.testBit (ph + j) := by
     intro j hj
-    rw [testBit_setRegN, if_neg (by omega)]
+    rw [testBit_setRegN, ite_eq_right (by omega)]
   unfold mppCount
   rw [parN, ← finset_range_sum_eq_list]
   calc (∑ i ∈ Finset.range (2 ^ kL), ∑ j ∈ Finset.range (2 ^ kH), ∑ k ∈ Finset.range W,
@@ -473,7 +473,7 @@ theorem mpp_pairAction (dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (r : N
   intro z z' _ _
   have hrec : ∀ x k, k < W → (setRegN x cb W r).testBit (cb + k) = r.testBit k := by
     intro x k hk
-    rw [testBit_setRegN, if_pos ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
+    rw [testBit_setRegN, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
   rw [word_outer, mpp_pair dim _ pl ph cb W _ _ hlh hhc hcd _ _
       (fun k hk ↦ by rw [hrec z k hk, hrec z' k hk]),
     mppCount_word W kL kH pl ph tv cb tb z r hlh hhc,

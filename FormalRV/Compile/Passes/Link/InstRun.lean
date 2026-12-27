@@ -255,10 +255,10 @@ theorem inst_run {leaf : LeafAlgebra α} {genv : PPMGadgetEnv} (hleaf : LeafGrou
       rw [hev]
       split at h
       · rename_i hc
-        simp only [if_pos hc]
+        simp only [ite_eq_left hc]
         exact ih env a L hp.1 h fuel (by omega) place
       · rename_i hc
-        simp only [if_neg hc]
+        simp only [ite_eq_right hc]
         exact ih env b L hp.2 h fuel (by omega) place
     | forRange v lo hi b =>
       simp only [shiftClean] at hp
@@ -305,7 +305,7 @@ theorem inst_run {leaf : LeafAlgebra α} {genv : PPMGadgetEnv} (hleaf : LeafGrou
           | none => _
           | some g => _) = _
         rw [hg]
-        exact if_pos hlen
+        exact ite_eq_left hlen
       rw [hev]
       have hpl := called_place ⟨env, ae, place⟩ (m := m) (sh := sh) hp hs
       have h1 := ih _ g.body x hbody hx fuel (by omega)

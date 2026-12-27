@@ -49,29 +49,29 @@ theorem bandReadsProb_eq_fibre_sum {ι : Type} (dim : Nat) (ws : List Nat) (v : 
     apply Finset.sum_congr rfl
     intro a ha
     by_cases hva : read a = v
-    · rw [if_pos hva]
+    · rw [ite_eq_left hva]
       apply Finset.sum_congr rfl
       intro b hb
       by_cases hvb : read b = v
-      · rw [if_pos hvb]
+      · rw [ite_eq_left hvb]
         by_cases hl : label a = label b
         · have hsel : (∀ p ∈ ws.zipIdx, basis a p.1 = Nat.testBit v p.2) ∧
               funbool_to_nat dim (basis a) = funbool_to_nat dim (basis b) :=
             ⟨(hread a ha).mpr hva, (hcollision a ha b hb).mpr ⟨hva.trans hvb.symm, hl⟩⟩
-          rw [if_pos hsel, if_pos hl, mul_one]
+          rw [ite_eq_left hsel, ite_eq_left hl, mul_one]
         · have hsel : ¬ ((∀ p ∈ ws.zipIdx, basis a p.1 = Nat.testBit v p.2) ∧
               funbool_to_nat dim (basis a) = funbool_to_nat dim (basis b)) :=
             fun h ↦ hl ((hcollision a ha b hb).mp h.2).2
-          rw [if_neg hsel, if_neg hl, mul_zero]
+          rw [ite_eq_right hsel, ite_eq_right hl, mul_zero]
       · have hsel : ¬ ((∀ p ∈ ws.zipIdx, basis a p.1 = Nat.testBit v p.2) ∧
             funbool_to_nat dim (basis a) = funbool_to_nat dim (basis b)) := by
           intro h
           exact hvb (((hcollision a ha b hb).mp h.2).1.symm.trans hva)
-        rw [if_neg hsel, if_neg hvb]
-    · rw [if_neg hva]
+        rw [ite_eq_right hsel, ite_eq_right hvb]
+    · rw [ite_eq_right hva]
       apply Finset.sum_eq_zero
       intro b _
-      exact if_neg (fun h ↦ hva ((hread a ha).mp h.1))
+      exact ite_eq_right (fun h ↦ hva ((hread a ha).mp h.1))
   rw [hgram]
   exact gram_eq_fibre_normSq T α label r id
     (fun a ha ↦ ⟨⟨label a, hlabel a (Finset.mem_filter.mp ha).1⟩, rfl⟩)

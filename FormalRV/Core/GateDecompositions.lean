@@ -531,8 +531,8 @@ theorem pure_flip_ne (dim w : Nat) (hw : w < dim) :
   have h2 : BaseUCom.proj w dim false
       * (f_to_vec dim (update (fun _ => false) w true)
           * (f_to_vec dim (update (fun _ => false) w true))ᴴ) = 0 := by
-    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, hw1, if_pos rfl, Matrix.zero_mul]
-  rw [h, ← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, if_neg (by simp)] at h2
+    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, hw1, ite_eq_left rfl, Matrix.zero_mul]
+  rw [h, ← Matrix.mul_assoc, proj_false_on_f_to_vec dim w hw, ite_eq_right (by simp)] at h2
   have h1 := pure_diag_one dim (fun _ => false) (funbool_to_nat_lt dim _)
   rw [h2] at h1
   simp at h1
@@ -544,10 +544,10 @@ theorem proj_true_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     proj n dim true * f_to_vec dim f = if f n then f_to_vec dim f else 0 := by
   show pad_u dim n proj1 * f_to_vec dim f = _
   by_cases hfn : f n
-  · rw [if_pos hfn]
-    exact pad_u_proj1_on_f_to_vec dim n h f |>.trans (by rw [if_pos hfn])
-  · rw [if_neg hfn]
-    exact pad_u_proj1_on_f_to_vec dim n h f |>.trans (by rw [if_neg hfn])
+  · rw [ite_eq_left hfn]
+    exact pad_u_proj1_on_f_to_vec dim n h f |>.trans (by rw [ite_eq_left hfn])
+  · rw [ite_eq_right hfn]
+    exact pad_u_proj1_on_f_to_vec dim n h f |>.trans (by rw [ite_eq_right hfn])
 
 open BaseUCom in
 /-- `proj q dim b * f_to_vec dim f = f_to_vec dim f` when `f q = b`.
@@ -593,9 +593,9 @@ theorem f_to_vec_proj (dim n : Nat) (h : n < dim) (b : Bool) (f : Nat → Bool) 
     proj n dim b * f_to_vec dim f
       = (if f n = b then (1 : ℂ) else 0) • f_to_vec dim f := by
   by_cases hfn : f n = b
-  · rw [if_pos hfn, one_smul]
+  · rw [ite_eq_left hfn, one_smul]
     exact f_to_vec_proj_eq dim n h b f hfn
-  · rw [if_neg hfn, zero_smul]
+  · rw [ite_eq_right hfn, zero_smul]
     exact f_to_vec_proj_neq dim n h b f hfn
 
 open BaseUCom in

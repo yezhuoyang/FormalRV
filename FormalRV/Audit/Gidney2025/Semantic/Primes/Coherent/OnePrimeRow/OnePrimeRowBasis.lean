@@ -27,36 +27,36 @@ open HoarePrimeRecordWidth (width_app_value)
 /-! ### One band at one wire: skipped, or hit -/
 
 theorem wb_skip1 (a n x : Nat) (f : Nat → Bool) (q : Nat) (h : ¬ (a ≤ q ∧ q < a + n)) :
-    writeBits (strideWires a 1 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, if_neg h]
+    writeBits (strideWires a 1 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, ite_eq_right h]
 theorem wb_hit1 (a n x : Nat) (f : Nat → Bool) (q : Nat) (h : a ≤ q ∧ q < a + n) :
-    writeBits (strideWires a 1 n) x f q = x.testBit (q - a) := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, if_pos h]
+    writeBits (strideWires a 1 n) x f q = x.testBit (q - a) := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, ite_eq_left h]
 theorem wb_skip3 (a n x : Nat) (f : Nat → Bool) (q : Nat)
     (h : ¬ (a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0)) :
-    writeBits (strideWires a 3 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, if_neg h]
+    writeBits (strideWires a 3 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, ite_eq_right h]
 theorem wb_hit3 (a n x : Nat) (f : Nat → Bool) (q : Nat)
     (h : a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0) :
     writeBits (strideWires a 3 n) x f q = x.testBit ((q - a) / 3) := by
-  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, if_pos h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, ite_eq_left h]
 theorem cl_skip1 (a n : Nat) (g : Nat → Bool) (q : Nat) (h : ¬ (a ≤ q ∧ q < a + n)) :
     (strideWires a 1 n).foldl (fun g w ↦ setAt g w false) g q = g q := by
-  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, if_neg h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, ite_eq_right h]
 theorem cl_hit1 (a n : Nat) (g : Nat → Bool) (q : Nat) (h : a ≤ q ∧ q < a + n) :
     (strideWires a 1 n).foldl (fun g w ↦ setAt g w false) g q = false := by
-  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, if_pos h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1, ite_eq_left h]
 theorem cl_skip3 (a n : Nat) (g : Nat → Bool) (q : Nat)
     (h : ¬ (a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0)) :
     (strideWires a 3 n).foldl (fun g w ↦ setAt g w false) g q = g q := by
-  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, if_neg h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, ite_eq_right h]
 theorem cl_hit3 (a n : Nat) (g : Nat → Bool) (q : Nat)
     (h : a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0) :
     (strideWires a 3 n).foldl (fun g w ↦ setAt g w false) g q = false := by
-  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, if_pos h]
+  rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, ite_eq_left h]
 
 /-- one wire's branch: skip every band above the one it sits in, read that band, decide the
 label's tests, then compare the two bits -/
 macro "cl_branch " hh:term "," q:term : tactic => `(tactic| (
   simp (disch := omega) only [wb_skip1, wb_hit1, wb_skip3, wb_hit3, cl_skip1, cl_hit1, cl_skip3,
-    cl_hit3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, if_pos, if_neg] <;>
+    cl_hit3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, ite_eq_left, ite_eq_right] <;>
   first | rfl | (congr 1; omega) | exact ($hh $q (by omega)).symm | exact $hh $q (by omega)))
 
 theorem mod3 (n : Nat) : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
@@ -76,7 +76,7 @@ theorem mctx_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
 theorem mval_ne (v : String → Nat) (x : Nat × Nat × Nat) (s : String) (h : s ∉ ["z", "y", "a"]) :
     mval v x s = v s := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
-  simp only [mval, Symbolic.Env.update, if_neg h.1, if_neg h.2.1, if_neg h.2.2]
+  simp only [mval, Symbolic.Env.update, ite_eq_right h.1, ite_eq_right h.2.1, ite_eq_right h.2.2]
 
 theorem pW_mval (v : String → Nat) (x : Nat × Nat × Nat) : pW (mval v x) = pW v := rfl
 
@@ -204,7 +204,7 @@ theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^
   simp only [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18,
     w19, w20, w21, vz, vy, va, vd, vs _ _ eM', vs _ _ e3D', vs _ _ e3f2',
     vs _ _ (vr "top" (by decide)), vs _ _ ecw, vs _ _ (vr "recTop" (by decide))]
-  simp only [oneLab, List.not_mem_nil, if_false, Nat.zero_testBit, ite_self, ↓reduceIte]
+  simp only [oneLab, List.not_mem_nil, ite_false, Nat.zero_testBit, ite_self, ↓reduceIte]
   rcases Nat.lt_or_ge q (v "expBase") with h | h
   · cl_branch hhigh, q
   rcases Nat.lt_or_ge q (v "expBase" + v "m") with h | h

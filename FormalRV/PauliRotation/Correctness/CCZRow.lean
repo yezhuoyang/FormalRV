@@ -42,16 +42,16 @@ theorem axisMat_cons_split (n : Nat) (f : PFactor) (P : PauliProduct)
     · right
       exact hf ▸ kindFn_eq_I_of_lt_lbound (sorted_cons_lbound hs) (by omega)
     · left
-      rw [kindFn_single, if_neg hf])]
+      rw [kindFn_single, ite_eq_right hf])]
   congr 1
   funext i
   rw [mulP, kindFn_single]
   by_cases hf : f.qubit = i
   · have hb : (f.qubit == i) = true := by simpa using hf
-    rw [if_pos hf, if_neg (pkindToBQ_ne_I _)]
+    rw [ite_eq_left hf, ite_eq_right (pkindToBQ_ne_I _)]
     simp [kindFn, List.find?_cons_of_pos, hb]
   · have hb : (f.qubit == i) = false := by simpa using hf
-    rw [if_neg hf, if_pos rfl]
+    rw [ite_eq_right hf, ite_eq_left rfl]
     simp [kindFn, List.find?_cons_of_neg, hb]
 
 /-- The single-`Z` sign at a wire. -/
@@ -122,8 +122,8 @@ theorem ccz_rots_denote (n x y z : Nat) (hxy : x < y) (hyz : y < z)
         * Rot.denote n ⟨false, .piEighth, [⟨y, .z⟩]⟩)
         * Rot.denote n ⟨false, .piEighth, [⟨x, .z⟩]⟩ = _
   rw [Matrix.one_mul]
-  simp only [Rot.denote, Rot.theta, RAngle.val, Bool.false_eq_true, if_false,
-    if_true]
+  simp only [Rot.denote, Rot.theta, RAngle.val, Bool.false_eq_true, ite_false,
+    ite_true]
   rw [axisMat_single_z_diag n x hx, axisMat_single_z_diag n y hy,
       axisMat_single_z_diag n z hz, axisMat_zz_diag n x y hxy hy,
       axisMat_zz_diag n x z (by omega) hz, axisMat_zz_diag n y z hyz hz,
@@ -157,7 +157,7 @@ theorem ccz_rots_denote (n x y z : Nat) (hxy : x < y) (hyz : y < z)
     by_cases by' : (m : Nat).testBit y <;>
       by_cases bz : (m : Nat).testBit z <;>
         simp only [bx, by', bz, Bool.false_eq_true, Bool.and_true,
-          Bool.and_false, if_true, reduceIte, mul_one,
+          Bool.and_false, ite_true, reduceIte, mul_one,
           Complex.ofReal_neg, neg_mul, sub_neg_eq_add,
           mul_neg, neg_neg] <;>
         simp only [hA, hB, phaseC_add] <;>

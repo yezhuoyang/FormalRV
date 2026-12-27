@@ -121,8 +121,8 @@ theorem maskCom_conj (dim s n : Nat) : ConjBy (maskCom dim s n) (maskMat dim s n
     (fun k => by
       unfold maskCell maskCellMat
       by_cases hb : Nat.testBit s k
-      · rw [if_pos hb, if_pos hb]; exact conjBy_cskip
-      · rw [if_neg hb, if_neg hb]; exact conjBy_embedU _)
+      · rw [ite_eq_left hb, ite_eq_left hb]; exact conjBy_cskip
+      · rw [ite_eq_right hb, ite_eq_right hb]; exact conjBy_embedU _)
     (List.range n) _ _ conjBy_cskip
 
 /-- the `X` companion of §M3's `permAct_ccx`.  RAIL MATERIAL, like the rest of §M2–§M3. -/
@@ -141,14 +141,14 @@ theorem maskMat_perm (dim s n : Nat) (hn : n ≤ dim) :
       have hk' := List.mem_range.mp hk
       unfold maskCellMat maskAct
       by_cases hb : Nat.testBit s k
-      · rw [if_pos hb]
+      · rw [ite_eq_left hb]
         intro g
         rw [Matrix.one_mul]
-        simp only [if_pos hb]
-      · rw [if_neg hb]
+        simp only [ite_eq_left hb]
+      · rw [ite_eq_right hb]
         intro g
         rw [permAct_x k (by omega) g]
-        simp only [if_neg hb]) 1 id permAct_one
+        simp only [ite_eq_right hb]) 1 id permAct_one
   intro g
   exact h g
 
@@ -169,8 +169,8 @@ theorem maskAct_off (s k : Nat) (g : BasisFn) (w : Nat) (h : w ≠ k) :
     maskAct s k g w = g w := by
   unfold maskAct
   by_cases hb : Nat.testBit s k
-  · rw [if_pos hb]
-  · rw [if_neg hb, xA_off _ _ _ h]
+  · rw [ite_eq_left hb]
+  · rw [ite_eq_right hb, xA_off _ _ _ h]
 
 theorem maskFold_off (s : Nat) (g : BasisFn) (w : Nat) :
     ∀ n, w ∉ List.range n → maskFold s n g w = g w := by
@@ -201,9 +201,9 @@ theorem maskFold_at (s : Nat) (g : BasisFn) :
       · subst hip
         unfold maskAct
         by_cases hb : Nat.testBit s i
-        · rw [if_pos hb, maskFold_ge s g i i (le_refl _), hb]
+        · rw [ite_eq_left hb, maskFold_ge s g i i (le_refl _), hb]
           cases g i <;> rfl
-        · rw [if_neg hb, xA_at, maskFold_ge s g i i (le_refl _)]
+        · rw [ite_eq_right hb, xA_at, maskFold_ge s g i i (le_refl _)]
           simp only [Bool.not_eq_true] at hb
           rw [hb]
           cases g i <;> rfl
@@ -376,8 +376,8 @@ theorem mczMat_sign_bits (dim m0 anc : Nat) (hanc : m0+3 ≤ anc) (hdim : anc+(m
     · intro h
       exact ⟨fun i hi => (hb.mp h) i (by omega), (hb.mp h) (m0+2) (by omega)⟩
   by_cases hbv : b = true
-  · rw [if_pos (hiff.mpr hbv), if_pos hbv]
-  · rw [if_neg (fun hc => hbv (hiff.mp hc)), if_neg hbv]
+  · rw [ite_eq_left (hiff.mpr hbv), ite_eq_left hbv]
+  · rw [ite_eq_right (fun hc => hbv (hiff.mp hc)), ite_eq_right hbv]
 
 /-- the `n = 2` arm's kernel: the bare `CZ(0,1)`, in the SAME shape. -/
 theorem czMat_sign_bits (dim : Nat) (h0 : 0 < dim) (h1 : 1 < dim)
@@ -395,8 +395,8 @@ theorem czMat_sign_bits (dim : Nat) (h0 : 0 < dim) (h1 : 1 < dim)
       · exact hbb
     · intro h; exact ⟨(hb.mp h) 0 (by omega), (hb.mp h) 1 (by omega)⟩
   by_cases hbv : b = true
-  · rw [if_pos (hiff.mpr hbv), if_pos hbv]
-  · rw [if_neg (fun hc => hbv (hiff.mp hc)), if_neg hbv]
+  · rw [ite_eq_left (hiff.mpr hbv), ite_eq_left hbv]
+  · rw [ite_eq_right (fun hc => hbv (hiff.mp hc)), ite_eq_right hbv]
 
 /-! ## §O6 `grvMark`, as a value -/
 
@@ -422,8 +422,8 @@ theorem gr_grvMark_value (F : Nat) (c : Ctx) (sv j : Nat)
         valN_var grDefs F c2 "x" j hc2x, valN_var grDefs F c2 "s" sv hc2s]
     refine valN_iteCmp_eq grDefs F _ _ _ _ _ j sv (if j = sv then 1 else 0)
       (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl) ?_ ?_
-    · intro h; rw [if_pos h]; exact evalF_lit_any _ _ _ _
-    · intro h; rw [if_neg h]; exact evalF_lit_any _ _ _ _
+    · intro h; rw [ite_eq_left h]; exact evalF_lit_any _ _ _ _
+    · intro h; rw [ite_eq_right h]; exact evalF_lit_any _ _ _ _
   rw [evalF_sub_any, evalF_mul_any, evalF_mul_any, gr_evalF_amp, gr_evalF_amp, hD,
       valN_var grDefs (F+1) c2 "x" j hc2x, valN_var grDefs (F+1) c2 "s" sv hc2s,
       evalF_lit_any, toN_natCast, toN_natCast, hc2a]
@@ -437,7 +437,7 @@ theorem grvMark_flips_the_marked_amplitude (F : Nat) (c : Ctx) (sv : Nat)
     SExpr.evalF grDefs (F+2) c
         (SExpr.appFun "grvMark" [SExpr.var "s", SExpr.var "α"] (SExpr.var "x"))
       = -(c.lookupAmp "α" sv) := by
-  rw [gr_grvMark_value F c sv sv hs hx, if_pos rfl]
+  rw [gr_grvMark_value F c sv sv hs hx, ite_eq_left rfl]
   push_cast
   ring
 
@@ -548,10 +548,10 @@ theorem oracle_branch (F : Nat) (dim n s anc j : Nat) (cx : Ctx)
   rw [gr_evalF_amp, valN_var grDefs (F+2) cx "x" j hcxx, toN_natCast,
       gr_grvMark_value F cx s j hcxs hcxx]
   by_cases hje : j = s
-  · rw [decide_eq_true hje, if_pos rfl, if_pos hje, hje]
+  · rw [decide_eq_true hje, ite_eq_left rfl, ite_eq_left hje, hje]
     push_cast
     ring
-  · rw [decide_eq_false hje, if_neg (by simp), if_neg hje]
+  · rw [decide_eq_false hje, ite_eq_right (by simp), ite_eq_right hje]
     push_cast
     ring
 

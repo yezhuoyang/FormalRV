@@ -119,15 +119,15 @@ theorem pevalAt_fix {z : Circ} (hz : z.peval1 lookupGenv aenv known = z) :
       show (if !z.hasCall then z else Circ.pevalAt lookupGenv aenv known g
               (z.peval1 lookupGenv aenv known)) = z
       by_cases h : z.hasCall
-      · rw [if_neg (by simp [h]), hz, ih]
-      · rw [if_pos (by simp [h])]
+      · rw [ite_eq_right (by simp [h]), hz, ih]
+      · rw [ite_eq_left (by simp [h])]
 
 theorem pevalAt_noCall {c : Circ} (hc : c.hasCall = false) :
     ∀ f, Circ.pevalAt lookupGenv aenv known f c = c := by
   intro f
   cases f with
   | zero => rfl
-  | succ g => show (if !c.hasCall then c else _) = c; rw [if_pos (by simp [hc])]
+  | succ g => show (if !c.hasCall then c else _) = c; rw [ite_eq_left (by simp [hc])]
 
 theorem Reach.stable {c : Circ} (hz : c.peval1 lookupGenv aenv known = c) :
     Reach aenv known 0 c c :=
@@ -145,7 +145,7 @@ theorem Reach.step {n : Nat} {c z : Circ}
   obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
   show (if !c.hasCall then c else Circ.pevalAt lookupGenv aenv known g
           (c.peval1 lookupGenv aenv known)) = z
-  rw [if_neg (by simp [hc])]
+  rw [ite_eq_right (by simp [hc])]
   exact h.2 g (by omega)
 
 /-- Peeling one pass off the LEFT — the lemma that lets `seq` recurse. -/
@@ -158,7 +158,7 @@ theorem Reach.pred {n m : Nat} {c z : Circ} (h : Reach aenv known n c z) (hnm : 
     rw [show Circ.pevalAt lookupGenv aenv known (f + 1) c
           = Circ.pevalAt lookupGenv aenv known f (c.peval1 lookupGenv aenv known) from by
         show (if !c.hasCall then c else _) = _
-        rw [if_neg (by simp [hc])]] at hstep
+        rw [ite_eq_right (by simp [hc])]] at hstep
     exact hstep
   · have hcf : c.hasCall = false := by simpa using hc
     have hcz : c = z := by
@@ -185,10 +185,10 @@ theorem Reach.seq_aux : ∀ (f n : Nat) (A B za zb : Circ),
       show (if !(A ⨾ B).hasCall then (A ⨾ B) else Circ.pevalAt lookupGenv aenv known g
               ((A ⨾ B).peval1 lookupGenv aenv known)) = _
       by_cases hc : (A ⨾ B).hasCall
-      · rw [if_neg (by simp [hc])]
+      · rw [ite_eq_right (by simp [hc])]
         exact ih (n - 1) _ _ za zb (hA.pred aenv known (by omega))
           (hB.pred aenv known (by omega)) (by omega)
-      · rw [if_pos (by simp [hc])]
+      · rw [ite_eq_left (by simp [hc])]
         have hc' : A.hasCall = false ∧ B.hasCall = false := by
           simp only [Circ.hasCall, Bool.or_eq_true, not_or] at hc
           simpa using hc
@@ -269,9 +269,9 @@ theorem peval1_segLeafE (hj : (known.map (·.1)).contains "j" = false)
   show (if (GPred.freeVars (known.map (·.1))
               (GPred.testBit (.idx "T" (.add a10 a9))
                  (.sub (.sub a1 (.lit 1)) (.var "j")))).isEmpty then _ else _) = _
-  rw [if_neg ?hne]
+  rw [ite_eq_right ?hne]
   case hne =>
-    simp only [GPred.freeVars, FormalRV.Symbolic.NExpr.freeVars, hj, if_false, Bool.false_eq_true]
+    simp only [GPred.freeVars, FormalRV.Symbolic.NExpr.freeVars, hj, ite_false, Bool.false_eq_true]
     simp
   rfl
 
@@ -282,8 +282,8 @@ theorem peval1_segBodyE_zero (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr)
       = (segLeafE a1 a4 a5 a6 a7 a8 a9 a10).peval1 lookupGenv aenv known := by
   show (if (GPred.freeVars (known.map (·.1)) (GPred.nonzero a0)).isEmpty then
           (if GPred.eval known aenv (GPred.nonzero a0) then _ else _) else _) = _
-  rw [if_pos (by simpa [GPred.freeVars] using hfv),
-    if_neg (by simp [GPred.eval, h0])]
+  rw [ite_eq_left (by simpa [GPred.freeVars] using hfv),
+    ite_eq_right (by simp [GPred.eval, h0])]
 
 theorem peval1_segBodyE_succ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) (d : Nat)
     (h0 : a0.eval known aenv = d + 1)
@@ -292,8 +292,8 @@ theorem peval1_segBodyE_succ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : GExpr) (d 
       = segNodeP a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 := by
   show (if (GPred.freeVars (known.map (·.1)) (GPred.nonzero a0)).isEmpty then
           (if GPred.eval known aenv (GPred.nonzero a0) then _ else _) else _) = _
-  rw [if_pos (by simpa [GPred.freeVars] using hfv),
-    if_pos (by simp [GPred.eval, h0])]
+  rw [ite_eq_left (by simpa [GPred.freeVars] using hfv),
+    ite_eq_left (by simp [GPred.eval, h0])]
   exact peval1_segNodeE aenv known _ _ _ _ _ _ _ _ _ _ _ _
 
 end Step

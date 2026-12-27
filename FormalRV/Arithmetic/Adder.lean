@@ -111,12 +111,12 @@ theorem decodeReg_eq_mod_of_testBit (idx : Nat → Nat) (n M : Nat) (f : Nat →
       Nat.testBit_eq_decide_div_mod_eq
     have hr : M / 2 ^ k % 2 < 2 := Nat.mod_lt _ (by omega)
     by_cases hb : M.testBit k
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       rw [hb] at hbit
       have h1 : M / 2 ^ k % 2 = 1 := of_decide_eq_true hbit.symm
       rw [h1, Nat.mul_one] at hsplit
       omega
-    · rw [if_neg hb]
+    · rw [ite_eq_right hb]
       have hbf : M.testBit k = false := by
         cases hM : M.testBit k
         · rfl
@@ -152,8 +152,8 @@ theorem decodeReg_lt_two_pow (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
     rw [decodeReg_succ_eq]
     have h2 : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by rw [pow_succ]; omega
     by_cases hb : f (idx k)
-    · rw [if_pos hb]; omega
-    · rw [if_neg hb]; omega
+    · rw [ite_eq_left hb]; omega
+    · rw [ite_eq_right hb]; omega
 
 /-- **Decode determines the bits.**  Bit `i` of `decodeReg idx n f` is exactly
     the state bit at `idx i` — the converse of `decodeReg_eq_mod_of_testBit`,
@@ -170,16 +170,16 @@ theorem decodeReg_testBit (idx : Nat → Nat) (n : Nat) (f : Nat → Bool)
     by_cases hik : i = k
     · subst hik
       by_cases hb : f (idx i)
-      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_eq,
+      · rw [ite_eq_left hb, Nat.add_comm, Nat.testBit_two_pow_add_eq,
             Nat.testBit_lt_two_pow hlt, hb]
         rfl
-      · rw [if_neg hb, Nat.add_zero, Nat.testBit_lt_two_pow hlt]
+      · rw [ite_eq_right hb, Nat.add_zero, Nat.testBit_lt_two_pow hlt]
         cases hh : f (idx i)
         · rfl
         · exact absurd hh hb
     · have hik' : i < k := by omega
       by_cases hb : f (idx k)
-      · rw [if_pos hb, Nat.add_comm, Nat.testBit_two_pow_add_gt hik', ih hik']
-      · rw [if_neg hb, Nat.add_zero, ih hik']
+      · rw [ite_eq_left hb, Nat.add_comm, Nat.testBit_two_pow_add_gt hik', ih hik']
+      · rw [ite_eq_right hb, Nat.add_zero, ih hik']
 
 end FormalRV.Arithmetic

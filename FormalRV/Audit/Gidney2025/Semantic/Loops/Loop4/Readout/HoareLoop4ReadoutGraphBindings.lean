@@ -37,8 +37,8 @@ theorem absolute_eq (v : String → Nat) (hv : v "top" = 0) : absoluteValues v =
   funext s
   by_cases hs : s = "top"
   · subst s
-    simp only [absoluteValues, if_true, hv]
-  · simp only [absoluteValues, hs, if_false]
+    simp only [absoluteValues, ite_true, hv]
+  · simp only [absoluteValues, hs, ite_false]
 
 theorem first_values (c : Ctx) (v : String → Nat) :
     Values (absoluteContext c (Loop4FirstReadoutGraph.values v))

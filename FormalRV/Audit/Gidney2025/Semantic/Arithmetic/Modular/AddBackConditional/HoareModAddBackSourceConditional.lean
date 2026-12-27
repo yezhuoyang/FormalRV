@@ -117,7 +117,7 @@ theorem minimal_admission (F : Nat) (c : Ctx) :
   unfold row
   simp only [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
     evalF_mul_any, Ctx.lookupVar, List.cons_append, List.nil_append, List.find?_cons,
-    String.reduceBEq, Option.map_some, Option.getD_some, if_false, if_true]
+    String.reduceBEq, Option.map_some, Option.getD_some, ite_false, ite_true]
   norm_num [toI, toN]
 
 #verify_clean source_fields

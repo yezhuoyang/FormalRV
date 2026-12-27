@@ -107,13 +107,13 @@ theorem simulates_guard (leaf : Instrument.LeafAlgebra L)
       (fun state ↦ if predicate state then taken state else [reserve state]) := by
   intro state hs
   by_cases hp : predicate state = true
-  · simpa only [SourceExecution.run, hselector state hs, hp, if_true] using hbody state hs
+  · simpa only [SourceExecution.run, hselector state hs, hp, ite_true] using hbody state hs
   · have hp' : predicate state = false := Bool.eq_false_iff.mpr hp
     constructor
-    · simp only [SourceExecution.run, hselector state hs, hp', Bool.false_eq_true, if_false,
+    · simp only [SourceExecution.run, hselector state hs, hp', Bool.false_eq_true, ite_false,
         Instrument.pureStep, List.map_cons, List.map_nil, hreserve state hs]
     · intro next hn
-      simp only [hp', Bool.false_eq_true, if_false, List.mem_singleton] at hn
+      simp only [hp', Bool.false_eq_true, ite_false, List.mem_singleton] at hn
       subst next
       exact hvalid state hs
 

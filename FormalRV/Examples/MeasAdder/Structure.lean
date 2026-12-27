@@ -52,8 +52,8 @@ private theorem ite_ground {p : Prop} [Decidable p] {a b : Circ}
     (ha : FormalRV.QParam.isGround a = true) (hb : FormalRV.QParam.isGround b = true) :
     FormalRV.QParam.isGround (if p then a else b) = true := by
   by_cases h : p
-  · rw [if_pos h]; exact ha
-  · rw [if_neg h]; exact hb
+  · rw [ite_eq_left h]; exact ha
+  · rw [ite_eq_right h]; exact hb
 
 /-- …and it lowers when both arms do. -/
 private theorem ite_lower {dim : Nat} {aenv : ArrEnv} {env : VarEnv} {off : Nat}
@@ -62,8 +62,8 @@ private theorem ite_lower {dim : Nat} {aenv : ArrEnv} {env : VarEnv} {off : Nat}
     (hb : (b.toBaseCom aenv dim env off).isSome = true) :
     ((if p then a else b).toBaseCom aenv dim env off).isSome = true := by
   by_cases h : p
-  · rw [if_pos h]; exact ha
-  · rw [if_neg h]; exact hb
+  · rw [ite_eq_left h]; exact ha
+  · rw [ite_eq_right h]; exact hb
 
 /-- A `CCX` lowers to ONE `embedU` leaf — the named, `n`-independent witness that makes
     `0 < comOps` true rather than merely non-refuted. -/

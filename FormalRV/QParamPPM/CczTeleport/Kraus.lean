@@ -91,7 +91,7 @@ theorem rv_eigM (M : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) : rv n (eigM M) = e
 
 theorem rv_eproj (M : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (b : Bool) :
     rv n (eproj M b) = eproj (rv n M) b := by
-  cases b <;> simp only [eproj, Bool.false_eq_true, if_false, if_true, rv_eigP, rv_eigM]
+  cases b <;> simp only [eproj, Bool.false_eq_true, ite_false, ite_true, rv_eigP, rv_eigM]
 
 theorem rv_sum {ι : Type*} (s : Finset ι) (f : ι → Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     rv n (∑ i ∈ s, f i) = ∑ i ∈ s, rv n (f i) := by

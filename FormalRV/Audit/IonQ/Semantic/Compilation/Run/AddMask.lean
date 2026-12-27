@@ -57,10 +57,10 @@ theorem maskLoop_word (d : Nat) (E : VarEnv) (v : String) (top : GExpr) (z p0 p1
         .st (s'.setWord (seg M (k + 1) (fun i ↦ xor (s.word (M + i)) (K.testBit i)) s.word)) := by
     intro q hq
     by_cases hbk : K.testBit k = true
-    · rw [if_pos hbk, exec_X iqGadgets ae dim true tape d _ (fun w ↦ w) hs' q
+    · rw [ite_eq_left hbk, exec_X iqGadgets ae dim true tape d _ (fun w ↦ w) hs' q
         (by rw [hq]; beta_reduce; omega), hq, hw', hout, ← seg_grow_up, hbk, Bool.xor_true]
     · have hb0 : K.testBit k = false := by simpa using hbk
-      rw [if_neg hbk, exec_skip]
+      rw [ite_eq_right hbk, exec_skip]
       obtain ⟨c', f', p', pos'⟩ := s'
       cases hs'
       simp only at hw'
@@ -70,12 +70,12 @@ theorem maskLoop_word (d : Nat) (E : VarEnv) (v : String) (top : GExpr) (z p0 p1
   rw [exec_ite]
   by_cases hz : z.eval ((v, 0 + k) :: E) ae = true
   · have hp := hb k
-    rw [if_pos hz] at hp
-    rw [if_pos hz, exec_ite, hp]
+    rw [ite_eq_left hz] at hp
+    rw [ite_eq_left hz, exec_ite, hp]
     exact hstep q0 (hq0 k)
   · have hp := hb k
-    rw [if_neg hz] at hp
-    rw [if_neg hz, exec_ite, hp]
+    rw [ite_eq_right hz] at hp
+    rw [ite_eq_right hz, exec_ite, hp]
     exact hstep q1 (hq1 k)
 
 /-- The mask of window `wi`: `Rp[wi]`, or `Rn[wi]` when `neg ≠ 0`. -/

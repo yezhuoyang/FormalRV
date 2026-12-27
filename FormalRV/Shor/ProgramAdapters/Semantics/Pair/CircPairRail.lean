@@ -795,7 +795,7 @@ theorem mzChan_kills_disagreeing_blocks (dim j : Nat) (hj : j < dim) (f g : Nat 
     (hne : f j ≠ g j) :
     c_eval (FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.mzChan dim j)
       (outerOf dim f g) = 0 := by
-  rw [mzChan_pair dim j hj f g, if_neg hne, zero_smul]
+  rw [mzChan_pair dim j hj f g, ite_eq_right hne, zero_smul]
 
 /-! ## §6d. The X-basis release cell — the interference case
 
@@ -887,7 +887,7 @@ theorem mxChanX_kills_disagreeing_blocks (dim j : Nat) (hj : j < dim) (f g : Nat
     (hne : f j ≠ g j) :
     c_eval (FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.mxChanX dim j)
       (outerOf dim f g) = 0 := by
-  rw [mxChanX_pair dim j hj f g, if_neg hne, zero_smul]
+  rw [mxChanX_pair dim j hj f g, ite_eq_right hne, zero_smul]
 
 /-- **THE TWO RELEASE CELLS AGREE.**  `mz` and `mx` have the SAME pair channel, despite
     lowering to different commands and cancelling by different mechanisms.

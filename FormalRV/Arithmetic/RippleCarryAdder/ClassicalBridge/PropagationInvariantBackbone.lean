@@ -347,7 +347,7 @@ theorem Gidney.propagation_step_invariant_k1
       subst hj0
       simp only [hj_lt]
       simpa using hp_c0
-    · simp only [hj_lt, if_false]
+    · simp only [hj_lt, ite_false]
       have h_cj_c0 : carry_idx j ≠ carry_idx 0 := by unfold carry_idx; omega
       have h_cj_r1 : carry_idx j ≠ read_idx 1 := by
         unfold carry_idx read_idx; omega
@@ -359,15 +359,15 @@ theorem Gidney.propagation_step_invariant_k1
   · by_cases hj_le1 : j ≤ 1
     · match j, hj_le1 with
       | 0, _ =>
-        simp only [show (0 : Nat) ≤ 1 from by decide, if_true]
+        simp only [show (0 : Nat) ≤ 1 from by decide, ite_true]
         rw [gidney_first_bit_post_state_preserves_outside _ _
               h_r0_c0 h_r0_r1 h_r0_t1]
         rw [adder_input_F_at_read_idx n a b 0 (by omega)]
         simp [Adder.carry]
       | 1, _ =>
-        simp only [show (1 : Nat) ≤ 1 from by decide, if_true]
+        simp only [show (1 : Nat) ≤ 1 from by decide, ite_true]
         simpa using hp_r1
-    · simp only [hj_le1, if_false]
+    · simp only [hj_le1, ite_false]
       have h_rj_c0 : read_idx j ≠ carry_idx 0 := by
         unfold read_idx carry_idx; omega
       have h_rj_r1 : read_idx j ≠ read_idx 1 := by unfold read_idx; omega
@@ -379,15 +379,15 @@ theorem Gidney.propagation_step_invariant_k1
   · by_cases hj_le1 : j ≤ 1
     · match j, hj_le1 with
       | 0, _ =>
-        simp only [show (0 : Nat) ≤ 1 from by decide, if_true]
+        simp only [show (0 : Nat) ≤ 1 from by decide, ite_true]
         rw [gidney_first_bit_post_state_preserves_outside _ _
               h_t0_c0 h_t0_r1 h_t0_t1]
         rw [adder_input_F_at_target_idx n a b 0 (by omega)]
         simp [Adder.carry]
       | 1, _ =>
-        simp only [show (1 : Nat) ≤ 1 from by decide, if_true]
+        simp only [show (1 : Nat) ≤ 1 from by decide, ite_true]
         simpa using hp_t1
-    · simp only [hj_le1, if_false]
+    · simp only [hj_le1, ite_false]
       have h_tj_c0 : target_idx j ≠ carry_idx 0 := by
         unfold target_idx carry_idx; omega
       have h_tj_r1 : target_idx j ≠ read_idx 1 := by
@@ -460,7 +460,7 @@ theorem gidney_propagation_step_invariant_step
     by_cases hjk : j = k
     · subst hjk
       have hjj1 : j < j + 1 := by omega
-      simp only [hjj1, if_true]
+      simp only [hjj1, ite_true]
       simpa using hp_c
     · have h_cj_ck  : carry_idx j ≠ carry_idx k        := by
         unfold carry_idx; omega
@@ -478,7 +478,7 @@ theorem gidney_propagation_step_invariant_step
   · -- read_j conjunct: split on j = k+1 (preserved cell) vs j ≠ k+1 (frame).
     by_cases hjk1 : j = k + 1
     · subst hjk1
-      rw [if_pos (le_refl (k + 1))]
+      rw [ite_eq_left (le_refl (k + 1))]
       simpa using hp_r
     · have h_rj_ck  : read_idx j ≠ carry_idx k        := by
         unfold read_idx carry_idx; omega
@@ -496,7 +496,7 @@ theorem gidney_propagation_step_invariant_step
   · -- target_j conjunct: same structure as read_j.
     by_cases hjk1 : j = k + 1
     · subst hjk1
-      rw [if_pos (le_refl (k + 1))]
+      rw [ite_eq_left (le_refl (k + 1))]
       simpa using hp_t
     · have h_tj_ck  : target_idx j ≠ carry_idx k        := by
         unfold target_idx carry_idx; omega

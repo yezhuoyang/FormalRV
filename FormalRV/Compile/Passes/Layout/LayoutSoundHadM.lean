@@ -95,7 +95,7 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
         rw [hN] at hvq
         simp only at hvq ⊢
         split_ifs at hvq with hh
-        · rw [if_pos hh]; simp [dataWire, hN]
+        · rw [ite_eq_left hh]; simp [dataWire, hN]
         all_goals first | done | (cases hvq)
   have hmir' : ∀ x ∈ h.records, x.reg ∉ Γ.mirror := by
     intro x hx hm
@@ -447,7 +447,7 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     intro v hv hvd
     rw [hω', Wiring.killSrcs_src, hPo.data v hv hvd]
     simp only
-    rw [if_neg]
+    rw [ite_eq_right]
     intro hm
     obtain ⟨a, -, hya⟩ := hys _ hm
     simp only at hya
@@ -466,7 +466,7 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
           · exact Or.inr ⟨.mask a, List.mem_map.mpr ⟨a, ha, rfl⟩, hh⟩
         · rw [hω', Wiring.killSrcs_src, he]
           simp only
-          rw [if_neg]
+          rw [ite_eq_right]
           intro hm
           apply hS
           obtain ⟨a, ha, hya⟩ := hys _ hm

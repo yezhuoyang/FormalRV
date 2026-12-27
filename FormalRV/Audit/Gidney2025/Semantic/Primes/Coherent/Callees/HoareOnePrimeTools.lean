@@ -38,7 +38,7 @@ theorem famCol_single (dim : Nat) {ι : Type} (S : Finset ι) (enc : ι → Nat)
     famCol dim S enc L (fun n ↦ if n = enc p then 1 else 0) = f_to_vec dim (L p) := by
   show ∑ q ∈ S, (if enc q = enc p then (1 : ℂ) else 0) • f_to_vec dim (L q) = _
   rw [Finset.sum_eq_single_of_mem p hp (fun q hq hne ↦ by
-    rw [if_neg (fun h ↦ hne (henc q hq p hp h)), zero_smul]), if_pos rfl, one_smul]
+    rw [ite_eq_right (fun h ↦ hne (henc q hq p hp h)), zero_smul]), ite_eq_left rfl, one_smul]
 
 /-- A family-shaped row, polarized over its amplitude table, moves every pair of input
 members to the pair of output members once its forgotten band `R` is reset. -/

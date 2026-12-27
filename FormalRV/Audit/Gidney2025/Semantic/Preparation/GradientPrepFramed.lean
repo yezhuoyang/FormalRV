@@ -163,7 +163,7 @@ theorem vec_out (F dim A M : Nat) (c : Ctx) (h : Vals dim A M c) :
   have hpw := valN_pow gDefs F _ _ _ 2 M (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hzs.hM)
   have hp : ((2 ^ M : Nat) : ℂ) ≠ 0 := by exact_mod_cast (pow_ne_zero M (by decide : 2 ≠ 0))
   rw [normE, evalF_div_any, evalF_mul_any, evalF_amp, hzv, evalF_sqrt_any, hpw, Complex.natCast_re,
-    gpOmega, evalF_omega, hpw, if_neg hp, evalF_neg_any, evalF_var_any, hks, gph]
+    gpOmega, evalF_omega, hpw, ite_eq_right hp, evalF_neg_any, evalF_var_any, hks, gph]
   simp [Ctx.withVar, Ctx.lookupAmp]
 
 /-! ### The body on the family -/

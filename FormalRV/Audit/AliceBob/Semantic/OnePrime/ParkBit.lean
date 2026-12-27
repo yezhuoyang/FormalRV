@@ -27,7 +27,7 @@ def parkBit (i j d : Nat) : Nat :=
 
 /-- a word whose bits `i` and `j` agree is unchanged -/
 theorem parkBit_of_eq {i j d : Nat} (h : d.testBit i = d.testBit j) : parkBit i j d = d :=
-  if_pos h
+  ite_eq_left h
 
 /-- Bit `i` of the exchanged word is bit `j` of the word, bit `j` is bit `i`, and every other
 bit is unchanged. -/
@@ -36,42 +36,42 @@ theorem testBit_parkBit (i j d k : Nat) :
       if k = i then d.testBit j else if k = j then d.testBit i else d.testBit k := by
   unfold parkBit
   by_cases h : d.testBit i = d.testBit j
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     by_cases h1 : k = i
-    · rw [if_pos h1, h1, h]
-    · rw [if_neg h1]
+    · rw [ite_eq_left h1, h1, h]
+    · rw [ite_eq_right h1]
       by_cases h2 : k = j
-      · rw [if_pos h2, h2, h]
-      · rw [if_neg h2]
+      · rw [ite_eq_left h2, h2, h]
+      · rw [ite_eq_right h2]
   · have hij : i ≠ j := fun e ↦ h (by rw [e])
-    rw [if_neg h, Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_two_pow, Nat.testBit_two_pow]
+    rw [ite_eq_right h, Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_two_pow, Nat.testBit_two_pow]
     by_cases h1 : k = i
-    · rw [if_pos h1, h1, decide_eq_true (rfl : i = i), decide_eq_false (Ne.symm hij)]
+    · rw [ite_eq_left h1, h1, decide_eq_true (rfl : i = i), decide_eq_false (Ne.symm hij)]
       revert h
       cases d.testBit i <;> cases d.testBit j <;> simp
-    · rw [if_neg h1, decide_eq_false (Ne.symm h1)]
+    · rw [ite_eq_right h1, decide_eq_false (Ne.symm h1)]
       by_cases h2 : k = j
-      · rw [if_pos h2, h2, decide_eq_true (rfl : j = j)]
+      · rw [ite_eq_left h2, h2, decide_eq_true (rfl : j = j)]
         revert h
         cases d.testBit i <;> cases d.testBit j <;> simp
-      · rw [if_neg h2, decide_eq_false (Ne.symm h2)]
+      · rw [ite_eq_right h2, decide_eq_false (Ne.symm h2)]
         simp
 
 /-- bit `i` of the exchanged word is bit `j` of the word -/
 theorem testBit_parkBit_left (i j d : Nat) : (parkBit i j d).testBit i = d.testBit j := by
-  rw [testBit_parkBit, if_pos rfl]
+  rw [testBit_parkBit, ite_eq_left rfl]
 
 /-- bit `j` of the exchanged word is bit `i` of the word -/
 theorem testBit_parkBit_right (i j d : Nat) : (parkBit i j d).testBit j = d.testBit i := by
   rw [testBit_parkBit]
   by_cases h : j = i
-  · rw [if_pos h, h]
-  · rw [if_neg h, if_pos rfl]
+  · rw [ite_eq_left h, h]
+  · rw [ite_eq_right h, ite_eq_left rfl]
 
 /-- a bit at neither position is unchanged -/
 theorem testBit_parkBit_off {i j d k : Nat} (hi : k ≠ i) (hj : k ≠ j) :
     (parkBit i j d).testBit k = d.testBit k := by
-  rw [testBit_parkBit, if_neg hi, if_neg hj]
+  rw [testBit_parkBit, ite_eq_right hi, ite_eq_right hj]
 
 /-- exchanging the two bits twice gives the word back -/
 theorem parkBit_parkBit (i j d : Nat) : parkBit i j (parkBit i j d) = d := by

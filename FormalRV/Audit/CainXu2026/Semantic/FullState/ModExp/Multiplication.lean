@@ -464,17 +464,17 @@ private theorem mul_body_values (F : Nat) (c : Ctx) (n we wm x y e m count ts : 
   constructor
   · apply valN_iteCmp_eq _ _ _ _ _ _ _ (m % 2) 0 _ hm (evalF_lit_any _ _ _ _)
     · intro h
-      simp only [mulPN, h, if_true]
+      simp only [mulPN, h, ite_true]
       exact hu (F + 1) _ _ _ _ 1 (hx _) (hu F _ _ _ _ 0 (hy _) (hx _))
     · intro h
-      simp only [mulPN, h, if_false]
+      simp only [mulPN, h, ite_false]
       exact hu (F + 1) _ _ _ _ 0 (hx _) (hy _)
   · apply valN_iteCmp_eq _ _ _ _ _ _ _ (m % 2) 0 _ hm (evalF_lit_any _ _ _ _)
     · intro h
-      simp only [mulWN, h, if_true]
+      simp only [mulWN, h, ite_true]
       exact hu (F + 1) _ _ _ _ 0 (hy _) (hx _)
     · intro h
-      simp only [mulWN, h, if_false]
+      simp only [mulWN, h, ite_false]
       exact hu (F + 1) _ _ _ _ 1 (hy _) (hu F _ _ _ _ 0 (hx _) (hy _))
 
 /-- Both two-pass words have constant application depth three. -/

@@ -115,14 +115,14 @@ theorem cellsProj_allCells_word {dim e x : Nat} (he : e < 2 ^ dim) (hx : x < 2 ^
     rw [cellsProj_mul_f_to_vec dim _ (allCells_lt dim e)]
     congr 1
     by_cases h : x = e
-    · rw [if_pos h, (cellsInd_eq_one_iff _ _).mpr (fun p hp ↦ (cells_allCells hx he).mpr h p hp)]
-    · rw [if_neg h]
+    · rw [ite_eq_left h, (cellsInd_eq_one_iff _ _).mpr (fun p hp ↦ (cells_allCells hx he).mpr h p hp)]
+    · rw [ite_eq_right h]
       exact cellsInd_eq_zero_of_ne_one _ _ (fun h1 ↦ h ((cells_allCells hx he).mp
         ((cellsInd_eq_one_iff _ _).mp h1)))
   rw [hL, Matrix.mul_assoc, word_inner dim he hx]
   by_cases h : x = e
   · subst h; simp
-  · rw [if_neg h, if_neg (Ne.symm h)]; simp
+  · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]; simp
 
 /-- the projector onto every cell of a word is that word's projector -/
 theorem cellsProj_allCells (dim e : Nat) (he : e < 2 ^ dim) :
@@ -154,7 +154,7 @@ theorem satCells_allCells_smul {dim e : Nat} (he : e < 2 ^ dim) (s : ℂ) :
     satCells dim (allCells dim e) (s • (word dim e * (word dim e)ᴴ)) := by
   show cellsProj dim (allCells dim e) * _ * (cellsProj dim (allCells dim e))ᴴ = _
   have hi := word_inner dim he he
-  rw [if_pos rfl] at hi
+  rw [ite_eq_left rfl] at hi
   rw [cellsProj_allCells dim e he, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
     Matrix.mul_smul, Matrix.smul_mul]
   congr 1
@@ -165,7 +165,7 @@ theorem satCells_allCells_smul {dim e : Nat} (he : e < 2 ^ dim) (s : ℂ) :
 
 theorem trace_word_outer (dim x : Nat) (hx : x < 2 ^ dim) :
     Matrix.trace (word dim x * (word dim x)ᴴ) = 1 := by
-  rw [Matrix.trace_mul_comm, word_inner dim hx hx, if_pos rfl]
+  rw [Matrix.trace_mul_comm, word_inner dim hx hx, ite_eq_left rfl]
   simp
 
 /-- the basis row's precondition at a word is support on that word -/
@@ -280,7 +280,7 @@ theorem marginal_of_wordAction {dim n B CB : Nat} (hB : B + n ≤ dim) (hCB : CB
     (fun w hw ↦ by
       simp [strideWires] at hw
       obtain ⟨i, hi, rfl⟩ := hw
-      omega), if_pos ⟨hpat, rfl⟩]
+      omega), ite_eq_left ⟨hpat, rfl⟩]
 
 /-- **Cleared cells through a basis row.** If every admitted word's image meets the cells
 `M`, so does the command's output on every positive state supported on the admitted words. -/

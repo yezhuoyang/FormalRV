@@ -178,11 +178,11 @@ theorem interval_value (de : DefEnv) (fuel : Nat) (context : Ctx)
   by_cases hs : ((List.range l).map g).sum ≤ ((List.range h).map g).sum
   · have hle : ((((List.range l).map g).sum : Nat) : ℝ) ≤
         (((List.range h).map g).sum : Nat) := by exact_mod_cast hs
-    rw [if_pos (sub_nonneg.mpr hle)]
+    rw [ite_eq_left (sub_nonneg.mpr hle)]
     rw [← Nat.cast_sub hs, range_sum_sub]
   · have hlt : ((((List.range h).map g).sum : Nat) : ℝ) <
         (((List.range l).map g).sum : Nat) := by exact_mod_cast (Nat.lt_of_not_ge hs)
-    rw [if_neg (not_le.mpr (sub_neg.mpr hlt))]
+    rw [ite_eq_right (not_le.mpr (sub_neg.mpr hlt))]
     have hz := range_sum_sub g l h
     rw [Nat.sub_eq_zero_of_le (by omega)] at hz
     rw [← hz]

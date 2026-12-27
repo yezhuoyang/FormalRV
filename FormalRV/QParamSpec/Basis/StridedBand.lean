@@ -121,8 +121,8 @@ theorem wires_strided_c (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : SExpr)
     Band.wires de F c (Band.strided Space.c LO HI ST) = strideWires lo st n := by
   have hsp : ((Space.c == Space.c) = true) := by decide
   have hst0' : (st == 0) = false := by simp; omega
-  simp only [Band.wires, valN_toN hlo, valN_toN hhi, valN_toN hst, hsp, if_true, hrec,
-    hst0', Bool.false_eq_true, if_false, hn, Nat.zero_add]
+  simp only [Band.wires, valN_toN hlo, valN_toN hhi, valN_toN hst, hsp, ite_true, hrec,
+    hst0', Bool.false_eq_true, ite_false, hn, Nat.zero_add]
   simp [strideWires]
 
 /-! ## §V Anti-vacuity — the stride-zero arm is reachable, and dropping `0 < st` is false
@@ -144,7 +144,7 @@ theorem wires_strided_stride_zero (de : DefEnv) (F : Nat) (c : Ctx) (LO HI ST : 
     Band.wires de F c (Band.strided Space.q LO HI ST) = [] := by
   have hs : toN (SExpr.evalF de F c ST) = 0 := valN_toN hst
   have hsp : ((Space.q == Space.c) = false) := by decide
-  simp only [Band.wires, hs, hsp, Bool.false_eq_true, if_false]
+  simp only [Band.wires, hs, hsp, Bool.false_eq_true, ite_false]
   simp
 
 example : ([] : List Nat) ≠ (List.range 2).map (fun j => 5 + 0 * j) := by decide

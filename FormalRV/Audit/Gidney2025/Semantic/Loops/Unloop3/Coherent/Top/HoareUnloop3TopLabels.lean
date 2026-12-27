@@ -195,19 +195,19 @@ theorem tpIn_eq (z d q : Nat) (hq : q < v "dim") : tpIn T v z d q = rsIn T v (zT
   apply writeBits_pt
   rw [tpInIn_ite, rsInIn_ite, Nat.sub_zero, zT_testBit v z q hq]
   by_cases hr : v "cb" ≤ q ∧ q < v "cb" + topW v
-  · rw [if_pos hr, ite_self]
+  · rw [ite_eq_left hr, ite_self]
     by_cases hs : q = slotA v
-    · simp only [if_pos hs]
-    simp only [if_neg hs]
+    · simp only [ite_eq_left hs]
+    simp only [ite_eq_right hs]
     by_cases hr' : v "cb" ≤ q ∧ q < v "cb" + allW v
-    · simp only [if_pos hr']
-    simp only [if_neg hr']
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
-  · rw [if_neg hr]
+    · simp only [ite_eq_left hr']
+    simp only [ite_eq_right hr']
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
+  · rw [ite_eq_right hr]
     by_cases hs : q = slotA v
-    · rw [if_pos hs, if_pos hs]
-    rw [if_neg hs, if_neg hs, if_neg (by omega : ¬ (v "cb" ≤ q ∧ q < v "cb" + allW v)),
-      if_neg (by omega : ¬ (v "cb" + allW v ≤ q ∧ q < v "cb" + topW v))]
+    · rw [ite_eq_left hs, ite_eq_left hs]
+    rw [ite_eq_right hs, ite_eq_right hs, ite_eq_right (by omega : ¬ (v "cb" ≤ q ∧ q < v "cb" + allW v)),
+      ite_eq_right (by omega : ¬ (v "cb" + allW v ≤ q ∧ q < v "cb" + topW v))]
 
 /-- The rounds' `ensures` label at a cleared word, read on its bands. -/
 theorem rsOut_zT (z d q : Nat) (hq : q < v "dim") (hnr : q < v "top" ∨
@@ -225,22 +225,22 @@ theorem tail_in (z d : Nat) : TailIn T v (rsOut T v (zT v z) d) d := by
   refine ⟨fun k hk ↦ ?_, fun q hq1 hq2 ↦ ?_, fun t ht ↦ ?_, fun j hj ↦ ?_, fun t ht ↦ ?_,
     fun k hk ↦ ?_⟩
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
   · rw [a17] at hq1 hq2
     have hq3 : q < v "cb" + topW v := by unfold topW; omega
     rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inr ⟨by omega, by omega⟩), rsOutIn_ite]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
     rw [Nat.testBit_shiftRight, show v "cb" + allW v + (q - (v "cb" + allW v)) = q by omega,
-      zT_testBit v z q (by omega), if_pos ⟨by omega, hq3⟩]
+      zT_testBit v z q (by omega), ite_eq_left ⟨by omega, hq3⟩]
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
     congr 1; omega
   · rw [rsOut_zT v tanf tb N z d _ (by omega) (Or.inl (by omega)), rsOutIn_ite]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
     rw [show (v "resBase" + 1 + 3 * k - (v "resBase" + 1)) / 3 = k by omega]
     unfold oldN
     rw [zero_add]
@@ -271,41 +271,41 @@ theorem tpOut_eq (z d q : Nat) (hq : q < v "dim") :
   · obtain ⟨k, hk, rfl⟩ := hd
     rw [brX, HoareXReadoutInstrument.branch_data _ _ _ _ _ _ (by decide) hsep k hk, tpOut,
       top_rec_off v tanf tb N _ _ (Or.inl (by omega)), tpOutIn_ite]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
   by_cases hr : ∃ k < v "ell" + 1, q = HoareUnloop3TopLowering.base v + v "ell" + 1 + k
   · obtain ⟨k, hk, rfl⟩ := hr
     rw [brX, HoareXReadoutInstrument.branch_record _ _ _ _ _ _ k hk, Nat.zero_testBit, tpOut,
       top_rec_off v tanf tb N _ _ (Or.inr ⟨by omega, by omega⟩), tpOutIn_ite]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
   push Not at hd hr
   rw [brX, HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _ hd hr]
   unfold rsOut tpOut
   apply writeBits_pt
   rw [rsOutIn_ite, tpOutIn_ite, Nat.sub_zero]
   by_cases hs : q = slotA v
-  · rw [if_pos hs, if_pos hs]
-  rw [if_neg hs, if_neg hs]
+  · rw [ite_eq_left hs, ite_eq_left hs]
+  rw [ite_eq_right hs, ite_eq_right hs]
   by_cases hres : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
     apply old0_high v tanf tb N
     by_contra hlt
     exact hd ((q - (v "resBase" + 1)) / 3) (by omega) (by omega)
   by_cases hlo : q < v "cb"
   · rw [zT_testBit v z q hq,
-      if_neg (show ¬ (v "cb" + allW v ≤ q ∧ q < v "cb" + topW v) by omega)]
-    simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+      ite_eq_right (show ¬ (v "cb" + allW v ≤ q ∧ q < v "cb" + topW v) by omega)]
+    simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
   by_cases ha : q < v "cb" + allW v
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
   by_cases ht : q < v "cb" + topW v
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
     rw [Nat.testBit_shiftRight, show v "cb" + allW v + (q - (v "cb" + allW v)) = q by omega,
-      zT_testBit v z q hq, if_pos ⟨by omega, by omega⟩]
-  · simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+      zT_testBit v z q hq, ite_eq_left ⟨by omega, by omega⟩]
+  · simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
     rw [Nat.testBit_shiftRight, Nat.testBit_shiftRight,
       show v "cb" + allW v + (q - (v "cb" + allW v)) = q by omega,
       show v "cb" + topW v + (q - (v "cb" + topW v)) = q by omega, zT_testBit v z q hq,
-      if_neg (by omega)]
+      ite_eq_right (by omega)]
 
 end meet
 

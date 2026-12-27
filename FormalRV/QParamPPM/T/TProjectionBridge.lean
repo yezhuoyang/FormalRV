@@ -68,7 +68,7 @@ theorem amplitude_cancel (o₀ o₁ : Bool) :
   have hs := eighth_sin_ne_zero
   cases o₀ <;> cases o₁ <;>
     simp only [branchAmplitude, correctedAmplitude, Bool.false_eq_true,
-      if_true, if_false, one_mul] <;> field_simp <;> ring
+      ite_true, ite_false, one_mul] <;> field_simp <;> ring
 
 theorem correctedAmplitude_norm (o₀ o₁ : Bool) :
     correctedAmplitude o₀ o₁ * star (correctedAmplitude o₀ o₁) = 1 / 2 := by
@@ -76,7 +76,7 @@ theorem correctedAmplitude_norm (o₀ o₁ : Bool) :
       star (Complex.exp (((Real.pi / 8 : ℝ) : ℂ) * I)) = 1 := by
     exact FormalRV.QParamSpec.BasisForget.exp_unit _
   cases o₀ <;> cases o₁ <;>
-    simp only [correctedAmplitude, Bool.false_eq_true, if_true, if_false, one_mul,
+    simp only [correctedAmplitude, Bool.false_eq_true, ite_true, ite_false, one_mul,
       Complex.star_def, map_mul, map_div₀, map_ofNat, map_sub, map_one,
       Complex.conj_I, map_neg]
   all_goals

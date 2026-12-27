@@ -90,7 +90,7 @@ theorem ctrlOne_of_fn (slots : SlotTable) (anc cw : GExpr) :
       intro p h
       simp only [ctrlOneG] at h
       by_cases hm : m.isId = true
-      · simp only [hm, if_true] at h
+      · simp only [hm, ite_true] at h
         cases Option.some.inj h
         exact .callId n args m hm
       · simp only [hm] at h
@@ -106,7 +106,7 @@ theorem ctrlOne_of_fn (slots : SlotTable) (anc cw : GExpr) :
       | call n args m =>
           simp only [ctrlOneG] at h
           by_cases hm : m.isId = true
-          · simp only [hm, if_true] at h
+          · simp only [hm, ite_true] at h
             cases Option.some.inj h
             exact .window o n args m hm
           · simp [hm] at h
@@ -237,19 +237,19 @@ theorem elimCtrl_of_fn (slots : SlotTable) (anc : GExpr) :
       intro p h
       simp only [elimCtrlG] at h
       by_cases hr : ctrlPPMReady b = true
-      · simp only [hr, if_true] at h; cases Option.some.inj h; exact .cif c b hr
+      · simp only [hr, ite_true] at h; cases Option.some.inj h; exact .cif c b hr
       · simp [hr] at h
   | cifPar v n c q b _ =>
       intro p h
       simp only [elimCtrlG] at h
       by_cases hr : ctrlPPMReady b = true
-      · simp only [hr, if_true] at h; cases Option.some.inj h; exact .cifPar v n c q b hr
+      · simp only [hr, ite_true] at h; cases Option.some.inj h; exact .cifPar v n c q b hr
       · simp [hr] at h
   | embed o b _ =>
       intro p h
       simp only [elimCtrlG] at h
       by_cases hr : ctrlPPMReady b = true
-      · simp only [hr, if_true] at h; cases Option.some.inj h; exact .embed o b hr
+      · simp only [hr, ite_true] at h; cases Option.some.inj h; exact .embed o b hr
       · simp [hr] at h
   | ctrl cw b ih =>
       intro p h
@@ -374,7 +374,7 @@ theorem ctrlElim_iff (slots : SlotTable) (anc : GExpr) (u u' : SrcUnit) :
   · intro h
     simp only [ctrlElim] at h
     by_cases hc : hasCtrl c = true
-    · simp only [hc, if_true] at h
+    · simp only [hc, ite_true] at h
       cases h1 : ctlClose slots gs closeFuel (ctrlCallees c) with
       | none => simp [h1] at h
       | some genv =>

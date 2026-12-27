@@ -67,12 +67,12 @@ theorem rail_wires (F : Nat) (c : Ctx) (v : String → Nat)
       ((v "base" + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst r; simpa using vb
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ vb (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ vb (evalF_lit_any _ _ _ _)
   have hhi : SExpr.evalF gDefs F c (if r = 0 then railEnd else .add railEnd (.lit r)) =
       ((v "base" + 3 * (v "bits" + 1) + r : Nat) : ℂ) := by
     by_cases hr : r = 0
     · subst r; simpa using ve
-    · rw [if_neg hr]; exact evalF_add_nat _ _ _ _ _ _ _ ve (evalF_lit_any _ _ _ _)
+    · rw [ite_eq_right hr]; exact evalF_add_nat _ _ _ _ _ _ _ ve (evalF_lit_any _ _ _ _)
   rw [rail, wires_strided_q _ _ _ _ _ _ _ _ 3 hlo hhi (evalF_lit_any _ _ _ _) (by decide)]
   congr 1
   rw [show v "base" + 3 * (v "bits" + 1) + r - (v "base" + r) + 3 - 1 =
@@ -121,7 +121,7 @@ theorem writer_basis (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
     Nat.testBit_lt_two_pow (hz.trans_le (Nat.pow_le_pow_right (by decide) hq))
   funext q
   cases post <;>
-    simp only [writer, core, spectator, Bool.false_eq_true, if_false, if_true, basisOf] <;>
+    simp only [writer, core, spectator, Bool.false_eq_true, ite_false, ite_true, basisOf] <;>
     simp only [hfl, hrec, hsc, hz0, hzl, hzh, rail_wires _ _ _ hv,
       valN_toN (va "z"), valN_toN (va "b"), valN_toN (va "m"), vshift, vresult] <;>
     simp only [HoareConstAddCoherent.writeBits_ite1, HoareConstAddCoherent.writeBits_ite3,
@@ -142,7 +142,7 @@ theorem writer_basis (post : Bool) (F : Nat) (c : Ctx) (v : String → Nat)
           ¬ (v "base" ≤ q ∧ q < v "base" + 3 * (v "bits" + 1)) ∧
           ¬ (v "cb" ≤ q ∧ q < v "cb" + v "bits")) ∨ v "dim" ≤ q by
             unfold flagW; omega) with hq | hq | hq | hq | hq | hq | hq | hq <;>
-    simp (disch := unfold flagW at *; omega) only [if_pos, if_neg, ite_true] <;>
+    simp (disch := unfold flagW at *; omega) only [ite_eq_left, ite_eq_right, ite_true] <;>
     first | rfl | (congr 1; omega) | (rw [high q (by omega)]) |
       (split_ifs <;> first | rfl | (congr 1; omega) | omega)
 

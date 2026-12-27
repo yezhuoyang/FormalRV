@@ -208,7 +208,7 @@ theorem core_before (v : String → Nat) (h : Layout v) (x r : Nat) :
   have hp := h.product_records
   have hpc : v "ppBase" ≤ v "cb" := (Nat.le_add_right _ _).trans hp
   intro p hm
-  simp only [core, records, Bool.false_eq_true, if_false, List.append_nil,
+  simp only [core, records, Bool.false_eq_true, ite_false, List.append_nil,
     List.mem_append] at hm
   rcases hm with (hm | hm) | (hm | hm)
   all_goals

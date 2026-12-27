@@ -90,7 +90,7 @@ inductive PendingDerivation : PendingRun → Circ → QParamPPMAST → PendingRu
 /-- Every derivation agrees with the actual compiler's returned syntax and pending state. -/
 theorem PendingDerivation.sound {p p' : PendingRun} {c : Circ} {t : QParamPPMAST}
     (h : PendingDerivation p c t p') : Circ.toPPMPending p c = some (t, p') := by
-  induction h <;> simp_all only [Circ.toPPMPending, PendingRun.flush, Option.map_some, if_true]
+  induction h <;> simp_all only [Circ.toPPMPending, PendingRun.flush, Option.map_some, ite_true]
 
 /-- Every successful compilation has a derivation with its exact structural children. In loop
 cases the first pass is retained even though only its resource count enters the second pass. -/
@@ -143,11 +143,11 @@ theorem PendingDerivation.complete : ∀ (c : Circ) (p : PendingRun) (t : QParam
       · rcases hf : loopFootprint v hi p₀.flushAt.2 with _ | pitch
         · simp only [h₀, hf, reduceCtorEq] at hc
         · by_cases layout : loopLayoutOK v lo p.flushAt.2 pitch = true
-          · simp only [h₀, hf, layout, if_pos, Option.map_eq_some_iff] at hc
+          · simp only [h₀, hf, layout, ite_eq_left, Option.map_eq_some_iff] at hc
             obtain ⟨⟨tb, pb⟩, hb, heq⟩ := hc
             cases heq
             exact .forRange (ih _ _ _ h₀) hf layout (ih _ _ _ hb)
-          · simp only [h₀, hf, layout, if_false, reduceCtorEq] at hc
+          · simp only [h₀, hf, layout, ite_false, reduceCtorEq] at hc
   | forRangeH v lo hi body ih =>
       intro p t p' hc
       simp only [Circ.toPPMPending] at hc
@@ -156,11 +156,11 @@ theorem PendingDerivation.complete : ∀ (c : Circ) (p : PendingRun) (t : QParam
       · rcases hf : loopFootprint v hi p₀.flushAt.2 with _ | pitch
         · simp only [h₀, hf, reduceCtorEq] at hc
         · by_cases layout : loopLayoutOK v lo p.flushAt.2 pitch = true
-          · simp only [h₀, hf, layout, if_pos, Option.map_eq_some_iff] at hc
+          · simp only [h₀, hf, layout, ite_eq_left, Option.map_eq_some_iff] at hc
             obtain ⟨⟨tb, pb⟩, hb, heq⟩ := hc
             cases heq
             exact .forRangeH (ih _ _ _ h₀) hf layout (ih _ _ _ hb)
-          · simp only [h₀, hf, layout, if_false, reduceCtorEq] at hc
+          · simp only [h₀, hf, layout, ite_false, reduceCtorEq] at hc
   | forRangeDown v hi body ih =>
       intro p t p' hc
       simp only [Circ.toPPMPending] at hc
@@ -169,11 +169,11 @@ theorem PendingDerivation.complete : ∀ (c : Circ) (p : PendingRun) (t : QParam
       · rcases hf : loopFootprint v hi p₀.flushAt.2 with _ | pitch
         · simp only [h₀, hf, reduceCtorEq] at hc
         · by_cases layout : loopLayoutOK v (.lit 0) p.flushAt.2 pitch = true
-          · simp only [h₀, hf, layout, if_pos, Option.map_eq_some_iff] at hc
+          · simp only [h₀, hf, layout, ite_eq_left, Option.map_eq_some_iff] at hc
             obtain ⟨⟨tb, pb⟩, hb, heq⟩ := hc
             cases heq
             exact .forRangeDown (ih _ _ _ h₀) hf layout (ih _ _ _ hb)
-          · simp only [h₀, hf, layout, if_false, reduceCtorEq] at hc
+          · simp only [h₀, hf, layout, ite_false, reduceCtorEq] at hc
   | ite guard a b iha ihb =>
       intro p t p' hc
       simp only [Circ.toPPMPending] at hc

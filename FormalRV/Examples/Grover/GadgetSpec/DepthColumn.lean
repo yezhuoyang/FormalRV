@@ -191,10 +191,10 @@ theorem opSupports_countP_eq_costN_toff :
       cases hp : pe.eval env aenv with
       | false =>
           simp only [FormalRV.Shor.Program.Layering.opSupports, Circ.costN?, hp,
-            Bool.false_eq_true, if_false]
+            Bool.false_eq_true, ite_false]
           exact ihb env aenv off ctrls deps
       | true =>
-          simp only [FormalRV.Shor.Program.Layering.opSupports, Circ.costN?, hp, if_true]
+          simp only [FormalRV.Shor.Program.Layering.opSupports, Circ.costN?, hp, ite_true]
           exact iha env aenv off ctrls deps
   | seq ba bb iha ihb =>
       intro env aenv off ctrls deps

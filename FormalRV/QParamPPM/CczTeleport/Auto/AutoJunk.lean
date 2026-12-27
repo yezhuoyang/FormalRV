@@ -34,8 +34,8 @@ theorem within_autoAnc {S : List Nat} {x y z p1 q1 p2 q2 p3 q3 : Fin dim}
     intro p q hp hq c s1 s2
     unfold junkP
     cases c
-    · rw [if_neg Bool.false_ne_true, rv_mul]; exact (cw q hq _).mul (cw p hp _)
-    · rw [if_pos rfl, rv_mul]; exact (cw q hq _).mul (cw p hp _)
+    · rw [ite_eq_right Bool.false_ne_true, rv_mul]; exact (cw q hq _).mul (cw p hp _)
+    · rw [ite_eq_left rfl, rv_mul]; exact (cw q hq _).mul (cw p hp _)
   unfold autoAnc
   rw [rv_mul, rv_mul, rv_mul, rv_mul, rv_mul]
   exact ((cw x (by simp) _).mul ((cw y (by simp) _).mul (cw z (by simp) _))).mul

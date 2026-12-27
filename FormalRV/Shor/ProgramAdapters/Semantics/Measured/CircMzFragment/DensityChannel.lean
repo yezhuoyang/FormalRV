@@ -218,19 +218,19 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
       have hs' : (if p.eval env aenv then dSafe dim off x env aenv else dSafe dim off y env aenv) :=
         hs
       by_cases hp : p.eval env aenv = true
-      · rw [if_pos hp] at hs'
+      · rw [ite_eq_left hp] at hs'
         obtain ⟨C, hC, hv⟩ := ihx hf.1 aenv env off hs'
         refine ⟨C, ?_, fun f => ?_⟩
         · show (if p.eval env aenv then x.toBaseCom aenv dim env off
                 else y.toBaseCom aenv dim env off) = _
-          rw [if_pos hp]; exact hC
+          rw [ite_eq_left hp]; exact hC
         · rw [hv f]
           show _ = pureOf dim (if p.eval env aenv then dSem aenv off x env f
             else dSem aenv off y env f)
-          rw [if_pos hp]
+          rw [ite_eq_left hp]
       · simp only [Bool.not_eq_true] at hp
         rw [hp] at hs'
-        simp only [Bool.false_eq_true, if_false] at hs'
+        simp only [Bool.false_eq_true, ite_false] at hs'
         obtain ⟨C, hC, hv⟩ := ihy hf.2 aenv env off hs'
         refine ⟨C, ?_, fun f => ?_⟩
         · show (if p.eval env aenv then x.toBaseCom aenv dim env off
@@ -412,7 +412,7 @@ theorem dRev_channel_is_conjugation (dim : Nat) : ∀ c : Circ, dRev c = true �
         refine ⟨C, M, ?_, hv⟩
         show (if p.eval env aenv then x.toBaseCom aenv dim env off
               else y.toBaseCom aenv dim env off) = _
-        rw [if_pos hp]; exact hC
+        rw [ite_eq_left hp]; exact hC
       · simp only [Bool.not_eq_true] at hp
         obtain ⟨C, M, hC, hv⟩ := ihy h'.2 aenv env off
         refine ⟨C, M, ?_, hv⟩

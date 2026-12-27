@@ -44,7 +44,7 @@ theorem addressed_matrix (width extra n : Nat) (source target : Nat → Nat)
       ((⟨source j.val, bounded _ j.isLt⟩ : Fin width).castAdd extra) = i
     · obtain ⟨j, rfl⟩ := hit
       simp only [Fin.val_castAdd]
-      rw [if_pos (bounded _ j.isLt), ← matching j]
+      rw [ite_eq_left (bounded _ j.isLt), ← matching j]
       rw [ambient_at (width + extra) n target p j.val j.isLt (targetBound j) (targetInj j)]
       rw [ambient_at width n source p j.val j.isLt (bounded _ j.isLt)]
       exact fun q hq he ↦ injective q hq j.val j.isLt he
@@ -54,12 +54,12 @@ theorem addressed_matrix (width extra n : Nat) (source target : Nat → Nat)
         exact hit ⟨⟨j, hj⟩, σ.injective (Fin.ext he)⟩
       rw [ambient_absent (width + extra) n target p (σ i) ha]
       by_cases hi : i.val < width
-      · rw [if_pos hi]
+      · rw [ite_eq_left hi]
         have hb : ∀ j, j < n → source j ≠ i.val := by
           intro j hj he
           exact hit ⟨⟨j, hj⟩, Fin.ext he⟩
         rw [ambient_absent width n source p ⟨i.val, hi⟩ hb]
-      · rw [if_neg hi]
+      · rw [ite_eq_right hi]
         rfl
 
 open BlockEncoding BlockRegister

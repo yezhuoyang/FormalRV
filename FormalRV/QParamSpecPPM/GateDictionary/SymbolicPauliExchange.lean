@@ -48,9 +48,9 @@ theorem sameWire_sound {ds : DistinctWires} {env : VarEnv} {ae : ArrEnv}
   cases he : a.qubit == b.qubit with
   | true =>
     have heq : a.qubit = b.qubit := beq_iff_eq.mp he
-    simpa only [he, if_true, Option.some.injEq, heq, beq_self_eq_true] using h.symm
+    simpa only [he, ite_true, Option.some.injEq, heq, beq_self_eq_true] using h.symm
   | false =>
-    simp only [he, Bool.false_eq_true, if_false] at h
+    simp only [he, Bool.false_eq_true, ite_false] at h
     cases hc : closedE a.qubit && closedE b.qubit with
     | true =>
       have hclosed : closedE a.qubit = true ∧ closedE b.qubit = true := by
@@ -59,14 +59,14 @@ theorem sameWire_sound {ds : DistinctWires} {env : VarEnv} {ae : ArrEnv}
       have hcb := hclosed.2
       have hA := closedE_eval a.qubit hca env ae
       have hB := closedE_eval b.qubit hcb env ae
-      simpa only [hc, if_true, Option.some.injEq, hA, hB] using h.symm
+      simpa only [hc, ite_true, Option.some.injEq, hA, hB] using h.symm
     | false =>
-      simp only [hc, Bool.false_eq_true, if_false] at h
+      simp only [hc, Bool.false_eq_true, ite_false] at h
       cases hk : knownDistinct ds a.qubit b.qubit with
-      | false => simp only [hk, Bool.false_eq_true, if_false] at h; contradiction
+      | false => simp only [hk, Bool.false_eq_true, ite_false] at h; contradiction
       | true =>
         have hn := knownDistinct_sound hd a.qubit b.qubit hk
-        simpa only [hk, if_true, Option.some.injEq, beq_eq_false_iff_ne.mpr hn] using h.symm
+        simpa only [hk, ite_true, Option.some.injEq, beq_eq_false_iff_ne.mpr hn] using h.symm
 
 def anti (env : VarEnv) (ae : ArrEnv) (a b : PFactorS) : Bool :=
   if a.kind == b.kind then false else a.qubit.eval env ae == b.qubit.eval env ae
@@ -76,10 +76,10 @@ theorem factorAnti_sound {ds : DistinctWires} {env : VarEnv} {ae : ArrEnv}
     (ha : a.reg = .q) (hb : b.reg = .q) (v : Bool)
     (h : factorAntiD? ds a b = some v) : v = anti env ae a b := by
   cases hk : a.kind == b.kind with
-  | true => simpa only [factorAntiD?, hk, if_true, Option.some.injEq, anti] using h.symm
+  | true => simpa only [factorAntiD?, hk, ite_true, Option.some.injEq, anti] using h.symm
   | false =>
-    simp only [factorAntiD?, hk, Bool.false_eq_true, if_false] at h
-    simpa only [anti, hk, Bool.false_eq_true, if_false] using sameWire_sound hd a b ha hb v h
+    simp only [factorAntiD?, hk, Bool.false_eq_true, ite_false] at h
+    simpa only [anti, hk, Bool.false_eq_true, ite_false] using sameWire_sound hd a b ha hb v h
 
 theorem pauli_anticommutes (a b : PKind) (h : a ≠ b) :
     GateDictionary.pauliMatrix a * GateDictionary.pauliMatrix b =
@@ -105,17 +105,17 @@ theorem factor_exchange (dim : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat)
     matrix dim env ae off a * matrix dim env ae off b =
       twist (anti env ae a b) (matrix dim env ae off b * matrix dim env ae off a) := by
   by_cases hk : a.kind = b.kind
-  · simp only [anti, hk, beq_self_eq_true, if_true, twist, Bool.false_eq_true, if_false, matrix]
+  · simp only [anti, hk, beq_self_eq_true, ite_true, twist, Bool.false_eq_true, ite_false, matrix]
     exact AxisProductCommute.same_kind _ _ _ _
   · have hk' : (a.kind == b.kind) = false := beq_eq_false_iff_ne.mpr hk
-    simp only [anti, hk', Bool.false_eq_true, if_false]
+    simp only [anti, hk', Bool.false_eq_true, ite_false]
     by_cases hq : a.qubit.eval env ae = b.qubit.eval env ae
     · have hw : wire env ae off a = wire env ae off b := by simp only [wire, ha, hb, hq]
-      simp only [hq, beq_self_eq_true, twist, if_true, matrix, hw]
+      simp only [hq, beq_self_eq_true, twist, ite_true, matrix, hw]
       rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pauli_anticommutes _ _ hk, pad_u_neg]
     · have hq' : (a.qubit.eval env ae == b.qubit.eval env ae) = false :=
         beq_eq_false_iff_ne.mpr hq
-      simp only [hq', twist, Bool.false_eq_true, if_false, matrix]
+      simp only [hq', twist, Bool.false_eq_true, ite_false, matrix]
       exact pad_u_disjoint_comm' _ _ _ _ _ (by simp only [wire, ha, hb, PReg.offset]; omega)
 
 structure DataAxis (dim : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat)
@@ -138,7 +138,7 @@ theorem axes_commute (dim : Nat) (env : VarEnv) (ae : ArrEnv) (off : Nat)
     r.axis s.axis (fun f hf g hg => factor_exchange dim env ae off f g
       (hr.quantum f hf) (hs.quantum g hg))
   rw [ht] at he
-  simp only [twist, Bool.false_eq_true, if_false] at he
+  simp only [twist, Bool.false_eq_true, ite_false] at he
   have hx := GateDictionary.rotSym_axis_dictionary dim env ae off r hr.distinct hr.bounded
   have hy := GateDictionary.rotSym_axis_dictionary dim env ae off s hs.distinct hs.bounded
   have h : Dictionary.revPerm dim *

@@ -141,7 +141,7 @@ theorem pad_u_shifted_kron_basis_factors
     have h_castL : (Fin.cast (by rw [h_size]) lrL : Fin (2^(m+anc-(m+n)-1)))
                   = Fin.cast (by rw [h_size]) yL := by
       apply Fin.ext; simp [h_lrL]
-    rw [if_pos h_combine, if_pos h_castL, if_pos h_hr]
+    rw [ite_eq_left h_combine, ite_eq_left h_castL, ite_eq_left h_hr]
     simp [h_lrH, h_lrL]
   -- Case 2 (TTF): lrL ≠ yL
   · have h_combine : kron_vec_combine (kron_vec_high r) lrH = kron_vec_combine x yH := by
@@ -152,7 +152,7 @@ theorem pad_u_shifted_kron_basis_factors
                   ≠ Fin.cast (by rw [h_size]) yL := by
       intro h; apply h_lrL
       exact (Fin.cast_inj _).mp h
-    rw [if_pos h_combine, if_neg h_castL_ne, if_neg h_lrL]
+    rw [ite_eq_left h_combine, ite_eq_right h_castL_ne, ite_eq_right h_lrL]
     ring
   -- Case 3 (TFT): lrH ≠ yH
   · have h_combine_ne : kron_vec_combine (kron_vec_high r) lrH
@@ -247,7 +247,7 @@ theorem vec_eq_sum_basis (n : Nat) (ψ : Matrix (Fin n) (Fin 1) ℂ) :
   · rw [FormalRV.Framework.basis_vector_apply_eq _ _ _ _ rfl]; ring
   · intro j _ hj
     have hjv : i.val ≠ j.val := fun h => hj (Fin.ext h.symm)
-    rw [FormalRV.Framework.basis_vector_apply, if_neg hjv]; ring
+    rw [FormalRV.Framework.basis_vector_apply, ite_eq_right hjv]; ring
   · intro hmem; exact absurd (Finset.mem_univ _) hmem
 
 /-- Linearity of `kron_vec` on the right over finite sums. -/

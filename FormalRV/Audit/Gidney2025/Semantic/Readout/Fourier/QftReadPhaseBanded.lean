@@ -43,10 +43,10 @@ theorem a_low (Q : Inst) (u : ℕ) : a { Q with r := Q.r % 2 ^ u } u = a Q u := 
   unfold a
   refine sum_congr rfl fun d hd => ?_
   by_cases h0 : d = 0
-  · rw [if_pos h0, if_pos h0]
+  · rw [ite_eq_left h0, ite_eq_left h0]
   · have hd' := mem_range.mp hd
     have hlt : u - d < u := by omega
-    rw [if_neg h0, if_neg h0]
+    rw [ite_eq_right h0, ite_eq_right h0]
     unfold bitN
     rw [show ({ Q with r := Q.r % 2 ^ u } : Inst).r = Q.r % 2 ^ u from rfl,
       Nat.testBit_mod_two_pow]
@@ -71,16 +71,16 @@ theorem ω_bit_term (Q : Inst) (hg : 1 ≤ Q.g) (u j x : ℕ) :
   have hterm : ω Q ((term Q u : ℕ) : ℤ) = stage (ω Q (a Q u : ℤ)) (Q.r.testBit u) true := by
     unfold term bitN
     cases hr : Q.r.testBit u
-    · simp only [Bool.false_eq_true, if_false, zero_mul, zero_add]
+    · simp only [Bool.false_eq_true, ite_false, zero_mul, zero_add]
       rfl
-    · rw [if_pos rfl, one_mul, Nat.cast_add, ω_add, ω_half_pos Q hg]
+    · rw [ite_eq_left rfl, one_mul, Nat.cast_add, ω_add, ω_half_pos Q hg]
       show -1 * ω Q (a Q u : ℤ) = -ω Q (a Q u : ℤ)
       ring
   unfold bitN
   cases hx : x.testBit j
-  · simp only [Bool.false_eq_true, if_false, zero_mul, Nat.cast_zero, ω_zero]
+  · simp only [Bool.false_eq_true, ite_false, zero_mul, Nat.cast_zero, ω_zero]
     cases Q.r.testBit u <;> rfl
-  · rw [if_pos rfl, one_mul, hterm]
+  · rw [ite_eq_left rfl, one_mul, hterm]
 
 /-- **The readout phase is an adaptive kernel.** For every number of gradient bits `g ≥ 1`,
 `ω(qftReadPhase) / √(2^w)` is the kernel `kern` of the stage phases `stageC`, at the record word and
@@ -106,8 +106,8 @@ theorem a_div (Q : Inst) (u : ℕ) : ((a Q u : ℕ) : ℝ) / 2 ^ Q.g = turn Q.g 
   refine sum_congr rfl fun d hd => ?_
   have hd' : d < Q.g := by have := mem_range.mp hd; omega
   by_cases h0 : d = 0
-  · rw [if_pos h0, if_pos h0, Nat.cast_zero, zero_div]
-  · rw [if_neg h0, if_neg h0]
+  · rw [ite_eq_left h0, ite_eq_left h0, Nat.cast_zero, zero_div]
+  · rw [ite_eq_right h0, ite_eq_right h0]
     have hp : (2 : ℝ) ^ Q.g = 2 ^ (Q.g - d - 1) * 2 ^ (d + 1) := by
       rw [← pow_add]; congr 1; omega
     rw [hp]
@@ -141,8 +141,8 @@ theorem turn_gap (g G u p : ℕ) (hgG : g ≤ G) :
       (if d = 0 then (0 : ℝ) else (bitN p (u - d) : ℝ) / 2 ^ (d + 1)) ≤ (1 / 2 : ℝ) ^ (d + 1) := by
     intro d
     by_cases h0 : d = 0
-    · rw [if_pos h0]; exact ⟨le_refl _, by positivity⟩
-    · rw [if_neg h0]
+    · rw [ite_eq_left h0]; exact ⟨le_refl _, by positivity⟩
+    · rw [ite_eq_right h0]
       have hbit : (bitN p (u - d) : ℝ) = 0 ∨ (bitN p (u - d) : ℝ) = 1 := by
         unfold bitN; split_ifs <;> simp
       rcases hbit with h | h <;> rw [h]

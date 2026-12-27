@@ -39,7 +39,7 @@ theorem mult_input_F_eq_install_with_j
     rw [install_mult_bits_skip_j_at_workspace_eq bits m j bits _ q hq_ws]
     -- LHS: modmult_input_F q = cuccaro_input_F at q.
     have h_lhs : modmult_input_F bits m acc q = cuccaro_input_F 2 false 0 acc q := by
-      unfold modmult_input_F; rw [if_pos hq_ws]
+      unfold modmult_input_F; rw [ite_eq_left hq_ws]
     -- RHS: update F controlIdx_j _ at q = F at q (since q < controlIdx_j).
     have h_q_ne_ctrl_j : q ≠ mult_control_idx bits j := by
       have : mult_control_idx bits j ≥ 2 + 2 * bits + 1 := by
@@ -71,8 +71,8 @@ theorem mult_input_F_eq_install_with_j
       rw [install_mult_bits_skip_j_at_above_eq bits m j bits (le_refl _) _ q hq_in_mult]
       have h_lhs : modmult_input_F bits m acc q = false := by
         unfold modmult_input_F
-        rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1)]
-        rw [if_neg (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
+        rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1)]
+        rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
       have h_q_ne_ctrl_j : q ≠ mult_control_idx bits j := by
         have : mult_control_idx bits j < 2 + 2 * bits + 1 + bits := by
           unfold mult_control_idx; omega
@@ -93,8 +93,8 @@ theorem install_mult_bits_skip_j_at_workspace_eq_qstart
   | succ k ih =>
     unfold install_mult_bits_skip_j_qstart
     by_cases h_eq : k = j
-    · rw [if_pos h_eq]; exact ih
-    · rw [if_neg h_eq]
+    · rw [ite_eq_left h_eq]; exact ih
+    · rw [ite_eq_right h_eq]
       have h_ne : q ≠ mult_control_idx_qstart bits q_start k := by
         have h_ctrl_ge :
             mult_control_idx_qstart bits q_start k ≥ q_start + 2 * bits + 1 := by
@@ -116,10 +116,10 @@ theorem install_mult_bits_skip_j_at_mult_k_eq_qstart
   | succ n ih =>
     unfold install_mult_bits_skip_j_qstart
     by_cases h_eq : n = j
-    · rw [if_pos h_eq]
+    · rw [ite_eq_left h_eq]
       apply ih
       omega
-    · rw [if_neg h_eq]
+    · rw [ite_eq_right h_eq]
       by_cases h_kn : k = n
       · rw [h_kn, update_eq]
       · have h_ne :
@@ -144,8 +144,8 @@ theorem install_mult_bits_skip_j_at_j_eq_qstart
   | succ k ih =>
     unfold install_mult_bits_skip_j_qstart
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]; exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_left h_kj]; exact ih
+    · rw [ite_eq_right h_kj]
       have h_ne :
           mult_control_idx_qstart bits q_start j
             ≠ mult_control_idx_qstart bits q_start k :=
@@ -166,8 +166,8 @@ theorem install_mult_bits_skip_j_at_above_eq_qstart
   | succ k ih =>
     unfold install_mult_bits_skip_j_qstart
     by_cases h_eq : k = j
-    · rw [if_pos h_eq]; exact ih (by omega)
-    · rw [if_neg h_eq]
+    · rw [ite_eq_left h_eq]; exact ih (by omega)
+    · rw [ite_eq_right h_eq]
       have h_ne : q ≠ mult_control_idx_qstart bits q_start k := by
         have h_ctrl_lt :
             mult_control_idx_qstart bits q_start k < q_start + 2 * bits + 1 + bits := by
@@ -193,7 +193,7 @@ theorem mult_input_F_eq_install_with_j_qstart
     rw [install_mult_bits_skip_j_at_workspace_eq_qstart bits q_start m j bits _ q hq_ws]
     have h_lhs : mult_input_F_qstart bits q_start m acc q
                 = cuccaro_input_F q_start false 0 acc q := by
-      unfold mult_input_F_qstart; rw [if_pos hq_ws]
+      unfold mult_input_F_qstart; rw [ite_eq_left hq_ws]
     have h_q_ne_ctrl_j : q ≠ mult_control_idx_qstart bits q_start j := by
       have : mult_control_idx_qstart bits q_start j ≥ q_start + 2 * bits + 1 := by
         unfold mult_control_idx_qstart; omega
@@ -226,8 +226,8 @@ theorem mult_input_F_eq_install_with_j_qstart
             hq_in_mult]
       have h_lhs : mult_input_F_qstart bits q_start m acc q = false := by
         unfold mult_input_F_qstart
-        rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1)]
-        rw [if_neg (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
+        rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1)]
+        rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
       have h_q_ne_ctrl_j : q ≠ mult_control_idx_qstart bits q_start j := by
         have : mult_control_idx_qstart bits q_start j < q_start + 2 * bits + 1 + bits := by
           unfold mult_control_idx_qstart; omega
@@ -257,9 +257,9 @@ theorem cuccaro_target_val_through_install_mult
   | succ k ih =>
     unfold install_mult_bits_skip_j
     by_cases h_kj : k = j
-    · rw [if_pos h_kj]
+    · rw [ite_eq_left h_kj]
       exact ih
-    · rw [if_neg h_kj]
+    · rw [ite_eq_right h_kj]
       -- Commute the gate with the update at controlIdx_k.
       have h_out : mult_control_idx bits k < 2
             ∨ 2 + (2 * bits + 1) ≤ mult_control_idx bits k := by

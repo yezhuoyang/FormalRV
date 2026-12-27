@@ -178,13 +178,13 @@ theorem wrStep_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : 
     rw [testBit_posXorN_at _ _ _ _ _ _ W m G.hinj hm, dqSt_pos G _ _ _ _ hm, bitN_mul_bit, hS]
     unfold wrPv
     by_cases he : getRegN z ab d = n
-    · rw [if_neg (show ¬ getRegN z ab d < n by omega),
-        if_pos (show getRegN z ab d < n + 1 by omega), decide_eq_true he, Bool.and_true,
+    · rw [ite_eq_right (show ¬ getRegN z ab d < n by omega),
+        ite_eq_left (show getRegN z ab d < n + 1 by omega), decide_eq_true he, Bool.and_true,
         Nat.zero_testBit, Bool.xor_false, he, bitN_mul_bit]
     · rw [decide_eq_false he, Bool.and_false, Bool.and_false, Bool.xor_false]
       by_cases hlt : getRegN z ab d < n
-      · rw [if_pos hlt, if_pos (show getRegN z ab d < n + 1 by omega)]
-      · rw [if_neg hlt, if_neg (show ¬ getRegN z ab d < n + 1 by omega)]
+      · rw [ite_eq_left hlt, ite_eq_left (show getRegN z ab d < n + 1 by omega)]
+      · rw [ite_eq_right hlt, ite_eq_right (show ¬ getRegN z ab d < n + 1 by omega)]
   · unfold wrStep
     rw [testBit_posXorN_off _ _ _ _ _ _ W q hpos, dqSt_other _ _ _ _ hq hpos]
 
@@ -204,7 +204,7 @@ theorem wr_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
     | zero =>
       intro _
       have h0 : wrPv ab ctl d base tOff T 0 z = 0 := by
-        unfold wrPv; rw [if_neg (Nat.not_lt_zero _)]
+        unfold wrPv; rw [ite_eq_right (Nat.not_lt_zero _)]
       rw [h0]
       rfl
     | succ n ih =>
@@ -212,7 +212,7 @@ theorem wr_state (G : DQGeom dim W pb ps sl ss d ab fB ctl cb) (base tOff : Nat)
       rw [foldWord_succ, ih (by omega), wrStep_state G base tOff T cv z (by omega)]
   have hfin : wrPv ab ctl d base tOff T (2 ^ d) z =
       bitN z ctl * T (tOff + base + getRegN z ab d) := by
-    unfold wrPv; rw [if_pos (getRegN_lt z ab d)]
+    unfold wrPv; rw [ite_eq_left (getRegN_lt z ab d)]
   rw [key (2 ^ d) le_rfl, hfin]
 
 end States

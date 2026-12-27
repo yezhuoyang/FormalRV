@@ -160,12 +160,12 @@ theorem count_badJ (P cm n J0 : Nat) (hP : 0 < P) :
     intro a
     by_cases hg : GoodIxJ J0 P cm n a
     · simp [hg]
-    · rw [if_neg hg]
+    · rw [ite_eq_right hg]
       rcases bad_digitJ hg with h0 | ⟨p, hp, hp2⟩
-      · rw [if_pos h0]; omega
+      · rw [ite_eq_left h0]; omega
       · have : 1 ≤ ∑ p ∈ Finset.range (P - 1),
             (if 2 ^ cm ≤ digit cm a (p + 1) + n then 1 else 0) := by
-          calc 1 = (if 2 ^ cm ≤ digit cm a (p + 1) + n then 1 else 0) := by rw [if_pos hp2]
+          calc 1 = (if 2 ^ cm ≤ digit cm a (p + 1) + n then 1 else 0) := by rw [ite_eq_left hp2]
             _ ≤ _ := Finset.single_le_sum (f := fun p ↦
                 (if 2 ^ cm ≤ digit cm a (p + 1) + n then 1 else 0))
                 (fun _ _ ↦ Nat.zero_le _) (Finset.mem_range.mpr (by omega))

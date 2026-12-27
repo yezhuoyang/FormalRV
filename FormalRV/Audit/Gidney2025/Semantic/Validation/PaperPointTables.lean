@@ -204,7 +204,7 @@ theorem tab_L1 (i j : Nat) (hj : j < 214) :
   have hs' : s < 64 := by simpa using hs
   rw [show i * 32768 + j * 64 + s = i * 32768 + (j * 64 + s) by omega, tanfR_at i _ (by omega)]
   unfold tanfAt
-  rw [if_pos (show j * 64 + s < 13696 by omega), show (j * 64 + s) / 64 = j by omega,
+  rw [ite_eq_left (show j * 64 + s < 13696 by omega), show (j * 64 + s) / 64 = j by omega,
     show (j * 64 + s) % 64 = s by omega]
 
 theorem tab_L3c (i : Nat) :
@@ -213,8 +213,8 @@ theorem tab_L3c (i : Nat) :
   have hs' : s < 64 := by simpa using hs
   rw [show i * 32768 + 13696 + s = i * 32768 + (13696 + s) by omega, tanfR_at i _ (by omega)]
   unfold tanfAt
-  rw [if_neg (show ¬ (13696 + s < 13696) by omega),
-    if_pos (show 13696 ≤ 13696 + s ∧ 13696 + s < 13760 by omega),
+  rw [ite_eq_right (show ¬ (13696 + s < 13696) by omega),
+    ite_eq_left (show 13696 ≤ 13696 + s ∧ 13696 + s < 13760 by omega),
     show 13696 + s - 13696 = s by omega]
 
 theorem tab_L3a (i q : Nat) (h1 : 14 ≤ q) (h2 : q < 49) :
@@ -224,9 +224,9 @@ theorem tab_L3a (i q : Nat) (h1 : 14 ≤ q) (h2 : q < 49) :
   rw [show i * 32768 + 13760 + q * 64 + s = i * 32768 + (13760 + q * 64 + s) by omega,
     tanfR_at i _ (by omega)]
   unfold tanfAt
-  rw [if_neg (show ¬ (13760 + q * 64 + s < 13696) by omega),
-    if_neg (show ¬ (13696 ≤ 13760 + q * 64 + s ∧ 13760 + q * 64 + s < 13760) by omega),
-    if_pos (show 14656 ≤ 13760 + q * 64 + s ∧ 13760 + q * 64 + s < 16896 by omega),
+  rw [ite_eq_right (show ¬ (13760 + q * 64 + s < 13696) by omega),
+    ite_eq_right (show ¬ (13696 ≤ 13760 + q * 64 + s ∧ 13760 + q * 64 + s < 13760) by omega),
+    ite_eq_left (show 14656 ≤ 13760 + q * 64 + s ∧ 13760 + q * 64 + s < 16896 by omega),
     show (13760 + q * 64 + s - 13760) / 64 = q by omega,
     show (13760 + q * 64 + s - 13760) % 64 = s by omega]
 
@@ -237,10 +237,10 @@ theorem tab_L3b (i q : Nat) (h1 : 56 ≤ q) (h2 : q < 196) :
   rw [show i * 32768 + 16960 + q * 64 + s = i * 32768 + (16960 + q * 64 + s) by omega,
     tanfR_at i _ (by omega)]
   unfold tanfAt
-  rw [if_neg (show ¬ (16960 + q * 64 + s < 13696) by omega),
-    if_neg (show ¬ (13696 ≤ 16960 + q * 64 + s ∧ 16960 + q * 64 + s < 13760) by omega),
-    if_neg (show ¬ (14656 ≤ 16960 + q * 64 + s ∧ 16960 + q * 64 + s < 16896) by omega),
-    if_pos (show 20544 ≤ 16960 + q * 64 + s ∧ 16960 + q * 64 + s < 29504 by omega),
+  rw [ite_eq_right (show ¬ (16960 + q * 64 + s < 13696) by omega),
+    ite_eq_right (show ¬ (13696 ≤ 16960 + q * 64 + s ∧ 16960 + q * 64 + s < 13760) by omega),
+    ite_eq_right (show ¬ (14656 ≤ 16960 + q * 64 + s ∧ 16960 + q * 64 + s < 16896) by omega),
+    ite_eq_left (show 20544 ≤ 16960 + q * 64 + s ∧ 16960 + q * 64 + s < 29504 by omega),
     show (16960 + q * 64 + s - 16960) / 64 = q by omega,
     show (16960 + q * 64 + s - 16960) % 64 = s by omega]
 
@@ -251,19 +251,19 @@ theorem tab_L4 (i q : Nat) (h : q < 10) :
   rw [show i * 32768 + 31424 + q * 32 + s = i * 32768 + (31424 + q * 32 + s) by omega,
     tanfR_at i _ (by omega)]
   unfold tanfAt
-  rw [if_neg (show ¬ (31424 + q * 32 + s < 13696) by omega),
-    if_neg (show ¬ (13696 ≤ 31424 + q * 32 + s ∧ 31424 + q * 32 + s < 13760) by omega),
-    if_neg (show ¬ (14656 ≤ 31424 + q * 32 + s ∧ 31424 + q * 32 + s < 16896) by omega),
-    if_neg (show ¬ (20544 ≤ 31424 + q * 32 + s ∧ 31424 + q * 32 + s < 29504) by omega),
-    if_pos (show 31424 ≤ 31424 + q * 32 + s ∧ 31424 + q * 32 + s < 31744 by omega),
+  rw [ite_eq_right (show ¬ (31424 + q * 32 + s < 13696) by omega),
+    ite_eq_right (show ¬ (13696 ≤ 31424 + q * 32 + s ∧ 31424 + q * 32 + s < 13760) by omega),
+    ite_eq_right (show ¬ (14656 ≤ 31424 + q * 32 + s ∧ 31424 + q * 32 + s < 16896) by omega),
+    ite_eq_right (show ¬ (20544 ≤ 31424 + q * 32 + s ∧ 31424 + q * 32 + s < 29504) by omega),
+    ite_eq_left (show 31424 ≤ 31424 + q * 32 + s ∧ 31424 + q * 32 + s < 31744 by omega),
     show (31424 + q * 32 + s - 31424) / 32 = q by omega,
     show (31424 + q * 32 + s - 31424) % 32 = s by omega]
 
 theorem hOfR_lo (base : Nat) (h : base % 32768 < 31424) : 2 ^ hOfR base = 8 := by
-  unfold hOfR; rw [if_neg (show ¬ (31424 ≤ base % 32768) by omega)]; rfl
+  unfold hOfR; rw [ite_eq_right (show ¬ (31424 ≤ base % 32768) by omega)]; rfl
 
 theorem hOfR_hi (base : Nat) (h : 31424 ≤ base % 32768) : 2 ^ hOfR base = 4 := by
-  unfold hOfR; rw [if_pos h]; rfl
+  unfold hOfR; rw [ite_eq_left h]; rfl
 
 /-- THE PAPER-POINT CONTEXT: the point's variables, the constructed tables, the instance
 arrays, and the record base at the program's declared width `q: top = 1695`

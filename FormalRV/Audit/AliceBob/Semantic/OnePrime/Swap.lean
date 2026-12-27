@@ -88,19 +88,19 @@ def swapLab (a b : Nat) (f : Nat → Bool) (q : Nat) : Bool :=
   if q = a then f b else if q = b then f a else f q
 
 /-- the exchanged label at `a` is the label at `b` -/
-theorem swapLab_left (a b : Nat) (f : Nat → Bool) : swapLab a b f a = f b := if_pos rfl
+theorem swapLab_left (a b : Nat) (f : Nat → Bool) : swapLab a b f a = f b := ite_eq_left rfl
 
 /-- the exchanged label at `b` is the label at `a` -/
 theorem swapLab_right (a b : Nat) (f : Nat → Bool) : swapLab a b f b = f a := by
   unfold swapLab
   by_cases h : b = a
-  · rw [if_pos h, h]
-  · rw [if_neg h, if_pos rfl]
+  · rw [ite_eq_left h, h]
+  · rw [ite_eq_right h, ite_eq_left rfl]
 
 /-- the exchanged label at any other wire is the label -/
 theorem swapLab_off {a b q : Nat} (f : Nat → Bool) (ha : q ≠ a) (hb : q ≠ b) :
     swapLab a b f q = f q := by
-  rw [swapLab, if_neg ha, if_neg hb]
+  rw [swapLab, ite_eq_right ha, ite_eq_right hb]
 
 /-- exchanging the two wires twice gives the label back -/
 theorem swapLab_swapLab (a b : Nat) (f : Nat → Bool) : swapLab a b (swapLab a b f) = f := by

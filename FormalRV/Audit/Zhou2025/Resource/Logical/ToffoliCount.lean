@@ -159,7 +159,7 @@ theorem cell_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (cbE : GExp
       (fun k => rzCost (1 + k)) (fun k => ?_) L
     rw [show f + 3 = (f + 2) + 1 from rfl, FormalRV.QParam.elab_cif,
       show f + 2 = (f + 1) + 1 from rfl, FormalRV.QParam.elab_Rz]
-    simp only [Circ.costN?, beq_self_eq_true, if_true, GExpr.eval_lit, var_self]
+    simp only [Circ.costN?, beq_self_eq_true, ite_true, GExpr.eval_lit, var_self]
   · rw [show f + 4 = (f + 3) + 1 from rfl, FormalRV.QParam.elab_seq]
     refine cost_seq (by rw [show f + 3 = (f + 2) + 1 from rfl, FormalRV.QParam.elab_H]; rfl) ?_
     rw [show f + 3 = (f + 2) + 1 from rfl, FormalRV.QParam.elab_seq]

@@ -99,10 +99,10 @@ theorem Q3_kills (f : BasisFn) (h : f 1 = true ∨ f 2 = true) :
     show BaseUCom.proj 1 3 false * BaseUCom.proj 2 3 false * f_to_vec 3 f = 0
     rw [Matrix.mul_assoc, proj_false_on_f_to_vec 3 2 (by omega)]
     by_cases h2 : f 2 = true
-    · rw [if_pos h2, Matrix.mul_zero]
-    · rw [if_neg h2, proj_false_on_f_to_vec 3 1 (by omega)]
+    · rw [ite_eq_left h2, Matrix.mul_zero]
+    · rw [ite_eq_right h2, proj_false_on_f_to_vec 3 1 (by omega)]
       rcases h with h1 | h2'
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
       · exact absurd h2' h2
   rw [← Matrix.mul_assoc, hv, Matrix.zero_mul]
 
@@ -110,8 +110,8 @@ theorem Q3_keeps (f : BasisFn) (h1 : f 1 = false) (h2 : f 2 = false) :
     Q3 * (f_to_vec 3 f * (f_to_vec 3 f)ᴴ) = f_to_vec 3 f * (f_to_vec 3 f)ᴴ := by
   have hv : Q3 * f_to_vec 3 f = f_to_vec 3 f := by
     show BaseUCom.proj 1 3 false * BaseUCom.proj 2 3 false * f_to_vec 3 f = _
-    rw [Matrix.mul_assoc, proj_false_on_f_to_vec 3 2 (by omega), h2, if_neg (by simp),
-      proj_false_on_f_to_vec 3 1 (by omega), h1, if_neg (by simp)]
+    rw [Matrix.mul_assoc, proj_false_on_f_to_vec 3 2 (by omega), h2, ite_eq_right (by simp),
+      proj_false_on_f_to_vec 3 1 (by omega), h1, ite_eq_right (by simp)]
   rw [← Matrix.mul_assoc, hv]
 
 /-- **CONTROL 1 — THE DRIVER ACCEPTS A MAXIMALLY MIXED RECORD BAND, WHICH THE `none` ARM'S
@@ -192,13 +192,13 @@ theorem list_driver_still_refutes_a_named_wire_error :
       rcases List.mem_cons.mp hv with rfl | hv'
       · simp [update]
       · rw [List.mem_singleton.mp hv']; simp [update]
-    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec 3 v hv3, hz, if_neg (by simp)]
+    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec 3 v hv3, hz, ite_eq_right (by simp)]
   have hgood : forgetRest 3 [1, 2] T3 = T3 := by
     refine forgetRest_of_support 3 [1, 2] _ (outer_conjTranspose _) (fun v hv => ?_)
     have hv3 : v < 3 := by
       rcases List.mem_cons.mp hv with rfl | hv' <;> [omega; skip]
       rw [List.mem_singleton.mp hv']; omega
-    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec 3 v hv3, if_neg (by simp)]
+    rw [← Matrix.mul_assoc, proj_false_on_f_to_vec 3 v hv3, ite_eq_right (by simp)]
   rw [hbad, hgood]
   exact pure_flip_ne 3 0 (by omega)
 

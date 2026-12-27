@@ -86,9 +86,9 @@ theorem card_not_addOk {n kap K X N : Nat} (hk : kap ≤ n) (hX : X < 2 ^ n) (hN
       · right
         have e : (X + T) % 2 ^ n = X + T - 2 ^ n := by
           rw [Nat.mod_eq_sub_mod hc, Nat.mod_eq_of_lt (by omega)]
-        rw [if_pos hc, e] at h
+        rw [ite_eq_left hc, e] at h
         exact ⟨hT, hc, h⟩
-      · rw [if_neg hc, Nat.add_zero] at h
+      · rw [ite_eq_right hc, Nat.add_zero] at h
         exact absurd h (not_le.mpr (Nat.mod_lt _ (by positivity)))
   refine (card_le_card hsub).trans ((card_union_le _ _).trans (Nat.add_le_add ?_ ?_))
   · have hA : (range N).filter (fun T ↦ 2 ^ n - K ≤ X + T ∧ X + T < 2 ^ n) ⊆
@@ -175,7 +175,7 @@ theorem wrapVal_top {w kap del t K X T : Nat} (hdw : del ≤ w) (hk : kap ≤ t 
   · rw [decide_eq_true hi, Bool.true_and, decide_eq_true (show i + (w - del) < w by omega),
       Bool.true_and]
     unfold wrapVal
-    rw [testBit_setRegN, if_neg (by omega), testBit_setRegN, if_pos (by omega),
+    rw [testBit_setRegN, ite_eq_right (by omega), testBit_setRegN, ite_eq_left (by omega),
       show t + w - del + i - t = i + (w - del) by omega]
     have e : (X + T >>> t) % 2 ^ w = (X % 2 ^ w + T >>> t % 2 ^ w) % 2 ^ w := Nat.add_mod _ _ _
     have := congrArg (fun z ↦ z.testBit (i + (w - del))) e

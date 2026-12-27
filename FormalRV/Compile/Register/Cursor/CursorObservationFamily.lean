@@ -23,7 +23,7 @@ theorem generate_complete
         true :=
     fun i ↦ by simp [c.resolved i, Except.toOption]
   unfold CursorLogicalLayout.generate
-  rw [dif_pos hr]
+  rw [dite_eq_left hr]
   have hm : (fun i : Fin sourceWidth ↦
       (CursorLogicalLayout.resolve code dataCapacity inventory ports i.val).toOption.get (hr i)) =
       c.mapping := by

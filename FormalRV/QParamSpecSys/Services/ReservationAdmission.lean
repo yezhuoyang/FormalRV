@@ -51,7 +51,7 @@ theorem fits_sound {groups : List (Group (timing := timing) (env := env) (extra 
         have groupActive : group ∈ active := Finset.mem_filter.mpr
           ⟨ List.mem_toFinset.mpr groupIn, covered⟩
         have startBound := latest group groupActive
-        rw [if_pos (by omega)]
+        rw [ite_eq_left (by omega)]
       · exact Nat.zero_le _
     have atAnchor : load groups axis anchor.reservation.startNs ≤ capacity axis :=
       of_decide_eq_true (List.all_eq_true.mp

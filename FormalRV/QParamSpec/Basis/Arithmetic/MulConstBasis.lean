@@ -63,9 +63,9 @@ theorem cmFold_off (a ctl cst : Nat) (f : BasisFn) :
       intro w hw
       rw [cmFold_succ, cmCell]
       by_cases hb : Nat.testBit cst k
-      · rw [if_pos hb, update_neq _ _ _ _ (hw k (by omega))]
+      · rw [ite_eq_left hb, update_neq _ _ _ _ (hw k (by omega))]
         exact ih w (fun i hi => hw i (by omega))
-      · rw [if_neg hb]
+      · rw [ite_eq_right hb]
         exact ih w (fun i hi => hw i (by omega))
 
 /-- **THE VALUE ON THE BAND.**  Wire `a + j` ends xored with `cst`'s bit `j` AND the
@@ -89,14 +89,14 @@ theorem cmFold_at (a ctl cst : Nat) (hctl : ∀ i, ctl ≠ a + i) (f : BasisFn) 
       · subst hjk
         have hoff := cmFold_off a ctl cst f j (a + j) (fun i _ => by omega)
         by_cases hb : Nat.testBit cst j
-        · rw [if_pos hb, update_eq, hc, hoff, hb, Bool.true_and]
+        · rw [ite_eq_left hb, update_eq, hc, hoff, hb, Bool.true_and]
         · have hbf : Nat.testBit cst j = false := by simpa using hb
-          rw [if_neg hb, hoff, hbf, Bool.false_and, Bool.xor_false]
+          rw [ite_eq_right hb, hoff, hbf, Bool.false_and, Bool.xor_false]
       · have hjk' : j < k := by omega
         by_cases hb : Nat.testBit cst k
-        · rw [if_pos hb, update_neq _ _ _ _ (by omega)]
+        · rw [ite_eq_left hb, update_neq _ _ _ _ (by omega)]
           exact ih j hjk'
-        · rw [if_neg hb]
+        · rw [ite_eq_right hb]
           exact ih j hjk'
 
 /-! ### §1a The `Com` side — the fold the lowering produces is `cmFold` -/
@@ -119,9 +119,9 @@ theorem cmCom_basis (dim a ctl cst m : Nat) (hctl : ctl < dim)
       have hk' : k < m := List.mem_range.mp hk
       simp only [cmCell]
       by_cases hbit : Nat.testBit cst k
-      · rw [if_pos hbit, if_pos hbit]
+      · rw [ite_eq_left hbit, ite_eq_left hbit]
         exact c_eval_cx_pure dim ctl (a + k) hctl (hb k hk') (hne k) g
-      · rw [if_neg hbit, if_neg hbit]
+      · rw [ite_eq_right hbit, ite_eq_right hbit]
         rfl)
     f
 
@@ -308,9 +308,9 @@ theorem macSum_eq (bits cst x v : Nat) (hv : v < 2 ^ bits) :
   | succ k ih =>
       rw [macSum, ih, FormalRV.Arithmetic.nat_mod_two_pow_succ_eq x k, Nat.mul_add, ← Nat.add_assoc]
       cases hbit : Nat.testBit x k
-      · simp only [Bool.false_eq_true, if_false, Nat.add_zero, Nat.mul_zero]
+      · simp only [Bool.false_eq_true, ite_false, Nat.add_zero, Nat.mul_zero]
         exact Nat.mod_mod_of_dvd _ dvd_rfl
-      · simp only [if_true]
+      · simp only [ite_true]
         exact hkey _ _
 
 /-- the `Com` the loop lowers to. -/
@@ -1101,11 +1101,11 @@ theorem ccAct_off (a cst : Nat) (f : BasisFn) :
       intro w hw
       simp only [ccAct, applyNat_ascGate_succ, ccGate]
       by_cases hb : Nat.testBit cst k
-      · rw [if_pos hb]
+      · rw [ite_eq_left hb]
         show update _ (a + k) _ w = _
         rw [update_neq _ _ _ _ (hw k (by omega))]
         exact ih w (fun i hi => hw i (by omega))
-      · rw [if_neg hb]
+      · rw [ite_eq_right hb]
         exact ih w (fun i hi => hw i (by omega))
 
 theorem ccAct_at (a cst : Nat) (f : BasisFn) :
@@ -1120,7 +1120,7 @@ theorem ccAct_at (a cst : Nat) (f : BasisFn) :
       by_cases hjk : j = k
       · subst hjk
         by_cases hb : Nat.testBit cst j
-        · rw [if_pos hb]
+        · rw [ite_eq_left hb]
           show update _ (a + j) _ (a + j) = _
           rw [update_eq]
           have hoff : ccAct a cst j f (a + j) = f (a + j) :=
@@ -1129,18 +1129,18 @@ theorem ccAct_at (a cst : Nat) (f : BasisFn) :
           rw [hoff, hb]
           cases f (a + j) <;> rfl
         · have hbf : Nat.testBit cst j = false := by simpa using hb
-          rw [if_neg hb]
+          rw [ite_eq_right hb]
           have hoff : ccAct a cst j f (a + j) = f (a + j) :=
             ccAct_off a cst f j (a + j) (fun i _ => by omega)
           simp only [ccAct] at hoff
           show FormalRV.Arithmetic.Gate.applyNat (ascGate (ccGate a cst) j) f (a + j) = _
           rw [hoff, hbf, Bool.xor_false]
       · by_cases hb : Nat.testBit cst k
-        · rw [if_pos hb]
+        · rw [ite_eq_left hb]
           show update _ (a + k) _ (a + j) = _
           rw [update_neq _ _ _ _ (by omega)]
           exact ih j (by omega)
-        · rw [if_neg hb]
+        · rw [ite_eq_right hb]
           exact ih j (by omega)
 
 /-- the whole `addConstInto`, as a `Gate`. -/
@@ -1228,15 +1228,15 @@ theorem cmGate_wellTyped (dim a ctl cst k : Nat) (h0 : 0 < dim) (hctl : ctl < di
     FormalRV.Arithmetic.Gate.WellTyped dim (cmGate a ctl cst k) := by
   rw [cmGate]
   by_cases hb : Nat.testBit cst k
-  · rw [if_pos hb]; exact ⟨hctl, hk, hne⟩
-  · rw [if_neg hb]; exact h0
+  · rw [ite_eq_left hb]; exact ⟨hctl, hk, hne⟩
+  · rw [ite_eq_right hb]; exact h0
 
 theorem ccGate_wellTyped (dim a cst k : Nat) (h0 : 0 < dim) (hk : a + k < dim) :
     FormalRV.Arithmetic.Gate.WellTyped dim (ccGate a cst k) := by
   rw [ccGate]
   by_cases hb : Nat.testBit cst k
-  · rw [if_pos hb]; exact hk
-  · rw [if_neg hb]; exact h0
+  · rw [ite_eq_left hb]; exact hk
+  · rw [ite_eq_right hb]; exact h0
 
 theorem cascGate_wellTyped (dim cB tB i : Nat) (hc : cB + i < dim) (ht : tB + i < dim)
     (hne : cB + i ≠ tB + i) :

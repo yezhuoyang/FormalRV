@@ -283,23 +283,23 @@ theorem bitRev_eq_applySwapsFrom (n : Nat) (f : Nat → Bool) :
   show (if i < n then f (n - 1 - i) else f i) = applySwapsFrom n 0 f i
   rw [applySwapsFrom_apply_region n (n - 2 * 0) 0 rfl f i]
   by_cases h : i < n
-  · rw [if_pos h, if_pos (⟨Nat.zero_le i, by omega⟩ : 0 ≤ i ∧ i ≤ n - 1 - 0)]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, ite_eq_left (⟨Nat.zero_le i, by omega⟩ : 0 ≤ i ∧ i ≤ n - 1 - 0)]
+  · rw [ite_eq_right h]
     by_cases hc : 0 ≤ i ∧ i ≤ n - 1 - 0
-    · rw [if_pos hc]; congr 1; omega
-    · rw [if_neg hc]
+    · rw [ite_eq_left hc]; congr 1; omega
+    · rw [ite_eq_right hc]
 
 /-- **THE BIT REVERSAL IS AN INVOLUTION** — so the C-spec may be read in either direction. -/
 theorem bitRev_bitRev (n : Nat) (f : Nat → Bool) : bitRev n (bitRev n f) = f := by
   funext i
   show (if i < n then (bitRev n f) (n - 1 - i) else (bitRev n f) i) = f i
   by_cases h : i < n
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     show (if n - 1 - i < n then f (n - 1 - (n - 1 - i)) else f (n - 1 - i)) = f i
-    rw [if_pos (by omega : n - 1 - i < n), show n - 1 - (n - 1 - i) = i from by omega]
-  · rw [if_neg h]
+    rw [ite_eq_left (by omega : n - 1 - i < n), show n - 1 - (n - 1 - i) = i from by omega]
+  · rw [ite_eq_right h]
     show (if i < n then f (n - 1 - i) else f i) = f i
-    rw [if_neg h]
+    rw [ite_eq_right h]
 
 /-- The extracted unitary of a rung chain is the repo's own `controlled_Rz` fold. Induction on the
     chain length; the fold peels at the END, matching the ACCUMULATE shape the lowering emits. -/
@@ -670,7 +670,7 @@ theorem rungSum_closed (m : Nat) :
       | m + 1 =>
           show Cost.add _ (crzCost (m + 2)) = _
           rw [show crzCost (m + 2) = { cliff := 2, rot := 2 } from by
-            rw [crzCost, if_neg (by omega)]
+            rw [crzCost, ite_eq_right (by omega)]
             show rzCost (m + 3) + rzCost (m + 3) + _ = _
             rw [show rzCost (m + 3) = { rot := 1 } from rfl]
             rfl]
@@ -970,7 +970,7 @@ theorem stepAll_chain (st : Sched) (s : List Nat) (w : Nat)
     · have := hb q; omega
   · intro q hq
     show (if s.contains q then 1 + _ else st.ready q) = st.depth + 1
-    rw [hm, if_pos (by simpa using hq)]
+    rw [hm, ite_eq_left (by simpa using hq)]
     omega
 
 /-! ### The gadget's operation list — the shipped supports walk, unrolled -/

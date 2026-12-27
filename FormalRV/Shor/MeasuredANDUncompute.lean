@@ -133,7 +133,7 @@ theorem measAND_branch1_basis {dim : Nat} (a b c : Nat)
       = (Real.sqrt 2 / 2 : ℂ) • f_to_vec dim (update f c false) := by
   rw [f_to_vec_H_uc_eval dim c hc f, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,
       proj_true_on_f_to_vec dim c hc, proj_true_on_f_to_vec dim c hc]
-  simp only [update_eq, Bool.false_eq_true, if_true, if_false, smul_zero, zero_add]
+  simp only [update_eq, Bool.false_eq_true, ite_true, ite_false, smul_zero, zero_add]
   rw [Matrix.mul_smul, f_to_vec_CZ dim a b ha hb hab (update f c true)]
   simp only [update_neq _ c a _ hac, update_neq _ c b _ hbc]
   rw [Matrix.mul_smul, Matrix.mul_smul, f_to_vec_X_uc_eval dim c hc (update f c true)]

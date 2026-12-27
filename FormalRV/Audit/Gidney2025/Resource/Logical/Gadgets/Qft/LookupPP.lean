@@ -571,7 +571,7 @@ theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                 :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = true := by
           simp [GPred.eval, nexpr_eval, haenv, hb]
         rw [show f + 1 = f + 1 from rfl, FormalRV.QParam.elab_ite_true gGadgets aenv f _ hq,
-            gMaskCell, if_pos hb]
+            gMaskCell, ite_eq_left hb]
         cases f with
         | zero => rfl
         | succ g => exact cost_elab_CX lenv _ g _ _
@@ -580,7 +580,7 @@ theorem gLookupPP_table_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
               (("jOut", (GExpr.lit 0).eval (("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv + j)
                 :: ("S", (GExpr.lit 0).eval eenv aenv + s) :: eenv) aenv = false := by
           simp [GPred.eval, nexpr_eval, haenv, hb]
-        rw [FormalRV.QParam.elab_ite_false gGadgets aenv f _ hq, gMaskCell, if_neg hb]
+        rw [FormalRV.QParam.elab_ite_false gGadgets aenv f _ hq, gMaskCell, ite_eq_right hb]
         cases f with
         | zero => rfl
         | succ g => rfl

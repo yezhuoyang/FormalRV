@@ -54,7 +54,7 @@ theorem gf2dot_cons (a w : Bool) (as ws : BoolVec) :
   unfold gf2dot
   simp only [List.zip_cons_cons, List.filter_cons]
   by_cases h : (a && w) = true
-  · simp only [h, if_true, List.length_cons]
+  · simp only [h, ite_true, List.length_cons]
     rcases Nat.mod_two_eq_zero_or_one
       (((as.zip ws).filter (fun p => p.1 && p.2)).length) with hm | hm <;> simp [Nat.add_mod, hm]
   · simp only [Bool.not_eq_true] at h

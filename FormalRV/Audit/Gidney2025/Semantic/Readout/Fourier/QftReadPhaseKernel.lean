@@ -58,7 +58,7 @@ theorem term_eq (Q : Inst) (u : Nat) (hu : u < Q.g) :
     unfold term a
     rw [hmin, sum_range_succ' (fun d ↦ bitN Q.r (u - d) * 2 ^ (Q.g - d - 1)),
       sum_range_succ' (fun d ↦ if d = 0 then 0 else bitN Q.r (u - d) * 2 ^ (Q.g - d - 1))]
-    simp only [Nat.add_one_ne_zero, if_false, if_true, Nat.sub_zero, add_zero]
+    simp only [Nat.add_one_ne_zero, ite_false, ite_true, Nat.sub_zero, add_zero]
     ring
   rw [h1, ← sum_bitN_two_pow Q.r (u + 1), mul_sum,
     ← sum_range_reflect (fun v ↦ 2 ^ (Q.g - 1 - u) * (bitN Q.r v * 2 ^ v)) (u + 1)]

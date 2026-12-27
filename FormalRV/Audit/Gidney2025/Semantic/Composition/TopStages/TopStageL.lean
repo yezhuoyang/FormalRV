@@ -168,12 +168,12 @@ theorem stage_branchL (S : Finset ι) (amp : Nat → ι → ℂ) (lab : Nat → 
     rw [map_sum]
     change ∑ k : Fin (2 ^ N.length), keyBranch dim W n (Y m k.val) = _
     by_cases h : n = m
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       refine Finset.sum_congr rfl (fun k _ ↦ ?_)
-      rw [hYW m hm k.val k.isLt n hn, if_pos h]
-    · rw [if_neg h]
+      rw [hYW m hm k.val k.isLt n hn, ite_eq_left h]
+    · rw [ite_eq_right h]
       refine Finset.sum_eq_zero (fun k _ ↦ ?_)
-      rw [hYW m hm k.val k.isLt n hn, if_neg h]
+      rw [hYW m hm k.val k.isLt n hn, ite_eq_right h]
   have hsum : Phi rho = ∑ m : Fin (2 ^ W.length), Phi (sig m.val) := by
     conv_lhs => rw [sum_branches W rho I.cl]
     rw [map_sum]

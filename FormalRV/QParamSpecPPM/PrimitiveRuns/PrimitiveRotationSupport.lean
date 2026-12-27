@@ -38,16 +38,16 @@ theorem ideal_commutes (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : Ar
       (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2) hfresh ρ
   · cases hn : s.neg with
     | false =>
-      simp only [touched, hz, hn, Bool.false_eq_true, if_false] at hfresh
-      simpa only [junk, hz, hn, Bool.false_eq_true, if_false] using
+      simp only [touched, hz, hn, Bool.false_eq_true, ite_false] at hfresh
+      simpa only [junk, hz, hn, Bool.false_eq_true, ite_false] using
         GenericTSupport.ideal_commutes_positive aenv dim env cfg.ancBase cfg.dataOff r
           hd.quantum hd.distinct hd.bounded (HCompilation.ancilla cfg env aenv site 0)
           (HCompilation.record cfg st env aenv 0) (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
           (HCompilation.ancilla cfg env aenv site 1) (HCompilation.record cfg st env aenv 3)
           (HCompilation.record cfg st env aenv 4) (HCompilation.record cfg st env aenv 5) hfresh ρ
     | true =>
-      simp only [touched, hz, hn, if_true] at hfresh
-      simpa only [junk, hz, hn, if_true] using
+      simp only [touched, hz, hn, ite_true] at hfresh
+      simpa only [junk, hz, hn, ite_true] using
         GenericTSupport.ideal_commutes_negative aenv dim env cfg.ancBase cfg.dataOff r
           hd.quantum hd.distinct hd.bounded (HCompilation.ancilla cfg env aenv site 0)
           (HCompilation.record cfg st env aenv 0) (HCompilation.record cfg st env aenv 1) (HCompilation.record cfg st env aenv 2)
@@ -82,18 +82,18 @@ theorem preserves_clean (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : A
       List.not_mem_nil, not_false_eq_true, and_true] using hfresh w hw⟩
   · cases hn : r.neg with
     | false =>
-      simp only [ResourcesReady, hz, hn, Bool.false_eq_true, if_false] at hr
-      simp only [touched, hz, hn, Bool.false_eq_true, if_false] at hfresh
-      simp only [junk, hz, hn, Bool.false_eq_true, if_false]
+      simp only [ResourcesReady, hz, hn, Bool.false_eq_true, ite_false] at hr
+      simp only [touched, hz, hn, Bool.false_eq_true, ite_false] at hfresh
+      simp only [junk, hz, hn, Bool.false_eq_true, ite_false]
       apply TResourceComposition.positive_preserves_clean hr.1.r0_lt hr.2.1.r0_lt hv _ _ hi
       · intro w hw
         exact fun hm ↦ hfresh w hw (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hm ⊢; tauto)
       · intro w hw
         exact fun hm ↦ hfresh w hw (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hm ⊢; tauto)
     | true =>
-      simp only [ResourcesReady, hz, hn, if_true] at hr
-      simp only [touched, hz, hn, if_true] at hfresh
-      simp only [junk, hz, hn, if_true]
+      simp only [ResourcesReady, hz, hn, ite_true] at hr
+      simp only [touched, hz, hn, ite_true] at hfresh
+      simp only [junk, hz, hn, ite_true]
       apply TResourceComposition.negative_preserves_clean hr.1.r0_lt hr.2.1.r0_lt
         hr.2.2.2.1.r0_lt hv _ _ _ hi
       all_goals

@@ -51,7 +51,7 @@ theorem inLab_dlog (T : Tables) (w : String → Nat) (g : RdGeo w) (z d j : Nat)
   have hdo := g.dlog_ok
   have hrh := g.res_help2
   rw [inLab_off T w g z d _ (off_rec w g _ (Or.inl (by omega))), inIn_ite]
-  simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
   congr 1; omega
 
 /-- The rounds' `assumes` label with any residue value keeps its exponent register. -/
@@ -67,8 +67,8 @@ theorem run_dlog (T : Tables) (v : String → Nat) (u : Nat) (g : RdGeo (trip v 
     rw [he] at this
     omega
   unfold updRes isRes
-  rw [if_neg (by omega), rsIn, lab_off0 v u g _ _ hrec, rsInIn_ite]
-  simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self]
+  rw [ite_eq_right (by omega), rsIn, lab_off0 v u g _ _ hrec, rsInIn_ite]
+  simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self]
   congr 1; omega
 
 /-! ### Reading the exponent back -/
@@ -248,10 +248,10 @@ theorem rounds_family (hn : 0 < v "W3a" - 2) (a : Nat × Nat → ℂ) :
         (oldN T (v "w3") (v "i") (dOf v (labAt (rPi T v) lab m x)) (v "W3a" - 3 - m)) from rfl, hd]
       unfold updRes
       by_cases hr : isRes v q
-      · rw [if_pos hr, if_pos hr, show v "W3a" - 3 - m = v "W3a" - 2 - (m + 1) by omega]
-      · rw [if_neg hr, if_neg hr, ih (by omega) x hx q hq]
+      · rw [ite_eq_left hr, ite_eq_left hr, show v "W3a" - 3 - m = v "W3a" - 2 - (m + 1) by omega]
+      · rw [ite_eq_right hr, ite_eq_right hr, ih (by omega) x hx q hq]
         unfold updRes
-        rw [if_neg hr]
+        rw [ite_eq_right hr]
   have hdof : ∀ u, u ≤ v "W3a" - 2 → ∀ x ∈ S0R v, dOf v (labAt (rPi T v) lab u x) = x.2 :=
     fun u hu x hx ↦ dOf_eq v _ x.2 (hx2 x hx) (fun j hj ↦ by
       rw [hrun u hu x hx _ (hdlt j hj)]; exact run_dlog T v 0 g0 x.1 x.2 _ j hj)
@@ -284,19 +284,19 @@ theorem rounds_family (hn : 0 < v "W3a" - 2) (a : Nat × Nat → ℂ) :
       simp only [HoareUnloop3RoundsLowering.trip_cb, HoareUnloop3RoundsLowering.trip_u2, rt_w3, rt_W3a, rt_W3b, rt_ell, rt_dlogBase, rt_resBase,
         rt_addrBase, rt_ppBase, rt_helpBase, rt_dim, rt_i, HoareUnloop3RoundsCells.bandWidth_trip, rt_slotA, rt_flag, rt_RWn]
       have hRW := RWn_ge v
-      simp (disch := omega) only [if_pos, if_neg, if_true, if_false, ite_self, Nat.sub_zero]
+      simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self, Nat.sub_zero]
       rw [hzq]
-      simp only [fz, if_pos hpre]
+      simp only [fz, ite_eq_left hpre]
     · rw [← hag q hq (fun hm ↦ hpre ((mem_preB v u q).mp hm)), hfe q hq]
       apply inLab_congr_z T (trip v u) g
       rw [hzq]
-      simp only [fz, if_neg hpre]
+      simp only [fz, ite_eq_right hpre]
   have hkeep : ∀ u, u < v "W3a" - 2 → ∀ f, rAdm T v u f → ∀ w ∈ preB (rB v) u,
       rPi T v u f w = f w := by
     intro u hu f _ w hw
     have := (mem_preB v u w).mp hw
     unfold rPi updRes isRes
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   have hdoff : ∀ u f f₂, (∀ w, w < v "dim" → w ∉ preB (rB v) u → f w = f₂ w) →
       dOf v f = dOf v f₂ := by
     intro u f f₂ hag

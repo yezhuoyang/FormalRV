@@ -158,7 +158,7 @@ theorem branch_diagonal (dim base width : Nat) (hf : base + width ≤ dim)
   simp only [RecordPartition.branch, projector,
     FormalRV.QParamSpec.BasisReadoutEvent.bandProj_eq_diagonal dim _ _ hws,
     Matrix.diagonal_conjTranspose, Matrix.diagonal_mul, Matrix.mul_diagonal,
-    Pi.star_apply, if_pos hpattern, star_one, mul_one, one_mul]
+    Pi.star_apply, ite_eq_left hpattern, star_one, mul_one, one_mul]
 
 theorem meets_of_branch_support (dim base width : Nat) (hf : base + width ≤ dim)
     (rho : DensityMat dim) (i : Fin (2 ^ dim)) (hi : rho i i ≠ 0)
@@ -214,9 +214,9 @@ theorem branch_family_cells {ι : Type} (dim base width : Nat) (hf : base + widt
   by_cases hax : ewWord base width (lab x) = m.val
   · by_cases hay : ewWord base width (lab y) = m.val
     · exact satCells_smul _ (satCells_outerOf L hL _ _ (hl x hx hax) (hl y hy hay))
-    · simp only [if_neg hay, star_zero, mul_zero, zero_smul,
+    · simp only [ite_eq_right hay, star_zero, mul_zero, zero_smul,
         satCells, Matrix.zero_mul]
-  · simp only [if_neg hax, zero_mul, zero_smul, satCells, Matrix.mul_zero]
+  · simp only [ite_eq_right hax, zero_mul, zero_smul, satCells, Matrix.mul_zero]
 
 theorem branch_pair_cells (dim base width : Nat) (hf : base + width ≤ dim)
     (f g : Nat → Bool) (m : Fin (2 ^ width))
@@ -229,8 +229,8 @@ theorem branch_pair_cells (dim base width : Nat) (hf : base + width ≤ dim)
   by_cases hfm : ewWord base width f = m.val
   · by_cases hgm : ewWord base width g = m.val
     · exact satCells_smul _ (satCells_outerOf L hL f g (hl hfm) (hr hgm))
-    · simp only [if_neg hgm, star_zero, mul_zero, zero_smul, satCells, Matrix.zero_mul]
-  · simp only [if_neg hfm, zero_mul, zero_smul, satCells, Matrix.mul_zero, Matrix.zero_mul]
+    · simp only [ite_eq_right hgm, star_zero, mul_zero, zero_smul, satCells, Matrix.zero_mul]
+  · simp only [ite_eq_right hfm, zero_mul, zero_smul, satCells, Matrix.mul_zero, Matrix.zero_mul]
 
 theorem graph_entries_of_reference (v : String → Nat) (hg : Geometry v)
     (addr aw : Nat) (ha : addr + aw ≤ v "dim") (rs : List Nat)

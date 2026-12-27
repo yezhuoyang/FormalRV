@@ -48,9 +48,9 @@ theorem mult_input_at_below_qstart_eq_false_qstart
     (bits q_start m acc q : Nat) (hq : q < q_start) :
     mult_input_F_qstart bits q_start m acc q = false := by
   unfold mult_input_F_qstart
-  rw [if_pos (by omega : q < q_start + 2 * bits + 1)]
+  rw [ite_eq_left (by omega : q < q_start + 2 * bits + 1)]
   unfold cuccaro_input_F
-  rw [if_pos hq]
+  rw [ite_eq_left hq]
 
 /-- q_start-parametric: the read register of `mult_input_F_qstart`
 is 0.  Port of `mult_input_read_decode` (`FormalRV/Arithmetic/ModMult/Internal/BitPositioning/ControlIdxAndCommute.lean`). -/
@@ -63,7 +63,7 @@ theorem mult_input_read_decode_qstart
     intro i hi
     unfold mult_input_F_qstart
     have h1 : q_start + 2 * i + 2 < q_start + 2 * bits + 1 := by omega
-    rw [if_pos h1]
+    rw [ite_eq_left h1]
     rw [cuccaro_input_F_at_a q_start i false 0 acc]
   rw [h_eq]; simp
 
@@ -74,7 +74,7 @@ theorem mult_input_top_carry_false_qstart
     (bits q_start m acc : Nat) (hbits : 1 ≤ bits) :
     mult_input_F_qstart bits q_start m acc (q_start + 2 * bits) = false := by
   unfold mult_input_F_qstart
-  rw [if_pos (by omega : (q_start + 2 * bits : Nat) < q_start + 2 * bits + 1)]
+  rw [ite_eq_left (by omega : (q_start + 2 * bits : Nat) < q_start + 2 * bits + 1)]
   have h_eq : (q_start + 2 * bits : Nat) = q_start + 2 * (bits - 1) + 2 := by omega
   rw [h_eq, cuccaro_input_F_at_a q_start (bits - 1) false 0 acc]
   exact Nat.zero_testBit _
@@ -277,8 +277,8 @@ theorem modmult_acc_spec_from_lt
   | succ n ih =>
     unfold modmult_acc_spec_from
     by_cases h : m.testBit n
-    · rw [if_pos h]; exact Nat.mod_lt _ hN_pos
-    · rw [if_neg h]; exact ih
+    · rw [ite_eq_left h]; exact Nat.mod_lt _ hN_pos
+    · rw [ite_eq_right h]; exact ih
 
 /-- **Closed form for `acc_spec_from`**: equals `(acc + a * (m % 2^k)) % N`
 for `acc < N`. -/
@@ -293,14 +293,14 @@ theorem modmult_acc_spec_from_eq_mod_pow
     rw [nat_mod_two_pow_succ_eq m n]
     by_cases h_bit : m.testBit n = true
     · rw [modmult_acc_spec_from_succ_true N a m acc n h_bit]
-      simp only [h_bit, if_true]
+      simp only [h_bit, ite_true]
       rw [ih, Nat.mul_add, ← Nat.add_mod, Nat.add_assoc]
     · have h_bit_false : m.testBit n = false := by
         cases hh : m.testBit n
         · rfl
         · exact absurd hh h_bit
       rw [modmult_acc_spec_from_succ_false N a m acc n h_bit_false]
-      rw [h_bit_false]; simp only [Bool.false_eq_true, if_false, Nat.add_zero]
+      rw [h_bit_false]; simp only [Bool.false_eq_true, ite_false, Nat.add_zero]
       exact ih
 
 /-- For `m < 2^bits` and `acc < N`, the final accumulator equals

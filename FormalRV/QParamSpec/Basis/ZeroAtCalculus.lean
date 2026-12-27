@@ -115,7 +115,7 @@ theorem zeroAt_pureOf :
   intro d q f hq hf
   show proj q d false * (f_to_vec d f * (f_to_vec d f)ᴴ) = _
   rw [← Matrix.mul_assoc, proj_false_on_f_to_vec d q hq f, hf]
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   rfl
 
 end FormalRV.QParamSpec.BasisZeroAt

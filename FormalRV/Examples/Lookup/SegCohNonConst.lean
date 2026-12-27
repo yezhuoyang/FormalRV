@@ -169,16 +169,16 @@ theorem branch0gen
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim an han f]
   cases hfa : f an with
-  | true => simp only [if_pos, Matrix.mul_zero, smul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero, smul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [vUgen_basis dim an ct ad L0 L1 δ0 δ1 han hct had h1 h2 h3 hL0 hL1 hb0 hb1 hc0 hc1 f hfa,
         f_to_vec_H_uc_eval dim an han, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, hQ f]
       rw [update_eq, update_idem, update_idem]
       rw [proj_false_on_f_to_vec dim an han (update (qFun ct ad δ0 δ1 f) an false),
         proj_false_on_f_to_vec dim an han (update (qFun ct ad δ0 δ1 f) an true),
         update_eq, update_eq]
-      simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, add_zero]
       rw [show update (qFun ct ad δ0 δ1 f) an false = qFun ct ad δ0 δ1 f from by
           rw [show (false : Bool) = (qFun ct ad δ0 δ1 f) an from by rw [hqan f, hfa], update_self]]
       rfl
@@ -203,16 +203,16 @@ theorem branch1gen
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim an han f]
   cases hfa : f an with
-  | true => simp only [if_pos, Matrix.mul_zero, smul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero, smul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [vUgen_basis dim an ct ad L0 L1 δ0 δ1 han hct had h1 h2 h3 hL0 hL1 hb0 hb1 hc0 hc1 f hfa,
         f_to_vec_H_uc_eval dim an han, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul, hQ f]
       rw [update_eq, update_idem, update_idem]
       rw [proj_true_on_f_to_vec dim an han (update (qFun ct ad δ0 δ1 f) an false),
         proj_true_on_f_to_vec dim an han (update (qFun ct ad δ0 δ1 f) an true),
         update_eq, update_eq]
-      simp only [if_pos, if_neg (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
+      simp only [ite_eq_left, ite_eq_right (by simp : ¬((false : Bool) = true)), smul_zero, zero_add]
       rw [bodyMg_basis dim an ct ad han hct had h1 (qFun ct ad δ0 δ1 f)]
       rw [hqct f, hqad f, hqan f, hfa]
       simp only [Bool.not_false]
@@ -230,9 +230,9 @@ theorem recC3gen (hr : r < dim) (hQ : BasisOp dim Q (qFun ct ad δ0 δ1))
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [hQ f, proj_false_on_f_to_vec dim r hr, hqr f, hfr]
       simp
 
@@ -244,9 +244,9 @@ theorem recC4gen (hr : r < dim) (hQ : BasisOp dim Q (qFun ct ad δ0 δ1))
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       rw [hQ f, proj_true_on_f_to_vec dim r hr, hqr f, hfr]
       simp
 
@@ -263,9 +263,9 @@ theorem recC1gen (han : an < dim) (hct : ct < dim) (had : ad < dim) (hr : r < di
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       have hg : (update (qFun ct ad δ0 δ1 f) an (!(qFun ct ad δ0 δ1 f) an)) r = false := by
         rw [update_neq _ _ _ _ hra, hqr f, hfr]
       rw [hQ f, bodyMg_basis dim an ct ad han hct had h1, Matrix.mul_smul, Matrix.mul_smul,
@@ -283,9 +283,9 @@ theorem recC2gen (han : an < dim) (hct : ct < dim) (had : ad < dim) (hr : r < di
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim r hr f]
   cases hfr : f r with
-  | true => simp only [if_pos, Matrix.mul_zero]
+  | true => simp only [ite_eq_left, Matrix.mul_zero]
   | false =>
-      simp only [if_neg (by simp : ¬((false : Bool) = true))]
+      simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
       have hg : (update (qFun ct ad δ0 δ1 f) an (!(qFun ct ad δ0 δ1 f) an)) r = false := by
         rw [update_neq _ _ _ _ hra, hqr f, hfr]
       rw [hQ f, bodyMg_basis dim an ct ad han hct had h1, Matrix.mul_smul, Matrix.mul_smul,
@@ -619,9 +619,9 @@ theorem segChan_run_gen
           · exact hfx f
         rw [proj_false_on_f_to_vec dim w hwlt, hval]
         cases hfw : f w
-        · simp only [if_neg (by simp : ¬((false : Bool) = true))]
+        · simp only [ite_eq_right (by simp : ¬((false : Bool) = true))]
           rw [hQop e ct' wb' he hle hclt hSct' f]
-        · simp only [if_pos, Matrix.mul_zero]
+        · simp only [ite_eq_left, Matrix.mul_zero]
       have hv3anc : ∀ j, j < d → BaseUCom.proj (ancB + j) dim false * v3 = v3 := by
         intro j hj
         rw [hv3]

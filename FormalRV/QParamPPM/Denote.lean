@@ -412,21 +412,21 @@ theorem findPartner_split (distinct : DistinctWires) (r : RotSym) :
       intro n t' h
       simp only [findPartner] at h
       by_cases hax : (s.axis == r.axis && s.exp == r.exp) = true
-      · rw [if_pos hax] at h
+      · rw [ite_eq_left hax] at h
         simp only [Bool.and_eq_true, beq_iff_eq] at hax
         cases h
         refine ⟨[], t, ?_, rfl⟩
         simp only [List.nil_append, List.cons.injEq, and_true]
         exact (by cases s; simp_all)
-      · rw [if_neg hax] at h
+      · rw [ite_eq_right hax] at h
         by_cases hc : commutesDExact distinct s.axis r.axis = true
-        · rw [if_pos hc] at h
+        · rw [ite_eq_left hc] at h
           rcases hp : findPartner distinct r t with _ | ⟨n2, t2⟩
           · rw [hp] at h; simp at h
           · rw [hp] at h; simp only [Option.map_some] at h; cases h
             obtain ⟨pre, post, hl, ht⟩ := IH _ t2 hp
             exact ⟨s :: pre, post, by simp [hl], by simp [ht]⟩
-        · rw [if_neg hc] at h; simp at h
+        · rw [ite_eq_right hc] at h; simp at h
 
 theorem findPartner_frag (distinct : DistinctWires) (r : RotSym)
     (l : List RotSym) (n : Bool) (t' : List RotSym)
@@ -473,7 +473,7 @@ theorem mergeRotsAux_denote (env : VarEnv) (aenv : ArrEnv)
           have ht : ∀ x ∈ t, x.isPauliRot = true := fun x hx => hall x (by simp [hx])
           rw [mergeRotsAux]
           by_cases hm : mergeableAt d r = true
-          · rw [if_pos hm]
+          · rw [ite_eq_left hm]
             obtain ⟨hre, hd1⟩ := mergeableAt_pauli d r hr hm
             cases hfp : findPartner distinct r t with
             | none =>
@@ -498,10 +498,10 @@ theorem mergeRotsAux_denote (env : VarEnv) (aenv : ArrEnv)
                       flipAct_invol]
                 simp only [hfp]
                 by_cases hs : (n == r.neg) = true
-                · rw [if_pos hs, rotsAct_cons, rotAct_lit0 env aenv _ (by simp [hd1]),
+                · rw [ite_eq_left hs, rotsAct_cons, rotAct_lit0 env aenv _ (by simp [hd1]),
                       IH t' ht', key]
-                · rw [if_neg hs, IH t' ht', key]
-          · rw [if_neg hm, rotsAct_cons, rotsAct_cons]
+                · rw [ite_eq_right hs, IH t' ht', key]
+          · rw [ite_eq_right hm, rotsAct_cons, rotsAct_cons]
             exact IH t ht _
 
 /-- THE DEPTH-2 PASS IS THE IDENTITY ON THIS FRAGMENT — a Pauli is not `mergeableAt 2`. -/
@@ -520,7 +520,7 @@ theorem mergeRotsAux_two_id (distinct : DistinctWires) :
           have ht : ∀ x ∈ t, x.isPauliRot = true := fun x hx => hall x (by simp [hx])
           have hm : ¬ mergeableAt 2 r = true := by
             intro hc; obtain ⟨_, hd⟩ := mergeableAt_pauli 2 r hr hc; omega
-          rw [mergeRotsAux, if_neg hm, IH t ht]
+          rw [mergeRotsAux, ite_eq_right hm, IH t ht]
 
 /-- **THE MERGE STAYS AT PAULI DEPTH.**  Needed because the emitter now assigns each rotation a
 resource site: the site-indexed fold collapses to a plain `map` only on a Pauli-depth run, and the
@@ -541,7 +541,7 @@ theorem mergeRotsAux_pauli (distinct : DistinctWires) :
           by_cases hm : mergeableAt 1 r = true
           · cases hfp : findPartner distinct r t with
             | none =>
-                simp only [mergeRotsAux, hm, hfp, if_true, List.mem_cons]
+                simp only [mergeRotsAux, hm, hfp, ite_true, List.mem_cons]
                 intro x hx
                 rcases hx with rfl | hx
                 · exact hr
@@ -550,7 +550,7 @@ theorem mergeRotsAux_pauli (distinct : DistinctWires) :
                 obtain ⟨n, t'⟩ := pr
                 have ht' : ∀ y ∈ t', y.isPauliRot = true :=
                   findPartner_frag distinct r t n t' hfp ht
-                simp only [mergeRotsAux, hm, hfp, if_true]
+                simp only [mergeRotsAux, hm, hfp, ite_true]
                 split
                 · intro x hx
                   simp only [List.mem_cons] at hx
@@ -559,7 +559,7 @@ theorem mergeRotsAux_pauli (distinct : DistinctWires) :
                   · exact IH t' ht' x hx
                 · intro x hx
                   exact IH t' ht' x hx
-          · simp only [mergeRotsAux, hm, if_false, Bool.false_eq_true, List.mem_cons]
+          · simp only [mergeRotsAux, hm, ite_false, Bool.false_eq_true, List.mem_cons]
             intro x hx
             rcases hx with rfl | hx
             · exact hr
@@ -849,7 +849,7 @@ theorem toPPMPending_denote {aenv : ArrEnv} :
       rw [PendingRun.emptyAt_flush] at hIH
       simp only [QParamPPMAST.denote, Circ.denoteP, Circ.denote, PSt.rdC]
       by_cases hc : u.c (cc.eval env aenv) = true
-      · simp only [hc, if_true]
+      · simp only [hc, ite_true]
         rw [show (QParamPPMAST.nop.denote env aenv u) = u from rfl] at hIH
         simpa [Circ.denoteP] using hIH
       · simp [hc]

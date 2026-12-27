@@ -38,7 +38,7 @@ open HoareLoop3Coherent (BrInv keyL keyBranch keyL_congr lin_stage sum_branches 
 def trunc (dim : Nat) (f : Nat → Bool) : Nat → Bool := fun q ↦ if q < dim then f q else false
 
 theorem trunc_lt {dim : Nat} (f : Nat → Bool) {q : Nat} (hq : q < dim) : trunc dim f q = f q :=
-  if_pos hq
+  ite_eq_left hq
 
 theorem trunc_of_high {dim : Nat} (f : Nat → Bool) (hf : ∀ q, dim ≤ q → f q = false) :
     trunc dim f = f := by
@@ -124,13 +124,13 @@ theorem pi_of_framesIn {dim : Nat} (B : List Nat) (hB : ∀ w ∈ B, w < dim) (P
     funext q
     rw [writeAll_apply]
     by_cases hq : q ∈ B
-    · rw [if_pos hq, trunc_lt f' (hB q hq)]
-    · rw [if_neg hq]
+    · rw [ite_eq_left hq, trunc_lt f' (hB q hq)]
+    · rw [ite_eq_right hq]
       unfold trunc
       split_ifs with h
       · exact (hag q h hq).symm
       · rfl
-  rw [e, hF.write_all B hBP, writeAll_apply, if_neg hw]
+  rw [e, hF.write_all B hBP, writeAll_apply, ite_eq_right hw]
 
 /-! ### The invariant with no record read yet -/
 

@@ -77,7 +77,7 @@ private theorem body_bounded (F : Nat) (c : Ctx) (n t : Nat)
     · have hpos : (0 : Int) < ((n / 2 ^ t : Nat) : Int) := by
         exact_mod_cast Nat.pos_of_ne_zero h0
       have hne : ((n / 2 ^ t : Nat) : Int) ≠ 0 := by omega
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
       let z := Int.emod (toI (SExpr.evalF gDefs F.succ c rawWindow)) ((n / 2 ^ t : Nat) : Int)
       have hz : 0 ≤ z := Int.emod_nonneg _ hne
       have hlt : z < ((n / 2 ^ t : Nat) : Int) := Int.emod_lt_of_pos _ hpos

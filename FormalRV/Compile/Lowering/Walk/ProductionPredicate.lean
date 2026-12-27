@@ -41,7 +41,7 @@ theorem raw_sound (predicate : GPred) (target : IdxExpr) (vars : VarEnv) (arrays
             GPred.eval, Nat.zero_sub, Nat.sub_zero, Nat.sub_self, Nat.one_mul]
           by_cases zero : source.eval vars arrays = 0
           · simp [zero]
-          · simp only [beq_eq_false_iff_ne.mpr zero, Bool.false_eq_true, if_false]
+          · simp only [beq_eq_false_iff_ne.mpr zero, Bool.false_eq_true, ite_false]
             omega
   | nonzero source =>
       cases he : SourceIndex.lower source with

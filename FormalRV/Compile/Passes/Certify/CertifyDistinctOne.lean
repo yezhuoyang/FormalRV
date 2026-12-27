@@ -80,8 +80,8 @@ theorem distinctB_sound {fam : String} (hfam : fam ≠ "LogicalAncilla") {code :
     rw [hblk a ha]
     have hb : (if a.1 = "LogicalAncilla" then cd + a.2 else a.2) < cd + ca := by
       rcases hadr a ha with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · rw [if_pos h1]; omega
-      · rw [if_neg (by rw [h1]; exact hfam)]; omega
+      · rw [ite_eq_left h1]; omega
+      · rw [ite_eq_right (by rw [h1]; exact hfam)]; omega
     calc _ < code.n * ((if a.1 = "LogicalAncilla" then cd + a.2 else a.2) + 1) := by
             rw [Nat.mul_succ]; omega
       _ ≤ _ := Nat.mul_le_mul_left _ hb
@@ -94,13 +94,13 @@ theorem distinctB_sound {fam : String} (hfam : fam ≠ "LogicalAncilla") {code :
     have hab := Nat.eq_of_mul_eq_mul_left (by omega : 0 < code.n) (Nat.add_right_cancel heq)
     refine ⟨?_, rfl⟩
     rcases hadr a ha with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hadr b hb with ⟨h3, h4⟩ | ⟨h3, h4⟩
-    · rw [if_pos h1, if_pos h3] at hab
+    · rw [ite_eq_left h1, ite_eq_left h3] at hab
       exact Prod.ext (h1.trans h3.symm) (by omega)
-    · rw [if_pos h1, if_neg (by rw [h3]; exact hfam)] at hab
+    · rw [ite_eq_left h1, ite_eq_right (by rw [h3]; exact hfam)] at hab
       omega
-    · rw [if_neg (by rw [h1]; exact hfam), if_pos h3] at hab
+    · rw [ite_eq_right (by rw [h1]; exact hfam), ite_eq_left h3] at hab
       omega
-    · rw [if_neg (by rw [h1]; exact hfam), if_neg (by rw [h3]; exact hfam)] at hab
+    · rw [ite_eq_right (by rw [h1]; exact hfam), ite_eq_right (by rw [h3]; exact hfam)] at hab
       exact Prod.ext (h1.trans h3.symm) hab
 
 /-- **The model obligation of `compile_sound_certified`, from the syntactic test.** -/

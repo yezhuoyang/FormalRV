@@ -349,12 +349,12 @@ theorem prepCell_cost (F BA C : Nat) (env : VarEnv) : ∀ k,
   intro k
   rw [Nat.zero_add]
   by_cases h : Nat.testBit C k
-  · rw [if_pos h,
+  · rw [ite_eq_left h,
       FormalRV.QParam.elab_ite_true cucG [] (F+5) (("b", k) :: env)
         (show (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true from h)
         _ _]
     rfl
-  · rw [if_neg h,
+  · rw [ite_eq_right h,
       FormalRV.QParam.elab_ite_false cucG [] (F+5) (("b", k) :: env)
         (show (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false from
           by simpa using h)
@@ -464,12 +464,12 @@ theorem prepMCell_cost (F BA C CT : Nat) (env : VarEnv) : ∀ k,
   intro k
   rw [Nat.zero_add]
   by_cases h : Nat.testBit C k
-  · rw [if_pos h,
+  · rw [ite_eq_left h,
       FormalRV.QParam.elab_ite_true cucG [] (F+5) (("b", k) :: env)
         (show (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = true from h)
         _ _]
     rfl
-  · rw [if_neg h,
+  · rw [ite_eq_right h,
       FormalRV.QParam.elab_ite_false cucG [] (F+5) (("b", k) :: env)
         (show (GPred.testBit (GExpr.lit C) (GExpr.var "b")).eval (("b", k) :: env) [] = false from
           by simpa using h)

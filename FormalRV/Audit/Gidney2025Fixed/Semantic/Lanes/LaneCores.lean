@@ -103,7 +103,7 @@ theorem mlab_high (tanf : Nat → Nat) (sp : Nat → Bool) (x0 : Nat → Nat) (y
   intro q hq
   have := LG.exp_dim
   unfold LaneSys.mlab
-  rw [if_neg (by omega), own_high L LG q hq]
+  rw [ite_eq_right (by omega), own_high L LG q hq]
   exact hsp q hq
 
 include LG in
@@ -225,14 +225,14 @@ theorem lane_cores (j : Nat) (hj : j < L.v "W1") (B : List Nat)
     set f := fun k ↦ allRecs (L.vk k) (jvAt j n k) with hf
     set g := fun k ↦ allRecs (L.vk k) (jvAt j (n + 1) k) with hg
     set R := ((List.range L.K).erase n).flatMap f with hR
-    have hfn : f n = allRecs (L.vk n) j := by simp only [hf, jvAt, lt_irrefl, if_false]
-    have hgn : g n = allRecs (L.vk n) (j + 1) := by simp only [hg, jvAt, Nat.lt_succ_self, if_true]
+    have hfn : f n = allRecs (L.vk n) j := by simp only [hf, jvAt, lt_irrefl, ite_false]
+    have hgn : g n = allRecs (L.vk n) (j + 1) := by simp only [hg, jvAt, Nat.lt_succ_self, ite_true]
     have hRg : ((List.range L.K).erase n).flatMap g = R :=
       (flatMap_congr_erase _ hnd n g f (fun k' _ hne ↦ by
         simp only [hf, hg, jvAt]
         by_cases h : k' < n
-        · rw [if_pos h, if_pos (by omega)]
-        · rw [if_neg h, if_neg (by omega)])).trans rfl
+        · rw [ite_eq_left h, ite_eq_left (by omega)]
+        · rw [ite_eq_right h, ite_eq_right (by omega)])).trans rfl
     have hP0 : (B ++ L.lrecs j n).Perm (allRecs (L.vk n) j ++ (B ++ R)) := by
       unfold LaneSys.lrecs
       refine ((flatMap_erase _ hnd n hnr f).append_left B).trans ?_
@@ -271,8 +271,8 @@ theorem lane_cores (j : Nat) (hj : j < L.v "W1") (B : List Nat)
       · rw [Function.update_of_ne h]
         simp only [jvAt]
         by_cases h' : k < n
-        · rw [if_pos h', if_pos (by omega)]
-        · rw [if_neg h', if_neg (by omega)]
+        · rw [ite_eq_left h', ite_eq_left (by omega)]
+        · rw [ite_eq_right h', ite_eq_right (by omega)]
     rw [L.laneCores_succ]
     refine ⟨h1, ?_⟩
     rw [forgetRest_perm (L.v "dim") hP1, forgetRest_perm (L.v "dim") hP1, h2, hupd]

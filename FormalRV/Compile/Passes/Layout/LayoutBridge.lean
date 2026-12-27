@@ -82,7 +82,7 @@ theorem lookup_map (I : Interp) (F : List Fact) (s : CSite) :
       simp only [List.map_cons, toEntry, lookup, dlookup]
       by_cases h : (s'.reg != s.reg) = true
       · simp [h, lookup_map I F s rest]
-      · simp only [h, if_false, Bool.false_eq_true]
+      · simp only [h, ite_false, Bool.false_eq_true]
         cases (famCandidates x s'.idx s.idx).find? (fun e ↦
             decide (FormalRV.Symbolic.norm (s'.idx.subst [(x, e)]) = FormalRV.Symbolic.norm s.idx) &&
               inRange F e lo hi) with
@@ -311,10 +311,10 @@ theorem inst_map (I J : Interp) (k : Nat) (σ : List (String × IdxExpr)) (cr la
         simpa using hcap s x lo hi d rfl
       simp only [DEntry.inst, Entry.inst, toEntry]
       by_cases hσ : σ.any (fun p ↦ p.1 == x || (p.2.freeVars []).contains x) = true
-      · rw [if_pos hσ, if_pos (by rw [hσ]; rfl)]
+      · rw [ite_eq_left hσ, ite_eq_left (by rw [hσ]; rfl)]
       · have hσ' : σ.any (fun p ↦ p.1 == x || (p.2.freeVars []).contains x) = false := by
           simpa using hσ
-        rw [if_neg hσ, if_neg (by rw [hσ', hx]; decide)]
+        rw [ite_eq_right hσ, ite_eq_right (by rw [hσ', hx]; decide)]
         simp only [bandOf, hsite]
 
 theorem pinst_map (I J : Interp) (k : Nat) (σ : List (String × IdxExpr)) (cr lab : IdxExpr)

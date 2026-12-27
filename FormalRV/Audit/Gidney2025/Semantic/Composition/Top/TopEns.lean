@@ -125,7 +125,7 @@ theorem lab6_adm (M : Nat) (x : Nat × Nat) : AdmR u (lab6 T u M x) := by
     rw [mzOut_off (vM u) _ _ (by simp [vM]; omega) (fun j hj ↦ by
       simp only [vM] at hj ⊢; simp at hj ⊢; constructor <;> omega)]
     unfold L2
-    rw [if_neg (by omega), if_neg (by omega)]
+    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
   · obtain ⟨k, hk, rfl⟩ := (mem_stride3 _ _ w).mp hw
     rw [hoff _ (by omega) (by omega)]
     unfold L3 mzOut
@@ -156,7 +156,7 @@ theorem Pe_support (u : String → Nat) (hr1 : ∀ w ∈ rail1W u, w < u "dim")
     fun p hp ↦ hi.1 p.1 (List.fst_mem_of_mem_zipIdx hp)
   have c2 : ∀ p ∈ (rail2W u).zipIdx, nat_to_funbool (u "dim") i.val p.1 = false :=
     fun p hp ↦ hi.2 p.1 (List.fst_mem_of_mem_zipIdx hp)
-  rw [if_pos c1, if_pos c2]
+  rw [ite_eq_left c1, ite_eq_left c2]
   ring
 
 theorem B6_lt (u : String → Nat) (N : TopNum u) : ∀ w ∈ B6 u, w < u "dim" := by

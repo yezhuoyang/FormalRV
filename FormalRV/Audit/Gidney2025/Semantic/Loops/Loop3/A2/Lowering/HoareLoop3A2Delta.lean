@@ -87,7 +87,7 @@ theorem delta_amplitude (F : Nat) (c : Ctx) (v : String → Nat)
   rw [hh, delta]
   by_cases he : p = k
   · subst p; simp
-  · rw [if_neg he, if_neg (fun h ↦ he (encode_injective v p k hp hk h))]
+  · rw [ite_eq_right he, ite_eq_right (fun h ↦ he (encode_injective v p k hp hk h))]
 
 theorem sum_delta (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (k : Index) (hk : k ∈ indices v)
@@ -99,7 +99,7 @@ theorem sum_delta (F : Nat) (c : Ctx) (v : String → Nat)
   · rw [delta_amplitude F c v hv k k hk hk]
     simp
   · intro p hp hpk
-    rw [delta_amplitude F c v hv k p hk hp, if_neg hpk]
+    rw [delta_amplitude F c v hv k p hk hp, ite_eq_right hpk]
     simp
   · exact fun hn ↦ False.elim (hn hk)
 

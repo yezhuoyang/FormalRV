@@ -47,7 +47,7 @@ theorem addback_readout_off (v : String → Nat) (h : Layout v) (f : Nat → Boo
         (v "f" + 1) r f) (v "dim")) b m q = f q := by
   obtain ⟨hb1, hb2, hb3, hb4, hb5, hb6, hb7, hb8, hb9⟩ := HoareLoop4StepCoherent.bands v h
   simp only [label, HoareConstAddCoherent.labIn, ModAddBackRow.flagW]
-  simp (disch := omega) only [if_neg]
+  simp (disch := omega) only [ite_eq_right]
   rw [testBit_bitWord _ _ _ hq]
   exact HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _
     (by intro k hk; omega) (by intro k hk; omega)

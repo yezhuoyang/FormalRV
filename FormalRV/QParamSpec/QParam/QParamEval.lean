@@ -69,11 +69,11 @@ theorem evalF_min_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : N
   by_cases h : av ≤ bv
   · have hre : (((av : ℕ) : ℂ)).re ≤ (((bv : ℕ) : ℂ)).re := by
       simp only [Complex.natCast_re]; exact_mod_cast h
-    rw [if_pos hre, Nat.min_eq_left h]
+    rw [ite_eq_left hre, Nat.min_eq_left h]
   · have hre : ¬ (((av : ℕ) : ℂ)).re ≤ (((bv : ℕ) : ℂ)).re := by
       simp only [Complex.natCast_re, not_le]
       exact_mod_cast (by omega : bv < av)
-    rw [if_neg hre, Nat.min_eq_right (by omega)]
+    rw [ite_eq_right hre, Nat.min_eq_right (by omega)]
 
 theorem evalF_iteCmp_any (de : DefEnv) (f : Nat) (c : Ctx) (op : CmpOp) (l r a b : SExpr) :
     SExpr.evalF de f c (.iteCmp op l r a b)
@@ -249,7 +249,7 @@ theorem evalF_bit (de : DefEnv) (c : Ctx) (nm iv : String) (s i : Nat)
     · have h0 : s / 2 ^ i % 2 = 0 := by omega
       simp [h0]
   rw [hbit, evalF_mod', evalF_shr_nat de c nm iv s i hs hi, evalF_lit', toI_natCast, toI_intCast,
-    if_neg (by norm_num : ¬((2 : ℕ) : ℤ) = 0)]
+    ite_eq_right (by norm_num : ¬((2 : ℕ) : ℤ) = 0)]
   norm_cast
 
 /-- **THE PARSED `Σ` IS THE POPCOUNT.**  Proved by generalising over the fold's accumulator,
@@ -394,7 +394,7 @@ theorem evalF_fdiv_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : 
   · have hb0 : ((bv : ℕ) : ℤ) ≠ 0 := by
       have : bv ≠ 0 := by omega
       exact_mod_cast this
-    rw [if_neg hb0, key]
+    rw [ite_eq_right hb0, key]
     simp only [Int.cast_natCast]
 
 /-- The `%` companion.  `0 < bv` IS REQUIRED HERE and is NOT required by `evalF_fdiv_nat`: the
@@ -411,7 +411,7 @@ theorem evalF_mod_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : N
   have hb0 : ((bv : ℕ) : ℤ) ≠ 0 := by
     have : bv ≠ 0 := by omega
     exact_mod_cast this
-  rw [if_neg hb0, key]
+  rw [ite_eq_right hb0, key]
   simp only [Int.cast_natCast]
 
 /-- `(e >> k) % 2` at ANY fuel and ANY two binder names — the fuel-general `evalF_bit`. -/
@@ -432,7 +432,7 @@ theorem evalF_bit_any (de : DefEnv) (f : Nat) (c : Ctx) (nm iv : String) (sv i :
     · have h0 : sv / 2 ^ i % 2 = 0 := by omega
       simp [h0]
   rw [hbit, evalF_mod_any, hshr, evalF_lit_any, toI_intCast, toI_natCast,
-    if_neg (by norm_num : ¬((2 : ℕ) : ℤ) = 0)]
+    ite_eq_right (by norm_num : ¬((2 : ℕ) : ℤ) = 0)]
   norm_cast
 
 end FormalRV.QParamSpec.QParamSpec
