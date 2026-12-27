@@ -43,7 +43,7 @@ def uc_well_typed {n : Nat} (c : BaseUCom n) : Prop :=
 
 /-- A pure quantum state on a `dim`-dimensional Hilbert space.
 Realized as a column vector (Matrix (Fin dim) (Fin 1) ℂ). -/
-def QState (dim : Nat) : Type := Matrix (Fin dim) (Fin 1) ℂ
+abbrev QState (dim : Nat) : Type := Matrix (Fin dim) (Fin 1) ℂ
 
 /-- Computational basis vector `|k⟩` on a `dim`-dimensional space
 (Coq: `QuantumLib.basis_vector dim k`).

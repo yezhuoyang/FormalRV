@@ -38,7 +38,7 @@ private theorem filter_sublist {A : Type*} [DecidableEq A] {ys xs : List A}
   | @cons ys xs a h ih =>
       have ha : a ∉ ys := fun hm ↦ (List.nodup_cons.mp hn).1 (h.subset hm)
       simp [ha, ih (List.nodup_cons.mp hn).2]
-  | @cons₂ ys xs a h ih =>
+  | @cons_cons ys xs a h ih =>
       have ha := (List.nodup_cons.mp hn).1
       rw [List.filter_cons_of_pos (by simp)]
       congr 1

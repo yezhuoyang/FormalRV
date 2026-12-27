@@ -193,6 +193,7 @@ theorem addConstGate_modAdd_step1_state_eq
       rw [h_p_eq, h_carry (p/3) h_p_div_lt]
       unfold adder_input_F
       rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
+      rfl
 
 /-- **Strong normal-form for step 2**: `subConstGate (bits + 1) N`
 applied to the clean input `adder_input_F (bits + 1) 0 s` produces a
@@ -233,6 +234,7 @@ theorem subConstGate_modAdd_step2_state_eq
       rw [h_p_eq, h_carry (p/3) h_p_div_lt]
       unfold adder_input_F
       rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
+      rfl
 
 /-! ## Dirty-flag modular add-constant target theorem
 

@@ -123,7 +123,6 @@ theorem eventProbAtWidth_norm_le (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat
       then bandReadsProb dim ((List.range w).map (fun j ↦ c.recBase + j)) v σ else 0)
     (bandFactor dim * ‖ρ - σ‖) (by
       intro v _
-      dsimp only
       split_ifs
       · exact bandReadsProb_norm_le dim _ v ρ σ
       · simp only [sub_self, norm_zero]

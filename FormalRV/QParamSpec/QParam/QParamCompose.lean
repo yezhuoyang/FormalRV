@@ -542,7 +542,6 @@ theorem SpecCost.det {b : SpecBlock} {de : DefEnv} {fuel : Nat} {c : Ctx} {x y :
   have a3 := (hx _ _ h3).trans (hy _ _ h3).symm
   have a4 := (hx _ _ h4).trans (hy _ _ h4).symm
   have a5 := (hx _ _ h5).trans (hy _ _ h5).symm
-  simp only [] at a1 a2 a3 a4 a5
   cases x; cases y
   -- FIELD ORDER: `Cost` is ⟨t, toff, cliff, rot, meas⟩; the hypotheses arrive in KEY order
   --   (toffoli, t, clifford, rot, meas), so `a2` and `a1` swap.

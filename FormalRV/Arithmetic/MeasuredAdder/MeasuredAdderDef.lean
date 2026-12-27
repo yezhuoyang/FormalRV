@@ -753,6 +753,7 @@ theorem ctrlMaskRead_eq_adder_input
         = (decide (j < n + 2) && (if cval = 1 then a else 0).testBit j) := by
       rw [hqread]; unfold adder_input_F read_idx
       rw [show (3 * j) % 3 = 0 by omega, show (3 * j) / 3 = j by omega]
+      rfl
     rw [hRHS]
     by_cases hjn : j < n + 2
     · -- a genuine read register bit
@@ -784,6 +785,7 @@ theorem ctrlMaskRead_eq_adder_input
         hin_block _ (hqtarget ▸ hq)]
     unfold adder_input_F target_idx
     rw [show (3 * j + 1) % 3 = 1 by omega]
+    rfl
   · -- carry index q = carry_idx j: mask preserves; both false
     have hqcarry : q = carry_idx j := by unfold carry_idx; omega
     rw [hqcarry, ctrlMaskRead_preserves_non_read ctrl (n + 2) _ _
@@ -791,6 +793,7 @@ theorem ctrlMaskRead_eq_adder_input
         hin_block _ (hqcarry ▸ hq)]
     unfold adder_input_F carry_idx
     rw [show (3 * j + 2) % 3 = 2 by omega]
+    rfl
 
 /-! ## §12. The controlled measured Gidney adder. -/
 

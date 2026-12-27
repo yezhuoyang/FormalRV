@@ -191,7 +191,7 @@ private theorem filter_mono_sublist (P Q : Window → Bool) :
       by_cases hp : P a = true
       · have hq : Q a = true := h a List.mem_cons_self hp
         simp only [List.filter_cons, hp, hq, ite_eq_left]
-        exact List.Sublist.cons₂ a (ih hrest)
+        exact List.Sublist.cons_cons a (ih hrest)
       · simp only [List.filter_cons, hp, ite_eq_right, Bool.not_eq_true] at *
         by_cases hq : Q a = true
         · simp only [hq, ite_eq_left]
@@ -205,7 +205,7 @@ private theorem sum_le_of_sublist : ∀ {l₁ l₂ : List Nat}, l₁.Sublist l�
   induction h with
   | slnil => exact Nat.le_refl 0
   | cons a _ ih => simp only [List.sum_cons]; omega
-  | cons₂ a _ ih => simp only [List.sum_cons]; omega
+  | cons_cons a _ ih => simp only [List.sum_cons]; omega
 
 /-- **SOUNDNESS: THE LOAD AT *ANY* INSTANT IS AT MOST THE PEAK.**
 

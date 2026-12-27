@@ -126,6 +126,7 @@ theorem modAddConstGate_dirtyFlag_state_eq
         rw [update_neq _ _ _ _ (by rw [← h_p_eq]; exact h_p_flag)]
         unfold adder_input_F
         rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
+        rfl
 
 /-- **Clean modular add-constant.**  Applied to
 `adder_input_F (bits + 1) 0 x`, the clean modular adder produces
@@ -269,6 +270,7 @@ theorem conditionalAddConstGate_state_eq
         rw [update_neq _ _ _ _ (by rw [← h_p_eq]; exact h_p_flag)]
         unfold adder_input_F
         rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
+        rfl
 
 
 end FormalRV.Arithmetic

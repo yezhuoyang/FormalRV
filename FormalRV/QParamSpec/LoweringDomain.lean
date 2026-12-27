@@ -283,7 +283,6 @@ theorem toBaseCom_isSome_of_comReady_ctrlFree {dim : Nat} (aenv : ArrEnv) :
       show (match Circ.parBody b with | false => none | true => _).isSome = true
       rw [hpb]
       refine foldl_useq_isSome _ (fun k => ?_) _ (some Com.cskip) rfl
-      dsimp only
       split
       · obtain ⟨U, hU⟩ := Circ.toBaseCom_of_parBody aenv dim hpb ((v, k) :: env) off
         rw [hU]; rfl

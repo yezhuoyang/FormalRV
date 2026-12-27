@@ -436,7 +436,7 @@ theorem auto_body (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s�
     (fun q hq ↦ inD q (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hq; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl <;> simp))
     W0 hw0_w3 hw1_w4 hw2_w5 (hRlt M (by simp)) (fun r hr ↦ hRD r ((show ∀ w ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃], w ∈ [M, m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂] from by intro w hw; simp only [List.mem_cons, List.not_mem_nil, or_false] at hw; rcases hw with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp) r hr)) hRM τ (hτR M (by simp))]
   have hR13 : [M, m₁, m₂, m₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂].Nodup := hR.sublist
-    ((((((((List.Sublist.refl [za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂]).cons s₃).cons s₂).cons s₁).cons₂ m₃).cons₂ m₂).cons₂ m₁).cons₂ M)
+    ((((((((List.Sublist.refl [za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂]).cons s₃).cons s₂).cons s₁).cons_cons m₃).cons_cons m₂).cons_cons m₁).cons_cons M)
   rw [auto_pairs a b c p1 q1 p2 q2 p3 q3 M m₁ m₂ m₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂
     Fa Fb Fc [(a : Nat), b, c, x, y, z, p1, q1, p2, q2, p3, q3]
     (fun q hq ↦ inD q (by simp only [List.mem_cons, List.not_mem_nil, or_false] at hq; rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp))

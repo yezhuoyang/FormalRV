@@ -1,5 +1,4 @@
 import FormalRV.Compile.Artifact.ArtifactSurface
-import Mathlib.Data.List.SplitOn
 
 /-!
 # Line splitting for large artifact certificates
@@ -20,7 +19,7 @@ theorem splitLines_eq_splitOn (cs : List Char) : splitLines cs = cs.splitOn '\n'
         | [] => [[c]]
         | line :: rest => (c :: line) :: rest) = _
       rw [ih]
-      simp only [List.splitOn, List.splitOnP_cons]
+      simp only [List.splitOn, List.splitOnP_cons_eq_ite_modifyHead]
       by_cases h : (c == '\n') = true
       · simp [h]
       · simp only [h]

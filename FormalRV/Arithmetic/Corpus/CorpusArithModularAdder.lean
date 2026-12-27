@@ -611,6 +611,7 @@ theorem maRegister_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (bits x : Nat)
     show false = adder_input_F (bits+1) 0 x (2 + 3 * j)
     show false = (match (2 + 3*j) % 3 with | 0 => _ | 1 => _ | _ => false)
     rw [show (2 + 3 * j) % 3 = 2 by omega]
+    rfl
   · rw [foldl_setAtC_notMem false _ _ w (fun q hq hqw => hc (hqw ▸ hq))]
     by_cases ht : w ∈ strideWires 1 3 (bits + 1)
     · obtain ⟨j, hj, rfl⟩ := (mem_strideWires 1 3 (bits+1) w).mp ht
@@ -800,6 +801,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
       show adder_input_F (bits+1) 0 ((jx + cst) % N) (2 + 3*q.2) = false
       show (match (2 + 3*q.2) % 3 with | 0 => _ | 1 => _ | _ => false) = false
       rw [show (2 + 3*q.2) % 3 = 2 by omega]
+      rfl
     · -- FLAG — the borrowed ancilla, RETURNED CLEAN.  this is exactly the conjunct the wrapper
       --   `modAddConst_correct` does NOT state; only the state equality gives it.
       obtain ⟨q, hq, rfl⟩ := hp
@@ -811,6 +813,7 @@ theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
       show adder_input_F (bits+1) 0 ((jx + cst) % N) (3*bits + 5) = false
       show (match (3*bits + 5) % 3 with | 0 => _ | 1 => _ | _ => false) = false
       rw [show (3*bits + 5) % 3 = 2 by omega]
+      rfl
 
 /-! ### the capstone — the parse, not a hand-written `Circ`, meets the spec -/
 
@@ -1122,6 +1125,7 @@ theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag :
       rw [ite_eq_right (by omega)]
       show (match (2 + 3*q.2) % 3 with | 0 => _ | 1 => _ | _ => false) = false
       rw [show (2 + 3*q.2) % 3 = 2 by omega]
+      rfl
     · -- CONTROL — returned UNCHANGED, which is the point of a controlled gate
       obtain ⟨q, hq, rfl⟩ := hp
       have hq1 : q.1 = ctl := by

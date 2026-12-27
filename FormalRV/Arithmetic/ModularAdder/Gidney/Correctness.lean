@@ -87,6 +87,7 @@ theorem modAddConst_correct
     rw [h_state]
     unfold adder_input_F
     rw [show (carry_idx i) % 3 = 2 from by unfold carry_idx; omega]
+    rfl
   · -- flag restored to false
     rw [h_state]
     apply adder_input_F_at_high

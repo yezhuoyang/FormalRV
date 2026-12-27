@@ -47,7 +47,7 @@ theorem scalar_names_sublist (fs : List Formal) : (scalarNames fs).Sublist (fs.m
   | nil => exact .slnil
   | cons f fs ih =>
       cases f with
-      | idx name => exact .cons₂ name ih
+      | idx name => exact .cons_cons name ih
       | fam code count name => exact .cons name ih
 
 theorem project_sound {fs : List Formal} {args : List IdxExpr}

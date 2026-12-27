@@ -232,6 +232,7 @@ theorem addConstGate_state_eq_general
       rw [h_p_eq, h_carry (p/3) h_p_div_lt]
       unfold adder_input_F
       rw [show (carry_idx (p/3)) % 3 = 2 from by unfold carry_idx; omega]
+      rfl
 
 /-- General state-eq for subConstGate.  Follows from
 `addConstGate_state_eq_general` via the definition `subConstGate = addConstGate (2^bits - N)`. -/
