@@ -116,9 +116,9 @@ example : (bivariateBicycle 3 3 [(0, 0), (1, 0)] [(0, 0), (0, 1)]).css_condition
 
 example : (bivariateBicycle 6 6 [(3, 0), (0, 1), (0, 2)] [(0, 3), (1, 0), (2, 0)]).n = 72 := by decide
 example : (bivariateBicycle 6 6 [(3, 0), (0, 1), (0, 2)] [(0, 3), (1, 0), (2, 0)]).well_shaped = true := by
-  native_decide
+  decide +kernel
 example : (bivariateBicycle 6 6 [(3, 0), (0, 1), (0, 2)] [(0, 3), (1, 0), (2, 0)]).css_condition = true := by
-  native_decide
+  decide +kernel
 
 /-! ## (5) Lifted product (qianxu LP) -- circulant ring primitives -/
 

@@ -47,6 +47,12 @@ def kernelBasis (mat : BoolMat) (n : Nat) : List BoolVec :=
 /-- GF(2) inner product (parity of the overlap). -/
 def gf2dot (u v : BoolVec) : Bool := ((u.zip v).filter (fun p => p.1 && p.2)).length % 2 == 1
 
+/-- `gf2dot` and `dotBit` are the same inner product. -/
+theorem gf2dot_eq_dotBit (u v : BoolVec) : gf2dot u v = dotBit u v := by
+  unfold gf2dot dotBit
+  rw [← List.countP_eq_length_filter]
+  rfl
+
 /-! ## §2. The logical-operator finder -/
 
 /-- Logical operators: a basis of `ker(stab)` reduced MODULO `rowspace(coStab)` — the

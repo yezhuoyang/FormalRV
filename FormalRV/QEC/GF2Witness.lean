@@ -21,7 +21,10 @@ parametric correctness theorem, yet the clauses of `SympGadget.verify` rest on `
 search where only a check is needed. Following the certificate-producing compiler with a small
 trusted checker, both directions are witnessed instead: the soundness of `memWitness` is
 definitional (the selection is the proof), and non-membership, the hard direction for a rank
-computation, becomes a one-line orthogonality check.
+computation, becomes a one-line orthogonality check. The one fact about the computed test that the
+code corpus needs is proved in §6: a separating functional forces `inRowspace mat v = false`
+(`inRowspace_eq_false_of_separated`), so non-membership is available for a whole code family
+without running the elimination.
 -/
 
 namespace FormalRV.Framework.LDPC
@@ -230,7 +233,137 @@ theorem steane_exclusion :
       [true,true,true,true,true,true,true] = false :=
   witness_exclusion 7 steaneH_rect (by decide) steane_mem
 
-/-! ## §6. The gate. -/
+/-! ## §6. A separating witness and the computed test.
+
+`inRowspace` of `GF2Rank` answers by Gaussian elimination. A functional that annihilates every row
+also annihilates every pivot and is unchanged by every reduction step, so a separating witness
+forces the computed answer to be no (`inRowspace_eq_false_of_separated`). -/
+
+/-- A vector with no set bit is orthogonal to every vector. -/
+theorem dotBit_eq_false_of_all_false :
+    ∀ (a b : BoolVec), a.all (fun x => !x) = true → dotBit a b = false
+  | [], b, _ => dotBit_nil_left b
+  | _ :: _, [], _ => dotBit_nil_right _
+  | x :: xs, y :: ys, h => by
+      simp only [List.all_cons, Bool.and_eq_true, Bool.not_eq_true'] at h
+      obtain ⟨rfl, hxs⟩ := h
+      have ih := dotBit_eq_false_of_all_false xs ys hxs
+      simpa [dotBit, List.countP_cons] using ih
+
+/-- One step of `reduceVec`: reduce against the first pivot, then against the rest. -/
+theorem reduceVec_cons (p : BoolVec) (ps : BoolMat) (v : BoolVec) :
+    reduceVec (p :: ps) v = reduceVec ps (match leadIdx p with
+      | none => v
+      | some j => if v.getD j false then vec_xor v p else v) := rfl
+
+/-- Reducing `v` against pivots that a functional `w` annihilates keeps the width of `v` and its
+inner product with `w`. -/
+theorem reduceVec_dotBit (n : Nat) (w : BoolVec) (hw : w.length = n) :
+    ∀ (pivots : BoolMat) (v : BoolVec), RectAt n pivots → v.length = n →
+      (∀ p ∈ pivots, dotBit p w = false) →
+      (reduceVec pivots v).length = n ∧ dotBit (reduceVec pivots v) w = dotBit v w := by
+  intro pivots
+  induction pivots with
+  | nil => intro v _ hv _; exact ⟨hv, rfl⟩
+  | cons p ps ih =>
+      intro v hrect hv horth
+      have hrect' : RectAt n ps := fun x hx => hrect x (List.mem_cons_of_mem _ hx)
+      have horth' : ∀ x ∈ ps, dotBit x w = false := fun x hx =>
+        horth x (List.mem_cons_of_mem _ hx)
+      have hp : p.length = n := hrect p List.mem_cons_self
+      have hpw : dotBit p w = false := horth p List.mem_cons_self
+      have hstep : (match leadIdx p with
+            | none => v
+            | some j => if v.getD j false then vec_xor v p else v).length = n ∧
+          dotBit (match leadIdx p with
+            | none => v
+            | some j => if v.getD j false then vec_xor v p else v) w = dotBit v w := by
+        cases leadIdx p with
+        | none => exact ⟨hv, rfl⟩
+        | some j =>
+            by_cases hb : v.getD j false = true
+            · show (if v.getD j false = true then vec_xor v p else v).length = n ∧
+                dotBit (if v.getD j false = true then vec_xor v p else v) w = dotBit v w
+              rw [ite_eq_left hb]
+              refine ⟨by rw [vec_xor_length, hv, hp, Nat.min_self], ?_⟩
+              rw [dotBit_vec_xor v p w (by rw [hv, hp]) (by rw [hv, hw]), hpw, Bool.xor_false]
+            · show (if v.getD j false = true then vec_xor v p else v).length = n ∧
+                dotBit (if v.getD j false = true then vec_xor v p else v) w = dotBit v w
+              rw [ite_eq_right hb]
+              exact ⟨hv, rfl⟩
+      rw [reduceVec_cons]
+      obtain ⟨hl, hd⟩ := ih _ hrect' hstep.1 horth'
+      exact ⟨hl, hd.trans hstep.2⟩
+
+/-- The pivots that `rowReduce` produces from rows annihilated by `w` have the rows' width and are
+annihilated by `w`. -/
+theorem rowReduce_orthogonal (n : Nat) (w : BoolVec) (hw : w.length = n) (mat : BoolMat)
+    (hrect : RectAt n mat) (horth : ∀ r ∈ mat, dotBit r w = false) :
+    RectAt n (rowReduce mat) ∧ ∀ p ∈ rowReduce mat, dotBit p w = false := by
+  have key : ∀ (rows acc : BoolMat), RectAt n rows → (∀ r ∈ rows, dotBit r w = false) →
+      RectAt n acc → (∀ p ∈ acc, dotBit p w = false) →
+      RectAt n (rows.foldl (fun acc row =>
+          let r := reduceVec acc row
+          if r.any id then acc ++ [r] else acc) acc) ∧
+      ∀ p ∈ rows.foldl (fun acc row =>
+          let r := reduceVec acc row
+          if r.any id then acc ++ [r] else acc) acc, dotBit p w = false := by
+    intro rows
+    induction rows with
+    | nil => intro acc _ _ h1 h2; exact ⟨h1, h2⟩
+    | cons row rest ih =>
+        intro acc hrows horows hacc hoacc
+        have hrow : row.length = n := hrows row List.mem_cons_self
+        have hrw : dotBit row w = false := horows row List.mem_cons_self
+        obtain ⟨hl, hd⟩ := reduceVec_dotBit n w hw acc row hacc hrow hoacc
+        rw [List.foldl_cons]
+        apply ih _ (fun x hx => hrows x (List.mem_cons_of_mem _ hx))
+          (fun x hx => horows x (List.mem_cons_of_mem _ hx))
+        · show RectAt n (if (reduceVec acc row).any id = true then acc ++ [reduceVec acc row]
+            else acc)
+          split
+          · intro x hx
+            rcases List.mem_append.mp hx with hx | hx
+            · exact hacc x hx
+            · rw [List.mem_singleton.mp hx]; exact hl
+          · exact hacc
+        · show ∀ p ∈ (if (reduceVec acc row).any id = true then acc ++ [reduceVec acc row]
+            else acc), dotBit p w = false
+          split
+          · intro x hx
+            rcases List.mem_append.mp hx with hx | hx
+            · exact hoacc x hx
+            · rw [List.mem_singleton.mp hx, hd]; exact hrw
+          · exact hoacc
+  exact key mat [] hrect horth (fun _ h => absurd h List.not_mem_nil)
+    (fun _ h => absurd h List.not_mem_nil)
+
+/-- **A separating functional settles the computed test.** If `w` annihilates every row of `mat`
+and not `v`, then Gaussian elimination reports that `v` is outside the row space. -/
+theorem inRowspace_eq_false_of_separated (n : Nat) {mat : BoolMat} {v w : BoolVec}
+    (hrect : RectAt n mat) (hv : v.length = n) (hw : w.length = n)
+    (horth : ∀ r ∈ mat, dotBit r w = false) (hvw : dotBit v w = true) :
+    inRowspace mat v = false := by
+  obtain ⟨hR, hO⟩ := rowReduce_orthogonal n w hw mat hrect horth
+  obtain ⟨_, hd⟩ := reduceVec_dotBit n w hw (rowReduce mat) v hR hv hO
+  cases h : inRowspace mat v with
+  | false => rfl
+  | true =>
+      have hz : dotBit (reduceVec (rowReduce mat) v) w = false :=
+        dotBit_eq_false_of_all_false _ w h
+      rw [hd, hvw] at hz
+      exact absurd hz (by decide)
+
+/-- The same with the checkable witness `sepWitness`. -/
+theorem inRowspace_eq_false_of_sepWitness (n : Nat) {mat : BoolMat} {v w : BoolVec}
+    (hrect : RectAt n mat) (hv : v.length = n) (hw : w.length = n)
+    (h : sepWitness mat v w = true) : inRowspace mat v = false := by
+  have h' := (Bool.and_eq_true _ _).mp h
+  refine inRowspace_eq_false_of_separated n hrect hv hw (fun r hr => ?_) h'.2
+  have := (List.all_eq_true.mp h'.1) r hr
+  simpa using this
+
+/-! ## §7. The gate. -/
 
 #verify_clean rectAtB_sound
 #verify_clean vec_xor_length
@@ -246,5 +379,11 @@ theorem steane_exclusion :
 #verify_clean steane_sep
 #verify_clean steane_sep_sound
 #verify_clean steane_exclusion
+#verify_clean dotBit_eq_false_of_all_false
+#verify_clean reduceVec_cons
+#verify_clean reduceVec_dotBit
+#verify_clean rowReduce_orthogonal
+#verify_clean inRowspace_eq_false_of_separated
+#verify_clean inRowspace_eq_false_of_sepWitness
 
 end FormalRV.Framework.LDPC

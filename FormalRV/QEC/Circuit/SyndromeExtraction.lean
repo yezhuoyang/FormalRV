@@ -13,7 +13,7 @@ the standard syndrome-extraction round as a syntactic `Round` of `CheckBlock`s. 
 block prepares its ancilla, applies CNOTs over the row support and measures. The recursive builders
 `xBlocksFrom`, `zBlocksFrom` and `extractionBlocks` (with `extractionBlocks_length`) give
 `CSSCode.extractionRound`, `SurgeryGadget.extractionRound` and the `tau_s`-round
-`SurgeryGadget.extractionCircuit`, and `steane_extraction_stim_eq` shows by `native_decide` that
+`SurgeryGadget.extractionCircuit`, and `steane_extraction_stim_eq` shows by kernel evaluation that
 `toStim` of the Steane X̄-surgery round equals `StimEmit.surgeryToStim`. `ExtractionCount` and
 `CircuitSemantics` build the counts and the stabilizer semantics on these objects.
 
@@ -23,8 +23,8 @@ measures in the X basis; a Z-check block prepares `|0⟩`, applies `CX s→anc` 
 rather than `zipIdx.map` so that the counting and semantics theorems go by structural induction. The
 tree-walk counters are in `FormalRV/Resource/QECCircuitCount.lean`, and `ExtractionCount` ties them to the
 gadget-field counters such as `surgeryPhysQubits`. The Stim agreement is pinned on instances only (Steane
-here, the surface-3 gadget in `ExtractionCount`), by `native_decide`, which trusts the compiler; the
-parametric string-level identity is not proved.
+here, the surface-3 gadget in `ExtractionCount`), by `decide +kernel`; the parametric string-level
+identity is not proved.
 -/
 
 namespace FormalRV.QEC.Circuit
@@ -104,6 +104,6 @@ theorem steane_extraction_stim_eq :
           FormalRV.LatticeSurgery.SurgeryDemoSteane.steane_x_surgery))
       = FormalRV.LatticeSurgery.StimEmit.surgeryToStim
           FormalRV.LatticeSurgery.SurgeryDemoSteane.steane_x_surgery := by
-  native_decide
+  decide +kernel
 
 end FormalRV.QEC.Circuit

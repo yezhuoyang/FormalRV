@@ -13,7 +13,7 @@ return the surgery resource formulas of `SurfaceShorResourceCount`, which are de
 (`widthC_extractionRound`), `cxCountC` is `surgeryCNOTs g` (`cxCountC_extractionRound`),
 `measCountC` is `surgeryMeasPerRound g` (`measCountC_extractionRound`), and over the `tau_s` rounds
 `measCountC` is `surgeryTotalMeas g` (`measCountC_extractionCircuit`). The surface3 instances are
-also pinned by `native_decide` on the objects (`surface3_extraction_width`,
+also pinned by kernel evaluation on the objects (`surface3_extraction_width`,
 `surface3_extraction_cnots`, `surface3_extraction_meas`, `surface3_extraction_stim_eq`), and
 `cycleOp_ppmVia_size` and `cycleOp_extractRound_size` pin the logical-cycle time algebra.
 
@@ -26,9 +26,9 @@ ancilla per merged check; the CNOT count is the sum of the merged check-row weig
 measurement count is one per merged check. The total measurement count is that per-round count
 times `tau_s`.
 
-The parametric theorems are kernel-checked. The surface3 pins are compiled-evaluation cross-checks
-by an independent route (Part B's field counts they mirror are kernel `decide`), and they carry
-the standard `native_decide` compiler-trust axiom.
+The parametric theorems and the surface3 pins are both kernel-checked. The pins evaluate the
+counters on the emitted objects (`decide +kernel`), a cross-check by an independent route of
+Part B's field counts.
 -/
 
 namespace FormalRV.QEC.Circuit
@@ -311,8 +311,7 @@ theorem measCountC_extractionCircuit (g : SurgeryGadget) :
   rw [measCountC_replicate, measCountC_extractionRound]
   exact Nat.mul_comm ..
 
-/-! ## Corpus cross-checks (`native_decide` directly on the objects —
-    compiled-evaluation cross-checks of the kernel-checked parametric route)
+/-! ## Corpus cross-checks (kernel evaluation on the objects, beside the parametric route)
 
     The surface3 X̄-surgery extraction round, counted by the independent
     tree-walk counters on the SYNTACTIC object, reproduces Part B of
@@ -320,15 +319,15 @@ theorem measCountC_extractionCircuit (g : SurgeryGadget) :
 
 theorem surface3_extraction_width :
     widthC (Round.ops (SurgeryGadget.extractionRound surface3_x_surgery)) = 28 := by
-  native_decide
+  decide +kernel
 
 theorem surface3_extraction_cnots :
     cxCountC (Round.ops (SurgeryGadget.extractionRound surface3_x_surgery)) = 45 := by
-  native_decide
+  decide +kernel
 
 theorem surface3_extraction_meas :
     measCountC (Round.ops (SurgeryGadget.extractionRound surface3_x_surgery)) = 14 := by
-  native_decide
+  decide +kernel
 
 /-- The serialized surface3 extraction round reproduces the legacy Stim
     emitter, so that Stim string is certified to be a view of THIS
@@ -336,7 +335,7 @@ theorem surface3_extraction_meas :
 theorem surface3_extraction_stim_eq :
     toStim (Round.ops (SurgeryGadget.extractionRound surface3_x_surgery))
       = FormalRV.LatticeSurgery.StimEmit.surgeryToStim surface3_x_surgery := by
-  native_decide
+  decide +kernel
 
 /-! ## Pins to the logical-cycle time algebra
 

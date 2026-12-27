@@ -143,14 +143,14 @@ def surface3_xxx_merge : SurgeryGadget :=
     span_witness       := (List.replicate surface3x3_qec.hx.length false) ++ [true, true]
     merged_qldpc_bound := 12 }
 
-/-- **The three-patch joint-X̄ merge passes the same structural verifier** (`native_decide`
+/-- **The three-patch joint-X̄ merge passes the same structural verifier** (kernel evaluation
     at 40 merged qubits). -/
 theorem surface3_xxx_merge_verifies :
-    SurgeryGadget.verify_surgery_gadget surface3_xxx_merge = true := by native_decide
+    SurgeryGadget.verify_surgery_gadget surface3_xxx_merge = true := by decide +kernel
 
 /-- X̄₁X̄₂X̄₃ is a genuine joint logical of the three-patch code. -/
 theorem surface3_xxx_merge_target_is_logical :
     (surface3x3_qec.hz.all (fun r => ! gf2dot r supp_X1X2X3)
-      && ! inRowspace surface3x3_qec.hx supp_X1X2X3) = true := by native_decide
+      && ! inRowspace surface3x3_qec.hx supp_X1X2X3) = true := by decide +kernel
 
 end FormalRV.LatticeSurgery.SurgeryDemoMerge

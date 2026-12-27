@@ -411,10 +411,11 @@ rebuilds the GF(2) matrices, checks `Hx·Hzᵀ = 0`, and recovers `k` by elimina
 under-declaring the decoder's input by 1.6% (processor) / 1.3% (memory), in the flattering
 direction.
 
-**Still instance-wise:** `rotatedSurface d` being a *valid* CSS code is proved in Lean at
-`d ∈ {3,5,7,27}` only (5 and 7 by `native_decide`); the Python sweep checks orthogonality to d = 27
-and coverage to d = 101. The COUNT is what a bandwidth argument consumes; VALIDITY is what a
-fault-tolerance argument consumes. Do not quote one for the other.
+**Validity at every distance:** `rotatedSurface d` is a valid CSS code for every `d`
+(`rotatedSurface_valid` in `QEC/Codes/Surface/RotatedSurface.lean`), and its logical X̄ and Z̄ are
+valid for every `d ≥ 1` (`logicalX_valid`, `logicalZ_valid` in `RotatedLogical.lean`); the Python
+sweep checks coverage to d = 101. The count is what a bandwidth argument consumes; validity is what
+a fault-tolerance argument consumes. Do not quote one for the other.
 
 **What the extraction circuit does and does not cover.** A circuit layer DOES exist — I asserted
 the opposite while writing this section and was wrong. `QEC/Circuit/SyndromeExtraction.lean` builds

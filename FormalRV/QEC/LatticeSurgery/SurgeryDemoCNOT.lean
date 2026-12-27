@@ -89,7 +89,7 @@ def surface3_zzz_merge : SurgeryGadget :=
     merged_qldpc_bound := 12 }
 
 theorem surface3_zzz_merge_verifies :
-    SurgeryGadget.verify_surgery_gadget surface3_zzz_merge = true := by native_decide
+    SurgeryGadget.verify_surgery_gadget surface3_zzz_merge = true := by decide +kernel
 
 /-! ## §5. CCX (Toffoli) magic injection — assuming a logical magic state at a port
 
@@ -106,7 +106,7 @@ def surface3_ccx_injection : List SurgeryGadget := [surface3_zzz_merge]
 /-- **The CCX magic-injection measurement is verified** (the joint ZZZ port-merge passes the
     framework verifier), given the assumed logical magic state at the port. -/
 theorem surface3_ccx_injection_verifies :
-    SurgeryGadget.verify_surgery_schedule surface3_ccx_injection = true := by native_decide
+    SurgeryGadget.verify_surgery_schedule surface3_ccx_injection = true := by decide +kernel
 
 /-! ## §6. Headline -/
 

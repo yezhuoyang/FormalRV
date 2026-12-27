@@ -68,8 +68,8 @@ example : surface3.well_shaped = true := by decide
 example : surface3.css_condition = true := by decide
 
 example : surface5.n = 41 := by decide                    -- 5² + 4² = 41
-example : surface5.well_shaped = true := by native_decide
-example : surface5.css_condition = true := by native_decide
+example : surface5.well_shaped = true := by decide +kernel
+example : surface5.css_condition = true := by decide +kernel
 
 /-! ## 3. Bivariate-bicycle code `[[248, 10, 18]]` (qianxu)
 
