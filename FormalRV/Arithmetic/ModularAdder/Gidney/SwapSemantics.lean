@@ -130,6 +130,7 @@ theorem mult_target_swap_on_mult_input_F
             with h_mod | h_mod | h_mod
           · -- read position: both sides return 0.testBit (q/3) = false.
             rw [h_mod]
+            rfl
           · -- target position: returns x.testBit (q/3) vs m.testBit (q/3).
             have h_q_eq_target : q = target_idx (q / 3) := by
               unfold target_idx
@@ -152,15 +153,16 @@ theorem mult_target_swap_on_mult_input_F
             simp [h_x_bit, h_m_bit]
           · -- carry position (q % 3 = 2): both sides return false.
             rw [h_mod]
+            rfl
         · -- q ≥ 3*(bits+1): adder_input_F returns false regardless.
           have h_div_ge : q / 3 ≥ bits + 1 := by omega
           have h_decide_false : decide (q / 3 < bits + 1) = false := by
             apply decide_eq_false; omega
           rcases (show q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 from by omega)
             with h_mod | h_mod | h_mod
-          · rw [h_mod, h_decide_false]
+          · rw [h_mod, h_decide_false]; rfl
           · rw [h_mod, h_decide_false]; simp
-          · rw [h_mod]
+          · rw [h_mod]; rfl
 
 /-! ### End-to-end in-place modular multiplier correctness. -/
 

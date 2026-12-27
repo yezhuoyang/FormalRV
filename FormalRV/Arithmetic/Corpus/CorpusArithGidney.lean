@@ -1441,6 +1441,7 @@ theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
     have hm : (2 + 3 * j) % 3 = 2 := by omega
     show false = (match (2 + 3*j) % 3 with | 0 => _ | 1 => _ | _ => false)
     rw [hm]
+    rfl
   · rw [foldl_setAtC_notMem false _ _ w
         (fun q hq hqw => hc (hqw ▸ hq))]
     -- then the target band, then the read band.
