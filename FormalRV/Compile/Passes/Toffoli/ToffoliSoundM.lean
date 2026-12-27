@@ -236,8 +236,8 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
     simp only [Fusion.vIdx, hn₁, hn₂, optI_negV, hML, toffPhi, List.mem_flatMap, List.mem_map,
       Prod.mk.injEq]
     refine ⟨_, ?_, m, hm, _, ?_, rfl, rfl, rfl⟩
-    · cases pre <;> simp [optIb, Fusion.quadB] at ho₁ ⊢ <;> tauto
-    · cases post <;> simp [optIb, Fusion.quadB] at ho₂ ⊢ <;> tauto
+    · cases pre <;> simp [optIb, Fusion.quadB] at ho₁ ⊢; tauto
+    · cases post <;> simp [optIb, Fusion.quadB] at ho₂ ⊢; tauto
   · intro j hj
     have hj₂ := hj
     simp only [Fusion.vIdx, hn₁, hn₂, optI_negV, hML] at hj₂
@@ -287,11 +287,11 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
             simp only [hpreV, Fusion.optV, Fusion.optP, List.mem_singleton] at hy₁
             exact Or.inr (Or.inr (Or.inl ⟨q₀, rfl, _, hy₁⟩))
       · refine hoptP n₂ (fun y₁ hy₁ ↦ ?_) y hy
-        cases post <;> simp [hn₂, Fusion.negV, Fusion.optP] at hy₁ <;> exact Or.inr (Or.inl hy₁)
+        cases post <;> simp [hn₂, Fusion.negV, Fusion.optP] at hy₁; exact Or.inr (Or.inl hy₁)
       · obtain ⟨e, he, hye⟩ := hVports y hy
         exact ⟨e, hcczP e he, by rw [hpe e (hcczP e he)]; exact hye⟩
       · refine hoptP n₁ (fun y₁ hy₁ ↦ ?_) y hy
-        cases pre <;> simp [hn₁, Fusion.negV, Fusion.optP] at hy₁ <;> exact Or.inl hy₁
+        cases pre <;> simp [hn₁, Fusion.negV, Fusion.optP] at hy₁; exact Or.inl hy₁
     have hPUge : ∀ y ∈ PU, dc ≤ y.val := by
       intro y hy
       obtain ⟨e, -, h⟩ := hPUp y hy
@@ -313,8 +313,8 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
       simp only [Fusion.vIdx, hn₁, hn₂, optI_negV, hML, toffPhi, List.mem_flatMap, List.mem_map,
         Prod.mk.injEq]
       refine ⟨_, ?_, m, hm, _, ?_, rfl, rfl, rfl⟩
-      · cases pre <;> simp [optIb, Fusion.quadB] at ho₁ ⊢ <;> tauto
-      · cases post <;> simp [optIb, Fusion.quadB] at ho₂ ⊢ <;> tauto
+      · cases pre <;> simp [optIb, Fusion.quadB] at ho₁ ⊢; tauto
+      · cases post <;> simp [optIb, Fusion.quadB] at ho₂ ⊢; tauto
     have eV := Fusion.fV_view (Pz := Pz) rfl (hdw .z) hzz hzh
       (negV_good (Fusion.quartV_good vctx x₁ hfx₁) pre)
       (negV_good (Fusion.quartV_good vctx x₂ hfx₂) post) hVgood (Fusion.id_fixed (dc := dc)) hid
@@ -342,7 +342,7 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
         Fusion.optW_negV, hWt]
       simp only [toffPhi]
       cases pre <;> cases post <;> simp [toffPart] <;> ring
-    have hc : Complex.I * star Complex.I = 1 := by simp [Complex.star_def, Complex.conj_I]
+    have hc : Complex.I * star Complex.I = 1 := by simp [Complex.conj_I]
     have hstar := Fusion.resets_compare eS eV hU hc hw
     have hstar₂ : resets lw PU (Fusion.fS preV x₁V Us x₂V postV Pz Px s i).quantum =
         toffPart pre.isSome post.isSome •
@@ -483,7 +483,7 @@ theorem leavesOK_neg {N : PLayout} {dc lw : Nat} {callOK : VContext → String �
   have hxp := vWordsL_port (N := N) vctx x.a .x hy
   intro l hl
   simp only [injectLeaves, List.cons_append, List.nil_append, ite_true, List.mem_cons,
-    List.mem_append, List.mem_singleton, List.not_mem_nil, or_false] at hl
+    List.not_mem_nil, or_false] at hl
   rcases hl with rfl | rfl | rfl | rfl | rfl | rfl
   · show dc + vctx.eval x.a + FormalRV.Compile.PreparationExecution.arity .yState ≤ lw
     exact hx

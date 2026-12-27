@@ -299,7 +299,7 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
     rw [FormalRV.Framework.update_eq] at h_at_q
     rw [h_at_q]
     exact h_q_val.symm
-  push_neg at hq_above
+  push Not at hq_above
   by_cases hq_2 : q = 2
   · subst hq_2
     have h_2_ne_b0 : (2 : Nat) ≠ b0Idx := by omega

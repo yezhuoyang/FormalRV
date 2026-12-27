@@ -24,7 +24,7 @@ def literalFloor : IdxExpr → Nat
 
 theorem literalFloor_bound (e : IdxExpr) (env : Environment) :
     literalFloor e ≤ env.eval e := by
-  induction e <;> simp_all [literalFloor, Environment.eval, nexpr_eval] <;> omega
+  induction e <;> simp_all [literalFloor, Environment.eval, nexpr_eval]; omega
 
 def foldResidual (e : IdxExpr) : IdxExpr := match e with
   | .sub (.lit n) b => if n ≤ literalFloor b then .lit 0 else e

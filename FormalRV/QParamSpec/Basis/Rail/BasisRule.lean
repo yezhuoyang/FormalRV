@@ -444,7 +444,7 @@ theorem foldl_setAt_eq :
       · exact ih (setAt f p.1 p.2) w b hlater
           (fun q hq hqw => hall q (List.mem_cons_of_mem _ hq) hqw)
       · -- nothing later writes `w`, so `p` must be the write, and it agrees
-        push_neg at hlater
+        push Not at hlater
         have hp : p.1 = w := by
           obtain ⟨q, hq, hqw⟩ := hex
           rcases List.mem_cons.mp hq with rfl | hq'

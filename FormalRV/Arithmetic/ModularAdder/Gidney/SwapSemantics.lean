@@ -90,7 +90,7 @@ theorem mult_target_swap_on_mult_input_F
       rw [h_decide]
       simp
     -- Case 3: identity case (q not a swap position).
-    · push_neg at h_mult h_target
+    · push Not at h_mult h_target
       -- Apply at_other: the gate is identity at q.
       have h_outside : ∀ k, k < multBits →
           q ≠ adder_n_qubits (bits + 1) + k ∧ q ≠ target_idx k := by
@@ -113,7 +113,7 @@ theorem mult_target_swap_on_mult_input_F
                                ∨ adder_n_qubits (bits + 1) + multBits ≤ q := by
           by_cases h_lo : q < adder_n_qubits (bits + 1)
           · exact Or.inl h_lo
-          · push_neg at h_lo
+          · push Not at h_lo
             exact Or.inr (by
               rcases Nat.lt_or_ge q (adder_n_qubits (bits + 1) + multBits) with h | h
               · exact absurd ⟨h_lo, h⟩ h_in_mult_range
@@ -138,7 +138,7 @@ theorem mult_target_swap_on_mult_input_F
               omega
             have h_q_div_ge : q / 3 ≥ multBits := by
               by_contra h_lt
-              push_neg at h_lt
+              push Not at h_lt
               apply h_target (q / 3) h_lt
               exact h_q_eq_target
             have h_x_bit : x.testBit (q / 3) = false :=

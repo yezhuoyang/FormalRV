@@ -110,7 +110,7 @@ theorem fresh_autoPrep (t : Nat) (x y z p1 q1 p2 q2 p3 q3 : Fin dim)
   simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq] at h
   obtain ⟨hx, hy, hz, hp1, hq1, hp2, hq2, hp3, hq3⟩ := h
   simp [autoPrepCom, pairGates, prepCom, ComFresh, BaseUCom.is_fresh, BaseUCom.H, BaseUCom.CCX,
-    BaseUCom.CNOT, BaseUCom.X, BaseUCom.Rz, BaseUCom.T, BaseUCom.TDAG, hx, hy, hz, hp1, hq1, hp2,
+    BaseUCom.CNOT, BaseUCom.T, BaseUCom.TDAG, hx, hy, hz, hp1, hq1, hp2,
     hq2, hp3, hq3]
 
 /-- The surgeries and readouts with the target read in `X`: the `Z` ones conjugated by `H_c`. -/

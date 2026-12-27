@@ -28,6 +28,7 @@ def TracePreserving (a : Kraus P L) : Prop := gram a = 1
 def TracePreservingOn (a : Kraus P L) (domain : Matrix P P ℂ → Prop) : Prop :=
   ∀ ρ, domain ρ → Matrix.trace (a.run ρ) = Matrix.trace ρ
 
+omit [DecidableEq P] in
 theorem run_trace (a : Kraus P L) (ρ : Matrix P P ℂ) :
     Matrix.trace (a.run ρ) = Matrix.trace (gram a * ρ) := by
   simp only [Kraus.run, gram, Matrix.sum_mul, Matrix.trace_sum]
@@ -54,6 +55,7 @@ theorem trace_submatrix_equiv {Q : Type*} [Fintype Q] (e : Q ≃ P) (M : Matrix 
     Matrix.trace (M.submatrix e e) = Matrix.trace M :=
   Fintype.sum_equiv e _ _ (fun _ ↦ rfl)
 
+omit [DecidableEq P] in
 theorem carrier_trace (carrier : Carrier P species)
     (hE : carrier.encoder.conjTranspose * carrier.encoder = 1) (ρ : Matrix P P ℂ) :
     Matrix.trace (carrier.targetChannel ρ) = Matrix.trace ρ := by

@@ -69,6 +69,7 @@ theorem normalization_norm [Nonempty S] :
 noncomputable def encoder (address : S × L → P) : Matrix P L ℂ :=
   normalization S • orbitSum address
 
+omit [Fintype L] in
 theorem encoder_isometry [Nonempty S] (address : S × L → P)
     (hinj : Function.Injective address) :
     (encoder address).conjTranspose * encoder address = 1 := by

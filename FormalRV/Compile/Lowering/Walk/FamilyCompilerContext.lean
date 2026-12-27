@@ -48,7 +48,7 @@ theorem scalar_records (tracked : RecordComposition.Tracks env entries cursor) :
     exact ⟨fun _ _ ↦ original.2, known original originalMember, rfl⟩
   · rw [ledger]
     simp only [lifted, RecordFamilies.history, SymbolicRecordLookup.history,
-      List.flatMap_map, Function.comp_def]
+      List.flatMap_map]
 
 theorem Invariant.ofScalar (valid : CompilerContext.Invariant env ctx base state cursor) :
     Invariant env ctx base (State.ofScalar state) cursor :=

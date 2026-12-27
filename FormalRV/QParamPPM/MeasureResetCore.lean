@@ -106,7 +106,7 @@ theorem corr_of_cleanAt (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q �
         simp only [Matrix.mul_assoc]
     _ = ueval_cnot dim q a * (BaseUCom.proj a dim false * σ * BaseUCom.proj a dim false)
           * ueval_cnot dim q a := by
-        rw [hinv]; simp only [Matrix.mul_one, Matrix.one_mul, Matrix.mul_assoc]
+        rw [hinv]; simp only [Matrix.mul_one, Matrix.mul_assoc]
     _ = ueval_cnot dim q a * σ * ueval_cnot dim q a := by rw [h]
 
 /-! ## §3 Support algebra — the four facts the branch collapse needs -/

@@ -24,6 +24,7 @@ noncomputable def total (data : WireObservationChart.Certificate ports H)
     (states : List (State (Density (Fin (2 ^ width))))) : Density (Fin (2 ^ source)) :=
   (states.map fun s ↦ quantum data s.quantum).sum
 
+omit [DecidableEq H] in
 theorem total_flatMap (data : WireObservationChart.Certificate ports H)
     (states : List (State (Density (Fin (2 ^ width)))))
     (next : State (Density (Fin (2 ^ width))) → List (State (Density (Fin (2 ^ width))))) :

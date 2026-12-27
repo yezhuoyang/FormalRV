@@ -57,7 +57,7 @@ variable {n k : Nat} (A B : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ)
 theorem embed_apply (i j : Fin (2 ^ n)) (a b : Fin (2 ^ k)) :
     embed n k A (paddingIndex n k (i, a)) (paddingIndex n k (j, b)) =
       A i j * (1 : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ) a b := by
-  simp [embed, Matrix.reindexAlgEquiv_apply, Matrix.reindex_apply,
+  simp [embed, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply,
     Matrix.submatrix_apply]
 
 theorem embed_one : embed n k (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) = 1 := by
@@ -79,7 +79,7 @@ theorem embed_mul : embed n k (A * B) = embed n k A * embed n k B := by
   rw [← map_mul, ← Matrix.mul_kronecker_mul, Matrix.one_mul]
 
 theorem embed_adjoint : embed n k Aᴴ = (embed n k A)ᴴ := by
-  simp only [embed, Matrix.reindexAlgEquiv_apply, Matrix.conjTranspose_reindex,
+  simp only [embed, Matrix.coe_reindexAlgEquiv, Matrix.conjTranspose_reindex,
     Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one]
 
 theorem embed_list_prod (word : List (Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ)) :
@@ -170,7 +170,7 @@ theorem controlledMatrix_reindex {width : Nat} (σ : Equiv.Perm (Fin width))
     controlledMatrix_projector width (σ c).val (σ t).val kind
       (fun h ↦ hct (σ.injective (Fin.ext h))) (σ c).isLt]
   change Matrix.reindexAlgEquiv ℂ ℂ (basisPerm σ) _ = _
-  simp only [map_smul, map_sub, map_add, map_mul, map_one, Matrix.reindexAlgEquiv_apply,
+  simp only [map_smul, map_sub, map_add, map_mul, map_one, Matrix.coe_reindexAlgEquiv,
     axisMat_reindex]
 
 theorem phaseMatrix_reindex {width : Nat} (σ : Equiv.Perm (Fin width)) (c : Fin width) :

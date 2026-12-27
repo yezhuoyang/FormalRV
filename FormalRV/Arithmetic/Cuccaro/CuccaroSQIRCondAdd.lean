@@ -50,9 +50,9 @@ theorem sqir_prepareMaskedConstRead_at_other
             g q = g q := by
       intro g
       cases h_n : N.testBit k with
-      | false => simp [h_n]
+      | false => simp
       | true =>
-          simp only [h_n, cond_true]
+          simp only [Bool.cond_true]
           show update g (q_start + 2 * k + 2) _ q = _
           rw [update_neq _ _ _ _ (hq k (by omega))]
     rw [h_outer]
@@ -94,9 +94,9 @@ theorem sqir_prepareMaskedConstRead_at_read
               g (q_start + 2 * j + 2) = g (q_start + 2 * j + 2) := by
         intro g
         cases h_n : N.testBit k with
-        | false => simp [h_n]
+        | false => simp
         | true =>
-            simp only [h_n, cond_true]
+            simp only [Bool.cond_true]
             show update g (q_start + 2 * k + 2) _ (q_start + 2 * j + 2) = _
             rw [update_neq _ _ _ _ (by omega)]
       rw [h_outer]
@@ -124,13 +124,13 @@ theorem sqir_prepareMaskedConstRead_at_read
         exact h_flag_distinct i (by omega)
       cases h_n : N.testBit k with
       | false =>
-          simp only [h_n, cond_false]
+          simp only [Bool.cond_false]
           show Gate.applyNat (sqir_prepareMaskedConstRead k q_start N flagPos) f
                 (q_start + 2 * k + 2) = _
           rw [h_inner_eq]
           simp
       | true =>
-          simp only [h_n, cond_true]
+          simp only [Bool.cond_true]
           show update (Gate.applyNat (sqir_prepareMaskedConstRead k q_start N flagPos) f)
                 (q_start + 2 * k + 2)
                 (xor ((Gate.applyNat (sqir_prepareMaskedConstRead k q_start N flagPos) f)
@@ -165,11 +165,11 @@ theorem sqir_prepareMaskedConstRead_wellTyped
         exact h_flag_distinct i (by omega)
     · cases h_n : N.testBit k with
       | false =>
-          simp only [h_n, cond_false]
+          simp only [Bool.cond_false]
           show 0 < dim
           omega
       | true =>
-          simp only [h_n, cond_true]
+          simp only [Bool.cond_true]
           refine ⟨h_flag, ?_, ?_⟩
           · omega
           · exact h_flag_distinct k (by omega)
@@ -273,7 +273,7 @@ theorem sqir_prepareMaskedConstRead_eq_id_at_flag_false
     rw [sqir_prepareMaskedConstRead_at_read bits q_start N flagPos i hi f h_flag_distinct]
     rw [h_flag_false]
     simp
-  · push_neg at hq
+  · push Not at hq
     apply sqir_prepareMaskedConstRead_at_other
     intros i hi h_eq
     exact hq i hi h_eq
@@ -293,7 +293,7 @@ theorem sqir_prepareMaskedConstRead_eq_unmasked_at_flag_true
     rw [cuccaro_prepareConstRead_at_read bits q_start N i hi]
     rw [h_flag_true]
     simp
-  · push_neg at hq
+  · push Not at hq
     have h_neq : ∀ i, i < bits → q ≠ q_start + 2 * i + 2 := by
       intros i hi h_eq
       exact hq i hi h_eq
@@ -664,7 +664,7 @@ theorem cuccaro_prepareConstRead_commute_update_outside_workspace
       rw [cuccaro_prepareConstRead_at_read bits q_start c i hi]
       have h_neq : flagPos ≠ q_start + 2 * i + 2 := h_flag_not_read i hi
       rw [update_neq _ _ _ _ (fun h => h_neq h.symm)]
-    · push_neg at hq_read
+    · push Not at hq_read
       have h_neq : ∀ i, i < bits → q ≠ q_start + 2 * i + 2 := by
         intros i hi h_eq
         exact hq_read i hi h_eq

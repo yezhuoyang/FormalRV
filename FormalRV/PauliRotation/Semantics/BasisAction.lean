@@ -190,7 +190,7 @@ private theorem opsMat_single_x (n : Nat) :
           have hj₂ := j₂.isLt
           by_cases h1 : (i₁ : Nat) = (j₁ : Nat) ^^^ 2 ^ q' <;>
             by_cases h2 : (i₂ : Nat) = (j₂ : Nat) <;>
-              simp [h1, h2, Fin.ext_iff] <;> omega
+              simp [h1, h2, Fin.ext_iff]; omega
 
 /-- **`Z_q` is the bit-parity diagonal.** -/
 theorem axisMat_single_z_apply (n q : Nat) (hq : q < n) (i j : Fin (2 ^ n)) :
@@ -448,7 +448,7 @@ private theorem opsMat_single_y (n : Nat) :
           have hj₂ := j₂.isLt
           by_cases h1 : (i₁ : Nat) = (j₁ : Nat) ^^^ 2 ^ q' <;>
             by_cases h2 : (i₂ : Nat) = (j₂ : Nat) <;>
-              simp [h1, h2, Fin.ext_iff] <;> omega
+              simp [h1, h2, Fin.ext_iff]; omega
 
 /-- **Y_q is the bit-flip permutation with the +-i phases.** -/
 theorem axisMat_single_y_apply (n q : Nat) (hq : q < n) (i j : Fin (2 ^ n)) :

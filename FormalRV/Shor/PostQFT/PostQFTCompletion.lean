@@ -194,7 +194,7 @@ theorem qpe_semantics_measurement_eq_from_lsb
     have h_Nsq_pos : 0 < N^2 := by positivity
     have h_Nsq_lt : N^2 < 2^m := h_m_bounds.1
     by_contra h
-    push_neg at h
+    push Not at h
     interval_cases m
     simp at h_Nsq_lt
     omega

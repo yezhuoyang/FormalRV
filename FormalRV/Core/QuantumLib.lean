@@ -147,7 +147,7 @@ theorem f_to_vec_zero_apply (f : Nat → Bool) (i : Fin (2^0)) (j : Fin 1) :
     f_to_vec 0 f i j = 1 := by
   rw [f_to_vec_apply]
   have hi : i.val = 0 := by omega
-  simp [hi, funbool_to_nat]
+  simp [funbool_to_nat]
 
 /-- `f_to_vec n f` is never the zero matrix (it's always a basis vector). -/
 theorem f_to_vec_ne_zero (n : Nat) (f : Nat → Bool) :

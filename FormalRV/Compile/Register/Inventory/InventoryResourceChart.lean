@@ -111,9 +111,9 @@ theorem matrix_partition (layout : layoutValid width code.n place inventory = tr
     Equiv.apply_symm_apply] at he
   refine he.trans ?_
   ext p l
-  simp only [physicalPartition, logicalPartition, Matrix.submatrix_submatrix,
-    Function.comp_def, Equiv.symm_trans_apply, Equiv.symm_apply_apply,
-    rotate, Equiv.symm_apply_apply, Equiv.coe_fn_symm_mk, Matrix.submatrix_apply,
+  simp only [physicalPartition, logicalPartition,
+    Equiv.symm_trans_apply,
+    rotate, Equiv.coe_fn_symm_mk, Matrix.submatrix_apply,
     Matrix.kroneckerMap_apply, rest, pair, identity]
   ring
 

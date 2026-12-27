@@ -72,7 +72,7 @@ theorem entry (c : Certificate ports)
     simp [run, encodeDensity, Matrix.mul_apply, Matrix.conjTranspose_apply,
     PartialLogicalObservation.inclusion_entry,
     (PartialLogicalObservation.sourceIndex ports).injective.eq_iff,
-    Prod.mk.injEq, ite_and, ite_mul, mul_ite, apply_ite, hha, hhb]
+    Prod.mk.injEq, ite_mul, apply_ite, hha, hhb]
 
 #verify_clean decode_reindex
 #verify_clean observation

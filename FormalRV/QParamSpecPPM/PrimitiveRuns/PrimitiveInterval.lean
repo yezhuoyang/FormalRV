@@ -79,7 +79,7 @@ theorem clean_bounds (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrEnv
   split at hw
   · rename_i he
     simp only [records,preps,he,HCompilation.record,Nat.add_zero,Nat.add_assoc]
-    simp only [HCompilation.record,Nat.add_zero,Nat.add_assoc,List.mem_cons,List.not_mem_nil,or_false] at hw
+    simp only [HCompilation.record,Nat.add_zero,List.mem_cons,List.not_mem_nil,or_false] at hw
     omega
   · rename_i he
     cases hn : r.neg <;>
@@ -96,7 +96,7 @@ theorem touched_bounds (cfg : Placement) (st : Cursor) (env : VarEnv) (ae : ArrE
   split at hw
   · rename_i he
     simp only [records,preps,he,HCompilation.ancilla,HCompilation.record,Nat.add_zero,Nat.add_assoc]
-    simp only [HCompilation.ancilla,HCompilation.record,Nat.add_zero,Nat.add_assoc,List.mem_cons,List.not_mem_nil,or_false] at hw
+    simp only [HCompilation.ancilla,HCompilation.record,Nat.add_zero,List.mem_cons,List.not_mem_nil,or_false] at hw
     omega
   · rename_i he
     cases hn : r.neg <;>

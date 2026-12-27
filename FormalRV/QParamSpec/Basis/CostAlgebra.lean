@@ -158,7 +158,7 @@ theorem cost_unrollAsc_const (env : VarEnv) (aenv : ArrEnv) (n : Nat) (c : Cost)
                meas := m * c.meas } := by
   intro m
   rw [cost_unrollAsc_sum env aenv n (fun _ => c) hg m]
-  simp [Finset.sum_const, Finset.card_range, smul_eq_mul]
+  simp [Finset.sum_const, Finset.card_range]
 
 /-- **THE COST OF AN UNROLLED LOOP WHOSE FIRST CELL DIFFERS FROM THE REST.**  `elabAt` produces
     `unrollAsc`, whose cell `0` is the innermost, so the head is the `i = 0` cell.  ∀ trip count. -/
@@ -381,6 +381,6 @@ theorem cost_call_forRange_const {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv :
       = some { t := nv * c.t, toff := nv * c.toff, cliff := nv * c.cliff, rot := nv * c.rot,
                meas := nv * c.meas } := by
   rw [cost_call_forRange_sum eenv lenv f hfind args hm hrev hbody (fun _ => c) hcell, hn]
-  simp [Finset.sum_const, Finset.card_range, smul_eq_mul]
+  simp [Finset.sum_const, Finset.card_range]
 
 end FormalRV.QParamSpec.BasisCostAlgebra

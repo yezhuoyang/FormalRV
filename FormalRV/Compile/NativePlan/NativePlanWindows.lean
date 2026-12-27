@@ -125,7 +125,7 @@ theorem measurement_windows (c : Certificate code decls start stop p)
     simp [Ordered, Window, bases, DynamicFileScope.collect, expected,
       SurgeryEmission.emit, SurgeryEmission.span, CallFrame.protocol,
       ValidationTraversal.offsetBand, Band.at, Environment.eval, nexpr_eval,
-      disjoint, Nat.add_assoc] at * <;> omega
+      disjoint, Nat.add_assoc] at *; omega
 
 theorem measurement_derivation (c : Certificate code decls start stop p)
     (env : Environment) (frame : CallFrame) (family : String) :
@@ -166,7 +166,7 @@ theorem preparation_windows (width : Nat) (accepted : preparationCheck s width =
   refine ⟨?_, Window.empty _ _, Window.empty _ _, Window.empty _ _, ?_⟩
   all_goals
     simp [Ordered, Window, bases, DynamicFileScope.collect, ValidationTraversal.offsetBand,
-      Band.at, Environment.eval, nexpr_eval] at * <;> omega
+      Band.at, Environment.eval, nexpr_eval] at *; omega
 
 theorem rotation_windows (r : PpmRotSpec)
     (ordered : NativePlanAllocation.monotone start stop = true)
@@ -185,7 +185,7 @@ theorem rotation_windows (r : PpmRotSpec)
   refine ⟨monotone_bases ordered env frame, ?_, ?_, Window.empty _ _, Window.empty _ _⟩
   all_goals
     simp [Window, bases, DynamicFileScope.collect, ValidationTraversal.offsetBand,
-      Band.at, Environment.eval, nexpr_eval] at * <;> omega
+      Band.at, Environment.eval, nexpr_eval] at *; omega
 
 #verify_clean same_bases
 #verify_clean monotone_bases

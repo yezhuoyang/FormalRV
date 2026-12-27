@@ -266,7 +266,7 @@ theorem elab_call_placed {n : String} {d : GadgetDef}
     (hr : isRev n = false := by rfl) :
     elabAt genv aenv (f + 1) env (.call n args m) = elabAt genv aenv f env b := by
   simp only [elabAt, Circ.instantiate, hr, Bool.false_eq_true, ite_false, h, hm] at hp ⊢
-  simp only [Bool.false_eq_true, ite_false, hp, Option.getD_some]
+  simp only [hp, Option.getD_some]
 
 /-- **THE PLACEMENT-REFUSAL DEFECT, STATED RATHER THAN SILENT.**
 

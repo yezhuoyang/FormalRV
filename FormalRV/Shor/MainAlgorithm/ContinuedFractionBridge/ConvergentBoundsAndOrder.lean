@@ -128,7 +128,7 @@ theorem fib_step_bound (N_step r m : Nat)
     (h_fib : Nat.fib (N_step + 1) ≤ r) (h_r_lt : r < 2^m) :
     N_step ≤ 2 * m + 1 := by
   by_contra h_not
-  push_neg at h_not
+  push Not at h_not
   have h_mono : Nat.fib (2 * m + 2) ≤ Nat.fib (N_step + 1) :=
     Nat.fib_mono (by omega)
   have h_pow : 2 ^ m ≤ Nat.fib (2 * m + 2) := pow_two_le_fib m

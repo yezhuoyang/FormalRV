@@ -177,7 +177,7 @@ theorem twin_env_agree (d : GadgetDef) (args : List GExpr) (cwA ancA : GExpr) (e
     simp [List.find?_append, find_zip_none hcw, List.find?]
   · by_cases h2 : x = ctlAncParam
     · subst h2
-      simp [List.find?_append, find_zip_none hanc, List.find?, Ne.symm ctl_params_ne]
+      simp [List.find?_append, find_zip_none hanc, List.find?]
     · have e1 : (ctlCwParam == x) = false := beq_eq_false_iff_ne.mpr (fun e ↦ h1 e.symm)
       have e2 : (ctlAncParam == x) = false := beq_eq_false_iff_ne.mpr (fun e ↦ h2 e.symm)
       simp [List.find?_append, List.find?, e1, e2, List.zip_cons_cons]

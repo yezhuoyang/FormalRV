@@ -285,11 +285,11 @@ theorem f_to_vec_SWAP (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠
   · by_cases hkb : k = b
     · exact absurd (hka.symm.trans hkb) hab
     · rw [hka]
-      simp [update, hab, Ne.symm hab, hkb]
+      simp [update, hab]
       cases f a <;> cases f b <;> rfl
   · by_cases hkb : k = b
     · rw [hkb]
-      simp [update, hab, Ne.symm hab, hka]
+      simp [update, hab, Ne.symm hab]
     · simp [update, hka, hkb]
 
 

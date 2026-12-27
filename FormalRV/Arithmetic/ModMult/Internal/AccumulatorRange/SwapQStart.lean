@@ -190,7 +190,7 @@ theorem modmult_swap_acc_mult_apply_qstart
         unfold cuccaro_input_F
         by_cases hq_below : q < q_start
         · rw [ite_eq_left hq_below, ite_eq_left hq_below]
-        · push_neg at hq_below
+        · push Not at hq_below
           rw [ite_eq_right (by omega : ¬ q < q_start),
               ite_eq_right (by omega : ¬ q < q_start)]
           by_cases hq_q_start : q - q_start = 0
@@ -205,7 +205,7 @@ theorem modmult_swap_acc_mult_apply_qstart
                 unfold modmult_target_idx_qstart; omega
               exact h_not_target ((q - q_start - 1) / 2) hi_bound h_eq
             · rw [ite_eq_right hq_odd, ite_eq_right hq_odd]
-      · push_neg at hq_ws
+      · push Not at hq_ws
         unfold mult_input_F_qstart
         rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1)]
         rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1)]

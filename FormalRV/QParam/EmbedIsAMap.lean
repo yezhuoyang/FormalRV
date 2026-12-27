@@ -297,13 +297,13 @@ theorem place_costN (aenv : ArrEnv) :
   | CX a b =>
       intro m c h n env
       cases ha : m.apply a <;> cases hb : m.apply b <;> rw [Circ.place, ha, hb] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | CCX a b c0 =>
       intro m c h n env
       cases ha : m.apply a <;> cases hb : m.apply b <;> cases hc : m.apply c0 <;>
         rw [Circ.place, ha, hb, hc] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | measure q c0 =>
       intro m c h n env
@@ -335,7 +335,7 @@ theorem place_costN (aenv : ArrEnv) :
   | ctrl c0 b ih =>
       intro m c h n env
       cases hc : m.apply c0 <;> cases hb : Circ.place m b <;> rw [Circ.place, hc, hb] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; simp only [Circ.costN?, ih _ _ hb]))
   | embed o b ih =>
       intro m c h n env
@@ -348,12 +348,12 @@ theorem place_costN (aenv : ArrEnv) :
   | ite p a b iha ihb =>
       intro m c h n env
       cases ha : Circ.place m a <;> cases hb : Circ.place m b <;> rw [Circ.place, ha, hb] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; simp only [Circ.costN?, iha _ _ ha, ihb _ _ hb]))
   | seq a b iha ihb =>
       intro m c h n env
       cases ha : Circ.place m a <;> cases hb : Circ.place m b <;> rw [Circ.place, ha, hb] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; simp only [Circ.costN?, iha _ _ ha, ihb _ _ hb]))
   | forRange v lo hi b ih =>
       intro m c h n env
@@ -504,13 +504,13 @@ theorem place_not_Rz : ∀ (b : Circ) (m : MapExpr) (c : Circ), Circ.place m b =
   | CX a b =>
       intro m c h _
       cases ha : m.apply a <;> cases hb : m.apply b <;> rw [Circ.place, ha, hb] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | CCX a b c0 =>
       intro m c h _
       cases ha : m.apply a <;> cases hb : m.apply b <;> cases hc : m.apply c0 <;>
         rw [Circ.place, ha, hb, hc] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | measure q c0 =>
       intro m c h _
@@ -538,17 +538,17 @@ theorem place_not_Rz : ∀ (b : Circ) (m : MapExpr) (c : Circ), Circ.place m b =
   | ctrl c0 b ih =>
       intro m c h _
       cases hc : m.apply c0 <;> cases hb : Circ.place m b <;> rw [Circ.place, hc, hb] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | ite p a b iha ihb =>
       intro m c h _
       cases ha : Circ.place m a <;> cases hb : Circ.place m b <;> rw [Circ.place, ha, hb] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | seq a b iha ihb =>
       intro m c h _
       cases ha : Circ.place m a <;> cases hb : Circ.place m b <;> rw [Circ.place, ha, hb] at h <;>
-        simp only [Option.map_none, Option.map_some, Option.some.injEq] at h <;>
+        simp only [Option.some.injEq] at h <;>
         (first | (exact absurd h (by simp)) | (subst h; rfl))
   | forRange v lo hi b ih =>
       intro m c h _

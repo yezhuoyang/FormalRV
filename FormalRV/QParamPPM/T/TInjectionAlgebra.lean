@@ -41,11 +41,11 @@ theorem branch_00 {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D) N ℂ
   have hBA := BA_apply c s hA hAB hCA hT
   have hCC : ∀ V : Matrix (Fin D) N ℂ, C * (C * V) = V := by
     intro V; rw [← Matrix.mul_assoc, hC, Matrix.one_mul]
-  simp only [Matrix.add_mul, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_sub,
-    Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_neg, hT, hBA, hCC]
+  simp only [Matrix.add_mul, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_add,
+    Matrix.smul_mul, Matrix.mul_smul, hT, hBA, hCC]
   match_scalars <;> ring_nf
   all_goals
-    try simp only [Complex.I_sq, Complex.I_pow_three]
+    try simp only [Complex.I_sq]
     solve
     | ring
     | linear_combination c * hcs
@@ -94,10 +94,10 @@ theorem branch_10 {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D) N ℂ
   have hCC : ∀ V : Matrix (Fin D) N ℂ, C * (C * V) = V := by
     intro V; rw [← Matrix.mul_assoc, hC, Matrix.one_mul]
   simp only [Matrix.add_mul, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_sub,
-    Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_neg, hT, hBA, hCC]
+    Matrix.smul_mul, Matrix.mul_smul, hT, hBA, hCC]
   match_scalars <;> ring_nf
   all_goals
-    try simp only [Complex.I_sq, Complex.I_pow_three]
+    try simp only [Complex.I_sq]
     solve
     | ring
     | linear_combination c * hcs
@@ -153,7 +153,7 @@ theorem branch_operator {A B C : Matrix (Fin D) (Fin D) ℂ} {W : Matrix (Fin D)
           (FormalRV.PauliRotation.projHalf B o₁ * W)) := by
   cases o₀ <;> cases o₁ <;>
     simp only [branchAmplitude, FormalRV.PauliRotation.projHalf, Bool.false_eq_true,
-      ite_false, ite_true, one_smul, neg_one_smul, ← sub_eq_add_neg, one_mul, neg_one_mul,
+      ite_false, ite_true, one_smul, ← sub_eq_add_neg, one_mul,
       neg_mul, neg_smul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, Matrix.one_mul]
   · rw [← branch_00 c s hcs hA hC hAB hCA hT, smul_smul]
     congr 1

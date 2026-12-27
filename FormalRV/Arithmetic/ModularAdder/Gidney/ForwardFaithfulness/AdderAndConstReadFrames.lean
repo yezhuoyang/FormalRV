@@ -172,7 +172,7 @@ theorem addConstGate_modAdd_step1_state_eq
     · have h_div_ge : p / 3 ≥ bits + 1 := by omega
       simp [show ¬ (p / 3 < bits + 1) from by omega]
     · rfl
-  · push_neg at hp_high
+  · push Not at hp_high
     obtain ⟨h_target, h_read, h_carry⟩ :=
       addConstGate_modAdd_step1_state_normal bits N c x hbits hN hx hc
     have h_p_div_lt : p / 3 < bits + 1 := by omega
@@ -213,7 +213,7 @@ theorem subConstGate_modAdd_step2_state_eq
     · have h_div_ge : p / 3 ≥ bits + 1 := by omega
       simp [show ¬ (p / 3 < bits + 1) from by omega]
     · rfl
-  · push_neg at hp_high
+  · push Not at hp_high
     obtain ⟨h_target, _, h_read, h_carry⟩ :=
       subConstGate_modAdd_step2_state_normal bits N s hbits hN_pos hN hs
     have h_p_div_lt : p / 3 < bits + 1 := by omega

@@ -51,7 +51,7 @@ theorem opCat_smul {n₁ n₂ m₁ m₂ : Nat} (c : ℂ) (A : Matrix (Fin (2 ^ n
 
 theorem embed_eq_opCat (n k : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     embed n k A = opCat A (1 : Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ) := by
-  simp [embed, opCat, Matrix.reindexAlgEquiv_apply, Matrix.reindex_apply]
+  simp [embed, opCat, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply]
 
 /-- The tensor of the Pauli operators of two parts is the Pauli operator of the whole. -/
 theorem opsMat_cat (n k : Nat) (g : Nat → FormalRV.BQCode.Pauli) :

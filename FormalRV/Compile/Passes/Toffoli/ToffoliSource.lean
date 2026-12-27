@@ -597,15 +597,15 @@ theorem toff_ops {ya yb yt : Fin lw} (hab : ya ≠ yb) (hat : ya ≠ yt) (hbt : 
   have hi1 := injQ_inv yt
   have hi2 := injQ_inv₂ yt
   cases p <;> cases q
-  · simp only [optQb, Bool.not_false, ↓reduceIte, Matrix.one_mul, Matrix.mul_one,
-      Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc]
-  · simp only [optQb, Bool.not_false, Bool.not_true, ↓reduceIte, Matrix.one_mul, Matrix.mul_one,
-      Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc]
+  · simp only [optQb, Bool.not_false, Matrix.one_mul, Matrix.mul_one,
+      Matrix.mul_smul, Matrix.mul_assoc]
+  · simp only [optQb, Bool.not_false, Bool.not_true, Matrix.one_mul, Matrix.mul_one,
+      Matrix.mul_smul, Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (injQ (zW yt) false), hi1, Matrix.one_mul]
-  · simp only [optQb, Bool.not_false, Bool.not_true, ↓reduceIte, Matrix.one_mul, Matrix.mul_one,
+  · simp only [optQb, Bool.not_false, Bool.not_true, Matrix.one_mul, Matrix.mul_one,
       Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc]
     rw [hi2, Matrix.mul_one]
-  · simp only [optQb, Bool.not_true, ↓reduceIte, Matrix.one_mul, Matrix.mul_one,
+  · simp only [optQb, Bool.not_true, Matrix.one_mul, Matrix.mul_one,
       Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc]
     rw [← Matrix.mul_assoc (injQ (zW yt) false), hi1, Matrix.one_mul, hi2, Matrix.mul_one]
 

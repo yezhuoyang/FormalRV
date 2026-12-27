@@ -697,9 +697,9 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
                 Lin.toExpr_val] at htot ⊢
               exact htot
             · cases hsl : sidx lo with
-              | error e => simp [hsl, bind, Except.bind] at hl
+              | error e => simp [hsl] at hl
               | ok slo =>
-                simp only [hsl, bind, Except.bind, pure, Except.pure, Except.ok.injEq] at hl
+                simp only [hsl, pure, Except.pure, Except.ok.injEq] at hl
                 subst hl
                 simp only [Lin.val, Nat.cast_zero, List.map_cons, List.map_nil, List.sum_cons,
                   List.sum_nil, add_zero, zero_add]

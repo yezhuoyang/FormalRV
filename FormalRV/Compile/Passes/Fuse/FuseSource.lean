@@ -161,7 +161,7 @@ theorem runBase_inject (ctx : VContext) (ops : List Operand) (words : List Word)
   cases u <;>
   simp only [injectLeaves, List.cons_append, List.nil_append, runBase, vBase, hcar, hw1, hw2,
     carrier_channel dc lw .yState (ctx.eval a) hy, ite_true, ite_false, Bool.false_eq_true,
-    follow_single, sourceMeasurement,
+    sourceMeasurement,
     sourcePlan, follow_ok_eq, hP1, hP2, condFrame_step ctx ops words hops] <;>
   simp only [frame_step ctx ops words hops, follow_single, collect_comp, ← collect_flatMap] <;>
   congr 1 <;>
@@ -871,7 +871,7 @@ theorem hadBranches_view (xFirst : Bool) {y y₀ y₁ y₂ : Fin lw}
     rw [ite_eq_right]
     intro hm
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
-    rcases hm with h | h | h <;> exact hy _ (by simp [h]) h
+    rcases hm with h | h | h <;> exact hy _ (by simp) h
   have hoff : ∀ (U : Matrix (Fin 2) (Fin 2) ℂ), ∀ v ∈ [y₀, y₁, y₂], OffWire lw v (wireOp lw y U) :=
     fun U v hv ↦ WireView.offWire_wireOp (hy v hv) U
   have hdead : ∀ (U : Matrix (Fin 2) (Fin 2) ℂ) (v : Fin lw), ¬ ω.Live v →

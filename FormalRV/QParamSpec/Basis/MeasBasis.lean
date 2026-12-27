@@ -115,21 +115,21 @@ theorem emAct_slot (q c t : Nat) (f : BasisFn) (hs : f c = false) (hqc : q ≠ c
 theorem emAct_src (q c t : Nat) (f : BasisFn) (hs : f c = false) (hqc : q ≠ c) (hqt : q ≠ t) :
     emAct q c t f q = false := by
   unfold emAct
-  split_ifs <;> simp_all [update, hqc, hqt]
+  split_ifs <;> simp_all [update]
 
 /-- the target wire receives the measured bit, from a clean target. -/
 theorem emAct_tgt (q c t : Nat) (f : BasisFn) (hs : f c = false) (htz : f t = false)
     (hqc : q ≠ c) (hqt : q ≠ t) (hct : c ≠ t) :
     emAct q c t f t = f q := by
   unfold emAct
-  split_ifs <;> simp_all [update, Ne.symm hqt, Ne.symm hct, hqc]
+  split_ifs <;> simp_all [update, Ne.symm hqt, Ne.symm hct]
 
 /-- a wire the cell never names is untouched. -/
 theorem emAct_off (q c t : Nat) (f : BasisFn) (w : Nat)
     (hwq : w ≠ q) (hwc : w ≠ c) (hwt : w ≠ t) :
     emAct q c t f w = f w := by
   unfold emAct
-  split_ifs <;> simp_all [update, hwq, hwc, hwt]
+  split_ifs <;> simp_all [update]
 
 /-! ## §4 The loop — `N` cells over three unit-stride bands
 

@@ -199,7 +199,7 @@ theorem modmult_swap_acc_mult_apply
         unfold cuccaro_input_F
         by_cases hq_below : q < 2
         · rw [ite_eq_left hq_below, ite_eq_left hq_below]
-        · push_neg at hq_below
+        · push Not at hq_below
           rw [ite_eq_right (by omega : ¬ q < 2), ite_eq_right (by omega : ¬ q < 2)]
           by_cases hq_q_start : q - 2 = 0
           · rw [ite_eq_left hq_q_start, ite_eq_left hq_q_start]
@@ -223,7 +223,7 @@ theorem modmult_swap_acc_mult_apply
               exact h_not_target ((q - 2 - 1) / 2) hi_bound h_eq
             · rw [ite_eq_right hq_odd, ite_eq_right hq_odd]
       · -- q ≥ 2 + 2*bits + 1.  Could be a multiplier bit (but excluded) or above-layout.
-        push_neg at hq_ws
+        push Not at hq_ws
         unfold modmult_input_F
         rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1)]
         rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1)]

@@ -117,8 +117,8 @@ def envInstExpr : Expr := mkConst ``instScalarEnvFun
 
 /-- `([] : ArrEnv)`. -/
 def aenvExpr : Expr :=
-  mkApp (mkConst ``List.nil [levelZero])
-    (mkApp2 (mkConst ``Prod [levelZero, levelZero]) (mkConst ``String)
+  mkApp (mkConst ``List.nil [Level.zero])
+    (mkApp2 (mkConst ``Prod [Level.zero, Level.zero]) (mkConst ``String)
       (mkForall `x .default natTy natTy))
 
 /-- ℕ term of a canonical expression, the atoms substituted back — spelled with the SAME

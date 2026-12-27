@@ -147,11 +147,11 @@ theorem runK_thead (ctx : VContext) (ops : List Operand) (words : List Word) (a 
   have hab' : ¬ (ra.reg = rb.reg ∧ ctx.eval ra.idx = ctx.eval rb.idx) :=
     fun h ↦ hab ⟨h.1.symm, h.2.symm⟩
   simp only [tHeadLeaves, runK, vBase, hcar, hw1, hw2,
-    carrier_channel dc lw .tState (ctx.eval a) hy, follow_single, sourceMeasurement, sourcePlan,
+    carrier_channel dc lw .tState (ctx.eval a) hy, sourceMeasurement, sourcePlan,
     follow_ok_eq, hP1, hP2, condFrame_step ctx ops words hops]
-  simp only [follow_single, collect_comp, ← collect_flatMap]
+  simp only [← collect_flatMap]
   congr 1
-  simp [measuredState, State.write, tOut, hab', not_and_or.mp hab', frameIf]
+  simp [measuredState, State.write, tOut, frameIf]
 
 /-- **A `|Y+⟩` quarter, run.** -/
 theorem runK_inject (ctx : VContext) (ops : List Operand) (words : List Word) (a : GExpr)
@@ -186,7 +186,7 @@ theorem runK_inject (ctx : VContext) (ops : List Operand) (words : List Word) (a
   cases u <;>
   simp only [injectLeaves, List.cons_append, List.nil_append, List.append_nil, runK, vBase, hcar,
     hw1, hw2, carrier_channel dc lw .yState (ctx.eval a) hy, ite_true, ite_false,
-    Bool.false_eq_true, follow_single, sourceMeasurement, sourcePlan, follow_ok_eq, hP1, hP2,
+    Bool.false_eq_true, sourceMeasurement, sourcePlan, follow_ok_eq, hP1, hP2,
     condFrame_step ctx ops words hops] <;>
   simp only [frame_step ctx ops words hops, follow_single, collect_comp, ← collect_flatMap] <;>
   congr 1 <;>
@@ -600,13 +600,13 @@ theorem out_view {U : TUnitV lw} (hU : U.Good dc) {ω : Wiring lw lw} (hfix : Da
   unfold TUnitV.out TUnitV.trail TUnitV.ports
   cases htn : U.tn with
   | none =>
-      simp only [List.nil_append, Option.isSome_none, Bool.false_eq_true, ite_false, mul_one]
+      simp only [List.nil_append, Option.isSome_none]
       rw [show ([U.yq, U.y] : List (Fin lw)) = [U.yq] ++ [U.y] from rfl, Wiring.killSrcs_append]
       simpa [tbWt] using! h2
   | some t =>
       obtain ⟨yn, Wn, na, nb⟩ := t
       obtain ⟨hyn, hWn⟩ := hU.tn _ (by rw [htn]; rfl)
-      simp only [Option.isSome_some, ite_true]
+      simp only [Option.isSome_some]
       rw [Wiring.killSrcs_append,
         show ([U.yq, U.y] : List (Fin lw)) = [U.yq] ++ [U.y] from rfl, Wiring.killSrcs_append,
         inj_view hU.sq hU.herm (hU.off hyn) Wn hWn true na nb (hU.dead hfix₂)

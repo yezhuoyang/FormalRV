@@ -199,7 +199,7 @@ theorem ppmSpecSat_of_resourceLocal
   -- both triples read the same block, so they differ only in the command
   unfold specTriple at hs ⊢
   rw [hbind] at hs ⊢
-  simp only [underBinders, hpost, hW] at hs ⊢
+  simp only [underBinders, hpost] at hs ⊢
   cases hpreE : b.assumes with
   | none => rw [hpreE] at hs; exact absurd hs not_false
   | some pre =>

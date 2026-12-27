@@ -37,7 +37,7 @@ private theorem testBit_top_of_sum_eq_decide_ge
     rw [h_eq, Nat.testBit_two_pow_add_eq]
     rw [Nat.testBit_lt_two_pow h_diff_lt]
     simp [h]
-  · push_neg at h
+  · push Not at h
     rw [Nat.testBit_lt_two_pow h]
     simp [Nat.not_le.mpr h]
 
@@ -53,7 +53,7 @@ private theorem Adder_carry_top_eq_testBit_sum
   have h_sumfb := Adder.sumfb_eq_testBit_add_gen false a b bits
   have ha_top : a.testBit bits = false := Nat.testBit_lt_two_pow ha
   have hb_top : b.testBit bits = false := Nat.testBit_lt_two_pow hb
-  simp only [Adder.sumfb, ha_top, hb_top, Bool.toNat, Nat.add_zero] at h_sumfb
+  simp only [Adder.sumfb, ha_top, hb_top, Bool.toNat] at h_sumfb
   simpa using! h_sumfb
 
 /-! ## Arithmetic carry-out helper -/
@@ -73,7 +73,7 @@ theorem add_twos_complement_carry_out_eq
   by_cases h : N ≤ x
   · have hge : 2^bits ≤ 2^bits - N + x := by omega
     simp [h, hge]
-  · push_neg at h
+  · push Not at h
     have hlt : 2^bits - N + x < 2^bits := by omega
     simp [Nat.not_le.mpr h, Nat.not_le.mpr hlt]
 
@@ -142,7 +142,7 @@ theorem cuccaro_compareConstForward_top_carry
     · rw [cuccaro_prepareConstRead_at_read bits q_start (2^bits - N) k hk]
       rw [cuccaro_input_F_at_a q_start k false 0 x]
       simp [Nat.zero_testBit]
-    · push_neg at hk
+    · push Not at hk
       rw [cuccaro_prepareConstRead_at_other bits q_start (2^bits - N) _
           (by intros j hj h; omega)]
       rw [cuccaro_input_F_at_a q_start k false 0 x]
@@ -177,8 +177,8 @@ theorem cuccaro_compareConstForward_underflow
   rw [cuccaro_compareConstForward_top_carry bits q_start N x hN_pos hN hx]
   by_cases h : N ≤ x
   · simp [h, Nat.not_lt.mpr h]
-  · push_neg at h
-    simp [h.le, h, Nat.not_le.mpr h]
+  · push Not at h
+    simp [h, Nat.not_le.mpr h]
 
 /-! ## WellTyped for the forward comparator -/
 

@@ -69,10 +69,10 @@ theorem autoK_rv {a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim}
     autoK a b c x y z p1 q1 p2 q2 p3 q3 ma mb mc sx sy sz s1 s2 t1 t2 w1 w2 =
       rv dim (autoKW a b c x y z p1 q1 p2 q2 p3 q3 ma mb mc sx sy sz s1 s2 t1 t2 w1 w2) := by
   unfold autoK autoKW measKG pairK frW readP
-  simp only [rv_mul, rv_zIf, rv_zR, rv_xR, rv_zzR, rv_autoPrepW hxy hxz hyz, paulis_z1,
+  simp only [rv_mul, rv_zR, rv_xR, rv_zzR, rv_autoPrepW hxy hxz hyz, paulis_z1,
     paulis_x, paulis_zz hcz, paulis_zz hby, paulis_zz hax, ifD, rv_ifte]
   cases ma <;> cases mb <;> cases mc <;> simp only [Matrix.mul_assoc, ite_true, ite_false,
-    Bool.false_eq_true, Bool.true_and, Bool.and_true, Bool.false_and, Bool.and_false, rv_one,
+    Bool.false_eq_true, Bool.and_true, Bool.and_false, rv_one,
     rv_zW, Idx.ma, Idx.mb, Idx.mc, Idx.sx, Idx.sy, Idx.sz]
 
 /-- **One branch of the `|AutoCCZ>` template is `CCZ`**, as the channel builds it. -/

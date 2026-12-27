@@ -28,7 +28,7 @@ theorem AllocatedAs.ite {cfg : Placement} {before first second : Cursor}
     alloc_ite_of _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hallocA hallocB, ?_, ?_⟩
   · cases hg : guard.eval env ae <;> simp [Circ.toBaseCom, hg, hA, hB]
   · intro ρ
-    cases hg : guard.eval env ae <;> simp [hg, heA, heB]
+    cases hg : guard.eval env ae <;> simp [heA, heB]
 
 #verify_clean AllocatedAs.ite
 

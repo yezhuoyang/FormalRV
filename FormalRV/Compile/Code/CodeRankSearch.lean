@@ -49,7 +49,7 @@ theorem witness_exists (code : CodeBlock) :
     rw [he j, dot_representation]
     change Subspace.dualLift W (b.coord i) (v j) = _
     rw [Subspace.dualLift_of_mem (Submodule.subset_span (Set.mem_range_self j))]
-    simp [b, Basis.coord_apply, Finsupp.single_apply, eq_comm]
+    simp [b, Basis.coord_apply, Finsupp.single_apply]
   · intro i
     change ∑ j, b.repr ⟨row code i, hm i⟩ j • row code (indices j) = _
     simp_rw [he]

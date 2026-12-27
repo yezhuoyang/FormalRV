@@ -138,7 +138,7 @@ attribute [local simp] SProp'.holds CmpOp.rel SExpr.evalF Ctx.lookupVar
 /-- **THE PARSED DJ PRECONDITION IS INHABITED.**  `n = 3`, `rec = 4`, `a = 5`, `dim = 11`. -/
 theorem dj_W_inhabited' : preAt djReq 11 [("n", 3), ("rec", 4), ("a", 5)] := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [preAt, natEnv, SpecBlock.pre, underBinders, toI, toN, Ctx.lookupVar] <;> norm_num
+    simp [natEnv, toI, Ctx.lookupVar]; norm_num
 
 /-! ## §2 Grover
 
@@ -149,7 +149,7 @@ theorem dj_W_inhabited' : preAt djReq 11 [("n", 3), ("rec", 4), ("a", 5)] := by
     two agree, which is why this witness does not distinguish them — `sub_is_exact` does. -/
 theorem grover_W_inhabited' :
     preAt groverReq 14 [("n", 4), ("s", 3), ("anc", 4), ("rec", 6)] := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [preAt, natEnv, SpecBlock.pre, underBinders, toI] <;> norm_num
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [natEnv, toI]; norm_num
 
 /-! ## §3 Vanilla Shor — the logical level
 
@@ -165,7 +165,7 @@ must PROVIDE one. -/
 theorem shor_W_inhabited' :
     preAt shorReq 47 [("m", 8), ("bits", 5), ("N", 15), ("a", 2), ("ainv", 8), ("rec", 31)] := by
   refine ⟨?_, ?_, ⟨4, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp [preAt, natEnv, SpecBlock.pre, underBinders, toI, toN, Ctx.lookupVar,
+    simp [natEnv, toI, toN, Ctx.lookupVar,
           Ctx.withVar, SProp'.holds, CmpOp.rel, SExpr.evalF] <;>
     norm_num <;>
     -- the order-MINIMALITY clause `∀ s < r . 0 < s → a^s % N ≠ 1` cannot go by `decide`: the

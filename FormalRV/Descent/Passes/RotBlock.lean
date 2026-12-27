@@ -116,11 +116,11 @@ theorem idealRotations_rotsU (ae : ArrEnv) (off : Nat) (rs : List RotSym) (ρ : 
     idealRotations dim [] ae off rs ρ = rotsU dim ae off rs * ρ * (rotsU dim ae off rs)ᴴ := rfl
 
 theorem rotsU_nil (ae : ArrEnv) (off : Nat) : rotsU dim ae off [] = 1 := by
-  simp [rotsU, RotN.denoteSeq, Dictionary.revPerm_mul_self]
+  simp [rotsU, Dictionary.revPerm_mul_self]
 
 theorem rotsU_cons (ae : ArrEnv) (off : Nat) (r : RotSym) (rs : List RotSym) :
     rotsU dim ae off (r :: rs) = rotsU dim ae off rs * reqU dim ae off (rotReq r) := by
-  simp only [rotsU, reqU, List.map_cons, RotN.denoteSeq, List.map_nil, Matrix.one_mul,
+  simp only [rotsU, reqU, List.map_cons, RotN.denoteSeq, Matrix.one_mul,
     reqRot_rotReq]
   rw [Dictionary.revPerm_conj_mul]
 

@@ -142,7 +142,7 @@ theorem gidney_first_bit_reverse_low_dependence
   rcases (show q = 0 ∨ q = 1 ∨ q = 2 ∨ q = 3 ∨ q = 4 from by omega)
     with hq0 | hq0 | hq0 | hq0 | hq0 <;>
     subst hq0 <;>
-    simp [Function.update_apply, h_g0, h_g1, h_g2, h_g3, h_g4,
+    simp [h_g0, h_g1, h_g2, h_g3, h_g4,
           show carry_idx 0 = 2 from rfl, show read_idx 0 = 0 from rfl,
           show target_idx 0 = 1 from rfl,
           show read_idx 1 = 3 from rfl, show target_idx 1 = 4 from rfl]

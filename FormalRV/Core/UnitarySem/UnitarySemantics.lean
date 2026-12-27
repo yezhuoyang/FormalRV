@@ -63,9 +63,9 @@ private theorem bridge_m_5to3_matrix (a mid c : Nat) (A : Matrix (Fin 2) (Fin 2)
               fmc.modNat = fmc'.modNat) ↔ fmc = fmc' := by
     refine ⟨?_, fun h => h ▸ ⟨rfl, rfl, rfl⟩⟩
     rintro ⟨h_dd, h_dm, h_m⟩
-    rw [← Fin.divNat_mkDivMod_modNat fmc, ← Fin.divNat_mkDivMod_modNat fmc',
-        ← Fin.divNat_mkDivMod_modNat fmc.divNat,
-        ← Fin.divNat_mkDivMod_modNat fmc'.divNat, h_dd, h_dm, h_m]
+    rw [← Fin.mkDivMod_divNat_modNat fmc, ← Fin.mkDivMod_divNat_modNat fmc',
+        ← Fin.mkDivMod_divNat_modNat fmc.divNat,
+        ← Fin.mkDivMod_divNat_modNat fmc'.divNat, h_dd, h_dm, h_m]
   by_cases hfmc : fmc = fmc'
   · subst hfmc
     by_cases hfa : fa = fa' <;> simp [hfa]
@@ -105,9 +105,9 @@ private theorem bridge_n_5to3_matrix (a mid c : Nat) (B : Matrix (Fin 2) (Fin 2)
               ffin.modNat = ffin'.modNat) ↔ ffin = ffin' := by
     refine ⟨?_, fun h => h ▸ ⟨rfl, rfl, rfl⟩⟩
     rintro ⟨h_dd, h_dm, h_m⟩
-    rw [← Fin.divNat_mkDivMod_modNat ffin, ← Fin.divNat_mkDivMod_modNat ffin',
-        ← Fin.divNat_mkDivMod_modNat ffin.divNat,
-        ← Fin.divNat_mkDivMod_modNat ffin'.divNat, h_dd, h_dm, h_m]
+    rw [← Fin.mkDivMod_divNat_modNat ffin, ← Fin.mkDivMod_divNat_modNat ffin',
+        ← Fin.mkDivMod_divNat_modNat ffin.divNat,
+        ← Fin.mkDivMod_divNat_modNat ffin'.divNat, h_dd, h_dm, h_m]
   by_cases hffin : ffin = ffin'
   · subst hffin
     by_cases hf2 : f2 = f2' <;> simp [hf2]

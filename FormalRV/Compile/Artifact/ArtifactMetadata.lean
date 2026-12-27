@@ -181,8 +181,8 @@ theorem quantum_check_ignores_file_totals (source : SourceFile) (target : File) 
           cases he : TargetExecution.expand gadgets syntaxBudget callFuel
               (CheckedExecution.targetContext env) program.spine with
           | error message =>
-              simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte, he]
-              repeat' (split at * <;> simp_all [hpure, hthrow])
+              simp only [CheckedExecution.check, CheckedExecution.certify, hv, hshape, ↓reduceDIte]
+              repeat' (split at * <;> simp_all)
           | ok instructions =>
             by_cases hm : ExecutionMatch.check code declarations (CheckedExecution.addressing env) {}
                 (SourceExecution.expand sourceGadgets callFuel
@@ -190,13 +190,13 @@ theorem quantum_check_ignores_file_totals (source : SourceFile) (target : File) 
             · by_cases ho : instructions.all
                 (AddressedExecution.checkExecutionAction code width place inventory) = true
               all_goals simp only [CheckedExecution.check, CheckedExecution.certify,
-                hv, hshape, ↓reduceDIte, he, hm, ho]
-              all_goals repeat' (split at * <;> simp_all [hpure, hthrow])
+                hv, hshape, ↓reduceDIte]
+              all_goals repeat' (split at * <;> simp_all)
               all_goals aesop
             · simp only [CheckedExecution.check, CheckedExecution.certify,
-                hv, hshape, ↓reduceDIte, he, hm]
-              repeat' (split at * <;> simp_all [hpure, hthrow])
-  · simp [CheckedExecution.check, CheckedExecution.certify, hv, hshape, hpure, hthrow]
+                hv, hshape, ↓reduceDIte]
+              repeat' (split at * <;> simp_all)
+  · simp [CheckedExecution.check, CheckedExecution.certify, hv, hshape, hthrow]
 
 #verify_clean validation_ignores_file_totals
 #verify_clean expansion_ignores_file_totals

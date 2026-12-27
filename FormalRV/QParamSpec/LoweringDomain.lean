@@ -180,7 +180,7 @@ private theorem foldl_useq_isSome {dim : Nat} (cell : Nat → Option (BaseCom di
       intro seed h
       obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp h
       obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (hc k)
-      exact ih _ (by simp [List.foldl, hx, hy])
+      exact ih _ (by simp [hx, hy])
 
 /-- …and the head-first fold `forRangeH` emits. -/
 private theorem foldr_useq_isSome {dim : Nat} (cell : Nat → Option (BaseCom dim))
@@ -982,7 +982,7 @@ theorem costN?_isSome_of_lowers :
         exact ih (n + 1) env off bc hbc (Or.inr (measFree_of_control? _ _ _ hctl))
       · -- the controlled-PHASE arm: it has its own lowering and its own price at every depth,
         -- so no hypothesis about the lowered term is needed at all.
-        push_neg at hRz
+        push Not at hRz
         obtain ⟨t, k, rfl⟩ := hRz
         show (match n + 1 with
               | 0 => some (rzCost (k.eval env aenv))

@@ -94,6 +94,7 @@ theorem atom_correct (logical : LogicalModel L) (code : CodeBlock)
   simpa only [Except.map, List.map_map, Function.comp_def, observeMemory, PreparationMatch.Cursor.observe,
     PreparationMatch.lift, observeState, liftState] using! natural
 
+omit [Fintype L] [Fintype P] [DecidableEq L] [DecidableEq P] in
 private theorem collect_map (f : Instrument.Step (Matrix L L ℂ))
     (g : TargetExecution.Step (Matrix P P ℂ))
     (before after : TargetExecution.State (Matrix P P ℂ) → Instrument.State (Matrix L L ℂ))

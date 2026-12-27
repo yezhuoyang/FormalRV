@@ -259,7 +259,7 @@ theorem ascGate_only_trip_is_satisfiable :
   rw [ascGate_only_trip (fun q => if q = 1 then Gate.X 0 else Gate.I) 1 (fun _ => false) 3
       (fun q _ hq => by simp only [ite_eq_right hq]; rfl)
       (fun q _ hq => by simp only [ite_eq_right hq]; rfl), ite_eq_left (by omega)]
-  simp only [ite_eq_left rfl]
+  simp only
   rfl
 
 /-- Anti-vacuity for §12b′: the ascending tree is inhabited and the rule computes — two `X`

@@ -73,10 +73,10 @@ theorem controlled_Rz_isCliffordT_depth0 {dim : Nat} (q t : Nat) :
   apply controlled_Rz_isCliffordT
   · right; right; right; left
     show U_Rz _ = U_SDAG
-    unfold U_Rz U_SDAG; congr 1 <;> ring
+    unfold U_Rz U_SDAG; congr 1; ring
   · right; left
     show U_Rz _ = U_S
-    unfold U_Rz U_S; congr 1 <;> ring
+    unfold U_Rz U_S; congr 1; ring
 
 /-- Depth-1 ladder rotation (`−π/2`, controlled-`S†`): half-angles are
     `T†, T` — Clifford+T. -/
@@ -85,10 +85,10 @@ theorem controlled_Rz_isCliffordT_depth1 {dim : Nat} (q t : Nat) :
   apply controlled_Rz_isCliffordT
   · right; right; right; right; left
     show U_Rz _ = U_TDAG
-    unfold U_Rz U_TDAG; congr 1 <;> ring
+    unfold U_Rz U_TDAG; congr 1; ring
   · right; right; left
     show U_Rz _ = U_T
-    unfold U_Rz U_T; congr 1 <;> ring
+    unfold U_Rz U_T; congr 1; ring
 
 /-- **The compiled ladder is exactly Clifford+T** (for cutoff `c ≤ 2`).
     Every kept rotation has depth `< c ≤ 2`, hence depth `0` or `1`, hence

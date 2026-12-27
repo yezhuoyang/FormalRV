@@ -192,9 +192,9 @@ theorem sqir_prepareMaskedConstRead_commute_update_outside_workspace
     rw [ih f h_ctrl_out_k]
     cases h_c : N.testBit k with
     | false =>
-      simp only [cond_false, Gate.applyNat_I]
+      simp only [Bool.cond_false, Gate.applyNat_I]
     | true =>
-      simp only [cond_true]
+      simp only [Bool.cond_true]
       have h_ctrl_ne_read : controlIdx ≠ q_start + 2 * k + 2 := by
         rcases hcontrol_out with hl | hr
         · omega
@@ -219,11 +219,11 @@ theorem cuccaro_maj_chain_inv_commute_update_outside_workspace_fun
       · omega
       · omega
     rw [update_neq _ _ _ _ hp_ne_flag]
-  · push_neg at hp_in_workspace
+  · push Not at hp_in_workspace
     have hp_outside : p < q_start ∨ q_start + 2 * bits + 1 ≤ p := by
       by_cases h : p < q_start
       · left; exact h
-      · push_neg at h; right; exact hp_in_workspace h
+      · push Not at h; right; exact hp_in_workspace h
     rcases hp_outside with hp_below | hp_above
     · rw [cuccaro_maj_chain_inv_frame_below bits q_start (update f flagPos v) p hp_below]
       by_cases hp_flag : p = flagPos

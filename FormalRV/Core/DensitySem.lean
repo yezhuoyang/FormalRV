@@ -263,7 +263,7 @@ theorem c_eval_zero {dim : Nat} (c : BaseCom dim) :
       rw [ih₁, ih₂]
   | embedU u =>
       show uc_eval u * 0 * (uc_eval u).conjTranspose = 0
-      simp [Matrix.mul_zero, Matrix.zero_mul]
+      simp
   | meas n c₁ c₂ ih₁ ih₂ =>
       show c_eval c₁ (proj n dim true * 0 * (proj n dim true).conjTranspose)
             + c_eval c₂ (proj n dim false * 0 * (proj n dim false).conjTranspose) = 0

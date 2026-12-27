@@ -110,7 +110,7 @@ theorem cf_aux_full_general_match
         obtain ⟨ifp, h_stream, h_b_eq⟩ :=
           GenContFract.IntFractPair.exists_succ_get?_stream_of_gcf_of_get?_eq_some h_eucl_1
         -- h_b_eq : (↑ifp.b : ℝ) = (⟨1, 0⟩ : GenContFract.Pair ℝ).b
-        simp only [show ((⟨1, 0⟩ : GenContFract.Pair ℝ).b) = (0 : ℝ) from rfl] at h_b_eq
+        simp only at h_b_eq
         have h_ifp_b_zero : ifp.b = 0 := by exact_mod_cast h_b_eq
         -- Mathlib: stream v (n+1) = some ifp → 1 ≤ ifp.b. Contradiction.
         have h_one_le := GenContFract.IntFractPair.one_le_succ_nth_stream_b h_stream

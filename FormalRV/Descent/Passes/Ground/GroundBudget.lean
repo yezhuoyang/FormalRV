@@ -168,7 +168,7 @@ theorem rsv_cons (x : QParamPPMAST) (L L' : List QParamPPMAST) :
       rsv pol L = some L'' ∧ L' = x' :: L'' := by
   simp only [rsv, List.mapM_cons]
   cases hx : Synthesis.resolve pol x <;> cases hL : L.mapM (Synthesis.resolve pol) <;>
-    simp [hx, hL, eq_comm]
+    simp [eq_comm]
 
 theorem resolve_seqAll : ∀ (L L' : List QParamPPMAST), rsv pol L = some L' →
     Synthesis.resolve pol (QParamPPMAST.seqAll L) = some (QParamPPMAST.seqAll L')
@@ -209,7 +209,7 @@ theorem free_tmpl (a b c : GExpr) (m : Nat → GExpr) (r : RotSym) :
   · simp [ReqFree]
   · exact free_quarter _ _ _ r
   · cases h : r.neg <;>
-      simp [NamedTAllocation.instructions, h, ReqFree, reqFree_seqAll, free_quarter,
+      simp [NamedTAllocation.instructions, h, ReqFree, reqFree_seqAll,
         NamedQuarterAllocation.instructions]
   · simp
 

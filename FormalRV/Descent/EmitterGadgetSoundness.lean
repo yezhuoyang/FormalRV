@@ -129,8 +129,8 @@ theorem quarterBlock_denote (d : Nat) (ω : Nat → Bool) (outs : List Bool)
     exact progDenote_cons_congr d ω _ _ _
       (fun o' => by rw [progDenote_record, progDenote_correct_split]) o
   cases neg <;>
-    simp only [quarterBlockEmitted, lowerRotN, List.append_assoc, List.cons_append,
-      List.nil_append, ite_true, ite_false] <;>
+    simp only [quarterBlockEmitted, lowerRotN, List.cons_append,
+      List.nil_append, ite_true] <;>
     exact progDenote_cons_congr d ω _ _ _ (fun o => inner _ o) outs
 
 /-! ## §4. The pin — `quarterBlockEmitted` is what `lower` produces.
@@ -378,7 +378,7 @@ theorem eighthBase_denote (n : Nat) (P : PauliProduct)
   simp only [List.length_append, List.length_cons, List.length_nil]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, xorParity_single, getD_two_snd]
   cases ho₀ : ω outs.length <;> cases ho₁ : ω (outs.length + 1) <;>
-    simp only [Bool.false_eq_true, ite_false, ite_true, Bool.and_false, Bool.false_and,
+    simp only [Bool.false_eq_true, ite_false, ite_true, Bool.and_false,
       Bool.and_true, Bool.and_self, hnil, Matrix.one_mulVec]
   · rw [tBlock_branch_00 n P hs hw hk ψ]
   · rw [tBlock_branch_01 n P hs hw hk ψ, Matrix.mulVec_smul,

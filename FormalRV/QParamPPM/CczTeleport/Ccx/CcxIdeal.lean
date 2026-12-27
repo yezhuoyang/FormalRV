@@ -54,7 +54,7 @@ theorem rotOf_half (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (neg : Bool) :
       (if neg then Complex.I else -Complex.I) • P := by
   rw [rotOf_eig]
   conv_rhs => rw [← eigP_sub_eigM (P := P)]
-  cases neg <;> simp [Real.cos_pi_div_two, Real.sin_pi_div_two, smul_sub] <;> module
+  cases neg <;> simp [Real.cos_pi_div_two, Real.sin_pi_div_two, smul_sub]; module
 
 theorem axis_x1 {q : Fin n} :
     axisMat n [⟨(q : Nat), .x⟩] = wireOp n q (FormalRV.BQCode.Pauli.X).toMatrix := by
@@ -109,9 +109,9 @@ theorem denote_ccxWindow {q r s : Fin n} (hqr : q ≠ r) (hqs : q ≠ s) (hrs : 
 theorem winPhase_norm (fneg : Bool) : winPhase fneg * star (winPhase fneg) = 1 := by
   have hq := qPhase_norm
   have ht := tPhase7_norm
-  have hI : Complex.I * star Complex.I = 1 := by simp [Complex.star_def]
+  have hI : Complex.I * star Complex.I = 1 := by simp
   have hs : (if fneg then Complex.I else -Complex.I) * star (if fneg then Complex.I else -Complex.I)
-      = 1 := by cases fneg <;> simp [Complex.star_def]
+      = 1 := by cases fneg <;> simp
   simp only [winPhase, star_mul', star_pow]
   calc qPhase ^ 4 * (if fneg then Complex.I else -Complex.I) * tPhase7 * Complex.I *
         (star qPhase ^ 4 * star (if fneg then Complex.I else -Complex.I) * star tPhase7 *
@@ -164,7 +164,7 @@ theorem ccx_ideal {dim : Nat} (env : FormalRV.Shor.Program.GateLang.VarEnv)
   unfold idealRotations
   change rv dim _ * ρ * (rv dim _)ᴴ = _
   rw [key, rv_smul]
-  simp only [ccz3, rv_diag3, rv_zW, xW, rv_wireOp, pauliX_eq]
+  simp only [ccz3, rv_diag3, xW, rv_wireOp, pauliX_eq]
   show FormalRV.QParamSpecPPM.Junk.conjBy (winPhase fneg • ccxPad q r s) ρ = _
   rw [FormalRV.QParamPPM.QuarterRotEncapsulation.conjBy_smul, winPhase_norm, one_smul]
   rfl

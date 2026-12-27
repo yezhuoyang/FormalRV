@@ -248,7 +248,7 @@ theorem toffGItems_phi (a b t : LFactor) (pre : Option Quart) (x₁ : Quart) (us
   have hl : ∀ ls : List VLeaf, List.map (phiG N lw ∘ GItem.leaf) ls =
       List.map GItem.leaf (ls.map (phiL N lw)) := by
     intro ls; simp [Function.comp_def, phiG]
-  simp only [hl, List.map_append, optLeaves_phi, injectLeaves_phi, List.map_cons, List.map_nil,
+  simp only [hl, optLeaves_phi, injectLeaves_phi, List.map_cons, List.map_nil,
     phiO, phiL, phiF_asX]
 
 end Patterns

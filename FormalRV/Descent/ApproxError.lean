@@ -123,7 +123,7 @@ theorem rotationMat_sub_one_norm_le (θ : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ)
     rw [hM]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [Matrix.diagonal, Matrix.one_apply]
+      simp [Matrix.diagonal]
   rw [hdiff, norm_diag_zero_right]
   -- and the scalar bound is the repo's OWN derived per-rotation error: reuse it verbatim
   exact FormalRV.Framework.ApproxQFT.dropRotationError_le θ

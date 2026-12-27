@@ -85,7 +85,7 @@ theorem hrel_ccx (a b c x y z : Fin dim) (rx ry rz M m₁ m₂ m₃ s₁ s₂ s�
   refine HRel.useq hc (fr _ ⟨mzInto_fresh cx crx, mzInto_fresh cy cry, mzInto_fresh cz crz⟩)
     (HRel.useq hc (fr _ ?_) (HRel.useq hc ?_ (HRel.useq hc ?_ (HRel.useq hc ?_ ?_))))
   · simp [prepCom, ComFresh, BaseUCom.is_fresh, BaseUCom.H, BaseUCom.CCX, BaseUCom.CNOT,
-      BaseUCom.X, BaseUCom.Rz, BaseUCom.T, BaseUCom.TDAG, cx, cy, cz]
+      BaseUCom.T, BaseUCom.TDAG, cx, cy, cz]
   · unfold measComX measCom
     refine HRel.useq hc (fr _ (fresh_meas2 _ _ _ _ _ _ _ ca cx cM cm₁))
       (HRel.useq hc (fr _ (fresh_meas2 _ _ _ _ _ _ _ cb cy cM cm₂))

@@ -31,7 +31,7 @@ noncomputable def hiddenChange (c d : Certificate ports) :=
 theorem basis_trans {n : Nat} (σ τ : Equiv.Perm (Fin n)) (state : Fin (2 ^ n)) :
     basisPerm (σ.trans τ) state = basisPerm τ (basisPerm σ state) := by
   obtain ⟨bits, rfl⟩ := finFunctionFinEquiv.surjective state
-  simp [basisPerm_encode, Equiv.symm_trans_apply]
+  simp [basisPerm_encode]
 
 theorem split (c d : Certificate ports) (h : Fin (2 ^ hidden)) (l : Fin (2 ^ active)) :
     d.split (h, l) = c.split (basisPerm (hiddenChange c d) h, l) := by

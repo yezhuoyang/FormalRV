@@ -318,10 +318,7 @@ theorem rotation_2pi : rotation 0 0 (2 * Real.pi) = σi := by
   unfold rotation σi
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [show (2 * (Real.pi : ℂ)) * Complex.I = 2 * (Real.pi : ℂ) * Complex.I from rfl,
-          show (Complex.I * (2 * (Real.pi : ℂ))) = 2 * (Real.pi : ℂ) * Complex.I
-            from by ring,
-          Complex.exp_two_pi_mul_I]
+    simp [Complex.exp_two_pi_mul_I]
 
 /-- 2π-periodicity of Z-rotations: `rotation 0 0 (θ + 2π) = rotation 0 0 θ`. -/
 theorem rotation_Rz_periodic (θ : ℝ) :

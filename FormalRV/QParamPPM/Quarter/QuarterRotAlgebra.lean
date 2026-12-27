@@ -36,7 +36,7 @@ into none, which is exactly what the parity says. -/
 theorem condCorr_compose (P : Pauli) (m₀ m₁ : Bool) :
     condCorr P m₁ * condCorr P m₀ = condCorr P (xor m₀ m₁) := by
   cases m₀ <;> cases m₁ <;>
-    simp [condCorr, corrOp_sq, Matrix.one_mul, Matrix.mul_one]
+    simp [condCorr, corrOp_sq]
 
 /-- **AND IT IS NOT VACUOUS: the two corrections do NOT always cancel.**  Without this, a reader
 could take `condCorr_compose` for "the corrections never matter".  `X` is not the identity, so the
@@ -46,7 +46,7 @@ theorem condCorr_odd_is_not_identity :
   intro h
   have h00 : (corrOp Pauli.X) 0 0 = (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 := by
     simpa [condCorr] using! congrArg (fun M => M 0 0) h
-  simp [corrOp, Pauli.toMatrix, Matrix.one_apply] at h00
+  simp [corrOp, Pauli.toMatrix] at h00
 
 /-- The four branches written out, so the parity is visible rather than inferred. -/
 theorem condCorr_table (P : Pauli) :
@@ -55,7 +55,7 @@ theorem condCorr_table (P : Pauli) :
   ∧ condCorr P true  * condCorr P false = condCorr P true
   ∧ condCorr P true  * condCorr P true  = condCorr P false := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    simp [condCorr, corrOp_sq, Matrix.one_mul, Matrix.mul_one]
+    simp [condCorr, corrOp_sq]
 
 /-- **⇒ THE TWO `cond`s ARE THE `.correct [c, c+1] P` THE GROUND RAIL WRITES.**
 
@@ -78,6 +78,6 @@ theorem neg_arm_flips_parity (P : Pauli) (m₀ m₁ : Bool) :
     corrOp P * (condCorr P m₁ * condCorr P m₀) = condCorr P (!(xor m₀ m₁)) := by
   rw [condCorr_compose]
   cases h : xor m₀ m₁ <;>
-    simp [condCorr, corrOp_sq, Matrix.one_mul, Matrix.mul_one]
+    simp [condCorr, corrOp_sq]
 
 end FormalRV.QParamPPM.QuarterRotAlgebra

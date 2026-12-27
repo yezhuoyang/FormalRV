@@ -203,7 +203,7 @@ theorem windowedSwapLoadAdapter_apply_encodeDataZeroAnc
           (windowed2_b0_of_x x) (windowed2_b1_of_x x) numWin k hk
           h_b0_ne_b1 h_distinct_b0_b0 h_distinct_b0_b1]
     rfl
-  · push_neg at hA
+  · push Not at hA
     have hA' : ∀ k, k < numWin → q ≠ b0Idx k := fun k hk h => hA k hk h
     by_cases hB : ∃ k, k < numWin ∧ q = b1Idx k
     · obtain ⟨k, hk, hq_eq⟩ := hB
@@ -215,7 +215,7 @@ theorem windowedSwapLoadAdapter_apply_encodeDataZeroAnc
             (windowed2_b0_of_x x) (windowed2_b1_of_x x) numWin k hk
             h_distinct_b0_b1 h_distinct_b1_b1]
       rfl
-    · push_neg at hB
+    · push Not at hB
       have hB' : ∀ k, k < numWin → q ≠ b1Idx k := fun k hk h => hB k hk h
       -- RHS: windowed2Input 0 at q (not a target) = false.
       have h_rhs : windowed2Input 0 b0Idx b1Idx
@@ -237,7 +237,7 @@ theorem windowedSwapLoadAdapter_apply_encodeDataZeroAnc
                 h_distinct_b1_b0 h_distinct_b1_b1]
           rw [h_rhs]
       · -- Case D: bits ≤ q, not a window target.
-        push_neg at hq_lt
+        push Not at hq_lt
         -- LHS via frame property: q disjoint from all sources and targets.
         have h_prefix_swap0_ne : ∀ j, j < numWin → bits - 1 - 2 * j ≠ b0Idx j :=
           fun j hj => src0_ne_above bits j _ (by omega) (h_b0_above j hj)

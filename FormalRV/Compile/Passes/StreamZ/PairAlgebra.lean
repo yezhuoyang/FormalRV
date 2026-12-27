@@ -499,17 +499,17 @@ theorem AllAtoms.mono {Pr Pr' : QParamPPMAST → Prop} (h : ∀ p, Pr p → Pr' 
   | .forRange _ _ _ _, hp => hp.elim
   | .forRangeH _ _ _ _, hp => hp.elim
   | .forRangeDown _ _ _, hp => hp.elim
-  | .gate g, hp => h _ hp
-  | .rot r, hp => h _ hp
-  | .meas q c, hp => h _ hp
-  | .measP P dst, hp => h _ hp
-  | .frameP P, hp => h _ hp
-  | .call nm args m, hp => h _ hp
-  | .prepMagic sp dst, hp => h _ hp
-  | .ppmRot neg ps e m al ah cl ch, hp => h _ hp
-  | .frameC r, hp => h _ hp
-  | .parityC v n src q dst, hp => h _ hp
-  | .prepAutoCcz dst, hp => h _ hp
+  | .gate _g, hp => h _ hp
+  | .rot _r, hp => h _ hp
+  | .meas _q _c, hp => h _ hp
+  | .measP _P _dst, hp => h _ hp
+  | .frameP _P, hp => h _ hp
+  | .call _nm _args _m, hp => h _ hp
+  | .prepMagic _sp _dst, hp => h _ hp
+  | .ppmRot _neg _ps _e _m _al _ah _cl _ch, hp => h _ hp
+  | .frameC _r, hp => h _ hp
+  | .parityC _v _n _src _q _dst, hp => h _ hp
+  | .prepAutoCcz _dst, hp => h _ hp
   | .condNot _ b, hb => AllAtoms.mono h b hb
 
 theorem applyK_comp (q : Recs × Matrix d d ℂ) (M : KList d) (s : State (Density d)) :

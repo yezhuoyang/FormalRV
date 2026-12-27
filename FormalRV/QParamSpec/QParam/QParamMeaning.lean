@@ -1556,6 +1556,6 @@ theorem tensorIx_two_is_binary (de : DefEnv) (fuel : Nat) (f : BasisFn) :
           (Writer.ketConst true (Band.one Space.q (.lit 0)))
           (Writer.ketConst true (Band.one Space.q (.lit 1))))) f := by
   simp [Ket.denote, Writer.denote, SExpr.evalF, toN, Band.wires, Ctx.withVar,
-        Ctx.lookupVar, toN_zeroC, toN_twoC, toN_natCast, List.range_succ]
+        Ctx.lookupVar, toN_zeroC, toN_twoC, List.range_succ]
 
 end FormalRV.QParamSpec.QParamSpec.Meaning

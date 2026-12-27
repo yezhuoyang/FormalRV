@@ -46,7 +46,7 @@ theorem channel (dim q M cb : Nat) (hq : q < dim) (hM : M < dim)
     (by intro f hf; obtain rfl := List.mem_singleton.mp hf; exact hq)
     (by simpa using! hMq) (by simpa using! hcq) hcM ρ hρ]
   simp only [paulis, List.map_cons, List.map_nil, List.reverse_singleton, List.prod_cons,
-    List.prod_nil, Matrix.one_mul, Matrix.mul_one, pauliMatrix]
+    List.prod_nil, Matrix.mul_one, pauliMatrix]
   rw [← proj_eq_halfProj dim q hq true, ← proj_eq_halfProj dim q hq false]
   exact (c_eval_meas_X_conj q cb ρ).symm
 

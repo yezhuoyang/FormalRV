@@ -213,7 +213,7 @@ theorem vevalBody_congr (R : String → List String) (call1 call2 : VCallAlgebra
       funext s
       have hs := h.eval (e := site.idx) (fun x hx ↦ by simp [vfv, hx])
       have hb := vevalBody_congr R call1 call2 hcall b c1 c2
-        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.flatMap_append, List.mem_append] at hx ⊢; tauto))
+        (h.mono (fun x hx ↦ by simp only [vfv, vbelow, vcalls, List.mem_append] at hx ⊢; tauto))
       simp only [vevalBody, hs, hb]
   | .call g args base, c1, c2, h => by
       funext s

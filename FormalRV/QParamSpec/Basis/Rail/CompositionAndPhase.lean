@@ -622,7 +622,7 @@ theorem cnotCascade_minusAt (dim N a : Nat) (hd : 0 < dim) (hN : N < dim) (g : N
         refine FormalRV.QParam.comUnitary_useq hu ?_
         by_cases hb : a.testBit k
         · simp only [hb, ite_eq_left]; rfl
-        · simp only [hb, Bool.false_eq_true, ite_eq_right, ite_false]; rfl
+        · simp only [hb, Bool.false_eq_true, ite_false]; rfl
       · rw [show uc_eval (UCom.seq u (if a.testBit k then (BaseUCom.CNOT k N : BaseUCom dim)
                 else BaseUCom.SKIP))
               = uc_eval (if a.testBit k then (BaseUCom.CNOT k N : BaseUCom dim)
@@ -788,7 +788,7 @@ theorem writeBits_stride_base (a st n v : Nat) (hst : 0 < st) :
   · obtain ⟨i, hi, rfl⟩ := h
     rw [writeBits_stride_at a st v hst n _ i hi,
       FormalRV.QParam.Ex1W.bandAssignW_at (fun i => a + st * i) v n i hi hinj]
-  · push_neg at h
+  · push Not at h
     rw [writeBits_stride_off a st v n _ j (fun i hi he => h i hi he),
       FormalRV.QParam.Ex1W.bandAssignW_off (fun i => a + st * i) v n j
         (fun i hi he => h i hi he)]

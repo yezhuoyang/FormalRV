@@ -77,7 +77,7 @@ theorem allocation_pin (cfg : Placement) (st : Cursor)
       hn, allocCircAt, prepCirc, injectionCirc, quarterCirc, prefixCursor,
       quarterCursor, advance, record, after, NamedQuarterAllocation.after,
       NamedQuarterAllocation.afterJoint, GenericRotationAllocation.afterPrep,
-      h01, Ne.symm h01, h23, Ne.symm h23, h45, Ne.symm h45]
+      Ne.symm h01, Ne.symm h23, Ne.symm h45]
 
 /-- Arbitrary local names change bindings only, preserving the entire proved injection. -/
 theorem allocated (cfg : Placement) (st : Cursor) (ae : ArrEnv) (dim : Nat)

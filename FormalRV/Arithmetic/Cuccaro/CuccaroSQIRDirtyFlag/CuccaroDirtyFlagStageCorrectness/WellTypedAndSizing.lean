@@ -159,7 +159,7 @@ theorem sqir_style_compareConst_candidate_workspace_restored_at_general
       cases f (q_start + 2 * i + 2) <;> cases (2^bits - N).testBit i <;> rfl
     · rw [cuccaro_maj_chain_inv_after_chain_eq_id bits q_start
           (Gate.applyNat (cuccaro_prepareConstRead bits q_start (2^bits - N)) f)]
-  · push_neg at hq_read
+  · push Not at hq_read
     have h_not_read : ∀ i, i < bits → q ≠ q_start + 2 * i + 2 := by
       intros i hi h_eq
       exact hq_read i hi h_eq
@@ -205,11 +205,11 @@ theorem sqir_dirty_modadd_after_compare_state_eq_general
     by_cases h_q_workspace : q_start ≤ q ∧ q < q_start + 2 * bits + 1
     · exact sqir_style_compareConst_candidate_workspace_restored_at_general bits q_start N
         flagPos _ hflag_out q h_q_workspace.1 h_q_workspace.2
-    · push_neg at h_q_workspace
+    · push Not at h_q_workspace
       have h_q_outside : q < q_start ∨ q_start + 2 * bits + 1 ≤ q := by
         by_cases h : q < q_start
         · left; exact h
-        · push_neg at h
+        · push Not at h
           right; exact h_q_workspace h
       exact sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos
         _ q hq h_q_outside

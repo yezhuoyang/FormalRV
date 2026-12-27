@@ -278,21 +278,21 @@ def X1 : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
 
 theorem Z1_inv : Z1 * Z1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [Z1, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply]
+    simp [Z1, Matrix.mul_apply, Fin.sum_univ_succ]
 
 theorem X1_inv : X1 * X1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [X1, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply]
+    simp [X1, Matrix.mul_apply, Fin.sum_univ_succ]
 
 /-- **THE `+1` BRANCH OF `Z` IS `|0⟩⟨0|`** — computed, not asserted. -/
 theorem projHalf_Z1_false : projHalf Z1 false = !![1, 0; 0, 0] := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [projHalf, Z1, Matrix.one_apply] <;> norm_num
+    simp [projHalf, Z1]; norm_num
 
 /-- ...and the `−1` branch is `|1⟩⟨1|`. -/
 theorem projHalf_Z1_true : projHalf Z1 true = !![0, 0; 0, 1] := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [projHalf, Z1, Matrix.one_apply] <;> norm_num
+    simp [projHalf, Z1]; norm_num
 
 /-- **THE INSTRUMENT IS NOT THE IDENTITY CHANNEL.**  It genuinely collapses: feeding the
 maximally-mixed-like state `!![1,1;1,1]` (the un-normalised `|+⟩⟨+|`) through the `+1` branch
@@ -393,7 +393,7 @@ theorem ZZ_inv : ZZ * ZZ = 1 := by mat4
 
 theorem XX_inv : XX * XX = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [XX, Matrix.mul_apply, Fin.sum_univ_succ, Matrix.one_apply] <;> norm_num
+    simp [XX, Matrix.mul_apply, Fin.sum_univ_succ] <;> norm_num
 
 theorem ZZ_XX_comm : ZZ * XX = XX * ZZ := by
   ext i j; fin_cases i <;> fin_cases j <;>

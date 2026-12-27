@@ -516,7 +516,7 @@ theorem toffGItems_fv (a b t : FormalRV.QParamQEC.Syntax.LFactor) (pre : Option 
   simp only [toffGItems, List.mem_append, List.mem_map] at hit
   rcases hit with (⟨l, hl, rfl⟩ | hit) | ⟨l, hl, rfl⟩
   · simp only [GItem.fv] at hx
-    simp only [List.mem_append, List.mem_singleton] at hl
+    simp only [List.mem_singleton] at hl
     rcases hl with (hl | hl) | rfl
     · exact hopt pre hP l hl hx
     · exact hq [.data t.asX] x₁ false l hX h₁.1 h₁.2.1 h₁.2.2 hl hx

@@ -71,7 +71,7 @@ theorem cuccaro_MAJ_at_c
       = majority (f a) (f b) (f c) := by
   unfold cuccaro_MAJ
   simp only [Gate.applyNat_seq, Gate.applyNat_CX, Gate.applyNat_CCX, update]
-  simp [h_ab, h_ac, h_bc, Ne.symm h_ac, Ne.symm h_bc, Ne.symm h_ab]
+  simp [h_ab, Ne.symm h_ac, Ne.symm h_bc, Ne.symm h_ab]
   -- Boolean identity: f c ⊕ ((f a ⊕ f c) ∧ (f b ⊕ f c)) = majority f a f b f c.
   unfold majority
   cases f a <;> cases f b <;> cases f c <;> rfl
@@ -103,7 +103,7 @@ theorem cuccaro_UMA_at_a
       = xor (f a) (xor (f c) (f a && f b)) := by
   unfold cuccaro_UMA
   simp only [Gate.applyNat_seq, Gate.applyNat_CX, Gate.applyNat_CCX, update]
-  simp [Ne.symm h_ab, h_ac, h_ab]
+  simp [h_ac, h_ab]
 
 /-- **UMA local semantics at the `b` wire.**  After UMA, position
 `b` holds `f b ⊕ f a ⊕ f c ⊕ (f a AND f b)`. -/
@@ -113,7 +113,7 @@ theorem cuccaro_UMA_at_b
       = xor (f b) (xor (f a) (xor (f c) (f a && f b))) := by
   unfold cuccaro_UMA
   simp only [Gate.applyNat_seq, Gate.applyNat_CX, Gate.applyNat_CCX, update]
-  simp [h_ab, h_ac, h_bc, Ne.symm h_ab]
+  simp [h_ac, h_bc, Ne.symm h_ab]
 
 /-- **UMA local semantics at any unrelated wire.** -/
 theorem cuccaro_UMA_at_other

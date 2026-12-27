@@ -50,6 +50,7 @@ theorem forget_reset (hidden : H) (ψ : L → ℂ)
 noncomputable def decode (E : Matrix P (H × L) ℂ) (ρ : Matrix (S × P) (S × P) ℂ) :
     Matrix (S × L) (S × L) ℂ := forget (decodePort E ρ)
 
+omit [DecidableEq P] in
 theorem decode_encoded (E : Matrix P (H × L) ℂ) (hE : E.conjTranspose * E = 1)
     (ρ : Matrix (S × (H × L)) (S × (H × L)) ℂ) :
     decode E (encodePort E ρ) = forget ρ := by

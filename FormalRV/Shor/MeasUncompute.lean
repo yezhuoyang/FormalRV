@@ -66,7 +66,7 @@ def mzList : List Nat → EGate
 theorem tcount_mzList (L : List Nat) : EGate.tcount (mzList L) = 0 := by
   induction L with
   | nil => rfl
-  | cons q qs ih => simp [mzList, EGate.tcount, Gate.tcount, ih]
+  | cons q qs ih => simp [mzList, EGate.tcount, ih]
 
 /-- **Measurement-uncompute lookup-add** (Gidney l.276 with measurement-based uncompute):
     read `T[a]` into the temp (= adder addend), `acc += temp`, then MEASURE-clear the temp
@@ -198,9 +198,9 @@ theorem tcount_unaryQROM (W : Nat) (T : Nat → Nat) (addrBase ancBase outBase :
     ∀ (d ctrl base : Nat),
       EGate.tcount (unaryQROM W T addrBase ancBase outBase d ctrl base) = 7 * (2 ^ d - 1)
   | 0, ctrl, base => by
-      simp [unaryQROM, EGate.tcount, Gate.tcount, tcount_cx_gates_zero]
+      simp [unaryQROM, EGate.tcount, tcount_cx_gates_zero]
   | d + 1, ctrl, base => by
-      simp only [unaryQROM, EGate.tcount, Gate.tcount, tcount_cx_gates_zero,
+      simp only [unaryQROM, EGate.tcount, Gate.tcount,
                  tcount_unaryQROM W T addrBase ancBase outBase d]
       have h2d : 1 ≤ 2 ^ d := Nat.one_le_two_pow
       have : 2 ^ (d + 1) = 2 * 2 ^ d := by ring

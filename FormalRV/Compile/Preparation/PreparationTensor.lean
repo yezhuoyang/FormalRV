@@ -24,6 +24,7 @@ variable {s p : Type*} [Fintype s] [Fintype p] [DecidableEq s] [DecidableEq p]
 noncomputable def overwrite (ψ : p → ℂ) (old : p) : Matrix p p ℂ :=
   fun i j ↦ if j = old then ψ i else 0
 
+omit [Fintype s] [Fintype p] in
 theorem resetKraus_tensor (ψ : p → ℂ) (old : p) :
     (resetKraus ψ old : Matrix (s × p) (s × p) ℂ) = 1 ⊗ₖ overwrite ψ old := by
   ext i j
@@ -43,6 +44,7 @@ theorem spectator_respects (S : Matrix s s ℂ) (ψ : p → ℂ) (old : p) :
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
+omit [DecidableEq d] in
 /-- The same spectator law holds under any explicit bijective virtual layout. -/
 theorem carrier_spectator_respects (carrier : Carrier d species)
     (S : Matrix (Fin carrier.spectators) (Fin carrier.spectators) ℂ)
@@ -70,7 +72,7 @@ noncomputable def pair {m n a b : Nat} (E : Matrix (Fin m) (Fin a) ℂ)
 
 theorem pair_one (m n : Nat) :
     pair (1 : Matrix (Fin m) (Fin m) ℂ) (1 : Matrix (Fin n) (Fin n) ℂ) = 1 := by
-  simp [pair, Matrix.one_kronecker_one, Matrix.reindex_apply]
+  simp [pair, Matrix.reindex_apply]
 
 theorem pair_mul {m n a b c e : Nat}
     (A : Matrix (Fin m) (Fin a) ℂ) (B : Matrix (Fin n) (Fin b) ℂ)

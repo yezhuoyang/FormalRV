@@ -271,7 +271,7 @@ theorem encode_to_mult_adapter_correct
     have h_anc_eq : offB + (bits - 1 - q) = bits + (offB + (bits - 1 - q) - bits) := by
       rw [h_offB_val]; omega
     rw [h_anc_eq, encodeDataZeroAnc_anc hx h_anc_idx_lt]
-  · push_neg at hq_lo
+  · push Not at hq_lo
     by_cases hq_in_mult : offB ≤ q ∧ q < offB + bits
     · obtain ⟨h_q_ge, h_q_lt⟩ := hq_in_mult
       have h_j'_lt : bits - 1 - (q - offB) < bits := by omega
@@ -318,7 +318,7 @@ theorem encode_to_mult_adapter_correct
                       : bits + (q - bits) - bits < 2 + 2 * bits + 1)]
         rw [show bits + (q - bits) - bits = q - bits from by omega]
         exact (cuccaro_input_F_zero_at_workspace (q - bits) (Or.inr trivial)).symm
-      · push_neg at hq_below_offB
+      · push Not at hq_below_offB
         -- q ≥ offB + bits.  Encoded false, RHS false.
         have h_q_minus_eq : bits + (q - bits) - bits = q - bits := by omega
         have h_RHS_false : modmult_input_F bits x 0 (q - bits) = false := by
@@ -331,7 +331,7 @@ theorem encode_to_mult_adapter_correct
         rw [show q = bits + (q - bits) from by omega]
         by_cases h_q_minus_lt_anc : q - bits < sqir_modmult_rev_anc bits
         · exact encodeDataZeroAnc_anc hx h_q_minus_lt_anc
-        · push_neg at h_q_minus_lt_anc
+        · push Not at h_q_minus_lt_anc
           exact encodeDataZeroAnc_oob h_anc_pos
                 (by omega : bits + sqir_modmult_rev_anc bits ≤ bits + (q - bits))
 
@@ -368,7 +368,7 @@ theorem reverse_register_swap_involution_general
       rw [reverse_register_swap_aux_at_A n offsetA offsetB n _ j hj_lt h_disjoint (le_refl _)]
       congr 1; omega
     · -- q outside both ranges.
-      push_neg at h_in_A h_in_B
+      push Not at h_in_A h_in_B
       have h_outside : ∀ i, i < n →
           q ≠ offsetA + i ∧ q ≠ offsetB + (n - 1 - i) := by
         intro i hi
@@ -418,7 +418,7 @@ theorem modmult_inplace_shifted_correct
   · rw [Gate.applyNat_shift_at_lo bits _ _ q hq_lo]
     rw [mult_input_F_shifted_below_bits bits x 0 q hq_lo]
     rw [mult_input_F_shifted_below_bits bits ((a * x) % N) 0 q hq_lo]
-  · push_neg at hq_lo
+  · push Not at hq_lo
     rw [Gate.applyNat_shift_at_hi bits _ _ q hq_lo]
     rw [mult_input_F_shifted_above_bits bits ((a * x) % N) 0 q hq_lo]
     have h_inner_eq : (fun r => mult_input_F_shifted bits x 0 (bits + r))

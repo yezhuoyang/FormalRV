@@ -55,7 +55,7 @@ theorem modmult_step_state_eq
     unfold modmult_input_F
     rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1)]
     rw [ite_eq_right (by omega : ¬ q < 2 + 2 * bits + 1 + bits)]
-  · push_neg at hq_above
+  · push Not at hq_above
     by_cases hq_in_mult : q ≥ 2 + 2 * bits + 1
     · -- Multiplier register.  q = mult_control_idx bits k where k = q - (2 + 2*bits + 1).
       set k := q - (2 + 2 * bits + 1) with hk_def
@@ -66,7 +66,7 @@ theorem modmult_step_state_eq
       rw [modmult_step_preserves_all_control_bits bits N a m acc j k
             hbits hN_pos hN hN2 hacc hj hk_lt]
       exact (mult_input_control_bit bits m acc' k hk_lt).symm
-    · push_neg at hq_in_mult
+    · push Not at hq_in_mult
       -- Workspace: q < 2 + 2*bits + 1.
       -- Sub-cases on q.
       by_cases hq_0 : q = 0
@@ -166,7 +166,7 @@ theorem modmult_step_state_eq_qstart
     unfold mult_input_F_qstart
     rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1)]
     rw [ite_eq_right (by omega : ¬ q < q_start + 2 * bits + 1 + bits)]
-  · push_neg at hq_above
+  · push Not at hq_above
     by_cases hq_in_mult : q ≥ q_start + 2 * bits + 1
     · -- Multiplier register.
       set k := q - (q_start + 2 * bits + 1) with hk_def
@@ -177,7 +177,7 @@ theorem modmult_step_state_eq_qstart
       rw [modmult_step_preserves_all_control_bits_qstart bits q_start N a m acc j k flagPos
             hbits hN_pos hN hN2 hacc hj hk_lt h_flag_lt_qstart dim h_workspace h_dim_covers_mult]
       exact (mult_input_control_bit_qstart bits q_start m acc' k hk_lt).symm
-    · push_neg at hq_in_mult
+    · push Not at hq_in_mult
       -- Workspace branch: q < q_start + 2 * bits + 1.
       by_cases hq_below : q < q_start
       · -- Below the Cuccaro workspace.
@@ -210,7 +210,7 @@ theorem modmult_step_state_eq_qstart
           unfold cuccaro_input_F
           rw [ite_eq_left hq_below]
       · -- q ≥ q_start, q < q_start + 2 * bits + 1.  Cuccaro workspace.
-        push_neg at hq_below
+        push Not at hq_below
         by_cases hq_qs : q = q_start
         · -- carry-in.
           rw [hq_qs]

@@ -31,7 +31,7 @@ def offset : IdxExpr → IdxExpr × Nat
 theorem offset_eval (a : IdxExpr) (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
     a.eval vars tables = (offset a).1.eval vars tables + (offset a).2 := by
   induction a using offset.induct <;>
-    simp_all [offset, nexpr_eval, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+    simp_all [offset, nexpr_eval, Nat.add_assoc, Nat.add_comm]
 
 def compare (a b : IdxExpr) : Comparison a b :=
   let left := ArtifactSurface.foldIndex a

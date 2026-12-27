@@ -180,7 +180,7 @@ def elabProgEnv : CommandElab := fun stx => do
               levelParams := []
               -- `List` is universe-polymorphic: `mkConst ``List` with no level is a KERNEL
               --   error ("incorrect number of universe levels"), not an elaboration one.
-              type        := mkApp (mkConst ``List [levelZero]) (mkConst ``GadgetDef)
+              type        := mkApp (mkConst ``List [Level.zero]) (mkConst ``GadgetDef)
               value       := val
               hints       := .abbrev
               safety      := .safe })

@@ -101,14 +101,14 @@ theorem TODO_r_found_1_core_exact_rational
     have h_2m_pos : 0 < 2^m := Nat.two_pow_pos m
     have h_g_pos : 0 < g := by
       by_contra h_g_neg
-      push_neg at h_g_neg
+      push Not at h_g_neg
       interval_cases g
       rw [Nat.zero_mul] at h_2m_eq
       omega
     -- s_closest > 0 in r > 1 case (else gcd = 2^m = 2^m/r forces r = 1).
     have h_s_pos : 0 < s := by
       by_contra h_s_neg
-      push_neg at h_s_neg
+      push Not at h_s_neg
       interval_cases s
       -- gcd(0, 2^m) = 2^m. So 2^m = g, hence r = 1.
       rw [Nat.gcd_zero_left] at h_gcd_eq
@@ -132,7 +132,7 @@ theorem TODO_r_found_1_core_exact_rational
       eucl_iter_le_two_m_plus_one s m je h_je_term h_je_min
     have h_je_pos : 0 < je := by
       by_contra h_jzero
-      push_neg at h_jzero
+      push Not at h_jzero
       interval_cases je
       have h_eq0 : euclidean_iter 0 s (2^m) = (s, 2^m) := rfl
       rw [h_eq0] at h_je_term

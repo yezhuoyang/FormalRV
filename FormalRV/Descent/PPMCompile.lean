@@ -562,14 +562,14 @@ theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Boo
       funext i
       by_cases hfc : f c
       · simp [ctrlAnc, Gate.applyNat, hfc]
-      · simp [ctrlAnc, Gate.applyNat, hfc, update_apply]
+      · simp [ctrlAnc, hfc, update_apply]
         rintro rfl; rfl
   | CX x t =>
       intro anc f _ _ _ _ _
       funext i
       by_cases hfc : f c
       · simp [ctrlAnc, Gate.applyNat, hfc]
-      · simp [ctrlAnc, Gate.applyNat, hfc, update_apply]
+      · simp [ctrlAnc, hfc, update_apply]
         rintro rfl; rfl
   | CCX x y t =>
       intro anc f hc hw hav hops hf
@@ -607,7 +607,7 @@ theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Boo
         · simp only [hfc, ite_true]
           rw [applyNat_above g f i (Nat.le_trans hw.1 (Nat.le_trans hmono hi))]
           exact hf i (Nat.le_trans hmono hi)
-        · simp only [hfc, ite_false]
+        · simp only [hfc]
           exact hf i (Nat.le_trans hmono hi)
       rw [ihh _ (if f c then Gate.applyNat g f else f)
             (Nat.lt_of_lt_of_le hc hmono) (Nat.le_trans hw.2 hmono) hav.2 hops.2 hf'0, hfc']

@@ -86,7 +86,7 @@ theorem matrix_on {dim r : Nat} {W Wb : List Nat} {Cp : BaseCom dim}
     simpa only [BaseUCom.proj_conjTranspose, suppAt_keep hinput] using! hh
   have hf := suppAt_of_proj dim r false ρ
   have he := reassemble J ht hf
-  simp only [conjBy, BaseUCom.proj_conjTranspose] at he
+  simp only [conjBy] at he
   simp only [c_eval, conjBy, BaseUCom.proj_conjTranspose]
   rw [h _ (hclean ρ hρ)]
   exact he.symm

@@ -202,7 +202,7 @@ theorem walk_hs (G : GadgetEnv) (hG : pwHas G) (aenv : ArrEnv) (env lenv : VarEn
     fields, so `specCostOK` — which matches on the key and projects — needs this bridge. -/
 theorem scale_walkP (n : Nat) :
     scale n walkP = { t := 14*n, toff := 2*n, cliff := 3*n, rot := 0, meas := 0 } := by
-  simp [scale, walkP, Nat.mul_comm]
+  simp [scale, Nat.mul_comm]
 
 /-! ## §4 The closed form — the first row in this tree priced through `CostSelfRec` -/
 

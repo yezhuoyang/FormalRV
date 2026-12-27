@@ -29,7 +29,7 @@ open Matrix
 theorem rev_conj_rotOf (dim : Nat) (θ : ℝ) (P : DensityMat dim) :
     Dictionary.revPerm dim * rotOf θ P * Dictionary.revPerm dim =
       rotOf θ (Dictionary.revPerm dim * P * Dictionary.revPerm dim) := by
-  simp [rotOf, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
+  simp [rotOf, Matrix.mul_sub, Matrix.sub_mul,
     Dictionary.revPerm_mul_self]
 
 /-- Padding respects the same rotation formula at every valid data wire. -/
@@ -49,7 +49,7 @@ theorem quarter_x_matrix (dim Q : Nat) (hQ : Q < dim) :
     ← pad_rotOf dim Q hQ]
   have hconj : hMatrix * rotOf (Real.pi / 4) σz * hMatrix =
       rotOf (Real.pi / 4) σx := by
-    simp [rotOf, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
+    simp [rotOf, Matrix.mul_sub, Matrix.sub_mul,
       hMatrix_mul_hMatrix, σi_eq_one, FormalRV.Framework.hMatrix_σz_hMatrix]
   have hs : rotOf (Real.pi / 4) σz = phaseC (-(Real.pi / 4)) • sMatrix := dict_S
   rw [← hconj, hs, Matrix.mul_smul, Matrix.smul_mul, pad_u_smul,

@@ -202,7 +202,7 @@ def stmt : Stmt → Stmt → Bool
     simp [stmt, optB_iff merged_iff, optB_iff extractSite_iff, optB_iff splitSite_iff,
       optB_iff band_iff, listB_iff ltarget_iff,
       optB_iff (pairB_iff (fun x y ↦ decide_eq_true_iff (p := x = y)) band_iff),
-      listB_iff (pairB_iff (fun x y ↦ decide_eq_true_iff (p := x = y)) nexpr_iff), and_assoc]
+      and_assoc]
 
 def prog : Prog → Prog → Bool
   | .skip, .skip => true

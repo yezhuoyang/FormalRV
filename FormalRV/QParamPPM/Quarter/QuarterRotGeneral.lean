@@ -96,9 +96,9 @@ theorem branch_00 {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (F
   have hBA := BA_apply hA hAB hCA hY
   have hCC : ∀ w : Matrix (Fin D) n ℂ, C * (C * w) = w := by
     intro w; rw [← Matrix.mul_assoc, hC, Matrix.one_mul]
-  simp only [Matrix.add_mul, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_sub,
-             Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_neg, hY, hBA, hCC]
-  match_scalars <;> ring_nf <;> simp [Complex.I_sq]
+  simp only [Matrix.add_mul, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_add,
+             Matrix.smul_mul, Matrix.mul_smul, hY, hBA, hCC]
+  match_scalars <;> ring_nf; simp [Complex.I_sq]
 
 /-- **Branch `m₀ = 0`, `m₁ = 1`** — parity `1`, so `C` is applied; scalar `i`. -/
 theorem branch_01 {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (Fin D) n ℂ}
@@ -132,9 +132,9 @@ theorem branch_11 {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (F
   have hBA := BA_apply hA hAB hCA hY
   have hCC : ∀ w : Matrix (Fin D) n ℂ, C * (C * w) = w := by
     intro w; rw [← Matrix.mul_assoc, hC, Matrix.one_mul]
-  simp only [Matrix.add_mul, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_add, Matrix.mul_sub,
-             Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_neg, hY, hBA, hCC]
-  match_scalars <;> ring_nf <;> simp [Complex.I_sq]
+  simp only [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_sub,
+             Matrix.smul_mul, Matrix.mul_smul, hY, hBA, hCC]
+  match_scalars <;> ring_nf; simp [Complex.I_sq]
 
 /-! ## §3 What the operator on the right-hand side is
 
@@ -160,8 +160,8 @@ def Vinv {D : ℕ} (C : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ
 theorem V_mul_Vinv {C : Matrix (Fin D) (Fin D) ℂ} (hC : C * C = 1) :
     (1 - I • C) * Vinv C = (2 : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
   simp only [Vinv, Matrix.sub_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
-             Matrix.smul_mul, Matrix.mul_smul, smul_smul, hC]
-  match_scalars <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+             Matrix.smul_mul, Matrix.mul_smul, hC]
+  match_scalars <;> ring_nf; simp [Complex.I_sq]; ring
 
 /-- **`(1 - i·C)² = -2i·C`** — so `(V/√2)² = -i·C` and the gadget's operator has order eight up
 to phase.  THIS IS THE LINE THAT SAYS IT IS A *QUARTER* ROTATION and not some other unitary that
@@ -169,8 +169,8 @@ happens to fix the branches: squaring it gives the Pauli, squaring again gives t
 theorem V_sq {C : Matrix (Fin D) (Fin D) ℂ} (hC : C * C = 1) :
     (1 - I • C) * (1 - I • C) = ((-2) * I : ℂ) • C := by
   simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
-             Matrix.smul_mul, Matrix.mul_smul, smul_smul, hC]
-  match_scalars <;> ring_nf <;> simp [Complex.I_sq]
+             Matrix.smul_mul, Matrix.mul_smul, hC]
+  match_scalars <;> ring_nf; simp [Complex.I_sq]
 
 /-- **`C · (1 - i·C) = -i · (1 + i·C)`** — the correction applied once more INVERTS the rotation.
 
@@ -179,7 +179,7 @@ This is `exp(-iπP/4) · P = -i · exp(+iπP/4)` with the `√2` cleared, and it
 theorem C_mul_V {C : Matrix (Fin D) (Fin D) ℂ} (hC : C * C = 1) :
     C * (1 - I • C) = (-I : ℂ) • Vinv C := by
   simp only [Vinv, Matrix.mul_sub, Matrix.mul_one, Matrix.mul_smul, hC, smul_add, smul_smul]
-  match_scalars <;> ring_nf <;> simp [Complex.I_sq]
+  match_scalars <;> ring_nf; simp [Complex.I_sq]
 
 /-! ## §4 The anti-vacuity — the relations hold of the gadget the corpus emits
 
@@ -225,25 +225,25 @@ def xzOp : Matrix (Fin 4) (Fin 4) ℂ :=
 `QuarterRotChannel`'s projector and not a differently-normalised lookalike. -/
 theorem projZZ0_eq : projZZ0 = ((2 : ℂ)⁻¹) • ((1 : Matrix (Fin 4) (Fin 4) ℂ) + zzOp) := by
   funext i j; fin_cases i <;> fin_cases j <;>
-    simp [projZZ0, zzOp, Matrix.one_apply, Matrix.smul_apply] <;> norm_num
+    simp [projZZ0, zzOp, Matrix.smul_apply] <;> norm_num
 
 theorem projIX0_eq : projIX0 = ((2 : ℂ)⁻¹) • ((1 : Matrix (Fin 4) (Fin 4) ℂ) + ixOp) := by
   funext i j; fin_cases i <;> fin_cases j <;>
-    simp [projIX0, ixOp, Matrix.one_apply, Matrix.smul_apply] <;> norm_num
+    simp [projIX0, ixOp, Matrix.smul_apply] <;> norm_num
 
 theorem projXZ0_eq : projXZ0 = ((2 : ℂ)⁻¹) • ((1 : Matrix (Fin 4) (Fin 4) ℂ) + xzOp) := by
   funext i j; fin_cases i <;> fin_cases j <;>
-    simp [projXZ0, xzOp, Matrix.one_apply, Matrix.smul_apply] <;> norm_num
+    simp [projXZ0, xzOp, Matrix.smul_apply] <;> norm_num
 
 /-- **`A * A = 1` at the `Z` axis.** -/
 theorem zzOp_sq : zzOp * zzOp = 1 := by
   funext i j; fin_cases i <;> fin_cases j <;>
-    simp [zzOp, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply]
+    simp [zzOp, Matrix.mul_apply, Fin.sum_univ_four]
 
 /-- **`C * C = 1` at the `Z` axis.** -/
 theorem Zhigh_sq : Zhigh * Zhigh = 1 := by
   funext i j; fin_cases i <;> fin_cases j <;>
-    simp [Zhigh, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply]
+    simp [Zhigh, Matrix.mul_apply, Fin.sum_univ_four]
 
 /-- **`A` anticommutes with `B` at the `Z` axis** — the joint `Z⊗Z` against the ancilla's `X`. -/
 theorem zzOp_anticomm_ixOp : zzOp * ixOp = -(ixOp * zzOp) := by
@@ -270,11 +270,11 @@ theorem hY_Z (ψ : StateVec 1) :
 
 theorem xzOp_sq : xzOp * xzOp = 1 := by
   funext i j; fin_cases i <;> fin_cases j <;>
-    simp [xzOp, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply]
+    simp [xzOp, Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem Xhigh_sq : Xhigh * Xhigh = 1 := by
   funext i j; fin_cases i <;> fin_cases j <;>
-    simp [Xhigh, Matrix.mul_apply, Fin.sum_univ_four, Matrix.one_apply]
+    simp [Xhigh, Matrix.mul_apply, Fin.sum_univ_four]
 
 theorem xzOp_anticomm_ixOp : xzOp * ixOp = -(ixOp * xzOp) := by
   funext i j; fin_cases i <;> fin_cases j <;>
@@ -311,7 +311,7 @@ theorem rot_target_Z (ψ : StateVec 1) :
       = (2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet) := by
   funext i j; fin_cases i <;> fin_cases j <;>
     simp [ixOp, Zhigh, yKet, Sdata, plusKet, Matrix.mul_apply, Fin.sum_univ_four, kron_vec_apply,
-          kron_vec_high, kron_vec_low, Matrix.smul_apply, Matrix.vecMul, dotProduct,
+          kron_vec_high, kron_vec_low, Matrix.smul_apply,
           Matrix.one_apply, Matrix.sub_apply, Matrix.add_apply] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 

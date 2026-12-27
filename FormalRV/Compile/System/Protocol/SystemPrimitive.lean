@@ -112,7 +112,7 @@ theorem cnot_control_high (n q : Nat) (hq : q < n) :
       controlledCheck (signedMatrix n (singlePauli n q .X)) := by
   rw [cnot_projector (n + 1) n q (by omega) (by omega) (by omega)]
   change Matrix.reindexAlgEquiv ℂ ℂ (surgeryIndex n).symm _ = _
-  simp only [map_smul, map_sub, map_add, map_mul, map_one, Matrix.reindexAlgEquiv_apply]
+  simp only [map_smul, map_sub, map_add, map_mul, map_one, Matrix.coe_reindexAlgEquiv]
   rw [axis_check_reindex, axis_data_reindex n q .x hq]
   change (2 : ℂ)⁻¹ •
       (1 + (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) ⊗ₖ Z1 +
@@ -131,7 +131,7 @@ theorem cnot_target_high (n q : Nat) (hq : q < n) :
       targetParity (signedMatrix n (singlePauli n q .Z)) := by
   rw [cnot_projector (n + 1) q n (by omega) (by omega) (by omega)]
   change Matrix.reindexAlgEquiv ℂ ℂ (surgeryIndex n).symm _ = _
-  simp only [map_smul, map_sub, map_add, map_mul, map_one, Matrix.reindexAlgEquiv_apply]
+  simp only [map_smul, map_sub, map_add, map_mul, map_one, Matrix.coe_reindexAlgEquiv]
   rw [axis_data_reindex n q .z hq, axis_check_reindex]
   change (2 : ℂ)⁻¹ •
       (1 + axisMat n [⟨q, .z⟩] ⊗ₖ 1 +

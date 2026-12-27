@@ -31,7 +31,7 @@ lemma cuccaro_prepareConstRead_zero_eq_id_fun
   · obtain ⟨i, hi, hq_eq⟩ := hq_read
     rw [hq_eq, cuccaro_prepareConstRead_at_read bits q_start 0 i hi]
     simp [Nat.zero_testBit]
-  · push_neg at hq_read
+  · push Not at hq_read
     exact cuccaro_prepareConstRead_at_other bits q_start 0 q (fun i hi h => hq_read i hi h) f
 
 /-- Helper: on any input, `addConstGate(0)` agrees with the full adder. -/
@@ -97,7 +97,7 @@ theorem sqir_style_modAddConst_dirtyFlag_target_bit
     rw [h_eq]
     exact Nat.testBit_two_pow_add_gt hi (x + c - N)
   · -- False case: conditional sub is full adder (read register is 0).
-    push_neg at h_flag
+    push Not at h_flag
     have h_decide : decide (N ≤ x + c) = false := by simp [Nat.not_le.mpr h_flag]
     have h_input_flag :
         (update (cuccaro_input_F q_start false 0 (x + c)) flagPos (decide (N ≤ x + c))) flagPos
@@ -150,7 +150,7 @@ theorem sqir_style_modAddConst_dirtyFlag_read_bit
           flagPos _ _ hflag_out]
     rw [update_neq _ _ _ _ h_ne]
     exact cuccaro_addConstGate_read_bit bits q_start (2^bits - N) (x + c) i hi
-  · push_neg at h_flag
+  · push Not at h_flag
     have h_decide : decide (N ≤ x + c) = false := by simp [Nat.not_le.mpr h_flag]
     have h_input_flag :
         (update (cuccaro_input_F q_start false 0 (x + c)) flagPos (decide (N ≤ x + c))) flagPos
@@ -254,7 +254,7 @@ theorem sqir_style_modAddConst_dirtyFlag_state_eq
         rw [sqir_style_modAddConst_dirtyFlag_target_bit bits q_start N c x flagPos i
               hbits hN_pos hN hN2 hx hc hi h_flag_distinct hflag_out]
         exact (cuccaro_input_F_at_b q_start i false 0 ((x + c) % N)).symm
-      · push_neg at hq_b
+      · push Not at hq_b
         by_cases hq_a : ∃ i, i < bits ∧ q = q_start + 2 * i + 2
         · obtain ⟨i, hi, hq_eq⟩ := hq_a
           rw [hq_eq]
@@ -262,7 +262,7 @@ theorem sqir_style_modAddConst_dirtyFlag_state_eq
                 hbits hN_pos hN hN2 hx hc hi h_flag_distinct hflag_out]
           rw [cuccaro_input_F_at_a q_start i false 0 ((x + c) % N)]
           simp [Nat.zero_testBit]
-        · push_neg at hq_a
+        · push Not at hq_a
           -- q is in workspace but not target/read. Must be q_start (carry_in).
           have h_q_eq : q = q_start := by
             -- q ∈ [q_start, q_start + 2*bits], not q_start+2i+1, not q_start+2i+2.
@@ -293,11 +293,11 @@ theorem sqir_style_modAddConst_dirtyFlag_state_eq
                 hbits hN_pos hN hN2 hx hc h_flag_distinct hflag_out]
           exact (cuccaro_input_F_at_c_in q_start false 0 ((x + c) % N)).symm
     · -- q outside workspace, q ≠ flagPos.
-      push_neg at hq_ws
+      push Not at hq_ws
       have h_q_outside : q < q_start ∨ q_start + 2 * bits + 1 ≤ q := by
         by_cases h : q < q_start
         · left; exact h
-        · push_neg at h
+        · push Not at h
           right; exact hq_ws h
       rw [sqir_style_modAddConst_dirtyFlag_frame_outside bits q_start N c flagPos _
             h_flag_distinct hflag_out q hq_flag h_q_outside]

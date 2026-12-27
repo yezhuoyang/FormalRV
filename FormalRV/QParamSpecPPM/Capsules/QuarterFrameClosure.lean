@@ -33,7 +33,7 @@ theorem resetAt_dephase (dim A : Nat) (ρ : DensityMat dim) :
   unfold resetAt
   rw [c_eval_meas_X_conj, c_eval_meas_X_conj]
   simp only [conjBy_add, ← conjBy_mul, proj_mul_proj_self, htf, hft,
-    hz, Matrix.mul_zero, zero_add, add_zero]
+    hz, zero_add, add_zero]
 
 /-- Dephasing a wire which is subsequently erased does not change the retained data. -/
 theorem forgetRest_dephase (dim A : Nat) :

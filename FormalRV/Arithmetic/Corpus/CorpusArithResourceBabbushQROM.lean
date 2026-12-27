@@ -415,7 +415,7 @@ theorem bt_hS : ∀ d x, btS NW TO TVa (d+1) x
   have hL : (∑ k ∈ Finset.range (2^d), popcN (TVa (TO + v + (2^d + k))) NW)
       = ∑ k ∈ Finset.range (2^d), popcN (TVa (TO + (v + 2^d) + k)) NW :=
     Finset.sum_congr rfl (fun m _ => by congr 2; omega)
-  simp only [btS, btKidL, btKidR, cost_add_eq, Cost.mk.injEq]
+  simp only [btS, cost_add_eq, Cost.mk.injEq]
   refine ⟨trivial, trivial, ?_, trivial, trivial⟩
   rw [hpow, sum_range_split, hL, Nat.add_comm]
 

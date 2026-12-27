@@ -93,7 +93,7 @@ theorem emitted_reservations (cfg : Config) (env : Environment) (result : Result
     cases item.op <;> rfl
   rcases result with ⟨after, items⟩
   induction items <;> simp_all [Result.actions, Result.reservations,
-    GuardedTargetExecution.sequence, GuardedExecutionSimulation.reservations, leaf]
+    GuardedTargetExecution.sequence, GuardedExecutionSimulation.reservations]
 
 #verify_clean step_growth
 #verify_clean Growth.append

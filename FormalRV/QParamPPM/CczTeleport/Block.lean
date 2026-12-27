@@ -80,7 +80,7 @@ theorem quarters_cz {A B : Square dim} (h : Tri A B 1) :
   push_cast
   have hI3 : Complex.I ^ 3 = -Complex.I := by rw [pow_succ, Complex.I_sq]; ring
   have hs3 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 3 = 2 * (Real.sqrt 2 : ℂ) := by rw [pow_succ, h2]
-  cases a <;> cases b <;> simp <;> ring_nf <;> simp only [Complex.I_sq, hI3, h2, hs3] <;> ring_nf
+  cases a <;> cases b <;> simp <;> ring_nf <;> simp only [Complex.I_sq, hI3, hs3] <;> ring_nf
 
 /-! ## The block -/
 

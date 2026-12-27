@@ -611,10 +611,10 @@ theorem unitaryFrag_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
            | some q' => rw [Circ.place, hq] at hp; cases Option.some.inj hp; rfl
   | CX a c => intro m b' hp _
               cases h1 : m.apply a <;> cases h2 : m.apply c <;>
-                simp_all [Circ.place, unitaryFrag] <;> subst hp <;> rfl
+                simp_all [Circ.place, unitaryFrag]; subst hp; rfl
   | CCX a c d => intro m b' hp _
                  cases h1 : m.apply a <;> cases h2 : m.apply c <;> cases h3 : m.apply d <;>
-                   simp_all [Circ.place, unitaryFrag] <;> subst hp <;> rfl
+                   simp_all [Circ.place, unitaryFrag]; subst hp; rfl
   | Rz q k => intro m b' hp _
               cases hq : m.apply q with
               | none => rw [Circ.place, hq] at hp; exact absurd hp (by simp)
@@ -727,9 +727,9 @@ theorem unitaryFrag_elabAt (genv : GadgetEnv) (aenv : ArrEnv)
           · show unitaryFrag (Circ.instantiate genv aenv _ env (Circ.call n args m)) = true
             simp only [Circ.instantiate, hrv, ite_true]
             cases hfind : genv.find (dropRev n) with
-            | none => simp only [hfind]; rfl
+            | none => simp only; rfl
             | some d =>
-                simp only [hfind]
+                simp only
                 refine unitaryFrag_reverse _ (ihf env _ ?_)
                 have hbody : unitaryFrag
                     (d.body.substE (d.params.zip

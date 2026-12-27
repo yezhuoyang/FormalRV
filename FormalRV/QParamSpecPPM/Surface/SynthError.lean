@@ -192,7 +192,7 @@ theorem nat_bound_unsound_or_trivial {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
   constructor
   · intro h
     by_contra hm
-    push_neg at hm
+    push Not at hm
     have hm0 : m = 0 := by omega
     subst hm0
     have := synthEps_pos k

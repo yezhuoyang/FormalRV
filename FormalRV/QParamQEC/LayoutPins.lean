@@ -71,7 +71,7 @@ theorem totalPhys_single (f : BlockFamily) :
 /-- **Idle cost is linear in duration** — the statement that makes duration a QEC-layer quantity. -/
 theorem idleCxOver_linear (D : QecDecl) (T : Nat) :
     idleCxOver D T = T * idleCxOver D 1 := by
-  simp [idleCxOver, Nat.mul_assoc]
+  simp [idleCxOver]
 
 /-- **Idle cost is linear in block count**, so 10 000 patches cost 10 000× one patch — the fact
 that makes the idle term dominate at scale. -/

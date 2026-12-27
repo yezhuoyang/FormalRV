@@ -91,7 +91,7 @@ theorem patchChecks_liftedProduct (ℓ rA nA : Nat) (A : List (List Circ))
              hrows, hcols]
   -- hx rows: min (rA * nA) (rA * nA);  hz rows: min (nA * rA) (nA * rA)
   rw [Nat.mul_comm nA rA]
-  simp [Nat.min_self]
+  simp
   omega
 
 /-- The two axes carry the SAME number of checks — an `X`/`Z` asymmetry would mean the seed was not

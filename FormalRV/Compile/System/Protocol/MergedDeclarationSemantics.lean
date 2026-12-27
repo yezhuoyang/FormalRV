@@ -34,7 +34,7 @@ private theorem tensor_ops (n k : Nat) (f g h : Nat → FormalRV.BQCode.Pauli)
   obtain ⟨j, rfl⟩ := finFunctionFinEquiv.surjective j
   obtain ⟨a, rfl⟩ := finFunctionFinEquiv.surjective a
   obtain ⟨b, rfl⟩ := finFunctionFinEquiv.surjective b
-  simp only [Matrix.reindexAlgEquiv_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
+  simp only [Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply, Matrix.submatrix_apply,
     Equiv.symm_apply_apply, Matrix.kronecker_apply]
   rw [← encode_append, ← encode_append, opsMat_basis_product,
     opsMat_basis_product, opsMat_basis_product, Fin.prod_univ_add]

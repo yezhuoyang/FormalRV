@@ -33,7 +33,7 @@ theorem cond_frame_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv) (di
       (Com.meas (wire.eval env aenv) (frameCom aenv dim env cfg.ancBase cfg.dataOff P) Com.cskip) := by
   refine ⟨Circ.cif wire (frameCirc cfg.ancBase cfg.dataOff P), _, ?_, ?_, fun _ ↦ rfl⟩
   · simp only [allocCircAt, hlookup, Option.map_some]
-  · simp only [Circ.toBaseCom, frameCirc_lower, Nat.zero_add]
+  · simp only [Circ.toBaseCom, frameCirc_lower]
 
 theorem prep_y_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv) (dim : Nat)
     (env : VarEnv) (site : GExpr) :
@@ -81,7 +81,7 @@ theorem quarter_positive_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEn
     [⟨site, .x, .anc⟩] (.lit m1)
   have h0 := cond_frame_allocated cfg (afterQuarter cfg st m0 m1) aenv dim env P
     (.lit m0) (.add cfg.mBase (afterPrep st).base) (by
-      simp [afterQuarter, afterJoint, afterPrep, hm, Ne.symm hm])
+      simp [afterQuarter, afterJoint, afterPrep, Ne.symm hm])
   have h1 := cond_frame_allocated cfg (afterQuarter cfg st m0 m1) aenv dim env P
     (.lit m1) (.add cfg.mBase (afterJoint cfg st m0).base) (by
       simp [afterQuarter])
@@ -114,7 +114,7 @@ theorem quarter_signed_allocated (cfg : Placement) (st : Cursor) (aenv : ArrEnv)
   refine ⟨TInjectionPin.quarterCirc cfg st.base site r.axis r.neg, C,
     TInjectionPin.quarter_alloc cfg st site m0 m1 hm r, ?_, ?_⟩
   · cases hn : r.neg <;>
-      simp only [TInjectionPin.quarterCirc, hn, Bool.false_eq_true, ite_false, ite_true,
+      simp only [TInjectionPin.quarterCirc, Bool.false_eq_true, ite_false, ite_true,
         Circ.toBaseCom, hdJ, hdX, frameCirc_lower]
     all_goals simp [Circ.mzInto, ToCirc.sGate, ToCirc.zGate, sdgGate, Circ.toBaseCom,
       TInjectionPin.record, TInjectionPin.advance, nexpr_eval, C, tail, A, rr, r0, r1, F,

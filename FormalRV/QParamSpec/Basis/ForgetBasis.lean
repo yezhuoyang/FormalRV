@@ -54,7 +54,7 @@ theorem clearOn_cons (w : Nat) (t : List Nat) (f : BasisFn) :
   · simp [clearOn, hu]
   · by_cases hw : u = w
     · subst hw; simp [clearOn, hu, update]
-    · simp [clearOn, hu, hw, update, Ne.symm hw]
+    · simp [clearOn, hu, hw, update]
 
 theorem clearOn_congr (rs : List Nat) (f g : BasisFn) (h : ∀ w, w ∉ rs → f w = g w) :
     clearOn rs f = clearOn rs g := by

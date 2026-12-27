@@ -372,7 +372,7 @@ theorem headBlock_low (P : PauliProduct) (q c : Nat)
   intro st hst
   simp only [headBlock, List.mem_cons, List.not_mem_nil, or_false] at hst
   rcases hst with h | h | h <;> subst h <;>
-    simp [stmtLow, hjs, hjw, hs, sortedStrict, PauliProduct.width] <;> omega
+    simp [stmtLow, hjs, hjw, hs, sortedStrict, PauliProduct.width]; omega
 
 theorem condTail_low (neg : Bool) (P : PauliProduct) (g q s c : Nat) (hg : g < q)
     (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ q) :
@@ -838,7 +838,7 @@ theorem condTail_denote_skip (neg : Bool) (n g : Nat) (hg : g < n) (P : PauliPro
   simp only [progDenote, stmtDenote, PPMStmt.binds, List.replicate,
     List.append_nil, List.length_append, List.length_cons, List.length_nil,
     Nat.zero_add, Matrix.one_mul, Matrix.mul_one]
-  simp only [xorParity_single, xorParity_pair, getD_two_snd, getD_two_fst,
+  simp only [xorParity_single,
     getD_append_lt _ _ _ hs2, hsel, Bool.false_eq_true, ite_false, ite_self]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       projHalf_eigen (n + 1) _ _ hZ]
@@ -849,8 +849,7 @@ theorem condTail_denote_skip (neg : Bool) (n g : Nat) (hg : g < n) (P : PauliPro
     · simp only [Bool.false_eq_true, ite_false, one_smul]
       cases neg <;>
         simp only [Bool.false_eq_true, ite_false, ite_true, xorParity_single,
-          xorParity_pair, getD_two_snd, getD_two_fst, Bool.xor_false,
-          Bool.false_xor] <;>
+          xorParity_pair, getD_two_snd, getD_two_fst, Bool.xor_false] <;>
         rw [show axisMat (n + 1) ([] : PauliProduct) = 1 from opsMat_one (n + 1),
             Matrix.one_mulVec]
     · simp only [ite_true, zero_smul, Matrix.mulVec_zero]

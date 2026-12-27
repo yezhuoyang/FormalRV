@@ -51,7 +51,7 @@ theorem latest_flatMap_select (reg : CReg) (index chosen : Nat) (indices : List 
         simp only [List.mem_cons_self, ite_true]
         split <;> cases latest reg index (rows chosen) <;> rfl
       · rw [absent i (by simp) same]
-        simp [same, Ne.symm same]
+        simp [Ne.symm same]
 
 /-- If a read belongs to one iteration, grouping by body site preserves the latest writer
 inside that iteration, even when multiple body sites write that same source record. -/

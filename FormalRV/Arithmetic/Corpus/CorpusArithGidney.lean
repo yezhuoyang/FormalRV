@@ -994,7 +994,7 @@ theorem gidPropCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
       --   symbolic `e`.  At `k = 0` the wires are literals so `rfl` closes it; at `J+1` they are
       --   not, and `Nat.zero_add` is the only non-`rfl` step — the same one `fcCell_lower` pays.
       show _ = some (gateCom dim (gidIntG (J+1)))
-      simp only [gidIntG, Nat.zero_add]
+      simp only [gidIntG]
       -- `rfl` on the whole `Option` equality does not close it: the LHS is `toBaseCom (elabAt …)`,
       --   which the elaborator will not unfold against a goal whose RHS still carries `0 + e`.
       --   Pushing under `some` with `congrArg` lets `Nat.zero_add` fire on the payload first, and
@@ -1076,7 +1076,7 @@ theorem gidLast_lower_G (dim i F : Nat) (env venv : List (String × Nat)) :
   | zero => rfl
   | succ J =>
       show _ = some (gateCom dim (gidLastG (J+1)))
-      simp only [gidLastG, Nat.zero_add]
+      simp only [gidLastG]
       exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
 /-! ### the full forward cascade -/
@@ -1195,7 +1195,7 @@ theorem gidPropRevCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
   | zero => rfl
   | succ J =>
       show _ = some (gateCom dim (gidIntRevPG (J+1)))
-      simp only [gidIntRevPG, gidIntRevG, Nat.zero_add]
+      simp only [gidIntRevPG, gidIntRevG]
       exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
 /-- **The parse of `gidPropRevPatched` is `downGate gidPropRevCellG Gate.I`.**
@@ -1236,7 +1236,7 @@ theorem gidLastRevP_lower_G (dim i F : Nat) (env venv : List (String × Nat)) :
   | zero => rfl
   | succ J =>
       show _ = some (gateCom dim (gidLastRevPG (J+1)))
-      simp only [gidLastRevPG, Nat.zero_add]
+      simp only [gidLastRevPG]
       exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
 def gidFullRevPG (n : Nat) : Gate :=

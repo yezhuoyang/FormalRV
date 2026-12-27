@@ -379,14 +379,14 @@ theorem pad_u_proj0_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
   · -- f n = true: kM = 1, proj0 annihilates
     rw [ite_eq_left hfn]
     rw [f_to_vec_eq_basis_padEquiv dim n h f]
-    have hkM : (⟨if f n then 1 else 0, by split_ifs <;> omega⟩ : Fin 2) = (1 : Fin 2) := by
+    have hkM : (⟨if f n then 1 else 0, by split_ifs; omega⟩ : Fin 2) = (1 : Fin 2) := by
       apply Fin.ext; simp [hfn]
     rw [hkM]
     exact pad_u_proj0_on_basis_vector_one h _ _
   · -- f n = false: kM = 0, proj0 keeps the state
     rw [ite_eq_right hfn]
     conv_lhs => rw [f_to_vec_eq_basis_padEquiv dim n h f]
-    have hkM : (⟨if f n then 1 else 0, by split_ifs <;> omega⟩ : Fin 2) = (0 : Fin 2) := by
+    have hkM : (⟨if f n then 1 else 0, by split_ifs; omega⟩ : Fin 2) = (0 : Fin 2) := by
       apply Fin.ext; simp [hfn]
     rw [hkM]
     rw [pad_u_proj0_on_basis_vector_zero h _ _]
@@ -402,7 +402,7 @@ theorem pad_u_proj1_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
   · -- f n = true: kM = 1, proj1 keeps the state
     rw [ite_eq_left hfn]
     conv_lhs => rw [f_to_vec_eq_basis_padEquiv dim n h f]
-    have hkM : (⟨if f n then 1 else 0, by split_ifs <;> omega⟩ : Fin 2) = (1 : Fin 2) := by
+    have hkM : (⟨if f n then 1 else 0, by split_ifs; omega⟩ : Fin 2) = (1 : Fin 2) := by
       apply Fin.ext; simp [hfn]
     rw [hkM]
     rw [pad_u_proj1_on_basis_vector_one h _ _]
@@ -411,7 +411,7 @@ theorem pad_u_proj1_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
   · -- f n = false: kM = 0, proj1 annihilates
     rw [ite_eq_right hfn]
     rw [f_to_vec_eq_basis_padEquiv dim n h f]
-    have hkM : (⟨if f n then 1 else 0, by split_ifs <;> omega⟩ : Fin 2) = (0 : Fin 2) := by
+    have hkM : (⟨if f n then 1 else 0, by split_ifs; omega⟩ : Fin 2) = (0 : Fin 2) := by
       apply Fin.ext; simp [hfn]
     rw [hkM]
     exact pad_u_proj1_on_basis_vector_zero h _ _

@@ -69,7 +69,7 @@ theorem measurement_channel (dim M r : Nat) (P : PauliProduct) (hM : M < dim)
   simp only [← conjBy_mul]
   have hp := fun b ↦ basisPost_projector_pre dim M P hd hw hMP b
   simp only [Matrix.mul_assoc] at hp
-  simp only [Matrix.mul_assoc, hp]
+  simp only [hp]
 
 /-- On the required clean syndrome wire, its temporary Z factor disappears exactly. -/
 theorem joint_projector_clean (dim M : Nat) (C : Square dim) (b : Bool)

@@ -68,12 +68,12 @@ theorem tail_correct_compatible (dataCapacity width : Nat) (ctx : Context) (b c 
   cases hn : r.neg with
   | false =>
     by_cases hs : state.records .m 0 <;>
-      simp [tail, tailOutputs, quarterOutputs, hn, hs, hpos,
+      simp [tail, tailOutputs, quarterOutputs, hs, hpos,
         follow, collect]
   | true =>
     have hnegative := hneg hn
     by_cases hs : state.records .m 0 <;>
-      simp [tail, tailOutputs, quarterOutputs, hn, hs, hpos, hnegative,
+      simp [tail, tailOutputs, quarterOutputs, hs, hpos, hnegative,
         follow, collect]
 
 theorem tail_correct (dataCapacity width : Nat) (ctx : Context) (b c : GExpr)
@@ -152,7 +152,7 @@ theorem correct_compatible (dataCapacity width : Nat) (ctx : Context) (a b c : G
       CanonicalSourceExecution.sourceLeaf, ha, hj, hx, resolved, hpj, hpx, hpos, hneg,
       tailOutputs, quarterOutputs, ExternalInjectionBranches.branch,
       ExternalInjectionBranches.gate, sourceMeasurement, sourcePlan, pureStep, literal,
-      measuredState, State.write, follow, collect, List.append_assoc]
+      measuredState, State.write, follow, collect]
 
 theorem correct (dataCapacity width : Nat) (ctx : Context) (a b c : GExpr)
     (r : RotSym) (words : List Word)

@@ -64,11 +64,11 @@ instantiation. -/
 
 private theorem mergeSort_pair (x y : FormalRV.PPM.Prog.PFactor) (h : x.qubit ≤ y.qubit) :
     [x, y].mergeSort (fun a b => decide (a.qubit ≤ b.qubit)) = [x, y] := by
-  simp [List.mergeSort, h]
+  simp [h]
 
 private theorem mergeSort_pair_swap (x y : FormalRV.PPM.Prog.PFactor) (h : ¬ x.qubit ≤ y.qubit) :
     [x, y].mergeSort (fun a b => decide (a.qubit ≤ b.qubit)) = [y, x] := by
-  simp [List.mergeSort, h]
+  simp [h]
 
 /-! ## §1. The cases that hold outright. -/
 
@@ -122,7 +122,7 @@ theorem bridge_CX_needs_distinct :
   -- Not `decide`: the `Decidable` instance gets stuck on `mergeSort` under a `GExpr.eval`.
   --   And not `native_decide` — this repo does not admit it.
   simp [symAt, gndAt, gateRotsSym, cxRotsSym, GateS.eval, gateRots, cnotGate, mk2,
-        RotSym.eval, toN, angExp, PReg.offset, nexpr_eval, List.mergeSort]
+        RotSym.eval, toN, angExp, PReg.offset, nexpr_eval]
 
 /-- …and it is satisfiable, so `bridge_CX` is not vacuous. -/
 theorem bridge_CX_is_satisfiable :

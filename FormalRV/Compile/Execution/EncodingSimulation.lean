@@ -44,6 +44,7 @@ private theorem collect_map (f : Instrument.Step α) (g : Instrument.Step β)
         simp [Except.map, List.map_append]
 
 set_option backward.isDefEq.respectTransparency false in
+omit [Fintype P] [DecidableEq L] [DecidableEq P] in
 theorem run_natural (logical : Instrument.LeafAlgebra (Matrix L L ℂ))
     (physical : Instrument.LeafAlgebra (Matrix P P ℂ)) (E : Matrix P L ℂ)
     (leaf : Instrument.Context → QParamPPMAST → Prop)
@@ -89,6 +90,7 @@ def ProductCompatible (logical : OperatorModel L) (physical : OperatorModel P)
   | some fs => (physical.product code fs * E = E * logical.product code fs) ∧
       (E.conjTranspose * physical.product code fs = logical.product code fs * E.conjTranspose)
 
+omit [Fintype P] [DecidableEq L] [DecidableEq P] in
 private theorem measured_map (E : Matrix P L ℂ) (state : Instrument.State (Matrix L L ℂ))
     (reg : CReg) (index : Nat) (outcome : Bool) (ρ : Matrix L L ℂ) :
     stateMap E (Instrument.measuredState state reg index outcome ρ) =

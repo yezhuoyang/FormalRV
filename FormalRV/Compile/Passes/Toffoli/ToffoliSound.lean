@@ -192,15 +192,14 @@ theorem toffV_pmasks (sums : String → Option GSum) (env : Env) {a b t : LFacto
         ∀ i, m.hides env i → ∃ e ∈ toffPorts pre x₁ us ns x₂ post, i = env.eval e := by
     intro x hx m hm i hi
     simp only [pmasksBy_leavesV, injectLeaves, List.cons_append, List.nil_append,
-      List.flatMap_cons, List.flatMap_nil, ite_true, pmasksBy, List.append_nil,
-      List.mem_append, List.not_mem_nil, or_false] at hm
+      List.flatMap_cons, List.flatMap_nil, ite_true, pmasksBy, List.append_nil] at hm
     simp only [FormalRV.Compile.PreparationExecution.arity, List.range_one, List.map_cons,
       List.map_nil, List.mem_singleton, hfree x.a hx, ite_true] at hm
     subst hm
     refine ⟨x.a, hx, ?_⟩
     simp only [PEntry.hides] at hi
     rw [hi]
-    cases h : x.a <;> simp [portSlot, h]
+    cases h : x.a <;> simp [portSlot]
   intro m hm i hi
   simp only [pmasks, toffV, pmasksBy_leavesV, toffVLeaves, List.flatMap_append, List.mem_append,
     List.flatMap_cons, List.flatMap_nil, List.append_nil] at hm
@@ -307,7 +306,7 @@ theorem readoutLeaf_cases (rd : FormalRV.PPM.Prog.PKind → Bool) (L : List IdxE
 theorem writtenBy_readoutLeaf (cs : String → List IdxExpr → IdxExpr → List CSite)
     (rd : FormalRV.PPM.Prog.PKind → Bool) (L : List IdxExpr) (l : VLeaf) :
     writtenBy cs (.leaf (Readout.readoutLeaf rd L l)) = writtenBy cs (.leaf l) := by
-  rcases readoutLeaf_cases rd L l with h | ⟨e, kind, d, rfl, h⟩ <;> rw [h] <;> rfl
+  rcases readoutLeaf_cases rd L l with h | ⟨e, kind, d, rfl, h⟩ <;> rw [h]; rfl
 
 theorem writtenBy_leavesV_readout (cs : String → List IdxExpr → IdxExpr → List CSite)
     (rd : FormalRV.PPM.Prog.PKind → Bool) :

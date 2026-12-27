@@ -79,7 +79,7 @@ theorem foldl_setAt_false_needs_the_hypothesis :
 /-- AND `lookupVar_withVar_ne` genuinely needs `v ≠ s`: at `v = s` the binding SHADOWS. -/
 theorem lookupVar_withVar_shadows (c : Ctx) (s : String) (z : ℂ) :
     (c.withVar s z).lookupVar s = z := by
-  simp [Ctx.withVar, Ctx.lookupVar, List.find?_cons]
+  simp [Ctx.withVar, Ctx.lookupVar]
 
 /-! ## The CI gates for the shared lemmas. -/
 

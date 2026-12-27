@@ -20,7 +20,7 @@ def AtBase (ctx : Instrument.Context) (base : Nat) : Prop :=
 theorem embedded (ctx : Instrument.Context) (base : Nat) (off : GExpr)
     (placed : AtBase ctx base) : AtBase (ctx.embedded off) (base + ctx.index off) := by
   intro i
-  simp only [Instrument.Context.embedded, placed i, placed (ctx.index off + i), Nat.add_assoc]
+  simp only [Instrument.Context.embedded, placed (ctx.index off + i), Nat.add_assoc]
 
 theorem called (ctx : Instrument.Context) (base : Nat) (g : PPMGadget) (args : List GExpr)
     (placed : AtBase ctx base) :

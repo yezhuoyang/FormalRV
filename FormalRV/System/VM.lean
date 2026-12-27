@@ -155,7 +155,7 @@ theorem timeOverlap_shift (Δ : Nat) (a b : Occ) :
   have e1 : b.start + Δ + b.dur = (b.start + b.dur) + Δ := by omega
   have e2 : a.start + Δ + a.dur = (a.start + a.dur) + Δ := by omega
   rw [e1, e2]
-  simp [Nat.add_lt_add_iff_right]
+  simp
 
 /-- ...and the qubit sets are untouched, so conflict is shift-invariant. -/
 theorem conflict_shift (Δ : Nat) (a b : Occ) :

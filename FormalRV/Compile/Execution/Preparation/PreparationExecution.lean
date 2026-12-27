@@ -119,6 +119,7 @@ section Ambient
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
+omit [DecidableEq d] in
 /-- The physical delivery is the same Kraus sum after virtual address transport. -/
 theorem Carrier.target_eq_kraus (carrier : Carrier d species) (ρ : Matrix d d ℂ) :
     carrier.targetChannel ρ =
@@ -146,6 +147,7 @@ def Respects (S K : Matrix d d ℂ) : Prop :=
   (S * K = K ∧ K.conjTranspose * S = K.conjTranspose) ∨
     (S * K = K * S ∧ K.conjTranspose * S = S * K.conjTranspose)
 
+omit [DecidableEq d] in
 theorem respects_branch (S K ρ : Matrix d d ℂ) (h : Respects S K)
     (hρ : S * ρ = ρ ∧ ρ * S = ρ) :
     S * (K * ρ * K.conjTranspose) = K * ρ * K.conjTranspose ∧

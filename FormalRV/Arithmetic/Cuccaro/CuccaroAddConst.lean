@@ -53,10 +53,10 @@ theorem cuccaro_prepareConstRead_at_other
           = Gate.applyNat (cuccaro_prepareConstRead k q_start c) f q := by
       cases h_c : c.testBit k with
       | false =>
-          simp only [h_c, cond_false]
+          simp only [Bool.cond_false]
           rfl
       | true =>
-          simp only [h_c, cond_true]
+          simp only [Bool.cond_true]
           show update _ (q_start + 2 * k + 2) _ q = _
           rw [update_neq _ _ _ _ (hq k (by omega))]
     rw [h_outer]
@@ -87,9 +87,9 @@ theorem cuccaro_prepareConstRead_at_read
               g (q_start + 2 * j + 2) = g (q_start + 2 * j + 2) := by
         intro g
         cases h_c : c.testBit k with
-        | false => simp [h_c]
+        | false => simp
         | true =>
-            simp only [h_c, cond_true]
+            simp only [Bool.cond_true]
             show update g (q_start + 2 * k + 2) (!g (q_start + 2 * k + 2))
                 (q_start + 2 * j + 2) = _
             rw [update_neq _ _ _ _ (by omega)]
@@ -106,7 +106,7 @@ theorem cuccaro_prepareConstRead_at_read
       -- Outer: conditional X. Case-split on c.testBit k.
       cases h_c : c.testBit k with
       | false =>
-          simp only [h_c, cond_false]
+          simp only [Bool.cond_false]
           show Gate.applyNat (cuccaro_prepareConstRead k q_start c) f
                 (q_start + 2 * j + 2) = _
           rw [h_inner]
@@ -114,7 +114,7 @@ theorem cuccaro_prepareConstRead_at_read
           rw [h_cj]
           simp
       | true =>
-          simp only [h_c, cond_true]
+          simp only [Bool.cond_true]
           show update (Gate.applyNat (cuccaro_prepareConstRead k q_start c) f)
                 (q_start + 2 * k + 2)
                 (!(Gate.applyNat (cuccaro_prepareConstRead k q_start c) f
@@ -145,11 +145,11 @@ theorem cuccaro_prepareConstRead_wellTyped
     · exact ih (by omega)
     · cases h_c : c.testBit k with
       | false =>
-          simp only [h_c, cond_false]
+          simp only [Bool.cond_false]
           show 0 < dim
           omega
       | true =>
-          simp only [h_c, cond_true]
+          simp only [Bool.cond_true]
           show q_start + 2 * k + 2 < dim
           omega
 
@@ -228,7 +228,7 @@ theorem cuccaro_addConstGate_target_bit
     · -- k ≥ bits: prepare doesn't touch (q_start + 2*k + 2 ≠ q_start + 2*j + 2 for j < bits),
       --           and input has a.testBit k = 0.testBit k = false.
       -- For c < 2^bits, c.testBit k = false for k ≥ bits.
-      push_neg at hk
+      push Not at hk
       rw [cuccaro_prepareConstRead_at_other bits q_start c _
           (by intros j hj h; omega)]
       rw [cuccaro_input_F_at_a q_start k false 0 x]

@@ -47,7 +47,7 @@ theorem tail_weights (repair : Bool) (C : Density (Fin (2 ^ n)))
     tail repair C state = recordTail repair (corrected repair C state) := by
   cases repair <;> cases hm : state.records .m 0 <;>
     simp [tail, quarter, weighted, recordTail, corrected, ExternalInjectionBranches.guard,
-      ExternalInjectionBranches.gate, hm, State.write, conjBy, Matrix.mul_smul, Matrix.smul_mul]
+      ExternalInjectionBranches.gate, hm, State.write, conjBy]
 
 noncomputable def idealPrefix (repair : Bool) (C : Density (Fin (2 ^ n)))
     (state : State (Density (Fin (2 ^ n)))) (a b : Bool) : State (Density (Fin (2 ^ n))) :=

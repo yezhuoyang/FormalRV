@@ -30,7 +30,7 @@ theorem projected_phasePrep (θ : ℝ) (b : Bool) :
       Matrix.mul_apply, Fin.sum_univ_two, Complex.exp_mul_I,
       Complex.cos_two_mul', Complex.sin_two_mul] <;> ring_nf
   all_goals
-    simp only [I_sq, I_pow_three, I_pow_four]
+    simp only [I_sq, I_pow_three]
     solve
     | ring
     | linear_combination (Real.sqrt 2 : ℂ) / 4 * hcs
@@ -82,7 +82,7 @@ theorem correctedAmplitude_norm (o₀ o₁ : Bool) :
   all_goals
     simp only [Complex.star_def] at he
     ring_nf at he ⊢
-    simp only [I_sq, I_pow_three, I_pow_four]
+    simp only [I_sq, I_pow_four]
     linear_combination he / 2
 
 #verify_clean FormalRV.QParamPPM.TProjectionBridge.projected_phasePrep

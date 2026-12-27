@@ -137,7 +137,7 @@ theorem sc_condQuarter (c : CSite) (b m2 m3 : GExpr) (q : RotSym)
   have h := namedQuarter_inline genv f base b m2 m3 am q hq
   show (inlineAt genv (f + 16) base am _).bind _ = _
   rw [h]
-  simp only [Option.bind_eq_bind, Option.bind_some, Option.pure_def, next]
+  simp only [Option.bind_some, Option.pure_def, next]
   rw [addIndex_lit_beq base one_ne_zero]
   rfl
 

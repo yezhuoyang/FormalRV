@@ -94,7 +94,7 @@ private def proofText (s : String) : Expr :=
       if hi ≤ lo + 1 then leaf lo hi
       else
         let mid := lo + (hi - lo) / 2
-        mkApp3 (mkConst ``List.append [levelZero]) (mkConst ``Char)
+        mkApp3 (mkConst ``List.append [Level.zero]) (mkConst ``Char)
           (balanced fuel lo mid) (balanced fuel mid hi)
   mkApp (mkConst ``String.ofList) (balanced count 0 count)
 

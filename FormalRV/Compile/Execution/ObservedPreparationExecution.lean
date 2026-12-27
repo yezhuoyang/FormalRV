@@ -34,6 +34,7 @@ noncomputable def Kraus.compose (a : Kraus P L) (b : Kraus Q P) : Kraus Q L :=
   ⟨a.count * b.count, fun i ↦
     a.operator (finProdFinEquiv.symm i).1 * b.operator (finProdFinEquiv.symm i).2⟩
 
+omit [Fintype L] in
 /-- Composition is proved at matrix level and includes every discarded outcome. -/
 theorem Kraus.run_compose (a : Kraus P L) (b : Kraus Q P) (ρ : Matrix Q Q ℂ) :
     (a.compose b).run ρ = a.run (b.run ρ) := by
@@ -55,6 +56,7 @@ structure Kraus.Equivalent (a b : Kraus P L) where
   index : Fin a.count ≃ Fin b.count
   exact : ∀ i, a.operator i = b.operator (index i)
 
+omit [Fintype L] in
 theorem Kraus.Equivalent.correct {a b : Kraus P L} (h : a.Equivalent b)
     (ρ : Matrix P P ℂ) : a.run ρ = b.run ρ :=
   Fintype.sum_equiv h.index _ _ (fun i ↦ by rw [h.exact i])
@@ -114,6 +116,7 @@ structure LogicalCarrier (L : Type*) (species : MagicSpecies) where
 noncomputable def LogicalCarrier.carrier (c : LogicalCarrier L species) : Carrier L species :=
   ⟨c.spectators, 2 ^ arity species, c.partition, 1⟩
 
+omit [Fintype L] [DecidableEq L] in
 theorem LogicalCarrier.prepared (c : LogicalCarrier L species) : c.carrier.prepared = ket species := by
   simp only [LogicalCarrier.carrier, Carrier.prepared, Matrix.one_mulVec]
 
@@ -172,6 +175,7 @@ def ProductCompatible (logical : LogicalModel L) (physical : OperatorModel P)
     (∀ i, physical.product code target * (observation.operator i).conjTranspose =
       (observation.operator i).conjTranspose * logical.product ctx factors)
 
+omit [Fintype L] [DecidableEq L] [DecidableEq P] in
 private theorem measured_lift (observation : Kraus P L) (state : Instrument.State (Matrix P P ℂ))
     (reg : CReg) (index : Nat) (outcome : Bool) (ρ : Matrix P P ℂ) :
     liftState observation (Instrument.measuredState state reg index outcome ρ) =

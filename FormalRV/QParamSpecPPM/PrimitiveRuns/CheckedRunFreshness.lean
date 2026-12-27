@@ -33,7 +33,7 @@ theorem leaf_fresh {D dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {c : C
   all_goals
     simp only [ComFresh, FormalRV.Arithmetic.Gate.toUCom, BaseUCom.X, BaseUCom.H,
       BaseUCom.Rz, BaseUCom.CCX, BaseUCom.T, BaseUCom.TDAG,
-      BaseUCom.controlled_Rz, BaseUCom.CNOT, BaseUCom.is_fresh]
+      BaseUCom.CNOT, BaseUCom.is_fresh]
   all_goals omega
 
 theorem admitted_fresh {D dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {c : Circ}
@@ -44,10 +44,10 @@ theorem admitted_fresh {D dim : Nat} {env : VarEnv} {ae : ArrEnv} {off : Nat} {c
   | leaf h => exact leaf_fresh h Cs hs w hw
   | @seq a b ha hb iha ihb =>
     cases hA : a.toBaseCom ae dim env off with
-    | none => simp only [Circ.toBaseCom, hA, Option.bind_none] at hs; contradiction
+    | none => simp only [Circ.toBaseCom, hA] at hs; contradiction
     | some A =>
       cases hB : b.toBaseCom ae dim env off with
-      | none => simp only [Circ.toBaseCom, hA, hB, Option.bind_some, Option.bind_none] at hs; contradiction
+      | none => simp only [Circ.toBaseCom, hA, hB] at hs; contradiction
       | some B =>
         have he : Com.useq A B = Cs := by
           simpa only [Circ.toBaseCom, hA, hB, Option.bind_some, Option.some.injEq] using! hs

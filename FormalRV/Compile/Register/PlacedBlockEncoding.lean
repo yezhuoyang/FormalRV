@@ -89,7 +89,7 @@ theorem intertwines
     (1 : Matrix (Fin (2 ^ r)) (Fin (2 ^ r)) ℂ) h (by simp)
   have hr := reindex_intertwines _ _ _ ht (physicalIndex n k σ).symm (paddingIndex l r).symm
   rw [← addressed_matrix n k σ p]
-  simpa only [certificate, BlockEncoding.reindex, pair, embed, Matrix.reindexAlgEquiv_apply,
+  simpa only [certificate, BlockEncoding.reindex, pair, embed, Matrix.coe_reindexAlgEquiv,
     Matrix.reindex_apply, Matrix.submatrix_submatrix, physicalIndex,
     Equiv.coe_trans, Function.comp_def] using! hr
 

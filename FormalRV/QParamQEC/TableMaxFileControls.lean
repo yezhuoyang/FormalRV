@@ -33,7 +33,7 @@ theorem header_read :
   simp only [parseHeaderE, StringPrefix.startsWith]
   simp only [fields, parts, List.find?_cons, List.find?_nil,
     String.reduceAppend, String.reduceToList]
-  simp [List.isPrefixOf_cons₂]
+  simp [List.isPrefixOf_cons_cons]
   decide +kernel
 
 theorem malformed_range_refused :

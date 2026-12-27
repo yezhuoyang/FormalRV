@@ -91,7 +91,7 @@ theorem eval_checksE_target (ck : String → Nat) (env : Env) (t : LTarget) :
   have hf : (t.map (blockKey env)).filter (fun x ↦ !([] : List (String × Nat)).contains x) =
       t.map (blockKey env) := by simp
   rw [hf]
-  simp only [parentBlocks, Env.target, List.map_map, List.map_nil, Env.eval_lit, Nat.zero_add]
+  simp only [parentBlocks, Env.target, List.map_map, Env.eval_lit, Nat.zero_add]
   rfl
 
 /-- The syndrome width of a measurement: its rounds times the checks of its parent blocks. -/

@@ -80,7 +80,7 @@ theorem distinct (code : CodeBlock) (checked : checkCode code = true)
     simp [representative, y_left _ _ _ (wxi.trans wzi.symm),
       y_right _ _ _ (wxi.trans wxj.symm) (wxj.trans wzj.symm),
       y_right _ _ _ (wzi.trans wxj.symm) (wxj.trans wzj.symm),
-      wxi, wzi, wxj, wzj, wyj, xx, zz, xz', zx']
+      wxi, wxj, wzj, wyj, xx, zz, xz', zx']
 
 theorem compatible (code : CodeBlock) (checked : checkCode code = true)
     (i j : Nat) (hi : i < code.k) (hj : j < code.k) (kind other : PKind)

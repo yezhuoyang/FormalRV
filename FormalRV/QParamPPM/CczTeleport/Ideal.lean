@@ -139,12 +139,12 @@ theorem ccz_ideal {dim : Nat} (env : FormalRV.Shor.Program.GateLang.VarEnv)
       hq, hr, hs, FormalRV.Symbolic.NExpr.eval]
     simp only [RotN.denoteSeq, RotN.denote, FormalRV.Descent.AngleDepth.RotN.theta]
     rw [FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqr, nqs, nrs]),
-      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqr, nqs, nrs]),
-      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqr, nqs, nrs]),
-      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqr, nqs, nrs]),
-      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqr, nqs, nrs]),
-      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqr, nqs, nrs]),
-      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqr, nqs, nrs])]
+      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nrs]),
+      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqs]),
+      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqr]),
+      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp),
+      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp),
+      FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp)]
   unfold idealRotations
   change rv dim _ * ρ * (rv dim _)ᴴ = _
   rw [key, rv_smul]

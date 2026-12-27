@@ -70,7 +70,7 @@ theorem segLayoutP_lookup : ∀ (segs : List SegP) (F : String),
         funext x
         obtain ⟨nb, kb, s⟩ := x
         simp only [Function.comp]
-        congr 1 <;> omega
+        congr 1; omega
 
 /-- The code of a family: the ancilla code for `LogicalAncilla`, else the segment's by name. -/
 def multiCodeP (data : List SegP) (anc : CodeBlock) : CodeTable := fun F ↦

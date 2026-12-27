@@ -49,6 +49,7 @@ noncomputable def after (ρ : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) :=
     (ρ.submatrix (DisjointRebindingChart.afterIndex p q destination used src res hp hq disjoint)
       (DisjointRebindingChart.afterIndex p q destination used src res hp hq disjoint))
 
+omit [Fintype S] [DecidableEq S] [DecidableEq R] in
 theorem before_reindex (ρ : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) :
     (before p q hp hq disjoint ρ).submatrix src.index src.index =
       ResourceRebinding.discard (ResourceRebinding.before
@@ -66,6 +67,7 @@ theorem before_reindex (ρ : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) :
       (DisjointLogicalChart.index p q hp hq disjoint (t, (src.index j, r)))) (fun _ ↦ rfl)
   simpa only [Fintype.sum_prod_type] using! he.symm
 
+omit [Fintype S] [DecidableEq S] [DecidableEq R] in
 theorem after_reindex (ρ : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) :
     (after p q destination used src res hp hq disjoint ρ).submatrix src.index src.index =
       ResourceRebinding.discard (ResourceRebinding.after

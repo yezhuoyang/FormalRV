@@ -238,7 +238,7 @@ theorem gadgetsOK_of_b {gs : GadgetEnv} (h : gadgetsOKB gs = true) : GadgetsOK g
   have hd : ∀ n d, gs.find n = some d → d ∈ gs ∧ d.name = n := fun n d hd ↦
     ⟨List.mem_of_find?_eq_some hd, by simpa using! List.find?_some hd⟩
   simp only [gadgetsOKB, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true,
-    List.contains_iff_mem, Bool.not_eq_true', decide_eq_true_eq] at h
+    List.contains_iff_mem, Bool.not_eq_true'] at h
   refine ⟨fun n d hn ↦ (h d (hd n d hn).1).1.1, globalsT gs (gs.length + 1), fun n d hn ↦ ?_⟩
   obtain ⟨hmem, rfl⟩ := hd n d hn
   obtain ⟨⟨_, hfv⟩, hcal⟩ := h d hmem

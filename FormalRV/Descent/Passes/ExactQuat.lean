@@ -342,14 +342,14 @@ theorem termLo_le {n : ℤ} {l h : ℚ} {x : ℝ} (hl : (l : ℝ) ≤ x) (hh : x
   unfold termLo
   split_ifs with hn
   · push_cast; exact mul_le_mul_of_nonneg_left hl (by exact_mod_cast hn)
-  · push_cast; exact mul_le_mul_of_nonpos_left hh (by push_neg at hn; exact_mod_cast hn.le)
+  · push_cast; exact mul_le_mul_of_nonpos_left hh (by push Not at hn; exact_mod_cast hn.le)
 
 theorem le_termHi {n : ℤ} {l h : ℚ} {x : ℝ} (hl : (l : ℝ) ≤ x) (hh : x ≤ h) :
     (n : ℝ) * x ≤ ((termHi n l h : ℚ) : ℝ) := by
   unfold termHi
   split_ifs with hn
   · push_cast; exact mul_le_mul_of_nonneg_left hh (by exact_mod_cast hn)
-  · push_cast; exact mul_le_mul_of_nonpos_left hl (by push_neg at hn; exact_mod_cast hn.le)
+  · push_cast; exact mul_le_mul_of_nonpos_left hl (by push Not at hn; exact_mod_cast hn.le)
 
 def Dy.lo (g : GammaCert) (x : Dy) : ℚ :=
   (x.n0 + termLo x.n1 g.gl g.gh + termLo x.n2 (2 + g.sl) (2 + g.sh) +

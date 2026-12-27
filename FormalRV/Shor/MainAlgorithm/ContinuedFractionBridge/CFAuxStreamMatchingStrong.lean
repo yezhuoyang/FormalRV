@@ -123,7 +123,7 @@ theorem cf_aux_full_matches_mathlib_strong (o m : Nat) (h_m_pos : 0 < m)
       = cf_aux_full (n+1) m (o%m) 1 (o/m) 0 1 := by
     show (if m = 0 then _ else cf_aux_full (n+1) m (o%m) 1 ((o/m)*1+0) 0 ((o/m)*0+1)) = _
     rw [ite_eq_right h_m_pos.ne']
-    simp [Nat.mul_zero, Nat.mul_one]
+    simp
   rw [h_peel]
   -- Apply general lemma. v0 := o/m, K := 0, (o', m') := (m, o%m), n' := n+1.
   -- Need: m' = o%m > 0. Derive from ¬ Terminated at (n+1) → ¬ Terminated at 0 → o%m > 0.

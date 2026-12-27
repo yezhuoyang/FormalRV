@@ -401,7 +401,7 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       [st2m a β] := by
     intro a β
     rw [hKmid, branch_conj_apply]
-    simp only [Config.with_config, Config.with_quantum, State.config_records]
+    simp only
     show [_] = [_]
     rw [show (rec2 a β) = (rec2 a β) from rfl, hpar2 a β]
     rw [show encodeDensity E.V (Q2 a β) ⊗ₖ zeroState = encoded E (Q2 a β) from rfl,

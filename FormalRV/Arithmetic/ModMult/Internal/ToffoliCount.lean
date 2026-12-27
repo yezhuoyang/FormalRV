@@ -53,14 +53,14 @@ theorem tcount_cuccaro_maj_chain_inv (n q : Nat) :
   induction n generalizing q with
   | zero => rfl
   | succ k ih =>
-      simp [cuccaro_maj_chain_inv, tcount, ih, tcount_cuccaro_MAJ_inv]
+      simp [cuccaro_maj_chain_inv, tcount, ih]
       omega
 
 /-! ## §3. The four `14·bits` sub-blocks of the controlled modular addition. -/
 
 theorem tcount_sqir_conditionalAddConstGate (bits q N f : Nat) :
     tcount (sqir_conditionalAddConstGate bits q N f) = 14 * bits := by
-  simp [sqir_conditionalAddConstGate, tcount, tcount_sqir_prepareMaskedConstRead,
+  simp [sqir_conditionalAddConstGate, tcount,
         tcount_cuccaro_n_bit_adder_full]
 
 theorem tcount_sqir_conditionalSubConstGate (bits q N f : Nat) :
@@ -69,13 +69,13 @@ theorem tcount_sqir_conditionalSubConstGate (bits q N f : Nat) :
 
 theorem tcount_sqir_style_compareConst_candidate (bits q N f : Nat) :
     tcount (sqir_style_compareConst_candidate bits q N f) = 14 * bits := by
-  simp [sqir_style_compareConst_candidate, tcount, tcount_cuccaro_prepareConstRead,
+  simp [sqir_style_compareConst_candidate, tcount,
         tcount_cuccaro_maj_chain, tcount_cuccaro_maj_chain_inv]
   omega
 
 theorem tcount_sqir_controlledCompareConst (bits q c ci f : Nat) :
     tcount (sqir_controlledCompareConst bits q c ci f) = 14 * bits := by
-  simp [sqir_controlledCompareConst, tcount, tcount_sqir_prepareMaskedConstRead,
+  simp [sqir_controlledCompareConst, tcount,
         tcount_cuccaro_maj_chain, tcount_cuccaro_maj_chain_inv]
   omega
 

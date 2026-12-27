@@ -130,7 +130,7 @@ a N = 1`, contradicting `1 < N`. -/
 theorem coprime_mod_pos (a N : Nat) (hN : 1 < N) (h_cop : Nat.Coprime a N) :
     0 < a % N := by
   by_contra h_zero
-  push_neg at h_zero
+  push Not at h_zero
   have h_eq_zero : a % N = 0 := by omega
   have h_dvd : N ∣ a := Nat.dvd_of_mod_eq_zero h_eq_zero
   have h_gcd : Nat.gcd a N = N := Nat.gcd_eq_right h_dvd
@@ -302,7 +302,7 @@ theorem Shor_correct_with_our_family_at_canonical_dim
   -- multBits = log2(2*N) ≥ 1 from N ≥ 2.
   have h_multBits_pos : 0 < Nat.log2 (2 * N) := by
     by_contra h_neg
-    push_neg at h_neg
+    push Not at h_neg
     have h_lt_1 : Nat.log2 (2 * N) < 1 := by omega
     rw [Nat.log2_lt h_2N_ne] at h_lt_1
     omega

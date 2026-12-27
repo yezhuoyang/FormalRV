@@ -480,7 +480,7 @@ theorem reverse_register_swap_encodeDataZeroAnc_to_mult_state_init
     unfold adder_input_F
     rcases (show q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 from by omega)
       with h_mod | h_mod | h_mod <;> rw [h_mod] <;> simp
-  · push_neg at h_in_A
+  · push Not at h_in_A
     by_cases h_in_B : adder_n_qubits (bits + 1) ≤ q
                     ∧ q < adder_n_qubits (bits + 1) + multBits
     · -- Case C: q in B-side range.
@@ -505,7 +505,7 @@ theorem reverse_register_swap_encodeDataZeroAnc_to_mult_state_init
                     = q - adder_n_qubits (bits + 1) := by omega
       rw [h_exp_eq]
     · -- Case BD: q outside both swap ranges.
-      push_neg at h_in_B
+      push Not at h_in_B
       have h_outside : ∀ i, i < multBits →
           q ≠ 0 + i ∧ q ≠ adder_n_qubits (bits + 1) + (multBits - 1 - i) := by
         intro i hi
@@ -569,7 +569,7 @@ theorem reverse_register_swap_involution
     rw [reverse_register_swap_aux_at_B multBits 0 (adder_n_qubits (bits + 1))
           multBits _ q h_in_A h_disjoint (le_refl _)]
     simp only [Nat.zero_add]
-  · push_neg at h_in_A
+  · push Not at h_in_A
     by_cases h_in_B : adder_n_qubits (bits + 1) ≤ q
                     ∧ q < adder_n_qubits (bits + 1) + multBits
     · -- Case C: q in B-side range.
@@ -595,7 +595,7 @@ theorem reverse_register_swap_involution
                     = q := by omega
       rw [h_target]
     · -- Case BD: q outside both swap ranges.  Two applications of _at_other.
-      push_neg at h_in_B
+      push Not at h_in_B
       have h_outside : ∀ i, i < multBits →
           q ≠ 0 + i ∧ q ≠ adder_n_qubits (bits + 1) + (multBits - 1 - i) := by
         intro i hi

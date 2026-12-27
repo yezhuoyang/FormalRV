@@ -137,7 +137,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
     rw [Gate.applyNat_CCX]
     rw [Gate.applyNat_X]
     rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
-    simp only [Bool.and_false, Bool.false_and, Bool.false_xor, Bool.not_true]
+    simp only [Bool.and_false, Bool.false_xor, Bool.not_true]
     rw [FormalRV.Framework.update_idem]
     rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
     rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
@@ -174,7 +174,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
           b0Idx = false := by
       rw [Gate.applyNat_CCX, Gate.applyNat_X]
       rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
-      simp only [Bool.and_false, Bool.false_and, Bool.false_xor, Bool.not_true]
+      simp only [Bool.and_false, Bool.false_xor, Bool.not_true]
       rw [FormalRV.Framework.update_idem]
       rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
       rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
@@ -195,7 +195,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
           b1Idx = false := by
       rw [Gate.applyNat_CCX, Gate.applyNat_X]
       rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
-      simp only [Bool.and_false, Bool.false_and, Bool.false_xor, Bool.not_true]
+      simp only [Bool.and_false, Bool.false_xor, Bool.not_true]
       rw [FormalRV.Framework.update_idem]
       rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
       rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
@@ -212,7 +212,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
           flagIdx = false := by
       rw [Gate.applyNat_CCX, Gate.applyNat_X]
       rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
-      simp only [Bool.and_false, Bool.false_and, Bool.false_xor, Bool.not_true]
+      simp only [Bool.and_false, Bool.false_xor, Bool.not_true]
       rw [FormalRV.Framework.update_idem]
       rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
       rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
@@ -230,7 +230,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
     rw [Gate.applyNat_CCX]
     rw [FormalRV.Framework.update_eq]
     rw [h_MA_b0, h_MA_b1, h_MA_flag]
-    simp only [Bool.and_false, Bool.false_and, Bool.false_xor]
+    simp only [Bool.and_false, Bool.false_xor]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
@@ -262,7 +262,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
     rw [Gate.applyNat_CCX]
     rw [Gate.applyNat_X]
     rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
-    simp only [Bool.and_false, Bool.false_and, Bool.false_xor, Bool.not_true]
+    simp only [Bool.and_false, Bool.false_xor, Bool.not_true]
     rw [FormalRV.Framework.update_idem]
     rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
     rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
@@ -303,7 +303,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
     rw [FormalRV.Framework.update_eq] at h_at_q
     rw [h_at_q]
     exact h_q_val.symm
-  push_neg at hq_above
+  push Not at hq_above
   by_cases hq_2 : q = 2
   · subst hq_2
     have h_2_ne_b0 : (2 : Nat) ≠ b0Idx := by omega
@@ -326,7 +326,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
     rw [Gate.applyNat_CCX]
     rw [Gate.applyNat_X]
     rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
-    simp only [Bool.and_false, Bool.false_and, Bool.false_xor, Bool.not_true]
+    simp only [Bool.and_false, Bool.false_xor, Bool.not_true]
     rw [FormalRV.Framework.update_idem]
     rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
     rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
@@ -364,7 +364,7 @@ theorem toyWindow2Case1Gate_state_eq_FT_noop
     rw [Gate.applyNat_CCX]
     rw [Gate.applyNat_X]
     rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
-    simp only [Bool.and_false, Bool.false_and, Bool.false_xor, Bool.not_true]
+    simp only [Bool.and_false, Bool.false_xor, Bool.not_true]
     rw [FormalRV.Framework.update_idem]
     rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
     rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]

@@ -331,11 +331,11 @@ theorem sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun
   · by_cases hq_ws : 2 ≤ q ∧ q < 2 + 2 * bits + 1
     · exact sqir_style_compareConst_candidate_workspace_restored_at_general bits 2 N 1
         _ hflag_out q hq_ws.1 hq_ws.2
-    · push_neg at hq_ws
+    · push Not at hq_ws
       have h_q_outside : q < 2 ∨ 2 + 2 * bits + 1 ≤ q := by
         by_cases h : q < 2
         · left; exact h
-        · push_neg at h; right; exact hq_ws h
+        · push Not at h; right; exact hq_ws h
       exact sqir_style_compareConst_candidate_frame_outside bits 2 N 1
         _ q hq_flag h_q_outside
 

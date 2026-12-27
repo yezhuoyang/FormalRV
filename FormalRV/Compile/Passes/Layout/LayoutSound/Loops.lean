@@ -92,7 +92,7 @@ theorem holds_insert (env : Env) (src : FormalRV.QParamPPM.CReg → Nat → Bool
         Holds env src tgt H (X ++ (L ++ recs))
   | [], H, h, hL => holds_append_intro env src tgt recs L H
       (holds_weaken env src tgt L _ _ (fun _ _ hf ↦ hf.elim) hL)
-      (holds_weaken env src tgt recs _ _ (fun r i hri ↦ Or.inl hri) h)
+      (holds_weaken env src tgt recs _ _ (fun _r _i hri ↦ Or.inl hri) h)
   | _ :: X, _, ⟨h1, h2⟩, hL => ⟨h1, holds_insert env src tgt L recs X _ h2 hL⟩
 
 theorem hides_reg {env : Env} {e : Entry} {r : FormalRV.QParamPPM.CReg} {i : Nat}

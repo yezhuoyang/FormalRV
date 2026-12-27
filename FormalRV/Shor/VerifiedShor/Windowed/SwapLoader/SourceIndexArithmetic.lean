@@ -345,7 +345,7 @@ theorem encodeDataZeroAnc_above
     have h_eq : q = bits + (q - bits) := by omega
     rw [h_eq]
     exact encodeDataZeroAnc_anc hx h_offset
-  · push_neg at h
+  · push Not at h
     exact encodeDataZeroAnc_oob hanc_pos h
 
 /-- **Data-clearing at b0 source positions.** For any window

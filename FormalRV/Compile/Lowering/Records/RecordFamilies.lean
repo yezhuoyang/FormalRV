@@ -87,7 +87,7 @@ theorem readOne_sound (env : Environment) (reg : CReg) (index : IdxExpr)
   | scalar entry =>
       cases found : SymbolicRecordLookup.resolve reg index [entry] with
       | error message =>
-          simp [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] at accepted
+          simp [readOne, found, Except.bind, Bind.bind] at accepted
       | ok selected =>
           have same : selected.map (fun band ↦ band.at env) = result := by
             simpa [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] using! accepted
@@ -103,7 +103,7 @@ theorem readOne_sound (env : Environment) (reg : CReg) (index : IdxExpr)
       cases found : SymbolicLoopRecords.resolve (family.context env) family.sites family.entry
           reg (env.eval index) with
       | error message =>
-          simp [readOne, found, Except.bind, Bind.bind, Except.pure, Pure.pure] at accepted
+          simp [readOne, found, Except.bind, Bind.bind] at accepted
       | ok selected =>
           have same : selected.map (fun pair ↦
               (env.eval family.base + pair.1, env.eval family.base + pair.2)) = result := by
@@ -128,7 +128,7 @@ theorem resolve_sound (env : Environment) (reg : CReg) (index : IdxExpr)
   | cons item rest ih =>
       cases found : readOne env reg index item.1 with
       | error message =>
-          simp [resolve, found, Except.bind, Bind.bind, Except.pure, Pure.pure] at accepted
+          simp [resolve, found, Except.bind, Bind.bind] at accepted
       | ok selected =>
           change (RecordLedger.apply (item.2 ++ history rest) caller).lookup _ _ = _
           rw [RecordLedger.apply_append,

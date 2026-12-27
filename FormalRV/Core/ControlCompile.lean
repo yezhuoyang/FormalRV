@@ -371,8 +371,8 @@ theorem support_control_subset {dim : Nat} (c : Nat) :
       have hw' : w ∈ (CCX c m n : BaseUCom dim).support := hw
       rcases mem_support_CCX c m n w hw' with h | h | h
       · exact Or.inl h
-      · exact Or.inr (by simp [BaseUCom.CNOT, UCom.support, h])
-      · exact Or.inr (by simp [BaseUCom.CNOT, UCom.support, h])
+      · exact Or.inr (by simp [UCom.support, h])
+      · exact Or.inr (by simp [UCom.support, h])
   | app3 u _ _ _ => intro w hw; cases u
 
 /-- **The compiled term's leaf footprint** is inside `c ::` the input's — and a compiled

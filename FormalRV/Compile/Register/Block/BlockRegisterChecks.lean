@@ -26,7 +26,7 @@ theorem repeated_checks (c : BlockEncoding.Certificate P L) (count : Nat) :
   | succ count ih =>
     simp only [BlockEncoding.repeated, BlockEncoding.pair, ih, List.ofFn_succ,
       List.flatten_cons, List.map_flatten, List.map_ofFn, List.map_map,
-      BlockEncoding.onPort, Fin.cases_zero, Fin.cases_succ, Function.comp_def]
+      BlockEncoding.onPort, Function.comp_def]
     rfl
 
 theorem flat_checks {n k : Nat}

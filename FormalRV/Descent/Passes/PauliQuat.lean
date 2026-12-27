@@ -123,29 +123,29 @@ theorem E3E3 : X.E3 * X.E3 = -1 := by
 
 theorem E1E2 : X.E1 * X.E2 = X.E3 := by
   simp only [E1, E2, E3, Y, smul_mul_smul_comm, X.anti, smul_smul]
-  ext i j; simp [Complex.ext_iff]
+  ext i j; simp
 
 theorem E2E1 : X.E2 * X.E1 = -X.E3 := by
   simp only [E1, E2, E3, Y, smul_mul_smul_comm, smul_smul]
-  rw [← neg_smul]; congr 1; simp [Complex.ext_iff]
+  rw [← neg_smul]; congr 1; simp
 
 theorem E2E3 : X.E2 * X.E3 = X.E1 := by
-  simp only [E1, E2, E3, Y, smul_mul_smul_comm, smul_smul, Matrix.mul_smul, ← Matrix.mul_assoc,
+  simp only [E1, E2, E3, Y, smul_mul_smul_comm, smul_smul, ← Matrix.mul_assoc,
     X.QQ, Matrix.one_mul]
-  congr 1; simp [Complex.ext_iff]
+  congr 1; simp
 
 theorem E3E2 : X.E3 * X.E2 = -X.E1 := by
-  simp only [E1, E2, E3, Y, smul_mul_smul_comm, smul_smul, Matrix.smul_mul, X.QPQ]
-  simp only [smul_neg, ← neg_smul]; congr 1; simp [Complex.ext_iff]
+  simp only [E1, E2, E3, Y, smul_mul_smul_comm, smul_smul, X.QPQ]
+  simp only [smul_neg, ← neg_smul]; congr 1; simp
 
 theorem E3E1 : X.E3 * X.E1 = X.E2 := by
   simp only [E1, E2, E3, Y, smul_mul_smul_comm, smul_smul, Matrix.mul_assoc, X.PP,
     Matrix.mul_one]
-  congr 1; simp [Complex.ext_iff]
+  congr 1; simp
 
 theorem E1E3 : X.E1 * X.E3 = -X.E2 := by
   simp only [E1, E2, E3, Y, smul_mul_smul_comm, smul_smul, ← Matrix.mul_assoc, X.PQP]
-  simp only [smul_neg, ← neg_smul]; congr 1; simp [Complex.ext_iff]
+  simp only [smul_neg, ← neg_smul]; congr 1; simp
 
 theorem P_Q : X.P * X.Q = Complex.I • X.Y := by
   simp only [Y, smul_smul, X.anti]; ext i j; simp [Complex.I_mul_I]
@@ -172,7 +172,7 @@ noncomputable def qm (u : Quat) : Square dim :=
 /-- **Matrices multiply as quaternions.** -/
 theorem qm_mul (u v : Quat) : X.qm u * X.qm v = X.qm (Quat.mul u v) := by
   simp only [qm, Quat.mul, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
-    Matrix.one_mul, Matrix.mul_one, smul_smul, X.E1E1, X.E2E2, X.E3E3, X.E1E2, X.E2E1, X.E2E3,
+    Matrix.one_mul, Matrix.mul_one, X.E1E1, X.E2E2, X.E3E3, X.E1E2, X.E2E1, X.E2E3,
     X.E3E2, X.E3E1, X.E1E3]
   push_cast
   module
@@ -254,7 +254,7 @@ theorem obs_sq {O : Square dim} (h : Obs O) : (1 - O * O).PosSemidef := by
   rw [hp] at b
   have e : 1 - O * O = ((1 / 2 : ℝ) : ℂ) • ((1 - O) * (1 + O) * (1 - O) + (1 + O) * (1 - O) * (1 + O)) := by
     simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul, Matrix.one_mul,
-      Matrix.mul_one, ← Matrix.mul_assoc]
+      Matrix.mul_one]
     push_cast
     module
   rw [e]
@@ -297,12 +297,12 @@ theorem cross_psd (hKh : Kᴴ = K) {r : ℝ} (hKK : K * K = (r : ℂ) • 1) (hO
       (s : ℂ) • (Complex.I • (K * O') - Complex.I • (O' * K)) =
       ((1 / t : ℝ) : ℂ) • (((t : ℂ) • K - ((s : ℂ) * Complex.I) • O') *
         ((t : ℂ) • K + ((s : ℂ) * Complex.I) • O') + (1 - O' * O')) := by
-    simp only [Matrix.add_mul, Matrix.sub_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
+    simp only [Matrix.sub_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, hKK, smul_add, smul_sub]
     have hs2 : (s : ℂ) * s = 1 := by rcases hs with rfl | rfl <;> norm_num
     have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
     push_cast
-    match_scalars <;> field_simp <;> linear_combination (s : ℂ) ^ 2 * Complex.I_sq - hs2
+    match_scalars <;> field_simp; linear_combination (s : ℂ) ^ 2 * Complex.I_sq - hs2
   rw [e]
   exact psd_smul (hZ.add (obs_sq hO')) (by positivity)
 
@@ -375,7 +375,7 @@ theorem conj_bound (X : Pair dim) {u v : Quat} (hu : Quat.normSq u = 1)
       ((w.a ^ 2 - 1 : ℝ) : ℂ) • O' + (w.a : ℂ) • B + K * O' * K := by
     rw [hWh, hWK]
     simp only [B, Matrix.add_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-      Matrix.one_mul, Matrix.mul_one, smul_sub, ← Matrix.mul_assoc]
+      Matrix.one_mul, Matrix.mul_one, smul_sub]
     push_cast
     match_scalars <;> first | ring1 | linear_combination Complex.I_sq |
       linear_combination (-1 : ℂ) * Complex.I_sq

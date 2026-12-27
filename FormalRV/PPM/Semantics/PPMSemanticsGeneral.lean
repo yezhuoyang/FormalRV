@@ -114,12 +114,12 @@ theorem apply_PPM_outcome_independent_ops (s : StabilizerState) (P : PauliString
     (apply_PPM_pos s P).map (·.ops) = (apply_PPM_neg s P).map (·.ops) := by
   unfold apply_PPM_pos apply_PPM_neg
   cases hf : find_anticommuting s P with
-  | none => simp only [hf]
+  | none => simp only
   | some i =>
       cases hg : s[i]? with
-      | none => simp only [hf, hg]
+      | none => simp only [hg]
       | some g_anti =>
-          simp only [hf, hg]
+          simp only [hg]
           rw [List.map_map, List.map_map]
           apply List.map_congr_left
           rintro ⟨g, j⟩ _

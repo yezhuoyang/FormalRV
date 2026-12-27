@@ -162,7 +162,7 @@ theorem mod_add_state_eq_when_control_false_on_Case3Input
   · rw [mod_add_above_layout_noop_on_F bits N c acc flagIdx q
         hbits hN_pos hN hN2 hc hacc h_flag_lo hq_above hq_flag]
     exact (cuccaro_input_F_above_eq_false 2 bits acc q hq_above hacc_lt).symm
-  push_neg at hq_above
+  push Not at hq_above
   by_cases hq_2 : q = 2
   · subst hq_2
     conv_lhs => rw [← h_F_self]

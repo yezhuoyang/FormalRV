@@ -907,7 +907,7 @@ theorem foldl_stepSched_serial (bound w : Nat) (hw : w < bound) :
         ih (stepSched st (b, s)) (fun op hop => hall op (List.mem_cons_of_mem _ hop)) hinv1
       refine ⟨hinv2, ?_⟩
       rw [List.foldl_cons, hstep2, hstep, List.countP_cons]
-      cases b <;> simp <;> omega
+      cases b <;> simp; omega
 
 /-- **E1's second clause, proved.** If every operation touches a common wire, the ASAP
     schedule is fully serial: one Toffoli per layer, `Toffoli-count` layers. No two gates ever

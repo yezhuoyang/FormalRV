@@ -130,7 +130,7 @@ theorem gw_hS : ∀ d x, gwS WD TO TVa (d+1) x
     intro m; rw [pow_succ]; ring
   have hR : ∀ m : Nat, TO + v + (2*m+1) * 2^i = TO + (v + 2^i) + m * 2^(i+1) := by
     intro m; rw [pow_succ]; ring
-  simp only [gwS, gwKidL, gwKidR, cost_add_eq, Cost.mk.injEq]
+  simp only [gwS, cost_add_eq, Cost.mk.injEq]
   -- the four zero keys collapse to `True`, which `rfl` does not inhabit.
   refine ⟨trivial, trivial, ?_, trivial, trivial⟩
   rw [hpow, hsplit]
@@ -512,7 +512,7 @@ theorem ulGrayRead_cost (hG : gwHas G) (hR : grHas G) (TVa : Nat → Nat)
 theorem gwS_root (TVa : Nat → Nat) (Wv : Nat) :
     (gwS WD TO TVa Wv (0, 0, 0)).cliff
       = ∑ v ∈ Finset.range (2^Wv), popcN (TVa (TO + v)) WD := by
-  simp only [gwS]
+  simp only
   exact Finset.sum_congr rfl (fun j _ => by congr 2; omega)
 
 /-- §6.3 the block's own Σ as a value — `v_wc_gen` under `evalF_sum_nat`.

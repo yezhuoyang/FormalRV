@@ -271,8 +271,8 @@ theorem surgeryBlock_runs (M : Device) (L : Layout) (dE : IdxExpr) (env : String
       set G := evalRegion env (L.corridor ws) with hG
       set ps := ws.map (fun e => e.eval env) with hps
       have g1 : canRequest M ⟨live, none, false, cyc⟩ G = true := by
-        simp only [canRequest, Option.isNone_none, Bool.true_and, Bool.and_eq_true,
-                   decide_eq_true_eq, hc, true_and]
+        simp only [canRequest, Option.isNone_none, Bool.true_and,
+                   decide_eq_true_eq, hc]
         exact hf
       have hr' : ∀ x ∈ ps, (match live[x]? with
                             | none => false
@@ -310,8 +310,8 @@ theorem surgeryBlockCond_runs (M : Device) (L : Layout) (dE : IdxExpr) (env : St
       set G := evalRegion env (L.corridor (LTarget.patches tT ++ LTarget.patches tE)) with hG
       set ps := (LTarget.patches tT ++ LTarget.patches tE).map (fun e => e.eval env) with hps
       have g1 : canRequest M ⟨live, none, false, cyc⟩ G = true := by
-        simp only [canRequest, Option.isNone_none, Bool.true_and, Bool.and_eq_true,
-                   decide_eq_true_eq, hc, true_and]
+        simp only [canRequest, Option.isNone_none, Bool.true_and,
+                   decide_eq_true_eq, hc]
         exact hf
       have hr' : ∀ x ∈ ps, (match live[x]? with
                             | none => false

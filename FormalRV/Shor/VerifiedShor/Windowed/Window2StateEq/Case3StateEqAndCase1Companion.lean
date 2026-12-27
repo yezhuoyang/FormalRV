@@ -105,7 +105,7 @@ theorem toyWindow2Case3Gate_state_eq
           h_b0_hi h_b1_hi h_b0_ne_b1 h_b0_ne_flag h_b1_ne_flag
           hq_above hq_b0 hq_b1 hq_flag]
     exact (cuccaro_input_F_above_eq_false 2 bits acc' q hq_above hacc'_lt).symm
-  push_neg at hq_above
+  push Not at hq_above
   -- Now q < 2 + 2*bits + 1.
   -- Case q = 2 (carry-in).
   by_cases hq_2 : q = 2

@@ -159,7 +159,7 @@ theorem lt_value (a b : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbo
 theorem eq_value (a b : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     (eqIndex a b).eval env arrays = if a.eval env arrays = b.eval env arrays then 1 else 0 := by
   simp only [eqIndex, nexpr_eval, lt_value]
-  split <;> split <;> split <;> simp_all <;> omega
+  split <;> split <;> split <;> simp_all; omega
 
 def modSymbolic (c : Certificate v lo hi a) (b : IdxExpr) (free : absent v b = true) :
     Certificate v lo hi (.mod a b) :=

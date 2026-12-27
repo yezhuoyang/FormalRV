@@ -63,7 +63,7 @@ theorem scope_checked (cfg : Config) (env : Environment) (source : SourceFile)
   unfold DynamicFileScope.check
   rw [generated_header cfg source env width result input body size indexed]
   simp only [Result.file, emitted_bands, physical, records, syndrome, List.nil_append,
-    classical_capacity, bases, dataChecked, physicalChecked, recordsChecked, syndromeChecked,
+    classical_capacity, dataChecked, physicalChecked, recordsChecked, syndromeChecked,
     logicalChecked, Bool.true_and]
 
 structure FileReceipt (cfg : Config) (env : Environment) (source : SourceFile)

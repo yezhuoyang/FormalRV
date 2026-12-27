@@ -62,9 +62,9 @@ theorem kindFn_all_z (P : PauliProduct) (hz : ∀ f ∈ P, f.kind = .z) (i : Nat
     have hf := hz f List.mem_cons_self
     have ht : ∀ g ∈ P, g.kind = .z := fun g hg ↦ hz g (List.mem_cons_of_mem f hg)
     by_cases hfi : f.qubit = i
-    · simp [kindFn, List.find?_cons, hfi, hf, pkindToBQ]
+    · simp [kindFn, hfi, hf, pkindToBQ]
     · have htail : kindFn (f :: P) i = kindFn P i := by
-        simp [kindFn, List.find?_cons, hfi]
+        simp [kindFn, hfi]
       rw [htail, ih ht]
       simp [hfi]
 
@@ -132,9 +132,9 @@ theorem ccz_symbolic_denote (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Na
       phaseC (-(Real.pi / 8)) •
         cczMat dim (off + a.eval env aenv) (off + b.eval env aenv)
           (off + c.eval env aenv) := by
-  simp only [cczRotsSym, List.map_cons, List.map_nil, RotN.denoteSeq,
+  simp only [cczRotsSym, List.map_cons, RotN.denoteSeq,
     Matrix.one_mul, RotSym.eval, List.map, PReg.offset, nexpr_eval,
-    List.mergeSort_singleton, List.mergeSort_nil, RotN.denote, RotN.theta, RAngleN.val]
+    List.mergeSort_singleton, RotN.denote, RotN.theta, RAngleN.val]
   simp only [Bool.false_eq_true, ite_false, ite_true, axisMat_zpair_sort, axisMat_ztriple_sort]
   rw [axisMat_single_z_diag dim _ ha, axisMat_single_z_diag dim _ hb,
     axisMat_single_z_diag dim _ hc, axisMat_zz_unordered dim _ _ ha hb (by omega),
@@ -175,9 +175,9 @@ theorem cp_symbolic_denote (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat
       phaseC (Real.pi / 2 ^ (k.eval env aenv + 2)) •
         Dictionary.cphaseLSB dim (off + a.eval env aenv) (off + b.eval env aenv)
           (-(Real.pi / 2 ^ (k.eval env aenv))) := by
-  simp only [cpRungSym, List.map_cons, List.map_nil, RotN.denoteSeq,
+  simp only [cpRungSym, List.map_cons, RotN.denoteSeq,
     Matrix.one_mul, RotSym.eval, List.map, PReg.offset, nexpr_eval,
-    List.mergeSort_singleton, List.mergeSort_nil, RotN.denote, RotN.theta, RAngleN.val,
+    List.mergeSort_singleton, RotN.denote, RotN.theta, RAngleN.val,
     Bool.false_eq_true, ite_false, ite_true, axisMat_zpair_sort]
   rw [axisMat_single_z_diag dim _ ha, axisMat_single_z_diag dim _ hb,
     axisMat_zz_unordered dim _ _ ha hb (by omega)]

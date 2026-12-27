@@ -345,7 +345,7 @@ theorem toyWindow2Case1Gate_state_eq_TT_noop
     rw [h_at_q]
     -- Goal: false = cuccaro_input_F 2 false 0 acc q
     exact h_q_val.symm
-  push_neg at hq_above
+  push Not at hq_above
   -- Case q = 2 (carry-in).
   by_cases hq_2 : q = 2
   · subst hq_2

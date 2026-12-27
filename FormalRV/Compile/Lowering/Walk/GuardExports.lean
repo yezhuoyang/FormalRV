@@ -31,7 +31,7 @@ theorem port_represents (valid : SymbolicPorts.Represents env family entry write
 theorem port_empty (entry : SymbolicPorts.Export) :
     SymbolicPorts.Represents env family (port entry) [] := by
   cases entry <;> simp [port, SymbolicPorts.Represents]
-  case barrier source => cases source <;> simp [SymbolicPorts.Represents]
+  case barrier source => cases source <;> simp
 
 /-- Weaken a precise export prefix on a branch that actually ran the guarded body. -/
 theorem ports_taken (tracked : SymbolicPorts.Tracks env family (newer ++ older) ports) :
@@ -52,8 +52,7 @@ theorem ports_taken (tracked : SymbolicPorts.Tracks env family (newer ++ older) 
       exact port_represents (valid original (List.mem_of_mem_take originalMember))
     · exact valid item (List.mem_of_mem_drop member)
   · have histories : SymbolicPorts.history changed = SymbolicPorts.history actual := by
-      simp only [changed, SymbolicPorts.history, List.flatMap_append, List.flatMap_map,
-        Function.comp_def]
+      simp only [changed, SymbolicPorts.history, List.flatMap_append, List.flatMap_map]
       rw [← List.flatMap_append]
       simp [front, tail]
     rw [histories]

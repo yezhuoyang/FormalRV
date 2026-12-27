@@ -280,7 +280,7 @@ theorem old_magic_aliases_data (R A T : Nat) :
 any positive register sizes it is not patch `0`. -/
 theorem indexed_magic_is_not_zero (R N A T : Nat) (hR : 0 < R) :
     (mw 0).eval (envI R N A T) ≠ 0 := by
-  simp [mw, mBase, Rreg, Nreg, nexpr_eval, envI]
+  simp [mw, mBase, Rreg, nexpr_eval, envI]
   omega
 
 /-! ## §5. The cost shape is unchanged.

@@ -176,8 +176,8 @@ def elabQecResourceDef : CommandElab := fun stx => do
         Lean.addAndCompile (.defnDecl {
           name        := (← getCurrNamespace) ++ nm.getId
           levelParams := []
-          type        := Lean.mkApp (mkConst ``List [levelZero])
-                           (mkApp2 (mkConst ``Prod [levelZero, levelZero])
+          type        := Lean.mkApp (mkConst ``List [Level.zero])
+                           (mkApp2 (mkConst ``Prod [Level.zero, Level.zero])
                              (mkConst ``String) (mkConst ``Nat))
           value       := val
           hints       := .abbrev

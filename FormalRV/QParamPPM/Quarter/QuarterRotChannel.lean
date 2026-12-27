@@ -165,7 +165,7 @@ theorem quarterRot_born_weights :
   ∧ ‖(I/2 : ℂ)‖ = 1/2
   ∧ ‖(-(I/2) : ℂ)‖ = 1/2
   ∧ (1/2 : ℝ)^2 + (1/2 : ℝ)^2 + (1/2 : ℝ)^2 + (1/2 : ℝ)^2 = 1 := by
-  refine ⟨?_, ?_, ?_, by norm_num⟩ <;> simp [norm_div] <;> norm_num
+  refine ⟨?_, ?_, ?_, by norm_num⟩ <;> simp <;> norm_num
 
 /-- **AND THE CORRECTION IS LOAD-BEARING.**  Without it the `m₀ = 0, m₁ = 1` branch does NOT
 land on `S|ψ⟩ ⊗ |−⟩` — `Zhigh` is what moves it there.  Compare with `quarterRot_01`: the two

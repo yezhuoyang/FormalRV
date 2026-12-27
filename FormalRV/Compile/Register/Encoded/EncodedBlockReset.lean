@@ -98,6 +98,7 @@ theorem encode_reindex (E : Matrix P L ℂ) (physical : P' ≃ P) (logical : L' 
 noncomputable def resetAlong (partition : P' ≃ P × Q) (ψ : Q → ℂ) (ρ : Matrix P' P' ℂ) :=
   (deliver ψ (ρ.submatrix partition.symm partition.symm)).submatrix partition partition
 
+omit [Fintype P'] [DecidableEq P'] [DecidableEq L'] in
 theorem reset_transport (E : Matrix P S ℂ) (F : Matrix Q L ℂ)
     (hF : F.conjTranspose * F = 1) (ψ : L → ℂ)
     (physical : P' ≃ P × Q) (logical : L' ≃ S × L) (ρ : Matrix L' L' ℂ) :

@@ -114,7 +114,7 @@ theorem Renamed.bind {a b : String} {c1 c2 : Ctx} (h : Renamed a b c1 c2) (v : S
     have hsb : s ≠ b := fun hc => hs (by simp [hc])
     rw [lookupVar_withVar, lookupVar_withVar]
     by_cases hv : v = a
-    · simp only [hv, ite_eq_left rfl]
+    · simp only [hv]
       rw [ite_eq_right (fun hc => hsb hc.symm), ite_eq_right (fun hc => hsa hc.symm)]
       exact h.off.vars s hs
     · simp only [ite_eq_right hv]
@@ -145,11 +145,11 @@ theorem evalF_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) 
       cases fuel <;>
         · simp only [SExpr.rename, SExpr.evalF]
           by_cases hs : s = a
-          · simp only [hs, ite_eq_left rfl]
+          · simp only [hs]
             exact h.hit
           · simp only [ite_eq_right hs]
             refine h.off.vars s ?_
-            simp only [List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, not_or]
+            simp only [List.mem_cons, List.not_mem_nil, or_false, not_or]
             exact ⟨hs, fun hc => hb hc.symm⟩
   | lit n => intro _ fuel _ _ _; cases fuel <;> simp only [SExpr.rename, SExpr.evalF]
   | pi => intro _ fuel _ _ _; cases fuel <;> simp only [SExpr.rename, SExpr.evalF]
@@ -176,7 +176,7 @@ theorem evalF_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) 
       simp only [SExpr.varsOf, List.mem_append, not_or] at hb
       cases fuel <;>
         simp only [SExpr.rename, SExpr.evalF, ihlo hb.1.1 _ c1 c2 h, ihhi hb.1.2 _ c1 c2 h,
-          ihst hb.2 _ c1 c2 h, h.off.rbase, h.off.regs]
+          ihst hb.2 _ c1 c2 h, h.off.regs]
   | iteCmp op l r x y ihl ihr ihx ihy =>
       intro hb fuel c1 c2 h
       simp only [SExpr.varsOf, List.mem_append, not_or] at hb
@@ -693,10 +693,10 @@ theorem specTriple_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
               have hkw : post.ket = Ket.w w := asWriter_spec hw
               have hwv : b ∉ Writer.varsOf w := by
                 rw [hkw] at hketV; simpa [Ket.varsOf] using! hketV
-              simp only [hw, Option.map_some]
+              simp only [Option.map_some]
               exact satisfiesWriter_rename de a b hde dim w hwv fuel d1 d2 hd _
           | none =>
-              simp only [hw, Option.map_none]
+              simp only [Option.map_none]
               exact satisfiesKetStab_rename de a b hde dim post.ket hketV fuel d1 d2 hd _
 
 end RenameCongr

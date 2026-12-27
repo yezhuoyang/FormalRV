@@ -227,6 +227,7 @@ theorem Atom.correct (code : CodeBlock) (decls : List (String × String × Nat))
 #verify_clean ordinary_lift
 #verify_clean Atom.correct
 
+omit [Fintype d] [DecidableEq d] in
 private theorem collect_map
     (f : Instrument.Step (Memory d)) (g : TargetExecution.Step (Matrix d d ℂ))
     (before after : TargetExecution.State (Matrix d d ℂ) → Instrument.State (Memory d))

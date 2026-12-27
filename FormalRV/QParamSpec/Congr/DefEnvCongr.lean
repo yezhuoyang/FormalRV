@@ -645,27 +645,26 @@ theorem specTriple_defEnv_congr (de1 de2 : DefEnv) (S : List String)
   refine underBinders_defEnv_congr de1 de2 S hag hcl fuel bl.binders (memL hbl) _ _ ?_ c
   intro d
   cases hpre : bl.assumes with
-  | none => simp only [hpre]
+  | none => simp only
   | some pre =>
       cases hpost : bl.ensures with
-      | none => simp only [hpre, hpost]
+      | none => simp only
       | some post =>
           have hpreV : ∀ x ∈ Assertion.appsOf pre, x ∈ S := by
             intro x hx; exact memL (memR hbl) x (by simpa [hpre] using! hx)
           have hpostV : ∀ x ∈ Assertion.appsOf post, x ∈ S := by
             intro x hx; exact memR (memR hbl) x (by simpa [hpost] using! hx)
           have hketV : ∀ x ∈ Ket.appsOf post.ket, x ∈ S := hpostV
-          simp only [hpre, hpost,
-            assertion_toVec_defEnv_congr de1 de2 S hag hcl fuel d dim pre hpreV]
+          simp only [assertion_toVec_defEnv_congr de1 de2 S hag hcl fuel d dim pre hpreV]
           cases hw : Assertion.asWriter post with
           | some w =>
               have hkw : post.ket = Ket.w w := asWriter_spec hw
               have hwv : ∀ x ∈ Writer.appsOf w, x ∈ S := by
                 rw [hkw] at hketV; simpa [Ket.appsOf] using! hketV
-              simp only [hw]
+              simp only
               exact satisfiesWriter_defEnv_congr de1 de2 S hag hcl fuel dim w hwv d _
           | none =>
-              simp only [hw]
+              simp only
               exact satisfiesKetStab_defEnv_congr de1 de2 S hag hcl fuel dim post.ket hketV d _
 
 end DefCongr

@@ -246,7 +246,7 @@ partial def slotExprsB (bs : List (String × GExpr)) : Circ → List (List (Stri
   | .cifPar v n c _ b => ((v, n) :: bs, c) :: slotExprsB bs b
   | .ctrl _ b | .embed _ b => slotExprsB bs b
   | .ite _ a b | .seq a b => slotExprsB bs a ++ slotExprsB bs b
-  | .forRange v lo hi b | .forRangeH v lo hi b => slotExprsB ((v, hi) :: bs) b
+  | .forRange v _lo hi b | .forRangeH v _lo hi b => slotExprsB ((v, hi) :: bs) b
   | .forRangeDown v hi b => slotExprsB ((v, hi) :: bs) b
   | _ => []
 

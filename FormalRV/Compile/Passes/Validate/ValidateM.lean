@@ -58,7 +58,7 @@ theorem goodFormals_of {fams : List String} {fs : List Formal} {params : List St
   have hd : (fs.drop (params.length + 5)).length = 2 + fams.tail.length := by
     simp only [List.length_drop]; omega
   cases hdd : fs.drop (params.length + 5) with
-  | nil => rw [hdd] at hd; simp only [List.length_nil, List.length_cons] at hd; omega
+  | nil => rw [hdd] at hd; simp only [List.length_nil] at hd; omega
   | cons f₁ t =>
     cases t with
     | nil => rw [hdd] at hd; simp only [List.length_nil, List.length_cons] at hd; omega

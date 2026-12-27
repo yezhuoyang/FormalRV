@@ -164,7 +164,7 @@ theorem bitOf_setB (i : Fin (2 ^ n)) (w v : Fin n) (c : Fin 2) :
   rw [Equiv.apply_symm_apply]
   by_cases h : v = w
   · subst h; simp
-  · simp [Function.update_of_ne h, h]
+  · simp [h]
 
 /-- The routing pair's link phase: `CZ|++>` on `P Q`, CNOT-linked from `u v`. -/
 def pr (P Q u v : Bool) : ℂ := if (xor P u) && (xor Q v) then -1 else 1
@@ -215,7 +215,7 @@ theorem pair_x {p q u v : Fin n} (hpq : p ≠ q) (hup : u ≠ p) (huq : u ≠ q)
   funext i
   simp only [hgp, hgq, bitOf_setB, ite_true, ite_eq_right hpq, ite_eq_right (Ne.symm hpq), ite_eq_right hup,
     ite_eq_right huq, ite_eq_right hvp, ite_eq_right hvq, show decide ((0 : Fin 2) = 1) = false from rfl,
-    show decide ((1 : Fin 2) = 1) = true from rfl, decide_true, decide_false]
+    decide_true]
   have h := pr_x x1 x2 (bitOf i u) (bitOf i v)
   simp only [sgn] at h ⊢
   linear_combination g i * h
@@ -655,7 +655,7 @@ theorem pair_prep {p q u v : Fin n} (hpq : p ≠ q) (hup : u ≠ p) (huq : u ≠
       wireOp_mul_same, h_proj0, wireOp_smul, Matrix.smul_mul]
   unfold pairPrepW
   rw [hq0, hp0]
-  simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul]
+  simp only [Matrix.mul_smul, smul_smul]
   rw [wireOp_comm_mul p (offWire_wireOp (Ne.symm hpq) hMatrix),
     ← Matrix.mul_assoc (cxW p q) (wireOp n q hMatrix),
     ← Matrix.mul_assoc (wireOp n q hMatrix) (cxW p q * wireOp n q hMatrix), hzConj_cxW hpq,
@@ -670,8 +670,8 @@ theorem pair_prep {p q u v : Fin n} (hpq : p ≠ q) (hup : u ≠ p) (huq : u ≠
   rw [hcc]
   congr 2
   funext i
-  simp only [bitOf_setB, ite_eq_left rfl, ite_eq_right hpq, ite_eq_right (Ne.symm hpq), ite_eq_right hup, ite_eq_right huq,
-    ite_eq_right hvp, ite_eq_right hvq, decide_bitF]
+  simp only [bitOf_setB, ite_eq_right hpq, ite_eq_right (Ne.symm hpq), ite_eq_right huq,
+    decide_bitF]
   cases bitOf i p <;> cases bitOf i q <;> cases bitOf i u <;> cases bitOf i v <;> rfl
 
 /-- **A diagonal that does not read a wire commutes with every operator on it.** -/
@@ -787,7 +787,7 @@ theorem frames_eq {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c
     refine diag3_congr fun P Q R ↦ ?_ <;>
     cases P <;> cases Q <;> cases R <;>
     simp only [Bool.true_and, Bool.false_and, sgn_false', show sgn true = -1 from rfl, one_mul,
-      mul_one, Bool.xor_false, Bool.false_xor, Bool.xor_true, Bool.true_xor, sgn_not] <;> ring
+      mul_one, Bool.xor_false, Bool.xor_true, sgn_not] <;> ring
 
 /-- **One branch of the template, in its own order**: `auto_branch` with each pair's frames right
 after its readings and the doubly guarded frames last, as the channel applies them. -/

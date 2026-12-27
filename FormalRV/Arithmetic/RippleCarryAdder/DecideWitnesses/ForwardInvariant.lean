@@ -85,7 +85,7 @@ theorem Gidney.post_last_bit_invariant_holds (n a b : Nat)
   have h_ci : f_prev (carry_idx (m + 1)) = false := by
     rw [(h_prop (m + 1) hkn).1]
     have : ¬ (m + 1 < m + 1) := by omega
-    simp [this]
+    simp
   have h_ri : f_prev (read_idx (m + 1))
               = xor (a.testBit (m + 1)) (Adder.carry false (m + 1) a.testBit b.testBit) := by
     rw [(h_prop (m + 1) hkn).2.1]

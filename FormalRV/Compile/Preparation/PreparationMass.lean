@@ -27,6 +27,7 @@ variable {d : Type*} [Fintype d] [DecidableEq d]
 noncomputable def mass (states : List (TargetExecution.State (Matrix d d ℂ))) : ℂ :=
   (states.map fun state ↦ Matrix.trace state.quantum).sum
 
+omit [DecidableEq d] in
 theorem mass_append (first second : List (TargetExecution.State (Matrix d d ℂ))) :
     mass (first ++ second) = mass first + mass second := by
   simp only [mass, List.map_append, List.sum_append]

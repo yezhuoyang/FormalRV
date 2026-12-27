@@ -477,7 +477,7 @@ theorem stage_frame (env : Env) (band : Band) (P : Matrix (Fin (2 ^ width)) (Fin
     mix_map_step (Kernel.branch_additive env band (Kernel.conjBy_additive P)
       (Kernel.relabel_additive _)) xs f h _ (fun i hi ↦ ?_), fun i _ ↦ ⟨rfl, rfl, rfl, rfl⟩⟩
   rw [(hf i hi).eta E, branch_conj_apply]
-  simp only [Config.with_config, Config.with_quantum, Config.with_records, State.config_records]
+  simp only
   have hb := hβ i hi
   simp only [State.config] at hb ⊢
   rw [hb, show encodeDensity E.V (ρf i) ⊗ₖ zeroState = encoded E (ρf i) from rfl,
@@ -557,7 +557,7 @@ theorem stage_gframe (env : Env) (band₁ band₂ : Band)
     simp [Fusion.frameIf]
   · simp only [ite_true, Bool.true_and]
     rw [(hf i hi).eta E, branch_conj_apply]
-    simp only [Config.with_config, Config.with_quantum, Config.with_records, State.config_records]
+    simp only
     have hb := hβ₂ i hi
     simp only [State.config] at hb ⊢
     rw [hb, show encodeDensity E.V (ρf i) ⊗ₖ zeroState = encoded E (ρf i) from rfl,

@@ -78,7 +78,7 @@ theorem σi_mul_σi : σi * σi = σi := by
 theorem σi_eq_one : σi = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   unfold σi
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.one_apply]
+  fin_cases i <;> fin_cases j <;> simp
 
 /-- `σx⁴ = I`. Pauli X is involutive, so its fourth power is identity. -/
 theorem σx_pow_four : σx * σx * σx * σx = σi := by
@@ -285,7 +285,7 @@ theorem pad_u_zero (dim n : Nat) : pad_u dim n (0 : Matrix (Fin 2) (Fin 2) ℂ) 
   by_cases h : n < dim
   · simp only [dite_eq_left h]
     ext i j
-    simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    simp [Matrix.reindex_apply, Matrix.submatrix_apply,
           Matrix.zero_apply]
   · simp only [dite_eq_right h]
 

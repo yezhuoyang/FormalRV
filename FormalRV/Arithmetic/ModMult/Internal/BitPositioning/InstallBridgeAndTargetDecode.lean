@@ -46,7 +46,7 @@ theorem mult_input_F_eq_install_with_j
         unfold mult_control_idx; omega
       omega
     rw [h_lhs, update_neq _ _ _ _ h_q_ne_ctrl_j]
-  · push_neg at hq_ws
+  · push Not at hq_ws
     -- q ≥ 2 + 2*bits + 1.
     by_cases hq_in_mult : q < 2 + 2 * bits + 1 + bits
     · -- q is in multiplier register.
@@ -66,7 +66,7 @@ theorem mult_input_F_eq_install_with_j
         rw [update_eq]
       · -- k ≠ j: install puts m.testBit k at controlIdx_k.
         rw [install_mult_bits_skip_j_at_mult_k_eq bits m j bits k _ hk_lt h_kj]
-    · push_neg at hq_in_mult
+    · push Not at hq_in_mult
       -- q ≥ 2 + 2*bits + 1 + bits.
       rw [install_mult_bits_skip_j_at_above_eq bits m j bits (le_refl _) _ q hq_in_mult]
       have h_lhs : modmult_input_F bits m acc q = false := by
@@ -199,7 +199,7 @@ theorem mult_input_F_eq_install_with_j_qstart
         unfold mult_control_idx_qstart; omega
       omega
     rw [h_lhs, update_neq _ _ _ _ h_q_ne_ctrl_j]
-  · push_neg at hq_ws
+  · push Not at hq_ws
     by_cases hq_in_mult : q < q_start + 2 * bits + 1 + bits
     · -- q is in multiplier register.
       set k := q - (q_start + 2 * bits + 1) with hk_def
@@ -220,7 +220,7 @@ theorem mult_input_F_eq_install_with_j_qstart
       · -- k ≠ j: install puts m.testBit k at controlIdx_k.
         rw [install_mult_bits_skip_j_at_mult_k_eq_qstart bits q_start m j bits k _
               hk_lt h_kj]
-    · push_neg at hq_in_mult
+    · push Not at hq_in_mult
       -- q ≥ q_start + 2*bits + 1 + bits.
       rw [install_mult_bits_skip_j_at_above_eq_qstart bits q_start m j bits (le_refl _) _ q
             hq_in_mult]

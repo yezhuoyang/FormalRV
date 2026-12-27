@@ -268,7 +268,7 @@ theorem evalF_popcount (de : DefEnv) (c : Ctx) (nm bnd : String) (n s : Nat)
     intro j
     have hfind : ((("i", ((j : ℕ) : ℂ)) :: c.vars).find? (fun p => p.1 == nm))
         = c.vars.find? (fun p => p.1 == nm) := by
-      simp [List.find?_cons, hne']
+      simp [hne']
     simp only [Ctx.withVar, Ctx.lookupVar, hfind]
     exact hs
   have hlooki : ∀ j : Nat, (c.withVar "i" ((j : ℕ) : ℂ)).lookupVar "i" = ((j : ℕ) : ℂ) := by
@@ -286,7 +286,7 @@ theorem evalF_popcount (de : DefEnv) (c : Ctx) (nm bnd : String) (n s : Nat)
         rw [List.range_succ, List.foldl_append, ih]
         simp only [List.foldl_cons, List.foldl_nil]
         rw [evalF_bit de _ nm "i" s t (hlook t) (hlooki t), popCount_succ]
-        cases h : s.testBit t <;> simp [h] <;> push_cast <;> ring
+        cases h : s.testBit t <;> simp; push_cast; ring
   rw [evalF_sum', evalF_var', hn, toN, toI_natCast]
   norm_num
   rw [key n 0]
@@ -407,7 +407,7 @@ theorem evalF_mod_nat (de : DefEnv) (f : Nat) (c : Ctx) (a b : SExpr) (av bv : N
     SExpr.evalF de f c (.mod a b) = ((av % bv : ℕ) : ℂ) := by
   rw [evalF_mod_any, ha, hb, toI_natCast, toI_natCast]
   have key : Int.emod ((av : ℕ) : ℤ) ((bv : ℕ) : ℤ) = ((av % bv : ℕ) : ℤ) :=
-    (Int.natCast_mod av bv).symm
+    (Int.natCast_emod av bv).symm
   have hb0 : ((bv : ℕ) : ℤ) ≠ 0 := by
     have : bv ≠ 0 := by omega
     exact_mod_cast this

@@ -47,7 +47,7 @@ theorem cf_aux_full_succ_step :
     -- Need: m > 0 (else eucl_iter would be (o, m) with .2 = m).
     have h_m_pos : 0 < m := by
       by_contra h_m_zero
-      push_neg at h_m_zero
+      push Not at h_m_zero
       interval_cases m
       simp [euclidean_iter] at h_eucl_pos
     -- Unfold (eucl_iter (N'+1) o m) using m > 0.

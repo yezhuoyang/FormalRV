@@ -67,13 +67,13 @@ theorem AdmitI.mono {admC admC' : String → List GExpr → MapExpr → VarEnv �
       AdmitI admC' admS D ae env off i
   | _, _, .leaf _, hi => hi
   | _, _, .meas _ _, hi => hi
-  | env, off, .embed o b, hi => AdmitL.mono h env _ b hi
+  | env, _off, .embed _o b, hi => AdmitL.mono h env _ b hi
   | _, off, .loop .asc _ _ _ b, hi => fun k hk ↦ AdmitL.mono h _ off b (hi k hk)
   | _, off, .loop .head _ _ _ b, hi => fun k hk ↦ AdmitL.mono h _ off b (hi k hk)
   | _, off, .loop .desc _ _ _ b, hi => fun k hk ↦ AdmitL.mono h _ off b (hi k hk)
-  | env, off, .ite p x y, hi =>
+  | env, off, .ite _p x y, hi =>
       ⟨fun hp ↦ AdmitL.mono h env off x (hi.1 hp), fun hp ↦ AdmitL.mono h env off y (hi.2 hp)⟩
-  | env, off, .cond s b, hi => ⟨hi.1, hi.2.1, AdmitL.mono h env off b hi.2.2⟩
+  | env, off, .cond _s b, hi => ⟨hi.1, hi.2.1, AdmitL.mono h env off b hi.2.2⟩
   | env, off, .condPar _ _ _ _ b, hi => ⟨hi.1, hi.2.1, hi.2.2.1, AdmitL.mono h env off b hi.2.2.2⟩
   | env, off, .call g as m, hi => h g as m env off hi
 

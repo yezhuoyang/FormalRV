@@ -61,8 +61,8 @@ theorem frame_closed (cfg : Placement) (st : Cursor) (env : VarEnv) (aenv : ArrE
     FrameClosedOn dim data (clean cfg st env aenv r) (junk cfg st env aenv site dim r) := by
   have hz : depth r = 0 ∨ depth r = 1 ∨ depth r = 2 ∨ depth r = 3 := by omega
   rcases hz with hz | hz | hz | hz
-  · simp only [junk, hz, id_eq]; exact fun _ _ ↦ rfl
-  · simp only [junk, hz, id_eq]; exact fun _ _ ↦ rfl
+  · simp only [junk, hz]; exact fun _ _ ↦ rfl
+  · simp only [junk, hz]; exact fun _ _ ↦ rfl
   · simp only [ResourcesReady, hz] at hr
     simp only [touched, hz] at hout
     simp only [junk, clean, hz]

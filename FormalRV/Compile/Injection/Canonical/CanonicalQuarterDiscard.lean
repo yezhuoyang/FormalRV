@@ -44,7 +44,7 @@ theorem readout_commutes {width wire : Nat} (U : Density (Fin (2 ^ width)))
       conjBy (projHalf (pad_u width wire σx) outcome) (conjBy U ρ) := by
   apply conjBy_comm_of
   cases outcome <;>
-    simp [projHalf, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul,
+    simp [projHalf, Matrix.mul_add, Matrix.add_mul,
       commutes σx]
 
 theorem branch_compatible (dataCapacity width destination : Nat)

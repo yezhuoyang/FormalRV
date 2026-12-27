@@ -42,7 +42,7 @@ theorem sqir_dirty_modadd_arith
       rw [Nat.add_mod_left, Nat.mod_eq_of_lt (by omega : x + c - N < N)]
     rw [h_xcN]
   · -- No underflow: x + c < N.
-    push_neg at h
+    push Not at h
     rw [ite_eq_right (by simp [Nat.not_le.mpr h] : ¬ decide (N ≤ x + c) = true)]
     have h_xc_lt : x + c < 2^bits := by omega
     rw [Nat.add_zero]
@@ -79,7 +79,7 @@ theorem cuccaro_addConstGate_output_eq_cuccaro_input_F
     -- For q < q_start, both cuccaro_input_F give false.
     unfold cuccaro_input_F
     rw [ite_eq_left h_q_below, ite_eq_left h_q_below]
-  · push_neg at h_q_below
+  · push Not at h_q_below
     by_cases h_q_zero : q = q_start
     · -- q = q_start (carry-in).
       rw [h_q_zero]
@@ -114,7 +114,7 @@ theorem cuccaro_addConstGate_output_eq_cuccaro_input_F
           rw [h_x_bit, h_xc_bit]
         · rw [ite_eq_right h_odd, ite_eq_right h_odd]
       · -- q in workspace [q_start + 1, q_start + 2*bits + 1).
-        push_neg at h_q_above
+        push Not at h_q_above
         by_cases h_odd : (q - q_start) % 2 = 1
         · -- target position: q = q_start + 2*j + 1 for some j < bits.
           have hj_exists : ∃ j, j < bits ∧ q = q_start + 2 * j + 1 := by
@@ -238,11 +238,11 @@ theorem sqir_dirty_modadd_after_compare_state_eq
     by_cases h_q_workspace : q_start ≤ q ∧ q < q_start + 2 * bits + 1
     · exact sqir_style_compareConst_candidate_workspace_restored_at bits q_start N flagPos
         _ h_flag_above q h_q_workspace.1 h_q_workspace.2
-    · push_neg at h_q_workspace
+    · push Not at h_q_workspace
       have h_q_outside : q < q_start ∨ q_start + 2 * bits + 1 ≤ q := by
         by_cases h : q < q_start
         · left; exact h
-        · push_neg at h
+        · push Not at h
           right; exact h_q_workspace h
       exact sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos
         _ q hq h_q_outside

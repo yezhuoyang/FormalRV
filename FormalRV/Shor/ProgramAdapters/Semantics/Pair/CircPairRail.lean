@@ -105,7 +105,7 @@ theorem vec_eq_smul_of_outer_eq {N : Nat} (v w : Matrix (Fin N) (Fin 1) ℂ)
   -- A `1 × 1` matrix is a scalar.
   set c : ℂ := (vᴴ * w) 0 0 with hc
   have hscal : vᴴ * w = c • (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-    ext i j; fin_cases i; fin_cases j; simp [hc, Matrix.one_apply]
+    ext i j; fin_cases i; fin_cases j; simp [hc]
   have hcv : c • v = w := by
     rw [← key, hscal, Matrix.mul_smul, Matrix.mul_one]
   -- Substituting back into the hypothesis isolates `|c|²`.
@@ -433,7 +433,7 @@ theorem measure_pair (dim n : Nat) (hn : n < dim) (f g : Nat → Bool) :
       + (FormalRV.Framework.BaseUCom.proj n dim false * outerOf dim f g *
           (FormalRV.Framework.BaseUCom.proj n dim false).conjTranspose) = _
   rw [proj_outerOf dim n hn true f g, proj_outerOf dim n hn false f g]
-  cases hf : f n <;> cases hg : g n <;> simp [hf, hg]
+  cases hf : f n <;> cases hg : g n <;> simp
 
 /-- The `X` gate's pair action, in the shape `cif_pair_channel` consumes. -/
 theorem embedU_X_pair (dim n : Nat) (hn : n < dim) (f g : Nat → Bool) :
@@ -879,7 +879,7 @@ theorem mxChanX_pair (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
     mzChan_pair dim j hj _ _]
   simp only [update_eq, update_idem]
   cases hf : f j <;> cases hg : g j <;>
-    simp [hf, hg, smul_smul, ← add_smul] <;> norm_num
+    simp [← add_smul] <;> norm_num
 
 /-- **And the X-basis cell kills disagreeing blocks too** — by destructive interference rather
     than by projection, which is the same conclusion from different physics. -/

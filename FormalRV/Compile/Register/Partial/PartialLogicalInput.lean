@@ -48,6 +48,7 @@ def active (j : Fin (2 ^ inputWidth)) : Fin (2 ^ (support ports).length) :=
   ((PartialLogicalObservation.sourceIndex ports).symm (chart.index (zero, j))).2
 
 include zero_index bound in
+omit [Fintype H] [DecidableEq H] in
 theorem index (j : Fin (2 ^ inputWidth)) :
     PartialLogicalObservation.sourceIndex ports (0, active (ports := ports) chart zero j) =
       chart.index (zero, j) := by

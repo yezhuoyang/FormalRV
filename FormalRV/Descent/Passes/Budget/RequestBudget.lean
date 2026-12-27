@@ -276,7 +276,7 @@ theorem reqOf_sound {genv : PPMGadgetEnv} {S : List String} (ae : ArrEnv)
           exact ih k _ _ x eb hx cb
     | nop =>
       simp only [inst, Option.some.injEq] at h; simp only [reqOf, Option.some.injEq] at hc
-      subst h hc; simp [budget, reqBudget, ReqE.eval]
+      subst h hc; simp [budget, ReqE.eval]
     | meas q c =>
       simp only [inst, Option.some.injEq] at h; simp only [reqOf, Option.some.injEq] at hc
       subst h hc; simp [budget, reqBudget, ReqE.eval]

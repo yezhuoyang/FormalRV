@@ -122,7 +122,7 @@ theorem cuccaro_base_false (bits v q : Nat) (hv : v < 2 ^ bits)
     have ht : q = 2 * ((q - 2 - 1) / 2) + 3 := by omega
     have hge : bits ≤ (q - 2 - 1) / 2 := by
       by_contra hlt
-      push_neg at hlt
+      push Not at hlt
       exact h_not_b _ hlt ht
     exact Nat.testBit_lt_two_pow
       (lt_of_lt_of_le hv (Nat.pow_le_pow_right (by norm_num) hge))
@@ -349,7 +349,7 @@ theorem swapTargetWindows_apply
     rw [windowed2Input_read_b0_bounded w b0Idx b1Idx (windowed2_b0_of_x acc) (windowed2_b1_of_x acc)
           numWin k hk h_b0_ne_b1 h_dist_b0b0 h_dist_b0b1]
     rfl
-  · push_neg at hb0
+  · push Not at hb0
     by_cases hb1 : ∃ k, k < numWin ∧ q = b1Idx k
     · obtain ⟨k, hk, rfl⟩ := hb1
       rw [swapTargetWindows_read_b1 b0Idx b1Idx numWin k _ hk
@@ -361,7 +361,7 @@ theorem swapTargetWindows_apply
       rw [windowed2Input_read_b1_bounded w b0Idx b1Idx (windowed2_b0_of_x acc) (windowed2_b1_of_x acc)
             numWin k hk h_dist_b0b1 h_dist_b1b1]
       rfl
-    · push_neg at hb1
+    · push Not at hb1
       by_cases ht0 : ∃ k, k < numWin ∧ q = 4 * k + 3
       · obtain ⟨k, hk, rfl⟩ := ht0
         rw [swapTargetWindows_read_t0 b0Idx b1Idx numWin k _ hk
@@ -373,7 +373,7 @@ theorem swapTargetWindows_apply
               (fun j hj => by have := h_b1_above j hj; omega)]
         rw [hbpos0 w k]
         rfl
-      · push_neg at ht0
+      · push Not at ht0
         by_cases ht1 : ∃ k, k < numWin ∧ q = 4 * k + 5
         · obtain ⟨k, hk, rfl⟩ := ht1
           rw [swapTargetWindows_read_t1 b0Idx b1Idx numWin k _ hk
@@ -385,7 +385,7 @@ theorem swapTargetWindows_apply
                 (fun j hj => by have := h_b1_above j hj; omega)]
           rw [hbpos1 w k]
           rfl
-        · push_neg at ht1
+        · push Not at ht1
           rw [swapTargetWindows_preserves_disjoint b0Idx b1Idx numWin q _
                 h_b0_above h_b1_above ht0 ht1 hb0 hb1]
           rw [windowed2Input_at_window_disjoint acc b0Idx b1Idx _ _ numWin q hb0 hb1]

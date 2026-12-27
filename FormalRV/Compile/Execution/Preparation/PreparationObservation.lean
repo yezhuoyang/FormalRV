@@ -45,6 +45,7 @@ theorem reset_rebind_instrument (ψ : p → ℂ)
     observeFresh (deliver ψ ρ) = deliver ψ (observeOld ρ) := by
   rw [reset_rebind_active, deliver_eq_replace]
 
+omit [DecidableEq s] [DecidableEq p] in
 /-- Neither observation inspects an outcome bit or assumes that hidden storage was clean. -/
 theorem active_trace_same (ρ : Matrix ((s × p) × p) ((s × p) × p) ℂ) :
     Matrix.trace (observeFresh ρ) = Matrix.trace (observeOld ρ) := by
@@ -63,6 +64,7 @@ noncomputable def encodePort (E : Matrix p q ℂ) (ρ : Matrix (s × q) (s × q)
 def portBlock (ρ : Matrix (s × q) (s × q) ℂ) (i j : s) : Matrix q q ℂ :=
   fun a b ↦ ρ (i, a) (j, b)
 
+omit [Fintype p] [DecidableEq p] [DecidableEq q] in
 theorem encodePort_block (E : Matrix p q ℂ) (ρ : Matrix (s × q) (s × q) ℂ)
     (i j : s) (a b : p) :
     encodePort E ρ (i, a) (j, b) =
@@ -81,6 +83,7 @@ theorem trace_encoded_port (E : Matrix p q ℂ) (hE : E.conjTranspose * E = 1)
   rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hE, Matrix.one_mul]
   rfl
 
+omit [Fintype p] [DecidableEq p] [DecidableEq q] in
 theorem pureDensity_mulVec (E : Matrix p q ℂ) (ψ : q → ℂ) :
     pureDensity (E.mulVec ψ) = E * pureDensity ψ * E.conjTranspose := by
   change Matrix.vecMulVec (E *ᵥ ψ) (star (E *ᵥ ψ)) =
@@ -93,7 +96,7 @@ theorem reset_encoding (E : Matrix p q ℂ) (hE : E.conjTranspose * E = 1)
     encodePort E (replace ψ ρ) = replace (E.mulVec ψ) (encodePort E ρ) := by
   simp only [replace]
   rw [trace_encoded_port E hE]
-  simp only [encodePort, replace, ← Matrix.mul_kronecker_mul,
+  simp only [encodePort, ← Matrix.mul_kronecker_mul,
     Matrix.one_mul, Matrix.mul_one, pureDensity_mulVec]
 
 /-- The active physical state after fresh preparation and rebinding encodes the actual

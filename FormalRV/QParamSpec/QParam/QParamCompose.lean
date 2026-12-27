@@ -930,7 +930,7 @@ theorem SpecTriple.seqBlind {B1 B2 B : SpecBlock} {de : DefEnv} {fuel : Nat} {c 
       | none => simp only [hb2a, hb2e] at h2
       | some post =>
         simp only [hb2a, hb2e] at h2
-        simp only [hb1a, hb2e]
+        simp only
         -- The whole repair.  `h1` equates the two states only after `forgetRest`; `hblind` says
         --    `C₂` cannot tell those two states apart, which is exactly what turns `h1` back into an
         --    equation between the states `C₂` is actually applied to.

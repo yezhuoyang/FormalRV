@@ -175,8 +175,8 @@ theorem Certificate.reserved_step (c : Certificate r) (args : List IdxExpr)
     rw [c.width row member, cost, rank]
   rw [reserve_eval, CallSubstitution.raw_eval, child, c.width row member]
   cases depth : env.eval (.var r.rank) with
-  | zero => simp [depth, RecursiveResourceEnvelope.width, RecursiveResourceEnvelope.nodes]
-  | succ d => simp [depth, RecursiveResourceEnvelope.step]
+  | zero => simp [RecursiveResourceEnvelope.width, RecursiveResourceEnvelope.nodes]
+  | succ d => simp [RecursiveResourceEnvelope.step]
 
 #verify_clean generate
 #verify_clean ofAccepted

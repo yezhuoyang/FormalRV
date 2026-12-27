@@ -68,6 +68,7 @@ theorem trace_encodePort (E : Matrix P L ℂ) (hE : E.conjTranspose * E = 1)
   simpa only [encodeDensity, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
     encodePort] using! trace_encode ((1 : Matrix S S ℂ) ⊗ₖ E) hi ρ
 
+omit [DecidableEq P] in
 theorem decode_trace (E : Matrix P L ℂ) (hE : E.conjTranspose * E = 1)
     (ρ : Matrix (S × P) (S × P) ℂ) (hs : encodePort E (decodePort E ρ) = ρ) :
     Matrix.trace (decodePort E ρ) = Matrix.trace ρ := by

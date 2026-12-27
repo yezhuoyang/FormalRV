@@ -225,7 +225,7 @@ theorem eucl_iter_le_two_m_plus_one
   have h_fib_le : Nat.fib (j + 1) ≤ 2^m_exp :=
     eucl_iter_fib_bound (2^m_exp) h_pow_pos o j h_term h_min
   by_contra h_not
-  push_neg at h_not
+  push Not at h_not
   have h_j_ge : 2 * m_exp + 2 ≤ j := by omega
   -- Fib monotone at (2*m_exp + 3) ≤ (j + 1)
   have h_fib_mono : Nat.fib (2 * m_exp + 3) ≤ Nat.fib (j + 1) :=

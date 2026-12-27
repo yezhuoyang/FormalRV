@@ -84,14 +84,14 @@ the first allocation when the second allocation becomes live. -/
 theorem guarded_release_keeps_live :
     (specOf timing zeroEnv (lifetimeExample true false)).peakQubits = 5 := by
   simp [specOf, lifetimeExample, allocation, closeFirst, livenessWindows, livenessWindows.go,
-    peakLiveTagged, sortBy, insertDesc, timing, zeroEnv, Time.toNs, nexpr_eval,
+    peakLiveTagged, sortBy, insertDesc, timing, Time.toNs, nexpr_eval,
     opHoldNsAt, opHoldNs, Site.ancAt]
 
 /-- An unconditional release still retires the first allocation before the second starts. -/
 theorem unconditional_release_retires :
     (specOf timing zeroEnv (lifetimeExample false false)).peakQubits = 3 := by
   simp [specOf, lifetimeExample, allocation, closeFirst, livenessWindows, livenessWindows.go,
-    peakLiveTagged, sortBy, insertDesc, timing, zeroEnv, Time.toNs, nexpr_eval,
+    peakLiveTagged, sortBy, insertDesc, timing, Time.toNs, nexpr_eval,
     opHoldNsAt, opHoldNs, Site.ancAt]
 
 /-- The same conservative rule covers measurement's implicit retirement of its measured sites. -/
@@ -99,7 +99,7 @@ theorem guarded_measurement_keeps_live :
     (specOf timing zeroEnv (lifetimeExample true true)).peakQubits = 5 ∧
       (specOf timing zeroEnv (lifetimeExample false true)).peakQubits = 3 := by
   simp [specOf, lifetimeExample, allocation, closeFirst, livenessWindows, livenessWindows.go,
-    peakLiveTagged, sortBy, insertDesc, timing, zeroEnv, Time.toNs, nexpr_eval,
+    peakLiveTagged, sortBy, insertDesc, timing, Time.toNs, nexpr_eval,
     opHoldNsAt, opHoldNs, Site.ancAt]
 
 private def saturatedTasks (demand : Nat) : List Task :=

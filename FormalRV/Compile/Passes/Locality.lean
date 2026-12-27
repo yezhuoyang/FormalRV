@@ -449,7 +449,7 @@ def multiValid (data : List Seg) (ca : Nat) : Set Address :=
 theorem multiPlace_disjoint (data : List Seg) (anc : CodeBlock) (ca : Nat) :
     PlacementDisjoint (multiCode data anc) (multiPlace data anc) (multiValid data ca) := by
   rintro ⟨F, b⟩ ha ⟨G, b'⟩ ha' hne code code' i i' hT hT' hi hi'
-  simp only [multiValid, Set.mem_setOf_eq] at ha ha'
+  simp only [multiValid, Set.mem_ofPred_eq] at ha ha'
   simp only [multiPlace]
   rcases ha with ⟨hF, hb⟩ | ⟨hF, nb, kb, s, hs, hb⟩ <;>
     rcases ha' with ⟨hG, hb'⟩ | ⟨hG, nb', kb', s', hs', hb'⟩

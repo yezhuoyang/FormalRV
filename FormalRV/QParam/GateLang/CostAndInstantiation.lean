@@ -251,7 +251,7 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
         | (split at h <;>
              first
                | (simp only [Option.some.injEq] at h; subst h;
-                  simp [Circ.loopBinders, Circ.revCostOk])
+                  simp [Circ.loopBinders])
                | (simp at h))
   | cif c0 b ih =>
       intro c m h
@@ -360,7 +360,7 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
         | (split at h <;>
              first
                | (simp only [Option.some.injEq] at h; subst h;
-                  simp [Circ.loopBinders, Circ.revCostOk])
+                  simp [Circ.revCostOk])
                | (simp at h))
   | cif c0 b ih =>
       intro c m h

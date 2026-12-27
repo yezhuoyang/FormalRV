@@ -82,6 +82,7 @@ def exactOrbit (address : S × L → P) : Matrix P L GI :=
   ∑ s, fun p l ↦ if p = address (s, l) then 1 else 0
 
 set_option backward.isDefEq.respectTransparency false in
+omit [Fintype L] [Fintype P] [DecidableEq S] [DecidableEq L] in
 theorem exactOrbit_correct (address : S × L → P) :
     (exactOrbit address).map GaussianInt.toComplex = orbitSum address := by
   ext p l
@@ -96,6 +97,7 @@ def orbitLogical (address : S × L → P) (logical : Matrix L L GI) : Matrix P L
   fun p l ↦ ∑ s, ∑ j, if p = address (s, j) then logical j l else 0
 
 set_option backward.isDefEq.respectTransparency false in
+omit [Fintype L] [DecidableEq S] [DecidableEq L] in
 theorem physicalOrbit_correct (physical : Matrix P P GI) (address : S × L → P) :
     physicalOrbit physical address = physical * exactOrbit address := by
   funext p l
@@ -106,6 +108,7 @@ theorem physicalOrbit_correct (physical : Matrix P P GI) (address : S × L → P
   simp [mul_ite]
 
 set_option backward.isDefEq.respectTransparency false in
+omit [Fintype P] [DecidableEq S] [DecidableEq L] in
 theorem orbitLogical_correct (address : S × L → P) (logical : Matrix L L GI) :
     orbitLogical address logical = exactOrbit address * logical := by
   funext p l

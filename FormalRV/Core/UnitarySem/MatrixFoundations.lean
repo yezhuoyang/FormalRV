@@ -338,8 +338,7 @@ theorem σx_mul_σy : σx * σy = Complex.I • σz := by
   unfold σx σy σz
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply,
-          Complex.I_mul_I]
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.smul_apply]
 
 /-- σy · σz = i · σx. -/
 theorem σy_mul_σz : σy * σz = Complex.I • σx := by

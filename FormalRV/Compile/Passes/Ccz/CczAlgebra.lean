@@ -104,9 +104,9 @@ theorem diag3_expand (f : Bool → Bool → Bool → ℂ) :
 theorem diag3_mul (h : Tri A B C) (f g : Bool → Bool → Bool → ℂ) :
     diag3 A B C f * diag3 A B C g = diag3 A B C (fun a b c ↦ f a b c * g a b c) := by
   simp only [diag3, Fintype.sum_bool, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul,
-    Matrix.mul_smul, E3_mul h, smul_smul]
-  simp only [Bool.true_eq_false, Bool.false_eq_true, and_self, and_false, false_and, and_true,
-    true_and, ite_true, ite_false, smul_zero, add_zero, zero_add]
+    Matrix.mul_smul, E3_mul h]
+  simp only [Bool.true_eq_false, Bool.false_eq_true, and_self, and_false, and_true,
+    ite_true, ite_false, smul_zero, add_zero, zero_add]
   module
 
 theorem diag3_add (f g : Bool → Bool → Bool → ℂ) :
@@ -212,14 +212,14 @@ theorem eigP_diag3 (h : Tri A B C) {P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ}
     eigP P = diag3 A B C (fun a b c ↦ if p a b c then 0 else 1) := by
   show (1 / 2 : ℂ) • (1 + P) = _
   rw [hP, ← diag3_one h, diag3_add, diag3_smul]
-  exact diag3_congr fun a b c ↦ by cases p a b c <;> simp [sgn] <;> norm_num
+  exact diag3_congr fun a b c ↦ by cases p a b c <;> simp [sgn]; norm_num
 
 theorem eigM_diag3 (h : Tri A B C) {P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ}
     {p : Bool → Bool → Bool → Bool} (hP : P = diag3 A B C (fun a b c ↦ sgn (p a b c))) :
     eigM P = diag3 A B C (fun a b c ↦ if p a b c then 1 else 0) := by
   show (1 / 2 : ℂ) • (1 - P) = _
   rw [hP, ← diag3_one h, diag3_sub, diag3_smul]
-  exact diag3_congr fun a b c ↦ by cases p a b c <;> simp [sgn] <;> norm_num
+  exact diag3_congr fun a b c ↦ by cases p a b c <;> simp [sgn]; norm_num
 
 /-- A rotation `Π₊(P) + φ Π₋(P)` of a diagonal involution with sign `(-1)^p`. -/
 theorem rot_diag3 (h : Tri A B C) {P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ}
@@ -348,7 +348,7 @@ theorem tinject_op (hP : P * P = 1) (hPy : OffWire n y P) (a b : Bool) :
     rw [star_ω, ← pow_succ']; exact ω_pow_eight
   cases a <;> cases b <;>
     simp only [tAmp, tPhase, ite_true, ite_false, Bool.false_eq_true, smul_add, smul_smul] <;>
-    congr 2 <;> ring_nf <;> simp [hω, show ω * (starRingEnd ℂ) ω = 1 from hω]
+    congr 2 <;> ring_nf <;> simp [show ω * (starRingEnd ℂ) ω = 1 from hω]
 
 theorem ket_tState (c : Fin 2) :
     ket .tState ((bits (n := 1)).symm fun _ ↦ c) =

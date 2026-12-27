@@ -51,7 +51,7 @@ theorem countP_bool_split {α : Type _} (A Q : α → Bool) (l : List α) :
   | nil => simp
   | cons x xs ih =>
       rw [List.countP_cons, List.countP_cons, List.countP_cons]
-      cases hA : A x <;> cases hQ : Q x <;> simp [hA, hQ] <;> omega
+      cases hA : A x <;> cases hQ : Q x <;> simp <;> omega
 
 /-- **Summing a per-element `constant + two indicators` formula.**  The hypothesis is only required
 `∀ a ∈ L`, which is what lets the caller use the interior bounds `1 ≤ a < d`. -/
@@ -226,7 +226,7 @@ theorem faces_total (d : Nat) :
     funext p; simp
   have e2 : (fun p : Nat × Nat => faceActive d p.1 p.2 && (((p.1 + p.2) % 2 == 0) == false))
           = (fun p : Nat × Nat => faceActive d p.1 p.2 && !((p.1 + p.2) % 2 == 0)) := by
-    funext p; cases hq : ((p.1 + p.2) % 2 == 0) <;> simp [hq]
+    funext p; cases hq : ((p.1 + p.2) % 2 == 0) <;> simp
   rw [e1, e2]
   exact countP_bool_split _ _ _
 

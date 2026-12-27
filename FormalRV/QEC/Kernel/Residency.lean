@@ -219,8 +219,8 @@ theorem ledgerOver_wf (start n : Nat) (f : Nat → Ledger) (hf : ∀ i, Ledger.W
 theorem progLedger_wf (env : String → Nat) : ∀ p : QECProg, Ledger.Wf (progLedger env p)
   | .skip => id_wf
   | .stmt s => stmtLedger_wf s
-  | .seq a b => comp_wf (progLedger_wf env b)
-  | .forRange v lo hi b => ledgerOver_wf _ _ _ (fun i => progLedger_wf (Symbolic.Env.update env v i) b)
+  | .seq _a b => comp_wf (progLedger_wf env b)
+  | .forRange v _lo _hi b => ledgerOver_wf _ _ _ (fun i => progLedger_wf (Symbolic.Env.update env v i) b)
   | .call _ _ => id_wf
 
 /-! ## §4. The loop arm — where the trip count either does or does not reach the board. -/

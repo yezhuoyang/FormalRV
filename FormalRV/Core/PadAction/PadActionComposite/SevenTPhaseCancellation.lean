@@ -169,7 +169,7 @@ theorem sMatrix_σx_sdagMatrix : sMatrix * σx * sdagMatrix = σy := by
   unfold sMatrix σx sdagMatrix σy
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Complex.I_mul_I]
+    simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- S sandwich: `S Y S† = -X`. -/
 theorem sMatrix_σy_sdagMatrix : sMatrix * σy * sdagMatrix = -σx := by
@@ -191,7 +191,7 @@ theorem sdagMatrix_σx_sMatrix : sdagMatrix * σx * sMatrix = -σy := by
   unfold sdagMatrix σx sMatrix σy
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Complex.I_mul_I]
+    simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- Dual S†-sandwich: `S† Y S = X`. -/
 theorem sdagMatrix_σy_sMatrix : sdagMatrix * σy * sMatrix = σx := by

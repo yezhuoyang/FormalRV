@@ -24,6 +24,7 @@ open scoped ComplexOrder BigOperators
 
 variable {P L : Type*} [Fintype P] [Fintype L]
 
+omit [Fintype L] in
 theorem kraus_positive (a : Kraus P L) (ρ : Matrix P P ℂ) (hρ : ρ.PosSemidef) :
     (a.run ρ).PosSemidef := by
   simpa only [Kraus.run] using! Matrix.posSemidef_sum Finset.univ

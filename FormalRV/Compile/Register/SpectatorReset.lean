@@ -36,6 +36,7 @@ theorem tensor (e : P ≃ S × R) (ψ : R → ℂ) (ρ : Matrix P P ℂ) (σ : M
   rw [← Finset.sum_mul]
   ring
 
+omit [Fintype P] [DecidableEq P] in
 theorem transport {Q : Type*} [Fintype Q] [DecidableEq Q]
     (e : P ≃ S × R) (layout : Q ≃ P × H) (ψ : R → ℂ)
     (ρ : Matrix P P ℂ) (σ : Matrix H H ℂ) :
@@ -47,6 +48,7 @@ theorem transport {Q : Type*} [Fintype Q] [DecidableEq Q]
     simp [resetAlong, Matrix.submatrix_submatrix, Function.comp_def]
   rw [he, tensor]
 
+omit [Fintype P] [DecidableEq P] in
 theorem reindex {Q : Type*} [Fintype Q] [DecidableEq Q]
     (e : P ≃ S × R) (left : H ≃ S) (right : Q ≃ R) (ψ : Q → ℂ) (ρ : Matrix P P ℂ) :
     resetAlong (e.trans (Equiv.prodCongr left.symm right.symm)) ψ ρ =

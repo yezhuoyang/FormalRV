@@ -75,7 +75,7 @@ theorem zeroAt_useq :
       (∀ ρ : DensityMat d, ZeroAt d q ρ → ZeroAt d q (c_eval c1 ρ)) →
       (∀ ρ : DensityMat d, ZeroAt d q ρ → ZeroAt d q (c_eval c2 ρ)) →
         ∀ ρ : DensityMat d, ZeroAt d q ρ → ZeroAt d q (c_eval (Com.useq c1 c2) ρ) :=
-  fun d q c1 c2 h1 h2 ρ h => h2 _ (h1 ρ h)
+  fun _d _q _c1 _c2 h1 h2 ρ h => h2 _ (h1 ρ h)
 
 /-- `ZeroAt` is closed under `+` — consumed by `zeroAt_meas` below.  (Contrast "is a pure
     state", which is not closed under `+`.)  It discharges nothing for `HoareDensity`:

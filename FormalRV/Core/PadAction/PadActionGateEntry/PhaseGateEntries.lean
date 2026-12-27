@@ -67,8 +67,8 @@ theorem f_to_vec_T_proved (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
   have h_kM_eq_one : ((⟨if f n then 1 else 0, by split_ifs <;> omega⟩ : Fin 2) = 1)
                        ↔ (f n = true) := by
     cases h_fn : f n
-    · simp [Fin.ext_iff]
-    · simp [Fin.ext_iff]
+    · simp
+    · simp
   simp only [h_kM_eq_one]
 
 /-! ## Generic Rz(θ) entry formula -/

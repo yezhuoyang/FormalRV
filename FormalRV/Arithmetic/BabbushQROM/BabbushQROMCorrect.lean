@@ -166,7 +166,7 @@ theorem lowBits_succ (a i : Nat) :
   have hbit : a.testBit i = (a / 2 ^ i % 2 == 1) := by
     simp [Nat.testBit, Nat.shiftRight_eq_div_pow]
   rw [h, hbit]
-  rcases Nat.mod_two_eq_zero_or_one (a / 2 ^ i) with hb | hb <;> simp [hb] <;> ring
+  rcases Nat.mod_two_eq_zero_or_one (a / 2 ^ i) with hb | hb <;> simp [hb]; ring
 
 /-! ## Head-gate value bookkeeping
 
@@ -435,7 +435,7 @@ theorem qromTree_word_action (addr word anc : Nat → Nat) (nWord : Nat) (T : Na
     --      = xor (f (word J)) (f sel && (T (v + a%2^(i+1))).testBit J)
     rw [hlow]
     cases hb : a.testBit i <;> cases hs : f sel <;>
-      simp [hb, hs, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+      simp [Nat.add_assoc]
 
 /-! ## Headline: the Babbush QROM read XORs `T[address]` into the word register
 

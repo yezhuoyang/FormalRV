@@ -120,6 +120,7 @@ theorem branch_laws : ∀ (σs : List (Matrix d d ℂ)), Factors σs → ∀ (b 
         have h2 : τ * Pb' = Pb' * τ := hcomm τ (fun x hx ↦ hτ x (List.mem_cons_of_mem _ hx))
         rw [← Matrix.mul_assoc, h1, Matrix.mul_assoc, h2, ← Matrix.mul_assoc]
 
+omit [DecidableEq d] in
 /-- For an idempotent `Pb` commuting with `A`, the conjugated branch reads as the one-sided one. -/
 theorem trace_conj_idem {A Pb ρ : Matrix d d ℂ} (hidem : Pb * Pb = Pb) (hc : A * Pb = Pb * A) :
     trace (A * (Pb * ρ * Pb)) = trace (A * Pb * ρ) := by

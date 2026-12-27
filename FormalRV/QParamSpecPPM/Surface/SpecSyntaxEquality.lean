@@ -66,7 +66,7 @@ private theorem beq_iff_eq (a : SExpr) : ∀ b, exprBeq a b = true ↔ a = b := 
   induction a using SExpr.rec
     (motive_2 := fun xs => ∀ ys, listBeq xs ys = true ↔ xs = ys) with
   | nil ys => cases ys <;> rw [listBeq.eq_def] <;> simp
-  | cons head tail ih it ys => cases ys <;> rw [listBeq.eq_def] <;> simp_all [and_assoc]
+  | cons head tail ih it ys => cases ys <;> rw [listBeq.eq_def] <;> simp_all
   | _ => intro b; cases b <;> rw [exprBeq.eq_def] <;> simp_all [and_assoc]
 
 instance : BEq SExpr := ⟨exprBeq⟩

@@ -95,8 +95,8 @@ theorem ccz3_mix2 {a b t : Fin n} (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t
         (∑ r : Bool, cczPhase p q r • eproj (wireOp n t σ) r) := by
     simp only [ccz3, diag3, E3, Matrix.mul_sum, Matrix.mul_smul]
   rw [hdiag]
-  simp only [hsplit, Fintype.sum_bool, Bool.and_true, Bool.and_false, Bool.true_and,
-    Bool.false_and, ite_true, Bool.false_eq_true, ite_false, Matrix.mul_one, mix2, wireOp_one]
+  simp only [hsplit, Fintype.sum_bool, Bool.and_true, Bool.and_false,
+    ite_true, Bool.false_eq_true, ite_false, Matrix.mul_one, mix2, wireOp_one]
   have hsum : eproj (zW a) true * eproj (zW b) false + eproj (zW a) false * eproj (zW b) true +
       eproj (zW a) false * eproj (zW b) false =
       1 - eproj (zW a) true * eproj (zW b) true := by
@@ -174,7 +174,7 @@ theorem qm_id₂ :
   rw [pauliZ_eq, pauliX_eq]
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;>
-    simp [Complex.I_sq] <;> ring
+    simp <;> ring
 
 /-- **The identity** (`fuse-toffoli`): in time order `Q(X_t) Z_t CCZ(a, b, t) Q(X_t)` is
 `i · Q(Z_t)⁻¹ CCX(a, b, t) Q(Z_t)⁻¹`, the rightmost factor first. -/

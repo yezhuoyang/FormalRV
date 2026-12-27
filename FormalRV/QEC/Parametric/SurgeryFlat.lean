@@ -139,7 +139,7 @@ theorem stmt_balancedP (S : RoutingSpec) (d magicBase : Nat) (st : PPMStmt) :
 theorem stmt_roundsP (S : RoutingSpec) (d magicBase : Nat) (st : PPMStmt) :
     emittedRounds (compileStmtP S d magicBase st)
       = d * emittedMergeCount (compileStmtP S d magicBase st) := by
-  cases st <;> simp [compileStmtP, oneSurgery, mergeBlock, emittedRounds, emittedMergeCount] <;> omega
+  cases st <;> simp [compileStmtP, oneSurgery, mergeBlock, emittedRounds, emittedMergeCount]; omega
 
 /-- **WHOLE-PROGRAM ATTRIBUTION.**  For ANY flat PPM program — including `exactShorPPMFrame` —
 the compiled lattice surgery opens exactly the seams the program names, in order. -/
@@ -247,7 +247,7 @@ theorem ccz_one_state_three_seams (S : RoutingSpec) (d magicBase : Nat) :
     emittedCczStates (compileStmtP S d magicBase (.useCCZ 0 1 2)) = 1
       ∧ emittedMergeCount (compileStmtP S d magicBase (.useCCZ 0 1 2)) = 3 := by
   refine ⟨?_, ?_⟩ <;>
-    simp [compileStmtP, oneSurgery, mergeBlock, reqFor, emittedCczStates, emittedMergeCount]
+    simp [compileStmtP, mergeBlock, reqFor, emittedCczStates, emittedMergeCount]
 
 @[simp] theorem emittedTStates_append (a b : List LSPhase) :
     emittedTStates (a ++ b) = emittedTStates a + emittedTStates b := by

@@ -138,7 +138,7 @@ theorem ulCasc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv 
         (by simp only [List.map_cons, List.map_nil, hA]; rfl)
         (by omega) rfl
         ({ t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } : Cost) nv
-        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst, hA])
+        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
         (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) aenv rfl)]
   simp
 
@@ -156,7 +156,7 @@ theorem ulUnc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv :
         (by simp only [List.map_cons, List.map_nil, hA]; rfl)
         (by omega) rfl
         ({ t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } : Cost) nv
-        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst, hA])
+        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
         (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) aenv rfl)]
   simp
 

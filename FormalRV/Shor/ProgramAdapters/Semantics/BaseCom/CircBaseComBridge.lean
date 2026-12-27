@@ -759,10 +759,10 @@ theorem lowerReadyUC_place : ∀ (b : Circ) (m : MapExpr) (b' : Circ),
               | some q' => rw [Circ.place, hq] at hp; cases Option.some.inj hp; rfl
   | CX a c => intro m b' hp _
               cases h1 : m.apply a <;> cases h2 : m.apply c <;>
-                simp_all [Circ.place, lowerReadyUC] <;> subst hp <;> rfl
+                simp_all [Circ.place, lowerReadyUC]; subst hp; rfl
   | CCX a c d => intro m b' hp _
                  cases h1 : m.apply a <;> cases h2 : m.apply c <;> cases h3 : m.apply d <;>
-                   simp_all [Circ.place, lowerReadyUC] <;> subst hp <;> rfl
+                   simp_all [Circ.place, lowerReadyUC]; subst hp; rfl
   | measure q c => intro m b' hp _
                    cases h1 : m.apply q <;> cases h2 : m.apply c <;>
                      simp_all [Circ.place, lowerReadyUC] <;> subst hp <;> rfl
@@ -895,7 +895,7 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
             by_cases hrv : isRev n
             · simp only [hrv, ite_true]; exact lowerReadyUC_reverse _ hbody0
             · simp only [hrv, Bool.false_eq_true, ite_false]; exact hbody0
-          simp only [hf]
+          simp only
           by_cases hm : m.isId = true
           · simpa [hm] using! hbody
           · simp only [hm, Bool.false_eq_true, ite_false]
@@ -903,7 +903,7 @@ theorem lowerReadyUC_expand1 (genv : GadgetEnv)
                                       else d.body.substE (d.params.zip args)) with
             | none => rfl
             | some b' => simpa using! lowerReadyUC_place _ m b' hpl hbody
-      | none => simp only [hf]; rfl
+      | none => simp only; rfl
   | prim _ _ => intro h; exact absurd h (by simp [lowerReadyUC])
   | cif _ b ih => intro h; exact ih h
   | ctrl _ b _ => intro h; exact ctrlRz_expand1 genv b h
@@ -1157,7 +1157,7 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
                   | none => rfl
                   | some b' =>
                       simpa using! lowerReadyUC_place _ (m.freeze env aenv) b' hpl hbody
-              simp only [hf]
+              simp only
               -- the direction guard now appears TWICE in the unfolded term — once choosing
               -- whether to reverse, once inside the place-refusal fallback's NAME — so `hrv` has
               -- to be pushed through `hinner` as well as through the goal.
@@ -1166,7 +1166,7 @@ theorem lowerReadyUC_instantiate (genv : GadgetEnv) (aenv : ArrEnv)
                 exact lowerReadyUC_reverse _ (by simpa only [hrv, ite_true] using! hinner)
               · simp only [hrv, Bool.false_eq_true, ite_false]
                 simpa only [hrv, Bool.false_eq_true, ite_false] using! hinner
-          | none => simp only [hf]; rfl
+          | none => simp only; rfl
       | cif cq b => exact ih env b h
       | ctrl q b => exact ctrlRz_instantiate genv aenv n env b h
       | embed o b => exact ih env b h

@@ -107,7 +107,7 @@ theorem enter_eq (env : Env) (qg : Gadget) (fams : List String) (params : List S
             · simp at hf
         · exact hrest f hf)
     rw [hfs, hmap, List.zip_append (by simp [baseNames, hlen]), List.filterMap_append,
-      List.zip_append (by simp [baseNames, hlen]), List.filterMap_append,
+      List.zip_append (by simp [hlen]), List.filterMap_append,
       filterMap_idx_zip params _ (by simp [hlen]), filterMap_idx_zip baseNames _ (by simp [baseNames]),
       hz]
     simp [baseNames]

@@ -21,6 +21,7 @@ noncomputable def remaining
     (WireObservationChart.hiddenEquiv (DisjointLogicalChart.resource p q hp hq disjoint) helper)
     (WireObservationChart.hiddenEquiv (DisjointLogicalChart.resource p q hp hq disjoint) helper))
 
+omit [Fintype S] in
 theorem factor (data : WireObservationChart.Certificate p H)
     (helper : WireObservationChart.Certificate q S)
     (ρ : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ) :
@@ -41,6 +42,7 @@ theorem factor (data : WireObservationChart.Certificate p H)
   · exact WireObservationChart.index
       (DisjointLogicalChart.resource p q hp hq disjoint) helper (h, j) b
 
+omit [Fintype S] in
 theorem remaining_smul (helper : WireObservationChart.Certificate q S)
     (r : ℂ) (ρ : Matrix S S ℂ) :
     remaining p q hp hq disjoint helper (r • ρ) =

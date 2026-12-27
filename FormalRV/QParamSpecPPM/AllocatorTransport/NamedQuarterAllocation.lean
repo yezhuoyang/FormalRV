@@ -51,7 +51,7 @@ theorem allocated (cfg : Placement) (st : Cursor) (ae : ArrEnv) (dim : Nat)
   have hx := meas_pauli_allocated cfg (afterJoint cfg st m0) ae dim env
     [⟨site, .x, .anc⟩] m1
   have h0 := cond_frame_allocated cfg (after cfg st m0 m1) ae dim env r.axis m0
-    (.add cfg.mBase (afterPrep st).base) (by simp [after, afterJoint, hm, Ne.symm hm])
+    (.add cfg.mBase (afterPrep st).base) (by simp [after, afterJoint, Ne.symm hm])
   have h1 := cond_frame_allocated cfg (after cfg st m0 m1) ae dim env r.axis m1
     (.add cfg.mBase (afterJoint cfg st m0).base) (by simp [after])
   cases hn : r.neg with

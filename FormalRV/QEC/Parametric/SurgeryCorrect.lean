@@ -98,7 +98,7 @@ times, fails this at every `d`. -/
 theorem extraction_is_d_per_merge (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
     emittedRounds (compileStmt S d s) = d * emittedMergeCount (compileStmt S d s) := by
   cases s <;>
-    simp [compileStmt, oneSurgery, mergeBlock, emittedRounds, emittedMergeCount] <;> omega
+    simp [compileStmt, oneSurgery, mergeBlock, emittedRounds, emittedMergeCount]; omega
 
 /-- A quantum statement emits a STRICTLY POSITIVE number of extraction rounds when `d > 0` — the
 anti-degeneracy check that rules out a compiler emitting empty surgeries. -/

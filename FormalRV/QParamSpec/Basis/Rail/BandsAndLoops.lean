@@ -359,7 +359,7 @@ theorem writeBits_stride_congr (a st n : Nat) (hst : 0 < st) (V W : Nat) (f : Ba
   · obtain ⟨i, hi, rfl⟩ := hx
     rw [writeBits_stride_at a st V hst n f i hi, writeBits_stride_at a st W hst n f i hi]
     exact h i hi
-  · push_neg at hx
+  · push Not at hx
     rw [writeBits_stride_off a st V n f x (fun i hi he => absurd he (hx i hi)),
         writeBits_stride_off a st W n f x (fun i hi he => absurd he (hx i hi))]
 
@@ -391,12 +391,12 @@ theorem update_writeBits_stride (a n v w j : Nat) (base : BasisFn) (hj : j < n)
     rw [writeBits_stride_at a 2 w (by omega) n _ i hi]
     by_cases hij : i = j
     · subst hij
-      simp only [update, eq_self_iff_true, ite_true]
+      simp only [update, ite_true]
     · have hne : ¬ (a + 2*i = a + 2*j) := by omega
       simp only [update, ite_eq_right hne]
       rw [writeBits_stride_at a 2 v (by omega) n _ i hi]
       exact (hO i hij).symm
-  · push_neg at hx
+  · push Not at hx
     have hnj : ¬ (x = a + 2*j) := fun h => absurd h (hx j hj)
     simp only [update, ite_eq_right hnj]
     rw [writeBits_stride_off a 2 v n _ x (fun i hi h => absurd h (hx i hi)),
@@ -603,8 +603,7 @@ theorem toVec_sum (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     Ket.toVec de fuel c dim (.sum v bd k)
       = ((List.range (toN (SExpr.evalF de fuel c bd))).map
            (fun j => Ket.toVec de fuel (c.withVar v (j : ℂ)) dim k)).sum := by
-  simp only [Ket.toVec, Ket.denote, List.map_flatMap, sum_flatMap, List.map_map,
-             Function.comp_def]
+  simp only [Ket.toVec, Ket.denote, List.map_flatMap, sum_flatMap]
 
 /-- **A sum of kets is the sum of their vectors.**  `Ket.denote`'s `.add` arm is
     concatenation, and `toVec`'s `List.sum` distributes over it.

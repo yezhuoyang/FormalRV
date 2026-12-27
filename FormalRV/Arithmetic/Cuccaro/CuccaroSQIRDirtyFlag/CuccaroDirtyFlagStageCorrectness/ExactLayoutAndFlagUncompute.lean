@@ -292,7 +292,7 @@ theorem decide_c_le_xc_mod_N_eq_not_decide_N_le_xc
     have h_xc_sub_lt_c : x + c - N < c := by omega
     simp [h, Nat.not_le.mpr h_xc_sub_lt_c]
   · -- Case x + c < N: (x+c) % N = x + c, and c ≤ x+c is true.
-    push_neg at h
+    push Not at h
     have h_mod : (x + c) % N = x + c := Nat.mod_eq_of_lt h
     rw [h_mod]
     have h_c_le_xc : c ≤ x + c := by omega

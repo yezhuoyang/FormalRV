@@ -104,7 +104,7 @@ theorem modAddConstGate_dirtyFlag_state_eq
       · simp [show ¬(p/3 < bits+1) from by omega]
       · simp [show ¬(p/3 < bits+1) from by omega]
       · rfl
-    · push_neg at h_p_high
+    · push Not at h_p_high
       have h_p_div_lt : p / 3 < bits + 1 := by omega
       rcases h_mod : p % 3 with _ | _ | _
       · have h_p_eq : p = read_idx (p / 3) := by unfold read_idx; omega
@@ -244,7 +244,7 @@ theorem conditionalAddConstGate_state_eq
       · simp [show ¬(p/3 < bits) from by omega]
       · simp [show ¬(p/3 < bits) from by omega]
       · rfl
-    · push_neg at h_p_high
+    · push Not at h_p_high
       have h_p_div_lt : p / 3 < bits := by omega
       rcases h_mod : p % 3 with _ | _ | _
       · have h_p_eq : p = read_idx (p / 3) := by unfold read_idx; omega

@@ -179,7 +179,7 @@ def powOK (v : String) : IdxExpr → Prop
   -- `mod` needs no condition on `b`: `a % b ≤ a` in `Nat` unconditionally (`Nat.mod_le`, and
   --   `a % 0 = a` is the boundary case that makes it hold everywhere).  So the divisor is dropped,
   --   exactly as `sub`'s subtrahend is.
-  | .mod a b => powOK v a
+  | .mod a _b => powOK v a
   -- A table read cannot be capped at all.  `tSynth[e]` is data — `IdxExpr`'s docstring is explicit
   --   that it is *"a free array parameter … It is data, not a formula"* — so nothing syntactic
   --   bounds it as `e` grows.  `spanCapCore` leaves the whole node alone, which is sound only if its
@@ -196,14 +196,14 @@ def spanCapCore (v : String) (hi : IdxExpr) : IdxExpr → IdxExpr
   | .lit n => .lit n
   | .var w => if w = v then hi else .var w
   | .add a b => .add (spanCapCore v hi a) (spanCapCore v hi b)
-  | .sub a b => spanCapCore v hi a                 -- a - b ≤ a in Nat: drop the subtrahend
+  | .sub a _b => spanCapCore v hi a                 -- a - b ≤ a in Nat: drop the subtrahend
   | .mul a b => .mul (spanCapCore v hi a) (spanCapCore v hi b)
   | .pow a b => .pow (spanCapCore v hi a) b
   -- Numerator capped, divisor untouched — `a / b` rises with `a` and falls with `b`, so capping
   --   the divisor would lower the bound.  `powOK` demands the divisor be free of `v`.
   | .div a b => .div (spanCapCore v hi a) b
   -- `a % b ≤ a` in `Nat`, so the divisor drops entirely — the same move `sub` makes.
-  | .mod a b => spanCapCore v hi a
+  | .mod a _b => spanCapCore v hi a
   -- Left whole.  A table entry has no syntactic bound; `powOK` demands its subscript be free
   --   of `v`, which makes leaving it alone an equality rather than an over-approximation.
   | .arr nm i => .arr nm i

@@ -115,7 +115,7 @@ theorem cuccaro_MAJ_inv_at_a
       = xor (f a) (xor (f c) (f a && f b)) := by
   unfold cuccaro_MAJ_inv
   simp only [Gate.applyNat_seq, Gate.applyNat_CX, Gate.applyNat_CCX, update]
-  simp [h_ab, h_ac, h_bc, h_ab.symm, h_ac.symm, h_bc.symm]
+  simp [h_ab, h_ac]
 
 /-- **MAJ_inv at the `b` wire.** -/
 theorem cuccaro_MAJ_inv_at_b
@@ -124,7 +124,7 @@ theorem cuccaro_MAJ_inv_at_b
       = xor (f b) (xor (f c) (f a && f b)) := by
   unfold cuccaro_MAJ_inv
   simp only [Gate.applyNat_seq, Gate.applyNat_CX, Gate.applyNat_CCX, update]
-  simp [h_ab, h_ac, h_bc, h_ab.symm, h_ac.symm, h_bc.symm]
+  simp [h_bc, h_ab.symm, h_ac.symm]
 
 /-- **MAJ_inv at the `c` wire.**  Only the first CCX writes here. -/
 theorem cuccaro_MAJ_inv_at_c
@@ -133,7 +133,7 @@ theorem cuccaro_MAJ_inv_at_c
       = xor (f c) (f a && f b) := by
   unfold cuccaro_MAJ_inv
   simp only [Gate.applyNat_seq, Gate.applyNat_CX, Gate.applyNat_CCX, update]
-  simp [h_ab, h_ac, h_bc, h_ab.symm, h_ac.symm, h_bc.symm]
+  simp [h_ac.symm, h_bc.symm]
 
 /-- **MAJ_inv at any unrelated wire.** -/
 theorem cuccaro_MAJ_inv_at_other
@@ -391,8 +391,8 @@ theorem sqir_style_compareConst_candidate_underflow_flag
         hN_pos hN hx h_flag_above]
   by_cases h : N ≤ x
   · simp [h, Nat.not_lt.mpr h]
-  · push_neg at h
-    simp [h.le, h, Nat.not_le.mpr h]
+  · push Not at h
+    simp [h, Nat.not_le.mpr h]
 
 /-! ## Packaged comparator primitive (flag + WellTyped). -/
 
@@ -439,7 +439,7 @@ theorem cuccaro_prepareConstRead_self_inverse_at
     rw [cuccaro_prepareConstRead_at_read bits q_start c i hi]
     -- (f q XOR c.testBit i) XOR c.testBit i = f q.
     cases f (q_start + 2 * i + 2) <;> cases c.testBit i <;> rfl
-  · push_neg at hq
+  · push Not at hq
     have h_neq : ∀ i, i < bits → q ≠ q_start + 2 * i + 2 := by
       intros i hi h_eq
       exact hq i hi h_eq
@@ -597,7 +597,7 @@ theorem sqir_style_compareConst_candidate_workspace_restored_at
     · rw [cuccaro_maj_chain_inv_after_chain_eq_id bits q_start
           (Gate.applyNat (cuccaro_prepareConstRead bits q_start (2^bits - N)) f)]
   · -- q is not a read position. Outer P at_other.
-    push_neg at hq_read
+    push Not at hq_read
     have h_not_read : ∀ i, i < bits → q ≠ q_start + 2 * i + 2 := by
       intros i hi h_eq
       exact hq_read i hi h_eq

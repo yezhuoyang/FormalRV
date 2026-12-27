@@ -28,7 +28,7 @@ theorem values_append (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv)
 
 theorem terms_correct (e : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
     values env arrays (terms e) = e.eval env arrays := by
-  induction e <;> simp_all [terms, values_append, values, nexpr_eval]
+  induction e <;> simp_all [terms, values, nexpr_eval]
 
 def insert (e : IdxExpr) (k : Nat) : List (IdxExpr × Nat) → List (IdxExpr × Nat)
   | [] => [(e, k)]
@@ -81,7 +81,7 @@ theorem rebuild_correct (xs) (env : String → Nat) (arrays : FormalRV.Symbolic.
     rcases x with ⟨a, k⟩
     simp only [rebuild]
     split <;> simp_all [values, weighted, nexpr_eval]
-    split <;> simp_all [values, weighted, nexpr_eval]
+    split <;> simp_all [nexpr_eval]
 
 def assemble (xs : List IdxExpr) (n : Nat) : IdxExpr :=
   match xs with

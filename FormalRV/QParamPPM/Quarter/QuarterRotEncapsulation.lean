@@ -94,7 +94,7 @@ theorem sMatrix_conjTranspose : sMatrixᴴ = sdgMatrix := by
 theorem one_sub_I_σz : (1 : Matrix (Fin 2) (Fin 2) ℂ) - Complex.I • σz
     = (1 - Complex.I) • sMatrix := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [σz, sMatrix] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [σz, sMatrix]; ring_nf; simp [Complex.I_sq]; ring
 
 /-- The source gate: `Rz (π/2)` is `S` exactly (`Core.rotation_S`). -/
 theorem uc_eval_Rz_half_pi (dim q : Nat) :
@@ -455,7 +455,7 @@ theorem measP2_channel_clean (dim Q A M r0 : Nat) (hQ : Q < dim) (hA : A < dim) 
 theorem halfProj_conj {dim : Nat} (U : Square dim) (hU : U * U = 1) (s : ℂ) (N : Square dim) :
     U * (halfProj dim s N * U) = halfProj dim s (U * (N * U)) := by
   simp only [halfProj, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul,
-             Matrix.one_mul, Matrix.mul_one, ← Matrix.mul_assoc, hU]
+             Matrix.one_mul, ← Matrix.mul_assoc, hU]
 
 /-- `Λ_b := L_{AM} · P^M_b · L_{AM} = (1 + s_b Z_A Z_M)/2` — the one-rung ladder conjugation. -/
 theorem ladder1_conj_proj (dim A M : Nat) (hA : A < dim) (hM : M < dim) (hAM : A ≠ M)
@@ -603,7 +603,7 @@ theorem corr_on_split {dim : Nat} (Z P1 P0 : Square dim) (σt σf : DensityMat d
     (ht1 : conjBy P1 σt = σt) (ht0 : conjBy P0 σt = 0)
     (hf1 : conjBy P1 σf = 0) (hf0 : conjBy P0 σf = σf) :
     conjBy Z (conjBy P1 (σt + σf)) + conjBy P0 (σt + σf) = conjBy Z σt + σf := by
-  simp only [conjBy_add, ht1, ht0, hf1, hf0, conjBy_zero, add_zero, zero_add]
+  simp only [conjBy_add, ht1, ht0, hf1, hf0, add_zero, zero_add]
 
 /-! ### §6a  The record-only `X_A` measurement — the junk's own command -/
 
@@ -749,7 +749,7 @@ theorem branch_operator (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q �
     ring
   · refine ⟨Complex.I * (1 - Complex.I) / 2, branch_scalar_b, ?_⟩
     simp only [corrOp_ft, projX, projZZ, halfProj, signOf_false, signOf_true, one_smul,
-               neg_one_smul, ← sub_eq_add_neg, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_smul,
+               neg_one_smul, ← sub_eq_add_neg, Matrix.smul_mul, Matrix.mul_smul,
                smul_smul]
     rw [FormalRV.QParamPPM.QuarterRotGeneral.branch_01 hAA hCC hAB hCA hY, smul_smul, hS,
         Matrix.smul_mul, smul_smul]
@@ -757,7 +757,7 @@ theorem branch_operator (dim Q A : Nat) (hQ : Q < dim) (hA : A < dim) (hQA : Q �
     ring
   · refine ⟨Complex.I * (1 - Complex.I) / 2, branch_scalar_b, ?_⟩
     simp only [corrOp_tf, projX, projZZ, halfProj, signOf_false, signOf_true, one_smul,
-               neg_one_smul, ← sub_eq_add_neg, Matrix.one_mul, Matrix.smul_mul, Matrix.mul_smul,
+               neg_one_smul, ← sub_eq_add_neg, Matrix.smul_mul, Matrix.mul_smul,
                smul_smul]
     rw [FormalRV.QParamPPM.QuarterRotGeneral.branch_10 hAA hCC hAB hCA hY, smul_smul, hS,
         Matrix.smul_mul, smul_smul]

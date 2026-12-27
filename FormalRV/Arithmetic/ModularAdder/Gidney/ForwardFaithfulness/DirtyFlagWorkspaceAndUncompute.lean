@@ -212,7 +212,7 @@ theorem addConstGate_state_eq_general
     · have h_div_ge : p / 3 ≥ bits := by omega
       simp [show ¬ (p / 3 < bits) from by omega]
     · rfl
-  · push_neg at hp_high
+  · push Not at hp_high
     obtain ⟨_, _, h_read, h_carry⟩ := addConstGate_clean bits c x hbits hc hx
     have h_p_div_lt : p / 3 < bits := by omega
     rcases h_mod : p % 3 with _ | _ | _

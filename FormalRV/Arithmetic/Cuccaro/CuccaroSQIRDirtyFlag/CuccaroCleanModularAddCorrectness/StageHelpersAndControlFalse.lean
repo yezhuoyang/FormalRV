@@ -84,7 +84,7 @@ theorem sqir_style_controlledModAddConst_candidate_control_false_state_eq
     have h_pos : 0 < (2 : Nat)^bits := Nat.two_pow_pos bits
     rw [cuccaro_addConstGate_output_eq_cuccaro_input_F bits 2 0 x hbits h_pos h_x_lt
           (by omega : x + 0 < 2^bits)]
-    simp [Nat.add_zero]
+    simp
   rw [h_stage1]
   -- Stage 2: compareConst F = F (for x < N).
   rw [sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun bits N x hbits hN_pos hN hx]
@@ -102,7 +102,7 @@ theorem sqir_style_controlledModAddConst_candidate_control_false_state_eq
     have h_pos : 0 < (2 : Nat)^bits := Nat.two_pow_pos bits
     rw [cuccaro_addConstGate_output_eq_cuccaro_input_F bits 2 0 x hbits h_pos h_x_lt
           (by omega : x + 0 < 2^bits)]
-    simp [Nat.add_zero]
+    simp
   rw [h_stage3]
   -- Stage 4: ctrlCompare with input[controlIdx]=false → identity on F.
   -- Use `sqir_controlledCompareConst_at_control_false_on_input_F_eq_id_fun`,

@@ -115,7 +115,7 @@ theorem autoW_sq (ma mb mc sx sy sz s1 s2 t1 t2 w1 w2 : Bool) :
   have h8 : Complex.normSq (((Real.sqrt 8 : ℝ) : ℂ))⁻¹ = 1 / 8 := by
     rw [map_inv₀, Complex.normSq_ofReal, Real.mul_self_sqrt (by norm_num)]; norm_num
   simp only [autoW, kAuto, map_mul, nsq_kPair, nsq_kap, nsq_sgn, h8]
-  cases ma <;> cases mb <;> cases mc <;> simp [pn, Complex.normSq_apply] <;> norm_num
+  cases ma <;> cases mb <;> cases mc <;> simp [pn] <;> norm_num
 
 /-! ## Records against an observable -/
 

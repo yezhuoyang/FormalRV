@@ -24,6 +24,7 @@ theorem intertwines (E : Matrix P L ℂ) (A : Matrix P P ℂ) (B : Matrix L L �
   simp only [rotOf, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.one_mul, Matrix.mul_one, h]
 
+omit [Fintype P] in
 theorem adjoint (A : Matrix P P ℂ) (h : A.conjTranspose = A) (θ : ℝ) :
     (rotOf θ A).conjTranspose = rotOf (-θ) A := by
   simp only [rotOf, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,

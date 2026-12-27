@@ -51,7 +51,7 @@ private theorem col_sq (s : ℂ) (hs : s * star s = 1) :
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [FormalRV.Compile.Passes.Fusion.col, proj0, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply] <;>
-    (try rw [hs']) <;> norm_num
+    (try rw [hs']); norm_num
 
 /-- One ancilla's readout state, against an observable that commutes on its wire. -/
 theorem trace_conj_col {O : Square dim} {w : Nat} (hO : CommutesAt O w) (s : ℂ)
@@ -77,7 +77,7 @@ theorem cw_norm (p : Idx) : cw p * star (cw p) = 1 / 512 := by
       Real.mul_self_sqrt (by norm_num)]
     norm_num
   have hk : ∀ s m : Bool, kap s m * star (kap s m) = 1 / 4 := by
-    intro s m; cases s <;> cases m <;> simp [kap, Complex.star_def] <;> norm_num
+    intro s m; cases s <;> cases m <;> simp [kap] <;> norm_num
   have hs : ∀ b : Bool, (if b then -1 else 1 : ℂ) * star (if b then -1 else 1 : ℂ) = 1 := by
     intro b; cases b <;> simp
   simp only [cw, star_mul']

@@ -71,7 +71,7 @@ private theorem substitute_bound_name {bindings : Bindings} {name : String}
     (h : bound bindings name = true) (env : String → Nat) :
     (substIdx (literalBindings bindings) (.var name)).eval env = envOf bindings name := by
   obtain ⟨entry, found, value⟩ := bound_lookup h
-  simp [substIdx, literalBindings, List.find?_map, Function.comp_def, found, value, nexpr_eval]
+  simp [substIdx, literalBindings, List.find?_map, found, value, nexpr_eval]
 
 /-- Substitution really fixes the numeric value, independently of any later evaluation environment.
 This uses the canonical arithmetic evaluator, including its natural subtraction/division rules.

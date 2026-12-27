@@ -63,7 +63,7 @@ theorem exactProduct_correct (code : CodeBlock) (width : Nat) (place : Placement
       (AddressedExecution.model width place).product code fs := by
   simp only [OperatorModel.product, ← List.prod_eq_foldl]
   induction fs with
-  | nil => simp [exactProduct, OperatorModel.product]
+  | nil => simp [exactProduct]
   | cons f fs ih =>
       simp only [exactProduct, List.map_cons, List.prod_cons, Matrix.map_mul]
       rw [exactFactor_correct]
@@ -74,7 +74,7 @@ theorem exactLogicalProduct_correct (w : Witness physicalWidth logicalWidth) (co
     (exactLogicalProduct w fs).map GaussianInt.toComplex = (logicalModel w).product code fs := by
   simp only [OperatorModel.product, ← List.prod_eq_foldl]
   induction fs with
-  | nil => simp [exactLogicalProduct, OperatorModel.product]
+  | nil => simp [exactLogicalProduct]
   | cons f fs ih =>
       simp only [exactLogicalProduct, List.map_cons, List.prod_cons,
         Matrix.map_mul, exactLogicalFactor, exactSigned_correct]

@@ -306,7 +306,7 @@ theorem rotation_eq_exp_smul_ABXBXC (θ φ lam : ℝ) :
     rw [← Complex.exp_add]; congr 1; ring
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [rotation, σx, Matrix.smul_apply, Matrix.mul_apply, Fin.sum_univ_two,
+    simp [rotation, σx, Matrix.smul_apply,
           Real.cos_zero, Real.sin_zero, Complex.exp_zero, h_θ2_div, h_negθ2_div,
           Real.sin_neg, Real.cos_neg]
   · -- (0, 0)

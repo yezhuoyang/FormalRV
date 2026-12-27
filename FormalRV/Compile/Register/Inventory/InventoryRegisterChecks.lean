@@ -40,7 +40,7 @@ theorem full_check_exists (width n k : Nat) (place : Placement) (inventory : Lis
     List.map_map, List.mem_map] at h
   obtain ⟨A, hA, rfl⟩ := h
   refine ⟨A, hA, ?_⟩
-  simp only [placedOperator, embed, Matrix.reindexAlgEquiv_apply, Matrix.reindex_apply,
+  simp only [placedOperator, embed, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply,
     Matrix.submatrix_submatrix, PlacedBlockEncoding.physicalIndex,
     Function.comp_def]
   rfl

@@ -94,7 +94,7 @@ theorem t_teleport_outcome_1 (ψ : StateVec 1) :
     simp [Matrix.mul_apply, Fin.sum_univ_four, kron_vec_apply, kron_vec_high,
           kron_vec_low, projLow1, cnotMatrix, tKet, Tdata, basisState, Shigh,
           Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
-    ring_nf <;> (try rw [ω_sq]) <;> ring_nf
+    ring_nf; (try rw [ω_sq]); ring_nf
 
 /-! ## §4. Both branches deliver `T|ψ⟩`.
 

@@ -121,7 +121,7 @@ theorem frame_quarter_inverse {dim : Nat} (C : Square dim) (hC : C * C = 1)
       Real.sin_pi_div_four, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one,
       hC, smul_sub, smul_smul]
     push_cast
-    match_scalars <;> ring_nf <;> simp [Complex.I_sq] <;> ring
+    match_scalars <;> ring_nf; simp [Complex.I_sq]; ring
   rw [← conjBy_mul, h, conjBy_smul]
   have hs : (-Complex.I) * star (-Complex.I) = 1 := by simp
   rw [hs, one_smul]

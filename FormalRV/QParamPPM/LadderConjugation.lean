@@ -256,11 +256,11 @@ theorem proj_eq_half (dim M : Nat) (hM : M < dim) (b : Bool) :
   · show pad_u dim M proj0 = _
     rw [hone, signOf, ite_eq_right (by decide), one_smul, ← pad_u_add, ← pad_u_smul]
     congr 1
-    ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, σi, σz] <;> norm_num
+    ext i j; fin_cases i <;> fin_cases j <;> simp [proj0, σi, σz]; norm_num
   · show pad_u dim M proj1 = _
     rw [hone, signOf, ite_eq_left rfl, ← pad_u_smul, ← pad_u_add, ← pad_u_smul]
     congr 1
-    ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, σi, σz] <;> norm_num
+    ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, σi, σz]; norm_num
 
 /-- **`CNOT` IS AN INVOLUTION**, in an arbitrary ring — the four terms again, and this time three
 of them collapse. -/
@@ -392,11 +392,11 @@ theorem pauliProjZZZ_idem (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM : 
   cases b
   · rw [show signOf false = (1 : ℂ) from rfl]
     simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.add_mul, Matrix.mul_add,
-               Matrix.one_mul, Matrix.mul_one, smul_smul, hP, one_smul]
+               Matrix.one_mul, Matrix.mul_one, hP, one_smul]
     module
   · rw [show signOf true = (-1 : ℂ) from rfl]
     simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.add_mul, Matrix.mul_add,
-               Matrix.one_mul, Matrix.mul_one, smul_smul, hP, one_smul]
+               Matrix.one_mul, Matrix.mul_one, smul_smul, hP]
     module
 
 /-- …and the two branches are complete: they sum to the identity. -/

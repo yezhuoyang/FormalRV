@@ -213,7 +213,7 @@ theorem mult_input_F_isolate_k
                    ∨ adder_n_qubits (bits + 1) + multBits ≤ q := by
       by_cases h_lo : q < adder_n_qubits (bits + 1)
       · exact Or.inl h_lo
-      · push_neg at h_lo
+      · push Not at h_lo
         exact Or.inr (by
           rcases Nat.lt_or_ge q (adder_n_qubits (bits + 1) + multBits) with h | h
           · exact absurd ⟨h_lo, h⟩ h_q_in

@@ -205,8 +205,8 @@ theorem f_to_vec_CCX_left_proved (dim a b c : Nat)
               * Complex.exp (Complex.I * (Real.pi / 4))
               * Complex.exp (Complex.I * (Real.pi / 4)) = (-1 : ℂ)
             from exp_pi4_mul_four_eq_neg_one]
-        simp only [one_mul, smul_smul, sqrt2_div2_sq, neg_one_mul, mul_neg_one,
-                   mul_neg, neg_mul, neg_neg]
+        simp only [one_mul, smul_smul, sqrt2_div2_sq,
+                   neg_mul]
         module
       · -- Case (T, T, T): same as (T,T,F) but fc=T; α₁'s -1 from
         -- exp_pi4_pow_four cancels the -1 from (if fc then -1 else 1)
@@ -221,8 +221,8 @@ theorem f_to_vec_CCX_left_proved (dim a b c : Nat)
               * Complex.exp (Complex.I * (Real.pi / 4))
               * Complex.exp (Complex.I * (Real.pi / 4)) = (-1 : ℂ)
             from exp_pi4_mul_four_eq_neg_one]
-        simp only [one_mul, smul_smul, sqrt2_div2_sq, neg_one_mul, mul_neg_one,
-                   mul_neg, neg_mul, neg_neg]
+        simp only [one_mul, smul_smul, sqrt2_div2_sq,
+                   neg_mul]
         module
 
 /-! ## Bridge: SQIR's right-associated `BaseUCom.CCX` = left-associated chain
@@ -336,7 +336,7 @@ theorem funbool_to_nat_nat_to_funbool (n j : Nat) (h : j < 2^n) :
       have h_top : nat_to_funbool (k+1) j k = decide (j % 2 = 1) := by
         unfold nat_to_funbool
         have h_zero : k + 1 - 1 - k = 0 := by omega
-        simp [h_zero]
+        simp
       rw [h_top]
       -- Lower bits: nat_to_funbool (k+1) j i = nat_to_funbool k (j/2) i for i < k.
       have h_lower : ∀ i, i < k →

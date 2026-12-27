@@ -74,11 +74,11 @@ theorem sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun_qstart
   · by_cases hq_ws : q_start ≤ q ∧ q < q_start + 2 * bits + 1
     · exact sqir_style_compareConst_candidate_workspace_restored_at_general bits q_start N flagPos
         _ hflag_out q hq_ws.1 hq_ws.2
-    · push_neg at hq_ws
+    · push Not at hq_ws
       have h_q_outside : q < q_start ∨ q_start + 2 * bits + 1 ≤ q := by
         by_cases h : q < q_start
         · left; exact h
-        · push_neg at h; right; exact hq_ws h
+        · push Not at h; right; exact hq_ws h
       exact sqir_style_compareConst_candidate_frame_outside bits q_start N flagPos
         _ q hq_flag h_q_outside
 
@@ -129,7 +129,7 @@ theorem sqir_style_controlledModAddConst_candidate_control_false_state_eq_qstart
     have h_pos : 0 < (2 : Nat)^bits := Nat.two_pow_pos bits
     rw [cuccaro_addConstGate_output_eq_cuccaro_input_F bits q_start 0 x hbits h_pos h_x_lt
           (by omega : x + 0 < 2^bits)]
-    simp [Nat.add_zero]
+    simp
   rw [h_stage1]
   -- Stage 2: compareConst F = F (for x < N).
   rw [sqir_style_compareConst_candidate_on_input_F_x_lt_N_eq_id_fun_qstart bits q_start N flagPos
@@ -151,7 +151,7 @@ theorem sqir_style_controlledModAddConst_candidate_control_false_state_eq_qstart
     have h_pos : 0 < (2 : Nat)^bits := Nat.two_pow_pos bits
     rw [cuccaro_addConstGate_output_eq_cuccaro_input_F bits q_start 0 x hbits h_pos h_x_lt
           (by omega : x + 0 < 2^bits)]
-    simp [Nat.add_zero]
+    simp
   rw [h_stage3]
   -- Stage 4: ctrlCompare with state[controlIdx]=false → identity on F.
   have h_stage4 : Gate.applyNat (sqir_controlledCompareConst bits q_start c controlIdx flagPos)

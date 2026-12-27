@@ -477,7 +477,7 @@ theorem mergeRotsAux_denote (env : VarEnv) (aenv : ArrEnv)
             obtain ⟨hre, hd1⟩ := mergeableAt_pauli d r hr hm
             cases hfp : findPartner distinct r t with
             | none =>
-                simp only [hfp]
+                simp only
                 rw [rotsAct_cons, rotsAct_cons]
                 exact IH t ht _
             | some pr =>
@@ -496,7 +496,7 @@ theorem mergeRotsAux_denote (env : VarEnv) (aenv : ArrEnv)
                       List.cons_append, rotsAct_cons, ← hte,
                       rotAct_lit1 env aenv _ (by simp [hre]), rotAct_lit1 env aenv r hre,
                       flipAct_invol]
-                simp only [hfp]
+                simp only
                 by_cases hs : (n == r.neg) = true
                 · rw [ite_eq_left hs, rotsAct_cons, rotAct_lit0 env aenv _ (by simp [hd1]),
                       IH t' ht', key]
