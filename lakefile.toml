@@ -5,7 +5,7 @@ defaultTargets = ["FormalRV"]
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-version = "git#v4.29.1"
+version = "git#v4.37.1"
 
 # The library; `FormalRV.lean` is its root and the default target, `FormalRV/Targets/` the paper targets.
 # Each `lean` worker stops at 8 GB (`-M 8000`): a clean build error, not an out-of-memory crash; a file
