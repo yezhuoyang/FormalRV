@@ -991,7 +991,7 @@ theorem quarterRotZ_encapsulates (dim Q A M rr r0 r1 : Nat)
   simp only [conjBy_add, qrOut]
   rw [conjBy_comm_of (pad_u_disjoint_comm' dim Q r1 sMatrix σx hQr1),
       conjBy_comm_of (pad_u_disjoint_comm' dim r0 r1 σx σx hr0r1)]
-  congr 1
+  refine congrArg (fun M ↦ (1 / 2 : ℂ) • M) ?_
   abel
 
 
