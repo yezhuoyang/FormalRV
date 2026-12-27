@@ -798,21 +798,25 @@ theorem compiled_stmt_fits_period (d react F : Nat) (env : String → Nat) (s : 
   cases s with
   | magicT q m =>
       simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, nexpr_eval,
-                 List.all_cons, List.all_nil, decide_eq_true_eq, Bool.and_true]
-      omega
+                 List.all_cons, List.all_nil, Bool.and_true]
+      repeat' apply And.intro
+      all_goals exact decide_eq_true (by omega)
   | magicCCZ a b c mA mB mC =>
       simp only [schedStmt, cczOps, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan,
                  nexpr_eval, List.all_append, List.all_cons, List.all_nil,
-                 decide_eq_true_eq, Bool.and_true, Bool.and_eq_true]
-      omega
+                 Bool.and_true, Bool.and_eq_true]
+      repeat' apply And.intro
+      all_goals exact decide_eq_true (by omega)
   | meas _ op =>
       simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, nexpr_eval,
-                 List.all_cons, List.all_nil, decide_eq_true_eq, Bool.and_true]
-      omega
+                 List.all_cons, List.all_nil, Bool.and_true]
+      repeat' apply And.intro
+      all_goals exact decide_eq_true (by omega)
   | measSel _ _ opT _ =>
       simp only [schedStmt, toTrace, Schedule.bodyFitsPeriod, opHold, stmtSpan, nexpr_eval,
-                 List.all_cons, List.all_nil, decide_eq_true_eq, Bool.and_true]
-      omega
+                 List.all_cons, List.all_nil, Bool.and_true]
+      repeat' apply And.intro
+      all_goals exact decide_eq_true (by omega)
   | frameUpd _ => simp [schedStmt, toTrace, Schedule.bodyFitsPeriod]
   | condFrame _ _ => simp [schedStmt, toTrace, Schedule.bodyFitsPeriod]
 

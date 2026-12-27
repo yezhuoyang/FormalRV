@@ -92,7 +92,7 @@ theorem resetAt_comm_xConj (dim v w : Nat) (hvw : w ≠ v) (ρ : DensityMat dim)
   show c_eval (resetAt dim v) (pad_u dim w σx * ρ * pad_u dim w σx)
       = pad_u dim w σx * c_eval (resetAt dim v) ρ * pad_u dim w σx
   rw [c_eval_resetAt, c_eval_resetAt, Matrix.mul_add, Matrix.add_mul]
-  congr 1 <;>
+  congrm ?_ + ?_ <;>
   · simp only [← Matrix.mul_assoc, hmove]
     simp only [Matrix.mul_assoc, hmove']
 
