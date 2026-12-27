@@ -88,9 +88,9 @@ def resolve (scope : List Bound) (reg : CReg) (index : IdxExpr) :
   | [] => .ok ⟨none, .nil⟩
   | entry :: rest => do
       let ⟨result, proof⟩ ← readOne scope reg index entry
-      match result with
-      | some pair => return ⟨some pair, .hit proof⟩
-      | none =>
+      match result, proof with
+      | some pair, proof => return ⟨some pair, .hit proof⟩
+      | none, proof =>
           let ⟨result, tail⟩ ← resolve scope reg index rest
           return ⟨result, .miss proof tail⟩
 

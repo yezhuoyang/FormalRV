@@ -1169,6 +1169,7 @@ theorem sourceWord_ren (dc lw : Nat) {σ : Ren} {D : List String} {c c' : Contex
     CanonicalSourceExecution.sourceWord dc lw c' (renF σ f) =
       CanonicalSourceExecution.sourceWord dc lw c f := by
   simp only [CanonicalSourceExecution.sourceWord, renF, hr.site f.reg f.qubit hf]
+  rfl
 
 theorem sourceWords_ren (dc lw : Nat) {σ : Ren} {D : List String} {c c' : Context}
     (hr : Rel σ D c c') : ∀ fs : List PFactorS, (∀ f ∈ fs, ∀ x ∈ f.qubit.freeVars [], x ∈ D) →

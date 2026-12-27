@@ -210,7 +210,7 @@ theorem spineTake_sound (nop : Bool) :
       | _ =>
           cases k with
           | zero =>
-              simp only [spineTake, Option.some.injEq, Prod.mk.injEq] at h
+              simp only [Nat.zero_add, spineTake, Option.some.injEq, Prod.mk.injEq] at h
               obtain ⟨rfl, rfl⟩ := h
               refine SameOk.of_eq (funext fun s ↦ ?_)
               show _ = follow (follow (vevalBody leaf call ctx _ s) pureStep) pureStep

@@ -303,7 +303,7 @@ theorem mul_col_eq_zero_of_trace_eq_zero {N : Type} [Fintype N] {A : Matrix N N 
     (hA : A.PosSemidef) (v : Matrix N (Fin 1) ℂ) (h : Matrix.trace (A * (v * vᴴ)) = 0) :
     A * v = 0 := by
   rw [trace_mul_outer_eq_dotProduct] at h
-  have h2 := (hA.dotProduct_mulVec_zero_iff _).mp h
+  have h2 := hA.dotProduct_mulVec_zero_iff.mp h
   ext i j
   have hi := congrFun h2 i
   fin_cases j

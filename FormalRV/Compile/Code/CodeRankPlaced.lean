@@ -158,7 +158,6 @@ theorem PlacementCertificate.merged_logical_count
       (addresses fs).length * code.k - 1 := by
   rw [p.merged_rank c.witness c.valid target dual h]
   have hr := congrArg ((addresses fs).length * ·) c.rank_correct
-  dsimp only at hr
   rw [Nat.mul_add, c.witness.finrank c.valid] at hr
   omega
 

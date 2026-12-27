@@ -190,7 +190,9 @@ theorem Evidence.mass_preserved
   simp only [TargetExecution.denote, c.expanded, Except.map]
   congr 1
   rw [PreparationMass.run_mass c.code width place inventory services c.instructions
-    (List.all_eq_true.mp c.operators) e.servicesValid e.servicesNormalized _ (e.encoding.codespace ρ)]
+    (List.all_eq_true.mp c.operators) e.servicesValid e.servicesNormalized
+    { quantum := encodeDensity e.encoding.matrix ρ, outcomes := outcomes }
+    (e.encoding.codespace ρ)]
   exact trace_encode e.encoding.matrix e.encoding.isometry ρ
 
 theorem Evidence.output_mass

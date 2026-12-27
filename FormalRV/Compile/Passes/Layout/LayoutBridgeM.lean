@@ -80,13 +80,11 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
         · simp only [hm, decide_true, ite_true]
           have h := Lays.measureStore (fams := fams) (ck := ck) (sums := sums) (C := C)
             (F := F) (Γ := toLState I Γ Δ) width reserve htarget hfree hdst hwidth hreserve hm
-          convert h using 1
-          simp [toLState, toEntry, bandOf, hleaf]
+          convert h using 1 <;> simp [toLState, toEntry, bandOf, hleaf]
         · simp only [hm, decide_false, Bool.false_eq_true, ite_false]
           have h := Lays.measure (fams := fams) (ck := ck) (sums := sums) (C := C)
             (F := F) (Γ := toLState I Γ Δ) width reserve htarget hfree hdst hwidth hreserve hm
-          convert h using 1
-          simp [toLState, toEntry, bandOf, hleaf]
+          convert h using 1 <;> simp [toLState, toEntry, bandOf, hleaf]
   | @readout F Δ e kind dst p hops hfree hdst =>
       intro Γ Γ' q hA
       cases hA with
@@ -98,13 +96,11 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
         · simp only [hm, decide_true, ite_true]
           have h := Lays.readoutStore (fams := fams) (π := πm) (ck := ck) (sums := sums)
             (C := C) (F := F) (Γ := toLState I Γ Δ) htarget hfree hdst hw hw0 hm
-          convert h using 1
-          simp [toLState, toEntry, toPEntry, bandOf, hleaf, LState.afterReadout]
+          convert h using 1 <;> simp [toLState, toEntry, toPEntry, bandOf, hleaf, LState.afterReadout]
         · simp only [hm, decide_false, Bool.false_eq_true, ite_false]
           have h := Lays.readout (fams := fams) (π := πm) (ck := ck) (sums := sums)
             (C := C) (F := F) (Γ := toLState I Γ Δ) htarget hfree hdst hw hw0 hm
-          convert h using 1
-          simp [toLState, toEntry, toPEntry, bandOf, hleaf, LState.afterReadout]
+          convert h using 1 <;> simp [toLState, toEntry, toPEntry, bandOf, hleaf, LState.afterReadout]
   | @fused F Δ g c t a₀ a₁ a₂ r₀ r₁ r₂ r₃ r₄ r₅ hc ht hfree hrec hdist hports hkind hmir =>
       intro Γ Γ' q hA
       cases hA with
@@ -112,7 +108,7 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
         have h := Lays.fused (fams := fams) (π := πm) (ck := ck) (sums := sums) (C := C)
           (F := F) (Γ := toLState I Γ Δ) width₁ reserve₁ width₂ reserve₂ hc ht hfree hrec hdist
           hports hkind hwidth₁ hwidth₂ hreserve₁ hreserve₂ hw hw0 hmir
-        convert h using 1
+        exact h
   | @fusedH F Δ c t h₁ p h₂ hc ht hfree hpfree hrec hdist hports hkind hmir =>
       intro Γ Γ' q hA
       cases hA with
@@ -120,7 +116,7 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
         have h := Lays.fusedH (fams := fams) (π := πm) (ck := ck) (sums := sums) (C := C)
           (F := F) (Γ := toLState I Γ Δ) width₁ reserve₁ width₂ reserve₂ hc ht hfree hpfree hrec
           hdist hports hkind hwidth₁ hwidth₂ hreserve₁ hreserve₂ hw hw0 hmir
-        convert h using 1
+        exact h
   | @fusedPair F Δ c t u p a₃ r₆ r₇ hc ht hu hfree hpfree hrec hdist hkind hmir =>
       intro Γ Γ' q hA
       cases hA with
@@ -128,7 +124,7 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
         have h := Lays.fusedPair (fams := fams) (π := πm) (ck := ck) (sums := sums) (C := C)
           (F := F) (Γ := toLState I Γ Δ) width₁ reserve₁ width₂ reserve₂ hc ht hu hfree hpfree hrec
           hdist hkind hwidth₁ hwidth₂ hreserve₁ hreserve₂ hw hw0 hmir
-        convert h using 1
+        exact h
   | @hadamard F Δ qf xFirst h' hq hfree hpfree hrec hdist hports hkind hmir =>
       intro Γ Γ' q hA
       cases hA with
@@ -138,7 +134,7 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
           (F := F) (Γ := toLState I Γ Δ) (xFirst := xFirst) width₁ reserve₁ width₂ reserve₂
           width₃ reserve₃ hq hfree hpfree hrec hdist hports hkind hwidth₁ hwidth₂ hwidth₃
           hreserve₁ hreserve₂ hreserve₃ hw hw0 hmir
-        convert h using 1
+        exact h
   | @ccz F Δ a b c us ns ha hb hc hfree hpfree hrec hdist hkind hlen hmir =>
       intro Γ Γ' q hA
       cases hA with
@@ -146,8 +142,7 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
         have h := Lays.ccz (fams := fams) (π := πm) (ck := ck) (sums := sums) (C := C)
           (F := F) (Γ := toLState I Γ Δ) wd ha hb hc hfree hpfree hrec hdist hkind hlen hwidth
           hreserve hwx hwz hwx0 hwz0 hmir
-        convert h using 1
-        simp [toLState, LState.afterCczM, List.map_map, toEntry, toPEntry]
+        convert h using 1 <;> simp [toLState, LState.afterCczM, List.map_map, toEntry, toPEntry]
   | @frame F Δ ops rops hops hfree =>
       intro Γ Γ' q hA
       cases hA with
@@ -185,15 +180,13 @@ theorem lays_of_resolves {fams : List String} {ck : String → Nat} {πm : Proto
         have hlook : lookup F s (Δ.recs.map (toEntry I)) = some (bandOf I d) := by
           rw [lookup_map, hread]; rfl
         have h := Lays.guard (fams := fams) (π := πm) (ck := ck) hs hlook (ih hbody)
-        convert h using 1
-        simp [toLState, written_eq hS, pmasks_eq hS I, barrier_comp]
+        convert h using 1 <;> simp [toLState, written_eq hS, pmasks_eq hS I, barrier_comp, toSel]
   | @guardSrc F Δ Δ₁ s b rb hs hmir _ ih =>
       intro Γ Γ' q hA
       cases hA with
       | guard hbody =>
         have h := Lays.guardSrc (fams := fams) (π := πm) (ck := ck) hs hmir (ih hbody)
-        convert h using 1
-        simp [toLState, written_eq hS, pmasks_eq hS I, barrier_comp]
+        convert h using 1 <;> simp [toLState, written_eq hS, pmasks_eq hS I, barrier_comp, toSel]
   | @ite F Δ Δ₁ Δ₂ p a b ra rb g gv ev hg hgfree hgv hev hgvF hevF hgvC hevC _ _ iha ihb =>
       intro Γ Γ' q hA
       cases hA with
