@@ -100,7 +100,7 @@ theorem prob_partial_meas_basis_kron_vec
   have h_dvd : (2^p : ℕ) ∣ (2^(p+q) : ℕ) := pow_dvd_pow 2 (Nat.le_add_right p q)
   have h_div : (2^(p+q)) / (2^p) = 2^q := by
     rw [pow_add, Nat.mul_div_cancel_left _ (Nat.two_pow_pos p)]
-  rw [prob_partial_meas_basis_vector s h_s_lt h_dvd]
+  rw [prob_partial_meas_basis_vector s h_s_lt h_dvd (FormalRV.Framework.kron_vec a b)]
   -- Step 1: identify partial_meas_index with kron_vec_combine.
   have h_idx_eq : ∀ y : Fin ((2^(p+q))/(2^p)),
       partial_meas_index h_dvd ⟨s, h_s_lt⟩ y

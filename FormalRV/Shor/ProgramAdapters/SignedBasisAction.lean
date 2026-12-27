@@ -222,7 +222,6 @@ theorem pureOf_is_blind_to_the_sign {dim : Nat} {u : BaseUCom dim} {σ π}
   · simp [sgn]
   · -- the sign meets its own conjugate: (-1)·(-1) = 1, and the double negation cancels
     simp [sgn]
-    exact neg_neg _
 
 /-- The `Z` instance, spelled out: a gate with a genuinely non-trivial sign whose channel is
 nevertheless the identity on every `pureOf`. -/
