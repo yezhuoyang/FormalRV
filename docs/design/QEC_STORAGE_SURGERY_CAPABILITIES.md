@@ -49,14 +49,14 @@ The remaining paper-specific protocol gaps below are unchanged.
 
 Key implementation boundaries:
 
-* [`code_layout.ml`](../../compiler/lib/inputs/code_layout.ml) resolves fixed PPM wire
+* [`code_layout.ml`](../../compiler/lib/qec_admission/code_layout.ml) resolves fixed PPM wire
   ranges. [`qec_families.ml`](../../compiler/lib/qec_admission/qec_families.ml) validates typed
   QEC bindings and computes disjoint physical bases. `qec_sys` now accepts
   multiple supplied codes; `Rules2` selects the code of each operand.
 * [`qec_call_arguments.ml`](../../compiler/lib/qec_admission/qec_call_arguments.ml) validates
   each family's declared code. Calls currently preserve fixed global bindings;
   general family relocation and dynamic placement are not implemented.
-* [`qec_text_input.ml`](../../compiler/lib/syntax/qec_text_input.ml) accepts only the
+* [`qec_text_input.ml`](../../compiler/lib/qec_admission/qec_text_input.ml) accepts only the
   exact `canonical_product` template: one surgery data ancilla, parent checks,
   `P*X[a]` and `X[a]`, and Z detachment. Its metadata are fixed syntax, not
   user-editable check definitions. A named base still requires matching operand types; `operand_codes`

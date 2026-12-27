@@ -654,7 +654,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/lib/legacy_r2/rules2.ml, compiler/lib/legacy_r2/resource_schedule.ml, compiler/lib/legacy_r2/preparation_outline.ml, compiler/lib/legacy_r2/sys_expression_sharing.ml, compiler/lib/legacy_r2/decode_response.ml, compiler/lib/legacy_r2/extraction_contract.ml, compiler/lib/legacy_r2/contracted_extraction.ml, compiler/lib/qec_admission/qec_call_records.ml, compiler/lib/legacy_r2/surgery.ml",
+  "paths": "compiler/lib/legacy_r2/rules2.ml, compiler/lib/legacy_r2/resource_schedule.ml, compiler/lib/legacy_r2/preparation_outline.ml, compiler/lib/qec_admission/sys_expression_sharing.ml, compiler/lib/legacy_r2/decode_response.ml, compiler/lib/legacy_r2/extraction_contract.ml, compiler/lib/legacy_r2/contracted_extraction.ml, compiler/lib/qec_admission/qec_call_records.ml, compiler/lib/legacy_r2/surgery.ml",
   "action": "review",
   "kind": "legacy",
   "evidence": "Two .qec->.sysprog compilers. These 9 modules (about 9,900 lines, 550 KB) are used only by the R2 chain; the staged chain does not import them. R2 is still the default path of `main.exe qec|sys|lower` and bin/qec_sys, about 100 dune tests exercise it, and memory records R2 results as 'comparison only' (admissible GE2021 = staged). Staged corpus is at 65/66. Cannot be deleted until the user decides R2 is retired and tests are ported. Contracted_extraction is reachable only from test/contracted_extraction.ml; Surgery.ml is an 8-line comment plus one function used at bin/main.ml:491.",
@@ -667,7 +667,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/lib/qppm_to_qec/spacelike.ml, compiler/lib/qppm_to_qec/spacelike_chain.ml, compiler/lib/qppm_to_qec/spacelike_pass.ml, compiler/lib/qppm_to_qec/qec_blocks.ml",
+  "paths": "compiler/lib/qppm_to_qec/spacelike.ml, compiler/lib/qppm_to_qec/spacelike_chain.ml, compiler/lib/legacy_r2/spacelike_pass.ml, compiler/lib/qppm_to_qec/qec_blocks.ml",
   "action": "review",
   "kind": "scratch",
   "evidence": "All four start with the header 'Scratch' ('owner go-ahead 2026-09-27'), 1,178 lines. Spacelike_pass is linked into bin/prepare_qec and bin/qec_sys (pipeline-carry) and Qec_blocks into Rules2, so they are production code with a scratch label. Either promote (drop the label, add to the optional-pass folder) or remove with R2.",
@@ -693,7 +693,7 @@
   "date": "2026-10-02"
  },
  {
-  "paths": "compiler/lib/inputs/code_lp.ml",
+  "paths": "compiler/lib/syntax/code_lp.ml",
   "action": "review",
   "kind": "generated",
   "evidence": "1.5 MB generated table checked in; header names the producer `scratchpad/lp/emit_ocaml.py`, which is not in the repository (no file named emit_ocaml anywhere under scripts, docs or compiler). The file cannot be regenerated from the repo. Keep the file, but find or re-create the generator under scripts/ and move the data to a `generated/` folder.",

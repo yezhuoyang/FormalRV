@@ -534,7 +534,7 @@ and only when, `--canon` is given: `qppmc progc --canon` (the `program[q: …, c
 the `meas`/`frame`/`magicT` resource columns; `synthEps` and every program term are untouched),
 `qppmc qec|sys|lower --canon` and `qec_sys --canon` (every index the `.qec` and `.sysprog`
 printers write, through the same `render_normalizer` hook the `.sysprog` printer already had
-and the `.qec` printer now has). `compiler/lib/expr/canon_emit.ml` is the switch; with it off every
+and the `.qec` printer now has). `compiler/lib/export/canon_emit.ml` is the switch; with it off every
 printer is byte-for-byte what it was. `qppmc progc --out DIR` writes compiled units under DIR
 so canonical output can be inspected without touching an artifact (G2).
 

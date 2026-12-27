@@ -270,11 +270,11 @@ remains pending under the ownership rule in `AGENTS.md`.
 
 | Pending patch in `compiler/_scratch/audit-continuation-20261017/` | SHA256 | Proposed scope |
 |---|---|---|
-| `PinnacleGraphPair.pending.patch` | `3b0eb061f7f38f18cd36871f4d6ca295cab3e5c140e5dc7fc15489a541af3a39` | Move the existing tensor construction to `compiler/lib/inputs/code.ml` and reuse it from `pinnacle_pauli.ml`; extend `qec_surgery_certificate.ml`, the window section of `sysc_expand.ml`, and the existing `staged_surgery_window.ml` tests. |
+| `PinnacleGraphPair.pending.patch` | `3b0eb061f7f38f18cd36871f4d6ca295cab3e5c140e5dc7fc15489a541af3a39` | Move the existing tensor construction to `compiler/lib/syntax/code.ml` and reuse it from `pinnacle_pauli.ml`; extend `qec_surgery_certificate.ml`, the window section of `sysc_expand.ml`, and the existing `staged_surgery_window.ml` tests. |
 | `PinnacleTwoSlotSelection.pending.patch` | `c11a1142a965c749128b78f0b8e17c25e41c62a01006a300ec67645f997d422a` | Extend `surgery_windows_pass.ml` and the existing `pinnacle_pauli_cases.ml` harness with exact ordered two-slot catalog selection before allocation. |
 
 Commit `171cdea9` subsequently adds the independent `Code.two_qubit_surface`
-constructor to `compiler/lib/inputs/code.ml` for Beverland. Any later authorized
+constructor to `compiler/lib/syntax/code.ml` for Beverland. Any later authorized
 application of the graph patch must reconcile that target revision and preserve
 the constructor; the pending patch itself has not been changed or applied.
 

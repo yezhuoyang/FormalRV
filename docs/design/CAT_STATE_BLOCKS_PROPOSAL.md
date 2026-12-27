@@ -235,7 +235,7 @@ Asked in plain terms after "Not done" 1, 7 and the cycles of decision C:
 
 ## Lanes and relays (implemented 2026-11-24)
 
-**Layout.** `NAME CODE d=D wires=[LO,HI) [per=N] [lane=L slot=S]` (`compiler/lib/inputs/code_layout.ml`).
+**Layout.** `NAME CODE d=D wires=[LO,HI) [per=N] [lane=L slot=S]` (`compiler/lib/qec_admission/code_layout.ml`).
 Wire `LO + j·N + r` of a family in lane `L` is logical qubit `S + r` of block `j` of `L`; the `.qec` declares
 the lane, with as many blocks as its widest family needs (`Code_layout.block_families`). A block's logical
 qubits that no family holds are its holes (`Code_layout.holes`). The lowering places a wire by

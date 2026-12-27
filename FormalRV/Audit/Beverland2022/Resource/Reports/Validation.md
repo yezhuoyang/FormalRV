@@ -1105,7 +1105,7 @@ does imply it: `outBase + bits + cm <= addBase`,
 The gadgets name their formals after these parameters, so the contract reaches
 them only through call-site facts.
 
-`compiler/lib/qppm_passes/data_footprint.ml` gains `bounded_part`, documented
+`compiler/lib/qppm_to_qec/data_footprint.ml` gains `bounded_part`, documented
 as a proposal-only subset: the footprint when it is known, otherwise the bounded
 wires and the callees' bounded parts instantiated at each call, skipping an
 unbounded wire, a recursive call and an unknown part. `footprint` and placement

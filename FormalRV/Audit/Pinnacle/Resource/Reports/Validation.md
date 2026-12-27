@@ -333,7 +333,7 @@ missing is a candidate: `Site_facts` proposed only family-relative bounds, and
 `pnForwardStep` has wires of its own, so the call-only endpoint candidates of
 `ebba0820` do not apply to it.
 
-`compiler/lib/qppm_passes/site_facts.ml` now proposes, for a formal that scales
+`compiler/lib/qppm_to_qec/site_facts.ml` now proposes, for a formal that scales
 a wire rather than being its base (`pnR + k*w3`), the candidate
 `p + 1 <= H`. `H` is either the globals-only upper bound of a caller loop binder
 or the leading minuend of the actual (`W3a-1-x` gives `W3a`), when the actual
