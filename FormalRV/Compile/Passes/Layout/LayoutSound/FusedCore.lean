@@ -107,11 +107,13 @@ theorem mix_split (m : Nat) (hm : 0 < m) (L : List (TState width)) :
   | cons u L ih =>
       rw [List.flatMap_cons, mix_append, ih, mix_cons]
       congr 1
-      simp only [mix, List.map_replicate, List.sum_replicate, Config.with_config, Config.with_quantum]
-      split
-      · rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
+      simp only [mix, List.map_replicate, List.sum_replicate]
+      by_cases h : u.config = c
+      · rw [if_pos (show (u.config.with ((1 / m : ℂ) • u.quantum)).config = c from h), if_pos h,
+          Config.with_quantum, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
           mul_one_div_cancel (Nat.cast_ne_zero.mpr hm.ne'), one_smul]
-      · simp
+      · rw [if_neg (show ¬ (u.config.with ((1 / m : ℂ) • u.quantum)).config = c from h), if_neg h,
+          smul_zero]
 
 
 /-! ### Operands -/

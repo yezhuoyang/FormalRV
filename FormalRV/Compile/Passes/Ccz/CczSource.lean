@@ -242,7 +242,7 @@ theorem t_view {P : Density lw} (hP : P * P = 1) (hPh : Pᴴ = P) {y : Fin lw}
     (ω.killSrcs [y]).clean (tOut P y W ra rb s x z).quantum =
       (ω.killSrcs [y]).view ((1 / 4 : ℂ) • (tQ P x * R * (tQ P x)ᴴ)) := by
   have hQ : ∀ w, ¬ ω.Live w → OffWire lw w (tQ P x) := fun w hw ↦ offWire_Q w (hd w hw) _
-  rw [tOut_quantum hPh hPy, Wiring.clean_killSrcs]
+  rw [tOut_quantum hPh hPy W, Wiring.clean_killSrcs]
   change ω.clean (reset0 lw y (List.foldr (reset0 lw) _ [])) = _
   rw [List.foldr_nil]
   erw [tinject_density y hP hPy W hW x z]
@@ -627,15 +627,16 @@ theorem out_records (U : TUnitV lw) (b : TBits) (s : State (Density lw)) (reg : 
         injOut U.P U.yq U.Wq U.qa U.qb false (tOut U.P U.y U.W U.ra U.rb s b.x b.z) b.q₀ b.q₁
       else tOut U.P U.y U.W U.ra U.rb s b.x b.z).records reg i = s.records reg i := by
     split
-    · rw [injOut_records _ _ _ _ _ _ _ _ _ _ _ ⟨hqa, hqb⟩, hhead]
+    · rw [injOut_records _ _ U.Wq _ _ _ _ _ _ _ _ ⟨hqa, hqb⟩, hhead]
     · exact hhead
   revert ht
   cases U.tn with
   | none => intro _; exact hmid
   | some t =>
+      obtain ⟨yn, Wn, na, nb⟩ := t
       intro ht
       simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at ht
-      rw [injOut_records _ _ _ _ _ _ _ _ _ _ _ ht, hmid]
+      exact (injOut_records _ _ Wn _ _ _ _ _ _ _ _ ht).trans hmid
 
 /-! ## Units in sequence under the branch relation -/
 

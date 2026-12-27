@@ -41,7 +41,6 @@ noncomputable def autoJunkX (σ : DensityMat dim) : DensityMat dim :=
 
 end template
 
-set_option maxHeartbeats 1000000 in
 /-- **The S-ACCX template is `CCX` followed by junk**, on every input clean on the template's
 records and reset records, given the Z-coupled pieces `auto_channel` needs and an X-frame on the
 target related to its Z-frame by `H`. -/
@@ -110,9 +109,11 @@ theorem auto_ccx_channel (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim)
   rw [auto_channel a b c x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ M m₁ m₂ m₃ s₁ s₂ s₃
     za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ Fa Fb Fc hD hR hRlt hRD hFa hFb hFc hFfresh _ hρ']
   unfold autoJunkX
-  congr 2
+  refine congrArg (conjBy (hP dim c))
+    (congrArg (autoJunk x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈
+      m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂) ?_)
   simp only [ccxP, ← conjBy_mul]
-  congr 1
+  refine congrArg (fun M ↦ conjBy M ρ) ?_
   rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hP_sq hc, Matrix.one_mul]
 
 end FormalRV.QParamPPM.CczTeleport
