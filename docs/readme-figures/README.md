@@ -12,6 +12,8 @@ rendered files are committed so that GitHub shows them; `build.sh` regenerates a
 | `design.svg` | The four languages, the compiler, Lean, the explicit machine and the VM | `src/design.tex` |
 | `results.svg` | Each audited paper's claim against FormalRV's System-level bound | `src/results.tex` |
 | `layer-1-prog.svg` … `layer-4-sysprog.svg` | One page per layer: the text, a circuit of it, and what checks it | `src/layers.tex` |
+| `logo.svg` | The FormalRV mark | The mark of [formalrv.org](https://formalrv.org) (`assets/mark.svg`) |
+| `film-q-day.jpg`, `film-get-involved.jpg` | The two home-page films, linked from the README | Each film's poster frame on formalrv.org at 960 px, with a play mark and the film's length |
 
 `src/frvkit.tex` holds the colours, the listing language and the circuit primitives; `src/frvlayers.tex`
 the page parts and the four diagrams that `layers.tex` and `pipeline.tex` share.
