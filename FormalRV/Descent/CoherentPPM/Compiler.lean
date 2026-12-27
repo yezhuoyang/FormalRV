@@ -290,7 +290,7 @@ A Clifford in PPM is a measurement, not a frame.  The gadget is
 
 Two independent `when`s are the XOR parity.  `lowerRotN` corrects this rotation with
 `.correct [c, c+1] P`, an XOR of two outcomes, and `QParamPPMAST` has no parity condition -- `.cond`
-takes one site and nesting gives and, not XOR.  But a Pauli applied twice is the identity, so
+takes one site and nesting gives AND, not XOR.  But a Pauli applied twice is the identity, so
 applying `P` once per set outcome applies `P^(m0+m1) = P^(m0 XOR m1)`.  No new constructor.
 
 The ancilla must be `|Y+>`.  Over a general Pauli-product axis on 1, 2 and 3 data qubits: `|0>` 4/28 branches, `|+>` 8/32, `|Y->` 8/32, **`|Y+>` 32/32** — and 340/340 across
