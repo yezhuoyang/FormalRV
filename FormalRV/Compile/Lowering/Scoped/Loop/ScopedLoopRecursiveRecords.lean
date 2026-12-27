@@ -84,7 +84,6 @@ theorem execution_context
   have executed := Execution.range env binder lo hi
     (ScopedRecursiveRecordSummary.summary offset above result.entry result.body.after)
     (fun i ↦ (nodes i).records) transitions
-  dsimp only at executed
   rw [last] at executed
   exact ⟨nodes 0, by simpa only [origin] using! initial, executed⟩
 

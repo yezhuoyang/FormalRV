@@ -18,9 +18,8 @@ open NativePlanWindows NativePlanReservations
 open ResourceContract (Body Calls Closed)
 open ReservationTraversal (Bases Ordered)
 
-variable {code : CodeBlock}
-
-theorem measurement (accepted : NativePlanMeasurements.bodyCheck code decls s body = true)
+theorem measurement {code : CodeBlock}
+    (accepted : NativePlanMeasurements.bodyCheck code decls s body = true)
     (tail : Body calls gadgets ctx rest
       (bases ctx.environment ctx.frame s.after.resources) finish) :
     Body calls gadgets ctx (body.spine ++ rest)
@@ -32,7 +31,8 @@ theorem measurement (accepted : NativePlanMeasurements.bodyCheck code decls s bo
 
 /-- The body reference is a finite graph edge, not the expanded child induction hypothesis.
 Native admission derives both endpoints of that edge, including solved recursive widths. -/
-theorem call (accepted : NativePlanCalls.localCheck source target roots owner p = true)
+theorem call {code : String}
+    (accepted : NativePlanCalls.localCheck source target roots owner p = true)
     (sourceCall : p.step.source = .call name sourceArgs placement)
     (targetCall : p.step.target = .call emitted args) (selected : p.step.callee = some c)
     (sourceFound : source.gadgets.find? (fun g ↦ g.name == name) = some sg)
