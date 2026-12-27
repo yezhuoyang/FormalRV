@@ -431,9 +431,6 @@ theorem specTriple_of_expMeasure (b : SpecBlock) (genv : GadgetEnv)
   have hband := emFold_bands EW CB RB N j enc
     (fun a b ha hb => hEC a b ha hb) (fun a b ha hb => hRC a b ha hb)
     (fun a b ha hb => hER a b ha hb) hencE hencR hencC N (le_refl N)
-  -- `dsimp only` first: `underBinders … [] cx k` is `k cx` definitionally, so the `act` on the
-  --   right is still a beta-redex and `rw [henc]` cannot reach the `basisOf` inside it.
-  dsimp only
   refine ⟨?_, ?_⟩
   · intro p hp
     simp only [henc, writerCells, hEwires, hRwires, hXc, List.mem_append] at hp ⊢

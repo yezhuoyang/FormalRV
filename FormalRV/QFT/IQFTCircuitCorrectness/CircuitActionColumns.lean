@@ -153,7 +153,7 @@ theorem real_QFTinv2_candidate_on_basis_one :
              show (nat_to_funbool 2 1 0) = false from by decide,
              show (nat_to_funbool 2 1 1) = true from by decide]
   simp
-  rw [exp_neg_pi_I, exp_neg_three_pi_half_I]
+  rw [exp_neg_three_pi_half_I]
   simp only [smul_smul, sqrt2_div2_sq, sqrt_two_half_smul_sandwich]
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module
@@ -187,7 +187,7 @@ theorem real_QFTinv2_candidate_on_basis_two :
              show (nat_to_funbool 2 2 0) = true from by decide,
              show (nat_to_funbool 2 2 1) = false from by decide]
   simp
-  rw [exp_neg_pi_I, exp_neg_two_pi_I, exp_neg_three_pi_I]
+  rw [exp_neg_two_pi_I, exp_neg_three_pi_I]
   rw [smul_smul, smul_smul, smul_smul, smul_smul, sqrt2_div2_sq]
   rw [show ((1 : ℂ) / 2) = 2⁻¹ from by ring]
   module

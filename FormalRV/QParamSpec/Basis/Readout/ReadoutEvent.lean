@@ -49,7 +49,6 @@ theorem bandProj_eq_diagonal (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool)
   have h := bandProj_mul_f_to_vec dim ws bitAt (nat_to_funbool dim j.val) hw
   rw [← basis_vector_eq_f_to_vec_nat dim j.val j.isLt] at h
   have he := congrArg (fun M ↦ M i 0) h
-  dsimp only at he
   rw [mul_basis_vector_apply _ j.val j.isLt i] at he
   by_cases hij : i = j
   · subst j
