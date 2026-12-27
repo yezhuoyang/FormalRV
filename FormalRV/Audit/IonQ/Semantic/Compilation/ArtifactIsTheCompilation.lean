@@ -15,7 +15,7 @@ added step, the source normalisation of the non-affine placements (`Map_inline`,
 proved sound in `Inlined`), then the verified pass chain.  Checked by the kernel
 (`qppm_kernel_rfl`, no `native_decide`): the artifact's gadget bodies and its program body are the
 chain's output on the inlined source with the plain-CCZ Toffoli form and its open windows
-(`compileKW false .plainOpen`, S-CCX and S-CCX-open): each Toffoli consumes one regular `|CCZ>`
+(`compileKW false .plainOpen`, S-CCX and S-CCX-OPEN): each Toffoli consumes one regular `|CCZ>`
 state, as the paper's factory supplies (arXiv:2609.05625v1, "Eastinthillation" factory: plain
 `CCZ` states).  No Toffoli is decomposed into seven `T` gates.
 

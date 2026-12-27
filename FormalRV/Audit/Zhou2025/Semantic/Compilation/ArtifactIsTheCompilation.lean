@@ -13,7 +13,7 @@ GE2021 members, `qppm_file_def` reads the artifact the OCaml compiler wrote
 
 The compiler on the left is the rule-based pass chain of `FormalRV/Descent/Passes`
 (`docs/design/PROG_TO_QPPM_PASSES.md`) with the auto-corrected Toffoli form and its open windows
-(`compileKW false .autoOpen`, S-ACCX and S-accx-open, the form the production table
+(`compileKW false .autoOpen`, S-ACCX and S-ACCX-OPEN, the form the production table
 `Progc.uses_tof` gives GE2021 and Gidney2025): each Toffoli consumes one `|AutoCCZ>` state, as
 Zhou et al. describe (Sec. III.7, `main.tex:162-173`: a Toffoli is a CCZ state whose measurements
 decide the fix-ups), also one whose closing quarter a CX on its target cancels
