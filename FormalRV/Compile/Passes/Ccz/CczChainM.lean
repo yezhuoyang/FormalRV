@@ -592,8 +592,7 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
     have hdbc : ω.src ⟨ancWire dc k (env.frame.logical + env.eval c₉.logical) 0, hxbc⟩ = none :=
       hdead _ (by show ancWire dc k b₀ 0 ≤ ancWire dc k (env.frame.logical + env.eval c₉.logical) 0
                   rw [hl9]; exact hge 5)
-    beta_reduce
-    simp only [csx, csy, csz, cma, cmb, cmc]
+    delta csx csy csz cma cmb cmc
     rw [view_frameIf hla, view_frameIf hlb, view_frameIf hlc,
       view_fix (lifts_cz hla hlb) hdab, view_fix (lifts_cz hla hlc) hdac,
       view_fix (lifts_cz hlb hlc) hdbc, hρ₁,
