@@ -177,15 +177,15 @@ theorem twoChain_longestPath : longestPath twoChainContract twoChainEvents = 11 
 /-! These results use only the standard axioms: Lean's `#print axioms`, pinned by `#guard_msgs` (the
 resource layer imports no proof gate). -/
 
-/-- info: 'FormalRV.Resource.Runtime.asap_deps' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.asap_deps' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms asap_deps
-/-- info: 'FormalRV.Resource.Runtime.asap_le_start' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.asap_le_start' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms asap_le_start
-/-- info: 'FormalRV.Resource.Runtime.longestPath_le_makespan' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.longestPath_le_makespan' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms longestPath_le_makespan
-/-- info: 'FormalRV.Resource.Runtime.longestPath_attained' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.longestPath_attained' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms longestPath_attained
-/-- info: 'FormalRV.Resource.Runtime.twoChain_longestPath' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.twoChain_longestPath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms twoChain_longestPath
 
 end FormalRV.Resource.Runtime

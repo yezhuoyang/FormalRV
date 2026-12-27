@@ -1035,14 +1035,14 @@ theorem conversion_is_exact (env : String → Nat) :
       ∧ Time.toNs env ⟨.lit 135, .ns⟩ = 135
       ∧ Time.toNs env ⟨.lit 4, .ms⟩ = 4000000
       ∧ Time.toNs env ⟨.lit 7, .sec⟩ = 7000000000 := by
-  refine ⟨by norm_num [Time.toNs, nexpr_eval], by norm_num [Time.toNs, nexpr_eval],
-          by norm_num [Time.toNs, nexpr_eval], by norm_num [Time.toNs, nexpr_eval]⟩
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [Time.toNs, nexpr_eval]
 
 /-- **THE SAME MAGNITUDE IN TWO UNITS IS TWO DIFFERENT TIMES**, on any machine with a clock longer
 than one nanosecond — so the unit is load-bearing, not annotation. -/
 theorem unit_changes_the_meaning (env : String → Nat) :
     Time.toNs env ⟨.lit 135, .us⟩ ≠ Time.toNs env ⟨.lit 135, .ns⟩ := by
-  norm_num [Time.toNs, nexpr_eval]
+  simp only [Time.toNs, nexpr_eval]
+  decide
 
 /-- **AND THE PRINTED FORM SHOWS IT.**  A reader auditing the listing sees the unit on every time,
 so the ambiguity cannot survive into the artifact. -/

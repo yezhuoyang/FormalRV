@@ -226,10 +226,9 @@ theorem f_to_vec_CCX_prefix_14 (dim a b c : Nat)
   rw [show (update f c false) c = false from update_eq f c false]
   rw [show (update f c true) c = true from update_eq f c true]
   rw [smul_smul, smul_smul]
-  congr 1
-  · congr 1; simp
-  · congr 1
-    simp only [ite_true]
+  congrm ?_ • _ + ?_ • _
+  · simp
+  · simp only [ite_true]
     ring
 
 

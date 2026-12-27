@@ -156,8 +156,9 @@ theorem capOK_append_barrier {c : Contract} {A B : List Timed} {T₁ : ℕ}
       rw [List.filter_eq_nil_iff]
       intro a ha
       obtain ⟨b₀, -, rfl⟩ := List.mem_map.mp ha
-      simp only [shift_start, decide_eq_true_eq, not_and, not_lt]
-      intro _ h; omega
+      simp only [decide_eq_true_eq, not_and, not_lt]
+      intro _ h
+      rw [shift_start] at h; omega
     rw [hnil, List.length_nil, Nat.add_zero]
     exact hA k cap hcap time
   · have hnil : A.filter
@@ -496,21 +497,21 @@ theorem depsOK_append_frontier_uniform {c : Contract} {wire : ℕ → ℕ} {wm a
 /-! These results use only the standard axioms: Lean's `#print axioms`, pinned by `#guard_msgs` (the
 resource layer imports no proof gate). -/
 
-/-- info: 'FormalRV.Resource.Runtime.depsOK_append_frontier' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.depsOK_append_frontier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms depsOK_append_frontier
-/-- info: 'FormalRV.Resource.Runtime.depsOK_append_frontier_uniform' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.depsOK_append_frontier_uniform' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms depsOK_append_frontier_uniform
-/-- info: 'FormalRV.Resource.Runtime.valid_shift' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.valid_shift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms valid_shift
 /-- info: 'FormalRV.Resource.Runtime.valid_append_barrier' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms valid_append_barrier
 /-- info: 'FormalRV.Resource.Runtime.valid_chain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms valid_chain
-/-- info: 'FormalRV.Resource.Runtime.valid_of_rename' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.valid_of_rename' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms valid_of_rename
-/-- info: 'FormalRV.Resource.Runtime.valid_relabel' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.valid_relabel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms valid_relabel
-/-- info: 'FormalRV.Resource.Runtime.iter_skip' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'FormalRV.Resource.Runtime.iter_skip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms iter_skip
 
 end FormalRV.Resource.Runtime

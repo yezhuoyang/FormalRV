@@ -103,7 +103,7 @@ def parseRangeE (tag : String) (s : String) : Option RangeE :=
   | none => none
   | some a =>
     -- A `tablemax` bound contains commas: split at bracket depth zero only.
-    match splitTop ',' ((t.drop (a.length + 1)).dropEnd 1).copy.toString with
+    match splitTop ',' ((t.drop (a.length + 1)).dropEnd 1).copy with
     | [lo', hi'] => do
         let lo ← parseIdx lo'
         let hi ← parseIdx hi'
