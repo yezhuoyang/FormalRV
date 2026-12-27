@@ -6,6 +6,12 @@ testDriver = "FormalRVTest"
 # not yet. Without this line Lake warns once for every Mathlib module that every file imports.
 allowNonModules = true
 
+# Mathlib's linter against a repeated component in a declaration's name. It reports every declaration under
+# `FormalRV.QParamSpec.QParamSpec` (the specification language, inside the folder of the same name), so it is
+# off until that namespace is renamed. `weak`: a module that does not import Mathlib does not know the option.
+[leanOptions]
+weak.linter.dupNamespace = false
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
