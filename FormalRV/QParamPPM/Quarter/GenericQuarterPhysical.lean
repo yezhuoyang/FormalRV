@@ -105,7 +105,7 @@ theorem quarterReduced_eq_junk {dim A rr r0 r1 : Nat}
       qrJunk dim A rr r0 r1 (conjBy (rotOf (Real.pi / 4) C) ρ) :=
     qrJunk_resourceLocal _ (hCA.rotOf _) (hCr.rotOf _) (hC0.rotOf _) (hC1.rotOf _) ρ
   rw [← hlocal]
-  congr 1
+  refine congrArg (conjBy (rotOf (Real.pi / 4) C)) ?_
   simp only [qrJunk, Function.comp_apply, qrJunkCom, c_eval_useq]
   rw [prepY_channel dim A _ hclean, measXrec_channel dim A r1 hA (Ne.symm hA1)]
   rfl

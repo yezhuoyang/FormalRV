@@ -44,8 +44,13 @@ theorem triple_bits (j : Fin 8) (i : Fin 3) :
         SignedCCZObservation.tripleIndex.symm j |>.2.1,
         SignedCCZObservation.tripleIndex.symm j |>.2.2] i) =
       finFunctionFinEquiv.symm (basisPerm (order .cczState) j) i := by
-  revert j i
-  decide +kernel
+  have h : ∀ (j : Fin 8) (i : Fin 3),
+      (![SignedCCZObservation.tripleIndex.symm j |>.1,
+          SignedCCZObservation.tripleIndex.symm j |>.2.1,
+          SignedCCZObservation.tripleIndex.symm j |>.2.2] i) =
+        finFunctionFinEquiv.symm (basisPerm (Equiv.swap (0 : Fin 3) (2 : Fin 3)) j) i := by
+    decide +kernel
+  exact h j i
 
 def read {k : Nat} (hk : 0 < k) (species : MagicSpecies)
     (state : BlockEncoding.Space (Fin (2 ^ k)) (arity species)) : Fin (2 ^ arity species) :=
@@ -63,12 +68,8 @@ theorem read_logical {k : Nat} (hk : 0 < k) (species : MagicSpecies)
     have hi : i = (0 : Fin 1) :=
       (show ∀ a b : Fin 1, a = b from fun _ _ ↦ Subsingleton.elim _ _) _ _
     subst i
-    change finFunctionFinEquiv.symm (SignedResourceObservation.logicalSplit hk (hidden, j))
-      ⟨0, hk⟩ = _
-    rw [logical_low]
-    change j = finFunctionFinEquiv.symm (basisPerm (Equiv.refl (Fin 1)) j) 0
-    simp [basisPerm, Equiv.arrowCongr, Equiv.trans_apply]
-    exact (one_bit j).symm
+    refine (logical_low hk hidden j).trans ?_
+    exact ((basisPerm_bit (Equiv.refl (Fin 1)) j 0).trans (one_bit j)).symm
   | cczState =>
     have ht := triple_bits j i
     fin_cases i

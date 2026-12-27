@@ -139,8 +139,8 @@ theorem had_gate_density {y x : Fin n} (hyx : y ≠ x) (W : Fin 1 → Fin n) (hW
   simp only [frameIf_cj, projHalf_cj hP1, projHalf_cj hZy, projHalf_cj hP3, projHalf_cj hZx, cj_cj]
   rw [← had_density hyx W hW a b c e ρ]
   unfold cj
-  congr 2 <;> simp only [hadK, Matrix.mul_assoc,
-    ite_mul_ite (wireOp_pauliZ_sq y), ite_mul_ite (wireOp_pauliX_sq y)]
+  refine congrArg₂ _ (congrArg₂ _ ?_ rfl) (congrArg Matrix.conjTranspose ?_) <;>
+    simp only [hadK, ite_mul_ite (wireOp_pauliZ_sq y), ite_mul_ite (wireOp_pauliX_sq y)]
 
 /-- ppmc's `H` with the quarters on `X`, `Z`, `X`: the same operator. -/
 theorem injections_hX (w : Fin n) :

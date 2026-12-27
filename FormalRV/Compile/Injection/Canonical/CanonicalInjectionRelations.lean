@@ -41,7 +41,6 @@ theorem circuit_distinct (distinct : (words.map Prod.snd).Nodup) :
     obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hj
     have hwi := bounds w hw
     have hvj := bounds v hv
-    dsimp only at he
     omega) distinct
   simpa only [circuitWords, List.map_reverse, List.nodup_reverse, List.map_map,
     Function.comp_def] using! hd

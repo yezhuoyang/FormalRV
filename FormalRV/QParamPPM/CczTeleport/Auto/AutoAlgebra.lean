@@ -30,7 +30,6 @@ variable {n : Nat} (a b c x y z : Fin n)
 noncomputable def phaseW (φ : Bool → Bool → Bool → ℂ) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   Matrix.diagonal (fun i ↦ φ (bitOf i x) (bitOf i y) (bitOf i z))
 
-set_option maxHeartbeats 4000000 in
 /-- **The copy, for any phase**: after the surgeries `Z_a Z_x`, `Z_b Z_y`, `Z_c Z_z`, a diagonal
 phase `φ` on the ancillas `x y z` is the same phase on the data, shifted by the outcomes. -/
 theorem zcopy_phase (φ : Bool → Bool → Bool → ℂ) (ma mb mc : Bool) :
@@ -40,7 +39,7 @@ theorem zcopy_phase (φ : Bool → Bool → Bool → ℂ) (ma mb mc : Bool) :
         (projHalf (zW c * zW z) mc * (projHalf (zW b * zW y) mb * projHalf (zW a * zW x) ma)) := by
   simp only [zW, wireOp_Z_diag, diag3_diagonal, phaseW, Matrix.diagonal_mul_diagonal,
     projHalf_diagonal]
-  congr 1
+  refine congrArg Matrix.diagonal ?_
   funext i
   rcases ha : bitOf i a <;> rcases hb : bitOf i b <;> rcases hc : bitOf i c <;>
     rcases hx : bitOf i x <;> rcases hy : bitOf i y <;> rcases hz : bitOf i z <;>
@@ -50,7 +49,6 @@ theorem zcopy_phase (φ : Bool → Bool → Bool → ℂ) (ma mb mc : Bool) :
 noncomputable abbrev plus3 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   wireOp n x (col 1 1) * (wireOp n y (col 1 1) * wireOp n z (col 1 1))
 
-set_option maxHeartbeats 1000000 in
 /-- **Teleportation through a phase state**: the phase state `φ |+++>` on `x y z`, the surgeries
 `Z_a Z_x`, `Z_b Z_y`, `Z_c Z_z`, the readouts of `X_x X_y X_z` and the frames `Z_a^sx Z_b^sy Z_c^sz`
 are the phase `φ` on the data with its arguments shifted by the surgeries' outcomes, each ancilla
@@ -101,7 +99,7 @@ theorem phase_teleport (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     refine diag3_congr fun p q r ↦ ?_
     cases sx <;> cases sy <;> cases sz <;> cases p <;> cases q <;> cases r <;> simp [sgn]
   simp only [Matrix.mul_smul]
-  congr 1
+  refine congrArg₂ _ rfl ?_
   calc (zIf c sz * (zIf b sy * zIf a sx)) *
         (Sh * ((zIf a sx * (zIf b sy * zIf c sz)) * (xD x sx * (xD y sy * xD z sz))))
       = ((zIf c sz * (zIf b sy * zIf a sx)) * (Sh * (zIf a sx * (zIf b sy * zIf c sz)))) *
