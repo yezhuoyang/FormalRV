@@ -13,6 +13,7 @@ modules here prove that the parsed `resource` lines equal them.
 
 - [Bindings](Bindings.lean)
 - [Chain](Chain.lean)
+- [Chain/PhaseupChain](Chain/PhaseupChain.lean)
 - [Composites](Composites.lean)
 - [Leaves](Leaves.lean)
 - [Loops](Loops.lean)

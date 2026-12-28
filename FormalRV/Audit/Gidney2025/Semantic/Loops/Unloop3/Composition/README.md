@@ -7,7 +7,7 @@ Compose the actual call sequence from its callees’ parsed pre/postconditions. 
 **Example.** If {P} A {R} and {R} B {Q}, sequencing gives {P} A;B {Q}. The intermediate R must be derived from A, not assumed.
 
 <details>
-<summary>Proof modules (16)</summary>
+<summary>Proof modules (19)</summary>
 
 - [HoareUnloop3HalfCells](HoareUnloop3HalfCells.lean)
 - [HoareUnloop3HalfLowering](HoareUnloop3HalfLowering.lean)
@@ -18,9 +18,12 @@ Compose the actual call sequence from its callees’ parsed pre/postconditions. 
 - [HoareUnloop3StepCells](HoareUnloop3StepCells.lean)
 - [HoareUnloop3StepLowering](HoareUnloop3StepLowering.lean)
 - [HoareUnloop3StepRow](HoareUnloop3StepRow.lean)
+- [HoareUnloop3StepRow/Families](HoareUnloop3StepRow/Families.lean)
+- [HoareUnloop3StepRow/Labels](HoareUnloop3StepRow/Labels.lean)
 - [HoareUnloop3StrictFamily](HoareUnloop3StrictFamily.lean)
 - [HoareUnloop3StrictPairs](HoareUnloop3StrictPairs.lean)
 - [HoareUnloop3StrictReadout](HoareUnloop3StrictReadout.lean)
+- [HoareUnloop3StrictReadout/Statement14](HoareUnloop3StrictReadout/Statement14.lean)
 - [HoareUnloop3StrictSuffix](HoareUnloop3StrictSuffix.lean)
 - [HoareUnloop3StrictWhole](HoareUnloop3StrictWhole.lean)
 - [HoareUnloop3TopCells](HoareUnloop3TopCells.lean)

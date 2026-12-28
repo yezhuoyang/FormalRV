@@ -69,7 +69,8 @@ theorem ccPrepReq_present : (ccPrepReq.assumes.isSome && ccPrepReq.ensures.isSom
 The two chain-shape lemmas (`cuccaro_maj_chain_eq_headGate`,
 `cuccaro_uma_chain_reverse_eq_downGate`) are pure `Gate` facts with no env in them at all, so they
 are quoted from `CorpusArithCuccaroRail` unchanged.  What is genuinely new is only that the cells
-lower in this file's gadget env — and since `elabAt` literalises arguments immediately, that is `rfl`.
+lower in this file's gadget env — and since `elabAt` literalises arguments immediately, that is
+`rfl`.
 
 The fuel is part of the statement.  A `.seq` decrements it (`elab_seq` is `f+1 ↦ f`), so from an
 outer `F+8` the two chain calls sit at `F+4` after the call and one `seq`.  Stating a cell pin at

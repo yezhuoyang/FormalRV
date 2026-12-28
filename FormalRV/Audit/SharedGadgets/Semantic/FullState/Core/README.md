@@ -13,3 +13,4 @@ measuring gadget whose records copy its data per machine word (`∀ z < 2^dim . 
 
 - [BasisRow](BasisRow.lean)
 - [WordContract](WordContract.lean)
+- [WordContract/Words](WordContract/Words.lean)

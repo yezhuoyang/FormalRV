@@ -11,4 +11,5 @@ These modules count the source program compositionally: leaf costs combine throu
 - [Leaves](Leaves.lean)
 - [Loops](Loops.lean)
 - [MulSigma](MulSigma.lean)
+- [MulSigma/CostWitnesses](MulSigma/CostWitnesses.lean)
 - [Program](Program.lean)
