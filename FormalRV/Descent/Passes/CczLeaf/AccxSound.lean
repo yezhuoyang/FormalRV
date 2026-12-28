@@ -62,7 +62,6 @@ theorem accx_junk_not_mem (A S B n w : Nat) (hS : A + S + 9 ≤ B) (hw : B + n +
 variable {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable {eps : Synthesis.Request → ℝ}
 
-set_option maxHeartbeats 3200000 in
 /-- **The S-ACCX template is one capsule for the Toffoli window**, with error zero, from any
 scoper base and allocator state: nine sites, 27 records. -/
 theorem rotsSound_accx (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)

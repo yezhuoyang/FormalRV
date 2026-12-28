@@ -421,7 +421,6 @@ noncomputable def cczJunk (x y z : Fin dim) (rx ry rz m₁ m₂ m₃ s₁ s₂ s
 
 /-! ## The channel -/
 
-set_option maxHeartbeats 1000000 in
 /-- **The `|CCZ⟩` template is `CCZ` followed by junk.**  On every input clean on the template's
 records, the reset records and the fix-up gadgets' resources, the template's command is `CCZ` on
 the data `a b c`, followed by `cczJunk`, which acts only on the sites, records and gadget wires. -/

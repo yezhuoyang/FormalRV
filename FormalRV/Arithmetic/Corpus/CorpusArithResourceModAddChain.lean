@@ -51,8 +51,6 @@ open FormalRV.QParamSpec.CorpusArithResourceModAdd
   (maG maGD popc_app_eval maPrepConst_cost maPrepMasked_cost)
 open FormalRV.QParamSpec.CorpusArithResourceB (gadder_cost)
 
-set_option maxHeartbeats 4000000
-
 /-! ## §0 The transport -/
 
 theorem gadder_cost_maG (m F : Nat) (env : List (String × Nat)) :

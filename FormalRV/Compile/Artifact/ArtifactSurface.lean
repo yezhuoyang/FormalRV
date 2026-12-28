@@ -120,7 +120,6 @@ private theorem maximumZero (table : Nat → Nat) (n : Nat) (h : 0 = n) :
     n = FormalRV.Symbolic.tableMaximum table n := by simp [← h, FormalRV.Symbolic.tableMaximum]
 
 set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
 /-- Printer folding preserves every index value for arbitrary scalar and array environments. -/
 theorem foldIndex_correct (e : IdxExpr) (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) :
     (foldIndex e).eval env aenv = e.eval env aenv := by

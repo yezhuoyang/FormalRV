@@ -212,7 +212,6 @@ What is left is `TRANSPLANT.md`'s two obligations and nothing else:
         the sum band     — `cuccaro_target_val_testBit` composed with `_target_val = (u+v) % 2^n`;
         the read band    — `cuccaro_read_val_testBit` composed with `_read_val = u`. -/
 
-set_option maxHeartbeats 4000000 in
 theorem ccAdder_correct (F : Nat) (c : Ctx) (dim N B : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hdim : B + 2*N + 1 ≤ dim) :
@@ -406,7 +405,6 @@ theorem ccPrep_ensures : ccPrepReq.ensures
           (SExpr.add (SExpr.add (.var "base") (SExpr.mul (.lit 2) (.var "bits"))) (.lit 1))
           (.lit 2))) } := rfl
 
-set_option maxHeartbeats 4000000 in
 theorem ccPrep_correct (F : Nat) (c : Ctx) (dim bits B C : Nat)
     (hnc : c.lookupVar "bits" = (bits : ℂ)) (hbc : c.lookupVar "base" = (B : ℂ))
     (hcc : c.lookupVar "cst" = (C : ℂ)) (hdim : B + 2*bits + 1 ≤ dim) :

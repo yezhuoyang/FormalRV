@@ -102,7 +102,6 @@ theorem block_mix_over (hM : M.Laws)
     List.map_nil]
   rfl
 
-set_option maxHeartbeats 8000000 in
 /-- **The lattice-surgery gate simulates a source leaf that is its gate on the view** (the
 target side of A-Fused and A-FusedH).  The gate on `c t` runs into eight branches; `m` equal
 parts of each pair with the source's `8 m` branches.  The source obligation `hsrc`: from a state
@@ -643,7 +642,6 @@ theorem fan_sub (vctx : VContext) (env : Env) (x : IdxExpr) (v : String) (lo hi 
     (List.map_subset _ fun _ hx ↦ (List.mem_filter.mp hx).1))
 
 
-set_option maxHeartbeats 4000000 in
 /-- **A-Fan is sound**: the lattice-surgery CNOT from `c` onto the product of the selected targets
 simulates the loop of ppmc's `CX(c, t(v))` it replaces, for a mask that selects at least one trip.
 The loop's `3k` injections run into `64^k` branches, each `64⁻ᵏ · G (view R) G†` with

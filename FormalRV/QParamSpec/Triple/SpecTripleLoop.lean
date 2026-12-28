@@ -111,7 +111,6 @@ throughout and the question does not arise. -/
 -- `underBinders` makes the `Ctx` argument appear under a binder-indexed fold, so `whnf` on
 --   `specTriple` does more work than the default budget allows.  Same `set_option` as §S's
 --   `SpecTriple.seqWriter`, for the same reason: the proof is short, the unfolding is not.
-set_option maxHeartbeats 1000000 in
 /-- **The loop rule for the semantic column.**
 
 Give an indexed invariant `S`, and the loop's block follows from

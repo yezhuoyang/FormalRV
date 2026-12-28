@@ -39,8 +39,6 @@ open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam
 
-set_option maxHeartbeats 2000000
-
 /-! ## §1 The file, as a parse -/
 
 prog_env gbG from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog"
@@ -555,7 +553,6 @@ theorem gadder_resource_is_the_parse :
 theorem gadder_resource_is_not_empty : rAdder.resource ≠ [] := by
   rw [gadder_resource_is_the_parse]; simp
 
-set_option maxHeartbeats 4000000 in
 theorem gadder_cost (m F : Nat) (env : List (String × Nat)) :
     Circ.cost? env [] (FormalRV.QParam.elabAt gbG [] (F+17) env
         (Circ.call "gidAdder" [GExpr.lit (m+2)] MapExpr.idM))

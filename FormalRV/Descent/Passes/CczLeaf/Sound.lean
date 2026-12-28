@@ -50,7 +50,6 @@ theorem invis_czJ {dim D A r : Nat} (hA : D ≤ A) (hA' : A + 2 < dim) (hr : D �
 variable {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable {eps : Synthesis.Request → ℝ}
 
-set_option maxHeartbeats 1600000 in
 /-- **The `|CCZ>` template is one capsule for the seven rotations of a Toffoli**, with error
 zero, from any scoper base and allocator state: twelve sites, 36 records. -/
 theorem rotsSound_ccz (cfg : Placement) (hL : GLayout cfg ae dim D Bmax Rmax) (env : VarEnv)

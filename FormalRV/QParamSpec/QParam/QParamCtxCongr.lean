@@ -30,7 +30,6 @@ set_option relaxedAutoImplicit false
 set_option linter.dupNamespace false
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.QParamSpec.QParamSpec
 

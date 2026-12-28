@@ -181,7 +181,6 @@ local notation "aB" => cfg.ancBase.eval env ae
 local notation "mB" => cfg.mBase.eval env ae
 local notation "MA" => cfg.measAnc.eval env ae
 
-set_option maxHeartbeats 1600000 in
 /-- **The S-AND template's instruction list allocates**, for distinct keys, to a command with
 the channel of `andCom` at the placed wires: the reset records `mB + n … mB + n + 5`, the
 measurement records `mB + n + 6 … mB + n + 17`, the two fix-ups the allocated `CNOT` blocks and

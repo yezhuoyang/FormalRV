@@ -18,7 +18,6 @@ satisfy in the L2 operator norm), so they apply to any gate-replacement compiler
 namespace FormalRV.Descent.Approx
 
 open scoped Matrix.Norms.L2Operator
-set_option maxHeartbeats 800000
 
 variable {n : ℕ}
 

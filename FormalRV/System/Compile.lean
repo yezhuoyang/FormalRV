@@ -35,7 +35,6 @@ namespace FormalRV.System.Compile
 -- Raised for the whole file.  A magic block is now three ops (reset, route, draw), so a
 -- `magicCCZ` is 24 nested `seq`s and `lastEndAt` unfolds to a 24-deep `max` chain.  The
 -- proofs are unchanged in shape; only the term size grew.
-set_option maxHeartbeats 2000000
 
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel

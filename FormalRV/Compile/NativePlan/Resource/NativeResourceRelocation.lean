@@ -12,7 +12,6 @@ with an indiscriminately shifted frame is assumed.
 namespace FormalRV.Compile.NativeResourceRelocation
 open FormalRV.QParamQEC.Syntax TranslationValidation NativeLoweringPlan
 open NativePlanWindows NativeResourceComposition ReservationTraversal
-set_option maxHeartbeats 2000000
 
 def frame (env : Environment) (outer : ValidationTraversal.CallFrame)
     (offset : ProgramRelocation.Offsets) : ValidationTraversal.CallFrame :=

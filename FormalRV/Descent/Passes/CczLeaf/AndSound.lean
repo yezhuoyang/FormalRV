@@ -103,7 +103,6 @@ theorem free_and (s m : Nat → GExpr) (a b t : GExpr) :
 variable {genv : PPMGadgetEnv} {ae : ArrEnv} {dim D Bmax Rmax : Nat}
 variable {eps : Synthesis.Request → ℝ}
 
-set_option maxHeartbeats 1600000 in
 /-- **The S-AND template is one capsule for "reset the target, then the Toffoli window"**, with
 error zero, from any scoper base and allocator state: twelve sites, 36 records.  `fneg` is the
 sign of the window's middle rotation, as in the leaf of `S-ACCX` and `S-ACCX-OPEN`. -/

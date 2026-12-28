@@ -793,7 +793,6 @@ theorem writeBits_stride_base (a st n v : Nat) (hst : 0 < st) :
       FormalRV.QParam.Ex1W.bandAssignW_off (fun i => a + st * i) v n j
         (fun i hi he => h i hi he)]
 
-set_option maxHeartbeats 1000000 in
 /-- **The parsed uniform superposition over a strided band *is* `Ex1W.uniformBandW`.** -/
 theorem toVec_uniform_band_stride (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
     (xv : String) (NE LO HI ST SE : SExpr) (a st n : Nat) (hst : 0 < st)
@@ -826,7 +825,6 @@ theorem toVec_uniform_band_stride (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
   simp [hbr, List.smul_sum, FormalRV.QParam.Ex1W.uniformBandW, finset_range_sum_eq_list,
         map_flatMap_singleton, Function.comp_def]
 
-set_option maxHeartbeats 1000000 in
 /-- **The H-band row, at a strided band.**  `|0⟩_band` ↦ `Σ x < 2ⁿ . (1/√2ⁿ)·|x⟩_band`,
 where the band names `a, a+st, …, a+st(n-1)`.
 

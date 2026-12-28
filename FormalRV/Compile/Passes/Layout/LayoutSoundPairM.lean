@@ -46,7 +46,6 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
   (qcallOK : Env → String → List IdxExpr → Prop)
 
-set_option maxHeartbeats 4000000 in
 /-- **A-FusedPair is sound**: the lattice-surgery CNOT from `c` onto `X_t X_u` simulates ppmc's
 `CX(c,t) CX(c,u)` with its two `Z_c` quarters merged: its five steps run into `4⁴` branches
 (`FuseSteps`), each `1/256 · G (view R) G†` with `G = Π₊(Z_c) + Π₋(Z_c) X_t X_u` (`pair_op`). -/

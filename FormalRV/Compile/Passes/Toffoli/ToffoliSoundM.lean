@@ -62,7 +62,6 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (qcall : CallAlgebra (Fin (2 ^ width)))
   (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
 
-set_option maxHeartbeats 16000000 in
 
 /-! ### The quarters' ports read out (`Readout.toffVR`)
 

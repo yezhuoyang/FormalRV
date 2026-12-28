@@ -188,7 +188,6 @@ theorem hrel_autoBody_frames (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim)
     za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ Fa Fb Fc' Fc hcD hcR hFa hFb
     (hrel_frame c.isLt hFc' hFc)
 
-set_option maxHeartbeats 1000000 in
 /-- **The S-ACCX template after its reset, Toffoli form**: on a state clean on its sites and
 records it is `auto_body`'s branch sum seen through `H` on the target. -/
 theorem auto_bodyX (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (M m₁ m₂ m₃ s₁ s₂ s₃ : Nat)

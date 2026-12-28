@@ -114,7 +114,6 @@ theorem ite_cases {C : Prop} [Decidable C] {x W : ℂ} (h₁ : C → x = W) (h�
   · rw [ite_eq_left hC]; exact h₁ hC
   · rw [ite_eq_right hC]; exact h₂ hC
 
-set_option maxHeartbeats 4000000 in
 /-- **The parts of a target branch sum to one.** -/
 theorem ccz_fibre (j : I9) (hj : j ∈ cczJ) :
     (((prodL cczLs).filter (fun bs ↦ decide (cczPhi bs = j))).map cczPart).sum = 1 := by

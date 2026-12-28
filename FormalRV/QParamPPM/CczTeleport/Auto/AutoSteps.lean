@@ -221,7 +221,6 @@ noncomputable def pairK (p q : Fin dim) (Du Dv : Square dim) (c s1 s2 su sv : Bo
 noncomputable def pairT (z1 z2 x1 x2 : Nat) (c s1 s2 : Bool) (T : DensityMat dim) : DensityMat dim :=
   if c then flip z2 s2 (flip z1 s1 T) else flip x2 s2 (flip x1 s1 T)
 
-set_option maxHeartbeats 1000000 in
 /-- **A routing pair's guarded read blocks on a branch sum**: on each branch, the choice record
 `m` selects the `Z` block (records `z1 z2`) or the `X` block (records `x1 x2`); every branch
 splits by the two outcomes, and the pair's projectors and frames join the branch operator. -/

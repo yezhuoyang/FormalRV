@@ -12,8 +12,6 @@ codespace (`supported`).
 
 namespace FormalRV.Compile.CursorPreparationQuantum
 
-set_option maxHeartbeats 400000
-
 open AddressedPauliMatrix TranslationValidation PreparationExecution EncodedBlockReset
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 

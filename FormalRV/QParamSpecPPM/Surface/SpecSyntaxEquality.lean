@@ -61,7 +61,6 @@ def listBeq (a b : List SExpr) : Bool :=
 termination_by structural a
 end
 
-set_option maxHeartbeats 2000000 in
 private theorem beq_iff_eq (a : SExpr) : ∀ b, exprBeq a b = true ↔ a = b := by
   induction a using SExpr.rec
     (motive_2 := fun xs => ∀ ys, listBeq xs ys = true ↔ xs = ys) with

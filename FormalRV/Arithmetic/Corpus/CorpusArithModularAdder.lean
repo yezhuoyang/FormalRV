@@ -714,7 +714,6 @@ the semantics is free through §12, the assumes is §11's bridge, and the ensure
 
 theorem maModAddConst_binders : maModAddConstReq.binders = [("x", some (SExpr.var "N"))] := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem maModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst : Nat)
     (hbc : c.lookupVar "bits" = (bits : ℂ))
     (hNc : c.lookupVar "N" = (N : ℂ))
@@ -1012,7 +1011,6 @@ theorem maCtrlModAddConst_ensures : maCtrlModAddConstReq.ensures
         (Writer.ketE (.var "d") maCtlBand))
         (Writer.ketConst false maCtlFlagBand)) } := rfl
 
-set_option maxHeartbeats 1000000 in
 theorem maCtrlModAddConst_correct (F : Nat) (c : Ctx) (dim bits N cst ctl flag : Nat)
     (hbc : c.lookupVar "bits" = (bits : ℂ)) (hNc : c.lookupVar "N" = (N : ℂ))
     (hcc : c.lookupVar "cst" = (cst : ℂ)) (hlc : c.lookupVar "ctl" = (ctl : ℂ))

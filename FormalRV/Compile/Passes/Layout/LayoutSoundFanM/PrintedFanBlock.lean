@@ -96,7 +96,6 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
   (qcallOK : Env → String → List IdxExpr → Prop)
 
-set_option maxHeartbeats 4000000 in
 /-- **The printed fan block simulates the loop it replaces**, for a mask that selects at least one
 trip. Beyond `simK_fan_all`'s hypotheses: the selected and the whole range's targets ground as the
 family does (`hts`, `hall`); the mask reads `0` or `1`; the guard variable `gname` and the frame
@@ -335,7 +334,6 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (qcallOK : Env → String → List IdxExpr → Prop)
   (fcallOK : Env → String → List IdxExpr → Prop)
 
-set_option maxHeartbeats 4000000 in
 /-- **The `fanArm` rule simulates.** -/
 theorem simulates_fanArm (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     (hR : 0 < πm.floor) {F : List Fact} {Γ : LState} {v : String} {lo hi : IdxExpr} {g : GPred}

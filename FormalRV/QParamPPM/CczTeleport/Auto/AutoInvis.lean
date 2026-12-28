@@ -166,7 +166,6 @@ theorem trace_allRecs {O : Square dim}
   unfold allRecs
   rw [trace_pairT hc.1 hc.2, trace_pairT hb.1 hb.2, trace_pairT ha.1 ha.2, trace_recs hr.1 hr.2]
 
-set_option maxHeartbeats 1000000 in
 /-- **The nine readout states weigh `8 · pn ma · pn mb · pn mc`** against an observable that
 commutes on the sites, on a state clean there. -/
 theorem trace_autoAnc (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (hd : [x, y, z, p1, q1, p2, q2, p3, q3].Nodup)
@@ -217,7 +216,6 @@ theorem autoClean_lands (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat) (hR : [rx
   · rw [h]; exact L2.2.1
   · rw [h]; exact L2.2.2
 
-set_option maxHeartbeats 1000000 in
 /-- **The reset lands the nine sites in `|0⟩`** on every input clean on the reset records. -/
 theorem autoReset_sites (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
     (hd : [x, y, z, p1, q1, p2, q2, p3, q3].Nodup) (hR : [rx, ry, rz, r₃, r₄, r₅, r₆, r₇, r₈].Nodup)
@@ -275,7 +273,6 @@ theorem autoReset_sites (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ 
   · rw [h]; exact C2
   · rw [h]; exact C3
 
-set_option maxHeartbeats 1000000 in
 /-- **The `|AutoCCZ>` template's junk is invisible to data observables.** -/
 theorem invis_autoJunk {D : Nat} (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
     (m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat)

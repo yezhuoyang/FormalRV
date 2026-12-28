@@ -46,7 +46,6 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
   (qcallOK : Env → String → List IdxExpr → Prop)
 
-set_option maxHeartbeats 8000000 in
 /-- **A-Had is sound**: the `H` gadget simulates ppmc's `H`.  The source's sixty-four branches
 each clean to `1/128 · √2H (view R) √2H†` (`hadBranches_view`); the gadget's sixteen to
 `1/32 · √2H (view R) √2H†` (`had_gate_density`, the ancilla dead); four equal parts of each

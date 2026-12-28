@@ -457,7 +457,6 @@ Obligation (B) is three quotes and nothing else:
     `_target_action` / `_preserves_read` read that post-state per band;
     `testBit_xorNN`                      is the `define` side, already `DefEnv`-general. -/
 
-set_option maxHeartbeats 4000000 in
 theorem gidFinalCx_correct (F : Nat) (c : Ctx) (dim N : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hdim : 3*N + 2 ≤ dim) :
     specTriple gidFinalCxReq gidDefs (F + (N+1)) c dim
@@ -1270,7 +1269,6 @@ def gidAdderG (n : Nat) : Gate :=
   Gate.seq (gidFullG n) (Gate.seq (gateOfCascade n) (gidFullRevPG n))
 where gateOfCascade (n : Nat) : Gate := gidney_final_cx_cascade n
 
-set_option maxHeartbeats 1000000 in
 theorem gidAdder_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt gidGadgets [] (F+17) env
         (Circ.call "gidAdder" [GExpr.lit N] MapExpr.idM)).toBaseCom [] dim venv 0
@@ -1419,7 +1417,6 @@ abbrev gidTargetBand : Band :=
 abbrev gidCarryBand : Band :=
   Band.strided Space.q (.lit 2) (SExpr.add (SExpr.mul (.lit 3) (.var "n")) (.lit 2)) (.lit 3)
 
-set_option maxHeartbeats 1000000 in
 theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
     (hn : SExpr.evalF de F c (SExpr.var "n") = (N : ℂ))
     (ha : SExpr.evalF de F c (SExpr.var "a") = (ja : ℂ))
@@ -1515,7 +1512,6 @@ theorem gidAdder_ensures : gidAdderReq.ensures
                                   (SExpr.pow (.lit 2) (.var "n"))) gidTargetBand))
         (Writer.ketConst false gidCarryBand)) } := rfl
 
-set_option maxHeartbeats 4000000 in
 theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
     (hnc : c.lookupVar "n" = (N : ℂ)) (hN : 2 ≤ N) (hdim : 3*N + 2 ≤ dim) :
     specTriple gidAdderReq gidDefs F c dim (gateCom dim (gidAdderG N)) := by

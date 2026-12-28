@@ -47,7 +47,6 @@ theorem fresh_clean {w a b c : Nat} (h1 : w ≠ a) (h2 : w ≠ b) (h3 : w ≠ c)
   simp only [cleanCom, ComFresh, BaseUCom.X, BaseUCom.is_fresh, and_true]
   first | exact ⟨⟨h1, h1⟩, ⟨h2, h2⟩, ⟨h3, h3⟩⟩ | omega
 
-set_option maxHeartbeats 1000000 in
 /-- **The template's junk keeps a clean outside wire clean.** -/
 theorem autoJunk_supp (x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
     (m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat)

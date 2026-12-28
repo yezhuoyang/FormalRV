@@ -46,8 +46,6 @@ open FormalRV.Descent
 open FormalRV.Framework
 open FormalRV.Descent.Dictionary (revPerm cphaseLSB revFin revPerm_mul_self revPerm_conj_mul revPerm_mul_basis controlled_Rz_dictionary hadamard_dictionary)
 
-set_option maxHeartbeats 1000000
-
 /-! ## §1. The numeric measurements.
 
 `uc_eval` is `noncomputable`, so the matrices cannot be `#eval`ed.  What determines every

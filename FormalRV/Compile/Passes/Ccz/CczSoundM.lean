@@ -47,7 +47,6 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
   (qcallOK : Env → String → List IdxExpr → Prop)
 
-set_option maxHeartbeats 16000000 in
 /-- **A-Ccz is sound**: the teleported `CCZ` simulates ppmc's seven-injection pattern. -/
 theorem simK_ccz (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     (hR : ∀ t, 0 < (πm.at t).rounds) (hk : 0 < k) {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)

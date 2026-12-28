@@ -108,7 +108,6 @@ theorem bandMatW_zero (dim : Nat) (wire : Nat → Nat) : bandMatW dim wire 0 = 1
 theorem bandMatW_succ (dim : Nat) (wire : Nat → Nat) (k : Nat) :
     bandMatW dim wire (k + 1) = pad_u dim (wire k) hMatrix * bandMatW dim wire k := rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **`H^{⊗n}|0…0⟩` over an arbitrary distinct-wire family.**  One induction, and the two
 hypotheses are exactly what it consumes: every wire is in range (so `f_to_vec_H_proved` applies)
 and the wires are distinct (so the one being opened is still `false`). -/

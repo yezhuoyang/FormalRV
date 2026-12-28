@@ -194,7 +194,6 @@ theorem autoPrepComA_channel (st : ACursor) (site : GExpr) (n S : Nat)
     FormalRV.Framework.BaseCom.c_eval_useq]
   simp [hn, hs, ← hx, ← hy, ← hz, ← hp1, ← hq1, ← hp2, ← hq2, ← hp3, ← hq3]
 
-set_option maxHeartbeats 1600000 in
 /-- **The allocated S-ACCX template has the channel of `autoComX` at its wires**, the frames
 being the allocated `Z`/`X` frames. -/
 theorem accxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n S : Nat)
@@ -235,7 +234,6 @@ theorem accxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GE
   simp [accxRec, accxC, afterMeas, afterAuto, groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval,
     zFrame, xFrame, hn, hs, ← hqa, ← hqb, ← hqc, ← hx, ← hy, ← hz, Nat.add_assoc]
 
-set_option maxHeartbeats 3200000 in
 /-- **The allocated S-ACCX template is `CCX` on its operands, then junk**, on every input
 clean on the parity workspace and the template's 27 records. -/
 theorem accx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n S : Nat)

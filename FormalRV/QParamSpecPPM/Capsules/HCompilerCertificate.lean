@@ -9,7 +9,6 @@ cleanliness and commutation premises; no enclosing H lowering relation is assume
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 200000
 
 namespace FormalRV.QParamSpecPPM.HCompilerCertificate
 

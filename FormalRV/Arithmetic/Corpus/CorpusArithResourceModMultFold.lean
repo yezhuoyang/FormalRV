@@ -54,8 +54,6 @@ open FormalRV.QParamSpec.CorpusArithResourceModAddChain
   (maCtrlModAddConst_cost ctrlCliff_app_eval)
 open FormalRV.QParamSpec.CostCallLoop (cost_call_forRange_sum_env cost_call_forRange_const_env)
 
-set_option maxHeartbeats 4000000
-
 /-! ## §1 The callee's Clifford cell, as A ℕ function of the constant
 
 This is `maCtrlModAddConst`'s own proved `clifford`, named so the fold can quantify over it.

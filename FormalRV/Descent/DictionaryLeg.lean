@@ -51,8 +51,6 @@ open FormalRV.Framework
 open FormalRV.Framework.AQFTCompile
 open scoped Matrix
 
-set_option maxHeartbeats 1000000
-
 /-! ## §1. The numeric experiment.
 
 `uc_eval` is a `ℂ`-matrix and `ℂ` is noncomputable, so the matrices themselves cannot be

@@ -15,7 +15,6 @@ namespace FormalRV.QParamQEC.TableMaxFileControls
 open File FormalRV.QEC.Parametric
 
 set_option maxRecDepth 20000
-set_option maxHeartbeats 8000000
 
 theorem range_read :
     parseRangeE "anc" "ancilla[tablemax(a, n), tablemax(a, n + 1))" =

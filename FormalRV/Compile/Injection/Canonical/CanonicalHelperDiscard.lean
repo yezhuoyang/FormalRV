@@ -66,7 +66,6 @@ theorem split_reset (c : LogicalCarrier (Fin (2 ^ width)) .yState)
   ext i j
   simp only [Matrix.submatrix_apply, Equiv.apply_symm_apply]
 
-set_option maxHeartbeats 800000 in
 theorem readout (dataCapacity width destination : Nat)
     (c : LogicalCarrier (Fin (2 ^ width)) .yState)
     (hc : CanonicalPreparation.carrier dataCapacity width .yState destination = some c)

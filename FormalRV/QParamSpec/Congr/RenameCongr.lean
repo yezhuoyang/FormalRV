@@ -125,7 +125,6 @@ theorem Renamed.bind {a b : String} {c1 c2 : Ctx} (h : Renamed a b c1 c2) (v : S
 
 /-! ## §2 The congruence on `SExpr` -/
 
-set_option maxHeartbeats 1000000 in
 /-- **A renamed expression in a renamed context denotes the same value.**
 
 The induction is on the expression with `fuel` and both contexts universally quantified inside —

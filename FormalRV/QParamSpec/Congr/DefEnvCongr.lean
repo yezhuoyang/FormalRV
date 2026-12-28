@@ -84,7 +84,6 @@ theorem evalF_appFun_unfold (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (as 
   simp only [SExpr.evalF]
   rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **`evalF` does not see a `DefEnv` beyond the names it can reach.** -/
 theorem evalF_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) :

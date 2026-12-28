@@ -992,7 +992,6 @@ theorem seqBlind_hblind_is_satisfiable (de : DefEnv) (fuel : Nat) (dim : Nat) (m
 -- The `underBinders` layer added to `specTriple` makes the `Ctx` argument appear under a
 --   binder-indexed fold, so `whnf` here does more work than the default budget allows.  The
 --   proof itself is three rewrites; only the unfolding is expensive.
-set_option maxHeartbeats 1000000 in
 /-- **The writer branch's sequence rule — the one `SpecTriple.seq` cannot cover.**
 
 **`SpecTriple.seq` refuses a bare-writer `ensures`, and that refusal is correct.**

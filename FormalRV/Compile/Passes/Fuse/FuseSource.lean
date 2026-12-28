@@ -559,7 +559,6 @@ theorem hcxh_conj {A : Density lw} {w : Fin lw} (hA : OffWire lw w A) (R : Densi
   simp only [Complex.I_sq, Complex.I_pow_four]
   norm_num
 
-set_option maxHeartbeats 1000000 in
 /-- **`H CX H` under the branch relation**: after ppmc's `H_t`, the `CX` pattern on `(c, X_t)`
 and `H_t` again, every branch, with the nine ports' carriers killed, cleans to
 `1/64³ · CZ (view R) CZ†`, `CZ` being `Π₊(Z_c) + Π₋(Z_c) Z_t`. -/

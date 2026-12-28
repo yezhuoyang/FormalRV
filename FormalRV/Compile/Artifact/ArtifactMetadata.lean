@@ -153,7 +153,6 @@ theorem expansion_ignores_file_totals (target : File) (t : Totals)
         ({ target with ftotals := t } : File).body.spine =
       TargetExecution.expand target.gadgets syntaxBudget callFuel context target.body.spine := rfl
 
-set_option maxHeartbeats 2000000 in
 /-- The complete public quantum acceptance check never reads unprinted file totals. -/
 theorem quantum_check_ignores_file_totals (source : SourceFile) (target : File) (t : Totals)
     (env : TranslationValidation.Environment) (width : Nat) (place : AddressedPauliMatrix.Placement)

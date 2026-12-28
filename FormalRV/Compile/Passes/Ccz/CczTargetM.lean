@@ -69,7 +69,6 @@ theorem fbRecs_below (env : Env) (π₁ π₂ : Protocol) (cur : Cursors) (reser
     mergedRecords_below _ _ _ _ _ (by rw [hO₂]; omega),
     mergedRecords_below tr (env.recAt cur.fused₁.records) a π₁.rounds j hj]
 
-set_option maxHeartbeats 8000000 in
 /-- **A fused block's branches**: on an encoded branch, its kernel has the mixture of eight
 branches, one per outcome triple `a β e`, each the encoding of
 `1/8 · G (|e⟩⟨e|_x ⊗ reset_x ρ) G†`, `G = Π₊(Z_c) + Π₋(Z_c) P_t` and `x` the block's ancilla. -/

@@ -46,7 +46,6 @@ variable (E : Encoding M N dc lw k) (vcall : VCallAlgebra (Density lw))
   (callOK : VContext → String → List IdxExpr → IdxExpr → Prop)
   (qcallOK : Env → String → List IdxExpr → Prop)
 
-set_option maxHeartbeats 4000000 in
 /-- **A-Fused is sound**: the lattice-surgery gate simulates ppmc's seventeen-leaf pattern. -/
 theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
@@ -207,7 +206,6 @@ theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       (hoffA _ hdc₁) (hoffA _ hdc₂) (hoffB _ hdc₀) (hoffB _ hdc₁) (hoffB _ hdc₂) (Fin.ext rfl)
       (Fin.ext rfl) (Fin.ext rfl) _ hAd hBd hsq s' hs'
 
-set_option maxHeartbeats 4000000 in
 /-- **A-FusedH is sound**: the lattice-surgery `CZ` simulates ppmc's `H_t CX(c, t) H_t`. -/
 theorem simK_fusedH (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)

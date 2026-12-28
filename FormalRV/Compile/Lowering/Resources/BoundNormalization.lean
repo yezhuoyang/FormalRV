@@ -32,7 +32,6 @@ theorem combine_free (v : String) (a b : IdxExpr)
   · simp [absent, coefficient_free v a ha]
   · exact append_free v a b ha hb
 
-set_option maxHeartbeats 1000000 in
 theorem fold_free (v : String) (e : IdxExpr) (h : absent v e = true) :
     absent v (foldIndex e) = true := by
   induction e <;> simp only [foldIndex]

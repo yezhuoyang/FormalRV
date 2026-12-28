@@ -123,7 +123,6 @@ theorem andPool_sub_pool (n : Nat) :
   · omega
   · omega
 
-set_option maxHeartbeats 800000 in
 /-- **The placed wires, blocks and frames meet the cell's hypotheses.** -/
 theorem and_placed_hyps (n S : Nat) (hn : st.base.eval env ae = n)
     (hs : ∀ i, (site i).eval env ae = S + i) (W : Fin 9 → Fin dim)

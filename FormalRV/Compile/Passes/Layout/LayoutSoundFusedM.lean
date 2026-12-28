@@ -226,7 +226,6 @@ variable {n : Nat}
 
 end gate
 
-set_option maxHeartbeats 8000000 in
 /-- **The lattice-surgery gate simulates a source leaf that is its gate on the view** (the
 target side of A-Fused and A-FusedH).  The gate on `c t` runs into eight branches; `m` equal
 parts of each pair with the source's `8 m` branches.  The source obligation `hsrc`: from a state

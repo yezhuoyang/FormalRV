@@ -65,8 +65,6 @@ open FormalRV.Descent.Dictionary (cphaseLSB revPerm revPerm_mul_self)
 open FormalRV.Descent.RealDictionary (ladderFoldLSB countdownLSB)
 open Matrix
 
-set_option maxHeartbeats 1000000
-
 /-! ## §0. The syntax.
 
 Defined before §1 so that §1 can measure the actual objects rather than a paraphrase. -/

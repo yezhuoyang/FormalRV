@@ -54,8 +54,6 @@ open FormalRV.Framework
 open FormalRV.Framework.AQFTCompile
 open scoped Matrix.Norms.L2Operator
 
-set_option maxHeartbeats 1000000
-
 /-! ## §0. Diagonal-matrix norm toolkit.
 
 Two small facts about the L2 operator norm of a diagonal matrix.  `ApproxError` has the `2 × 2`

@@ -505,7 +505,6 @@ theorem B_mul_quad (hB : B * B = 1) (hAB : B * A = A * B) (c : Fin 4 → ℂ) :
     vec4_2, vec4_3]
   module
 
-set_option maxHeartbeats 2000000 in
 /-- **The surgery block with its frames is `CX`**: on the branch `a b e`, the frames
 `Z_c^b X_t^(a ⊕ e)` turn the block into `± ½ · CX`. -/
 theorem surgery_cx (hA : A * A = 1) (hB : B * B = 1) (hAB : B * A = A * B) (a b e : Bool) :
