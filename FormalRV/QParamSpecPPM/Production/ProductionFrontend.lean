@@ -79,8 +79,8 @@ still proves an allocator comparison with its shared lowering rule. -/
 noncomputable def buildDraft (ctx : Context) : (sf : Nat) → (st : Cursor) → (off : GExpr) →
     (site : GExpr) → (src : Circ) → Option (QParamPPMAST × GExpr) → Option (Draft ctx sf st off src)
   | 0, _, _, _, _, _ => none
-  | sf+1, st, off, site, src, preferred => do
-    let stage ← compileAt ctx site src
+  | sf+1, st, off, site, src, preferred =>
+    (compileAt ctx site src).bind fun stage ↦
     let (out, next) := preferred.getD (stage.out, stage.next)
     match src with
     | .skip => finishDraft out next (skip ctx sf st off site)

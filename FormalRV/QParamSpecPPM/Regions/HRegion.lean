@@ -64,10 +64,12 @@ theorem leaf_preserves (dim AB MB k : Nat) (hk : k < 3) (hMB : MB+9 ≤ dim)
 theorem junk_preserves (dim AB MB : Nat) (hMB : MB+9 ≤ dim)
     (W : List Nat) (hW : ∀ w ∈ W, w < dim)
     (hs : ∀ k < 3, ∀ w ∈ W, w ∉ privateWires AB MB k)
-    (ρ : DensityMat dim) (hρ : CleanOn dim W ρ) : CleanOn dim W (junk dim AB MB ρ) :=
-  leaf_preserves dim AB MB 2 (by omega) hMB W hW (hs 2 (by omega)) _
-    (leaf_preserves dim AB MB 1 (by omega) hMB W hW (hs 1 (by omega)) _
-      (leaf_preserves dim AB MB 0 (by omega) hMB W hW (hs 0 (by omega)) ρ hρ))
+    (ρ : DensityMat dim) (hρ : CleanOn dim W ρ) : CleanOn dim W (junk dim AB MB ρ) := by
+  have h0 := leaf_preserves dim AB MB 0 (by omega) hMB W hW (hs 0 (by omega)) ρ hρ
+  have h1 := leaf_preserves dim AB MB 1 (by omega) hMB W hW (hs 1 (by omega)) _ h0
+  have h2 := leaf_preserves dim AB MB 2 (by omega) hMB W hW (hs 2 (by omega)) _ h1
+  rw [junk, Function.comp_apply, Function.comp_apply]
+  exact h2
 
 theorem command_preserves (dim Q AB MB M : Nat) (hQ : Q < AB)
     (hAR : AB+3 ≤ MB) (hRM : MB+9 ≤ M) (hM : M < dim)

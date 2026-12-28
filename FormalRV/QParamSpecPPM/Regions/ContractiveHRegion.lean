@@ -49,10 +49,10 @@ theorem leaf_bound (dim AB MB k : Nat) (hk : k < 3)
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) ρ
 
 theorem junk_bound (dim AB MB : Nat) (ha : AB + 3 ≤ MB) (hr : MB + 9 ≤ dim)
-    (ρ : DensityMat dim) : ‖HRegion.junk dim AB MB ρ‖ ≤ ‖ρ‖ :=
-  (leaf_bound dim AB MB 2 (by omega) ha hr _).trans
-    ((leaf_bound dim AB MB 1 (by omega) ha hr _).trans
-      (leaf_bound dim AB MB 0 (by omega) ha hr ρ))
+    (ρ : DensityMat dim) : ‖HRegion.junk dim AB MB ρ‖ ≤ ‖ρ‖ := by
+  have hl := fun k hk ↦ leaf_bound dim AB MB k hk ha hr
+  rw [HRegion.junk, Function.comp_apply, Function.comp_apply]
+  exact (hl 2 (by omega) _).trans ((hl 1 (by omega) _).trans (hl 0 (by omega) ρ))
 
 theorem junk_lipschitz (dim AB MB : Nat) (ha : AB + 3 ≤ MB) (hr : MB + 9 ≤ dim)
     (σ τ : DensityMat dim) :
@@ -62,6 +62,7 @@ theorem junk_lipschitz (dim AB MB : Nat) (ha : AB + 3 ≤ MB) (hr : MB + 9 ≤ d
     ResourceContraction.quarter_lipschitz dim (AB + k) (MB + 3 * k)
       (MB + 3 * k + 1) (MB + 3 * k + 2)
       (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) s t
+  simp only [HRegion.junk, Function.comp_apply]
   exact (hl 2 (by omega) _ _).trans ((hl 1 (by omega) _ _).trans (hl 0 (by omega) σ τ))
 
 theorem single (dim D Q AB MB M : Nat) (hQ : Q < D) (hDA : D ≤ AB)
