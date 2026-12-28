@@ -40,6 +40,7 @@ def index : GExpr → Except String SExpr
   | .idx name i => return .idx name (← index i)
   | .ifLt a b x y => return .iteCmp .lt (← index a) (← index b) (← index x) (← index y)
   | .recBand .. => throw "record-dependent resource bounds require a record-context certificate"
+  | .tableMax .. => throw "a table maximum has no resource expression"
 
 structure Counts where
   meas : SExpr := .lit 0
