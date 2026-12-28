@@ -1,118 +1,122 @@
-# Nested calls and loops mixed with caller system calls
+# MixedSystemCalls: a call and its caller at the same time
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+While a gadget works on `data[0]`, the caller runs a magic-state factory, routes, measures and decodes for
+`data[1]`. The listings are written by hand to test the resource rules. They do not implement a particular
+algorithm or a T injection, and they claim no error rate.
 
-These are hand-authored resource/protocol workloads. They exercise the existing system semantics;
-they do not claim a particular logical algorithm, T-injection implementation, or error-rate guarantee.
-Every file declares its machine, factory, gadget, and program specifications with explicit units.
+## The program
 
-## Program structure
+`mixed_two` runs this loop twice (`main.sysprog`):
 
-The outer program loop calls `checkedPair` on `data[0]`. That gadget has its own two-iteration
-loop: call `probe`, consume its decoded syndrome in a frame update, then apply H. Each `probe`
-allocates a named ancilla, routes it, executes CNOT and measurement, releases it, and decodes.
-
-While `checkedPair` runs, the caller prepares a magic output on separate ancillas, runs a factory,
-releases its workspace, routes and measures the output with `data[1]`, releases the output,
-decodes the classical record, and updates the frame. The caller subsequently routes `data[0]`
-and `data[1]` and executes CNOT after the gadget has returned. The next outer iteration uses
-fresh virtual names and the same two data qubits.
-
-The first iteration of `mixed_two.sysprog` is:
-
-| Time (ns) | Gadget on data[0] | Caller activity |
-|---|---|---|
-| 0–1000 | First probe ancilla preparation | Magic output ancilla preparation |
-| 1000–6000 | Probe, decode, frame, H; second probe begins at 5350 | Magic production; two workspace qubits held |
-| 6000 | Gadget continues | Explicit workspace release |
-| 6000–7000 | Gadget continues | Route data[1] and magic output |
-| 7000–7200 | Gadget continues | CNOT |
-| 7200–8200 | Gadget continues | Measure magic output into c[0] |
-| 8200 | Gadget continues | Explicit magic output release |
-| 8200–10200 | Gadget continues | Decode c[0] |
-| 10200–10250 | Gadget continues | Frame update on data[1] |
-| 10700 | `checkedPair` returns | Route both data qubits until 11700 |
-| 11700–11900 | Returned | CNOT on both data qubits |
-| 11900 | Next outer iteration starts | Next outer iteration starts |
-
-One probe takes `1000 + 1000 + 200 + 1000 + 2000 = 5200 ns`. Its caller adds a
-50 ns frame update and a 100 ns H, giving 5350 ns per inner iteration and 10700 ns
-per `checkedPair` call. Routing and CNOT after return add 1200 ns.
-
-## Concrete upper bounds and independent lower bounds
-
-| File | Outer iterations | Peak qubits | Concrete completion | Required classical bandwidth | Universal time floor |
-|---|---:|---:|---:|---:|---:|
-| `mixed_two.sysprog` | 2 | 6 | 23800 ns | 40 bits/us | 10000 ns |
-| `mixed_three.sysprog` | 3 | 6 | 35700 ns | 40 bits/us | 15000 ns |
-| `bandwidth_tradeoff.sysprog` | 2 | 6 | 23900 ns | 21 bits/us | 10000 ns |
-
-The third program moves the caller's frame update from 10200 ns to 10700 ns in each
-iteration. This is a **500 ns shift**, but only **50 ns extends the iteration**, because
-the original schedule already waited for the gadget's 10700 ns return before joining.
-The join route consequently starts at 10750 ns, and the outer period becomes 11950 ns.
-
-All three programs have a universal **5-qubit lower bound**. Their two data qubits are
-never released, and every magic request simultaneously needs its output qubit and two
-workspace qubits. The concrete overlapping schedule additionally holds one probe ancilla,
-giving six. Ten or fifteen virtual ancilla names across the outer loop do not mean that
-all those qubits are simultaneously allocated. Only the two data qubits remain at completion.
-
-The time floors come from one non-pipelined factory slot and 5000 ns of factory work
-per outer iteration. They quantify over every independently admitted schedule with the
-same instruction multiset. Neither emitted timestamps, loop periods, nor runtime upper
-specifications are lower-bound premises. These floors are not claimed to be tight.
-
-## Machine constraints and encapsulation
-
-| Resource | Machine capacity | Why it is needed |
-|---|---:|---|
-| Physical qubits | 6 total | Two data, one probe ancilla, one magic output, two workspace |
-| Factory jobs | 1 total | One 5000 ns production job at a time |
-| Gate service | 2 total | Gadget reservation plus factory or caller gates |
-| Decoder service | 2 total | Gadget reservation plus factory or caller decoding |
-| Classical bandwidth | 40 or 21 bits/us | Whole-call frame-update reservation plus caller traffic |
-| Routing bandwidth | 4 qubits/us | Gadget reserves two; caller routes two |
-| Ancilla preparation bandwidth | 2 qubits/us | Gadget reservation plus caller preparation/workspace |
-
-The primitive latencies are 100 ns (1q), 200 ns (2q), 1000 ns (measurement, preparation,
-and routing), 2000 ns (decoding), 5000 ns (magic production), and 50 ns (frame update).
-
-Each operation reserves `ceil(payload * 1000 / duration_ns)` bandwidth over its half-open
-service interval. A frame update reading one bit in 50 ns therefore needs 20 bits/us.
-`checkedPair` reserves this maximum over its entire 10700 ns span. In the fast schedule,
-the caller's frame update overlaps that reservation, requiring 40 bits/us even though
-the actual primitive traffic peaks at only 21 bits/us. Inspecting the callee's internal
-idle gaps to admit the caller at a lower bandwidth would break encapsulation.
-
-The slower schedule puts the caller frame update after gadget return. Its maximum is
-then 20 bits/us for the gadget plus 1 bit/us of caller/factory traffic, so 21 bits/us
-is sufficient. Quantum data ownership remains exclusive for the full call span too.
-
-Factory slot occupancy ends at production completion. Physical workspace does **not**
-disappear automatically: the explicit two-qubit release returns it. The magic output
-is released separately after its measurement completes.
-
-## Proof and audit
-
-Ten invalid controls exercise early return-boundary access, a use inside the callee's
-internal idle gap, sharing its data, frame use before decode completion, early or omitted
-workspace release, and insufficient classical/routing/ancilla bandwidth or qubit capacity.
-
-From the repository root:
-
-```text
-python3 -m ftq_vm run-sysprog FormalRV/Examples/MixedSystemCalls/mixed_two.sysprog --json
-python3 -m unittest ftq_vm.test_mixed_calls
-dune runtest --root ftq_vm/ocaml
 ```
+for 0 <= i < 2 every 11900 ns:
+  @0 ns  call checkedPair(0, 2*i, 2*i)
+  @0 ns  request_ancilla  count=1  ancilla[4 + 3*i]
+  @1000 ns  ancilla[4 + 3*i] request_magic  state=|T>  with ancilla[5 + 3*i:6 + 3*i]
+  @6000 ns  release_ancilla  count=2  ancilla[5 + 3*i:6 + 3*i]
+  @6000 ns  route  data[1], ancilla[4 + 3*i]
+  @7000 ns  CNOT  data[1], ancilla[4 + 3*i]
+  @7200 ns  measure  basis=Z  ancilla[4 + 3*i]  -> c[i]
+  @8200 ns  release_ancilla  count=1  ancilla[4 + 3*i]
+  @8200 ns  c[i] -> decode_syndrome  rounds=1
+  @10200 ns  c[i] -> pauli_frame_update  X data[1]
+  @10700 ns  route  data[0], data[1]
+  @11700 ns  CNOT  data[0], data[1]
+```
+
+`checkedPair` has a loop of two trips. Each trip calls `probe`, updates the frame of `data[0]` with the
+decoded syndrome and applies `H`. `probe` prepares an ancilla, routes it, applies a CNOT, measures it,
+releases it and decodes the result.
+
+| Time | Length |
+|---|---|
+| `probe` | 1000 + 1000 + 200 + 1000 + 2000 = 5200 ns |
+| One trip of `checkedPair`: `probe`, frame update, `H` | 5200 + 50 + 100 = 5350 ns |
+| `checkedPair` | 2 · 5350 = 10700 ns |
+| One trip of the program: `checkedPair`, route, CNOT | 10700 + 1000 + 200 = 11900 ns |
+
+The latencies are 100 ns for a one-qubit gate, 200 ns for a two-qubit gate, 1000 ns for measurement,
+preparation and routing, 2000 ns for decoding, 5000 ns for a magic state and 50 ns for a frame update.
+
+| Listing | Trips | Peak qubits | Runtime | Classical bandwidth |
+|---|---:|---:|---:|---:|
+| `mixed_two` | 2 | 6 | 23800 ns | 40 bits/us |
+| `mixed_three` | 3 | 6 | 35700 ns | 40 bits/us |
+| `bandwidth_tradeoff` | 2 | 6 | 23900 ns | 21 bits/us |
+
+## What each capacity is for
+
+| Resource | Capacity | Use |
+|---|---:|---|
+| Qubits | 6 | 2 data qubits, the ancilla of `probe`, the magic output, 2 workspace qubits |
+| Factories | 1 | one production of 5000 ns at a time |
+| Gate slots | 2 | one reserved by the call, one for the factory or a gate of the caller |
+| Decoders | 2 | one reserved by the call, one for the factory or the caller |
+| Classical bandwidth | 40 bits/us | 20 reserved by the call, 20 for the frame update of the caller |
+| Routing bandwidth | 4 qubits/us | 2 reserved by the call, 2 for a route of the caller |
+| Ancilla bandwidth | 2 qubits/us | 1 reserved by the call, 1 for the caller |
+
+The program uses 10 ancilla names, but at most 4 ancillas are live at the same time. The workspace of the
+factory stays occupied until its release at 6000 ns.
+
+**Bandwidth.** A frame update reads one bit in 50 ns, which is 20 bits/us. The contract of `checkedPair`
+reserves this rate for the whole 10700 ns. The frame update of the caller at 10200 ns needs another 20, so the
+machine must supply 40 bits/us. The instructions alone never need more than 21 bits/us, but the caller may not
+look for gaps inside the call.
+
+`bandwidth_tradeoff` moves this frame update to 10700 ns, after the return. Then 21 bits/us are enough: 20 for
+the call and 1 for other transfers. The route starts 50 ns later, so a trip takes 11950 ns.
+
+**Lower bounds.** Any schedule of these instructions needs 5 qubits, because the two data qubits are never
+released and a magic request holds its output and two workspace qubits. One factory with 5000 ns for each trip
+needs at least 10000 ns for two trips and 15000 ns for three. These bounds follow by hand and are not tight.
+
+## The smaller listings
+
+`boundary_release` puts a return, a release and a reuse at one instant. A gadget `inner`, called by `outer`,
+holds an ancilla until 1000 ns and applies `H` to a data qubit at the start. At 1000 ns the ancilla is
+released, `inner` returns, `outer` returns, and the caller applies `H` to the data qubit. The program needs 2
+qubits and ends at 1100 ns. The caller cannot use the data qubit at 999 ns, although the `H` inside the call
+ends at 100 ns.
+
+| Listing | Shows |
+|---|---|
+| `boundary_relocated` | `boundary_release` with another ancilla address |
+| `mixed_renamed` | `mixed_two` with the data qubits exchanged and other ancilla and record addresses |
+| `classical_return` | a call returns a decoded record, which the caller uses in a frame update: 3050 ns, 1 qubit |
+| `classical_loop` | three trips in which one call writes and decodes a record and a second call uses it: 9450 ns, 1 qubit |
 
 ## Check this example
 
-No Lean module checks the files of this folder.
+From the repository root:
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+```sh
+dune runtest --root ftq_vm/ocaml
+python3 -m ftq_vm run-symbolic FormalRV/Examples/MixedSystemCalls/mixed_two.sysprog --json
+python3 -m unittest ftq_vm.test_mixed_calls ftq_vm.test_compiled_maintenance
+```
+
+[`mixed_calls.cases`](../../../ftq_vm/ocaml/test/cases/mixed_calls.cases) contains ten changed copies of
+`mixed_two`, in the folder `controls`:
+
+| Listing | Change | Resource VM |
+|---|---|---|
+| `early_join` | the caller routes `data[0]` 1 ns before the return | `QUBIT_BUSY` |
+| `hidden_data_gap` | the caller applies `H` to `data[0]` at 9000 ns, during the call | `QUBIT_BUSY` |
+| `shared_data` | the caller routes `data[0]` instead of `data[1]` at 6000 ns | `QUBIT_BUSY` |
+| `early_frame` | the frame update starts 1 ns before the decoding ends | `RECORD_UNDECODED` |
+| `early_workspace_release` | the workspace is released 1 ns before the production ends | `QUBIT_BUSY` |
+| `missing_workspace_release` | the workspace is not released | `NONCONTIGUOUS_RETURN` |
+| `qubit_capacity` | 5 qubits | `CAPACITY_NOT_ADMITTED` |
+| `classical_capacity`, `routing_capacity`, `ancilla_capacity` | less of one bandwidth than the program needs | `CAPACITY_NOT_ADMITTED` |
+
+[`machine_sensitivity.cases`](../../../ftq_vm/ocaml/test/cases/machine_sensitivity.cases) changes one field of
+the machine at a time and keeps the schedule. All 14 changes are refused. The seven capacities, each reduced
+below the use in the table, give `CAPACITY_NOT_ADMITTED`. Seven of the eight latencies (all but that of the
+magic state), each 1 ns longer, give `QUBIT_BUSY` or `CALL_SPAN`.
+
+The cases of the smaller listings are in `compiled_maintenance.cases`, `ordering_transport.cases`,
+`identity_transport.cases` and `automatic_composition.cases` of the same folder. No Lean module checks the
+files of this folder.

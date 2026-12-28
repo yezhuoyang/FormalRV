@@ -1,94 +1,88 @@
-# Source-bound split and decoder-sensitive schedules
+# SplitBinding: a split must name its merge
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A lattice-surgery measurement in `.qec` joins patches in a named merge and separates them with a split. The
+example measures the logical Z of a two-qubit code with the stabilizer `ZZ`. From `split1000.qec`:
 
-These three files are actual `Rules2.compile` outputs of the same complete canonical
-ZZ-code measurement protocol. Each has explicit machine, gadget, and program contracts.
-The program budget is the independently authored 5 qubits / 30,000 ns obligation.
-
-## Source defect and admission rule
-
-The old `Split _site` branch discarded the explicit merge name and returned operands.
-A split naming `Other` consumed the carrier belonging to `Seam`. Its physical resource
-trace alone could not reveal the wrong source object.
-
-`qec_split_binding.ml` now checks the source name and exact operand list against the
-active merge before closing it. Factor family, block, logical index, Pauli axis, list
-multiplicity, and allocation origin all remain significant. This is the same exact
-return contract already required by `TranslationValidation.Protocol.Valid`; it does
-not attempt arithmetic-alias or Pauli-product equivalence at the ownership boundary.
-The implicit split used by the standalone circuit API still requires a live carrier.
-
-## Three machines and manual timing
-
-| Case | Preparation latency | Decoder latency | Decoders | Scheduled finish | Peak qubits |
-|---|---:|---:|---:|---:|---:|
-| split1000 | 1,000 ns | 2,000 ns | 1 | 7,700 ns | 5 |
-| split2000 | 2,000 ns | 5,000 ns | 2 | 12,700 ns | 5 |
-| split_serial_decoder | 2,000 ns | 5,000 ns | 1 | 14,300 ns | 5 |
-
-All other machine fields agree. The last two cases isolate decoder count.
-
-At time zero the carrier and two check qubits are prepared together, alongside the two
-data qubits: peak 5. With preparation latency R, the first H runs at R, the next at
-R+100, and the first route at R+200. The next check's H overlaps that route. The first
-controlled ladder ends at R+1,100; the second route occupies R+1,100 to R+1,600 and its
-CNOT ends at R+1,800. The final two measurements run together until R+2,300, consuming
-4 bits/us. Explicit releases follow at R+2,300.
-
-The parent extraction call starts at R+2,300 and lasts R+1,400, ending at 2R+3,700.
-The outcome decoder starts at R+2,300. The syndrome decoder is ready at 2R+3,700.
-With two decoder slots it starts immediately. With one slot it starts at the maximum
-of that readiness time and the outcome decoder's completion. Adding its decoder latency
-gives 7,700 / 12,700 / 14,300 ns. The last case must wait 1,600 ns for the occupied slot.
-
-The compiler has moved the destructive split before the parent extraction and decoders;
-it does not wait unnecessarily for unrelated classical work. The independent quantum
-audit tests that actual chronological order, including interleaved check preparation.
-A complete kernel proof of this instruction reordering is still a separate obligation.
-
-## Independent tests
-
-`ftq_vm/test_split_binding.py` checks all resource/service observations and a quantum comparison
-using `( |00>|0_ref> + |11>|1_ref> ) / sqrt(2)`. The ideal simulator executes the actual
-scheduled gates, measurement branches and partial traces at explicit releases. The
-retained XOR outcome implements logical Z measurement on that encoded entangled input.
-This floating-point audit is independent evidence, never a Lean premise or a fault model.
-
-Controls reject too few decoders, insufficient qubits, routing bandwidth, or classical
-bandwidth. A CZ-to-CNOT mutation still passes resource admission but fails the quantum
-audit by creating a nonzero code syndrome. Compiler tests reject wrong names, altered
-factor fields, missing/duplicate yields, missing bindings, and repeated split.
-
-Reproduce from the repository root, with the OCaml toolchain on PATH:
-
-```text
-cd compiler
-dune exec --build-dir _build_system_contracts test/split_binding.exe -- ../FormalRV/Examples/SplitBinding
-cd ..
-python3 -m unittest ftq_vm.test_split_binding
-dune runtest --root ftq_vm/ocaml
+```
+  alloc ancilla[0,1)
+  prepare |+> -> ancilla[0,1)
+  alloc ancilla[1,3)
+  ZZMerge Seam = merge Z[LogicData[0][0]] with ancilla[0,1) checks ancilla[1,3) -> c[0,2) commuting=proved
+  extract Seam[0][0] rounds=1 using ancilla[3,4) -> syndrome[0,1)
+  decode rounds=1 syndrome[0,1)
+  decode rounds=1 c[0,2)
+  Z[LogicData[0][0]] = split Seam
 ```
 
-Universal R2 branch/context induction, general call/loop integration, and full scheduled
-quantum interleaving remain open.
+[`qec_split_binding.ml`](../../../compiler/lib/qec_admission/qec_split_binding.ml) requires that the split
+names the active merge and returns exactly its operands. `split Other`, a different operand or a second split
+is refused. The listing could not show the mistake, since it contains only physical qubits.
 
-Validation: the full OCaml suite and all 274 independent VM tests pass.
+## Three machines
 
-The subsequent [channel proof increment](CHANNEL_PROOFS.md) adds generic reset/release
-composition rules and audits the slice under all three machine profiles. It brings the
-independent VM suite to 279 tests.
+| Listing | Preparation `R` | Decoder latency `L` | Decoders | Completion | Peak qubits |
+|---|---:|---:|---:|---:|---:|
+| `split1000` | 1,000 ns | 2,000 ns | 1 | 7,700 ns | 5 |
+| `split2000` | 2,000 ns | 5,000 ns | 2 | 12,700 ns | 5 |
+| `split_serial_decoder` | 2,000 ns | 5,000 ns | 1 | 14,300 ns | 5 |
+
+The peak is the two data qubits and three ancillas, prepared together at the start. The times follow from `R`
+and `L`:
+
+| Time | Event |
+|---:|---|
+| `R` to `R+1,100` | Two `H`, a route of 500 ns, then `CZ` and `CNOT` of the first check, 200 ns each |
+| `R+1,100` to `R+1,800` | Route and `CNOT` of the second check |
+| `R+1,800` to `R+2,300` | The last two measurements, together at 4 bits/us; then the ancillas are released |
+| `R+2,300` | The decoding of `c[0:1]` starts, and the syndrome extraction, which takes `R+1,400` |
+| `2R+3,700` | The syndrome is ready for its decoding |
+
+With two decoders the syndrome decoding starts at once and ends at `2R+3,700+L`: 12,700 ns. With one decoder
+it also waits for the first decoding, which ends at `R+2,300+L`. That changes nothing in `split1000`, but
+costs 1,600 ns in `split_serial_decoder`: 9,300 + 5,000 = 14,300 ns. The contract allows 5 qubits and 30,000
+ns.
+
+Each listing has the `.qec`, `.machine` and `.sysspec` it was compiled with beside it.
 
 ## Check this example
 
-No Lean module checks the files of this folder. From the repository root:
+From the repository root:
 
 ```sh
-python3 -m unittest ftq_vm.test_split_binding
+(cd compiler && dune build @test/runtest-split_binding)
+dune runtest --root ftq_vm/ocaml
+python3 -m unittest ftq_vm.test_split_binding ftq_vm.test_channel_schedule
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The compiler test refuses splits with a wrong name, changed, missing or repeated operands, and a second split.
+`ftq_vm/ocaml/test/cases/split_binding.cases` refuses `split2000` on a machine with one decoder, 4 qubits, 5
+routed qubits/us or 3 classical bits/us (`CAPACITY_NOT_ADMITTED`). It validates `split1000` with a `CNOT` in
+place of the `CZ`: the resources are the same, the circuit is wrong.
+
+The Python tests find that error. `test_split_binding` runs the scheduled gates on the encoded state (|00⟩|0⟩
++ |11⟩|1⟩)/√2, whose last qubit is an untouched reference, and compares the state for each result with that of
+an ideal logical Z measurement.
+
+`test_channel_schedule` checks the order of the instructions. The compiler starts the second check before the
+first ends, and it releases the ancillas before the syndrome extraction. The test compares states on a fixed
+entangled input:
+
+| Comparison | Result |
+|---|---|
+| The gates and measurements of the merge in the order of the checks and in the scheduled order, for each of the four pairs of outcomes, on all three machines | same state; the probabilities add up to 1 |
+| The same with two gates exchanged that share a qubit | different state |
+| The preparation of an ancilla before and after a `CNOT`, `CZ` or `CY` on other qubits | same state; on a shared qubit, different |
+| The release of an ancilla before and after a measurement gadget on other qubits | same state for each outcome |
+
+The states must be compared for each outcome. An average over the outcomes can hide a wrong exchange, and the
+test contains an example. These are numerical checks on small states. No Lean module checks the files of this
+folder.
+
+To write the files again, use a scratch folder:
+
+```sh
+mkdir -p compiler/_scratch/split
+(cd compiler && dune exec test/split_binding.exe -- _scratch/split)
+```

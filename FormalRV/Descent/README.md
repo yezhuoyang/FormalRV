@@ -54,7 +54,7 @@ that the chain adds up into the row's `within` term.
 | [CallInv.lean](CallInv.lean), [CtrlElim.lean](CtrlElim.lean), [CtrlGadget.lean](CtrlGadget.lean), [Prims.lean](Prims.lean) | Source passes: call inlining and `inv` by rotation reversal; control elimination through one reused ancilla; control over a gadget call through a controlled twin (ported to OCaml as `compiler/lib/prog_to_qppm/ctrl_elim.ml`); bodies for the `prim` stages of `shorProgram`. |
 | [AngleDepth.lean](AngleDepth.lean), [RotN.lean](RotN.lean), [LowerRotN.lean](LowerRotN.lean), [EmitterGadgetSoundness.lean](EmitterGadgetSoundness.lean) | Rotations `RotN` at angle `π/2^e`, their matrices, their exact PPM lowering `lowerRotN` by a cascade of teleport blocks, and the emitter's rotation gadgets against it. |
 | [ExactQFTInPPM.lean](ExactQFTInPPM.lean), [ApproxError.lean](ApproxError.lean), [LadderProd.lean](LadderProd.lean), [DictionaryLeg.lean](DictionaryLeg.lean), [RealDictionary.lean](RealDictionary.lean) | The inverse QFT in the rotation IR: the exact rotation list (`exactIQFT_denote`), the error of dropping small rotations (`prod_dist_le`), and the bit-reversal dictionary to `uc_eval` and to the QFT definitions. |
-| [COMPILATION_RULES.md](COMPILATION_RULES.md), [METHOD.md](METHOD.md), [SHOR_PPM_PROGRAM.md](SHOR_PPM_PROGRAM.md) | Notes on the root-level compiler: its rules for vanilla Shor, how it was verified, and the parametric Shor program it prints. |
+| [COMPILATION_RULES.md](COMPILATION_RULES.md), [METHOD.md](METHOD.md), [SHOR_PPM_PROGRAM.md](SHOR_PPM_PROGRAM.md) | Notes on the root-level compiler: its rules for vanilla Shor, how it was verified, and the parametric form of the modular multiplier that it produces. |
 
 ## Entry points
 

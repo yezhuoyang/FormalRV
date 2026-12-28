@@ -1,229 +1,140 @@
-# TRANSPLANT — moving an ALREADY-PROVED theorem onto the QParam/QParamSpec rail
+# Reusing a gate-level theorem in a proof about a program
 
-**The situation.** Most of what the corpus asserts has been proved before, in the previous design,
-over the **`Gate` IR** (`FormalRV/Core/Gate.lean`: `I | X | CX | CCX | seq`) — `FormalRV/Arithmetic/`
-holds Cuccaro, RippleCarryAdder, ModularAdder, ModMult, ModExp and more. Those proofs are not
-directly compatible with `QParam`/`QParamSpec`, which speaks `Circ → elabAt → toBaseCom → c_eval`
-and reads its obligations out of a `.prog` parse.
+`FormalRV/Arithmetic` proves adders, comparators and modular multipliers for circuits of the type `Gate` (`I`,
+`X`, `CX`, `CCX`, `seq`), as statements about bit functions. A program is specified differently: its circuit
+is the parsed `.prog` text, and its obligation is the triple `specTriple` over density matrices. This document
+gives the method that turns the first kind of theorem into the second without proving the arithmetic again.
 
-**This file is the recipe for the join, and the definition of not cheating.** It was extracted
-after six transplants (`adder`, `majChain`, `umaChainRev`, `majChainInv`, and the two chain
-lowerings). The rail lemmas cited below as `CorpusRail` §n now live in
-`FormalRV/QParamSpec/Basis/Rail.lean`; the arithmetic transplants that use them are in
-`FormalRV/Arithmetic/Corpus/`.
+The lemmas are in [Basis/Rail](../Basis/Rail.lean). A section number such as §12c refers to the numbered
+headings inside those files. The running example is the Cuccaro adder in
+[CorpusArithCuccaro.lean](../../Arithmetic/Corpus/CorpusArithCuccaro.lean).
 
----
+## The four obligations
 
-## The four obligations, and where each one is already solved
+| # | Obligation | Statement | Source |
+|---|---|---|---|
+| 1 | Circuit | the parsed call lowers to `gateCom dim G`, the gate circuit of the old theorem | a proof per gadget (`ccAdder_lower`) |
+| 2 | Semantics | the channel of `gateCom dim G` acts on basis states as `Gate.applyNat G` | `c_eval_gateCom` (§12) |
+| 3 | Precondition | the state that `assumes` describes is the input encoding of the old theorem | the encoding bridge (`adder_basisOf`) |
+| 4 | Postcondition | each bit that `ensures` describes is a bit of the old theorem's output | the old theorem, read bit by bit |
 
-A transplanted row owes exactly four things. Two of them are now free.
-
-| # | obligation | how |
-|---|---|---|
-| 1 | **CIRCUIT** — the parse IS the old `Gate` tree | `X_lower : (elabAt genv [] F env (call "X" args idM)).toBaseCom [] dim env 0 = some (gateCom dim G)` |
-| 2 | **SEMANTICS** — `Gate.applyNat` facts become `c_eval` facts | **free**: `CorpusRail` §12 `c_eval_gateCom` |
-| 3 | **ASSUMES** — the parsed writer's assignment IS the old encoding | `X_basisOf : basisOf de F cc pre (fun _ => false) = enc` |
-| 4 | **ENSURES** — the old theorem, read per cell | the old conclusion + its `testBit` form |
-
-`CorpusRail` §12c's **`specTriple_of_gate_transplant`** packages 2 and 4's plumbing: give it the
-`Gate`, the two writer pins, `Gate.WellTyped`, and an `enc`, and the row reduces to
+The second obligation is proved once for all gates. `specTriple_of_gate_transplant` (§12c) packages it. Given
+the gate circuit `G`, `Gate.WellTyped dim G` and the encoding `enc`, a triple follows from two facts under the
+binders of the specification:
 
 ```
-(A) basisOf de fuel c' pre (fun _ => false) = enc c'        -- the ENCODING BRIDGE
-(B) ∀ p ∈ writerCells de fuel c' post,
-      p.1 < dim ∧ Gate.applyNat G (enc c') p.1 = p.2        -- the OLD THEOREM, per cell
+(A)  basisOf de fuel c' pre (fun _ => false) = enc c'
+(B)  ∀ p ∈ writerCells de fuel c' post, p.1 < dim ∧ Gate.applyNat G (enc c') p.1 = p.2
 ```
 
-under the block's own binders. Nothing else.
+`pre` and `post` are the states written in `assumes` and `ensures`; `writerCells` lists the wires of a state
+with their bits. Obligation (A) is the third obligation of the table and (B) the fourth.
 
-**`enc` is the state the GADGET's circuit is applied to — not the pipeline's input.** For
-`majChainInv` the `assumes` is the MID state, so `enc = Gate.applyNat cuccaro_maj_chain (input_F …)`.
-Getting this wrong is the first thing that goes wrong.
+`enc` is the state to which this gadget is applied. For a gadget in the middle of a larger circuit, such as
+the inverse of a carry chain, it is the state after the earlier gates and not the input of the whole circuit.
 
-`enc` must be written as a function of the CONTEXT, because the binder values live there:
-`fun c' => … (toN (SExpr.evalF de fuel c' (.var "u"))) …`. After `intro`, normalise it with one
-`have henc : … cc = …` proved by `simp only [valN_toN …]`, then `rw [henc]` **inside each branch** —
-`underBinders … []` is only defeq to its body, so a `rw` before the `refine ⟨_,_⟩` finds nothing.
+## Obligation 1: the circuit
 
----
+The left side of the lemma is `elabAt` applied to the parsed gadgets and a call, never a circuit written by
+hand:
 
-## Obligation 1 — the CIRCUIT pin, by body shape
+```lean
+theorem ccAdder_lower (dim N B : Nat) :
+    (FormalRV.QParam.elabAt ccGadgets [] 8 [("n", N), ("base", B)]
+        (Circ.call "ccAdder" [GExpr.var "n", GExpr.var "base"] MapExpr.idM)).toBaseCom
+          [] dim [("n", N), ("base", B)] 0
+      = some (gateCom dim (cuccaro_n_bit_adder_full N B)) :=
+  ccAdder_lower_G dim N B 0 _ _
+```
 
-| `.prog` body | rule | example |
-|---|---|---|
-| straight-line gates | `rfl` (staged — see below) | `gidneyFirst_lower` |
-| `for lo ≤ v < hi` | §10 `toBaseCom_unrollAsc` | `finalCxCascade_lower` |
-| `for … headfirst` | §12b `toBaseCom_unrollHead_gate` | `majChain_lower` |
-| `for hi > v ≥ lo` | §12b `toBaseCom_downFrom_gate` | `umaChainRev_lower`, `majChainInv_lower` |
-| `a ; b` | match on both halves | `adder_lower`, `gidneyForward_lower` |
-| `if p: …` on the INDEX | `cases k` — `(J+1) != 0` reduces structurally | `gidneyForwardProp_lower` |
-| `if p: …` on a PARAMETER | define the cell with the same `if`; `by_cases` + `elab_ite` | `prepConst_lower` |
+| Body of the gadget | Rule |
+|---|---|
+| gates only | `rfl` |
+| `for lo ≤ v < hi` | `toBaseCom_unrollAsc` (§10) |
+| the same loop with `headfirst` | `toBaseCom_unrollHead_gate` (§12b) |
+| `for hi > v ≥ lo` | `toBaseCom_downFrom_gate` (§12b) |
+| a sequence | `toBaseCom_seq` (§13), once for each `;` |
+| a condition on the loop index | a case split on the index |
+| a condition on a parameter | define the cell with the same condition, then `elab_ite` |
 
-Then a `chain_eq_*Gate` lemma matches the loop's recursion to the old chain's. All three so far had
-the same content: `q + 2*(k+1) = (q+2) + 2*k`.
+- The three loop forms need three inductions. The ascending loop adds a trip at the end, the head-first loop
+  adds one at the front and shifts the index, and the descending loop changes the start value.
+  `downGate_succ_outer` peels the other end of a descending chain.
+- The elaborator emits indices such as `0 + (base + 2*(0+k))`. `0 + x` does not reduce to `x` by `rfl`. State
+  the lemma in the emitted form and simplify with `Nat.zero_add` afterwards.
+- State the lemma for literal arguments, an arbitrary environment and an arbitrary fuel `F + k`, as
+  `ccAdder_lower_G` does. Elaboration evaluates arguments at once, so this form equals every other spelling of
+  the call by definition, and a caller can use it at its own fuel.
 
-**THREE loop shapes, THREE different inductions.** `unrollAsc` appends at the end
-(seed-independent); `unrollHead` prepends and SHIFTS (generalise the trip function); `unrollDown`
-changes the SEED (generalise the seed) — and if the old chain peels the *other* end, you also need
-`downGate_succ_outer`.
+## Obligation (A): the encoding bridge
 
-**A `_lower` pin is FUEL-SPECIFIC.** Inside a composite the same call elaborates at a lower fuel.
-State cell lemmas at `F + k` where `k` is the body's DEPTH (`call`, `seq`, `seq`, leaf ⇒ `F+4`);
-`F+3` does not reduce.
+The two sides are functions from wires to bits and must be equal as functions. Agreement on the wires of
+interest is not enough. The proof takes a wire `w` and asks which register contains it. `writeBits_stride_at`
+gives the bit of a wire inside a strided register, `writeBits_stride_off` the unchanged value of a wire
+outside.
 
-**Staging.** The elaborator emits `0 + (base + 2*(0+k))`, and `0 + x` is **not** defeq to `x`.
-Take the `rfl` pin at the emitted form, then `simp only [Nat.zero_add]`, then `rfl`.
+- The bounds of the binders are needed. Beyond the register the specification writes `false`, while the old
+  encoding reads higher bits of the value. The two agree only because `u, v < 2^n`.
+- The registers must cover exactly the wires on which the old encoding is not `false`.
+- For a gadget in the middle of a circuit the bridge also needs lemmas that the earlier gates leave other
+  wires alone, for example `cuccaro_maj_chain_frame_below` and `cuccaro_maj_chain_frame_above`.
+- `enc` is a function of the context, because the values of the binders are in the context. Rewrite it to its
+  value inside each of the two branches. Before `refine ⟨_, _⟩` the goal is still under `underBinders`, and
+  `rw` finds nothing.
 
----
+## Obligation (B): the old theorem per bit
 
-## Obligation 3 — the ENCODING BRIDGE, the only genuinely new work
+The arithmetic theorems state a decoded number, `ensures` names bits. Lemmas such as
+`cuccaro_target_val_testBit` and `cuccaro_read_val_testBit`
+([Cuccaro.lean](../../Arithmetic/Adder/Cuccaro.lean)) give bit `i` of the decoded number as the value of a
+wire.
 
-`funext w`, then case on which band owns `w`. §9e supplies both directions:
-`writeBits_stride_at` (cell `j` holds bit `j`) and `writeBits_stride_off` (a wire the band does not
-name is untouched). `basisOf (.tensor l r) f = basisOf r (basisOf l f)`, so a tensor is read
-right-to-left.
+For a loop, choose the invariant with care. After `k` trips the register holds a partial value, and that value
+is in general not the final formula with `k` in place of `n`.
 
-**It must be a FUNCTION equality, not "agrees on the cells I care about".** Off the band both
-sides must also agree, and there they only do because of the block's own binder bounds
-(`u, v < 2^n`): past the band the corpus writes `false` while the old encoding keeps reading
-`v.testBit …`. **Drop the binder bound and the lemma is FALSE, not merely unprovable.** This has
-been load-bearing in three separate lemmas.
+## Composite gadgets
 
-The bands must EXACTLY tile the range. If they do not, the `funext` has an uncovered case.
-
-For a MID-pipeline gadget the bridge also needs the old design's FRAME lemmas
-(`cuccaro_maj_chain_frame_below` / `_above`) to say the circuit did not touch anything off-band.
-
----
-
-## What "not cheating" means — the five conditions
-
-1. **The circuit is the PARSE.** `X_lower`'s left side must be `elabAt` applied to a
-   `prog_env`-parsed gadget env and a `Circ.call`. A hand-written `Gate` on the left is a different
-   theorem. (`never-add-spec-syntax-and-fix-defective-specs`: a hand-written `Circ` is legal *iff*
-   pinned by `rfl`.)
-2. **The obligation is the PARSE.** `assumes`/`ensures`/`binders` come from the `qparmspec_def`
-   constant, never restated inline. Pin them with `rfl` so a `.prog` drift breaks the build.
-3. **The `define` column is the file's own.** State every value chain against `shDefs`/`maDefs`,
-   never `[]` — an unresolved `define` evaluates to `0` silently.
-4. **The bridge is an equality, not an agreement** (see above).
-5. **`#print axioms` shows `[propext, Classical.choice, Quot.sound]` and nothing else.** A missing
-   `rfl` inside a helper shows up only as `sorryAx` in a DOWNSTREAM theorem's axiom list — a green
-   `lake build` on the row alone will not show it.
-
-Plus the standing anti-vacuity rule: ship a `X_row_is_satisfiable` that discharges the side
-conditions AND `hC` together at a concrete setting, with `hC` supplied by the corpus's own lowering
-rather than assumed.
-
----
-
-## Finding the prior proof
-
-* Grep `FormalRV/Arithmetic/` for the gadget's shape, not its name.
-* **Check for a sibling FILE before concluding it does not exist.** `cuccaro_maj_chain` is in
-  `CuccaroFull.lean`; `cuccaro_maj_chain_inv` is in `CuccaroSQIRStyle.lean`. The first grep for the
-  inverse came up empty.
-* Look for the **bitwise** form as well as the decoded one — `cuccaro_target_val_testBit` /
-  `_read_val_testBit` (in `Adder/Cuccaro.lean`) are what the corpus's cells actually need, and they
-  already existed.
-
----
-
-## The payoff, measured
-
-`majChainInv` was proved **first try, with no new mathematics**: three `rfl` pins said what the
-block meant, `cuccaro_maj_chain_inv_after_chain_eq_id` was the content, and §12b's machinery
-lowered it. `umaChainRev` needed one new lemma (the mid-state bridge). `majChain` needed three
-`define` value chains and reused everything else.
-
-The one thing that is *not* mechanical: **choosing the loop invariant.** In `prepConst` the
-partial state after `k` steps is `u` with only bits `< k` flipped, which is **not** the `ensures`
-value `xorN k u C` (that one zeroes the bits above `k`). Running the induction on the `ensures`
-value is false at every intermediate step.
-
----
-
-## COMPOSITES — a gadget whose body is a SEQUENCE of proved gadgets
-
-Verified on `condAdd` (`prepMasked ⨾ adder ⨾ prepMasked`, closed 2026-08-23). **None of the eight
-composite Shor rows was blocked on mathematics.** They were blocked on three plumbing facts, all of
-which now exist.
-
-### 1. The composable unit is the basis ACTION, not `specTriple`
-
-A triple is about ONE block's `assumes`/`ensures`; a composite's MID-state is named by neither.
-What composes is
+A triple is about one specification, and the state between two parts of a body is named by neither part. The
+unit that composes is the action on basis states:
 
 ```
 ∀ f, c_eval C (pureOf dim f) = pureOf dim (a f)
 ```
 
-`CorpusRail` §13 `c_eval_useq_basis` chains two of those; §12 `c_eval_gateCom` and §5
-`c_eval_loop_basis` already produce exactly that shape, so a three-statement body costs two
-applications of one lemma and no new semantics. §13 `toBaseCom_seq` does the matching LOWERING half
-(`Circ.toBaseCom` is an `Option`, so the `some`-ness has to be carried). A `k`-statement body needs
-`k-1` of each.
+`c_eval_gateCom` and the loop rule `c_eval_loop_basis` (§5) produce this form, and `c_eval_useq_basis` (§13)
+chains two of them.
 
-### 2. Every pin must be ENV-, ARG- and FUEL-general
+An old theorem is stated for an encoding that is `false` on every wire outside its block. A composite has
+other wires with other values, for example a flag. Locality closes this gap (§12d). `gWithin lo hi g` says
+that all wires of `g` lie in `[lo, hi)`. Then:
 
-**This is what stops a shelf pin from being quotable.** Inlining literalises the arguments
-(`elab_call_idM`), so the inner statement reads `call "adder" [lit bits, lit B]` — not
-`[var "n", var "base"]` — and it elaborates in the CALLER's env.
+| Lemma | Statement |
+|---|---|
+| `applyNat_frame_out` | wires outside `[lo, hi)` do not change |
+| `applyNat_congr_within` | the result inside depends only on the input inside |
+| `applyNat_update_out` | the value of an outside wire passes through and has no influence on the block |
 
-It costs nothing to fix: `elabAt` literalises immediately, so two calls whose args EVALUATE the same
-in their own envs reduce to the same term in one step. A pin stated at LITERAL args and an
-ARBITRARY env is therefore definitionally equal to every spelling, and the specific pins become
-`pin_G … _ _`.
+The proof of `condAdd_correct` in
+[PrepAndCondAdd.lean](../../Audit/Textbook/Semantic/Composition/Proof/PrepAndCondAdd.lean) follows this
+pattern: write a masked constant, add, erase the constant.
 
-`.seq` DECREMENTS fuel (`elab_seq` is `f+1 ↦ f`) and bodies parse RIGHT-nested as `s₁ ⨾ (s₂ ⨾ s₃)`.
-From an outer `F+11` the three statements sit at `F+9`, `F+8`, `F+8`. One fixed fuel cannot serve
-all three positions.
+## Conditions for a valid reuse
 
-`Nat.add 0 k` does not reduce at symbolic `k`. State a chain pin with the `0 + k` the unroller
-actually emits.
+1. The circuit is the parse. `elabAt` is applied to gadgets read from the program file by `prog_env`.
+2. The obligation is the parse. `assumes`, `ensures` and the binders come from the constant that
+   `qparmspec_def` defines. Lemmas proved by `rfl` state their content (`ccAdder_assumes`, `ccAdder_ensures`,
+   `ccAdder_binders`), so a change of the program file breaks the build.
+3. The definitions are those of the file. Values are computed with the file's `define` table and never with an
+   empty one, because an unknown name evaluates to 0.
+4. The encoding bridge is an equality of functions.
+5. `#verify_clean` accepts the final theorem. A `sorry` in a helper lemma appears only in the axioms of the
+   theorem that uses it.
 
-### 3. `Gate` LOCALITY (§12d) — the fact everything was really stuck on
+A row also has a lemma that its hypotheses can be met, with the circuit supplied by the lowering and not
+assumed (`ccAdder_row_is_satisfiable`).
 
-The prior design's theorems are stated at ONE encoding (`cuccaro_input_F q_start false a b`), which
-is `false` on every wire outside the block. A composite's `assumes` is not: `condAdd` carries a
-`flag` qubit the block never touches but the state must remember.
+## Limits
 
-**`Gate.applyNat_congr` cannot bridge that gap** — it demands agreement on ALL of `[0, dim)`, and
-the two states differ exactly at `flag`. This is not obvious from either side, and it is the reason
-"just reuse the old proof" does not compose.
-
-What closes it is INTERVAL locality — `gWithin lo hi g` (every index of `g` in `[lo, hi)`) gives
-
-* `applyNat_frame_out` — wires outside `[lo, hi)` are untouched;
-* `applyNat_congr_within` — inside, the result depends only on the input inside;
-* **`applyNat_update_out`** — `applyNat g (update f w b) = update (applyNat g f) w b` for
-  `w ∉ [lo, hi)`: an off-block wire passes through AND cannot change what the block computes.
-
-`gWithin base (base + 2n + 1)` is discharged for `cuccaro_maj_chain`, `cuccaro_uma_chain_reverse`,
-`cuccaro_maj_chain_inv` and the full adder — i.e. the `q: base + 2*n + 1` window each `.prog` gadget
-header declares, read as a theorem about the prior design's gate.
-
-### Two habits that made the difference
-
-* **Characterise a loop POINTWISE first** (`pmAct_at`/`pmAct_off` → `pm_fold_at`/`pm_fold_off`), then
-  derive the band form. A composite's mid-state is `Gate.applyNat …`, not a `writeBits`, so a
-  band-shaped lemma simply does not apply to it.
-* **Take a loop's constant ABSTRACTLY.** `pm_fold`'s hypothesis is
-  `∀ k, testBit Cm k = (testBit C k && init flag)`, not "loads `f*cst`". The SAME `prepMasked` loop
-  both LOADS the `a` register and UNCOMPUTES it; only the abstract form covers both, and a
-  concretely-phrased lemma would have needed a second lemma for the uncompute.
-
-### The state chain, as a template
-
-```
-s₀  the parsed `assumes`   →  the prior design's encoding, with the extra qubits written on top
-s₁  after stage 1          →  same encoding, one register changed        (an `_a_congr`-style lemma)
-s₂  after the reused gate  →  `update (old theorem's output) extra …`    (§12d)
-s₃  after the uncompute    →  read the ensures cells off it pointwise
-```
-
-**The binder and `requires` bounds are load-bearing at every step.** `input_F_a_congr` says the
-encoding does not depend on the `a` register off the `a`-band — but only because BOTH candidates
-(`0` and `f * cst`) fit in `2^bits`, which needs `cst < 2^bits` from `requires` AND `f < 2` from the
-binder. Drop either and the bridge is FALSE past the band, not merely unprovable. That is now five
-separate lemmas where this has been the case.
+The method covers gadgets whose specification maps basis states to basis states and whose circuit has no `H`,
+no rotation and no measurement. Phases have their own rules (§14), and measured gadgets use the triple rules
+in [Hoare](../Hoare/README.md).

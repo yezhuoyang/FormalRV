@@ -779,7 +779,7 @@
     "status": "active",
     "purpose": "Program stages without Lean modules: the QParamPPM demos (.qppm, .qec, .sysprog, .machine; read by compiler tests and QParamSpecPPM pins), the SystemDemos system programs, and the VM cases SystemAudit, SystemScheduling and FTQVM (ftq_vm/small_cases.py, ftq_vm/ocaml/test/cases/scheduling_audit.cases).",
     "add_here": "",
-    "entry_points": "QParamPPM/ZZ_RESOURCE_SPEC.md",
+    "entry_points": "QParamPPM/README.md",
     "level": "component"
   },
   {
@@ -1360,7 +1360,7 @@
   },
   {
     "name": "Method notes in source folders",
-    "paths": "FormalRV/Shor/CFS/*.md, FormalRV/Examples/*/SOURCE_PLANS.md, FormalRV/QParamSpec/QParam/{GRAMMAR,TRANSPLANT}.md, FormalRV/Descent/{COMPILATION_RULES,METHOD,SHOR_PPM_PROGRAM}.md",
+    "paths": "FormalRV/Shor/CFS/*.md, FormalRV/QParamSpec/QParam/{GRAMMAR,TRANSPLANT}.md, FormalRV/Descent/{COMPILATION_RULES,METHOD,SHOR_PPM_PROGRAM}.md",
     "status": "unknown",
     "purpose": "GRAMMAR.md, Descent/COMPILATION_RULES.md and Descent/METHOD.md are reference material; the other notes record source plans of examples.",
     "add_here": "",

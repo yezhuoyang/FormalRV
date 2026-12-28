@@ -1,53 +1,61 @@
-# The Parametric Shor Program — full specification
+# The order-finding program and its gadget library
 
-*Rendered from the Lean definitions in [ShorFull.lean](ShorFull.lean) and [Gadgets.lean](Gadgets.lean). The emitter script that produced it is no longer in the repository; update this listing whenever those definitions change.*
+`shorProgram` is Shor's order-finding algorithm written as a parametric circuit: `m` is the width of the
+exponent register, `bits` the width of the data register, `N` the modulus, `a` the base and `ainv` its inverse
+modulo `N`. This document shows the program and its gadgets in readable form. The definitions are in
+[ShorFull.lean](ShorFull.lean) and [Gadgets.lean](Gadgets.lean). This text is written by hand from them; if
+they differ, the Lean files are right. The specification of the program is
+[SPECS_SHOR.md](../../QParam/SPECS_SHOR.md).
 
-Everything is **parametric**: `m` (phase qubits), `bits` (data width), `N` (modulus),
-`a` (base), `ainv` (its inverse mod `N`). Nothing is unrolled to a concrete instance.
-
-**Register layout.** Phase register = qubits `[0, m)`. The arithmetic workspace starts
-at `m`: within a multiplier at offset `off`, `off+1` is the flag, `off+2` starts the
-Cuccaro block (read/target interleaved: target bit `i` at `off+2+2i+1`), and the
-multiplier register begins at `off+2+2·bits+1`.
-
-**Primitives** (`npar_H`, `QFTinv`, `measure_phase`) are *named* unitaries, not opaque
-escape hatches: the repo does not gate-decompose the inverse QFT for vanilla Shor, and
-the phase measurement is the Born-rule step. All ARITHMETIC is fully expanded below.
-
-## 1. The top-level program
+## The program
 
 ```
 npar_H(m)
 for j in 0 ..< m do
   controlled by qubit j:
     at offset m:
-      modMulMCP(bits=bits, N=N, a=a^(2^(m-1-j)) mod N, ainv=ainv^(2^(m-1-j)) mod N)
+      modMulMCP(bits, N, a^(2^(m-1-j)) mod N, ainv^(2^(m-1-j)) mod N)
 QFTinv(m)
 measure_phase(m)
 ```
 
-Matching the repo's definition (`QPE_var` in `FormalRV/Shor/MainAlgorithm/QuantumAndContinuedFractions/QuantumPrimitives.lean`):
-`QPE_var = npar_H m ; controlled_powers (map_qubits (·+m) ∘ f) m ; QFTinv m`, with
-`QPE_var_lsb m anc f = QPE_var m anc (fun j => f (revIndex m j))`, `revIndex m j = m-1-j`
-— which is why the exponent at phase qubit `j` is `2^(m-1-j)`.
+`npar_H`, `QFTinv` and `measure_phase` are named unitaries (`prim`), not circuits. The arithmetic is defined
+down to the gates `X`, `CX` and `CCX`. `shorProgramExpanded` is the program with every call replaced by its
+body.
 
-## 2. The gadget library (each gadget defined exactly once)
+The exponent of trip `j` is `2^(m-1-j)`, because wire 0 of the exponent register is the most significant bit
+of the measured phase. The definition `QPE_var_lsb` of phase estimation has the same order.
 
-Gadgets are listed bottom-up: each is defined only in terms of the ones above it,
-bottoming out in the elementary gates `X`, `CX` (CNOT), `CCX` (Toffoli).
+## Register layout
+
+| Wires | Content |
+|---|---|
+| `[0, m)` | exponent register |
+| `[m, m+bits)` | data register |
+| `off + 1`, with `off = m + bits` | comparison flag |
+| `off + 2 + 2i + 1`, for `i < bits` | bit `i` of the accumulator (the target of the adder) |
+| `off + 2` and `off + 2 + 2i + 2` | carry input and the register that holds the added constant |
+| `off + 2 + 2·bits + 1 + i` | bit `i` of the multiplier register |
+
+A gadget is written at its natural position and placed by `embed`, so the offsets inside the library start at
+0.
+
+## The gadget library
+
+`shorGadgets` contains each gadget once. A gadget calls only gadgets above it.
 
 ```
-gadget MAJ(a, b, c)   -- majority: CX c b ; CX c a ; CCX a b c
+gadget MAJ(a, b, c)   -- majority
   CX(c, b)
   CX(c, a)
   CCX(a, b, c)
 
-gadget UMA(a, b, c)   -- unmajority-and-add: CCX a b c ; CX c a ; CX a b
+gadget UMA(a, b, c)   -- unmajority and add
   CCX(a, b, c)
   CX(c, a)
   CX(a, b)
 
-gadget MAJinv(a, b, c)   -- inverse majority: CCX a b c ; CX c a ; CX c b
+gadget MAJinv(a, b, c)   -- inverse majority
   CCX(a, b, c)
   CX(c, a)
   CX(c, b)
@@ -105,7 +113,7 @@ gadget ctrlCompare(bits, q, c, ctrl, flag)   -- compareConst, masked by ctrl
   majChainInv(n=bits, q=q)
   prepMasked(bits=bits, q=q, c=2^(bits)-c, flag=ctrl)
 
-gadget cAddModN(bits, q, N, c, ctrl, flag)   -- controlled modular add-constant: target += c mod N iff ctrl
+gadget cAddModN(bits, q, N, c, ctrl, flag)   -- target += c mod N iff ctrl
   unless c = 0:
     condAdd(bits=bits, q=q, c=c, flag=ctrl)
     compareConst(bits=bits, q=q, N=N, flag=flag)
@@ -138,158 +146,35 @@ gadget modMulInPlace(bits, N, a, ainv)   -- x ↦ a·x mod N in place: compute ;
   swapAccMult(bits=bits)
   modMulConst(bits=bits, N=N, a=(N-ainv) mod N)
 
-gadget modMulMCP(bits, N, a, ainv)   -- THE modular multiplier at the MCP layout: encode ; embed bits (in-place) ; encode
+gadget modMulMCP(bits, N, a, ainv)   -- the multiplier at the layout of the program
   encodeAdapter(bits=bits)
   at offset bits:
     modMulInPlace(bits=bits, N=N, a=a, ainv=ainv)
   encodeAdapter(bits=bits)
 ```
 
-## 3. Fully expanded to elementary gates
+- `majChain` is a `forRangeH` loop, whose lowering associates the gates head first. The other ascending loops
+  are `forRange`.
+- A `for k = n-1 down to 0` loop is `forRangeDown`.
+- `if bit b of c` and `unless c = 0` are resolved when the program is elaborated. They are conditions on
+  classical constants.
 
-`Circ.expand shorGadgets 16 shorProgram` inlines every gadget call. The readable
-program above and this elementary circuit are the SAME object.
+## What is proved
 
-```
-npar_H(m)
-for j in 0 ..< m do
-  controlled by qubit j:
-    at offset m:
-      for r in 0 ..< bits do
-        CX(r, bits+2+2·bits+1+bits-1-r)
-        CX(bits+2+2·bits+1+bits-1-r, r)
-        CX(r, bits+2+2·bits+1+bits-1-r)
-      at offset bits:
-        for w in 0 ..< bits do
-          unless ((a^(2^(m-1-j)) mod N)·2^(w)) mod N = 0:
-            for b in 0 ..< bits do
-              if bit b of ((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
-                CX(2+2·bits+1+w, 2+2·b+2)
-            for k in 0 ..< bits do
-              CX(2+2·k+2, 2+2·k+1)
-              CX(2+2·k+2, 2+2·k)
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            for k = bits-1 down to 0 do
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-              CX(2+2·k+2, 2+2·k)
-              CX(2+2·k, 2+2·k+1)
-            for b in 0 ..< bits do
-              if bit b of ((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
-                CX(2+2·bits+1+w, 2+2·b+2)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-N:
-                X(2+2·b+2)
-            for k in 0 ..< bits do
-              CX(2+2·k+2, 2+2·k+1)
-              CX(2+2·k+2, 2+2·k)
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            CX(2+2·bits, 1)
-            for k = bits-1 down to 0 do
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-              CX(2+2·k+2, 2+2·k)
-              CX(2+2·k+2, 2+2·k+1)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-N:
-                X(2+2·b+2)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-N:
-                CX(1, 2+2·b+2)
-            for k in 0 ..< bits do
-              CX(2+2·k+2, 2+2·k+1)
-              CX(2+2·k+2, 2+2·k)
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            for k = bits-1 down to 0 do
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-              CX(2+2·k+2, 2+2·k)
-              CX(2+2·k, 2+2·k+1)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-N:
-                CX(1, 2+2·b+2)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
-                CX(2+2·bits+1+w, 2+2·b+2)
-            for k in 0 ..< bits do
-              CX(2+2·k+2, 2+2·k+1)
-              CX(2+2·k+2, 2+2·k)
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            CX(2+2·bits, 1)
-            for k = bits-1 down to 0 do
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-              CX(2+2·k+2, 2+2·k)
-              CX(2+2·k+2, 2+2·k+1)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-((a^(2^(m-1-j)) mod N)·2^(w)) mod N:
-                CX(2+2·bits+1+w, 2+2·b+2)
-            CX(2+2·bits+1+w, 1)
-        for s in 0 ..< bits do
-          CX(2+2·s+1, 2+2·bits+1+s)
-          CX(2+2·bits+1+s, 2+2·s+1)
-          CX(2+2·s+1, 2+2·bits+1+s)
-        for w in 0 ..< bits do
-          unless (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N = 0:
-            for b in 0 ..< bits do
-              if bit b of (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
-                CX(2+2·bits+1+w, 2+2·b+2)
-            for k in 0 ..< bits do
-              CX(2+2·k+2, 2+2·k+1)
-              CX(2+2·k+2, 2+2·k)
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            for k = bits-1 down to 0 do
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-              CX(2+2·k+2, 2+2·k)
-              CX(2+2·k, 2+2·k+1)
-            for b in 0 ..< bits do
-              if bit b of (((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
-                CX(2+2·bits+1+w, 2+2·b+2)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-N:
-                X(2+2·b+2)
-            for k in 0 ..< bits do
-              CX(2+2·k+2, 2+2·k+1)
-              CX(2+2·k+2, 2+2·k)
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            CX(2+2·bits, 1)
-            for k = bits-1 down to 0 do
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-              CX(2+2·k+2, 2+2·k)
-              CX(2+2·k+2, 2+2·k+1)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-N:
-                X(2+2·b+2)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-N:
-                CX(1, 2+2·b+2)
-            for k in 0 ..< bits do
-              CX(2+2·k+2, 2+2·k+1)
-              CX(2+2·k+2, 2+2·k)
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            for k = bits-1 down to 0 do
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-              CX(2+2·k+2, 2+2·k)
-              CX(2+2·k, 2+2·k+1)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-N:
-                CX(1, 2+2·b+2)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-(((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
-                CX(2+2·bits+1+w, 2+2·b+2)
-            for k in 0 ..< bits do
-              CX(2+2·k+2, 2+2·k+1)
-              CX(2+2·k+2, 2+2·k)
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-            CX(2+2·bits, 1)
-            for k = bits-1 down to 0 do
-              CCX(2+2·k, 2+2·k+1, 2+2·k+2)
-              CX(2+2·k+2, 2+2·k)
-              CX(2+2·k+2, 2+2·k+1)
-            for b in 0 ..< bits do
-              if bit b of 2^(bits)-(((N-ainv^(2^(m-1-j)) mod N) mod N)·2^(w)) mod N:
-                CX(2+2·bits+1+w, 2+2·b+2)
-            CX(2+2·bits+1+w, 1)
-      for r in 0 ..< bits do
-        CX(r, bits+2+2·bits+1+bits-1-r)
-        CX(bits+2+2·bits+1+bits-1-r, r)
-        CX(r, bits+2+2·bits+1+bits-1-r)
-QFTinv(m)
-measure_phase(m)
-```
+| Theorem | Statement |
+|---|---|
+| `shorProgram_shape` | the program has the four stages shown above |
+| `modMulMCP_toGate` | for all sizes, the multiplier `cModMulMCP` equals the verified gate circuit `modmult_MCP_gate` |
+| `denoteU_shorPrefix` | the stages before the measurement compose to the phase-estimation circuit `QPE_var_lsb` |
+| `shorProgram_succeedsU_relaxed` | one run succeeds with probability at least `κ/(log₂ N)⁴` |
+
+The second theorem is in [Equiv.lean](../ProgramAdapters/Equiv.lean), the third in
+[DenoteU.lean](../ProgramAdapters/DenoteU.lean), the last in
+[VanillaRelaxed.lean](../ProgramAdapters/VanillaRelaxed.lean).
+
+## Limits
+
+- `cModMulMCP` is a transcription of the library gadget `modMulMCP`. That the two agree is checked by `decide`
+  at 2 and 3 bits, not proved for all sizes.
+- The three named unitaries have no lowering to `BaseCom`, so this program cannot be compiled. The compiled
+  form of the algorithm is [Examples/Shor/Shor.prog](../../Examples/Shor/Shor.prog).
