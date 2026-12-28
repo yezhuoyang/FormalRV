@@ -4,7 +4,7 @@
 (generate_opam_files true)
 
 (license MIT)
-(authors "The FormalRV authors")
+(authors "John Zhuoyang Ye" "Xiaodi Wu" "Jens Palsberg")
 (maintainers "The FormalRV authors")
 (homepage "https://formalrv.org")
 (source (github yezhuoyang/FormalRV))

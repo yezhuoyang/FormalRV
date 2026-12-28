@@ -5,7 +5,7 @@ synopsis:
 description:
   "The FormalRV compiler: .prog (gates and specifications) to .qppm (Pauli-product measurements) to .qec (codes and lattice surgery) to .sysprog (timed system calls on an explicit machine). It installs the command `formalrv` and one program per stage. The package `formalrv-vm` checks the resources of a compiled schedule."
 maintainer: ["The FormalRV authors"]
-authors: ["The FormalRV authors"]
+authors: ["John Zhuoyang Ye" "Xiaodi Wu" "Jens Palsberg"]
 license: "MIT"
 homepage: "https://formalrv.org"
 bug-reports: "https://github.com/yezhuoyang/FormalRV/issues"

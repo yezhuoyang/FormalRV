@@ -240,5 +240,18 @@ hole in a checker is reported as [SECURITY.md](.github/SECURITY.md) describes. B
 [code map](docs/codemap/README.md) where it belongs (`python3 scripts/codemap/codemap.py where "<subject>"`)
 and follow the [conventions](docs/reference/CONVENTIONS.md) and [repository rules](AGENTS.md).
 
+## Citing
+
+```bibtex
+@software{formalrv,
+  author = {Ye, John Zhuoyang and Wu, Xiaodi and Palsberg, Jens},
+  title  = {{FormalRV}: trustworthy, full-stack quantum resource estimation},
+  year   = {2026},
+  url    = {https://github.com/yezhuoyang/FormalRV}
+}
+```
+
+GitHub's "Cite this repository" button reads the same data from [CITATION.cff](CITATION.cff).
+
 [MIT license](LICENSE). Built on [Mathlib](https://github.com/leanprover-community/mathlib4), with Shor
 foundations ported from [SQIR](https://github.com/inQWIRE/SQIR).

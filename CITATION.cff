@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use FormalRV, please cite it as below."
+type: software
+title: "FormalRV: trustworthy, full-stack quantum resource estimation"
+authors:
+  - given-names: "John Zhuoyang"
+    family-names: "Ye"
+  - given-names: "Xiaodi"
+    family-names: "Wu"
+  - given-names: "Jens"
+    family-names: "Palsberg"
+repository-code: "https://github.com/yezhuoyang/FormalRV"
+url: "https://formalrv.org"
+license: MIT

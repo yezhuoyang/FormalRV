@@ -8,6 +8,7 @@ version = "0.1.0.dev0"
 description = "Write, compile, check and draw fault-tolerant quantum programs"
 readme = "README.md"
 license = "MIT"
+authors = [{ name = "John Zhuoyang Ye" }, { name = "Xiaodi Wu" }, { name = "Jens Palsberg" }]
 requires-python = ">=3.10"
 dependencies = []
 
