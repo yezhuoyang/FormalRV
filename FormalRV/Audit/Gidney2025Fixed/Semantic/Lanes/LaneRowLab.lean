@@ -12,8 +12,6 @@ the tail's master label with the last lane's word (`labL_out`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
 
@@ -54,13 +52,24 @@ theorem Lp_pos : 0 < u "P" / u "K" := by
   · exact h
 
 omit hu in
+/-- the spectator word of the lanes, wire by wire, in the values `u` -/
+theorem lanes_spE (z e q : Nat) :
+    (lanes u).spE z e q =
+      if u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2) then
+        (if (q - u "accBase") % 3 = 1 ∧ (q - u "accBase") / 3 < u "f" + 1 then
+          e.testBit ((q - u "accBase") / 3) else false)
+      else if (u "dlogBase" ≤ q ∧ q < u "accBase") ∨
+          (u "accBase" + 3 * (u "f" + 2) ≤ q ∧ q < u "top") ∨
+          (u "cb" ≤ q ∧ q < u "cb" + u "P" * pW u) ∨
+          (u "recBase" ≤ q ∧ q < u "recTop") then false
+      else z.testBit q := rfl
+
+omit hu in
 /-- off the exponent, the row label with a clean main dlog register is the spectator word -/
 theorem labL_spE (z y e q : Nat) (he : ¬ (u "expBase" ≤ q ∧ q < u "expBase" + u "m"))
     (hd : u "dlogBase" + 3 * (u "D" + 2) ≤ u "accBase") :
     labL u z y 0 e q = (lanes u).spE z e q := by
-  unfold labL LaneSys.spE
-  simp only [lanes]
-  rw [ite_eq_right he]
+  rw [lanes_spE, labL, ite_eq_right he]
   by_cases h1 : u "dlogBase" ≤ q ∧ q < u "dlogBase" + 3 * (u "D" + 2)
   · rw [ite_eq_left h1, ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega), ite_eq_left (Or.inl ⟨h1.1, by omega⟩)]
     split_ifs <;> simp
@@ -95,9 +104,9 @@ theorem spE_owned (t : Nat) (ht : t < u "P" / u "K") (z e q k : Nat)
   simp only [LaneTrips.trip_v, LaneTrips.trip_dl] at hdl
   have hat := RG.own_at q k ho
   simp only [LaneTrips.trip_v, LaneTrips.trip_dl] at hat
-  unfold LaneSys.spE
-  simp only [trips, lanes] at hdl hat ⊢
-  rw [ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega)]
+  simp only [trips, lanes] at hdl hat
+  rw [lanes_spE,
+    ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by omega)]
   rcases hat with h | h | h
   · rw [ite_eq_left (Or.inl ⟨by omega, by omega⟩)]
   · rw [ite_eq_left (Or.inr (Or.inl h))]
@@ -167,9 +176,7 @@ theorem spE_owned_tail (z e q k : Nat) (ho : (trips u).tail.own q = some k) :
   rw [tail_eq, LaneSys.withOwn_Reg] at hr
   unfold LaneSys.Reg at hr
   simp only [tailPre, lanes] at hr
-  unfold LaneSys.spE
-  simp only [lanes]
-  rw [ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by
+  rw [lanes_spE, ite_eq_right (show ¬ (u "accBase" ≤ q ∧ q < u "accBase" + 3 * (u "f" + 2)) by
     rcases hr with h | h | h | h <;> omega)]
   rcases hr with h | h | h | h
   · rw [ite_eq_left (Or.inl ⟨by omega, by omega⟩)]

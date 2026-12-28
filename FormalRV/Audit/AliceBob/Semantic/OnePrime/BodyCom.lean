@@ -65,7 +65,8 @@ noncomputable def abBodyR (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb
 theorem abBodyR_eval (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (ρ : DensityMat (v "dim")) :
     c_eval (abBodyR TB v aenv tb) ρ = c_eval (abBody TB v aenv tb) ρ := by
-  simp only [abBodyR, abBody, c_eval_useq]
+  unfold abBodyR abBody
+  rfl
 
 #verify_clean abBodyR_eval
 

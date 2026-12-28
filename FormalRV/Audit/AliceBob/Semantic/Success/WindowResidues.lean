@@ -1,3 +1,4 @@
+import Batteries.Tactic.OpenPrivate
 import FormalRV.Audit.AliceBob.Semantic.Success.TopClauses
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareResidueWindowWord
 

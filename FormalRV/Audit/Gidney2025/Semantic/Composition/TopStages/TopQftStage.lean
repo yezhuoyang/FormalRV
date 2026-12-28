@@ -185,9 +185,9 @@ theorem q_post (r : Nat) (hr : r < 2 ^ v "w") (α : Nat → ℂ) :
     simp only [selectedRecord, keyBranch, hslot, valN_toN (valN_var _ _ _ _ _ hrv)]
   have hout : Ket.toVec gDefs (F + 2) cc Q.dim outKet = outV Q r α := by
     rw [QftMeasureFramed.vec_out Q G F cc hQV r hr hrv, hamp]; rfl
-  rw [hsr, hout, GEWordContract.forgetRest_perm _ (QftMeasureFramed.rest_perm Q G F cc hQV),
-    GEWordContract.forgetRest_perm _ (QftMeasureFramed.rest_perm Q G F cc hQV)] at hsel
-  exact hsel
+  rw [hsr, hout] at hsel
+  have hp := GEWordContract.forgetRest_perm Q.dim (QftMeasureFramed.rest_perm Q G F cc hQV)
+  exact ((hp _).symm.trans hsel).trans (hp _)
 
 /-- the given row's classical records on every pair of tables -/
 theorem q_classical (α β : Nat → ℂ) :

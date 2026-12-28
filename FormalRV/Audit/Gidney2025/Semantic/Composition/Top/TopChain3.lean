@@ -37,10 +37,13 @@ theorem qπ_grad (Q : HoareQftMeasureState.Inst) (G : HoareQftMeasureState.Geo Q
   unfold qπ
   rw [QftMeasureFramed.labZ_named (Qr Q r) _ _ _ _ _ _
     (Or.inl ⟨by show Q.gradBase ≤ q; omega, by show q < Q.gradBase + 3 * Q.g; omega⟩)]
-  unfold lab
-  simp only [QftMeasureFramed.Qr_gradBase, QftMeasureFramed.Qr_g, QftMeasureFramed.Qr_base,
-    QftMeasureFramed.Qr_w, QftMeasureFramed.Qr_cb]
-  split_ifs <;> first | simp | omega
+  change (if Q.gradBase ≤ q ∧ q < Q.gradBase + 3 * Q.g ∧ (q - Q.gradBase) % 3 = 1 then
+      (0 : Nat).testBit ((q - Q.gradBase) / 3)
+    else if Q.base ≤ q ∧ q < Q.base + (Q.w - Q.w) then (0 : Nat).testBit (q - Q.base)
+    else if Q.base + (Q.w - Q.w) ≤ q ∧ q < Q.base + Q.w then
+      r.testBit (Q.w - 1 - (q - Q.base))
+    else if Q.cb ≤ q ∧ q < Q.cb + Q.w then r.testBit (q - Q.cb) else false) = false
+  split_ifs <;> first | exact Nat.zero_testBit _ | rfl | omega
 
 /-- off the readout's wires a read label is the label -/
 theorem qπ_off (Q : HoareQftMeasureState.Inst) (r : Nat) (f : Nat → Bool) (q : Nat)

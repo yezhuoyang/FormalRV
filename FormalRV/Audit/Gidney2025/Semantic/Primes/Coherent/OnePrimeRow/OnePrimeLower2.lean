@@ -40,7 +40,8 @@ noncomputable def bodyR (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb :
 
 theorem bodyR_eval (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) (ρ : DensityMat (v "dim")) :
     c_eval (bodyR TB v aenv tb) ρ = c_eval (body TB v aenv tb) ρ := by
-  simp only [bodyR, body, c_eval_useq]
+  unfold bodyR body
+  rfl
 
 /-- the framed `gOnePrime` row at the parsed body's lowering -/
 theorem op_row_R (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
