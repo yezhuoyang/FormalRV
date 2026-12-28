@@ -45,5 +45,5 @@ def test_the_compiler_is_the_checker():
         prog.wires(q=1)
         prog.cx(0, 0)
 
-    with pytest.raises(CompileError):
+    with pytest.raises(CompileError, match=r"^bad \(test_compile.py, line \d+\): `CX` has two"):
         prog.compile()

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -19,7 +20,7 @@ from pathlib import Path
 from .document import Document
 from .expr import Num
 from .machine import Machine
-from .source import Code
+from .source import Code, Unit
 
 # The installed name of each stage, and where a checkout builds it.
 STAGES = {
@@ -132,6 +133,27 @@ def code_definitions(code: Code, factors: int) -> str:
     return text[text.index("codes:") : text.index("\nprogram[")].rstrip()
 
 
+def _explain(output: str, units: Mapping[str, Unit]) -> str:
+    """A stage's message without its OCaml wrapping, and the Python place of the unit it names."""
+    text = output.strip()
+    if wrapped := re.search(r'\w\("(.*)"\)\s*$', text, re.S):
+        text = _unescape(wrapped.group(1))
+    text = re.sub(r"^error\s+", "", text)
+    if named := re.match(r"\[(\w+)\]\s*", text):
+        unit = units.get(named.group(1))
+        place = f"{named.group(1)} ({unit.origin})" if unit else named.group(1)
+        text = f"{place}: {text[named.end() :]}"
+    return text
+
+
+def _unescape(text: str) -> str:
+    """The text of an OCaml string literal, whose other bytes are written in decimal."""
+    data = re.sub(
+        rb"\\(\d{3})", lambda byte: bytes([int(byte.group(1)) % 256]), text.encode("utf-8")
+    )
+    return data.decode("utf-8", errors="replace").replace('\\"', '"').replace("\\n", "\n")
+
+
 def compile_document(
     document: Document,
     *,
@@ -141,6 +163,20 @@ def compile_document(
     point: Mapping[Num, int],
 ) -> Compilation:
     """Compile down the stack; without a machine, stop at `.qec`."""
+    try:
+        return _compile(document, distance, family, machine, point)
+    except CompileError as refusal:
+        units = getattr(document, "units", {})
+        raise CompileError(_explain(str(refusal), units)) from None
+
+
+def _compile(
+    document: Document,
+    distance: int,
+    family: str,
+    machine: Machine | None,
+    point: Mapping[Num, int],
+) -> Compilation:
     stages: dict[str, Document] = {document.layer: document}
     with tempfile.TemporaryDirectory(prefix="formalrv-") as folder:
         file = {layer: Path(folder) / f"program.{layer}" for layer in ("prog", "qppm", "qec")}

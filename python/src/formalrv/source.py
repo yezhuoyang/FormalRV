@@ -48,6 +48,7 @@ class Unit:
     lines: list[str] = field(default_factory=list)
     spec: list[str] = field(default_factory=list)
     extra: dict[str, Num] = field(default_factory=dict)
+    origin: str = ""
 
 
 @dataclass(frozen=True)
@@ -173,7 +174,9 @@ class Source(Document):
         formals = tuple(check_name(v) for v in inspect.signature(function).parameters)
         if kind == "program" and formals:
             raise TypeError(f"program {name} takes no formals; use prog.param for its sizes")
-        unit = Unit(kind, name, formals)
+        code = function.__code__
+        origin = f"{Path(code.co_filename).name}, line {code.co_firstlineno}"
+        unit = Unit(kind, name, formals, origin=origin)
         self._unit, self._block, self._depth, self._scope = unit, unit.lines, 1, list(formals)
         try:
             function(*(Num(v) for v in formals))
