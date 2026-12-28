@@ -4,15 +4,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Callees.HoareOnePrimeT
 /-!
 # The framed `gOnePrime` row on a pair of members
 
-This module states the framed `gOnePrime` row on a pair of its members (`op_pair`): polarized over its
-amplitude table, the lowered body moves the pair of input labels to the pair of output labels once this
-prime's records are forgotten. It first shows that the row's requirement reads no amplitude table
-(`oprow_amp_free`) and that the member encoding `oEnc` is injective (`oEnc_inj`).
+This module states the framed `gOnePrime` row on a pair of its members (`op_pair`): polarized over
+its amplitude table, the lowered body moves the pair of input labels to the pair of output labels
+once this prime's records are forgotten. It first shows that the row's requirement reads no
+amplitude table (`oprow_amp_free`) and that the member encoding `oEnc` is injective (`oEnc_inj`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -100,16 +98,16 @@ theorem oEnc_inj (v : String → Nat) (p q : Nat × Nat × Nat) (hp : p ∈ OS v
   have hm := Nat.two_pow_pos (v "m")
   have e1 : p1 = q1 := by
     have := congrArg (· % 2 ^ v "dim") h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.1, Nat.mod_eq_of_lt hq.1] using this
   have e2 : p2 + 2 ^ v "m" * p3 = q2 + 2 ^ v "m" * q3 := by
     have := congrArg (· / 2 ^ v "dim") h
-    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using! this
+    simpa [Nat.add_mul_div_left _ _ hd, Nat.div_eq_of_lt hp.1, Nat.div_eq_of_lt hq.1] using this
   have e3 : p2 = q2 := by
     have := congrArg (· % 2 ^ v "m") e2
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.2.1, Nat.mod_eq_of_lt hq.2.1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp.2.1, Nat.mod_eq_of_lt hq.2.1] using this
   have e4 : p3 = q3 := by
     have := congrArg (· / 2 ^ v "m") e2
-    simpa [Nat.add_mul_div_left _ _ hm, Nat.div_eq_of_lt hp.2.1, Nat.div_eq_of_lt hq.2.1] using! this
+    simpa [Nat.add_mul_div_left _ _ hm, Nat.div_eq_of_lt hp.2.1, Nat.div_eq_of_lt hq.2.1] using this
   rw [e1, e3, e4]
 
 section pair
@@ -142,12 +140,12 @@ theorem out_rest (α : ℕ → ℂ) :
   · intro hno
     by_contra hin
     apply hno
-    refine ofam_wires_of _ h2 _ v hva hra oOut q ?_
-    exact (oOut_mem _ (ampC c α) v hva N (0, 0, 0) (by omega) q).mpr ⟨hq, fun h ↦ hin (Or.inl h),
-      fun h ↦ hin (Or.inr h)⟩
+    refine ofam_wires_of _ _ v hva (op_trunc_pos _ h2 _ v hva hra) oOut q ?_
+    exact (oOut_mem _ (ampC c α) v hva N.bounds (0, 0, 0) (by omega) q).mpr
+      ⟨hq, fun h ↦ hin (Or.inl h), fun h ↦ hin (Or.inr h)⟩
   · intro hin hm
-    obtain ⟨x, hx⟩ := ofam_wires_sub _ h2 _ v hva hra oOut q hm
-    have := ((oOut_mem _ (ampC c α) v hva N x (by omega) q).mp hx).2
+    obtain ⟨x, hx⟩ := ofam_wires_sub _ _ oOut q hm
+    have := ((oOut_mem _ (ampC c α) v hva N.bounds x (by omega) q).mp hx).2
     rcases hin with h | h
     · exact this.1 h
     · exact this.2 h
@@ -161,7 +159,7 @@ theorem in_col (α : ℕ → ℂ) :
   have hva : ∀ s, (ampC c α).lookupVar s = (v s : ℂ) := fun s ↦ hv s
   rw [ofam_vector _ _ v hva oIn oIn_basis]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [in_basis _ (ampC c α) TB v hva hT N x (by have := fuel_room F c v hv hr; omega)
+  rw [in_basis _ (ampC c α) TB v hva hT N.bounds x (by have := fuel_room F c v hv hr; omega)
     ((mem_OS v x).mp hx).1, ← L0_eq TB v N hp x]
   simp only [oamp, oEnc, ampC_lookup]
 
@@ -174,8 +172,8 @@ theorem out_col (α : ℕ → ℂ) :
   have hva : ∀ s, (ampC c α).lookupVar s = (v s : ℂ) := fun s ↦ hv s
   rw [ofam_vector _ _ v hva oOut oOut_basis]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [out_basis _ (ampC c α) TB v hva hT (by omega) N x (fuel_room F c v hv hr) ((mem_OS v x).mp hx).1
-    (op_trunc_pos _ (unitFuel_two F v) c v hv hr)]
+  rw [out_basis _ (ampC c α) TB v hva hT (by omega) N.bounds x (fuel_room F c v hv hr)
+    ((mem_OS v x).mp hx).1 (op_trunc_pos _ (unitFuel_two F v) c v hv hr)]
   simp only [oamp, oEnc, ampC_lookup, outLabel]
 
 include ht hb in
@@ -186,7 +184,8 @@ theorem op_pair (p q : Nat × Nat × Nat) (hp : p ∈ OS v) (hq : q ∈ OS v) :
       forgetRest (v "dim") (oR v) (outerOf (v "dim") (outLabel TB v p) (outLabel TB v q)) := by
   refine family_pair oprow gDefs (unitFuel F v) (v "dim") (ampC c) (bodyR TB v aenv tb)
     { ket := ofam oIn } { ket := ofam oOut } (oR v) oprow_assumes oprow_ensures rfl rfl (OS v)
-    (oEnc v) (fun p hp q hq ↦ oEnc_inj v p q hp hq) (L0 TB v (dAf TB v)) (outLabel TB v) (in_col F c TB v hv hT hr)
+    (oEnc v) (fun p hp q hq ↦ oEnc_inj v p q hp hq) (L0 TB v (dAf TB v)) (outLabel TB v)
+      (in_col F c TB v hv hT hr)
     (out_col F c TB v hv hT hr) (out_rest F c TB v hv hT hr) (fun α ↦ ?_) p q hp hq
   intro ρ hρ
   rw [bodyR_eval]

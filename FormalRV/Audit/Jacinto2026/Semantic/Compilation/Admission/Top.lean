@@ -16,11 +16,11 @@ quantum width `tBase + bits` and a data width covering the record register.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.Audit.Jacinto2026.Compilation
 open FormalRV.Audit.Jacinto2026.Driver (JcReq program_is_call)
@@ -37,7 +37,6 @@ theorem inlined_names : jcInlinedLit.map (·.name) =
       "jcScCtrlAddConst", "jcScUncompute", "jcScComparePhase"] := by
   qppm_kernel_rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **The inlined library meets its admission contracts.** -/
 theorem libKP (hQD : Q ≤ D) : LibKP jcInlinedLit (SynthOK D ae) D ae (K Q D) := by
   refine libKP_of_names (fun g hg ↦ ?_)
@@ -82,7 +81,7 @@ theorem main_admitted (v : String → Nat) (T : Nat → Nat) (env : VarEnv)
   subst hC
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   simp [AdmitL, AdmitI]
   refine callKP_id (K := K Q D) _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_
   · simp (disch := decide) only [K, val, rk, FormalRV.Symbolic.ScalarEnv.get_varEnv, nexpr_eval,

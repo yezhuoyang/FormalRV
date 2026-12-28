@@ -29,7 +29,6 @@ the last value.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -40,9 +39,6 @@ open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.Shared.MeasAdder
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## The counter -/
 
@@ -92,8 +88,8 @@ theorem bit_pred_mid {s b : Nat} (hs : 1 ≤ s) (h0 : s % 2 ^ b = 0) (h1 : s % 2
   have e1 : 2 ^ b * c - 1 = 2 ^ b * (c - 1) + (2 ^ b - 1) := by omega
   constructor
   · rw [show 2 ^ b * c = 2 ^ b * c + 0 from rfl,
-      Nat.testBit_two_pow_mul_add _ (Nat.two_pow_pos b), ite_eq_right (Nat.lt_irrefl _), Nat.sub_self,
-      Nat.testBit_zero]
+      Nat.testBit_two_pow_mul_add _ (Nat.two_pow_pos b), ite_eq_right (Nat.lt_irrefl _),
+      Nat.sub_self, Nat.testBit_zero]
     simp [hc]
   · rw [e1, Nat.testBit_two_pow_mul_add _ (by omega), ite_eq_right (Nat.lt_irrefl _), Nat.sub_self,
       Nat.testBit_zero]
@@ -532,13 +528,14 @@ theorem pfLoop2_word (d : Nat) (E : VarEnv) (v : String) (lo top : GExpr) (p1 p2
   beta_reduce at hw' ⊢
   rw [exec_ite]
   by_cases hc : k + pfT s L + 1 = L
-  · rw [ite_eq_left ((hp1' k hk).mpr (by omega)), exec_ite, ite_eq_left ((hp2' k hk).mpr (by omega))]
+  · rw [ite_eq_left ((hp1' k hk).mpr (by omega)), exec_ite,
+      ite_eq_left ((hp2' k hk).mpr (by omega))]
     have hpar : (if 1 < 1 + k then ancB + (1 + k) - 2 else ctl) < dim ∧
         (if 1 < 1 + k then ancB + (1 + k) - 2 else ctl) ≠ ancB + (1 + k) - 1 := by
       have := lay.cn
       split_ifs <;> omega
     rw [exec_CX iqGadgets ae dim true tape d _ (fun w ↦ w) hs' a t
-      (by rw [ha k]; exact hpar.1) (by rw [ht k]; beta_reduce; omega)
+      (by rw [ha k]; exact hpar.1) (by rw [ht k]; omega)
       (by rw [ha k, ht k]; exact hpar.2),
       ha k, ht k]
     have hb := bit_at hs1 hsL
@@ -567,8 +564,8 @@ theorem pfLoop2_word (d : Nat) (E : VarEnv) (v : String) (lo top : GExpr) (p1 p2
     intro i hi
     by_cases h1 : i = k
     · subst h1
-      rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_left ⟨hc, Nat.lt_succ_self _⟩, pfLv, pfPre,
-        show L - 1 - i = pfT s L by omega, hb.1]
+      rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_left ⟨hc, Nat.lt_succ_self _⟩,
+      pfLv, pfPre, show L - 1 - i = pfT s L by omega, hb.1]
       cases pfPre f aTop ctl L s i <;> cases f (aTop - i) <;> rfl
     · rw [ite_eq_right h1]
       by_cases h2 : L ≤ i + pfT s L
@@ -660,9 +657,9 @@ theorem pfComp_step (d : Nat) (E : VarEnv) (a b t : GExpr) {L aTop ancB ctl cb u
     have := lay.an
     split_ifs <;> omega
   rw [exec_CCX iqGadgets ae dim true tape d _ (fun w ↦ w) hst a b t
-    (by rw [ha]; exact hpar.1) (by rw [hb]; beta_reduce; omega) (by rw [ht]; beta_reduce; omega)
+    (by rw [ha]; exact hpar.1) (by rw [hb]; omega) (by rw [ht]; omega)
     (by rw [ha, hb]; exact hpar.2.1) (by rw [ha, ht]; exact hpar.2.2)
-    (by rw [hb, ht]; beta_reduce; have := lay.an; omega), ha, hb, ht]
+    (by rw [hb, ht]; have := lay.an; omega), ha, hb, ht]
   have wn : st.word (ancB + (1 + k) - 1) = false := by
     rw [hw, show ancB + (1 + k) - 1 = ancB + k by omega, pfCompW, pfw_lvl hk (by omega),
       ite_eq_left ⟨hkt, Nat.le_refl _⟩]
@@ -784,7 +781,6 @@ local macro "evi" : tactic => `(tactic| first
   | (simp [GPred.eval, nexpr_eval]; omega)
   | (simp [GPred.eval, nexpr_eval]; split_ifs <;> omega))
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqPfStep(L, s, aTop, ancB, ctl, cb)` on words**: from the chain of `s − 1` (no chain for
 `s = 0`) to the chain of `s`, a run of `pfT s L` releases into the records from `cb`. -/
 theorem pfStep_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
@@ -836,8 +832,7 @@ theorem pfStep_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr
     · intro k z
       simp [nexpr_eval, pick3, idxVar]
     · rw [hw, pfBefore, ite_eq_right (by omega)]
-    · beta_reduce
-      rw [exec_seq, pfLoop2_word ae dim tape (d + 2) _ "j" _ _ _ _ _ _ lay hs1 hsL
+    · rw [exec_seq, pfLoop2_word ae dim tape (d + 2) _ "j" _ _ _ _ _ _ lay hs1 hsL
         (Nat.le_of_lt (pfT_lt hs1 hsL)) ?_ ?_ ?_ ?_ ?_ ?_ _ rfl
         (pfRel_flip tape f aTop ctl L ancB cb s st.pos (pfT s L)), WRun.bind_st, pfFlip_comp hs1,
         pfLoop3_word ae dim tape (d + 2) _ "j" _ _ _ _ _ _ lay hs1
@@ -845,7 +840,6 @@ theorem pfStep_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr
       · rfl
       all_goals evi
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqPfFinish(L, aTop, ancB, ctl, cb)` on words**: the chain of `2^L − 1` released, every
 level, into the `L` records from `cb`. -/
 theorem pfFinish_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)

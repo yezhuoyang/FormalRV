@@ -23,7 +23,6 @@ them, so it stays a hypothesis on the word.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -35,9 +34,6 @@ open FormalRV.Audit.Shared.MeasAdder
 open FormalRV.Arithmetic (decodeReg decodeReg_testBit decodeReg_ext)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## The changes of the word -/
 
@@ -216,7 +212,6 @@ def gcdRecordW (n pad tr M nG K uB wB zB : Nat) (g : Word) : Word :=
 def gcdRecordDesc (n pad tr nG : Nat) : Nat → Nat → Desc :=
   Desc.then (relDesc tape (n + 1)) (Desc.iter (gcdGroupDesc tape n pad tr) nG)
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqGcdRecord(n, pad, tr, M, nG, K, uB, wB, zB, cB, cb)` on words**, called on the caller's
 wires.  From the carries and the records clear, and the six flags clear before each group
 (`hZ`), the word is `gcdRecordW` of the word with the records written; a run of releases with no
@@ -326,7 +321,7 @@ theorem gcdRecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Lis
       (addW uB wB (n + 2) (shlS wB n n R)))))
     (xorConst_word ae dim tape (dp + 5) _ (fun u ↦ u) _ _ uB n _ ?_ ?_
       (by have := L.uLt; omega) _ rfl) ?_ hXo hFD
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   rw [exec_seq]
   refine Shaped.afterOff (c0 := cb0) (tot := rw) (Y := shlS wB n n)
@@ -355,7 +350,7 @@ theorem gcdRecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Lis
       (fun k hk ↦ (hSo.keep _ _ (by omega) (by omega)).trans
         ((hXo.keep _ _ (by omega) (by omega)).trans (hR k (by omega))))))
     ?_ hAo (hFk0 nG (Nat.le_refl _) _)
-  · ev
+  · eval_index
   · intro z; simp [nexpr_eval, tri, idxVar]
   rw [exec_seq]
   refine Shaped.then_word
@@ -367,14 +362,14 @@ theorem gcdRecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Lis
         have := slot_le hk (3 * (n + 2 + tr))
         omega))
       (fun k hk t ht hword hpos ↦ ?_)) ?_
-  · ev
-  · ev
+  · eval_index
+  · eval_index
   · refine gcdGroup_shaped ae dim tape dp _ (fun u ↦ u) _ _ n pad tr M k uB wB zB cB
       (cb + (n + 1) + k * (3 * (n + 2 + tr))) cw rw cb0 ?_ ?_ htr htn (hj k hk) hM (hjM k hk)
       hcw1 hcw2 L (by omega) (by
         have := slot_le hk (3 * (n + 2 + tr))
         omega) t ht ?_ ?_ ?_
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
     · intro i hi
       rw [hword]
@@ -392,9 +387,9 @@ theorem gcdRecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Lis
         (hw3R _ (by omega) (by omega))
   · refine (exec_seq_st iqGadgets ae dim true tape (dp + 6) _ _ _ _ _ (s₁ := _)
       (x_run ae dim tape (dp + 6) _ (fun u ↦ u) _ uB ?_ (by have := L.uLt; omega) _ rfl)).trans ?_
-    · ev
+    · eval_index
     refine x_run ae dim tape (dp + 6) _ (fun u ↦ u) _ wB ?_ (by have := L.wLt; omega) _ rfl
-    ev
+    eval_index
 
 /-! ## The inverse of the record -/
 
@@ -419,7 +414,6 @@ def gcdUnrecordDesc (n pad tr nG : Nat) : Nat → Nat → Desc :=
   Desc.then (gcdUngroupDesc tape n pad tr (nG - 1))
     (Desc.then (Desc.iter (gcdUngroupsDesc tape n pad tr nG) (nG - 1)) (relDesc tape (n + 1)))
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqGcdUnrecord(n, pad, tr, M, nG, K, uB, wB, zB, cB, cb)` on words**, called on the
 caller's wires.  From the carries and the records clear, the word is `gcdUnrecordW` of the word
 with the records written; a run of releases with no sign. -/
@@ -553,7 +547,7 @@ theorem gcdUnrecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : L
         (gcdUngroupW n pad tr M (nG - 1) uB wB zB (flipW wB R))))))))
     (x_run ae dim tape (dp + 6) _ (fun u ↦ u) _ uB ?_ (by have := L.uLt; omega) _ rfl) ?_
     hFuo hFD
-  · ev
+  · eval_index
   rw [exec_seq]
   refine Shaped.afterOff (c0 := cb0) (tot := rw) (Y := flipW wB)
     (X := fun R ↦ xorCW uB n (2 ^ n - K) (shrW wB n (notW wB (n + 2) (addW uB wB (n + 2)
@@ -561,7 +555,7 @@ theorem gcdUnrecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : L
         (gcdUngroupW n pad tr M (nG - 1) uB wB zB R)))))))
     (x_run ae dim tape (dp + 6) _ (fun u ↦ u) _ wB ?_ (by have := L.wLt; omega) _ rfl) ?_
     hFwo hFD
-  · ev
+  · eval_index
   rw [exec_seq]
   refine Shaped.bindOff (A := gcdUngroupDesc tape n pad tr (nG - 1))
     (B := Desc.then (Desc.iter (gcdUngroupsDesc tape n pad tr nG) (nG - 1))
@@ -583,7 +577,7 @@ theorem gcdUnrecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : L
           ((Desc.iter (gcdUngroupsDesc tape n pad tr nG) (nG - 1) _ _).k + (n + 1)) ≤ cb0 + rw
         rw [hk1, hk2]
         omega))
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   rw [exec_seq]
   refine Shaped.bindOff (A := Desc.iter (gcdUngroupsDesc tape n pad tr nG) (nG - 1))
@@ -606,8 +600,8 @@ theorem gcdUnrecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : L
           (Desc.iter (gcdUngroupsDesc tape n pad tr nG) (nG - 1) _ _).k + (n + 1) ≤ cb0 + rw
         rw [hk1, hk2]
         omega))
-  · ev
-  · ev
+  · eval_index
+  · eval_index
   · have hsl := slot_le hk (3 * (n + 2 + tr))
     refine gcdUngroup_shaped ae dim tape dp _ (fun u ↦ u) _ _ n pad tr M (nG - 2 - k) uB wB zB cB
       (cb + (gcdUngroupDesc tape n pad tr (nG - 1) pos cb).k + k * (3 * (n + 2 + tr))) cw rw cb0
@@ -635,7 +629,7 @@ theorem gcdUnrecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : L
           (Desc.iter (gcdUngroupsDesc tape n pad tr nG) (nG - 1) _ _).k + (n + 1) ≤ cb0 + rw
         rw [hk1, hk2]
         omega))
-  · ev
+  · eval_index
   · intro k hk; simp [nexpr_eval]
   rw [exec_seq]
   have hk3 := hk2 (pos + (gcdUngroupDesc tape n pad tr (nG - 1) pos cb).n)
@@ -663,7 +657,7 @@ theorem gcdUnrecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : L
   refine (exec_seq_st iqGadgets ae dim true tape (dp + 6) _ _ _ _ _ (s₁ := _)
     (notLoop_word ae dim tape (dp + 6) _ (fun u ↦ u) _ _ _ wB (n + 2) ?_ ?_
       (by have := L.wLt; omega) _ rfl)).trans ?_
-  · ev
+  · eval_index
   · intro k hk; simp [nexpr_eval]
   refine (exec_seq_st iqGadgets ae dim true tape (dp + 6) _ _ _ _ _ (s₁ := _)
     (shrLoop_run ae dim tape (dp + 6) _ (fun u ↦ u) _ _ _ _ _ _ wB n ?_ ?_ ?_ ?_ ?_
@@ -675,7 +669,7 @@ theorem gcdUnrecord_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : L
   · intro k hk; simp [nexpr_eval]
   refine xorConst_word ae dim tape (dp + 5) _ (fun u ↦ u) _ _ uB n _ ?_ ?_
     (by have := L.uLt; omega) _ rfl
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
 
 #verify_clean gcdRecord_shaped

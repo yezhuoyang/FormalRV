@@ -12,7 +12,6 @@ numbers; that they are a step of the division of residues is not proved here.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -24,10 +23,6 @@ open FormalRV.Audit.Shared.MeasAdder
 open GEWordContract (setRegN testBit_setRegN)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-/-- An expression of the program evaluated: by `simp`, with `omega` for what is left. -/
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## The step of the division -/
 
@@ -44,7 +39,6 @@ theorem divStepDesc_fits (n kap del tau fix : Nat) :
   · exact divAddDesc_fits tape n kap del
   · exact (relDesc_fits tape tau).then (divAddDesc_fits tape n kap del)
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqGcdDivStep(n, kap, del, tau, fix, K, aB, bB, cB, zA, zM, cb)` on words**, called on the
 caller's wires.  With `z` and `m` the flag wires `zA` and `zM`: the accumulator `B` has zero and
 the modulus swapped under `z` when `fix ≠ 0` (`fixLow`), becomes `divAddVal`, and its `n` low
@@ -116,9 +110,9 @@ theorem gcdDivStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
           show wrapOk n kap del 0 K A (xorLow (g zA) n B)
           rw [← hzv, ← hB0']
           exact hok0)).word (by rw [hB1, hB0', hzv]))
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
   · have hB0' : B0 = setRegN B 0 n (zswapVal n tau K z B) := hB0.trans (ite_eq_right hfix)
     rw [ite_eq_left (by simp [GPred.eval, nexpr_eval, hfix]),
@@ -182,11 +176,11 @@ theorem gcdDivStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
             show wrapOk n kap del 0 K A (xorLow (g1 zA) n B0)
             rw [r1z]
             exact hok0)).word convD))
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
 
 #verify_clean gcdDivStep_shaped

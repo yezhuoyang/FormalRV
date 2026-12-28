@@ -9,13 +9,12 @@ placed by a shift, so each precondition is stated at the placement offset `off`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.Gidney2025.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -25,13 +24,13 @@ variable (Q D : Nat) (ae : ArrEnv) (hQD : Q ≤ D)
 include hQD in
 theorem ok_first : GadgetOK Q D ae "gidneyFirst" := by
   gadget_intro
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   obl
 
 include hQD in
 theorem ok_interior : GadgetOK Q D ae "gidneyInterior" := by
   gadget_intro
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   obl
 
 include hQD in
@@ -43,19 +42,19 @@ theorem ok_last : GadgetOK Q D ae "gidneyLast" := by
 include hQD in
 theorem ok_finalCx : GadgetOK Q D ae "finalCxCascade" := by
   gadget_intro
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   obl
 
 include hQD in
 theorem ok_measInteriorRev : GadgetOK Q D ae "gidneyMeasInteriorRev" := by
   gadget_intro
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   obl
 
 include hQD in
 theorem ok_measFirstRev : GadgetOK Q D ae "gidneyMeasFirstRev" := by
   gadget_intro
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   obl
 
 include hQD in
@@ -77,7 +76,7 @@ theorem ok_forwardProp : GadgetOK Q D ae "gidneyForwardProp" := by
 
 theorem ok_forward : GadgetOK Q D ae "gidneyForward" := by
   gadget_intro
-  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   auto_adm
 
 theorem ok_addNoCarry : GadgetOK Q D ae "gidneyAddNoCarry" := by
@@ -93,23 +92,23 @@ theorem ok_compare : GadgetOK Q D ae "gidneyCompare" := by
 
 theorem ok_condAdd : GadgetOK Q D ae "conditionalAddPNC" := by
   gadget_intro
-  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   auto_adm
 
 theorem ok_addConstNoCarry : GadgetOK Q D ae "addConstNoCarry" := by
   gadget_intro
-  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   auto_adm
 
 theorem ok_modAddSub : GadgetOK Q D ae "gidneyModAddSub" := by
   gadget_intro
-  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   auto_adm
 
 include hQD in
 theorem ok_modAddBackRec : GadgetOK Q D ae "gidneyModAddBackRec" := by
   gadget_intro
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   auto_adm
 
 #verify_clean ok_first

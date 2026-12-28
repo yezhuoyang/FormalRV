@@ -12,15 +12,11 @@ those offsets.  Above them the three parts of the square-subtract (`iqSqLow`, `i
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.IonQ.Compilation
@@ -98,17 +94,17 @@ include hQD in
 set_option maxHeartbeats 4000000 in
 theorem ok_sqLow : GadgetOK Q D ae "iqSqLow" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
-  all_goals (obtain ⟨F1, F2, F3, F4⟩ := sq_last_records (u "n" / 2) (by omega); arith)
+  (obtain ⟨F1, F2, F3, F4⟩ := sq_last_records (u "n" / 2) (by omega); arith)
 
 include hQD in
 set_option maxHeartbeats 4000000 in
 theorem ok_sqHigh : GadgetOK Q D ae "iqSqHigh" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
-  all_goals (obtain ⟨F1, F2, F3, F4⟩ := sq_last_records (u "n" / 2) (by omega); arith)
+  (obtain ⟨F1, F2, F3, F4⟩ := sq_last_records (u "n" / 2) (by omega); arith)
 
 include hQD in
 set_option maxHeartbeats 4000000 in
@@ -121,7 +117,7 @@ include hQD in
 set_option maxHeartbeats 4000000 in
 theorem ok_squareSub : GadgetOK Q D ae "iqSquareSub" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
 
 #verify_clean sq_step_records

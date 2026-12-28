@@ -9,11 +9,11 @@ lowest, the AND ladder, the two lookups (ranked by their depth) and the phase lo
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.IonQ.Compilation
@@ -105,7 +105,6 @@ theorem ok_gcdFetch : GadgetOK Q D ae "iqGcdFetch" := by
       Nat.zero_add] <;> obl
 
 include hQD in
-set_option maxHeartbeats 2000000 in
 theorem ok_qrom2 : GadgetOK Q D ae "iqQrom2" := by
   gadget_intro
   obtain ⟨rfl, ha, hn, h1, h2, hc, han, hca, hcn, hc1, hc2, hn1, hn2, hcb, hcD⟩ := hpre
@@ -118,7 +117,6 @@ theorem ok_qrom2 : GadgetOK Q D ae "iqQrom2" := by
   · obl
 
 include hQD in
-set_option maxHeartbeats 2000000 in
 theorem ok_qrom1 : GadgetOK Q D ae "iqQrom1" := by
   gadget_intro
   obtain ⟨rfl, ha, hn, h1, h2, hc, han, hca, hcn, hc1, hc2, hn1, hn2, hcb, hcD⟩ := hpre
@@ -134,12 +132,11 @@ include hQD in
 theorem ok_pfFinish : GadgetOK Q D ae "iqPfFinish" := by
   gadget_intro
   obtain ⟨rfl, hL, ha, hn, hc, han, hca, hcn, hcb, hcD⟩ := hpre
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   intro k hk
   by_cases h : k + 2 ≤ lk "L" <;> simp only [h, ite_true, ite_false] <;> obl
 
 include hQD in
-set_option maxHeartbeats 2000000 in
 theorem ok_pfStep : GadgetOK Q D ae "iqPfStep" := by
   gadget_intro
   obtain ⟨rfl, hL, ha, hn, hc, han, hca, hcn, hcb, hcD⟩ := hpre

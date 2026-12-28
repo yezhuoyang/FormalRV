@@ -18,15 +18,16 @@ width `ctrl + 1` and a data width covering the record register.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Zhou2025.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
+open FormalRV.Audit.SharedGadgets.Admission (preMulFromLow zone preAdder)
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
-open FormalRV.Audit.GidneyEkera2021.Compilation.Admission (K val Disj span Geo preMulFromLow
-  preInsert pieces regW zone Runway preAdder preMult)
+open FormalRV.Audit.GidneyEkera2021.Compilation.Admission (K span Geo preInsert pieces regW
+  Runway preMult)
 
 variable (Q D : Nat)
 
@@ -48,25 +49,15 @@ def ZK (g : String) : Contract :=
       (val e "outBase") (val e "addBase") (val e "addrZone") (val e "expWire") (val e "ctrl")
       (val e "numMults") (val e "nA" + val e "ehL") (val e "windowRecords") (val e "readBase")
       (val e "cb") ∧
-      val e "windowRecords" = 2 * (val e "numWinMul" * span (val e "wExp" + val e "wMul") (val e "W")),
+      val e "windowRecords" = 2 *
+        (val e "numWinMul" * span (val e "wExp" + val e "wMul") (val e "W")),
       fun e ↦ val e "wExp" + val e "wMul" + 8⟩
   else FormalRV.Audit.GidneyEkera2021.Compilation.Admission.K Q D g
 
+attribute [admission] preDriver ZK
+attribute [admission_library] zhSourceGadgets
+
 variable (ae : ArrEnv)
-
-set_option hygiene false in
-/-- The value of a name in the gadget's environment `env`, as `simp` leaves it. -/
-local macro "lk " s:str : term =>
-  `((Option.map (fun x => x.2) (List.find? (fun p => p.1 == $s) env)).getD 0)
-
-set_option hygiene false in
-/-- A call site of the driver, by the callee's contract. -/
-local macro "zcall" : tactic => `(tactic| (
-  refine callKP_id (K := ZK Q D) _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_ <;>
-    simp only [ZK, K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip,
-      List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preMult, Geo,
-      Runway, preMulFromLow, preInsert, preAdder, Disj, pieces, regW, zone] <;>
-    simp))
 
 /-- **The driver meets its contract**: both runway preparations, the multiplications and the
 `hadamards` by their contracts; the readout's rotations as synthesized runs, its measurements and
@@ -84,17 +75,18 @@ theorem ok_driver : GadgetKP zhSourceGadgets (SynthOK D ae) D ae (ZK Q D) "zhRec
   simp only [preMulFromLow, preInsert, preAdder, Disj, pieces, regW, zone] at *
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   refine ⟨?_, ?_, Or.inl ⟨by omega, by decide⟩, fun k hk ↦ ⟨?_, ?_, fun i hi ↦ ?_⟩⟩
-  · zcall
-    all_goals omega
-  · zcall
-    all_goals omega
-  · zcall
-    all_goals (split_ifs <;> omega)
+  · callk
+    omega
+  · callk
+    omega
+  · callk
+    (split_ifs <;> omega)
   · have h3 := mul_step (2 * (lk "numWinMul" * span (lk "wExp" + lk "wMul") (lk "W"))) hk
     rw [hwr] at hrb
-    zcall
-    all_goals (try rw [hwr])
-    all_goals omega
+    simp only [span] at h3 hrb
+    callk
+    simp only [span, hwr]
+    omega
   · have hlt : k * lk "wExp" + i < lk "nA" + lk "ehL" ∧ i < lk "wExp" := by
       split_ifs at hi <;> omega
     refine ⟨fun d hd ↦ ⟨by omega, ?_⟩, Or.inl ⟨by omega, by decide⟩, ⟨by omega, by omega, by omega⟩,
@@ -132,7 +124,7 @@ theorem libKP (hQD : Q ≤ D) : LibKP zhSourceGadgets (SynthOK D ae) D ae (ZK Q 
     · intro d hd
       exfalso
       have hmem : d ∈ zhSourceGadgets := List.mem_of_find?_eq_some hd
-      have hname : d.name = g := by simpa using! List.find?_some hd
+      have hname : d.name = g := by simpa using List.find?_some hd
       have hall := List.all_eq_true.mp source_names d.name (List.mem_map_of_mem hmem)
       rw [hname] at hall
       simp only [Bool.or_eq_true, List.contains_iff_mem, beq_iff_eq] at hall
@@ -154,7 +146,7 @@ theorem main_admitted (v : String → Nat) (env : VarEnv)
   subst hR
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   simp [AdmitL, AdmitI]
   refine callKP_id (K := ZK Q D) _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_
   · have pw := Rq.pw
@@ -174,7 +166,12 @@ theorem main_admitted (v : String → Nat) (env : VarEnv)
     simp (disch := decide) only [ZK, ite_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
       nexpr_eval, List.map, List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp [preDriver, Geo, Runway, preMulFromLow, preInsert, preAdder, Disj, pieces, regW, zone,
-      span, e "gSep" (by decide), e "pieceLen" (by decide), e "bits" (by decide), e "W" (by decide), e "wExp" (by decide), e "wMul" (by decide), e "pBase" (by decide), e "wBase" (by decide), e "outBase" (by decide), e "addrZone" (by decide), e "expWire" (by decide), e "ctrl" (by decide), e "cm" (by decide), e "addBase" (by decide), e "numMults" (by decide), e "nA" (by decide), e "ehL" (by decide), e "windowRecords" (by decide), e "readBase" (by decide), e "numWinMul" (by decide)]
+      span, e "gSep" (by decide), e "pieceLen" (by decide), e "bits" (by decide), e "W" (by decide),
+      e "wExp" (by decide), e "wMul" (by decide), e "pBase" (by decide), e "wBase" (by decide),
+      e "outBase" (by decide), e "addrZone" (by decide), e "expWire" (by decide),
+      e "ctrl" (by decide), e "cm" (by decide), e "addBase" (by decide), e "numMults" (by decide),
+      e "nA" (by decide), e "ehL" (by decide), e "windowRecords" (by decide),
+      e "readBase" (by decide), e "numWinMul" (by decide)]
     simp only [Rq.piece, Rq.W, Rq.bits, Rq.gSep, Rq.cm, Rq.wExp, Rq.wMul, hQ]
     norm_num
     omega

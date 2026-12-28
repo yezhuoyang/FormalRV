@@ -9,8 +9,6 @@ import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneWinLower
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
@@ -26,996 +24,11 @@ open HoareLoop1LookupContract (recordStride)
 /-- `gRestLane`'s parsed body, verbatim: lane `k`'s five later calls at trip `t`, its records at
 `cb` -/
 def laneBodyP : Circ :=
-  Circ.seq
-    (Circ.call
-      "gLoop2"
-      [GExpr.var "D",
-       GExpr.var "cl",
-       GExpr.idx
-         "Pm1"
-         (GExpr.add
-           (GExpr.mul
-             (GExpr.var "k")
-             (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-           (GExpr.var "t")),
-       GExpr.add
-         (GExpr.var "dlogBase")
-         (GExpr.mul
-           (GExpr.sub
-             (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-             (GExpr.var "k"))
-           (GExpr.var "dlogStride")),
-       GExpr.var "cb"]
-      (MapExpr.gen (GExpr.var "#i")))
-    (Circ.seq
-      (Circ.call
-        "gLoop3"
-        [GExpr.var "w3",
-         GExpr.var "W3a",
-         GExpr.var "W3b",
-         GExpr.var "ell",
-         GExpr.idx
-           "Pmod"
-           (GExpr.add
-             (GExpr.mul
-               (GExpr.var "k")
-               (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-             (GExpr.var "t")),
-         GExpr.add
-           (GExpr.var "dlogBase")
-           (GExpr.mul
-             (GExpr.sub
-               (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-               (GExpr.var "k"))
-             (GExpr.var "dlogStride")),
-         GExpr.add
-           (GExpr.var "resBase")
-           (GExpr.mul
-             (GExpr.sub
-               (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-               (GExpr.var "k"))
-             (GExpr.var "restStride")),
-         GExpr.add
-           (GExpr.var "addrBase")
-           (GExpr.mul
-             (GExpr.sub
-               (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-               (GExpr.var "k"))
-             (GExpr.var "restStride")),
-         GExpr.add
-           (GExpr.var "ppBase")
-           (GExpr.mul
-             (GExpr.sub
-               (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-               (GExpr.var "k"))
-             (GExpr.var "restStride")),
-         GExpr.add
-           (GExpr.var "helpBase")
-           (GExpr.mul
-             (GExpr.sub
-               (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-               (GExpr.var "k"))
-             (GExpr.var "restStride")),
-         GExpr.add
-           (GExpr.mul
-             (GExpr.add
-               (GExpr.mul
-                 (GExpr.var "k")
-                 (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-               (GExpr.var "t"))
-             (GExpr.var "primeStride"))
-           (GExpr.var "offL3c"),
-         GExpr.add
-           (GExpr.add
-             (GExpr.add
-               (GExpr.var "recBase")
-               (GExpr.mul
-                 (GExpr.mul (GExpr.var "K") (GExpr.var "W1"))
-                 (GExpr.sub
-                   (GExpr.add
-                     (GExpr.sub
-                       (GExpr.pow (GExpr.lit 2) (GExpr.var "w1"))
-                       (GExpr.var "w1"))
-                     (GExpr.mul (GExpr.lit 2) (GExpr.var "D")))
-                   (GExpr.lit 2))))
-             (GExpr.mul
-               (GExpr.add
-                 (GExpr.var "P")
-                 (GExpr.mul
-                   (GExpr.div (GExpr.var "P") (GExpr.var "K"))
-                   (GExpr.sub (GExpr.var "K") (GExpr.lit 1))))
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.mul
-                           (GExpr.var "W1")
-                           (GExpr.sub
-                             (GExpr.add
-                               (GExpr.sub
-                                 (GExpr.pow
-                                   (GExpr.lit 2)
-                                   (GExpr.var "w1"))
-                                 (GExpr.var "w1"))
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.var "D")))
-                             (GExpr.lit 2)))
-                         (GExpr.mul
-                           (GExpr.sub
-                             (GExpr.var "D")
-                             (GExpr.var "cl"))
-                           (GExpr.sub
-                             (GExpr.add
-                               (GExpr.var "D")
-                               (GExpr.var "cl"))
-                             (GExpr.lit 2))))
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.sub
-                               (GExpr.sub
-                                 (GExpr.pow
-                                   (GExpr.lit 2)
-                                   (GExpr.mul
-                                     (GExpr.lit 2)
-                                     (GExpr.var "w3")))
-                                 (GExpr.mul
-                                   (GExpr.lit 2)
-                                   (GExpr.var "w3")))
-                               (GExpr.lit 1))
-                             (GExpr.mul
-                               (GExpr.sub
-                                 (GExpr.var "W3a")
-                                 (GExpr.lit 2))
-                               (GExpr.add
-                                 (GExpr.add
-                                   (GExpr.mul
-                                     (GExpr.var "W3b")
-                                     (GExpr.add
-                                       (GExpr.sub
-                                         (GExpr.pow
-                                           (GExpr.lit 2)
-                                           (GExpr.mul
-                                             (GExpr.lit 2)
-                                             (GExpr.var "w3")))
-                                         (GExpr.mul
-                                           (GExpr.lit 2)
-                                           (GExpr.var "w3")))
-                                       (GExpr.mul
-                                         (GExpr.lit 3)
-                                         (GExpr.var "ell"))))
-                                   (GExpr.var "ell"))
-                                 (GExpr.lit 1))))
-                           (GExpr.var "ell"))
-                         (GExpr.lit 1)))
-                     (GExpr.mul
-                       (GExpr.var "W4")
-                       (GExpr.sub
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.sub
-                                   (GExpr.pow
-                                     (GExpr.lit 2)
-                                     (GExpr.var "w4"))
-                                   (GExpr.var "w4")))
-                               (GExpr.mul
-                                 (GExpr.lit 5)
-                                 (GExpr.var "f")))
-                             (GExpr.pow
-                               (GExpr.lit 2)
-                               (GExpr.div
-                                 (GExpr.var "w4")
-                                 (GExpr.lit 2))))
-                           (GExpr.pow
-                             (GExpr.lit 2)
-                             (GExpr.sub
-                               (GExpr.var "w4")
-                               (GExpr.div
-                                 (GExpr.var "w4")
-                                 (GExpr.lit 2)))))
-                         (GExpr.var "w4"))))
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.mul
-                           (GExpr.sub
-                             (GExpr.var "W3a")
-                             (GExpr.lit 2))
-                           (GExpr.mul
-                             (GExpr.mul
-                               (GExpr.lit 2)
-                               (GExpr.var "W3b"))
-                             (GExpr.add
-                               (GExpr.add
-                                 (GExpr.add
-                                   (GExpr.mul
-                                     (GExpr.lit 2)
-                                     (GExpr.sub
-                                       (GExpr.sub
-                                         (GExpr.pow
-                                           (GExpr.lit 2)
-                                           (GExpr.mul
-                                             (GExpr.lit 2)
-                                             (GExpr.var "w3")))
-                                         (GExpr.mul
-                                           (GExpr.lit 2)
-                                           (GExpr.var "w3")))
-                                       (GExpr.lit 1)))
-                                   (GExpr.mul
-                                     (GExpr.lit 5)
-                                     (GExpr.var "ell")))
-                                 (GExpr.lit 5))
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.sub
-                                   (GExpr.sub
-                                     (GExpr.pow
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w3"))
-                                     (GExpr.var "w3"))
-                                   (GExpr.lit 1))))))
-                         (GExpr.mul
-                           (GExpr.lit 2)
-                           (GExpr.var "ell")))
-                       (GExpr.lit 2))
-                     (GExpr.mul
-                       (GExpr.lit 2)
-                       (GExpr.sub
-                         (GExpr.sub
-                           (GExpr.pow
-                             (GExpr.lit 2)
-                             (GExpr.var "w3"))
-                           (GExpr.var "w3"))
-                         (GExpr.lit 1)))))
-                 (GExpr.mul
-                   (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
-                   (GExpr.sub
-                     (GExpr.add (GExpr.var "D") (GExpr.var "cl"))
-                     (GExpr.lit 2))))))
-           (GExpr.mul
-             (GExpr.add
-               (GExpr.mul
-                 (GExpr.var "k")
-                 (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-               (GExpr.var "t"))
-             (GExpr.add
-               (GExpr.mul
-                 (GExpr.sub (GExpr.var "W3a") (GExpr.lit 2))
-                 (GExpr.var "W3b"))
-               (GExpr.lit 2))),
-         GExpr.add
-           (GExpr.var "cb")
-           (GExpr.mul
-             (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
-             (GExpr.sub
-               (GExpr.add (GExpr.var "D") (GExpr.var "cl"))
-               (GExpr.lit 2)))]
-        (MapExpr.gen (GExpr.var "#i")))
-      (Circ.seq
-        (Circ.call
-          "gLoop4"
-          [GExpr.var "w4",
-           GExpr.var "W4",
-           GExpr.var "f",
-           GExpr.var "trunc",
-           GExpr.add
-             (GExpr.var "resBase")
-             (GExpr.mul
-               (GExpr.sub
-                 (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-                 (GExpr.var "k"))
-               (GExpr.var "restStride")),
-           GExpr.var "accBase",
-           GExpr.add
-             (GExpr.var "addrBase")
-             (GExpr.mul
-               (GExpr.sub
-                 (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-                 (GExpr.var "k"))
-               (GExpr.var "restStride")),
-           GExpr.add
-             (GExpr.var "ppBase")
-             (GExpr.mul
-               (GExpr.sub
-                 (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-                 (GExpr.var "k"))
-               (GExpr.var "restStride")),
-           GExpr.add
-             (GExpr.mul
-               (GExpr.add
-                 (GExpr.mul
-                   (GExpr.var "k")
-                   (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-                 (GExpr.var "t"))
-               (GExpr.var "primeStride"))
-             (GExpr.var "offL4"),
-           GExpr.add
-             (GExpr.add
-               (GExpr.var "cb")
-               (GExpr.mul
-                 (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
-                 (GExpr.sub
-                   (GExpr.add (GExpr.var "D") (GExpr.var "cl"))
-                   (GExpr.lit 2))))
-             (GExpr.add
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.sub
-                     (GExpr.sub
-                       (GExpr.pow
-                         (GExpr.lit 2)
-                         (GExpr.mul (GExpr.lit 2) (GExpr.var "w3")))
-                       (GExpr.mul (GExpr.lit 2) (GExpr.var "w3")))
-                     (GExpr.lit 1))
-                   (GExpr.mul
-                     (GExpr.sub (GExpr.var "W3a") (GExpr.lit 2))
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.mul
-                           (GExpr.var "W3b")
-                           (GExpr.add
-                             (GExpr.sub
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.mul
-                                   (GExpr.lit 2)
-                                   (GExpr.var "w3")))
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w3")))
-                             (GExpr.mul
-                               (GExpr.lit 3)
-                               (GExpr.var "ell"))))
-                         (GExpr.var "ell"))
-                       (GExpr.lit 1))))
-                 (GExpr.var "ell"))
-               (GExpr.lit 1))]
-          (MapExpr.gen (GExpr.var "#i")))
-        (Circ.seq
-          (Circ.call
-            "gUnloop3"
-            [GExpr.var "w3",
-             GExpr.var "W3a",
-             GExpr.var "W3b",
-             GExpr.var "ell",
-             GExpr.idx
-               "Pmod"
-               (GExpr.add
-                 (GExpr.mul
-                   (GExpr.var "k")
-                   (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-                 (GExpr.var "t")),
-             GExpr.add
-               (GExpr.var "dlogBase")
-               (GExpr.mul
-                 (GExpr.sub
-                   (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-                   (GExpr.var "k"))
-                 (GExpr.var "dlogStride")),
-             GExpr.add
-               (GExpr.var "resBase")
-               (GExpr.mul
-                 (GExpr.sub
-                   (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-                   (GExpr.var "k"))
-                 (GExpr.var "restStride")),
-             GExpr.add
-               (GExpr.var "addrBase")
-               (GExpr.mul
-                 (GExpr.sub
-                   (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-                   (GExpr.var "k"))
-                 (GExpr.var "restStride")),
-             GExpr.add
-               (GExpr.var "ppBase")
-               (GExpr.mul
-                 (GExpr.sub
-                   (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-                   (GExpr.var "k"))
-                 (GExpr.var "restStride")),
-             GExpr.add
-               (GExpr.var "helpBase")
-               (GExpr.mul
-                 (GExpr.sub
-                   (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-                   (GExpr.var "k"))
-                 (GExpr.var "restStride")),
-             GExpr.add
-               (GExpr.mul
-                 (GExpr.add
-                   (GExpr.mul
-                     (GExpr.var "k")
-                     (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-                   (GExpr.var "t"))
-                 (GExpr.var "primeStride"))
-               (GExpr.var "offL3b"),
-             GExpr.add
-               (GExpr.mul
-                 (GExpr.add
-                   (GExpr.mul
-                     (GExpr.var "k")
-                     (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-                   (GExpr.var "t"))
-                 (GExpr.var "primeStride"))
-               (GExpr.var "offL3c"),
-             GExpr.add
-               (GExpr.mul
-                 (GExpr.add
-                   (GExpr.mul
-                     (GExpr.var "k")
-                     (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-                   (GExpr.var "t"))
-                 (GExpr.var "primeStride"))
-               (GExpr.var "offL3a"),
-             GExpr.add
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.var "recBase")
-                   (GExpr.mul
-                     (GExpr.mul (GExpr.var "K") (GExpr.var "W1"))
-                     (GExpr.sub
-                       (GExpr.add
-                         (GExpr.sub
-                           (GExpr.pow
-                             (GExpr.lit 2)
-                             (GExpr.var "w1"))
-                           (GExpr.var "w1"))
-                         (GExpr.mul (GExpr.lit 2) (GExpr.var "D")))
-                       (GExpr.lit 2))))
-                 (GExpr.mul
-                   (GExpr.add
-                     (GExpr.var "P")
-                     (GExpr.mul
-                       (GExpr.div (GExpr.var "P") (GExpr.var "K"))
-                       (GExpr.sub (GExpr.var "K") (GExpr.lit 1))))
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.mul
-                               (GExpr.var "W1")
-                               (GExpr.sub
-                                 (GExpr.add
-                                   (GExpr.sub
-                                     (GExpr.pow
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w1"))
-                                     (GExpr.var "w1"))
-                                   (GExpr.mul
-                                     (GExpr.lit 2)
-                                     (GExpr.var "D")))
-                                 (GExpr.lit 2)))
-                             (GExpr.mul
-                               (GExpr.sub
-                                 (GExpr.var "D")
-                                 (GExpr.var "cl"))
-                               (GExpr.sub
-                                 (GExpr.add
-                                   (GExpr.var "D")
-                                   (GExpr.var "cl"))
-                                 (GExpr.lit 2))))
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.add
-                                 (GExpr.sub
-                                   (GExpr.sub
-                                     (GExpr.pow
-                                       (GExpr.lit 2)
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w3")))
-                                   (GExpr.lit 1))
-                                 (GExpr.mul
-                                   (GExpr.sub
-                                     (GExpr.var "W3a")
-                                     (GExpr.lit 2))
-                                   (GExpr.add
-                                     (GExpr.add
-                                       (GExpr.mul
-                                         (GExpr.var "W3b")
-                                         (GExpr.add
-                                           (GExpr.sub
-                                             (GExpr.pow
-                                               (GExpr.lit 2)
-                                               (GExpr.mul
-                                                 (GExpr.lit 2)
-                                                 (GExpr.var "w3")))
-                                             (GExpr.mul
-                                               (GExpr.lit 2)
-                                               (GExpr.var "w3")))
-                                           (GExpr.mul
-                                             (GExpr.lit 3)
-                                             (GExpr.var "ell"))))
-                                       (GExpr.var "ell"))
-                                     (GExpr.lit 1))))
-                               (GExpr.var "ell"))
-                             (GExpr.lit 1)))
-                         (GExpr.mul
-                           (GExpr.var "W4")
-                           (GExpr.sub
-                             (GExpr.add
-                               (GExpr.add
-                                 (GExpr.add
-                                   (GExpr.mul
-                                     (GExpr.lit 2)
-                                     (GExpr.sub
-                                       (GExpr.pow
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w4"))
-                                       (GExpr.var "w4")))
-                                   (GExpr.mul
-                                     (GExpr.lit 5)
-                                     (GExpr.var "f")))
-                                 (GExpr.pow
-                                   (GExpr.lit 2)
-                                   (GExpr.div
-                                     (GExpr.var "w4")
-                                     (GExpr.lit 2))))
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.sub
-                                   (GExpr.var "w4")
-                                   (GExpr.div
-                                     (GExpr.var "w4")
-                                     (GExpr.lit 2)))))
-                             (GExpr.var "w4"))))
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.mul
-                               (GExpr.sub
-                                 (GExpr.var "W3a")
-                                 (GExpr.lit 2))
-                               (GExpr.mul
-                                 (GExpr.mul
-                                   (GExpr.lit 2)
-                                   (GExpr.var "W3b"))
-                                 (GExpr.add
-                                   (GExpr.add
-                                     (GExpr.add
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.sub
-                                           (GExpr.sub
-                                             (GExpr.pow
-                                               (GExpr.lit 2)
-                                               (GExpr.mul
-                                                 (GExpr.lit 2)
-                                                 (GExpr.var "w3")))
-                                             (GExpr.mul
-                                               (GExpr.lit 2)
-                                               (GExpr.var "w3")))
-                                           (GExpr.lit 1)))
-                                       (GExpr.mul
-                                         (GExpr.lit 5)
-                                         (GExpr.var "ell")))
-                                     (GExpr.lit 5))
-                                   (GExpr.mul
-                                     (GExpr.lit 2)
-                                     (GExpr.sub
-                                       (GExpr.sub
-                                         (GExpr.pow
-                                           (GExpr.lit 2)
-                                           (GExpr.var "w3"))
-                                         (GExpr.var "w3"))
-                                       (GExpr.lit 1))))))
-                             (GExpr.mul
-                               (GExpr.lit 2)
-                               (GExpr.var "ell")))
-                           (GExpr.lit 2))
-                         (GExpr.mul
-                           (GExpr.lit 2)
-                           (GExpr.sub
-                             (GExpr.sub
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w3"))
-                               (GExpr.var "w3"))
-                             (GExpr.lit 1)))))
-                     (GExpr.mul
-                       (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
-                       (GExpr.sub
-                         (GExpr.add
-                           (GExpr.var "D")
-                           (GExpr.var "cl"))
-                         (GExpr.lit 2))))))
-               (GExpr.mul
-                 (GExpr.add
-                   (GExpr.mul
-                     (GExpr.var "k")
-                     (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-                   (GExpr.var "t"))
-                 (GExpr.add
-                   (GExpr.mul
-                     (GExpr.sub (GExpr.var "W3a") (GExpr.lit 2))
-                     (GExpr.var "W3b"))
-                   (GExpr.lit 2))),
-             GExpr.add
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.var "cb")
-                   (GExpr.mul
-                     (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
-                     (GExpr.sub
-                       (GExpr.add (GExpr.var "D") (GExpr.var "cl"))
-                       (GExpr.lit 2))))
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.sub
-                         (GExpr.sub
-                           (GExpr.pow
-                             (GExpr.lit 2)
-                             (GExpr.mul
-                               (GExpr.lit 2)
-                               (GExpr.var "w3")))
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.var "w3")))
-                         (GExpr.lit 1))
-                       (GExpr.mul
-                         (GExpr.sub (GExpr.var "W3a") (GExpr.lit 2))
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.mul
-                               (GExpr.var "W3b")
-                               (GExpr.add
-                                 (GExpr.sub
-                                   (GExpr.pow
-                                     (GExpr.lit 2)
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w3")))
-                                   (GExpr.mul
-                                     (GExpr.lit 2)
-                                     (GExpr.var "w3")))
-                                 (GExpr.mul
-                                   (GExpr.lit 3)
-                                   (GExpr.var "ell"))))
-                             (GExpr.var "ell"))
-                           (GExpr.lit 1))))
-                     (GExpr.var "ell"))
-                   (GExpr.lit 1)))
-               (GExpr.mul
-                 (GExpr.var "W4")
-                 (GExpr.sub
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.mul
-                           (GExpr.lit 2)
-                           (GExpr.sub
-                             (GExpr.pow
-                               (GExpr.lit 2)
-                               (GExpr.var "w4"))
-                             (GExpr.var "w4")))
-                         (GExpr.mul (GExpr.lit 5) (GExpr.var "f")))
-                       (GExpr.pow
-                         (GExpr.lit 2)
-                         (GExpr.div
-                           (GExpr.var "w4")
-                           (GExpr.lit 2))))
-                     (GExpr.pow
-                       (GExpr.lit 2)
-                       (GExpr.sub
-                         (GExpr.var "w4")
-                         (GExpr.div
-                           (GExpr.var "w4")
-                           (GExpr.lit 2)))))
-                   (GExpr.var "w4")))]
-            (MapExpr.gen (GExpr.var "#i")))
-          (Circ.call
-            "gUnloop2"
-            [GExpr.var "D",
-             GExpr.var "cl",
-             GExpr.idx
-               "Pm1"
-               (GExpr.add
-                 (GExpr.mul
-                   (GExpr.var "k")
-                   (GExpr.div (GExpr.var "P") (GExpr.var "K")))
-                 (GExpr.var "t")),
-             GExpr.add
-               (GExpr.var "dlogBase")
-               (GExpr.mul
-                 (GExpr.sub
-                   (GExpr.sub (GExpr.var "K") (GExpr.lit 1))
-                   (GExpr.var "k"))
-                 (GExpr.var "dlogStride")),
-             GExpr.add
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.var "cb")
-                     (GExpr.mul
-                       (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
-                       (GExpr.sub
-                         (GExpr.add
-                           (GExpr.var "D")
-                           (GExpr.var "cl"))
-                         (GExpr.lit 2))))
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.sub
-                           (GExpr.sub
-                             (GExpr.pow
-                               (GExpr.lit 2)
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w3")))
-                             (GExpr.mul
-                               (GExpr.lit 2)
-                               (GExpr.var "w3")))
-                           (GExpr.lit 1))
-                         (GExpr.mul
-                           (GExpr.sub
-                             (GExpr.var "W3a")
-                             (GExpr.lit 2))
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.var "W3b")
-                                 (GExpr.add
-                                   (GExpr.sub
-                                     (GExpr.pow
-                                       (GExpr.lit 2)
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w3")))
-                                   (GExpr.mul
-                                     (GExpr.lit 3)
-                                     (GExpr.var "ell"))))
-                               (GExpr.var "ell"))
-                             (GExpr.lit 1))))
-                       (GExpr.var "ell"))
-                     (GExpr.lit 1)))
-                 (GExpr.mul
-                   (GExpr.var "W4")
-                   (GExpr.sub
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.sub
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w4"))
-                               (GExpr.var "w4")))
-                           (GExpr.mul
-                             (GExpr.lit 5)
-                             (GExpr.var "f")))
-                         (GExpr.pow
-                           (GExpr.lit 2)
-                           (GExpr.div
-                             (GExpr.var "w4")
-                             (GExpr.lit 2))))
-                       (GExpr.pow
-                         (GExpr.lit 2)
-                         (GExpr.sub
-                           (GExpr.var "w4")
-                           (GExpr.div
-                             (GExpr.var "w4")
-                             (GExpr.lit 2)))))
-                     (GExpr.var "w4"))))
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.mul
-                       (GExpr.sub (GExpr.var "W3a") (GExpr.lit 2))
-                       (GExpr.mul
-                         (GExpr.mul (GExpr.lit 2) (GExpr.var "W3b"))
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.sub
-                                   (GExpr.sub
-                                     (GExpr.pow
-                                       (GExpr.lit 2)
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w3")))
-                                   (GExpr.lit 1)))
-                               (GExpr.mul
-                                 (GExpr.lit 5)
-                                 (GExpr.var "ell")))
-                             (GExpr.lit 5))
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.sub
-                               (GExpr.sub
-                                 (GExpr.pow
-                                   (GExpr.lit 2)
-                                   (GExpr.var "w3"))
-                                 (GExpr.var "w3"))
-                               (GExpr.lit 1))))))
-                     (GExpr.mul (GExpr.lit 2) (GExpr.var "ell")))
-                   (GExpr.lit 2))
-                 (GExpr.mul
-                   (GExpr.lit 2)
-                   (GExpr.sub
-                     (GExpr.sub
-                       (GExpr.pow (GExpr.lit 2) (GExpr.var "w3"))
-                       (GExpr.var "w3"))
-                     (GExpr.lit 1))))]
-            (MapExpr.gen (GExpr.var "#i"))))))
+  gadget_body% lGadgets "gRestLane" [.var "k", .var "t", .var "cb"]
 
 /-- `gRestL`'s parsed body, verbatim: `gRestLane` on every lane -/
 def restBodyP : Circ :=
-  Circ.forRange
-    "k"
-    (GExpr.lit 0)
-    (GExpr.var "K")
-    (Circ.call
-      "gRestLane"
-      [GExpr.var "k",
-       GExpr.var "t",
-       GExpr.add
-         (GExpr.var "cb")
-         (GExpr.mul
-           (GExpr.var "k")
-           (GExpr.add
-             (GExpr.add
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.mul
-                       (GExpr.var "W1")
-                       (GExpr.sub
-                         (GExpr.add
-                           (GExpr.sub
-                             (GExpr.pow
-                               (GExpr.lit 2)
-                               (GExpr.var "w1"))
-                             (GExpr.var "w1"))
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.var "D")))
-                         (GExpr.lit 2)))
-                     (GExpr.mul
-                       (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
-                       (GExpr.sub
-                         (GExpr.add
-                           (GExpr.var "D")
-                           (GExpr.var "cl"))
-                         (GExpr.lit 2))))
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.sub
-                           (GExpr.sub
-                             (GExpr.pow
-                               (GExpr.lit 2)
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w3")))
-                             (GExpr.mul
-                               (GExpr.lit 2)
-                               (GExpr.var "w3")))
-                           (GExpr.lit 1))
-                         (GExpr.mul
-                           (GExpr.sub
-                             (GExpr.var "W3a")
-                             (GExpr.lit 2))
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.var "W3b")
-                                 (GExpr.add
-                                   (GExpr.sub
-                                     (GExpr.pow
-                                       (GExpr.lit 2)
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w3")))
-                                   (GExpr.mul
-                                     (GExpr.lit 3)
-                                     (GExpr.var "ell"))))
-                               (GExpr.var "ell"))
-                             (GExpr.lit 1))))
-                       (GExpr.var "ell"))
-                     (GExpr.lit 1)))
-                 (GExpr.mul
-                   (GExpr.var "W4")
-                   (GExpr.sub
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.sub
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w4"))
-                               (GExpr.var "w4")))
-                           (GExpr.mul
-                             (GExpr.lit 5)
-                             (GExpr.var "f")))
-                         (GExpr.pow
-                           (GExpr.lit 2)
-                           (GExpr.div
-                             (GExpr.var "w4")
-                             (GExpr.lit 2))))
-                       (GExpr.pow
-                         (GExpr.lit 2)
-                         (GExpr.sub
-                           (GExpr.var "w4")
-                           (GExpr.div
-                             (GExpr.var "w4")
-                             (GExpr.lit 2)))))
-                     (GExpr.var "w4"))))
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.mul
-                       (GExpr.sub (GExpr.var "W3a") (GExpr.lit 2))
-                       (GExpr.mul
-                         (GExpr.mul (GExpr.lit 2) (GExpr.var "W3b"))
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.sub
-                                   (GExpr.sub
-                                     (GExpr.pow
-                                       (GExpr.lit 2)
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w3")))
-                                   (GExpr.lit 1)))
-                               (GExpr.mul
-                                 (GExpr.lit 5)
-                                 (GExpr.var "ell")))
-                             (GExpr.lit 5))
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.sub
-                               (GExpr.sub
-                                 (GExpr.pow
-                                   (GExpr.lit 2)
-                                   (GExpr.var "w3"))
-                                 (GExpr.var "w3"))
-                               (GExpr.lit 1))))))
-                     (GExpr.mul (GExpr.lit 2) (GExpr.var "ell")))
-                   (GExpr.lit 2))
-                 (GExpr.mul
-                   (GExpr.lit 2)
-                   (GExpr.sub
-                     (GExpr.sub
-                       (GExpr.pow (GExpr.lit 2) (GExpr.var "w3"))
-                       (GExpr.var "w3"))
-                     (GExpr.lit 1)))))
-             (GExpr.mul
-               (GExpr.sub (GExpr.var "D") (GExpr.var "cl"))
-               (GExpr.sub
-                 (GExpr.add (GExpr.var "D") (GExpr.var "cl"))
-                 (GExpr.lit 2)))))]
-      (MapExpr.gen (GExpr.var "#i")))
+  gadget_body% lGadgets "gRestL" [.var "t", .var "cb"]
 
 /-- `gRestL`'s parsed definition -/
 def restDef : GadgetDef := (GadgetEnv.find lGadgets "gRestL").getD ⟨"", [], .skip, ""⟩
@@ -1110,79 +123,101 @@ include hv in
 theorem hvU (s : String) (hs : s ∉ ["k", "t", "cb"]) :
     ((List.find? (fun p ↦ p.1 == s) env).map (·.2)).getD 0 = u s := by
   have := hv s hs
-  simpa [FormalRV.Symbolic.NExpr.eval] using! this
+  simpa [FormalRV.Symbolic.NExpr.eval] using this
 
 include hv in
 /-- lane `k`'s second loop at trip `t` -/
 theorem l2_arg_values (t cbR k : Nat) :
-    (a2.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map (fun e ↦ e.eval (("k", k) :: env) aenv) =
+    (a2.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map
+    (fun e ↦ e.eval (("k", k) :: env) aenv) =
       [u "D", u "cl", arrAt aenv "Pm1" (k * (u "P" / u "K") + t),
         u "dlogBase" + (u "K" - 1 - k) * u "dlogStride", cbR + k * pW u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
-  simp (disch := decide) [a2, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons, hvU u aenv env hv, arrAt,
-    pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride]
+  simp (disch := decide) [a2, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
+    hvU u aenv env hv, arrAt,
+    pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth,
+    u3W, recordStride]
   rfl
 
 include hv in
 /-- lane `k`'s third loop at trip `t` -/
 theorem l3_arg_values (t cbR k : Nat) :
-    (a3.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map (fun e ↦ e.eval (("k", k) :: env) aenv) =
+    (a3.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map
+    (fun e ↦ e.eval (("k", k) :: env) aenv) =
       [u "w3", u "W3a", u "W3b", u "ell", arrAt aenv "Pmod" (k * (u "P" / u "K") + t),
         u "dlogBase" + (u "K" - 1 - k) * u "dlogStride",
-        u "resBase" + (u "K" - 1 - k) * u "restStride", u "addrBase" + (u "K" - 1 - k) * u "restStride",
-        u "ppBase" + (u "K" - 1 - k) * u "restStride", u "helpBase" + (u "K" - 1 - k) * u "restStride",
-        (k * (u "P" / u "K") + t) * u "primeStride" + u "offL3c",
+        u "resBase" + (u "K" - 1 - k) * u "restStride", u "addrBase" + (u "K" - 1 - k) *
+        u "restStride",
+        u "ppBase" + (u "K" - 1 - k) * u "restStride", u "helpBase" + (u "K" - 1 - k) *
+        u "restStride", (k * (u "P" / u "K") + t) * u "primeStride" + u "offL3c",
         Concrete.rb3 u + (k * (u "P" / u "K") + t) * rs u, cbR + k * pW u + l2W u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
   simp (disch := decide) [a3, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
-  all_goals rfl
+    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN,
+    Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3,
+    Nat.mul_assoc]
+  rfl
 
 include hv in
 /-- lane `k`'s fourth loop at trip `t` -/
 theorem l4_arg_values (t cbR k : Nat) :
-    (a4.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map (fun e ↦ e.eval (("k", k) :: env) aenv) =
-      [u "w4", u "W4", u "f", u "trunc", u "resBase" + (u "K" - 1 - k) * u "restStride", u "accBase",
-        u "addrBase" + (u "K" - 1 - k) * u "restStride", u "ppBase" + (u "K" - 1 - k) * u "restStride",
-        (k * (u "P" / u "K") + t) * u "primeStride" + u "offL4", cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u] := by
+    (a4.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map
+    (fun e ↦ e.eval (("k", k) :: env) aenv) =
+      [u "w4", u "W4", u "f", u "trunc", u "resBase" + (u "K" - 1 - k) * u "restStride",
+      u "accBase",
+        u "addrBase" + (u "K" - 1 - k) * u "restStride", u "ppBase" + (u "K" - 1 - k) *
+        u "restStride",
+        (k * (u "P" / u "K") + t) * u "primeStride" + u "offL4", cbR + k * pW u + l2W u +
+        Gidney2025.HoareLoop3Coherent.spanN u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
   simp (disch := decide) [a4, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
-  all_goals rfl
+    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN,
+    Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride,
+    Nat.mul_assoc]
 
 include hv in
 /-- lane `k`'s reverse third loop at trip `t` -/
 theorem u3_arg_values (t cbR k : Nat) :
-    (a5.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map (fun e ↦ e.eval (("k", k) :: env) aenv) =
+    (a5.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map
+    (fun e ↦ e.eval (("k", k) :: env) aenv) =
       [u "w3", u "W3a", u "W3b", u "ell", arrAt aenv "Pmod" (k * (u "P" / u "K") + t),
         u "dlogBase" + (u "K" - 1 - k) * u "dlogStride",
-        u "resBase" + (u "K" - 1 - k) * u "restStride", u "addrBase" + (u "K" - 1 - k) * u "restStride",
-        u "ppBase" + (u "K" - 1 - k) * u "restStride", u "helpBase" + (u "K" - 1 - k) * u "restStride",
-        (k * (u "P" / u "K") + t) * u "primeStride" + u "offL3b",
+        u "resBase" + (u "K" - 1 - k) * u "restStride", u "addrBase" + (u "K" - 1 - k) *
+        u "restStride",
+        u "ppBase" + (u "K" - 1 - k) * u "restStride", u "helpBase" + (u "K" - 1 - k) *
+        u "restStride", (k * (u "P" / u "K") + t) * u "primeStride" + u "offL3b",
         (k * (u "P" / u "K") + t) * u "primeStride" + u "offL3c",
         (k * (u "P" / u "K") + t) * u "primeStride" + u "offL3a",
-        Concrete.rb3 u + (k * (u "P" / u "K") + t) * rs u, cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u + Gidney2025.HoareUnloop3RecordSource.fourthWidth u] := by
+        Concrete.rb3 u + (k * (u "P" / u "K") + t) * rs u, cbR + k * pW u + l2W u +
+        Gidney2025.HoareLoop3Coherent.spanN u + Gidney2025.HoareUnloop3RecordSource.fourthWidth
+        u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
   simp (disch := decide) [a5, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
-  all_goals rfl
+    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN,
+    Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3,
+    Nat.mul_assoc]
+  rfl
 
 include hv in
 /-- lane `k`'s reverse second loop at trip `t` -/
 theorem u2_arg_values (t cbR k : Nat) :
-    (a6.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map (fun e ↦ e.eval (("k", k) :: env) aenv) =
+    (a6.map (fun e ↦ e.subst (laneσ k t (cbR + k * pW u)))).map
+    (fun e ↦ e.eval (("k", k) :: env) aenv) =
       [u "D", u "cl", arrAt aenv "Pm1" (k * (u "P" / u "K") + t),
         u "dlogBase" + (u "K" - 1 - k) * u "dlogStride",
-        cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u + Gidney2025.HoareUnloop3RecordSource.fourthWidth u + u3W u] := by
+        cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u +
+        Gidney2025.HoareUnloop3RecordSource.fourthWidth u + u3W u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_laneσ]
   simp (disch := decide) [a6, laneBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
-    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN, Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride, rs, Concrete.rb3, Nat.mul_assoc]
-  all_goals rfl
+    hvU u aenv env hv, pW, l2W, Gidney2025.HoareLoop3Coherent.spanN,
+    Gidney2025.HoareUnloop3RecordSource.fourthWidth, u3W, recordStride,
+    Nat.mul_assoc]
+  rfl
 
 end rest
 
@@ -1204,8 +239,8 @@ theorem rest_cell_lower (G : Nat) (t cbR k : Nat) (hk : k < u "K") (ht : t < u "
     (hcbR : cbR = (Concrete.rest u).sl 0 t + u "W1" * recordStride u)
     (hPm1 : arrAt aenv "Pm1" (k * (u "P" / u "K") + t) = TB.pr (k * (u "P" / u "K") + t) - 1)
     (hPmod : arrAt aenv "Pmod" (k * (u "P" / u "K") + t) = TB.pr (k * (u "P" / u "K") + t)) :
-    (elabAt lGadgets aenv (G + 59) (("k", k) :: env) (restCellσ k t (cbR + k * pW u))).toBaseCom aenv (u "dim")
-      (("k", k) :: env) 0 =
+    (elabAt lGadgets aenv (G + 59) (("k", k) :: env) (restCellσ k t (cbR + k * pW u))).toBaseCom
+    aenv (u "dim") (("k", k) :: env) 0 =
         some (restBodyR TB ((Concrete.lanes u).vr (Concrete.rest u) k t) aenv tb) := by
   have N := Concrete.vr_num hu k t hk ht
   have g := N.geo
@@ -1237,11 +272,13 @@ theorem rest_cell_lower (G : Nat) (t cbR k : Nat) (hk : k < u "K") (ht : t < u "
     unfold cb4; rw [hcb3]; unfold Gidney2025.HoareLoop3Coherent.spanN
     rw [hne "w3" (by decide), hne "W3a" (by decide), hne "W3b" (by decide), hne "ell" (by decide)]
   have hcb5 : cb5 ((Concrete.lanes u).vr (Concrete.rest u) k t) =
-      cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u + Gidney2025.HoareUnloop3RecordSource.fourthWidth u := by
+      cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u +
+      Gidney2025.HoareUnloop3RecordSource.fourthWidth u := by
     unfold cb5; rw [hcb4]; unfold Gidney2025.HoareUnloop3RecordSource.fourthWidth
     rw [hne "W4" (by decide), hne "w4" (by decide), hne "f" (by decide)]
   have hcb6 : cb6 ((Concrete.lanes u).vr (Concrete.rest u) k t) =
-      cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u + Gidney2025.HoareUnloop3RecordSource.fourthWidth u + u3W u := by
+      cbR + k * pW u + l2W u + Gidney2025.HoareLoop3Coherent.spanN u +
+      Gidney2025.HoareUnloop3RecordSource.fourthWidth u + u3W u := by
     unfold cb6; rw [hcb5]; unfold u3W
     rw [hne "w3" (by decide), hne "W3a" (by decide), hne "W3b" (by decide), hne "ell" (by decide)]
   have hrb : rb ((Concrete.lanes u).vr (Concrete.rest u) k t) =
@@ -1257,7 +294,8 @@ theorem rest_cell_lower (G : Nat) (t cbR k : Nat) (hk : k < u "K") (ht : t < u "
     refine OnePrimeFramed.loop3_lower (G + 4) (w3v TB ((Concrete.lanes u).vr (Concrete.rest u) k t))
       aenv _ _ ?_
     rw [l3_arg_values u aenv env hv t cbR k, hPmod]
-    simp (disch := decide) only [HoareLoop3CallerLayout.parameters, List.map_cons, List.map_nil, w3v, hne, hi,
+    simp (disch := decide) only [HoareLoop3CallerLayout.parameters, List.map_cons, List.map_nil,
+      w3v, hne, hi,
       LaneSys.vr_dlog, LaneSys.vr_res, LaneSys.vr_addr, LaneSys.vr_pp, LaneSys.vr_help, hrb, hcb3]
     rfl
   rw [elab_seq]
@@ -1265,7 +303,8 @@ theorem rest_cell_lower (G : Nat) (t cbR k : Nat) (hk : k < u "K") (ht : t < u "
   · rw [lane_g25_elab aenv _ _ _ (fun x hx ↦ by
       simp [callNames, CxGenvCongr.resolved, isRev, dropRev] at hx; subst hx; decide)]
     rw [show G + 56 = (G + 20) + 36 by omega]
-    refine HoareLoop4LoopLowering.call_lower (G + 20) (w4v ((Concrete.lanes u).vr (Concrete.rest u) k t))
+    refine HoareLoop4LoopLowering.call_lower (G + 20)
+      (w4v ((Concrete.lanes u).vr (Concrete.rest u) k t))
       aenv _ tb hT (by show 1 ≤ (Concrete.lanes u).vr (Concrete.rest u) k t "f"; exact N.f1) _ ?_
     rw [l4_arg_values u aenv env hv t cbR k]
     simp (disch := decide) only [HoareLoop4LoopLowering.params, HoareLoop4Admission.loopParameters,
@@ -1320,7 +359,8 @@ theorem rest_call_lower (G : Nat) (args : List GExpr) (t cbR : Nat)
     (elabAt lGadgets aenv (G + 62) env (.call "gRestL" args .idM)).toBaseCom aenv (u "dim") env 0 =
       some (restCmdsR u TB aenv tb t (u "K")) := by
   have hlit : args.map (fun e ↦ GExpr.lit (e.eval env aenv)) = [.lit t, .lit cbR] := by
-    simpa only [List.map_map, List.map_cons, List.map_nil] using! congrArg (List.map GExpr.lit) hargs
+    simpa only [List.map_map, List.map_cons, List.map_nil] using!
+      congrArg (List.map GExpr.lit) hargs
   rw [elab_call_idM lGadgets aenv (G + 61) env rest_find args rfl, hlit, rest_subst, elab_forRange]
   have hK : (GExpr.var "K").eval env aenv - (GExpr.lit 0).eval env aenv = u "K" := by
     rw [hv "K" (by decide)]; rfl

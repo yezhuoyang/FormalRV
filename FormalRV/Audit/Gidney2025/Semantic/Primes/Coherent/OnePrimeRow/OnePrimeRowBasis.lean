@@ -5,14 +5,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareContributionValues
 /-!
 # The `gOnePrime` row's `assumes` writer at one member
 
-This module evaluates the row's writers at one member of its family, pointwise: band-by-band skip and hit
-lemmas (`wb_skip1`, `wb_hit1`, `cl_skip1`, `cl_hit1` and their rail-3 forms), a member's context `mctx`, the
-record width `cw_value`, and `in_basis`, which shows that the `assumes` writer writes the master family's
-input label. The `ensures` writer is handled in `OnePrimeRowBasis2`.
+This module evaluates the row's writers at one member of its family, pointwise: band-by-band skip
+and hit lemmas (`wb_skip1`, `wb_hit1`, `cl_skip1`, `cl_hit1` and their rail-3 forms), a member's
+context `mctx`, the record width `cw_value`, and `in_basis`, which shows that the `assumes` writer
+writes the master family's input label. The `ensures` writer is handled in `OnePrimeRowBasis2`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
@@ -27,12 +26,15 @@ open HoarePrimeRecordWidth (width_app_value)
 /-! ### One band at one wire: skipped, or hit -/
 
 theorem wb_skip1 (a n x : Nat) (f : Nat → Bool) (q : Nat) (h : ¬ (a ≤ q ∧ q < a + n)) :
-    writeBits (strideWires a 1 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, ite_eq_right h]
+    writeBits (strideWires a 1 n) x f q = f q := by
+    rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, ite_eq_right h]
 theorem wb_hit1 (a n x : Nat) (f : Nat → Bool) (q : Nat) (h : a ≤ q ∧ q < a + n) :
-    writeBits (strideWires a 1 n) x f q = x.testBit (q - a) := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, ite_eq_left h]
+    writeBits (strideWires a 1 n) x f q = x.testBit (q - a) := by
+    rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, ite_eq_left h]
 theorem wb_skip3 (a n x : Nat) (f : Nat → Bool) (q : Nat)
     (h : ¬ (a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0)) :
-    writeBits (strideWires a 3 n) x f q = f q := by rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, ite_eq_right h]
+    writeBits (strideWires a 3 n) x f q = f q := by
+    rw [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, ite_eq_right h]
 theorem wb_hit3 (a n x : Nat) (f : Nat → Bool) (q : Nat)
     (h : a ≤ q ∧ q < a + 3 * n ∧ (q - a) % 3 = 0) :
     writeBits (strideWires a 3 n) x f q = x.testBit ((q - a) / 3) := by
@@ -56,7 +58,8 @@ theorem cl_hit3 (a n : Nat) (g : Nat → Bool) (q : Nat)
 label's tests, then compare the two bits -/
 macro "cl_branch " hh:term "," q:term : tactic => `(tactic| (
   simp (disch := omega) only [wb_skip1, wb_hit1, wb_skip3, wb_hit3, cl_skip1, cl_hit1, cl_skip3,
-    cl_hit3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, ite_eq_left, ite_eq_right] <;>
+    cl_hit3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow, ite_eq_left,
+    ite_eq_right] <;>
   first | rfl | (congr 1; omega) | exact ($hh $q (by omega)).symm | exact $hh $q (by omega)))
 
 theorem mod3 (n : Nat) : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
@@ -82,7 +85,7 @@ theorem pW_mval (v : String → Nat) (x : Nat × Nat × Nat) : pW (mval v x) = p
 
 section member
 variable (FL : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-  (hT : TB.At c) (N : OPNum v) (x : Nat × Nat × Nat)
+  (hT : TB.At c) (N : UnitBounds v) (x : Nat × Nat × Nat)
 include hv N
 
 /-- the width of the records from the `k`-th prime on -/
@@ -152,7 +155,7 @@ theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^
         (valN_var _ _ _ _ _ (hvv "i" (by decide))) g.i_lt.le) (by omega))
   have erb : SExpr.evalF gDefs FL cx (rbE (.var "i")) = ((rb v : Nat) : ℂ) := by
     unfold rbE rsE; valn hvv, hw
-    all_goals omega
+    omega
   have vr (s : String) (h : s ∉ ["z", "y", "a"]) :
       SExpr.evalF gDefs FL cx (.var s) = (v s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
   have lit (n : Nat) := evalF_lit_any gDefs FL cx n
@@ -204,7 +207,7 @@ theorem in_basis (hFL : 2 * v "i" + v "W1" + v "w1" + 12 ≤ FL) (hz : x.1 < 2 ^
   simp only [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18,
     w19, w20, w21, vz, vy, va, vd, vs _ _ eM', vs _ _ e3D', vs _ _ e3f2',
     vs _ _ (vr "top" (by decide)), vs _ _ ecw, vs _ _ (vr "recTop" (by decide))]
-  simp only [oneLab, List.not_mem_nil, ite_false, Nat.zero_testBit, ite_self, ↓reduceIte]
+  simp only [oneLab, List.not_mem_nil, Nat.zero_testBit, ite_self, ↓reduceIte]
   rcases Nat.lt_or_ge q (v "expBase") with h | h
   · cl_branch hhigh, q
   rcases Nat.lt_or_ge q (v "expBase" + v "m") with h | h

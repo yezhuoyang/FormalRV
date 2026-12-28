@@ -16,15 +16,13 @@ bit of the address).  `main_admitCall_of_requires` reads the clauses off the par
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.IonQ.Compilation
@@ -85,7 +83,6 @@ theorem libK : LibKP iqInlinedLit (SynthOK D ae) D ae (K Q D) :=
   libKP_of_names (all_ok Q D ae hQD)
 
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqProgram) in
-set_option maxHeartbeats 16000000 in
 /-- **The program body is admitted against the contracts**, at every parameter point whose values
 meet the clauses of the row's `requires`, with quantum width `iqQ` and data width
 `D ≥ iqR0 + iqNE`. -/
@@ -97,10 +94,10 @@ theorem main_admitted (u : String → Nat) (env : VarEnv)
   intro R hR
   rw [inlined_program] at hR
   simp only [iqProgram] at hR
-  simp [dict, fuse, MapExpr.idM, idxVar] at hR
+  simp [dict, fuse] at hR
   subst hR
   have hu : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using! hu s
+    fun s ↦ by simpa [nexpr_eval] using hu s
   obtain ⟨nb4, even, kap1, kapHalf, del1, delHalf, tau3, tauFit, d1, d2, d3, d4, dFit, hw2, gw,
     gwFit, gG2, tr1, trFit, mKap, mRho, mGw, mG, shrink, tape, w2, ww, hb1, hb2, bSq, bAff⟩ := A
   -- the four budgets, in the forms the point addition's contract states them
@@ -118,13 +115,13 @@ theorem main_admitted (u : String → Nat) (env : VarEnv)
     omega
   rw [show iqQ u = Q from hL.symm]
   clear hD
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
-  try simp only [hu]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
+  simp only [hu]
   repeat' (first
     | (refine Or.inl ⟨?_, by decide⟩)
     | apply And.intro
     | intro)
-  all_goals (try (callk <;> (try simp only [hu]) <;> (repeat' (first | apply And.intro | intro))))
+  all_goals (try (callk <;> (simp only [hu]) <;> (repeat' (first | apply And.intro | intro))))
   -- each goal with the hypotheses it needs: a budget by its own clause alone, the sizes, a wire
   -- below `Q`, a record below `D` by the data width, the layout, the first lookup's last record,
   -- a readout rotation by synthesis; then the windows' offsets
@@ -153,7 +150,6 @@ theorem main_admitted (u : String → Nat) (env : VarEnv)
        have F2 := mul_succ_le _ (u "nWin") (u "wWin") ‹_ < u "nWin"›
        first
          | (refine Nat.le_trans ?_ hR.out; omega)
-         | (refine Nat.lt_of_lt_of_le ?_ hR.out; omega)
          | omega))
 
 /-- The quantum width lies below the data width. -/

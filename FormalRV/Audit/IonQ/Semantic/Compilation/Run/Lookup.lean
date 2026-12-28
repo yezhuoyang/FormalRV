@@ -23,7 +23,6 @@ with a controlled `Z` under the record.  This module is their run by the referen
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -36,9 +35,6 @@ open FormalRV.Symbolic (tableOf)
 open FormalRV.Audit.Shared.MeasAdder (seg seg_out regVal regVal_congr)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## The release of a level's ancilla -/
 
@@ -106,7 +102,6 @@ structure LookLay (Q dim dd n1 n2 addrB ancB o1 o2 ctl cb : Nat) : Prop where
 
 /-! ## One level -/
 
-set_option maxHeartbeats 1000000 in
 /-- **One level of a lookup.**  The two halves `c1` and `c2` are lookups of one address wire
 less, under the ancilla: the half above the top address wire, then the half below. -/
 theorem lookLevel_run (gs : GadgetEnv) (d : Nat) (env : VarEnv) (c1 c2 : Circ)
@@ -347,7 +342,6 @@ theorem LookLay.half {Q dim e n1 n2 addrB ancB o1 o2 ctl cb : Nat}
   exact ⟨by omega, by omega, lq1, lq2, by omega, by omega, by omega, by omega, by omega,
     by omega, by omega, by omega, by omega, by omega, by omega, l12, by omega⟩
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqQrom2` on words**: a lookup of `e` address wires in the tables `Tx` and `Ty` from the
 entry `tOff + base` is a run of `2^e − 1` releases to the word `lookWord`. -/
 theorem qrom2_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr)
@@ -383,14 +377,14 @@ theorem qrom2_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
         (lookWord_zero (fun a ↦ tableOf ae "Tx" (tOff + base + a))
           (fun a ↦ tableOf ae "Ty" (tOff + base + a)) n n addrB o1 o2 ctl cb (relOut tape s.pos)
           s.word).symm
-      · ev
-      · ev
+      · eval_index
+      · eval_index
       · intro k
-        ev
+        eval_index
       · intro k
-        ev
+        eval_index
       · intro k
-        ev
+        eval_index
       · intro k
         simp only [GPred.eval, FormalRV.Symbolic.NExpr.eval_idx]
         simp [nexpr_eval]
@@ -434,15 +428,14 @@ theorem qrom2_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
           (cb + 2 ^ e - 1) ?_ (fun u ↦ idxVar_eval ae u _)
           (lay.half (cb + 2 ^ e - 1) (by omega) (by omega)) t' ht' hp')
         s hs hpre
-      · ev
-      · ev
-      · ev
-      · ev
-      · ev
-      · ev
-      · ev
+      · eval_index
+      · eval_index
+      · eval_index
+      · eval_index
+      · eval_index
+      · eval_index
+      · eval_index
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqQrom1` on words**: a lookup of `e` address wires in the table `T3` from the entry
 `tOff + base` is a run of `2^e − 1` releases to the word `lookWord` of one register. -/
 theorem qrom1_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr)
@@ -478,12 +471,12 @@ theorem qrom1_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
         ?_ ?_ ?_ ?_ ?_ (by omega) (by omega) lc1 s hs)) rfl
         (lookWord_zero (fun a ↦ tableOf ae "T3" (tOff + base + a)) (fun _ ↦ 0) n 0 addrB o1 0
           ctl cb (relOut tape s.pos) s.word).symm
-      · ev
-      · ev
+      · eval_index
+      · eval_index
       · intro k
-        ev
+        eval_index
       · intro k
-        ev
+        eval_index
       · intro k
         simp only [GPred.eval, FormalRV.Symbolic.NExpr.eval_idx]
         simp [nexpr_eval]
@@ -517,13 +510,13 @@ theorem qrom1_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
           (fun u ↦ idxVar_eval ae u _) (lay.half (cb + 2 ^ e - 1) (by omega) (by omega)) t' ht'
           hp')
         s hs hpre
-      · ev
-      · ev
-      · ev
-      · ev
-      · ev
-      · ev
-      · ev
+      · eval_index
+      · eval_index
+      · eval_index
+      · eval_index
+      · eval_index
+      · eval_index
+      · eval_index
 
 /-! ## The lookups as parts -/
 
@@ -548,7 +541,6 @@ theorem lookX_offRec {tx ty : Nat → Nat} {d n1 n2 addrB o1 o2 ctl cb0 rw : Nat
   unfold lookX xorWord
   rw [ec, ea, h u hu]
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqQrom2` is the part `lookPart`** from its record wire, on registers below the records
 and apart from the carries. -/
 theorem qrom2_runs (Q e dd : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
@@ -589,7 +581,6 @@ theorem qrom2_runs (Q e dd : Nat) (env : VarEnv) (W : Nat → Nat) (args : List 
     unfold lookX
     rw [seg_out (by omega), regVal_congr (g' := t.word) fun i hi' ↦ seg_out (by omega)]
 
-set_option maxHeartbeats 1000000 in
 /-- **`iqQrom1` is the part `lookPart`** of one table from its record wire. -/
 theorem qrom1_runs (Q e dd : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExpr) (x : GExpr)
     (n addrB ancB o1 ctl base tOff cb cB cw cb0 rw : Nat)

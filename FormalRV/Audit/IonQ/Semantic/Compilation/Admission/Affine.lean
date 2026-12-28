@@ -10,15 +10,11 @@ of the lookups' cleared records, and its records within `bAff` (`Contracts.lenAf
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.IonQ.Compilation
@@ -37,7 +33,7 @@ set_option maxHeartbeats 16000000 in
 theorem ok_affineAdd : GadgetOK Q D ae "iqAffineAdd" := by
   gadget_start
   have hp := Nat.one_le_two_pow (n := u "wWin")
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   admit_all
   -- what is left: the lookups' last record (`e ≤ D + 1`), the records a parity reads, the body
   -- of a parity (a `CZ` on two wires, off the records it reads), and the phase lookup's step `k`

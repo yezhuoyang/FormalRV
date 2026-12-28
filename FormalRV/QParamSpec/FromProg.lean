@@ -6,11 +6,15 @@ import FormalRV.Core.Symbolic.ToExpr
 /-!
 # Commands that define Lean constants as the parse of `.prog` files
 
-This module defines the commands `prog_def`, `prog_env` and `spec_def` (`elabProgDef`, `elabProgEnv`,
-`elabSpecDef`). Each reads a `.prog` file at elaboration time, parses and checks it with
-`Exercise.Parser.parseChecked`, so that a declaration error fails the build, reflects the result back
-into a Lean term (`circToExpr`, `gadgetDefToExpr`, `spropToExpr`) and declares the constant to be that
-term. The constant is the parse of the file, so there is no second copy to drift.
+This module defines the commands `prog_def`, `prog_env` and `spec_def` (`elabProgDef`,
+`elabProgEnv`, `elabSpecDef`). Each reads a `.prog` file at elaboration time, parses and checks it
+with `Exercise.Parser.parseChecked`, so that a declaration error fails the build, reflects the
+result back into a Lean term (`circToExpr`, `gadgetDefToExpr`, `spropToExpr`) and declares the
+constant to be that term. The constant is the parse of the file, so there is no second copy to
+drift.
+
+The term `gadget_body% G "g" [a₁, …, aₙ]` is the parsed body of the gadget `g` of such an
+environment `G` at the arguments `aᵢ`, so a proof can name the body without printing it.
 -/
 
 namespace FormalRV.QParamSpec.FromProg
@@ -74,8 +78,8 @@ instance : ToExpr Circ where
 
 /-- A gadget definition, reflected.  `doc` is reflected as `""`: the surface syntax carries no
     docstring, so a `.qprog` can never supply one and inventing it here would be a fiction.  That
-    is why the agreement theorems in `FormalRV/QParamSpec/ProgramsQ.lean` compare `name`/`params`/`body` and
-    not the whole structure. -/
+    is why the agreement theorems in `FormalRV/QParamSpec/ProgramsQ.lean` compare
+    `name`/`params`/`body` and not the whole structure. -/
 private def gadgetDefToExpr (d : GadgetDef) : Expr :=
   mkApp4 (mkConst ``GadgetDef.mk) (toExpr d.name) (toExpr d.params) (toExpr d.body) (toExpr "")
 
@@ -120,7 +124,8 @@ instance : ToExpr SProp where
 /-! ## §2. The commands -/
 
 open Lean.Elab.Command in
-/-- `prog_def name from "FormalRV/Examples/DJ/DJLegacy.prog"` — declare `name : Circ` as the parse of that file.
+/-- `prog_def name from "FormalRV/Examples/DJ/DJLegacy.prog"` — declare `name : Circ` as the parse
+of that file.
 
     A parse error, a failed declaration check, or a missing file, is an elaboration error. -/
 syntax (name := progDef) "prog_def " ident " from " str : command
@@ -150,8 +155,8 @@ def elabProgDef : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-- `prog_env name from "FormalRV/Examples/DJ/DJLegacy.prog"` — declare `name : GadgetEnv` as the gadget blocks of
-    that file.
+/-- `prog_env name from "FormalRV/Examples/DJ/DJLegacy.prog"` — declare `name : GadgetEnv` as the
+    gadget blocks of that file.
 
     Why this exists.  `prog_def` takes only the `program:` section and discards the file's
     `gadget` blocks, so on its own it leaves the gadget definitions sourced from Lean.  That gap is
@@ -186,8 +191,8 @@ def elabProgEnv : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-/-- `spec_def dj_requires from "FormalRV/Examples/DJ/DJLegacy.prog" for "program"` — declare `dj_requires : SProp`
-    as the parse of that file's `spec program:` block's `requires` line.
+/-- `spec_def dj_requires from "FormalRV/Examples/DJ/DJLegacy.prog" for "program"` — declare
+    `dj_requires : SProp` as the parse of that file's `spec program:` block's `requires` line.
 
     Exactly the same mechanism as `prog_def`, on the same file, through the same
     `parseChecked` — so a spec and the circuit it is about cannot come from two different texts.
@@ -231,6 +236,70 @@ def elabSpecDef : CommandElab := fun stx => do
                   value       := val
                   hints       := .abbrev
                   safety      := .safe })
+  | _ => throwUnsupportedSyntax
+
+/-! ## §3. The body of a gadget as a term -/
+
+/-- The string of a string literal. -/
+private def strLit? : Expr → Option String
+  | .lit (.strVal s) => some s
+  | _ => none
+
+/-- `Circ.substE` on the reflected term, with Lean terms for the parameters: put `σ s` for every
+variable `s`, except where a loop binds `s` again. The identity placement is written
+`MapExpr.idM`. -/
+private partial def instantiateParams (σ : List (String × Expr)) (e : Expr) : Expr :=
+  match e.getAppFn, e.getAppArgs with
+  | .const ``FormalRV.Symbolic.NExpr.var _, #[s] =>
+      ((strLit? s).bind fun s ↦ σ.lookup s).getD e
+  | .const ``MapExpr.gen _, _ =>
+      if e == toExpr MapExpr.idM then mkConst ``MapExpr.idM else descend σ e
+  -- The arguments after the bounds are in the scope of the loop variable.
+  | .const ``Circ.forRange _, #[v, _, _, _] | .const ``Circ.forRangeH _, #[v, _, _, _] =>
+      loop v 3 e
+  | .const ``Circ.forRangeDown _, #[v, _, _] | .const ``Circ.cifPar _, #[v, _, _, _, _] =>
+      loop v 2 e
+  | _, _ => descend σ e
+where
+  descend (σ : List (String × Expr)) (e : Expr) : Expr :=
+    mkAppN e.getAppFn (e.getAppArgs.map (instantiateParams σ))
+  loop (v : Expr) (scope : Nat) (e : Expr) : Expr :=
+    let inner := σ.filter fun p ↦ some p.1 != strLit? v
+    mkAppN e.getAppFn (e.getAppArgs.mapIdx fun k a ↦
+      instantiateParams (if k < scope then σ else inner) a)
+
+/-- The definition of the gadget `g` in the reflected environment `env`. -/
+private partial def findGadget? (g : String) (env : Expr) : Option (List String × Expr) :=
+  match env.getAppFn, env.getAppArgs with
+  | .const ``List.cons _, #[_, d, rest] =>
+      match d.getAppArgs with
+      | #[name, params, body, _] =>
+          if strLit? name == some g then some (strings params, body) else findGadget? g rest
+      | _ => none
+  | _, _ => none
+where
+  strings (l : Expr) : List String := match l.getAppArgs with
+    | #[_, s, rest] => (strLit? s).toList ++ strings rest
+    | _ => []
+
+/-- `gadget_body% G "g" [a₁, …, aₙ]` is the parsed body of the gadget `g(p₁, …, pₙ)` of `G`, a
+constant that `prog_env` declares, with `aᵢ` in place of `pᵢ`. It is a term selected from the value
+of `G`; that it is the body is a statement to prove, by `rfl`. -/
+syntax (name := gadgetBody) "gadget_body% " ident str " [" term,* "]" : term
+
+open Lean.Elab.Term in
+@[term_elab gadgetBody]
+def elabGadgetBody : TermElab := fun stx _ => do
+  match stx with
+  | `(gadget_body% $G:ident $g:str [$args,*]) => do
+      let some value := (← getConstInfo (← realizeGlobalConstNoOverloadWithInfo G)).value?
+        | throwErrorAt G "gadget_body%: `{G}` has no value"
+      let some (params, body) := findGadget? g.getString value
+        | throwErrorAt g "gadget_body%: `{G}` has no gadget {g}"
+      unless params.length == args.getElems.size do
+        throwError "gadget_body%: {g} has the parameters {params}"
+      let args ← args.getElems.mapM (elabTermEnsuringType · (mkConst ``GExpr))
+      return instantiateParams (params.zip args.toList) body
   | _ => throwUnsupportedSyntax
 
 end FormalRV.QParamSpec.FromProg

@@ -10,15 +10,11 @@ run of gates on computed wires; the call sites are the constant writers and the 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.IonQ.Compilation
@@ -45,7 +41,7 @@ include hQD in
 set_option maxHeartbeats 2000000 in
 theorem ok_modAddAt : GadgetOK Q D ae "iqModAddAt" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
 
 include hQD in
@@ -59,21 +55,21 @@ include hQD in
 set_option maxHeartbeats 2000000 in
 theorem ok_modSubAt : GadgetOK Q D ae "iqModSubAt" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
 
 include hQD in
 set_option maxHeartbeats 2000000 in
 theorem ok_andLadderReleaseAt : GadgetOK Q D ae "iqAndLadderReleaseAt" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   admit_all
 
 include hQD in
 set_option maxHeartbeats 2000000 in
 theorem ok_modNegAt : GadgetOK Q D ae "iqModNegAt" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
 
 include hQD in
@@ -87,14 +83,14 @@ include hQD in
 set_option maxHeartbeats 2000000 in
 theorem ok_localSub : GadgetOK Q D ae "iqLocalSub" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
 
 include hQD in
 set_option maxHeartbeats 2000000 in
 theorem ok_wrapSub : GadgetOK Q D ae "iqWrapSub" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
 
 #verify_clean ok_localAdd

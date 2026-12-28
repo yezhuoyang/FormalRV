@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.Layout.LayoutSoundFusedM
+import FormalRV.Compile.Passes.Layout.LayoutSoundM
 import FormalRV.Compile.Passes.Fuse.FusionL
 import FormalRV.Compile.Passes.Fuse.FuseFan
 import FormalRV.Compile.Passes.Locality
@@ -134,7 +134,8 @@ theorem runBody_fanFrames (M : Model d) (call : CallAlgebra d) (env : Env) (v g 
     (hprod : M.logical (env.target ts) =
       some (((List.range (env.eval hi - env.eval lo)).map Q).prod)) :
     runBody M call env (.forRange v lo hi (.forRange g (.lit 0) mask
-        (.seq (.stmt (.condFrame [.bits .cRec b₁ 0] t)) (.stmt (.condFrame [.bits .cRec b₂ 0] t))))) =
+        (.seq (.stmt (.condFrame [.bits .cRec b₁ 0] t))
+        (.stmt (.condFrame [.bits .cRec b₂ 0] t))))) =
       runBody M call env (.seq (.stmt (.condFrame [.bits .cRec b₁ 0] ts))
         (.stmt (.condFrame [.bits .cRec b₂ 0] ts))) := by
   funext s
@@ -236,7 +237,8 @@ theorem stmt_extract_over (M : Model d) (env : Env) (target all : LTarget) (name
     ImplementsOn (fun c ↦ c.seam = .merged name (env.target target) h)
       (stmt M env (.extract rounds (some (extractionSite all name syndrome parent))))
       (Kernel.schedule (extractSchedule ((parentBlocks (env.target all)).flatMap M.checks)
-        (env.synAt syndrome.lo) (R * ((parentBlocks (env.target all)).flatMap M.checks).length))) := by
+        (env.synAt syndrome.lo) (R *
+        ((parentBlocks (env.target all)).flatMap M.checks).length))) := by
   intro s hs
   have hs' : s.seam = .merged name (env.target target) h := hs
   have hm := implements_measureSeq (extractSchedule ((parentBlocks (env.target all)).flatMap
@@ -256,7 +258,8 @@ noncomputable def blockKernelOver (M : Model d) (env : Env) (target all : LTarge
   ((((Kernel.relabel id).andThen (Layout.Kernel.prep h)).andThen (Kernel.relabel id)).andThen
     (((((Layout.Kernel.merge m.mname (env.target target) h
         (mergeSchedule P (env.recAt m.mout.lo) R)).andThen
-      (Kernel.schedule (extractSchedule checks (env.synAt syndrome.lo) (R * checks.length)))).andThen
+      (Kernel.schedule (extractSchedule checks (env.synAt syndrome.lo)
+        (R * checks.length)))).andThen
       (Kernel.relabel id)).andThen (Kernel.relabel id)).andThen Kernel.split))
 
 theorem blockKernelOver_additive (M : Model d) (env : Env) (target all : LTarget)
@@ -292,7 +295,8 @@ theorem block_implements_over (M : Model d) (env : Env) (call : CallAlgebra d)
   have hpre : ImplementsOn (fun c ↦ c.seam = .idle)
       (runBody M call env (.seq (.seq (.stmt (.alloc .phys m.manc)) (.stmt (.prepPlus m.manc)))
         (.stmt (.alloc .phys m.mcheckAnc))))
-      (((Kernel.relabel (d := d) id).andThen (Layout.Kernel.prep h)).andThen (Kernel.relabel id)) := by
+      (((Kernel.relabel (d := d) id).andThen (Layout.Kernel.prep h)).andThen
+        (Kernel.relabel id)) := by
     refine implementsOn_seq M env call (Q := fun c ↦ c.seam = .prepared h) ?_
       (implementsOn_stmt_pure M env call _ (stmt_alloc M env _ _) _) ?_
     · refine implementsOn_seq M env call (Q := fun c ↦ c.seam = .idle)
@@ -319,13 +323,14 @@ theorem block_implements_over (M : Model d) (env : Env) (call : CallAlgebra d)
     simp only [Layout.Kernel.merge, Kernel.apply, Kernel.andThen, Kernel.relabel, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.map_map, Function.comp_def, id]
     rfl
-  have hmergeC : Carries (Layout.Kernel.merge m.mname tgt h (mergeSchedule P (env.recAt m.mout.lo) R))
-      (fun c ↦ c.seam = .prepared h) merged := by
+  have hmergeC : Carries (Layout.Kernel.merge m.mname tgt h
+    (mergeSchedule P (env.recAt m.mout.lo) R)) (fun c ↦ c.seam = .prepared h) merged := by
     refine carries_andThen (Q := merged) ?_ (schedule_carries_seam _ _ (mergeSchedule_seam P _ R))
     intro c _ p hp
     simp only [Kernel.relabel, List.mem_singleton] at hp
     subst hp; rfl
-  have hext := stmt_extract_over M env target all m.mname rounds syndrome parent h R hrounds hsub hsyn
+  have hext := stmt_extract_over M env target all m.mname rounds syndrome parent h R hrounds
+    hsub hsyn
   have hextC := schedule_carries_seam (d := d) (.merged m.mname tgt h) _
     (extractSchedule_seam ((parentBlocks (env.target all)).flatMap M.checks) (env.synAt syndrome.lo)
       (R * ((parentBlocks (env.target all)).flatMap M.checks).length))
@@ -360,7 +365,7 @@ theorem block_implements_over (M : Model d) (env : Env) (call : CallAlgebra d)
         (carries_relabel_id _)) (carries_relabel_id _)
   constructor
   · have hall := implementsOn_seq M env call (hpre) hinner hpreC
-    simpa only [surgeryBlockOver, blockKernelOver] using! hall
+    simpa only [surgeryBlockOver, blockKernelOver] using hall
   · simp only [blockKernelOver]
     exact carries_andThen hpreC (carries_andThen (carries_andThen (carries_andThen
       (carries_andThen hmergeC hextC) (carries_relabel_id _)) (carries_relabel_id _)) hsplitC)
@@ -383,7 +388,8 @@ theorem blockKernelOver_mix (M : Model d) (env : Env) (hM : M.Laws)
   let c1 : Config := ⟨r, y, .merged m.mname (env.target target) (env.physAt m.manc.lo), z⟩
   have hdisc : discardAncilla (ρ ⊗ₖ zeroState) = ρ := by
     rw [discardAncilla_tensor, zeroState_trace, one_smul]
-  have hpre : (((Kernel.relabel (d := d) id).andThen (Layout.Kernel.prep (env.physAt m.manc.lo))).andThen
+  have hpre : (((Kernel.relabel (d := d) id).andThen
+    (Layout.Kernel.prep (env.physAt m.manc.lo))).andThen
       (Kernel.relabel id)).apply ⟨ρ ⊗ₖ zeroState, r, y, .idle, z⟩ =
       [⟨ρ ⊗ₖ plusState, r, y, .prepared (env.physAt m.manc.lo), z⟩] := by
     simp only [Kernel.apply_andThen]
@@ -392,7 +398,8 @@ theorem blockKernelOver_mix (M : Model d) (env : Env) (hM : M.Laws)
   have hmerge : (Layout.Kernel.merge m.mname (env.target target) (env.physAt m.manc.lo)
       (mergeSchedule P (env.recAt m.mout.lo) R)).apply
         ⟨ρ ⊗ₖ plusState, r, y, .prepared (env.physAt m.manc.lo), z⟩ =
-      (Kernel.schedule (mergeSchedule P (env.recAt m.mout.lo) R)).apply (c1.with (ρ ⊗ₖ plusState)) := by
+      (Kernel.schedule (mergeSchedule P (env.recAt m.mout.lo) R)).apply
+        (c1.with (ρ ⊗ₖ plusState)) := by
     simp only [Layout.Kernel.merge, Kernel.apply_andThen]
     simp only [Kernel.apply, Kernel.relabel, List.map_cons, List.map_nil, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, id]
@@ -451,7 +458,8 @@ theorem fanSurgery_implements (M : Model d) (env : Env) (call : CallAlgebra d)
   have hpre : ImplementsOn (fun c ↦ c.seam = .idle)
       (runBody M call env (.seq (.seq (.stmt (.alloc .phys m.manc)) (.stmt (.prepPlus m.manc)))
         (.stmt (.alloc .phys m.mcheckAnc))))
-      (((Kernel.relabel (d := d) id).andThen (Layout.Kernel.prep h)).andThen (Kernel.relabel id)) := by
+      (((Kernel.relabel (d := d) id).andThen (Layout.Kernel.prep h)).andThen
+        (Kernel.relabel id)) := by
     refine implementsOn_seq M env call (Q := fun c ↦ c.seam = .prepared h) ?_
       (implementsOn_stmt_pure M env call _ (stmt_alloc M env _ _) _) ?_
     · refine implementsOn_seq M env call (Q := fun c ↦ c.seam = .idle)
@@ -482,8 +490,8 @@ theorem fanSurgery_implements (M : Model d) (env : Env) (call : CallAlgebra d)
     simp only [Layout.Kernel.merge, Kernel.apply, Kernel.andThen, Kernel.relabel, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.map_map, Function.comp_def, id]
     rfl
-  have hmergeC : Carries (Layout.Kernel.merge m.mname tgt h (mergeSchedule P (env.recAt m.mout.lo) R))
-      (fun c ↦ c.seam = .prepared h) merged := by
+  have hmergeC : Carries (Layout.Kernel.merge m.mname tgt h
+    (mergeSchedule P (env.recAt m.mout.lo) R)) (fun c ↦ c.seam = .prepared h) merged := by
     refine carries_andThen (Q := merged) ?_ (schedule_carries_seam _ _ (mergeSchedule_seam P _ R))
     intro c _ p hp
     simp only [Kernel.relabel, List.mem_singleton] at hp
@@ -492,7 +500,8 @@ theorem fanSurgery_implements (M : Model d) (env : Env) (call : CallAlgebra d)
       (runBody M call env (.stmt (.extract rounds (some { extractionSite fixed m.mname syndrome
         parent with efan := m.fan }))))
       (Kernel.schedule (extractSchedule ((parentBlocks (env.target all)).flatMap M.checks)
-        (env.synAt syndrome.lo) (R * ((parentBlocks (env.target all)).flatMap M.checks).length))) := by
+        (env.synAt syndrome.lo) (R *
+        ((parentBlocks (env.target all)).flatMap M.checks).length))) := by
     intro s hs
     have hs' : s.seam = .merged m.mname tgt h := hs
     have hm := implements_measureSeq (extractSchedule ((parentBlocks (env.target all)).flatMap
@@ -542,7 +551,7 @@ theorem fanSurgery_implements (M : Model d) (env : Env) (call : CallAlgebra d)
     · exact carries_andThen (carries_andThen (carries_andThen hmergeC hextC)
         (carries_relabel_id _)) (carries_relabel_id _)
   have hall := implementsOn_seq M env call hpre hinner hpreC
-  simpa only [fanSurgery, blockKernelOver] using! hall
+  simpa only [fanSurgery, blockKernelOver] using hall
 
 
 /-! ## The printed fan block and the template it is linked to
@@ -554,7 +563,8 @@ loop is the two product frames (`QecSemantics.runBody_fanFrames`), the blocks ha
 successful runs, so every simulation of one is a simulation of the other (`simKR_of_sameOk`). -/
 
 theorem runBody_seq_fun (M : Model d) (call : CallAlgebra d) (env : Env) (a b : Prog) :
-    runBody M call env (.seq a b) = fun s ↦ follow (runBody M call env a s) (runBody M call env b) :=
+    runBody M call env (.seq a b) = fun s ↦
+    follow (runBody M call env a s) (runBody M call env b) :=
   rfl
 
 /-- **The link, generically**: the printed shape and the template's shape have the same successful
@@ -565,7 +575,8 @@ theorem runBody_fan_sameOk (M : Model d) (call : CallAlgebra d) (env : Env)
     (hloop : runBody M call env LOOP = runBody M call env (.seq F₁ F₃)) :
     Conv.SameOk
       (runBody M call env (.seq (.seq (.seq A (.seq S₁ S₂')) RO) (.seq (.stmt cfc) LOOP)))
-      (runBody M call env (.seq (.seq (.seq A (.seq S₁ S₂)) RO) (.seq (.seq (.stmt cfc) F₁) F₃))) := by
+      (runBody M call env (.seq (.seq (.seq A (.seq S₁ S₂)) RO)
+      (.seq (.seq (.stmt cfc) F₁) F₃))) := by
   have hpre : runBody M call env (.seq (.seq A (.seq S₁ S₂')) RO) =
       runBody M call env (.seq (.seq A (.seq S₁ S₂)) RO) := by
     simp only [runBody_seq_fun, hS₂]
@@ -623,7 +634,8 @@ theorem fanBlockM_sameOk (M : Model d) (call : CallAlgebra d) (env : Env) (π₁
           ts)))) :
     Conv.SameOk (runBody M call env (fanBlockM π₁ π₂ c fan gname cur blk width₁ reserve₁ width₂
         reserve₂ w))
-      (runBody M call env (fusedBlockFanM π₁ π₂ c ts all cur blk width₁ reserve₁ width₂ reserve₂ w)) :=
+      (runBody M call env (fusedBlockFanM π₁ π₂ c ts all cur blk width₁ reserve₁ width₂
+        reserve₂ w)) :=
   runBody_fan_sameOk M call env _ _ _ _ _ _ _ _ _ hS₂ hloop
 
 end FormalRV.Compile.Passes.FanOut

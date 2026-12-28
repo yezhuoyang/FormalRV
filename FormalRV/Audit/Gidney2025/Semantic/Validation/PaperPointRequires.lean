@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointTableLaws
+import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointTables
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessConjuncts
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopCompatibility
@@ -12,39 +12,38 @@ import FormalRV.Shor.Witness.RSA2048Residue.Distinct
 /-!
 # The parsed top `requires` holds at the RSA-2048 paper point
 
-This module proves `paper_point_satisfies_parsed_requires`: at the RSA-2048 paper point of the generalized
-`Gidney2025.prog` every one of the 65 conjuncts of the parsed top `requires` of `spec gidney2025` holds, so
-the top row's `requires` is satisfiable at the paper's instance: `N = RSA2048.N` (2048 bits),
-`baseG = g = 5`, `baseH = 5^(-ehD) mod N` (`g^ehD * baseH ≡ 1`), `ehLogD = ehD` (Ekerå's offset reduction at
-`ehM = 1023`), `m = 1280 = mx + my` with `mx = 1152`, `my = 128`, the residue system of `P = 20980` primes
-below `2^21`, `trunc = N // 2^2015 = 4753864465` and `maskBits = 28`
-(`Resource/Inputs/Instance/rsa2048.inputs`). `PaperPointTables.tables_at` shows that the point's context carries
-the certified instance tables.
+This module proves `paper_point_satisfies_parsed_requires`: at the RSA-2048 paper point of the
+generalized `Gidney2025.prog` every one of the 65 conjuncts of the parsed top `requires` of
+`spec gidney2025` holds, so the top row's `requires` is satisfiable at the paper's instance:
+`N = RSA2048.N` (2048 bits), `baseG = g = 5`, `baseH = 5^(-ehD) mod N` (`g^ehD * baseH ≡ 1`),
+`ehLogD = ehD` (Ekerå's offset reduction at `ehM = 1023`), `m = 1280 = mx + my` with `mx = 1152`,
+`my = 128`, the residue system of `P = 20980` primes below `2^21`,
+`trunc = N // 2^2015 = 4753864465` and `maskBits = 28` (`Resource/Inputs/Instance/rsa2048.inputs`).
+`PaperPointTables.tables_at` shows that the point's context carries the certified instance tables.
 
 ## The arrays and how each clause is discharged
 
 The arrays are the kernel-checked certificates of `FormalRV.Shor.Witness.RSA2048Residue`:
-`Pmod[i] = primes[i]`, `Pm1[i] = primes[i] - 1`, `Gpr[i] = gens[i]` (Lucas certificates), `DLW[n] = dwT n`
-(the window discrete logarithms, `Classical.choose` of the existence theorem), and `Tanf`/`Tbar` the
-constructed lookup tables of `PaperPointTables` (their laws: `PaperPointTableLaws`). Every clause quantified
-over `i < P` is discharged by a certificate theorem at the bound index (`primes_bounds`, `gens_fermat`,
-`dwT_law`) together with the general lemmas (`dlogAfter_app_value`, `current_sum_lt`, `gPyLoop2_value`,
-`source_compatibility`); no index range is enumerated. The two conditions on the residue-system modulus are
-the certificate theorems `prod_bound` (`N^214 ≤ ∏ primes`) and `deviation_bound`
-(`2^33 * |∏ primes bmod N| < N`), read at `resProd(P)` through `resProdN_eq_list_prod`; the relation of the
-two bases is `baseH_rel`. The kernel evaluates `N / 2^2015 = 4753864465` and the two instance literals `N`,
-`ehD` once. The last conjunct, `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (finding S12: the
-primes are a residue system), is the reconstruction law `CrtUnits TR 20980`
-(`PaperPointAccumulator.paper_point_crtUnits`: the 20980 certified primes are distinct), read at the parsed
-clause through `HoareResidueReconstruction.holds_crtClause_iff`.
+`Pmod[i] = primes[i]`, `Pm1[i] = primes[i] - 1`, `Gpr[i] = gens[i]` (Lucas certificates),
+`DLW[n] = dwT n` (the window discrete logarithms, `Classical.choose` of the existence theorem), and
+`Tanf`/`Tbar` the constructed lookup tables of `PaperPointTables`. Every clause quantified
+over `i < P` is discharged by a certificate theorem at the bound index (`primes_bounds`,
+`gens_fermat`, `dwT_law`) together with the general lemmas (`dlogAfter_app_value`, `current_sum_lt`,
+`gPyLoop2_value`, `source_compatibility`); no index range is enumerated. The two conditions on the
+residue-system modulus are the certificate theorems `prod_bound` (`N^214 ≤ ∏ primes`) and
+`deviation_bound` (`2^33 * |∏ primes bmod N| < N`), read at `resProd(P)` through
+`resProdN_eq_list_prod`; the relation of the two bases is `baseH_rel`. The kernel evaluates
+`N / 2^2015 = 4753864465` and the two instance literals `N`, `ehD` once. The last conjunct,
+`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (finding S12: the primes are a residue
+system), is the reconstruction law `CrtUnits TR 20980`
+(`PaperPointAccumulator.paper_point_crtUnits`: the 20980 certified primes are distinct), read at the
+parsed clause through `HoareResidueReconstruction.holds_crtClause_iff`.
 
 The statement is at every fuel `F + 43000`: `dlogAfter(P+1, y)` unfolds `P + 1 = 20981` times.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Gidney2025.PaperPointAccumulator
@@ -167,8 +166,8 @@ theorem point_entry_range (F i j a : Nat)
   have hw1 : ((pctx.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "w1" =
       ((6 : Nat) : ℂ) := rfl
   rw [valN_toN (valN_pow _ _ _ _ _ 2 6 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
-  exact ⟨by simpa only [evalF_var_any, pv_P, toN_natCast] using! hi,
-    by simpa only [evalF_var_any, hW1, toN_natCast] using! hj, by simpa using! ha⟩
+  exact ⟨by simpa only [evalF_var_any, pv_P, toN_natCast] using hi,
+    by simpa only [evalF_var_any, hW1, toN_natCast] using hj, by simpa using ha⟩
 
 /-! ## §3 `Mtrunc(modN, shT)` at the point -/
 
@@ -275,7 +274,7 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
   case primeArrays =>
     intro i hi
     have hi' : i < 20980 := by
-      simpa only [evalF_var_any, pv_P, toN_natCast] using! hi
+      simpa only [evalF_var_any, pv_P, toN_natCast] using hi
     obtain ⟨h2, hlt, hle⟩ := pr_bounds i hi'
     have hp1 : 1 < TR.pr i := pr_one_lt hi'
     set c := pctx.withVar "i" (i : ℂ) with hc
@@ -384,7 +383,7 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
       exact h
   case dlogB =>
     intro i hi y _
-    have hi' : i < 20980 := by simpa only [evalF_var_any, pv_P, toN_natCast] using! hi
+    have hi' : i < 20980 := by simpa only [evalF_var_any, pv_P, toN_natCast] using hi
     set c := (pctx.withVar "i" (i : ℂ)).withVar "y" (y : ℂ) with hc
     have lv (s : String) (h1 : s ≠ "i") (h2 : s ≠ "y") : c.lookupVar s = pctx.lookupVar s :=
       (lv_withVar_ne _ s "y" _ h2).trans (lv_withVar_ne pctx s "i" _ h1)
@@ -408,7 +407,7 @@ theorem paper_point_satisfies_parsed_requires (F : Nat) :
       (evalF_add_nat _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _)) (vy _)
     have hbound := HoareDlogBounds.current_sum_lt TR 214 6 y 20980 214 i 32 21
       (by norm_num) (pr_one_lt hi')
-      (fun k hk a ha => (dw_law i k a hi' hk (by simpa using! ha)).1)
+      (fun k hk a ha => (dw_law i k a hi' hk (by simpa using ha)).1)
     have hpi : SExpr.evalF gDefs (G + 2 * (i + 1) + 214 + 6 + 10) c
         (.app "pAt" [.var "i"]) = ((TR.pr i : Nat) : ℂ) := by
       rw [show G + 2 * (i + 1) + 214 + 6 + 10 = (G + 2 * i + 230) + 2 by omega]

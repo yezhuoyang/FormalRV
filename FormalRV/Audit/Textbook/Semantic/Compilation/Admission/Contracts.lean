@@ -1,4 +1,4 @@
-import FormalRV.Descent.Passes.Admit.AdmitContractIntro
+import FormalRV.Descent.Passes.Admit.AdmitTactics
 import FormalRV.Audit.Textbook.Semantic.Compilation.Admission.Library
 
 /-!
@@ -25,9 +25,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Vanilla.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
-
-/-- The value a name has in an environment. -/
-scoped notation "val" => FormalRV.Symbolic.ScalarEnv.get
+open FormalRV.Descent.Passes.Admission
 
 variable (Q D : Nat)
 
@@ -136,55 +134,7 @@ variable (ae : ArrEnv)
 /-- **A gadget of the control-eliminated unit meets its contract.** -/
 abbrev GadgetOK (g : String) : Prop := GadgetKP vaLib (SynthOK D ae) D ae (K Q D) g
 
-/-! ## Proof tactics -/
-
-set_option hygiene false in
-/-- Unfold a gadget: find it, compute its IR, and read its precondition. -/
-scoped macro "gadget_intro" : tactic => `(tactic| (
-  intro d hd R hR env off hpre
-  simp only [vaLib, GadgetEnv.find, List.find?] at hd
-  simp at hd
-  subst hd
-  simp [dict, fuse, MapExpr.idM, idxVar] at hR
-  subst hR
-  simp only [K, FormalRV.Symbolic.ScalarEnv.get_varEnv, Out, Block, Flag, preCell, preSwap,
-      preSwapC, preRegSwap, preMCP] at hpre ⊢))
-
-set_option hygiene false in
-/-- The value of a name in the gadget's environment `env`, as `simp` leaves it. -/
-scoped macro "lk " s:str : term =>
-  `((Option.map (fun x => x.2) (List.find? (fun p => p.1 == $s) env)).getD 0)
-
-set_option hygiene false in
-/-- An identity-placed call site by the callee's contract, the callee's formals computed by
-evaluation; the precondition and the rank are left, unfolded. -/
-scoped macro "callk" : tactic => `(tactic| (
-  refine callKP_id _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_ <;>
-    simp only [K, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
-      List.cons_append, List.nil_append, List.find?, nexpr_eval, Out, Block, Flag, preCell,
-      preSwap, preSwapC, preRegSwap, preMCP] <;>
-    simp))
-
-set_option hygiene false in
-/-- A shifted call site by the callee's contract. -/
-scoped macro "callk_shift" : tactic => `(tactic| (
-  refine callKP_shift _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_ <;>
-    simp only [K, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
-      List.cons_append, List.nil_append, List.find?, nexpr_eval, Out, Block, Flag, preCell,
-      preSwap, preSwapC, preRegSwap, preMCP] <;>
-    simp))
-
-/-- Split the obligations: conjunctions, binders, a `decide p = true` by `p`, leaf runs by the run
-and backend checks, and arithmetic by `omega`.  Call sites are left open. -/
-scoped macro "obl" : tactic => `(tactic| (
-  repeat' (first
-    | (refine Or.inl ⟨?_, by decide⟩)
-    | apply And.intro
-    | apply decide_eq_true
-    | intro)
-  all_goals (try omega)))
-
-/-- `obl`, then every remaining call site by its callee's contract. -/
-scoped macro "auto_adm" : tactic => `(tactic| (obl; all_goals (try (callk; all_goals obl))))
+attribute [admission] Out Block Flag preCell preSwap preSwapC preRegSwap preMCP K
+attribute [admission_library] vaLib
 
 end FormalRV.Audit.Vanilla.Compilation.Admission

@@ -23,12 +23,11 @@ of wires and records, and no contract mentions either bound.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.Gidney2025.Compilation.Admission
 open FormalRV.Audit.AliceBob.Semantic (abGadgets)
 open FormalRV.Audit.AliceBob.Semantic.Top (abProgC abtrow)
@@ -42,7 +41,6 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 
-set_option maxHeartbeats 8000000 in
 /-- **The loop-fit facts, from the `requires` of `alicebob`**: each is a clause this row shares
 with Gidney2025's. -/
 theorem ab_top_numX (FL : Nat) (c : Ctx) (u : String → Nat) (hu : ∀ s, c.lookupVar s = (u s : ℂ))
@@ -75,7 +73,6 @@ end requires
 variable (D : Nat) (ae : ArrEnv)
 
 open FormalRV.Audit.Gidney2025 in
-set_option maxHeartbeats 4000000 in
 /-- **The program body is admitted against the contracts**, at every parameter point meeting
 the row's layout (`TopNum`, `TopNumX`), with quantum width `top` and data width `D ≥ recTop`. -/
 theorem ab_main_admitted (u : String → Nat) (env : VarEnv)
@@ -85,7 +82,7 @@ theorem ab_main_admitted (u : String → Nat) (env : VarEnv)
       AdmitL (CallKP abGadgets ae (ABK (u "top") D) 12) (SynthOK D ae) D ae env 0 R := by
   intro R hR
   have e : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using! hv s
+    fun s ↦ by simpa [nexpr_eval] using hv s
   obtain ⟨cl2, clD, mW, W3a2, mb0, mbf, mxy, mx1, my1, g2, w1, w3, f1, P0, gb, gD, topDim,
     expDlog, dlogAcc, accRes, resHelp, helpAddr, addrPP, ppTop, cbv, recs, recTop, recDim,
     dlogDim, accDim⟩ := N
@@ -97,12 +94,12 @@ theorem ab_main_admitted (u : String → Nat) (env : VarEnv)
   clear cbv
   generalize hQ : u "top" = Q at *
   simp only [abProgC] at hR
-  simp [dict, fuse, MapExpr.idM, idxVar] at hR
+  simp [dict, fuse] at hR
   subst hR
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   repeat' apply And.intro
-  all_goals (try ab_call)
-  all_goals (try simp only [e])
+  all_goals (try callk)
+  all_goals (simp only [e])
   all_goals obl'
 
 open FormalRV.Audit.Gidney2025 in

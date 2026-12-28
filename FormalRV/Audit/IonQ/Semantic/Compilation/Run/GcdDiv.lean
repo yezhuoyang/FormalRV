@@ -18,7 +18,6 @@ slots in all.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -29,10 +28,6 @@ open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.Shared.MeasAdder
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-/-- An expression of the program evaluated: by `simp`, with `omega` for what is left. -/
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## The parts -/
 
@@ -70,8 +65,10 @@ theorem divGroupPart_shape (tape' : Nat → Bool) (n kap del tau nFix K M uB wB 
       (divGroupPart tape n kap del tau nFix K M uB wB zB aB bB j).P =
         (divGroupPart tape' n kap del tau nFix K M uB wB zB aB bB j).P := by
   obtain ⟨h1, h2⟩ := Part.iter_shape
-    (S := fun t ↦ divPart tape n kap del tau (nFix + 1 - (3 * j + t)) K aB bB (zB + 2 * t) (zB + 2 * t + 1))
-    (S' := fun t ↦ divPart tape' n kap del tau (nFix + 1 - (3 * j + t)) K aB bB (zB + 2 * t) (zB + 2 * t + 1)) (fun _ ↦ ⟨rfl, rfl⟩) 3
+    (S := fun t ↦ divPart tape n kap del tau (nFix + 1 - (3 * j + t)) K aB bB (zB + 2 * t)
+    (zB + 2 * t + 1))
+    (S' := fun t ↦ divPart tape' n kap del tau (nFix + 1 - (3 * j + t)) K aB bB (zB + 2 * t)
+      (zB + 2 * t + 1)) (fun _ ↦ ⟨rfl, rfl⟩) 3
   unfold divGroupPart
   simp only [Part.after, Part.thenW]
   rw [h1, h2]
@@ -107,7 +104,6 @@ theorem gcdDivPart_w (n kap del tau nFix K M nG uB wB zB aB bB : Nat) (hG : 1 �
 
 /-! ## The run -/
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqGcdDiv` as written is the part `gcdDivPart`** from its record wire: on registers that
 are apart (`L`), with the flag wires of every group inside the two flag registers (`hjM`) and
 the top `tau` bits of the modulus equal (`hP`). -/
@@ -142,45 +138,45 @@ theorem gcdDiv_runs (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
     (fetchW_offRec (hjM 0 hG) L.gg.uR L.gg.wR L.gg.zR)
     (fetchW_offRec (hjM 0 hG) L.gg.uC L.gg.wC L.gg.zC).keep
     (L.gg.fetch_step ae tape (dp + 7) _ (fun u ↦ u) _ _ 0 ?_ ?_ (hjM 0 hG)) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   refine Runs.execAfter tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
     (d6W_offRec L.gg.zR) (d6W_offRec L.gg.zC).keep
     (L.gg.decompress_step ae tape (dp + 7) _ (fun u ↦ u) _ _ ?_ ?_) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   refine Runs.execAfter tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
     (cswapMW_offRec L.ar (by have := L.br; omega) (by omega))
     (cswapMW_offRec L.ac (by have := L.bc; omega) (by have := L.gg.zC; omega)).keep
     (cswap_step ae dim tape (dp + 7) _ (fun u ↦ u) _ _ n (zB + 1) aB bB ?_ ?_ L.aLt
       (by have := L.bLt; omega) (by omega) (by have := L.ab; omega) (by omega) (by omega)) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   -- its two steps
   refine Runs.execSeq tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
     (gcdDivStep_runs ae dim tape dp _ (fun u ↦ u) _ _ n kap del tau nFix K aB bB cB (zB + 2)
       (zB + 3) cb rw cb0 ?_ ?_ hkap hk hdel hdw htau htn (L.step (by omega) (by omega))
       (by omega) (by omega) (by omega) (by omega) (fun _ ↦ hP)) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   refine Runs.execSeq tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
     (gcdDivStep_runs ae dim tape dp _ (fun u ↦ u) _ _ n kap del tau (nFix - 1) K aB bB cB
       (zB + 4) (zB + 5) (cb + (n + 2 * kap + del + tau - 2)) rw cb0 ?_ ?_ hkap hk hdel hdw htau
       htn (L.step (by omega) (by omega)) (by omega) (by omega) (by omega) (by omega)
       (fun _ ↦ hP)) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   -- compress and store
   refine Runs.execAfter tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
     (c6W_offRec L.gg.zR) (c6W_offRec L.gg.zC).keep
     (L.gg.compress_step ae tape (dp + 7) _ (fun u ↦ u) _ _ ?_ ?_) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   refine Runs.execAfter tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
     (storeW_offRec (hjM 0 hG) L.gg.uR L.gg.wR L.gg.zR)
     (storeW_offRec (hjM 0 hG) L.gg.uC L.gg.wC L.gg.zC).keep
     (L.gg.store_step ae tape (dp + 7) _ (fun u ↦ u) _ _ 0 ?_ ?_ (hjM 0 hG)) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   -- the later groups, then the loop of `CX`
   refine Runs.execThenW tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
@@ -193,8 +189,8 @@ theorem gcdDiv_runs (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
     (cxRegW_offRec L.ac (by have := L.bc; omega)).keep
     (cxReg_step ae dim tape (dp + 8) _ (fun u ↦ u) _ _ _ _ n bB aB ?_ ?_ ?_ L.aLt
       (by have := L.bLt; omega) (by have := L.ab; omega))
-  · ev
-  · ev
+  · eval_index
+  · eval_index
   · -- group `1 + k`
     have hj1 : (5 * (1 + k) + 4) / 2 < M := hjM (1 + k) (by omega)
     unfold divGroupPart
@@ -202,12 +198,12 @@ theorem gcdDiv_runs (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
       (fetchW_offRec hj1 L.gg.uR L.gg.wR L.gg.zR)
       (fetchW_offRec hj1 L.gg.uC L.gg.wC L.gg.zC).keep
       (L.gg.fetch_step ae tape (dp + 7) _ (fun u ↦ u) _ _ (1 + k) ?_ ?_ hj1) ?_
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
     refine Runs.execAfter tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
       (d6W_offRec L.gg.zR) (d6W_offRec L.gg.zC).keep
       (L.gg.decompress_step ae tape (dp + 7) _ (fun u ↦ u) _ _ ?_ ?_) ?_
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
     refine Runs.execThenW tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
       (Runs.forRange tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _ _ _ 3 0 ?_ ?_
@@ -219,26 +215,26 @@ theorem gcdDiv_runs (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GEx
       (WordStep.execSeq tape iqGadgets ae dim true (dp + 8) _ (fun u ↦ u) _ _
         (L.gg.compress_step ae tape (dp + 7) _ (fun u ↦ u) _ _ ?_ ?_)
         (L.gg.store_step ae tape (dp + 7) _ (fun u ↦ u) _ _ (1 + k) ?_ ?_ hj1))
-    · ev
-    · ev
+    · eval_index
+    · eval_index
     · -- step `t` of the group
       refine Runs.at (gcdDivStep_runs ae dim tape dp _ (fun u ↦ u) _ _ n kap del tau
         (nFix + 1 - (3 * (1 + k) + t)) K aB bB cB (zB + 2 * t) (zB + 2 * t + 1)
         (cb + (3 * (1 + k) + t - 1) * (n + 2 * kap + del + tau - 2)) rw cb0 ?_ ?_ hkap hk hdel
         hdw htau htn (L.step (by omega) (by omega)) (by omega) (by omega) (by omega) (by omega)
         (fun _ ↦ hP)) ?_
-      · ev
+      · eval_index
       · exact fun u ↦ idxVar_eval ae u _
       · show cb + (3 * (1 + k) + t - 1) * (n + 2 * kap + del + tau - 2) =
           cb + (n + 2 * kap + del + tau - 2) + (n + 2 * kap + del + tau - 2) +
             k * (3 * (n + 2 * kap + del + tau - 2)) + t * (n + 2 * kap + del + tau - 2)
         rw [show 3 * (1 + k) + t - 1 = 3 * k + t + 2 by omega]
         ring
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
-  · ev
+  · eval_index
   · intro k hk'; simp [nexpr_eval]
   · intro k hk'; simp [nexpr_eval]
 

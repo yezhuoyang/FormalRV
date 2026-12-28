@@ -23,7 +23,6 @@ the values it computes are read from the word.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -35,9 +34,6 @@ open FormalRV.Audit.Shared.MeasAdder
 open FormalRV.Arithmetic (decodeReg decodeReg_testBit decodeReg_ext)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## A step as a change of the word -/
 
@@ -405,7 +401,6 @@ def gcdUngroupW (n pad tr M j uB wB zB : Nat) (g : Word) : Word :=
       (gcdUnstepW (gcdD n pad (3 * j + 2)) (gcdT n pad tr (3 * j + 2)) uB wB (zB + 4)
         (d6W zB (fetchW M j uB wB zB g))))
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqGcdGroup(n, pad, tr, M, j, uB, wB, zB, cB, cb)` on words**, called on the caller's
 wires.  From the six flags, the carries and the group's three slots of records clear, the word
 is `gcdGroupW` of the word with the records written; a run of releases with no sign. -/
@@ -525,14 +520,13 @@ theorem gcdGroup_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : List
   · obtain ⟨hf1, hf2, hf3⟩ := L.flags hjM
     refine (exec_seq_st iqGadgets ae dim true tape (dp + 5) _ _ _ _ _ (s₁ := _)
       (compress6_run ae dim tape (dp + 4) _ (fun u ↦ u) _ _ zB ?_ ?_ L.zLt _ rfl)).trans ?_
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
     refine gcdStore_run ae dim tape (dp + 4) _ (fun u ↦ u) _ _ M j uB wB zB ?_ ?_
       (by have := L.zLt; omega) hf1 hf2 hf3 _ rfl
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqGcdUngroup(n, pad, tr, M, j, uB, wB, zB, cB, cb)` on words**, called on the caller's
 wires.  From the carries and the three slots of records clear, the word is `gcdUngroupW` of the
 word with the records written; a run of releases with no sign. -/
@@ -590,7 +584,7 @@ theorem gcdUngroup_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
           (d6W zB R))))
     (gcdFetch_run ae dim tape (dp + 4) _ (fun u ↦ u) _ _ M j uB wB zB ?_ ?_
       (by have := L.zLt; omega) hf1 hf2 hf3 _ rfl) ?_ (fetchW_offRec hjM L.uR L.wR L.zR) hFD
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   rw [exec_seq]
   refine Shaped.afterOff (c0 := cb0) (tot := rw) (Y := d6W zB)
@@ -599,7 +593,7 @@ theorem gcdUngroup_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
         (gcdUnstepW (gcdD n pad (3 * j + 2)) (gcdT n pad tr (3 * j + 2)) uB wB (zB + 4) R)))
     (decompress6_run ae dim tape (dp + 4) _ (fun u ↦ u) _ _ zB ?_ ?_ L.zLt _ rfl) ?_
     (d6W_offRec L.zR) hFD
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   rw [exec_forRange]
   show Shaped (runList [0, 1, 2] _ _) _ _ _

@@ -1,5 +1,5 @@
 import FormalRV.Audit.IonQ.Semantic.Compilation.Admission.Lit
-import FormalRV.Descent.Passes.Admit.AdmitContractIntro
+import FormalRV.Descent.Passes.Admit.AdmitTactics
 import FormalRV.Descent.Passes.Ground.GroundAdmit
 import Mathlib.Tactic.CasesM
 
@@ -18,20 +18,14 @@ so far are listed in the folder's guide.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.IonQ.Compilation
-
-/-- The value a name has in an environment. -/
-abbrev val (env : VarEnv) (x : String) : Nat := FormalRV.Symbolic.ScalarEnv.get env x
-
-/-- Two wire intervals `[a, a + n)` and `[b, b + m)` are disjoint. -/
-def Disj (a n b m : Nat) : Prop := a + n ≤ b ∨ b + m ≤ a
 
 /-- The wire `x` is off the interval `[a, a + n)`. -/
 def Off (x a n : Nat) : Prop := x < a ∨ a + n ≤ x
@@ -550,28 +544,6 @@ abbrev GadgetOK (g : String) : Prop :=
   GadgetKP iqInlinedLit (SynthOK D ae) D ae (K Q D) g
 
 set_option hygiene false in
-/-- Unfold a gadget of the inlined source: find it, compute its IR, read its precondition. -/
-scoped macro "gadget_intro" : tactic => `(tactic| (
-  intro d hd R hR env off hpre
-  simp only [iqInlinedLit, GadgetEnv.find, List.find?] at hd
-  simp at hd
-  subst hd
-  simp [dict, fuse] at hR
-  subst hR
-  simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, preXor, preCx, preCswap, preTape,
-    preClear, preTopEq, preLadder, preQrom, prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd,
-    preModAdd, preModCompl, preRelLadder, preModNeg, SqChain, preSqStep, preSquare, preLocalAdd,
-    preComplC, preLocalSub, preWrapSub, preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs,
-    preGDigit, preG, preAddCMinus, preFam, preGcdStep, GcdChain, preGcdGroup, preGcdRecord,
-    preHalve, preZeroP, preGcdDivAdd, preGcdRStep, preGcdReplay, preAddMask, preAffine, lenSqLow,
-    lenSqHigh, lenSqCross, lenAffine] at hpre ⊢))
-
-set_option hygiene false in
-/-- The value of a name in the gadget's environment `env`, as `simp` leaves it. -/
-scoped macro "lk " s:str : term =>
-  `((Option.map (fun x => x.2) (List.find? (fun p => p.1 == $s) env)).getD 0)
-
-set_option hygiene false in
 /-- Linear arithmetic by `omega`, each goal with the hypotheses it needs: the sizes alone (the
 layout `hL` and the budgets `hB` cleared), a wire below `Q`, a records goal `e ≤ D` or `e < D`
 reduced by the record budget (`Rcd`) to a goal without `D`, then the layout, then everything.
@@ -584,30 +556,17 @@ scoped macro "arith" : tactic => `(tactic| first
   | ((try clear hB); omega)
   | omega)
 
-/-- Split the obligations: conjunctions, binders, leaf runs by the run and backend checks, and
-arithmetic by `omega`.  Call sites are left open. -/
-scoped macro "obl" : tactic => `(tactic| (
-  repeat' (first
-    | (refine Or.inl ⟨?_, by decide⟩)
-    | apply And.intro
-    | intro)
-  all_goals (try arith)))
+scoped macro_rules
+  | `(tactic| obl_arith) => `(tactic| arith)
 
-set_option hygiene false in
-/-- An identity-placed call site by the callee's contract, the callee's formals computed by
-evaluation, its precondition and rank unfolded. -/
-scoped macro "callk" : tactic => `(tactic| (
-  refine callKP_id (K := K Q D) _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_ <;>
-    simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip,
-      List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preXor, preCx,
-      preCswap, preTape, preClear, preTopEq, preLadder, preQrom, prePhase, Disj, Off, Rec, Add3,
-      Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder, preModNeg, SqChain, preSqStep,
-      preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub, preAddBDigit, preAddB,
-      preAddCDigit, preHsDigit, preHs, preGDigit, preG, preAddCMinus, preFam, preGcdStep,
-      GcdChain, preGcdGroup, preGcdRecord, preHalve, preZeroP, preGcdDivAdd, preGcdRStep,
-      preGcdReplay, preAddMask, preAffine, lenSqLow, lenSqHigh, lenSqCross, lenAffine, lay_iff,
-      rcd_iff, bud_iff] <;>
-    simp))
+attribute [admission] Off preXor preCx preCswap preTape preClear preTopEq preLadder preQrom
+  prePhase Rec Add3 Add3C preWrapAdd preModAdd preModCompl preRelLadder preModNeg SqChain
+  preSqStep preSquare preLocalAdd preComplC preLocalSub preWrapSub preAddBDigit preAddB
+  preAddCDigit preHsDigit preHs preGDigit preG preAddCMinus preFam preGcdStep GcdChain preGcdGroup
+  preGcdRecord preHalve preZeroP preGcdDivAdd preGcdRStep preGcdReplay preAddMask lenSqLow
+  lenSqHigh lenSqCross lenAffine preAffine K
+attribute [admission_call] lay_iff rcd_iff bud_iff
+attribute [admission_library] iqInlinedLit
 
 set_option hygiene false in
 /-- `gadget_intro`, then the environment's values read through one function `u` (`hu`), so that

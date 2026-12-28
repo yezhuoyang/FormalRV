@@ -13,11 +13,11 @@ level `s - 2` and below `n`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.CainXu2026.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -219,7 +219,7 @@ theorem ok_runwayAddC : GadgetOK Q D ae "qclaRunwayAddC" := by
   rw [hP] at hp
   obtain rfl : p = 0 := by omega
   callk
-  simp only [hP, zero_mul, add_zero, one_mul]
+  simp only [hP, one_mul]
   obl
 
 end FormalRV.Audit.CainXu2026.Compilation.Admission

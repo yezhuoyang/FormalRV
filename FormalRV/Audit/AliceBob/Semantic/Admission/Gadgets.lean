@@ -24,12 +24,11 @@ No clause of the `requires` enters here: the preconditions are layout facts.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.Gidney2025.Compilation.Admission
 open FormalRV.Audit.AliceBob.Semantic (abGadgets)
 open FormalRV.QParamSpecPPM
@@ -50,54 +49,54 @@ variable (Q D : Nat) (ae : ArrEnv)
 
 /-- The reduction of the exponent meets the second loop's contract. -/
 theorem ok_abReduce : GadgetKP abGadgets (SynthOK D ae) D ae (ABK Q D) "abReduce" := by
-  ab_gadget_intro
+  gadget_intro
   obtain ⟨rfl, hcl, hclD, hdb, hcb, hcD⟩ := hpre
-  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   intro u hu
   have := reduce_rec hu hcl
-  ab_call
-  all_goals obl'
+  callk
+  obl'
 
 /-- The inverse reduction meets the reverse second loop's contract. -/
 theorem ok_abUnreduce : GadgetKP abGadgets (SynthOK D ae) D ae (ABK Q D) "abUnreduce" := by
-  ab_gadget_intro
+  gadget_intro
   obtain ⟨rfl, hcl, hclD, hdb, hcb, hcD⟩ := hpre
-  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   intro u hu
   have := reduce_rec hu hcl
-  ab_call
-  all_goals obl'
+  callk
+  obl'
 
 set_option maxHeartbeats 1000000 in
 /-- The body of one prime meets `gOnePrime`'s contract. -/
 theorem ok_abOnePrime : GadgetKP abGadgets (SynthOK D ae) D ae (ABK Q D) "abOnePrime" := by
-  ab_gadget_intro
+  gadget_intro
   obtain ⟨rfl, hpre⟩ := hpre
   have h0 := mul_le_of_le (lk "w3") hpre.1.2.2.2.2.2.2.1
-  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   obl'
-  all_goals (ab_call; all_goals obl')
+  all_goals (callk; obl')
 
 /-- The loop over the primes meets `gPrimes`'s contract. -/
 theorem ok_abPrimes : GadgetKP abGadgets (SynthOK D ae) D ae (ABK Q D) "abPrimes" := by
-  ab_gadget_intro
+  gadget_intro
   obtain ⟨rfl, hpre⟩ := hpre
-  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   intro k hk
   have h1 := mul_step (pWE env) hk
   have h2 := mul_step (rsE env) hk
   simp only [pWE, rsE, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, r1W, l2W, l3W, r4W, u3W]
     at h1 h2
-  ab_call
-  all_goals obl'
+  callk
+  obl'
 
 /-- The approximate modexp meets `gApproxModexp`'s contract. -/
 theorem ok_abApprox : GadgetKP abGadgets (SynthOK D ae) D ae (ABK Q D) "abApproxModexp" := by
-  ab_gadget_intro
+  gadget_intro
   obtain ⟨rfl, hpre⟩ := hpre
-  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   obl'
-  all_goals (ab_call; all_goals obl')
+  all_goals (callk; obl')
 
 #verify_clean reduce_rec
 #verify_clean ok_abReduce

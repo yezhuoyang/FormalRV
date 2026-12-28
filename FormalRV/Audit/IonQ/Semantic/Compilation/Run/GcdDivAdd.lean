@@ -22,7 +22,6 @@ that they are a step of the division of residues is not proved here.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -34,10 +33,6 @@ open FormalRV.Audit.Shared.MeasAdder
 open GEWordContract (setRegN testBit_setRegN)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-/-- An expression of the program evaluated: by `simp`, with `omega` for what is left. -/
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## The registers and the values -/
 
@@ -91,7 +86,6 @@ theorem cxLow_conv {b n : Nat} (g : Word) (V : Nat) (c : Bool)
 
 /-! ## The addition and the halving -/
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqGcdDivAdd(n, kap, del, K, aB, bB, cB, zA, cb)` on words**, called on the caller's
 wires.  From the operand `A`, the accumulator `B` on `n + 1` wires, and the carries and the
 records clear, the accumulator becomes `divAddVal n kap K z A B`, `z` the flag wire; the
@@ -221,18 +215,18 @@ theorem gcdDivAdd_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Lis
     (fun k hk ↦ by have := L.zb; show bB + k ≠ zA; omega)
     ⟨c, g, none, pos⟩ rfl).trans
     (congrArg (fun G ↦ WRun.st (WState.setWord ⟨c, g, none, pos⟩ G)) conv1)) ?_
-  · ev
+  · eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   rw [exec_seq]
   refine Shaped.bind (A := wrapDesc tape n kap del) (B := relDesc tape (kap - 1)) (cb := cb)
     ((Shaped.of_is (modAddAt_run ae dim tape dp _ (fun u ↦ u) _ _ n kap del K cb aB bB cB ?_ ?_
       hkap hk hdel hdw lay1 A B1 ⟨c, g1, none, pos⟩ rfl r1a (fun i hi ↦ r1b i (by omega)) r1c
       r1r) (wrapDesc tape n kap del pos cb) Iff.rfl (by rw [sgn_wrapOk hok1, mul_one]; rfl)
       rfl).word conv2) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   rw [exec_seq]
   refine Shaped.after_word ((cxLoop_run ae dim tape (dp + 6) _ (fun u ↦ u) _ _ _ _ n ?_ zA ?_
@@ -241,15 +235,15 @@ theorem gcdDivAdd_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Lis
     (fun k hk ↦ by have := L.zb; show bB + k ≠ zA; omega)
     ⟨_, g2, none, _⟩ rfl).trans
     (congrArg (fun G ↦ WRun.st (WState.setWord ⟨_, g2, none, _⟩ G)) conv3)) ?_
-  · ev
+  · eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   refine (Rel.shaped tape (halveMod_run ae dim tape (dp + 2) _ (fun u ↦ u) _ _ n kap K bB cB
     (cb + (n + kap + del - 1)) rw cb0 ?_ ?_ hkap (by omega) layH (by omega) (by omega) B3
     ⟨_, g3, none, _⟩ rfl r3b r3c r3r)).word conv4
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
 
 /-! ## The swap under the second flag, and the complement under the first -/

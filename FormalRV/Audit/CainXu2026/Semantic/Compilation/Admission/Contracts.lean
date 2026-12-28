@@ -1,5 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Compilation.ArtifactIsTheCompilation
-import FormalRV.Descent.Passes.Admit.AdmitContract
+import FormalRV.Audit.SharedGadgets.Semantic.Compilation.Admission.Preconditions
 
 /-!
 # CainXu2026 admission contracts
@@ -15,57 +15,16 @@ set_option autoImplicit false
 namespace FormalRV.Audit.CainXu2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
-
-/-- The value a name has in an environment. -/
-abbrev val (env : VarEnv) (x : String) : Nat := FormalRV.Symbolic.ScalarEnv.get env x
-
-/-- Two wire intervals `[a, a + n)` and `[b, b + m)` are disjoint. -/
-def Disj (a n b m : Nat) : Prop := a + n ≤ b ∨ b + m ≤ a
-
-/-- A position register's `j`-th wire: `segStride` per segment of `segLen`, `posStride` within. -/
-def pos (pb ps sl ss j : Nat) : Nat := pb + ss * (j / sl) + ps * (j % sl)
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
+open FormalRV.Audit.CainXu2026.Compilation (cxSourceGadgets)
 
 /-- The records one runway lookup-add writes, in the shape the program text evaluates to. -/
 def span (w W : Nat) : Nat :=
   2 ^ w - 1 + W + 2 ^ (w / 2) - w / 2 - 1 + 2 ^ (w - w / 2) - (w - w / 2) - 1
 
-/-- One address zone: address, ancilla, and the two phase-product registers. -/
-def zone (w : Nat) : Nat := 2 * w + 2 ^ (w / 2) + 2 ^ (w - w / 2)
-
 variable (Q D : Nat)
 
 /-! ## Preconditions -/
-
-def preCell (a b c : Nat) : Prop := a < Q ∧ b < Q ∧ c < Q ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c
-
-def preAdder (n acc add : Nat) : Prop := acc + n ≤ Q ∧ add + n + 1 ≤ Q ∧ Disj acc n add (n + 1)
-
-def preMasked (ctrl add n : Nat) : Prop := add + n ≤ Q ∧ ctrl < Q ∧ Disj ctrl 1 add n
-
-def preCascade (n cs cb ts tb : Nat) : Prop :=
-  ∀ i < n, cb + cs * i < Q ∧ tb + ts * i < Q ∧ cb + cs * i ≠ tb + ts * i
-
-def preMulAcc (bits src acc add : Nat) : Prop :=
-  preAdder Q bits acc add ∧ src + bits ≤ Q ∧ Disj src bits add bits
-
-def preMulAccLow (bits low src acc add : Nat) : Prop :=
-  preAdder Q bits acc add ∧ src + low ≤ Q ∧ Disj src low add bits
-
-def preMulFromLow (bits low reg acc add : Nat) : Prop :=
-  low ≤ bits ∧ preAdder Q bits acc add ∧ reg + bits ≤ Q ∧ Disj reg bits add (bits + 1) ∧
-    Disj reg bits acc bits
-
-def preCopy (w yb j ab : Nat) : Prop := yb + j * w + w ≤ Q ∧ ab + w ≤ Q ∧ Disj (yb + j * w) w ab w
-
-def prePP (k ab pp : Nat) : Prop := 1 ≤ k ∧ pp + 2 ^ k ≤ Q ∧ ab + k ≤ Q ∧ Disj ab k pp (2 ^ k)
-
-def prePPR (k ab pp cb : Nat) : Prop :=
-  pp + 2 ^ k ≤ Q ∧ ab + k ≤ Q ∧ Disj ab k pp (2 ^ k) ∧ Q ≤ cb ∧ cb + (2 ^ k - k - 1) ≤ D
-
-def preFlips (kL kH lo hi : Nat) : Prop :=
-  lo + 2 ^ kL ≤ Q ∧ hi + 2 ^ kH ≤ Q ∧ Disj lo (2 ^ kL) hi (2 ^ kH)
-
-def preParity (W kL kH lo hi cb : Nat) : Prop := preFlips Q kL kH lo hi ∧ Q ≤ cb ∧ cb + W ≤ D
 
 /-! ### The decoded lookup -/
 
@@ -73,8 +32,8 @@ def preParity (W kL kH lo hi cb : Nat) : Prop := preFlips Q kL kH lo hi ∧ Q �
 def preCopies (d ab cB : Nat) : Prop :=
   ab + d ≤ Q ∧ cB + (2 ^ d - 1) ≤ Q ∧ Disj ab d cB (2 ^ d - 1)
 
-/-- One level: the flags `[fB, fB + 2^(j+1))` and the level's copies `[cB + 2^j − 1, cB + 2^(j+1) − 1)`,
-on either side of each other. -/
+/-- One level: the flags `[fB, fB + 2^(j+1))` and the level's copies
+`[cB + 2^j − 1, cB + 2^(j+1) − 1)`, on either side of each other. -/
 def preLevel (j fB cB : Nat) : Prop :=
   fB + 2 ^ (j + 1) ≤ Q ∧ cB + 2 ^ (j + 1) - 1 ≤ Q ∧
     (fB + 2 ^ (j + 1) ≤ cB + 2 ^ j - 1 ∨ cB + 2 ^ (j + 1) - 1 ≤ fB)
@@ -325,101 +284,11 @@ variable (ae : ArrEnv)
 
 /-- **A gadget meets its contract**: its body is admitted under its precondition, every call
 in it discharged by the callee's contract below the gadget's rank. -/
-def GadgetOK (g : String) : Prop :=
-  ∀ d, GadgetEnv.find cxSourceGadgets g = some d → ∀ R, dict d.body = some R → ∀ env off,
-    (K Q D g).pre env off →
-      AdmitL (CallK cxSourceGadgets ae (K Q D) ((K Q D g).rank env)) (SynthOK D ae) D ae env off R
+abbrev GadgetOK (g : String) : Prop := GadgetK cxSourceGadgets (SynthOK D ae) D ae (K Q D) g
 
-/-- **A call site from the callee's formals**: the precondition and rank read at the callee's
-environment, where each formal is bound to its evaluated argument. -/
-theorem callK_intro {g : String} (ps : List String)
-    (hps : ∀ d, GadgetEnv.find cxSourceGadgets g = some d → d.params = ps)
-    (hex : ∃ d, GadgetEnv.find cxSourceGadgets g = some d) (hrev : isRev g = false)
-    {as : List GExpr} (hlen : ps.length = as.length) {r : Nat} {env : VarEnv}
-    (hpre : (K Q D g).pre (ps.zip (as.map (fun e ↦ e.eval env ae)) ++ env) 0)
-    (hr : (K Q D g).rank (ps.zip (as.map (fun e ↦ e.eval env ae)) ++ env) < r) :
-    CallK cxSourceGadgets ae (K Q D) r g as (.gen (.var "#i")) env 0 := by
-  obtain ⟨d, hd⟩ := hex
-  have hp := hps d hd
-  refine ⟨d, hd, hrev, by rw [hp, hlen], rfl, ?_, ?_⟩
-  · simpa only [calleeEnv, hp] using! hpre
-  · simpa only [calleeEnv, hp] using! hr
-
-/-! ## Proof tactics -/
-
-
-open FormalRV.Audit.CainXu2026.Compilation
-
-theorem params_of {g : String} {ps : List String}
-    (h : (GadgetEnv.find cxSourceGadgets g).map (·.params) = some ps) :
-    ∀ d, GadgetEnv.find cxSourceGadgets g = some d → d.params = ps := by
-  intro d hd
-  rw [hd] at h
-  simpa using! h
-
-set_option hygiene false in
-/-- Unfold a gadget: find it, compute its IR, and read its precondition. -/
-scoped macro "gadget_intro" : tactic => `(tactic| (
-  intro d hd R hR env off hpre
-  simp only [cxSourceGadgets, GadgetEnv.find, List.find?] at hd
-  simp at hd
-  subst hd
-  simp [dict, fuse] at hR
-  subst hR
-  simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, preCell, preAdder,
-      preMasked, preCascade, preMulAcc, preMulAccLow, preMulFromLow, preCopy, prePP, prePPR,
-      preFlips, preParity,
-      preCopies, preLevel, preUnlevel, preWrite, preDecQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
-      preABZX, prePieceC, Runway, preRunwayAddC, preRunwayAtC, preLaAtC, GeoC, preMulAddC,
-      preMultC, preModExpC, preExpMeas, Disj, pos, span, zone] at hpre ⊢))
-
-set_option hygiene false in
-/-- Discharge a call site by the callee's contract, leaving its precondition and rank. -/
-scoped macro "call_k" ps:term : tactic => `(tactic| (
-  refine callK_intro Q D ae $ps (params_of rfl) ⟨_, rfl⟩ (by decide) rfl ?_ ?_ <;>
-    simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip,
-      List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preCell, preAdder,
-      preMasked, preCascade, preMulAcc, preMulAccLow, preMulFromLow, preCopy, prePP, prePPR,
-      preFlips, preParity,
-      preCopies, preLevel, preUnlevel, preWrite, preDecQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
-      preABZX, prePieceC, Runway, preRunwayAddC, preRunwayAtC, preLaAtC, GeoC, preMulAddC,
-      preMultC, preModExpC, preExpMeas, Disj, pos, span, zone] <;>
-    simp))
-
-/-- A leaf run passes the run and backend checks: arithmetic, then the backend by evaluation. -/
-scoped macro "leaf_ok" : tactic => `(tactic| (
-  refine Or.inl ⟨?_, by decide⟩
-  repeat' apply And.intro
-  all_goals (pow_pos; omega)))
-
-set_option hygiene false in
-/-- A call site by the callee's contract, the callee's formals computed by evaluation. -/
-scoped macro "callk" : tactic => `(tactic| (
-  refine callK_intro Q D ae _ (params_of rfl) ⟨_, rfl⟩ (by decide) rfl ?_ ?_ <;>
-    simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip,
-      List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preCell, preAdder,
-      preMasked, preCascade, preMulAcc, preMulAccLow, preMulFromLow, preCopy, prePP, prePPR,
-      preFlips, preParity,
-      preCopies, preLevel, preUnlevel, preWrite, preDecQROM, prePhaseFix, preUnlookupC, preB, preBZ, preAB, preABZ, preBX, preBZX,
-      preABZX, prePieceC, Runway, preRunwayAddC, preRunwayAtC, preLaAtC, GeoC, preMulAddC,
-      preMultC, preModExpC, preExpMeas, Disj, pos, span, zone] <;>
-    simp))
-
-/-- Split the obligations: conjunctions, binders, leaf runs by the run and backend checks, and
-arithmetic by `omega` (with every power of two known positive).  Call sites are left open. -/
-scoped macro "obl" : tactic => `(tactic| (
-  repeat' (first
-    | (refine Or.inl ⟨?_, by decide⟩)
-    | apply And.intro
-    | intro)
-  all_goals (try (pow_pos; omega))))
-
-/-- `obl`, then every remaining call site by its callee's contract. -/
-scoped macro "auto_adm" : tactic => `(tactic| (obl; all_goals (try (callk; all_goals obl))))
-
-set_option hygiene false in
-/-- The value of a name in the gadget's environment `env`, as `simp` leaves it. -/
-scoped macro "lk " s:str : term =>
-  `((Option.map (fun x => x.2) (List.find? (fun p => p.1 == $s) env)).getD 0)
+attribute [admission] span preCopies preLevel preUnlevel preWrite preDecQROM prePhaseFix
+  preUnlookupC preB preBZ preAB preABZ preBX preBZX preABZX prePieceC Runway preRunwayAddC
+  preRunwayAtC preLaAtC GeoC preMulAddC preMultC preModExpC preExpMeas K
+attribute [admission_library] cxSourceGadgets
 
 end FormalRV.Audit.CainXu2026.Compilation.Admission

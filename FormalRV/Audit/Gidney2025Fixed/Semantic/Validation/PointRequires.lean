@@ -1,4 +1,4 @@
-import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointTableLaws
+import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointTables
 import FormalRV.Audit.Gidney2025.Resource.Logical.Witnesses.ResourceWitnessConjuncts
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogTables
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeLoopCompatibility
@@ -12,28 +12,26 @@ import FormalRV.Shor.Witness.RSA2048ResidueL16.Distinct
 /-!
 # The parsed top `requires` holds at the Gidney2025Fixed `s = 1` point
 
-This module proves `point_satisfies_parsed_requires`: at the Ekerå–Håstad `s = 1` RSA-2048 point of the
-generalized `Gidney2025.prog` (`Gidney2025Fixed`) the parsed top `requires` of `spec gidney2025` (65
-conjuncts) holds: `N = RSA2048.N`, `baseG = g = 5`, `baseH = 5^(-ehD) mod N`, `ehLogD = ehD`,
-`m = 3033 = mx + my` with `mx = 2028`, `my = 1005` (`mx - my = 1023`), the residue system of `P = 50064`
-primes below `2^21` (`FormalRV.Shor.Witness.RSA2048ResidueL16`), `D = 33`, `f = 35`,
+This module proves `point_satisfies_parsed_requires`: at the Ekerå–Håstad `s = 1` RSA-2048 point of
+the generalized `Gidney2025.prog` (`Gidney2025Fixed`) the parsed top `requires` of `spec gidney2025`
+(65 conjuncts) holds: `N = RSA2048.N`, `baseG = g = 5`, `baseH = 5^(-ehD) mod N`, `ehLogD = ehD`,
+`m = 3033 = mx + my` with `mx = 2028`, `my = 1005` (`mx - my = 1023`), the residue system of
+`P = 50064` primes below `2^21` (`FormalRV.Shor.Witness.RSA2048ResidueL16`), `D = 33`, `f = 35`,
 `trunc = N // 2^2013 = 19015457861` and `maskBits = 30`
-(`Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs`). `point_tables` shows that the point's context
-carries the certified instance tables.
+(`Gidney2025Fixed/Resource/Inputs/Gidney2025Fixed.inputs`). `point_tables` shows that the point's
+context carries the certified instance tables.
 
-The proof is the paper point's (`Gidney2025/Semantic/Validation/PaperPointRequires`) at this point's values:
-every clause quantified over `i < P` is discharged by a certificate theorem at the bound index together with
-the general lemmas; the two conditions on the residue-system modulus are `prod_bound` (`N^506 ≤ ∏ primes`)
-and `deviation_bound` (`2^35 * |∏ primes bmod N| < N`); the last conjunct is the reconstruction law
-`point_crtUnits`.
+The proof is the paper point's (`Gidney2025/Semantic/Validation/PaperPointRequires`) at this point's
+values: every clause quantified over `i < P` is discharged by a certificate theorem at the bound
+index together with the general lemmas; the two conditions on the residue-system modulus are
+`prod_bound` (`N^506 ≤ ∏ primes`) and `deviation_bound` (`2^35 * |∏ primes bmod N| < N`); the last
+conjunct is the reconstruction law `point_crtUnits`.
 
 The statement is at every fuel `F + 101028`: `dlogAfter(P+1, y)` unfolds `P + 1 = 50065` times.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 16000000
 set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Gidney2025Fixed.PointRequires
@@ -133,8 +131,8 @@ theorem point_entry_range (F i j a : Nat)
   have hw1 : ((pctx.withVar "i" (i : ℂ)).withVar "j" (j : ℂ)).lookupVar "w1" =
       ((6 : Nat) : ℂ) := rfl
   rw [valN_toN (valN_pow _ _ _ _ _ 2 6 (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hw1))] at ha
-  exact ⟨by simpa only [evalF_var_any, pv_P, toN_natCast] using! hi,
-    by simpa only [evalF_var_any, hW1, toN_natCast] using! hj, by simpa using! ha⟩
+  exact ⟨by simpa only [evalF_var_any, pv_P, toN_natCast] using hi,
+    by simpa only [evalF_var_any, hW1, toN_natCast] using hj, by simpa using ha⟩
 
 /-! ## §3 `Mtrunc(modN, shT)` at the point -/
 
@@ -190,16 +188,18 @@ theorem point_satisfies_parsed_requires (F : Nat) :
     rw [gAdmDefs_is_gDefs]
     have hd : gDefs.find? (fun p => p.1 == "bmodAbs") =
         some ("bmodAbs", ⟨["u", "nMod"], [], bmodAbsBody "u" "nMod"⟩) := rfl
-    have hres := resProd_app_value (F + 101024) pctx (.var "P") 50064 TR (pointCtx_tables : TR.At pctx)
-      (valN_var _ _ _ _ _ pv_P)
+    have hres := resProd_app_value (F + 101024) pctx (.var "P") 50064 TR
+      (pointCtx_tables : TR.At pctx) (valN_var _ _ _ _ _ pv_P)
     rw [resProd_point] at hres
     have hb : SExpr.evalF gDefs (F + 101028) pctx
         (.app "bmodAbs" [.app "resProd" [.var "P"], .var "modN"]) =
-        (((if FormalRV.Shor.Witness.RSA2048ResidueL16.primes.prod % FormalRV.Shor.Witness.RSA2048.N <
-              (FormalRV.Shor.Witness.RSA2048.N + 1) / 2
-            then FormalRV.Shor.Witness.RSA2048ResidueL16.primes.prod % FormalRV.Shor.Witness.RSA2048.N
+        (((if FormalRV.Shor.Witness.RSA2048ResidueL16.primes.prod %
+          FormalRV.Shor.Witness.RSA2048.N < (FormalRV.Shor.Witness.RSA2048.N + 1) / 2
+            then FormalRV.Shor.Witness.RSA2048ResidueL16.primes.prod %
+              FormalRV.Shor.Witness.RSA2048.N
             else FormalRV.Shor.Witness.RSA2048.N -
-              FormalRV.Shor.Witness.RSA2048ResidueL16.primes.prod % FormalRV.Shor.Witness.RSA2048.N :
+              FormalRV.Shor.Witness.RSA2048ResidueL16.primes.prod %
+              FormalRV.Shor.Witness.RSA2048.N :
             Nat)) : ℂ) := by
       rw [evalF_bmodAbs gDefs (F + 101027) pctx "u" "nMod" (by decide) _ _
         FormalRV.Shor.Witness.RSA2048ResidueL16.primes.prod FormalRV.Shor.Witness.RSA2048.N
@@ -228,8 +228,8 @@ theorem point_satisfies_parsed_requires (F : Nat) :
   case crt =>
     rw [gAdmDefs_is_gDefs]
     change SProp'.holds gDefs ((F + 101024) + 4) pctx HoareResidueReconstruction.crtClause
-    exact (HoareResidueReconstruction.holds_crtClause_iff (F + 101024) pctx TR (pointCtx_tables : TR.At pctx) 50064 pv_P
-      (fun i hi => (pr_bounds i hi).1)).mpr point_crtUnits
+    exact (HoareResidueReconstruction.holds_crtClause_iff (F + 101024) pctx TR
+      (pointCtx_tables : TR.At pctx) 50064 pv_P (fun i hi => (pr_bounds i hi).1)).mpr point_crtUnits
   case ehpos =>
     exact holds_lt gAdmDefs (F + 101028) pctx _ _ 0 FormalRV.Shor.Witness.RSA2048.ehD
       (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ pv_ehLogD) (by decide +kernel)
@@ -243,7 +243,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
   case primeArrays =>
     intro i hi
     have hi' : i < 50064 := by
-      simpa only [evalF_var_any, pv_P, toN_natCast] using! hi
+      simpa only [evalF_var_any, pv_P, toN_natCast] using hi
     obtain ⟨h2, hlt, hle⟩ := pr_bounds i hi'
     have hp1 : 1 < TR.pr i := pr_one_lt hi'
     set c := pctx.withVar "i" (i : ℂ) with hc
@@ -352,7 +352,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
       exact h
   case dlogB =>
     intro i hi y _
-    have hi' : i < 50064 := by simpa only [evalF_var_any, pv_P, toN_natCast] using! hi
+    have hi' : i < 50064 := by simpa only [evalF_var_any, pv_P, toN_natCast] using hi
     set c := (pctx.withVar "i" (i : ℂ)).withVar "y" (y : ℂ) with hc
     have lv (s : String) (h1 : s ≠ "i") (h2 : s ≠ "y") : c.lookupVar s = pctx.lookupVar s :=
       (lv_withVar_ne _ s "y" _ h2).trans (lv_withVar_ne pctx s "i" _ h1)
@@ -376,7 +376,7 @@ theorem point_satisfies_parsed_requires (F : Nat) :
       (evalF_add_nat _ _ _ _ _ i 1 (vi _) (evalF_lit_any _ _ _ _)) (vy _)
     have hbound := HoareDlogBounds.current_sum_lt TR 506 6 y 50064 506 i 33 21
       (by norm_num) (pr_one_lt hi')
-      (fun k hk a ha => (dw_law i k a hi' hk (by simpa using! ha)).1)
+      (fun k hk a ha => (dw_law i k a hi' hk (by simpa using ha)).1)
     have hpi : SExpr.evalF gDefs (G + 2 * (i + 1) + 506 + 6 + 10) c
         (.app "pAt" [.var "i"]) = ((TR.pr i : Nat) : ℂ) := by
       rw [show G + 2 * (i + 1) + 506 + 6 + 10 = (G + 2 * i + 522) + 2 by omega]
@@ -431,7 +431,8 @@ theorem point_satisfies_parsed_requires (F : Nat) :
     exact (entryLaw_iff (F + 101024) _ TR i j a _ _ _ _ _ _ _ (point_entry i j a)
       (pr_one_lt hi') PointContext.N_gt_one).mpr (dw_law i j a hi' hj' ha').2
   all_goals norm_num [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
-    evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI, (by decide : Int.fdiv 5 2 = 2), (by decide : Int.fdiv 6 2 = 3)]
+    evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI,
+    (by decide : Int.fdiv 5 2 = 2), (by decide : Int.fdiv 6 2 = 3)]
 
 /-- the point's context carries the certified instance tables
 (`HoareDlogTables.Tables`, `⟨primes, gens, dwT⟩`), as `EndToEnd`/`PrintedSpec` consume. -/

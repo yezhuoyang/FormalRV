@@ -25,8 +25,9 @@ the rates.
   logarithms of every window product, the window products' coprimality with the prime product,
   `∏ p ≥ N^506` and `2^35·|∏ p bmod N| < N`). The lane program runs at the same instance: past the
   last prime's block, `Tanf` holds the lanes' tables, which this program does not read.
-- [`PointTableLaws`](Validation/PointTableLaws.lean): the table laws the `requires` states
-  (loops 1, 3 and 4, the transposed bit tables) at the point.
+  Its last section instantiates the table laws the `requires` states (loops 1, 3 and 4, the
+  transposed bit tables), proved for any point in
+  [`BlockTableLaws`](../../Gidney2025/Semantic/Validation/BlockTableLaws.lean).
 - [`PointRequires`](Validation/PointRequires.lean): `point_satisfies_parsed_requires`, every
   conjunct of the parsed top `requires`, the CRT law among them (`point_crtUnits`).
 - [`PointSuccess`](Validation/PointSuccess.lean): the top row's fuel (`topFuel_ge_of`) and the

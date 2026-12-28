@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Semantic.Compilation.ArtifactIsTheCompilation
-import FormalRV.Descent.Passes.Admit.AdmitContractPlaced
+import FormalRV.Audit.SharedGadgets.Semantic.Compilation.Admission.Preconditions
 
 /-!
 # Gidney2025 admission contracts
@@ -24,12 +24,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
-
-/-- The value a name has in an environment. -/
-abbrev val (env : VarEnv) (x : String) : Nat := FormalRV.Symbolic.ScalarEnv.get env x
-
-/-- Two wire intervals `[a, a + n)` and `[b, b + m)` are disjoint. -/
-def Disj (a n b m : Nat) : Prop := a + n ≤ b ∨ b + m ≤ a
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
+open FormalRV.Audit.Gidney2025.Compilation (g25SourceGadgets)
 
 /-! ## Record widths, as the source writes them -/
 
@@ -69,14 +65,6 @@ def u3W (w3 W3a W3b ell : Nat) : Nat :=
 /-! ## Preconditions -/
 
 variable (Q D : Nat)
-
-def preCascade (n cs cb ts tb : Nat) : Prop :=
-  ∀ i < n, cb + cs * i < Q ∧ tb + ts * i < Q ∧ cb + cs * i ≠ tb + ts * i
-
-def prePP (k ab pp : Nat) : Prop := 1 ≤ k ∧ pp + 2 ^ k ≤ Q ∧ ab + k ≤ Q ∧ Disj ab k pp (2 ^ k)
-
-def prePPR (k ab pp cb : Nat) : Prop :=
-  pp + 2 ^ k ≤ Q ∧ ab + k ≤ Q ∧ Disj ab k pp (2 ^ k) ∧ Q ≤ cb ∧ cb + (2 ^ k - k - 1) ≤ D
 
 /-- A strided measured band: `W` wires `base + stride·k`, records `[cb, cb + W)`. -/
 def preBand (W base stride cb : Nat) : Prop :=
@@ -124,8 +112,8 @@ def preL4All (w4 W4 f acc rb ab pp : Nat) : Prop :=
 
 /-- The program's register layout, read from the (global) environment. -/
 def Lay (e : VarEnv) : Prop :=
-  2 ≤ val e "w1" ∧ 2 ≤ val e "w3" ∧ 2 ≤ val e "w4" ∧ 2 ≤ val e "ell" ∧ 1 ≤ val e "f" ∧ 2 ≤ val e "cl" ∧
-    val e "cl" ≤ val e "D" ∧ 2 ≤ val e "W3a" ∧ val e "W3a" * val e "w3" ≤ val e "D" ∧
+  2 ≤ val e "w1" ∧ 2 ≤ val e "w3" ∧ 2 ≤ val e "w4" ∧ 2 ≤ val e "ell" ∧ 1 ≤ val e "f" ∧ 2 ≤
+    val e "cl" ∧ val e "cl" ≤ val e "D" ∧ 2 ≤ val e "W3a" ∧ val e "W3a" * val e "w3" ≤ val e "D" ∧
     val e "expBase" + val e "m" ≤ val e "dlogBase" ∧
     val e "dlogBase" + 3 * (val e "D" + 2) ≤ val e "accBase" ∧
     val e "accBase" + 3 * (val e "f" + 2) ≤ val e "resBase" ∧
@@ -297,102 +285,10 @@ variable (ae : ArrEnv)
 
 /-- **A gadget meets its contract**: its body is admitted under its precondition, every call
 in it discharged by the callee's contract below the gadget's rank, either placement. -/
-def GadgetOK (g : String) : Prop :=
-  ∀ d, GadgetEnv.find g25SourceGadgets g = some d → ∀ R, dict d.body = some R → ∀ env off,
-    (K Q D g).pre env off →
-      AdmitL (CallKP g25SourceGadgets ae (K Q D) ((K Q D g).rank env)) (SynthOK D ae) D ae env
-        off R
+abbrev GadgetOK (g : String) : Prop := GadgetKP g25SourceGadgets (SynthOK D ae) D ae (K Q D) g
 
-/-- **An identity-placed call site from the callee's formals.** -/
-theorem callKP_id {g : String} (ps : List String)
-    (hps : ∀ d, GadgetEnv.find g25SourceGadgets g = some d → d.params = ps)
-    (hex : ∃ d, GadgetEnv.find g25SourceGadgets g = some d) (hrev : isRev g = false)
-    {as : List GExpr} (hlen : ps.length = as.length) {r : Nat} {env : VarEnv} {off : Nat}
-    (hpre : (K Q D g).pre (ps.zip (as.map (fun e ↦ e.eval env ae)) ++ env) off)
-    (hr : (K Q D g).rank (ps.zip (as.map (fun e ↦ e.eval env ae)) ++ env) < r) :
-    CallKP g25SourceGadgets ae (K Q D) r g as (.gen (.var "#i")) env off := by
-  obtain ⟨d, hd⟩ := hex
-  have hp := hps d hd
-  refine ⟨d, hd, hrev, by rw [hp, hlen], ?_, Or.inl ⟨rfl, ?_⟩⟩
-  · simpa only [calleeEnv, hp] using! hr
-  · simpa only [calleeEnv, hp] using! hpre
-
-/-- **A shift-placed call site from the callee's formals**: the callee's precondition at the
-caller's offset plus the shift. -/
-theorem callKP_shift {g : String} (ps : List String)
-    (hps : ∀ d, GadgetEnv.find g25SourceGadgets g = some d → d.params = ps)
-    (hex : ∃ d, GadgetEnv.find g25SourceGadgets g = some d) (hrev : isRev g = false)
-    {as : List GExpr} (hlen : ps.length = as.length) {r : Nat} {env : VarEnv} {off : Nat}
-    (o : GExpr)
-    (hpre : (K Q D g).pre (ps.zip (as.map (fun e ↦ e.eval env ae)) ++ env) (off + o.eval env ae))
-    (hr : (K Q D g).rank (ps.zip (as.map (fun e ↦ e.eval env ae)) ++ env) < r) :
-    CallKP g25SourceGadgets ae (K Q D) r g as (.gen (.add o (.var "#i"))) env off := by
-  obtain ⟨d, hd⟩ := hex
-  have hp := hps d hd
-  refine ⟨d, hd, hrev, by rw [hp, hlen], ?_, Or.inr ⟨o, by simp [shiftOf, idxVar], ?_⟩⟩
-  · simpa only [calleeEnv, hp] using! hr
-  · simpa only [calleeEnv, hp] using! hpre
-
-theorem params_of {g : String} {ps : List String}
-    (h : (GadgetEnv.find g25SourceGadgets g).map (·.params) = some ps) :
-    ∀ d, GadgetEnv.find g25SourceGadgets g = some d → d.params = ps := by
-  intro d hd
-  rw [hd] at h
-  simpa using! h
-
-/-! ## Proof tactics -/
-
-open FormalRV.Audit.Gidney2025.Compilation
-
-set_option hygiene false in
-/-- Unfold a gadget: find it, compute its IR, and read its precondition. -/
-scoped macro "gadget_intro" : tactic => `(tactic| (
-  intro d hd R hR env off hpre
-  simp only [g25SourceGadgets, GadgetEnv.find, List.find?] at hd
-  simp at hd
-  subst hd
-  simp [dict, fuse, MapExpr.idM, idxVar] at hR
-  subst hR
-  simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, preCascade, prePP, prePPR,
-      preBand, preLookupPP, preQftMeasure, preL1, preL2Step, preL2, preStep3, preL3,
-      preL4, preL4All, Lay, pWE, tailE, rsE, Disj, r1W, r2W, l2W, y3W, x3W, l3W, r4W, ruW,
-      u3W] at hpre ⊢))
-
-set_option hygiene false in
-/-- The value of a name in the gadget's environment `env`, as `simp` leaves it. -/
-scoped macro "lk " s:str : term =>
-  `((Option.map (fun x => x.2) (List.find? (fun p => p.1 == $s) env)).getD 0)
-
-set_option hygiene false in
-/-- A call site by the callee's contract, either placement, the callee's formals computed by
-evaluation. -/
-scoped macro "callk" : tactic => `(tactic| (
-  first
-    | refine callKP_id Q D ae _ (params_of rfl) ⟨_, rfl⟩ (by decide) rfl ?_ ?_
-    | refine callKP_shift Q D ae _ (params_of rfl) ⟨_, rfl⟩ (by decide) rfl _ ?_ ?_
-  all_goals (simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip,
-      List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, preCascade, prePP,
-      prePPR, preBand, preLookupPP, preQftMeasure, preL1, preL2Step, preL2, preStep3,
-      preL3, preL4, preL4All, Lay, pWE, tailE, rsE, Disj, r1W, r2W, l2W, y3W, x3W, l3W, r4W, ruW,
-      u3W] <;>
-    try simp)))
-
-/-- Split the obligations: conjunctions, binders, a `decide p = true` by `p`, leaf runs by the run
-and backend checks, and arithmetic by `omega` (with every power of two known positive).  Call sites
-are left open. -/
-scoped macro "obl" : tactic => `(tactic| (
-  repeat' (first
-    | (refine Or.inl ⟨?_, by decide⟩)
-    | apply And.intro
-    | apply decide_eq_true
-    | intro)
-  all_goals (try (pow_pos; omega))))
-
-/-- `obl`, then every remaining call site by its callee's contract. -/
-scoped macro "auto_adm" : tactic => `(tactic| (obl; all_goals (try (callk; all_goals obl))))
-
-#verify_clean callKP_id
-#verify_clean callKP_shift
-#verify_clean params_of
+attribute [admission] r1W r2W l2W y3W x3W l3W r4W ruW u3W preBand preLookupPP preQftMeasure preL1
+  preL2Step preL2 preStep3 preL3 preL4 preL4All Lay pWE tailE rsE K
+attribute [admission_library] g25SourceGadgets
 
 end FormalRV.Audit.Gidney2025.Compilation.Admission

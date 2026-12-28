@@ -6,22 +6,23 @@ import FormalRV.Arithmetic.Adder.Gidney
 /-!
 # Adder-generic value correctness of the windowed multiplier
 
-This module proves `windowedMulCircuitOf_correct`: for any adder `A` meeting the layout-parametric `Adder`
-interface, the windowed multiplier `windowedMulCircuitOf A w bits a numWin`, run on the input state
-`mulInputOf A w bits numWin y` (ctrl set, `y` encoded in the y-register, everything else clean), leaves
-`(a · y) mod 2^bits` in the accumulator, provided `0 < w`, `y < 2^(w·numWin)` and the adder's ancilla
-block starts clean. The proof is an induction over the window steps with the four-part invariant `StepInv`
-(frame, clean addend, clean ancillas, accumulator value), which each copy, read, add, unread and uncopy
-step preserves (`stepInv_stepT`, `stepInv_foldT`) by the selection and frame lemmas of
-`WindowedLookupSelect` and `WindowedCopySemantics`; `WindowedArith.windowed_mul` closes it. The
-corollaries `windowedMulCircuit_correct_cuccaro` and `windowedMulCircuit_correct_gidney` discharge the
-clean-ancilla precondition for the Cuccaro and Gidney adders.
+This module proves `windowedMulCircuitOf_correct`: for any adder `A` meeting the layout-parametric
+`Adder` interface, the windowed multiplier `windowedMulCircuitOf A w bits a numWin`, run on the
+input state `mulInputOf A w bits numWin y` (ctrl set, `y` encoded in the y-register, everything else
+clean), leaves `(a · y) mod 2^bits` in the accumulator, provided `0 < w`, `y < 2^(w·numWin)` and the
+adder's ancilla block starts clean. The proof is an induction over the window steps with the
+four-part invariant `StepInv` (frame, clean addend, clean ancillas, accumulator value), which each
+copy, read, add, unread and uncopy step preserves (`stepInv_stepT`, `stepInv_foldT`) by the
+selection and frame lemmas of `WindowedLookupSelect` and `WindowedCopySemantics`;
+`WindowedArith.windowed_mul` closes it. The corollaries `windowedMulCircuit_correct_cuccaro` and
+`windowedMulCircuit_correct_gidney` discharge the clean-ancilla precondition for the Cuccaro and
+Gidney adders.
 
-After `j` window steps the state `g` satisfies `StepInv`: (F) `g` agrees with the input off the adder
-block; (D) the addend register is all `false`; (C) the adder's ancilla block is clean (`A.ancClean`);
-(V) the augend register decodes to `(Σ_{k<j} a·(2^w)^k·windowₖ(y)) mod 2^bits`. The accumulator is
-read by `decodeAccOf A` with the adder block starting at `1 + 2*w`. The file uses no `sorry`, `native_decide` or axioms beyond
-the standard ones.
+After `j` window steps the state `g` satisfies `StepInv`: (F) `g` agrees with the input off the
+adder block; (D) the addend register is all `false`; (C) the adder's ancilla block is clean
+(`A.ancClean`); (V) the augend register decodes to `(Σ_{k<j} a·(2^w)^k·windowₖ(y)) mod 2^bits`. The
+accumulator is read by `decodeAccOf A` with the adder block starting at `1 + 2*w`. The file uses no
+`sorry`, `native_decide` or axioms beyond the standard ones.
 -/
 
 namespace FormalRV.Shor.WindowedCircuit
@@ -104,31 +105,56 @@ theorem stepInv_init (A : Adder) (w bits numWin y : Nat)
 
 /-! ## §4. The window step preserves the invariant.
 
-One step `windowStepOf` is five sub-gates: copy the window into the address
-register, QROM-read the table row into the addend, run the adder, QROM-read
-again (clearing the addend), uncopy the window.  We track the state through
-`g₁ … g₅` and re-establish all four invariant conjuncts. -/
+One window step is five sub-gates: copy the window into the address register, read the table word
+into the addend, run the adder, read again (clearing the addend), uncopy the window. The proof uses
+two facts about the read, collected in `ReadsTable`, so it holds for every table read that has
+them. -/
 
-theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : Nat)
-    (hw : 0 < w)
+/-- The gate `read` XORs the word `T v` onto the wires `pos k` (`k < bits`) when the address
+register holds `v < 2 ^ w`, the control is set and the AND register is clean, and it changes no
+other wire. -/
+structure ReadsTable (w bits : Nat) (T pos : Nat → Nat) (read : Gate) : Prop where
+  word : ∀ (g : Nat → Bool) (v : Nat), v < 2 ^ w → g ulookup_ctrl_idx = true →
+    (∀ i, i < w → g (ulookup_address_idx i) = v.testBit i) →
+    (∀ i, i < w → g (ulookup_and_idx i) = false) →
+    ∀ k, k < bits → Gate.applyNat read g (pos k) = xor (g (pos k)) ((T v).testBit k)
+  frame : ∀ (g : Nat → Bool) (p : Nat), (∀ k, k < bits → p ≠ pos k) → Gate.applyNat read g p = g p
+
+/-- The addend register of the standard layout lies above the lookup registers. -/
+theorem addendIdx_high (A : Adder) (w bits k : Nat) (hk : k < bits) :
+    2 * w < A.addendIdx (1 + 2 * w) k := by
+  have hblk := A.addendIdx_inBlock bits (1 + 2 * w) k hk
+  unfold inBlock at hblk
+  omega
+
+/-- The per-row read `lookupReadAt` reads its table onto the addend register. -/
+theorem readsTable_lookupReadAt (A : Adder) (w bits : Nat) (T : Nat → Nat) (hw : 0 < w) :
+    ReadsTable w bits T (A.addendIdx (1 + 2 * w))
+      (lookupReadAt w (A.addendIdx (1 + 2 * w)) bits T) where
+  word g v hv hctrl haddr hand :=
+    lookupReadAt_selects_word w bits T _ g v hw hv hctrl haddr hand (addendIdx_high A w bits)
+      fun k l _ _ h ↦ A.addendIdx_inj (1 + 2 * w) k l h
+  frame g p hp := lookupReadAt_frame w bits T _ g (addendIdx_high A w bits) p hp
+
+/-- One window step (copy, read, add, read, uncopy) preserves `StepInv` and adds the table entry of
+window `j` of `y` to the partial sum, for every gate `read` that reads the table `T`. -/
+theorem stepInv_of_readsTable (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : Nat)
+    {read : Gate} (hread : ReadsTable w bits T (A.addendIdx (1 + 2 * w)) read)
     (j : Nat) (hj : j < numWin) (s : Nat) (g : Nat → Bool)
     (hg : StepInv A w bits numWin y s g) :
     StepInv A w bits numWin y (s + T (WindowedArith.window w y j))
       (Gate.applyNat
-        (windowStepTOf A w bits T bits (1 + 2 * w) (1 + 2 * w + A.span bits) j)
-        g) := by
+        (Gate.seq (Gate.seq (copyWindow w (1 + 2 * w + A.span bits) j)
+          (Gate.seq (Gate.seq read (A.circuit bits (1 + 2 * w))) read))
+          (copyWindow w (1 + 2 * w + A.span bits) j)) g) := by
   obtain ⟨hF, hD, hC, hV⟩ := hg
   -- Expose the five-fold composition.
-  simp only [windowStepTOf, lookupAddAtOf, Gate.applyNat_seq]
+  simp only [Gate.applyNat_seq]
   set g1 : Nat → Bool :=
     Gate.applyNat (copyWindow w (1 + 2 * w + A.span bits) j) g with hg1def
-  set g2 : Nat → Bool :=
-    Gate.applyNat (lookupReadAt w (A.addendIdx (1 + 2 * w)) bits
-      T) g1 with hg2def
+  set g2 : Nat → Bool := Gate.applyNat read g1 with hg2def
   set g3 : Nat → Bool := Gate.applyNat (A.circuit bits (1 + 2 * w)) g2 with hg3def
-  set g4 : Nat → Bool :=
-    Gate.applyNat (lookupReadAt w (A.addendIdx (1 + 2 * w)) bits
-      T) g3 with hg4def
+  set g4 : Nat → Bool := Gate.applyNat read g3 with hg4def
   set g5 : Nat → Bool :=
     Gate.applyNat (copyWindow w (1 + 2 * w + A.span bits) j) g4 with hg5def
   -- Standing zone facts
@@ -136,15 +162,8 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
   have hctrl_addr : ∀ i k, i < w → k < w →
       (1 + 2 * w + A.span bits) + j * w + i ≠ ulookup_address_idx k :=
     ctrl_ne_addr_of_le_yBase w (1 + 2 * w + A.span bits) j (by omega)
-  -- The addend positions sit above the lookup zone and are injective.
-  have hpos_high : ∀ k, k < bits → 2 * w < A.addendIdx (1 + 2 * w) k := by
-    intro k hk
-    have hblk := A.addendIdx_inBlock bits (1 + 2 * w) k hk
-    unfold inBlock at hblk
-    omega
-  have hpos_inj : ∀ k l, k < bits → l < bits →
-      A.addendIdx (1 + 2 * w) k = A.addendIdx (1 + 2 * w) l → k = l :=
-    fun k l _ _ h => A.addendIdx_inj (1 + 2 * w) k l h
+  -- The addend positions sit above the lookup zone.
+  have hpos_high : ∀ k, k < bits → 2 * w < A.addendIdx (1 + 2 * w) k := addendIdx_high A w bits
   -- The ctrl / address / AND wires are never addend positions.
   have hctrl_ne_pos : ∀ k, k < bits →
       ulookup_ctrl_idx ≠ A.addendIdx (1 + 2 * w) k := by
@@ -245,21 +264,18 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
   have hg1_aug : ∀ i, i < bits →
       g1 (A.augendIdx (1 + 2 * w) i) = g (A.augendIdx (1 + 2 * w) i) :=
     fun i hi => hg1_frame _ (fun k hk => haug_ne_addr i hi k hk)
-  -- g₂ = QROM read: the table row lands in the addend register
+  -- g₂ = the read: the table row lands in the addend register
   have hvlt : WindowedArith.window w y j < 2 ^ w := WindowedArith.window_lt w y j
   have hg2_addend : ∀ i, i < bits →
       g2 (A.addendIdx (1 + 2 * w) i)
         = (T (WindowedArith.window w y j)).testBit i := by
     intro i hi
     rw [hg2def,
-        lookupReadAt_selects_word w bits T
-          (A.addendIdx (1 + 2 * w)) g1 (WindowedArith.window w y j)
-          hw hvlt hg1_ctrl hg1_addr hg1_and hpos_high hpos_inj i hi,
+        hread.word g1 (WindowedArith.window w y j) hvlt hg1_ctrl hg1_addr hg1_and i hi,
         hg1_addend i hi, Bool.false_xor]
   have hg2_frame : ∀ p, (∀ k, k < bits → p ≠ A.addendIdx (1 + 2 * w) k) →
       g2 p = g1 p :=
-    fun p hp => lookupReadAt_frame w bits T
-      (A.addendIdx (1 + 2 * w)) g1 hpos_high p hp
+    hread.frame g1
   have hg2_ctrl : g2 ulookup_ctrl_idx = true := by
     rw [hg2_frame _ hctrl_ne_pos]
     exact hg1_ctrl
@@ -317,18 +333,15 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
     intro i hi
     rw [hg3_frame _ (hand_out i hi)]
     exact hg2_and i hi
-  -- g₄ = QROM read again: the addend register is cleared
+  -- g₄ = the read again: the addend register is cleared
   have hg4_addend : ∀ i, i < bits → g4 (A.addendIdx (1 + 2 * w) i) = false := by
     intro i hi
     rw [hg4def,
-        lookupReadAt_selects_word w bits T
-          (A.addendIdx (1 + 2 * w)) g3 (WindowedArith.window w y j)
-          hw hvlt hg3_ctrl hg3_addr hg3_and hpos_high hpos_inj i hi,
+        hread.word g3 (WindowedArith.window w y j) hvlt hg3_ctrl hg3_addr hg3_and i hi,
         hg3_addend i hi, Bool.xor_self]
   have hg4_frame : ∀ p, (∀ k, k < bits → p ≠ A.addendIdx (1 + 2 * w) k) →
       g4 p = g3 p :=
-    fun p hp => lookupReadAt_frame w bits T
-      (A.addendIdx (1 + 2 * w)) g3 hpos_high p hp
+    hread.frame g3
   have hg4_clean : A.ancClean g4 bits (1 + 2 * w) := by
     refine A.ancClean_ext bits (1 + 2 * w) g3 g4 ?_ hg3_clean
     intro p _ hoff
@@ -393,10 +406,19 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
         decodeReg_ext (A.augendIdx (1 + 2 * w)) bits g4 g3 hg4_aug]
     exact hg3_dec
 
-/-- **The original (hard-wired table) window step**, recovered as the
-    `T := fun v => a·(2^w)^j·v` instance of `stepInv_stepT` (defeq: `windowStepOf` is
-    `windowStepTOf` at that table).  Statement and signature are byte-identical to the
-    pre-generalization theorem, so all downstream callers are unchanged. -/
+/-- One table-generic window step with the per-row read preserves `StepInv`. -/
+theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : Nat)
+    (hw : 0 < w)
+    (j : Nat) (hj : j < numWin) (s : Nat) (g : Nat → Bool)
+    (hg : StepInv A w bits numWin y s g) :
+    StepInv A w bits numWin y (s + T (WindowedArith.window w y j))
+      (Gate.applyNat
+        (windowStepTOf A w bits T bits (1 + 2 * w) (1 + 2 * w + A.span bits) j)
+        g) :=
+  stepInv_of_readsTable A w bits T numWin y (readsTable_lookupReadAt A w bits T hw) j hj s g hg
+
+/-- One step of the multiplier by `a` preserves `StepInv`: the table `v ↦ a·(2^w)^j·v` in
+`stepInv_stepT`. -/
 theorem stepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
     (j : Nat) (hj : j < numWin) (s : Nat) (g : Nat → Bool)
     (hg : StepInv A w bits numWin y s g) :
@@ -408,11 +430,24 @@ theorem stepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
 
 /-! ## §5. The fold: the invariant holds after every prefix of window-steps. -/
 
-/-- **Table-generic fold.**  Running the first `n` table-generic window-steps
-    (`n ≤ numWin`) establishes the invariant with partial sum
-    `Σ_{k<n} Tfam k (windowₖ(y))`.  The hard-wired `stepInv_fold` is the
-    `Tfam k := fun v => a·(2^w)^k·v` instance; the reduced coset multiplier is
-    `Tfam := tableValue a N w`. -/
+/-- If step `j` adds `f j` to the partial sum of `StepInv`, the first `n` steps, run from a state
+with partial sum `s`, reach the partial sum `s + Σ_{k<n} f k`. -/
+theorem stepInv_foldl (A : Adder) (w bits numWin y : Nat) (step : Nat → Gate) (f : Nat → Nat)
+    (hstep : ∀ j, j < numWin → ∀ s g, StepInv A w bits numWin y s g →
+      StepInv A w bits numWin y (s + f j) (Gate.applyNat (step j) g))
+    {s : Nat} {g : Nat → Bool} (hg : StepInv A w bits numWin y s g) :
+    ∀ n, n ≤ numWin →
+      StepInv A w bits numWin y (s + ∑ k ∈ Finset.range n, f k)
+        (Gate.applyNat ((List.range n).foldl (fun g j ↦ Gate.seq g (step j)) Gate.I) g)
+  | 0, _ => by simpa using hg
+  | n + 1, hn => by
+    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, Gate.applyNat_seq,
+      Finset.sum_range_succ, ← Nat.add_assoc]
+    exact hstep n hn _ _ (stepInv_foldl A w bits numWin y step f hstep hg n (by omega))
+
+/-- The first `n ≤ numWin` table-generic window steps reach the partial sum
+`Σ_{k<n} Tfam k (windowₖ(y))`. The multiplier by `a` is `Tfam k v = a·(2^w)^k·v`; the reduced coset
+multiplier is `Tfam := tableValue a N w`. -/
 theorem stepInv_foldT (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat) (numWin y : Nat)
     (hw : 0 < w)
     (hclean : A.ancClean (mulInputOf A w bits numWin y) bits (1 + 2 * w)) :
@@ -421,33 +456,14 @@ theorem stepInv_foldT (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat) (n
         (∑ k ∈ Finset.range n, Tfam k (WindowedArith.window w y k))
         (Gate.applyNat
           (windowedMulTOf A w bits Tfam bits (1 + 2 * w) (1 + 2 * w + A.span bits) n)
-          (mulInputOf A w bits numWin y)) := by
-  intro n
-  induction n with
-  | zero =>
-    intro _
-    rw [Finset.sum_range_zero]
-    show StepInv A w bits numWin y 0
-      (Gate.applyNat Gate.I (mulInputOf A w bits numWin y))
-    rw [Gate.applyNat_I]
-    exact stepInv_init A w bits numWin y hclean
-  | succ n ih =>
-    intro hn
-    have hsplit : windowedMulTOf A w bits Tfam bits (1 + 2 * w)
-          (1 + 2 * w + A.span bits) (n + 1)
-        = Gate.seq
-            (windowedMulTOf A w bits Tfam bits (1 + 2 * w)
-              (1 + 2 * w + A.span bits) n)
-            (windowStepTOf A w bits (Tfam n) bits (1 + 2 * w)
-              (1 + 2 * w + A.span bits) n) := by
-      unfold windowedMulTOf
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    rw [hsplit, Gate.applyNat_seq, Finset.sum_range_succ]
-    exact stepInv_stepT A w bits (Tfam n) numWin y hw n (by omega) _ _ (ih (by omega))
+          (mulInputOf A w bits numWin y)) := fun n hn ↦ by
+  have h := stepInv_foldl A w bits numWin y _ _
+    (fun j hj s g hg ↦ stepInv_stepT A w bits (Tfam j) numWin y hw j hj s g hg)
+    (stepInv_init A w bits numWin y hclean) n hn
+  rw [Nat.zero_add] at h
+  exact h
 
-/-- **The original (hard-wired table) fold**, recovered as the
-    `Tfam k := fun v => a·(2^w)^k·v` instance of `stepInv_foldT`.  Statement and
-    signature are byte-identical to the pre-generalization theorem. -/
+/-- The first `n ≤ numWin` steps of the multiplier by `a` reach `Σ_{k<n} a·(2^w)^k·windowₖ(y)`. -/
 theorem stepInv_fold (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
     (hclean : A.ancClean (mulInputOf A w bits numWin y) bits (1 + 2 * w)) :
     ∀ n, n ≤ numWin →
@@ -459,6 +475,21 @@ theorem stepInv_fold (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
   stepInv_foldT A w bits (fun k v => a * (2 ^ w) ^ k * v) numWin y hw hclean
 
 /-! ## §6. The headline: adder-generic windowed-multiplier value correctness. -/
+
+/-- The table entries `a·(2^w)^k·windowₖ(y)` of all windows sum to `a·y`. -/
+theorem sum_window_mul (w numWin a y : Nat) (hy : y < 2 ^ (w * numWin)) :
+    (∑ k ∈ Finset.range numWin, a * (2 ^ w) ^ k * WindowedArith.window w y k) = a * y := by
+  rw [WindowedArith.windowed_mul w numWin a y (by rw [← pow_mul]; exact hy)]
+  exact Finset.sum_congr rfl (fun k _ => by ring)
+
+/-- A state that satisfies `StepInv` with the full sum `Σ_{k<numWin} a·(2^w)^k·windowₖ(y)` holds
+`(a·y) mod 2^bits` in the accumulator. -/
+theorem decodeAccOf_of_stepInv (A : Adder) (w bits a numWin y : Nat) (hy : y < 2 ^ (w * numWin))
+    {g : Nat → Bool}
+    (hg : StepInv A w bits numWin y
+      (∑ k ∈ Finset.range numWin, a * (2 ^ w) ^ k * WindowedArith.window w y k) g) :
+    decodeAccOf A g (1 + 2 * w) bits = (a * y) % 2 ^ bits :=
+  sum_window_mul w numWin a y hy ▸ hg.2.2.2
 
 /-- **Headline — adder-generic windowed-multiplier value theorem.**
     For any adder `A` (Cuccaro, Gidney, …), the full windowed multiplier
@@ -472,53 +503,50 @@ theorem windowedMulCircuitOf_correct (A : Adder) (w bits a numWin y : Nat)
     (hclean : A.ancClean (mulInputOf A w bits numWin y) bits (1 + 2 * w)) :
     decodeAccOf A (Gate.applyNat (windowedMulCircuitOf A w bits a numWin)
         (mulInputOf A w bits numWin y)) (1 + 2 * w) bits
-      = (a * y) % 2 ^ bits := by
-  have hfold := (stepInv_fold A w bits a numWin y hw hclean numWin
-    (le_refl numWin)).2.2.2
-  have hy' : y < (2 ^ w) ^ numWin := by rw [← pow_mul]; exact hy
-  have hsum : (∑ k ∈ Finset.range numWin,
-        a * (2 ^ w) ^ k * WindowedArith.window w y k) = a * y := by
-    rw [WindowedArith.windowed_mul w numWin a y hy']
-    exact Finset.sum_congr rfl (fun k _ => by ring)
-  rw [hsum] at hfold
-  show decodeReg (A.augendIdx (1 + 2 * w)) bits
-      (Gate.applyNat (windowedMulCircuitOf A w bits a numWin)
-        (mulInputOf A w bits numWin y)) = (a * y) % 2 ^ bits
-  unfold windowedMulCircuitOf
-  exact hfold
+      = (a * y) % 2 ^ bits :=
+  decodeAccOf_of_stepInv A w bits a numWin y hy
+    (stepInv_fold A w bits a numWin y hw hclean numWin le_rfl)
 
 /-! ## §7. Instance corollaries: the `ancClean` precondition holds concretely. -/
 
-/-- **Cuccaro instance.**  `cuccaroAdder.ancClean` is `f (1+2w) = false` — the
-    carry-in qubit sits at the block base, below the y-register, so the input
-    state reads it `false`. -/
-theorem windowedMulCircuit_correct_cuccaro (w bits a numWin y : Nat)
-    (hw : 0 < w) (hy : y < 2 ^ (w * numWin)) :
-    decodeAccOf cuccaroAdder
-        (Gate.applyNat (windowedMulCircuitOf cuccaroAdder w bits a numWin)
-          (mulInputOf cuccaroAdder w bits numWin y)) (1 + 2 * w) bits
-      = (a * y) % 2 ^ bits := by
-  refine windowedMulCircuitOf_correct cuccaroAdder w bits a numWin y hw hy ?_
+/-- The input state has a clean Cuccaro ancilla: the carry-in wire `1 + 2w` lies below the
+y-register. -/
+theorem ancClean_mulInputOf_cuccaro (w bits numWin y : Nat) :
+    cuccaroAdder.ancClean (mulInputOf cuccaroAdder w bits numWin y) bits (1 + 2 * w) := by
   show mulInputOf cuccaroAdder w bits numWin y (1 + 2 * w) = false
   have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
   exact mulInputOf_low cuccaroAdder w bits numWin y _
     (by unfold ulookup_ctrl_idx; omega) (by omega)
 
-/-- **Gidney instance.**  `gidneyAdder.ancClean` is
-    `∀ i < bits, f ((1+2w) + 3i + 2) = false` — every carry qubit lies inside
-    the block, below the y-register, so the input state reads it `false`. -/
-theorem windowedMulCircuit_correct_gidney (w bits a numWin y : Nat)
-    (hw : 0 < w) (hy : y < 2 ^ (w * numWin)) :
-    decodeAccOf gidneyAdder
-        (Gate.applyNat (windowedMulCircuitOf gidneyAdder w bits a numWin)
-          (mulInputOf gidneyAdder w bits numWin y)) (1 + 2 * w) bits
-      = (a * y) % 2 ^ bits := by
-  refine windowedMulCircuitOf_correct gidneyAdder w bits a numWin y hw hy ?_
+/-- The input state has clean Gidney ancillas: the carry wires `(1 + 2w) + 3i + 2` lie below the
+y-register. -/
+theorem ancClean_mulInputOf_gidney (w bits numWin y : Nat) :
+    gidneyAdder.ancClean (mulInputOf gidneyAdder w bits numWin y) bits (1 + 2 * w) := by
   show ∀ i, i < bits →
     mulInputOf gidneyAdder w bits numWin y (1 + 2 * w + 3 * i + 2) = false
   intro i hi
   have hspan : gidneyAdder.span bits = 3 * bits + 2 := rfl
   exact mulInputOf_low gidneyAdder w bits numWin y _
     (by unfold ulookup_ctrl_idx; omega) (by omega)
+
+/-- The windowed multiplier over the Cuccaro adder leaves `(a·y) mod 2^bits` in the accumulator. -/
+theorem windowedMulCircuit_correct_cuccaro (w bits a numWin y : Nat)
+    (hw : 0 < w) (hy : y < 2 ^ (w * numWin)) :
+    decodeAccOf cuccaroAdder
+        (Gate.applyNat (windowedMulCircuitOf cuccaroAdder w bits a numWin)
+          (mulInputOf cuccaroAdder w bits numWin y)) (1 + 2 * w) bits
+      = (a * y) % 2 ^ bits :=
+  windowedMulCircuitOf_correct cuccaroAdder w bits a numWin y hw hy
+    (ancClean_mulInputOf_cuccaro w bits numWin y)
+
+/-- The windowed multiplier over the Gidney adder leaves `(a·y) mod 2^bits` in the accumulator. -/
+theorem windowedMulCircuit_correct_gidney (w bits a numWin y : Nat)
+    (hw : 0 < w) (hy : y < 2 ^ (w * numWin)) :
+    decodeAccOf gidneyAdder
+        (Gate.applyNat (windowedMulCircuitOf gidneyAdder w bits a numWin)
+          (mulInputOf gidneyAdder w bits numWin y)) (1 + 2 * w) bits
+      = (a * y) % 2 ^ bits :=
+  windowedMulCircuitOf_correct gidneyAdder w bits a numWin y hw hy
+    (ancClean_mulInputOf_gidney w bits numWin y)
 
 end FormalRV.Shor.WindowedCircuit

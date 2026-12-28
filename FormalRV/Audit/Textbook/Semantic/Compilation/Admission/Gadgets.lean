@@ -11,11 +11,11 @@ passes the run and backend checks.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 
@@ -176,6 +176,6 @@ theorem ok_modMulMCP : GadgetOK Q D ae "!ctl!modMulMCP" := by
   gadget_intro
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   obl
-  all_goals (first | (callk; all_goals obl) | (callk_shift; all_goals obl))
+  all_goals ((callk; obl))
 
 end FormalRV.Audit.Vanilla.Compilation.Admission

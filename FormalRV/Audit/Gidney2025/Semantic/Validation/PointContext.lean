@@ -5,23 +5,21 @@ import FormalRV.Shor.Witness.RSA2048
 /-!
 # What every concrete parameter point of `Gidney2025.prog` shares
 
-This module collects what every concrete parameter point of the generalized `Gidney2025.prog` shares: its
-context from the point's variables, constructed tables and instance tables (`pointCtx`, with the array
-lookups and `Tables.At`), the loop-3 block functions of the coherent pair over any instance tables (`v3a`,
-`v3inv`, `f3c`, `f3a`, `f3b1`, `f3b` and their identities), the predicate that a context carries a point's
-tables (`GoodAt`), and the `lookup3aInvVal` evaluation over any instance tables (`lookup3aInv_gval`).
+This module collects what every concrete parameter point of the generalized `Gidney2025.prog`
+shares: its context from the point's variables, constructed tables and instance tables (`pointCtx`,
+with the array lookups and `Tables.At`), the loop-3 block functions of the coherent pair over any
+instance tables (`v3a`, `v3inv`, `f3c`, `f3b1` and their identities), the predicate that a context
+carries a point's tables (`GoodAt`), and the `lookup3aInvVal` evaluation over any instance tables
+(`lookup3aInv_gval`).
 
-The paper point (`PaperPointTables`, `PaperPointTableLaws`) and the Gidney2025Fixed point
-(`Gidney2025Fixed/Semantic/Validation/PointTables`, `PointTableLaws`) are instances: each defines its
-variables, its instance tables and its constructed `Tanf`/`Tbar`, and proves the per-point laws that read
-its literal widths, offsets and fuel. The block functions here read only `w3 = 3`, `W3b = 7` and the loop-3
-word width `ell + 1 = 22`, which both points share.
+The block functions here read only `w3 = 3` and `W3b = 7`. `BlockTables` lays the constructed tables
+out for any numbers of a point, and `BlockTableLaws` proves the table laws of the `requires` for
+them; the RSA-2048 points of Gidney2025, Gidney2025Fixed and AliceBob give their numbers and their
+instance tables.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.PointContext
 
@@ -118,7 +116,7 @@ theorem ag_pointCtx (S : List String) {p1 p2 : List (String × Nat)} {tanf tbar 
   refine ⟨fun s hs ↦ ?_, rfl, rfl⟩
   simp only [Ctx.lookupVar, pointCtx, find_natEnv_off S s hs p1, find_natEnv_off S s hs p2, h]
 
-/-! ## §2  The loop-3 block functions over instance tables (`w3 = 3`, `W3b = 7`, width 22) -/
+/-! ## §2  The loop-3 block functions over instance tables (`w3 = 3`, `W3b = 7`) -/
 
 /-- the `lookup3aVal(w3, i, j, k, addr)` value at `w3 = 3` -/
 noncomputable def v3a (TB : Tables) (i j k a : Nat) : Nat :=
@@ -133,19 +131,11 @@ noncomputable def v3inv (TB : Tables) (i j k a : Nat) : Nat :=
 /-- L3c block of prime `i`: `lookup3cVal(i, addr)` -/
 noncomputable def f3c (TB : Tables) (i a : Nat) : Nat := TB.gr i ^ a % TB.pr i
 
-/-- L3a block `q = j*7 + k`: the negated loop-3 window `(2^22 - (p - v) % p) % 2^22` -/
-noncomputable def f3a (TB : Tables) (i q a : Nat) : Nat :=
-  (2 ^ 22 - (TB.pr i - v3a TB i (q / 7) (q % 7) a) % TB.pr i) % 2 ^ 22
-
 /-- the coherent pair's cube-1 word at `idx = t*14 + r`: the inverse window for `r < 7`, the
 negated forward window `(p - v) % p` for `r ≥ 7` -/
 noncomputable def f3b1 (TB : Tables) (i idx a : Nat) : Nat :=
   if idx % 14 < 7 then v3inv TB i (idx / 14) (idx % 14) a
   else (TB.pr i - v3a TB i (idx / 14) (idx % 14 - 7) a) % TB.pr i
-
-/-- L3b block `q = 2*idx + cube`: cube 1 is `f3b1`, cube 0 its complement `(2^22 - (p - ·))` -/
-noncomputable def f3b (TB : Tables) (i q a : Nat) : Nat :=
-  if q % 2 = 1 then f3b1 TB i (q / 2) a else (2 ^ 22 - (TB.pr i - f3b1 TB i (q / 2) a)) % 2 ^ 22
 
 section blocks
 variable (TB : Tables)
@@ -161,15 +151,6 @@ theorem f3b1_lt {i : Nat} (hp : 0 < TB.pr i) (idx a : Nat) : f3b1 TB i idx a < T
   split_ifs
   · exact v3inv_lt TB hp _ _ _
   · exact Nat.mod_lt _ hp
-
-theorem f3b_c1 (i idx a : Nat) : f3b TB i (2 * idx + 1) a = f3b1 TB i idx a := by
-  unfold f3b
-  rw [ite_eq_left (show (2 * idx + 1) % 2 = 1 by omega), show (2 * idx + 1) / 2 = idx by omega]
-
-theorem f3b_c0 (i idx a : Nat) :
-    f3b TB i (2 * idx) a = (2 ^ 22 - (TB.pr i - f3b1 TB i idx a)) % 2 ^ 22 := by
-  unfold f3b
-  rw [ite_eq_right (show ¬ (2 * idx % 2 = 1) by omega), show 2 * idx / 2 = idx by omega]
 
 theorem f3b1_lo (i t r a : Nat) (hr : r < 7) : f3b1 TB i (t * 14 + r) a = v3inv TB i t r a := by
   unfold f3b1

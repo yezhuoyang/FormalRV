@@ -9,11 +9,11 @@ measurement and the readout.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.GidneyEkera2021.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -76,13 +76,13 @@ theorem ok_mulAdd : GadgetOK Q D ae "gMultiplyAddRwLoaded" := by
     Nat.le_mul_of_pos_left _ (pieces_pos hb hg)
   refine ⟨?_, fun k hk ↦ ?_, ?_⟩
   · rcases par_cases (lk "m" + lk "pass") with ⟨e1, e2⟩ | ⟨e1, e2⟩ <;>
-      (callk <;> simp only [e1, e2, zero_mul, one_mul, add_zero] <;> obl)
+      (callk; simp only [e1, zero_mul, one_mul, add_zero]; obl)
   · have h3 := mul_step (span (lk "wExp" + lk "wMul") (lk "W")) hk
     simp only [span] at h3
     rcases par_cases (lk "m" + lk "pass") with ⟨e1, e2⟩ | ⟨e1, e2⟩ <;>
-      (callk <;> simp only [e1, e2, zero_mul, one_mul, add_zero] <;> obl)
+      (callk; simp only [e1, e2, zero_mul, one_mul, add_zero]; obl)
   · rcases par_cases (lk "m" + lk "pass") with ⟨e1, e2⟩ | ⟨e1, e2⟩ <;>
-      (callk <;> simp only [e1, e2, zero_mul, one_mul, add_zero] <;> obl)
+      (callk; simp only [e1, zero_mul, one_mul, add_zero]; obl)
 
 theorem ok_mult : GadgetOK Q D ae "gMultiplicationRwLoaded" := by
   gadget_intro
@@ -98,6 +98,6 @@ theorem ok_modExp : GadgetOK Q D ae "gModExpIdealLoaded" := by
   have h1 := mul_step (lk "wExp") hm
   have h3 := mul_step (2 * (lk "numWinMul" * span (lk "wExp" + lk "wMul") (lk "W"))) hm
   simp only [span] at h3
-  callk <;> simp only [Nat.mul_assoc] at * <;> obl
+  callk; simp only [Nat.mul_assoc] at *; obl
 
 end FormalRV.Audit.GidneyEkera2021.Compilation.Admission

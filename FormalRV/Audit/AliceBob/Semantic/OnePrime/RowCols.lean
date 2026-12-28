@@ -1,28 +1,27 @@
-import FormalRV.Audit.AliceBob.Semantic.OnePrime.RowBlock
+import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimeRowBlock
 import FormalRV.Audit.AliceBob.Semantic.OnePrime.ReqCall2
 import FormalRV.Audit.AliceBob.Semantic.OnePrime.Rel2
 
 /-!
 # The `abOnePrime` row's columns are the master family
 
-This module shows that, under the `abOnePrime` row's `requires` at the unit's fuel `unitFuel`, the row's
-two columns are the master family of the unit's body: the `assumes` column is the family of input labels
-`L0` (`in_density`) and names every wire (`in_names_all`), and the `ensures` column is the family of
-output labels `outLabel` (`out_density`). `L0_eq` shows that the input label clears the given records it
-names, `unit_num` reads the `requires` as the scalar facts `ABNum`, and `fuel_room` bounds the unit's
-fuel from below. It follows the lemmas of Gidney2025's `OnePrimeRow/OnePrimeRowFinal` that precede its
-row (`L0_eq`, `unit_num`, `fuel_room`, `in_density`, `out_density`, `in_names_all`).
+This module shows that, under the `abOnePrime` row's `requires` at the unit's fuel `unitFuel`, the
+row's two columns are the master family of the unit's body: the `assumes` column is the family of
+input labels `L0` (`in_density`) and names every wire (`in_names_all`), and the `ensures` column is
+the family of output labels `outLabel` (`out_density`). `L0_eq` shows that the input label clears
+the given records it names, `unit_num` reads the `requires` as the scalar facts `ABNum`, and
+`fuel_room` bounds the unit's fuel from below. It follows the lemmas of Gidney2025's
+`OnePrimeRow/OnePrimeRowFinal` that precede its row (`L0_eq`, `unit_num`, `fuel_room`, `in_density`,
+`out_density`, `in_names_all`).
 
-The row's columns are Gidney2025's (`abrow_assumes_ofam`, `abrow_ensures_ofam`), so the family `ofam`,
-its members `OS`, amplitudes `oamp`, labels `L0`, `outLabel` and member-by-member vector `ofam_vector`
-are used as they are. The lemmas here read this unit's `requires` through `ABNum`, `op_p` and
-`op_trunc_pos`; neither of the two bounds that `ABNum` weakens (`W3a*w3 ≤ cl + 1`, `ell ≤ W4*w4`)
-enters.
+The row's columns are Gidney2025's (`abrow_assumes_ofam`, `abrow_ensures_ofam`), so the family
+`ofam`, its members `OS`, amplitudes `oamp`, labels `L0`, `outLabel` and member-by-member vector
+`ofam_vector` are used as they are. The lemmas here read this unit's `requires` through `ABNum`,
+`op_p` and `op_trunc_pos`; neither of the two bounds that `ABNum` weakens (`W3a*w3 ≤ cl + 1`,
+`ell ≤ W4*w4`) enters.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 

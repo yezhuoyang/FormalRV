@@ -16,15 +16,12 @@ A loop's step `a` writes its records at `a·S` for the step's budget `S`; `mul_s
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
-set_option linter.unnecessarySeqFocus false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.IonQ.Compilation
@@ -45,7 +42,6 @@ theorem mul_step_le (k m S : Nat) (h : k < m) : k * (3 * S) + 3 * S ≤ 3 * m * 
 variable (Q D : Nat) (ae : ArrEnv) (hQD : Q ≤ D)
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdStep : GadgetOK Q D ae "iqGcdStep" := by
   gadget_start
   have e1 : (3 * u "tr" - 1) % 3 = 2 := three_pred_mod (by omega)
@@ -54,7 +50,6 @@ theorem ok_gcdStep : GadgetOK Q D ae "iqGcdStep" := by
   admit_all
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdUnstep : GadgetOK Q D ae "iqGcdUnstep" := by
   gadget_start
   have e1 : (3 * u "tr" - 1) % 3 = 2 := three_pred_mod (by omega)
@@ -63,65 +58,56 @@ theorem ok_gcdUnstep : GadgetOK Q D ae "iqGcdUnstep" := by
   admit_all
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_halveMod : GadgetOK Q D ae "iqHalveMod" := by
   gadget_start
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
   admit_all
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_doubleMod : GadgetOK Q D ae "iqDoubleMod" := by
   gadget_start
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
   admit_all
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_zeroPSwap : GadgetOK Q D ae "iqZeroPSwap" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   admit_all
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdDivAdd : GadgetOK Q D ae "iqGcdDivAdd" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   admit_all
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdDivStep : GadgetOK Q D ae "iqGcdDivStep" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
   admit_all
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdMulStep : GadgetOK Q D ae "iqGcdMulStep" := by
   gadget_start
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
   admit_all
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdGroup : GadgetOK Q D ae "iqGcdGroup" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
   all_goals (rename_i k hk; interval_cases k <;> split_ifs <;> arith)
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdUngroup : GadgetOK Q D ae "iqGcdUngroup" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, nexpr_eval]
   admit_all
   all_goals (rename_i k hk; interval_cases k <;> split_ifs <;> arith)
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdRecord : GadgetOK Q D ae "iqGcdRecord" := by
   gadget_start
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
@@ -131,7 +117,6 @@ theorem ok_gcdRecord : GadgetOK Q D ae "iqGcdRecord" := by
              arith)
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdUnrecord : GadgetOK Q D ae "iqGcdUnrecord" := by
   gadget_start
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
@@ -143,10 +128,9 @@ theorem ok_gcdUnrecord : GadgetOK Q D ae "iqGcdUnrecord" := by
        arith))
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdDiv : GadgetOK Q D ae "iqGcdDiv" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   admit_all
   all_goals (first
     | (have F := mul_succ_le 2 (3 * u "nG") (u "n" + 2 * u "kap" + u "del" + u "tau" - 2)
@@ -158,10 +142,9 @@ theorem ok_gcdDiv : GadgetOK Q D ae "iqGcdDiv" := by
        arith))
 
 include hQD in
-set_option maxHeartbeats 4000000 in
 theorem ok_gcdMul : GadgetOK Q D ae "iqGcdMul" := by
   gadget_start
-  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
+  simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   admit_all
   all_goals (first
     | (have F := mul_succ_le 2 (3 * u "nG") (u "n" + 2 * u "kap" + u "del" + u "tau" - 2)

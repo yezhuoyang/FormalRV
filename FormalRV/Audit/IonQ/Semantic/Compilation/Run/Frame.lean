@@ -40,6 +40,10 @@ open FormalRV.Descent.Passes.GroundExec
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.Shared.MeasAdder
 
+/-- An index expression of the program evaluated: by `simp`, with `omega` for what is left. -/
+scoped macro "eval_index" : tactic =>
+  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
+
 variable (tape : Nat → Bool)
 
 /-! ## Descriptions -/

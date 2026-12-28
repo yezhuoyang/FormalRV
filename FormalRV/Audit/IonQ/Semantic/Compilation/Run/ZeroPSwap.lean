@@ -20,7 +20,6 @@ the ladder is released by measurement.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -32,10 +31,6 @@ open FormalRV.Audit.Shared.MeasAdder
 open GEWordContract (setRegN testBit_setRegN)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-/-- An expression of the program evaluated: by `simp`, with `omega` for what is left. -/
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## The top bits compared with the low bit -/
 
@@ -186,7 +181,6 @@ top `tau` bits all equal the low bit. -/
 def zswapVal (n tau K : Nat) (z : Bool) (T : Nat) : Nat :=
   T ^^^ (if (z && topAll n tau T) = true then 2 ^ n - K else 0)
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqZeroPSwap(n, tau, K, ctl, bB, cB, cb)` on words**, called on the caller's wires.  The
 register `T` on `[bB, bB + n)` becomes `zswapVal n tau K z T`, `z` the control wire; the `tau`
 ladder wires are clear before and after and the `tau` records hold the outcomes of the ladder's
@@ -446,26 +440,26 @@ theorem zeroPSwap_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
   refine Rel.after_word tape ((cxxTop_run ae dim tape (d + 1) _ (fun u ↦ u) _ _ _ _ _ n tau bB
     ?_ ?_ ?_ ?_ htn hb ⟨c, g, none, pos⟩ rfl).trans
     (congrArg (fun G ↦ WRun.st (WState.setWord ⟨c, g, none, pos⟩ G)) conv1)) ?_
-  · ev
+  · eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   rw [exec_seq]
   refine Rel.after_word tape ((ccx_run ae dim tape (d + 1) _ (fun u ↦ u) _ _ _ ctl (bB + n - 1)
     cB ?_ ?_ ?_ hz (by omega) (by omega) (by omega) (by omega) (by omega) ⟨c, g1, none, pos⟩
     rfl).trans (congrArg (fun G ↦ WRun.st (WState.setWord ⟨c, g1, none, pos⟩ G)) conv2)) ?_
-  · ev
-  · ev
-  · ev
+  · eval_index
+  · eval_index
+  · eval_index
   rw [exec_seq]
   refine Rel.after_word tape ((forRange_word iqGadgets ae dim true tape (d + 1) _ (fun u ↦ u)
     ⟨c, seg cB 1 φL g1, none, pos⟩ _ _ _ _ (tau - 1) 1 rfl ?_ (fun k ↦ seg cB (k + 1) φL g1)
     (fun k hk s' hs' hw' ↦ ?_) rfl rfl).trans
     (congrArg (fun G ↦ WRun.st (WState.setWord ⟨c, seg cB 1 φL g1, none, pos⟩ G)) conv3)) ?_
-  · ev
+  · eval_index
   · obtain ⟨c', f', p', pos'⟩ := s'
     cases hs'
     simp only at hw'
@@ -473,9 +467,9 @@ theorem zeroPSwap_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
     refine (ccx_run ae dim tape (d + 1) _ (fun u ↦ u) _ _ _ (cB + k) (bB + n - 1 - (1 + k))
       (cB + (1 + k)) ?_ ?_ ?_ (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
       _ rfl).trans ?_
-    · ev
-    · ev
-    · ev
+    · eval_index
+    · eval_index
+    · eval_index
     show WRun.st ⟨c', update (seg cB (k + 1) φL g1) (cB + (1 + k))
       (xor (seg cB (k + 1) φL g1 (cB + (1 + k)))
         (seg cB (k + 1) φL g1 (cB + k) && seg cB (k + 1) φL g1 (bB + n - 1 - (1 + k)))), none,
@@ -486,13 +480,13 @@ theorem zeroPSwap_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
   refine Rel.after_word tape ((xcxTop_run ae dim tape (d + 1) _ (fun u ↦ u) _ _ _ _ _ n tau bB
     ?_ ?_ ?_ ?_ htn hb ⟨c, g3, none, pos⟩ rfl).trans
     (congrArg (fun G ↦ WRun.st (WState.setWord ⟨c, g3, none, pos⟩ G)) conv4)) ?_
-  · ev
+  · eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   rw [exec_seq]
   refine Rel.after_word tape ((cxConst_run ae dim tape d _ (fun u ↦ u) _ _ (cB + tau - 1) bB 1
     n (2 ^ n - K) ?_ (fun u ↦ u) (funext fun u ↦ (idxVar_eval ae u _).symm) (cB + tau - 1) rfl
@@ -505,26 +499,26 @@ theorem zeroPSwap_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
   refine Rel.after_word tape ((cxxTop_run ae dim tape (d + 1) _ (fun u ↦ u) _ _ _ _ _ n tau bB
     ?_ ?_ ?_ ?_ htn hb ⟨c, g5, none, pos⟩ rfl).trans
     (congrArg (fun G ↦ WRun.st (WState.setWord ⟨c, g5, none, pos⟩ G)) conv6)) ?_
-  · ev
+  · eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   rw [exec_seq]
   refine Rel.bind tape (Rel.word tape (andRel_run ae dim tape d _ _ _ cb (cB + tau - 2)
     (bB + n - tau) (cB + tau - 1) ?_ ?_ (by omega) (by omega) (by omega) (by omega) (by omega)
     (by omega) (by omega) (by omega) (by omega) (by omega) ⟨c, stg 0, none, pos⟩ rfl
     (hrecM 0 (by omega)) (hsignM 0 (by omega))) (hstep 0 (by omega))) ?_
-  · ev
+  · eval_index
   · intro z'
     simp [nexpr_eval, pick3, idxVar]
   rw [exec_seq]
   refine Rel.bind tape (Rel.cast tape (Rel.forRange tape iqGadgets ae dim true (d + 1) _
     (fun u ↦ u) _ _ _ _ (tau - 2) 1 rfl ?_ (fun _ ↦ 1) (fun k ↦ stg (1 + k)) (pos + 2 * 1)
     (fun k hk s' hs' hw' hp' ↦ ?_) _ rfl rfl rfl) (relSum_one _) rfl) ?_
-  · ev
+  · eval_index
   · obtain ⟨c', f', p', pos'⟩ := s'
     cases hs'
     simp only at hw' hp'
@@ -538,7 +532,7 @@ theorem zeroPSwap_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
       (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
       (by omega) (by omega) ⟨c', stg (1 + k), none, pos + 2 * (1 + k)⟩ rfl
       (hrecM (1 + k) (by omega)) (hsignM (1 + k) (by omega))) (hstep (1 + k) (by omega))
-    · ev
+    · eval_index
     · intro z'
       simp [nexpr_eval, pick3, idxVar]
   rw [exec_seq]
@@ -548,16 +542,16 @@ theorem zeroPSwap_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GE
     ((xcxTop_run ae dim tape (d + 1) _ (fun u ↦ u) _ _ _ _ _ n tau bB ?_ ?_ ?_ ?_ htn hb
       ⟨_, stg tau, none, _⟩ rfl).trans
       (congrArg (fun G ↦ WRun.st (WState.setWord ⟨_, stg tau, none, _⟩ G)) conv8))
-  · ev
+  · eval_index
   · intro z'
     simp [nexpr_eval, pick3, idxVar]
-  · ev
+  · eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
 
 #verify_clean xcxLoop_run
 #verify_clean wr_rev_seg

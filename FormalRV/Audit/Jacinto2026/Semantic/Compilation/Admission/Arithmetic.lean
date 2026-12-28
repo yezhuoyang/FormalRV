@@ -9,11 +9,11 @@ The inlined adder's wires are `jcTri(tB, yB, cB)` at `3i`, `3i + 1`, `3i + 2`: `
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.Jacinto2026.Compilation
@@ -33,6 +33,6 @@ theorem ok_adder : GadgetOK Q D ae "jcAdder" := by
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval, div3_1, div3_2]
   obl
   callk
-  all_goals omega
+  omega
 
 end FormalRV.Audit.Jacinto2026.Compilation.Admission

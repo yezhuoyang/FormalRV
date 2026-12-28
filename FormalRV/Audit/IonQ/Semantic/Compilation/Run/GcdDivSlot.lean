@@ -24,7 +24,6 @@ compose from them.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -37,10 +36,6 @@ open FormalRV.Arithmetic (decodeReg decodeReg_testBit decodeReg_ext)
 open GEWordContract (setRegN testBit_setRegN)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-/-- An expression of the program evaluated: by `simp`, with `omega` for what is left. -/
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## A step's change of the word -/
 

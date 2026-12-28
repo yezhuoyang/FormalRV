@@ -13,11 +13,11 @@ admitted against the contracts at every parameter point whose layout meets the r
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.GidneyEkera2021.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -61,7 +61,7 @@ include hQD in
 theorem libK : LibK geSourceGadgets (SynthOK D ae) D ae (K Q D) := by
   intro g d hd R hR env off hpre
   have hmem : d ∈ geSourceGadgets := List.mem_of_find?_eq_some hd
-  have hname : d.name = g := by simpa using! List.find?_some hd
+  have hname : d.name = g := by simpa using List.find?_some hd
   exact all_ok Q D ae hQD g (hname ▸ List.mem_map_of_mem hmem) d hd R hR env off hpre
 
 /-- The source's record span of one lookup-add, in the shape the program text evaluates to. -/
@@ -75,7 +75,6 @@ theorem chain_eq (we wm W nm nw : Nat) :
 
 theorem ring4 (a b c : Nat) : a * (2 * (b * c)) = 2 * a * b * c := by ring
 
-set_option maxHeartbeats 2000000 in
 /-- **The program body is admitted against the contracts**, at every parameter point meeting
 the row's layout. -/
 theorem main_admitted (v : String → Nat) (T tb : Nat → Nat) (env : VarEnv)
@@ -121,11 +120,11 @@ theorem main_admitted (v : String → Nat) (T tb : Nat → Nat) (env : VarEnv)
   subst hR
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = v s :=
-    fun s hs ↦ by simpa [nexpr_eval] using! hargs s hs
+    fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   repeat' apply And.intro
   all_goals (try callk)
-  all_goals (try simp only [e "bits" (by decide), e "cm" (by decide),
+  all_goals (simp only [e "bits" (by decide), e "cm" (by decide),
     e "pBase" (by decide), e "outBase" (by decide), e "addBase" (by decide),
     e "wBase" (by decide), e "expWire" (by decide), e "numMults" (by decide), e "wExp" (by decide),
     e "ctrl" (by decide), e "wMul" (by decide), e "W" (by decide), e "gSep" (by decide),

@@ -14,9 +14,7 @@ quantum width and `(D-cl)*(D+cl-2)` records above it), and the body of one prime
 primes and the approximate modexp take those of `gOnePrime`, `gPrimes` and `gApproxModexp` (the
 program's register layout `Lay` and their record widths, which are the same in the two programs).
 
-`ABK_g25`: on the shared gadgets the table is Gidney2025's. The tactics `ab_gadget_intro` and
-`ab_call` unfold a gadget of `abGadgets` and discharge a call site by its callee's contract in this
-table, as `gadget_intro` and `callk` do for Gidney2025's.
+`ABK_g25`: on the shared gadgets the table is Gidney2025's.
 -/
 
 set_option autoImplicit false
@@ -48,34 +46,8 @@ theorem contractOf_g25 : ∀ g ∈ g25Names, contractOf g = g := by decide
 theorem ABK_g25 (Q D : Nat) (g : String) (hg : g ∈ g25Names) : ABK Q D g = K Q D g := by
   rw [ABK, contractOf_g25 g hg]
 
-/-! ## Proof tactics -/
-
-set_option hygiene false in
-/-- Unfold a gadget of `abGadgets`: find it, compute its IR, and read its precondition. -/
-scoped macro "ab_gadget_intro" : tactic => `(tactic| (
-  intro d hd R hR env off hpre
-  simp only [abGadgets, GadgetEnv.find, List.find?] at hd
-  simp at hd
-  subst hd
-  simp [dict, fuse, MapExpr.idM, idxVar] at hR
-  subst hR
-  simp only [ABK, contractOf, K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, preCascade, prePP,
-      prePPR, preBand, preLookupPP, preQftMeasure, preL1, preL2Step, preL2, preStep3, preL3,
-      preL4, preL4All, Lay, pWE, tailE, rsE, Disj, r1W, r2W, l2W, y3W, x3W, l3W, r4W, ruW,
-      u3W] at hpre ⊢))
-
-set_option hygiene false in
-/-- An identity-placed call site of `abGadgets` by the callee's contract in `ABK`, the callee's
-formals computed by evaluation. -/
-scoped macro "ab_call" : tactic => `(tactic| (
-  refine FormalRV.Descent.Passes.callKP_id (K := ABK Q D) _ (params_of_find rfl) ⟨_, rfl⟩
-    (by decide) rfl rfl ?_ ?_
-  all_goals (simp only [ABK, contractOf, K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map,
-      List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval,
-      preCascade, prePP, prePPR, preBand, preLookupPP, preQftMeasure, preL1, preL2Step, preL2,
-      preStep3, preL3, preL4, preL4All, Lay, pWE, tailE, rsE, Disj, r1W, r2W, l2W, y3W, x3W, l3W,
-      r4W, ruW, u3W] <;>
-    try simp)))
+attribute [admission] ABK contractOf
+attribute [admission_library] abGadgets
 
 #verify_clean contractOf_g25
 #verify_clean ABK_g25

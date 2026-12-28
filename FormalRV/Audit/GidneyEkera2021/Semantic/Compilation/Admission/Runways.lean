@@ -16,11 +16,11 @@ The obligations are linear in the formals and the loop index, with products `p �
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.GidneyEkera2021.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -160,7 +160,8 @@ theorem ok_foldRunways : GadgetOK Q D ae "geFoldRunways" := by
   obtain ⟨rfl, hg, hgL, hR, hO⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   intro k hk
-  obtain ⟨f1, f2, f3, f4⟩ := fold_facts (L := lk "pieceLen") (show k + 1 < (lk "bits" + lk "gSep" - 1) / lk "gSep" by omega)
+  obtain ⟨f1, f2, f3, f4⟩ :=
+    fold_facts (L := lk "pieceLen") (show k + 1 < (lk "bits" + lk "gSep" - 1) / lk "gSep" by omega)
   auto_adm
 
 theorem ok_unfoldRunways : GadgetOK Q D ae "geUnfoldRunways" := by
@@ -168,7 +169,8 @@ theorem ok_unfoldRunways : GadgetOK Q D ae "geUnfoldRunways" := by
   obtain ⟨rfl, hg, hgL, hR, hO⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   intro k hk
-  obtain ⟨f1, f2, f3, f4⟩ := fold_facts (L := lk "pieceLen") (show k + 1 < (lk "bits" + lk "gSep" - 1) / lk "gSep" by omega)
+  obtain ⟨f1, f2, f3, f4⟩ :=
+    fold_facts (L := lk "pieceLen") (show k + 1 < (lk "bits" + lk "gSep" - 1) / lk "gSep" by omega)
   auto_adm
 
 include hQD in

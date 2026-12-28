@@ -4,18 +4,19 @@ import FormalRV.Arithmetic.ModularAdder.Gidney.ControlledPipeline
 /-!
 # In-place windowed multiplier and its pass composition
 
-This module replays Gidney's `modMultInPlace` (multiply by `a` out of place, swap, multiply by `−a⁻¹`) at
-the windowed level, with mod-`2^bits` arithmetic and an arbitrary `Adder` backend. A pass of
-`windowedMulCircuitOf` from any state satisfying the window-step invariant with partial sum `acc₀` leaves
-`(acc₀ + a·y) mod 2^bits` in the accumulator (`stepInv_full_pass`, `windowedMulCircuitOf_correct_acc`),
-and `accYSwap`, three interleaved CX cascades, exchanges the accumulator and the y-register
-(`accYSwap_apply`). For `a` invertible mod `2^bits`, `windowedMulInPlace` (pass by `a`, swap, pass by
-`2^bits − ainv`) maps a `MulReady` state with y-register `y` to the `MulReady` state with y-register
-`(a·y) mod 2^bits`, accumulator and ancillas clean (`windowedMulInPlace_correct`). The k-fold product
-`windowedMulInPlaceSeq` computes `y ← (Π aₖ)·y mod 2^bits` (`windowedMulInPlaceSeq_correct`), and with
-classical exponent windows `windowedExpInPlace` computes `y ← g^e·y mod 2^bits`
-(`windowedExpInPlace_correct`); the closing note describes the quantum-selected exponent windows that
-`WindowedExpCorrect` would need as the next step.
+This module replays Gidney's `modMultInPlace` (multiply by `a` out of place, swap, multiply by
+`−a⁻¹`) at the windowed level, with mod-`2^bits` arithmetic and an arbitrary `Adder` backend. A pass
+of `windowedMulCircuitOf` from any state satisfying the window-step invariant with partial sum
+`acc₀` leaves `(acc₀ + a·y) mod 2^bits` in the accumulator (`stepInv_full_pass`,
+`windowedMulCircuitOf_correct_acc`), and `accYSwap`, three interleaved CX cascades, exchanges the
+accumulator and the y-register (`accYSwap_apply`). For `a` invertible mod `2^bits`,
+`windowedMulInPlace` (pass by `a`, swap, pass by `2^bits − ainv`) maps a `MulReady` state with
+y-register `y` to the `MulReady` state with y-register `(a·y) mod 2^bits`, accumulator and ancillas
+clean (`windowedMulInPlace_correct`). The k-fold product `windowedMulInPlaceSeq` computes
+`y ← (Π aₖ)·y mod 2^bits` (`windowedMulInPlaceSeq_correct`), and with classical exponent windows
+`windowedExpInPlace` computes `y ← g^e·y mod 2^bits` (`windowedExpInPlace_correct`); the closing
+note describes the quantum-selected exponent windows that `WindowedExpCorrect` would need as the
+next step.
 
 The replayed algorithm is `modMultInPlace` of `ModularAdder/Gidney/Def.lean`. The generalized pass
 is instantiated by the concrete nonzero-accumulator input `mulInputAccOf`; `accYSwap` frames every
@@ -84,9 +85,8 @@ def mulInputAccOf (A : Adder) (w bits numWin acc₀ y : Nat) : Nat → Bool :=
 
 /-! ## §3. Stage 1 — the generalized pass (nonzero initial accumulator).
 
-The existing `stepInv_step` is start-value-agnostic (it advances `StepInv`
-from any partial sum `s`), so the generalization only needs a new init (the
-invariant at partial sum `acc₀`) and a replayed fold. -/
+The step and the fold of `WindowedCircuitCorrect` start from any partial sum, so only the input
+state with `acc₀` in the accumulator is new. -/
 
 /-- **Invariant initialization at `acc₀`.**  `mulInputAccOf` satisfies the
     window-step invariant with partial sum `acc₀` (accumulator positions must
@@ -114,10 +114,23 @@ theorem stepInv_init_acc (A : Adder) (w bits numWin acc₀ y : Nat)
     exact decodeReg_eq_mod_of_testBit _ bits acc₀ _
       (fun i hi => writeReg_at _ bits acc₀ _ hinj i hi)
 
-/-- **The generalized fold.**  From any state `f` satisfying the invariant with
-    partial sum `acc₀`, running the first `n ≤ numWin` window-steps yields the
-    invariant with partial sum `acc₀ + Σ_{k<n} a·(2^w)^k·windowₖ(y)`.
-    (Reuses the existing start-value-agnostic `stepInv_step` verbatim.) -/
+/-- From a state with partial sum `acc₀`, the first `n ≤ numWin` table-generic window steps reach
+the partial sum `acc₀ + Σ_{k<n} Tfam k (windowₖ(y))`. The reduced coset multiplier is
+`Tfam := tableValue a N w`. -/
+theorem stepInv_foldT_acc (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat)
+    (numWin y acc₀ : Nat) (hw : 0 < w)
+    (f : Nat → Bool) (hf : StepInv A w bits numWin y acc₀ f) :
+    ∀ n, n ≤ numWin →
+      StepInv A w bits numWin y
+        (acc₀ + ∑ k ∈ Finset.range n, Tfam k (WindowedArith.window w y k))
+        (Gate.applyNat
+          (windowedMulTOf A w bits Tfam bits (1 + 2 * w) (1 + 2 * w + A.span bits) n)
+          f) :=
+  stepInv_foldl A w bits numWin y _ _
+    (fun j hj s g hg ↦ stepInv_stepT A w bits (Tfam j) numWin y hw j hj s g hg) hf
+
+/-- From a state with partial sum `acc₀`, the first `n ≤ numWin` steps of the multiplier by `a`
+reach the partial sum `acc₀ + Σ_{k<n} a·(2^w)^k·windowₖ(y)`. -/
 theorem stepInv_fold_acc (A : Adder) (w bits a numWin y acc₀ : Nat) (hw : 0 < w)
     (f : Nat → Bool) (hf : StepInv A w bits numWin y acc₀ f) :
     ∀ n, n ≤ numWin →
@@ -125,28 +138,8 @@ theorem stepInv_fold_acc (A : Adder) (w bits a numWin y acc₀ : Nat) (hw : 0 < 
         (acc₀ + ∑ k ∈ Finset.range n, a * (2 ^ w) ^ k * WindowedArith.window w y k)
         (Gate.applyNat
           (windowedMulOf A w bits a bits (1 + 2 * w) (1 + 2 * w + A.span bits) n)
-          f) := by
-  intro n
-  induction n with
-  | zero =>
-    intro _
-    rw [Finset.sum_range_zero, Nat.add_zero]
-    show StepInv A w bits numWin y acc₀ (Gate.applyNat Gate.I f)
-    rw [Gate.applyNat_I]
-    exact hf
-  | succ n ih =>
-    intro hn
-    have hsplit : windowedMulOf A w bits a bits (1 + 2 * w)
-          (1 + 2 * w + A.span bits) (n + 1)
-        = Gate.seq
-            (windowedMulOf A w bits a bits (1 + 2 * w)
-              (1 + 2 * w + A.span bits) n)
-            (windowStepOf A w bits a bits (1 + 2 * w)
-              (1 + 2 * w + A.span bits) n) := by
-      unfold windowedMulOf
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    rw [hsplit, Gate.applyNat_seq, Finset.sum_range_succ, ← Nat.add_assoc]
-    exact stepInv_step A w bits a numWin y hw n (by omega) _ _ (ih (by omega))
+          f) :=
+  stepInv_foldT_acc A w bits (fun k v => a * (2 ^ w) ^ k * v) numWin y acc₀ hw f hf
 
 /-- **The full generalized pass, invariant form.**  One complete
     `windowedMulCircuitOf` run from an invariant state with partial sum `acc₀`
@@ -157,14 +150,8 @@ theorem stepInv_full_pass (A : Adder) (w bits a numWin y acc₀ : Nat)
     (hf : StepInv A w bits numWin y acc₀ f) :
     StepInv A w bits numWin y (acc₀ + a * y)
       (Gate.applyNat (windowedMulCircuitOf A w bits a numWin) f) := by
-  have hfold := stepInv_fold_acc A w bits a numWin y acc₀ hw f hf numWin le_rfl
-  have hy' : y < (2 ^ w) ^ numWin := by rw [← pow_mul]; exact hy
-  have hsum : (∑ k ∈ Finset.range numWin,
-        a * (2 ^ w) ^ k * WindowedArith.window w y k) = a * y := by
-    rw [WindowedArith.windowed_mul w numWin a y hy']
-    exact Finset.sum_congr rfl (fun k _ => by ring)
-  rw [hsum] at hfold
-  exact hfold
+  rw [← sum_window_mul w numWin a y hy]
+  exact stepInv_fold_acc A w bits a numWin y acc₀ hw f hf numWin le_rfl
 
 /-- **Stage 1 headline — generalized-pass value theorem.**  For any adder `A`,
     the windowed multiplier run from an invariant state whose accumulator
@@ -194,51 +181,6 @@ theorem mulInputAccOf_correct (A : Adder) (w bits a numWin acc₀ y : Nat)
       = (acc₀ + a * y) % 2 ^ bits :=
   windowedMulCircuitOf_correct_acc A w bits a numWin y acc₀ hw hy _
     (stepInv_init_acc A w bits numWin acc₀ y hinj hclean)
-
-/-! ## §3½. Table-generic generalized pass (the substrate for the coset lift).
-
-The acc₀ machinery above is the start-accumulator-agnostic Boolean characterization of
-the windowed multiplier — exactly what a QState coset lift needs (the gate acting on an
-arbitrary accumulator value, so it can be summed over a coset's runway).  Like the
-from-0 fold, it generalizes to an arbitrary per-window table `Tfam` for free: the init
-(`stepInv_init_acc`) is table-independent and `stepInv_stepT` is start-value-agnostic, so
-the only change is folding `stepInv_stepT` (table `Tfam n`) instead of `stepInv_step`.
-The reduced coset multiplier (`Tfam := tableValue a N w`) consumes this. -/
-
-/-- **Table-generic generalized fold.**  From any state `f` with partial sum `acc₀`,
-    running `n ≤ numWin` table-generic window-steps yields the invariant with partial
-    sum `acc₀ + Σ_{k<n} Tfam k (windowₖ(y))`.  (Reuses the table-independent init and the
-    start-value-agnostic `stepInv_stepT`; `stepInv_fold_acc` is the standard-table instance.) -/
-theorem stepInv_foldT_acc (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat)
-    (numWin y acc₀ : Nat) (hw : 0 < w)
-    (f : Nat → Bool) (hf : StepInv A w bits numWin y acc₀ f) :
-    ∀ n, n ≤ numWin →
-      StepInv A w bits numWin y
-        (acc₀ + ∑ k ∈ Finset.range n, Tfam k (WindowedArith.window w y k))
-        (Gate.applyNat
-          (windowedMulTOf A w bits Tfam bits (1 + 2 * w) (1 + 2 * w + A.span bits) n)
-          f) := by
-  intro n
-  induction n with
-  | zero =>
-    intro _
-    rw [Finset.sum_range_zero, Nat.add_zero]
-    show StepInv A w bits numWin y acc₀ (Gate.applyNat Gate.I f)
-    rw [Gate.applyNat_I]
-    exact hf
-  | succ n ih =>
-    intro hn
-    have hsplit : windowedMulTOf A w bits Tfam bits (1 + 2 * w)
-          (1 + 2 * w + A.span bits) (n + 1)
-        = Gate.seq
-            (windowedMulTOf A w bits Tfam bits (1 + 2 * w)
-              (1 + 2 * w + A.span bits) n)
-            (windowStepTOf A w bits (Tfam n) bits (1 + 2 * w)
-              (1 + 2 * w + A.span bits) n) := by
-      unfold windowedMulTOf
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    rw [hsplit, Gate.applyNat_seq, Finset.sum_range_succ, ← Nat.add_assoc]
-    exact stepInv_stepT A w bits (Tfam n) numWin y hw n (by omega) _ _ (ih (by omega))
 
 /-- **Table-generic generalized pass, value form.**  One full table-generic windowed pass
     from an invariant state with partial sum `acc₀` leaves

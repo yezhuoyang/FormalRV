@@ -3,20 +3,20 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
 /-!
 # Gidney 2025 resource column for the whole program `gidney2025`
 
-This module proves the whole-program resource column of Gidney 2025 (§33). The program's body is a `.seq`,
-not a `Circ.call`, so the weld is stated against the elaborated program (`gidney2025_is_not_a_gadget`,
-`gProgC_has_calls`, `gidney2025_program_is_the_parse`). It restates six value lemmas at an arbitrary `Ctx`
-(`toffQft_app_value`, ..., `cliffApprox_app_value`), builds the ledger `topCost` and the circuit half
-`gidney2025_elab_cost`, proves the five keys of `topCost` and the block (`gidney2025_R_count_parsed`), and
-welds the column `gidney2025_R_count_parsed_holds`. §33f gives the controls
-`gidney2025_column_is_satisfiable` and `gidney2025_unelaborated_program_refuses_to_price`, and names the one
-precondition the artifact does not state. The admissibility of the point the column is welded at is proved
-separately in `ResourceWitnessAdmissible`.
+This module proves the whole-program resource column of Gidney 2025 (§33). The program's body is a
+`.seq`, not a `Circ.call`, so the weld is stated against the elaborated program
+(`gidney2025_is_not_a_gadget`, `gProgC_has_calls`). It restates six value lemmas at an arbitrary
+`Ctx` (`toffQft_app_value`, ..., `cliffApprox_app_value`), builds the ledger `topCost` and the
+circuit half `gidney2025_elab_cost`, proves the five keys of `topCost` and the block
+(`gidney2025_R_count_parsed`), and welds the column `gidney2025_R_count_parsed_holds`. §33f gives
+the controls `gidney2025_column_is_satisfiable` and
+`gidney2025_unelaborated_program_refuses_to_price`, and names the one precondition the artifact does
+not state. The admissibility of the point the column is welded at is proved separately in
+`ResourceWitnessAdmissible`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -47,667 +47,6 @@ theorem gidney2025_is_not_a_gadget : GadgetEnv.find gGadgets "gidney2025" = none
 
 /-- …and the program circuit is not already inlined: it still carries calls before elaboration. -/
 theorem gProgC_has_calls : Circ.hasCall gProgC = true := rfl
-
-/-- The parse, `rfl`, off the `repr` dump. -/
-def topBody : Circ :=
-  Circ.seq
-    (Circ.forRange
-      "b"
-      (GExpr.lit 0)
-      (GExpr.var "m")
-      (Circ.H
-        (GExpr.add
-          (GExpr.var "expBase")
-          (GExpr.var "b"))))
-    (Circ.seq
-      (Circ.call
-        "gApproxModexp"
-        [GExpr.var "top"]
-        (MapExpr.idM))
-      (Circ.seq
-        (Circ.call
-          "mzDescending"
-          [GExpr.add
-             (GExpr.var "f")
-             (GExpr.lit 1),
-           GExpr.add
-             (GExpr.var "accBase")
-             (GExpr.lit 1),
-           GExpr.lit 3,
-           GExpr.add
-             (GExpr.var "top")
-             (GExpr.add
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.mul
-                     (GExpr.var "P")
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.var "W1")
-                                 (GExpr.sub
-                                   (GExpr.add
-                                     (GExpr.sub
-                                       (GExpr.pow
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w1"))
-                                       (GExpr.var "w1"))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "D")))
-                                   (GExpr.lit 2)))
-                               (GExpr.mul
-                                 (GExpr.sub
-                                   (GExpr.var "D")
-                                   (GExpr.var "cl"))
-                                 (GExpr.sub
-                                   (GExpr.add
-                                     (GExpr.var "D")
-                                     (GExpr.var "cl"))
-                                   (GExpr.lit 2))))
-                             (GExpr.add
-                               (GExpr.add
-                                 (GExpr.add
-                                   (GExpr.sub
-                                     (GExpr.sub
-                                       (GExpr.pow
-                                         (GExpr.lit 2)
-                                         (GExpr.mul
-                                           (GExpr.lit 2)
-                                           (GExpr.var "w3")))
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.lit 1))
-                                   (GExpr.mul
-                                     (GExpr.sub
-                                       (GExpr.var "W3a")
-                                       (GExpr.lit 2))
-                                     (GExpr.add
-                                       (GExpr.add
-                                         (GExpr.mul
-                                           (GExpr.var "W3b")
-                                           (GExpr.add
-                                             (GExpr.sub
-                                               (GExpr.pow
-                                                 (GExpr.lit 2)
-                                                 (GExpr.mul
-                                                   (GExpr.lit 2)
-                                                   (GExpr.var "w3")))
-                                               (GExpr.mul
-                                                 (GExpr.lit 2)
-                                                 (GExpr.var "w3")))
-                                             (GExpr.mul
-                                               (GExpr.lit 3)
-                                               (GExpr.var "ell"))))
-                                         (GExpr.var "ell"))
-                                       (GExpr.lit 1))))
-                                 (GExpr.var "ell"))
-                               (GExpr.lit 1)))
-                           (GExpr.mul
-                             (GExpr.var "W4")
-                             (GExpr.sub
-                               (GExpr.add
-                                 (GExpr.add
-                                   (GExpr.add
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.sub
-                                         (GExpr.pow
-                                           (GExpr.lit 2)
-                                           (GExpr.var "w4"))
-                                         (GExpr.var "w4")))
-                                     (GExpr.mul
-                                       (GExpr.lit 5)
-                                       (GExpr.var "f")))
-                                   (GExpr.pow
-                                     (GExpr.lit 2)
-                                     (GExpr.div
-                                       (GExpr.var "w4")
-                                       (GExpr.lit 2))))
-                                 (GExpr.pow
-                                   (GExpr.lit 2)
-                                   (GExpr.sub
-                                     (GExpr.var "w4")
-                                     (GExpr.div
-                                       (GExpr.var "w4")
-                                       (GExpr.lit 2)))))
-                               (GExpr.var "w4"))))
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.sub
-                                   (GExpr.var "W3a")
-                                   (GExpr.lit 2))
-                                 (GExpr.mul
-                                   (GExpr.mul
-                                     (GExpr.lit 2)
-                                     (GExpr.var "W3b"))
-                                   (GExpr.add
-                                     (GExpr.add
-                                       (GExpr.add
-                                         (GExpr.mul
-                                           (GExpr.lit 2)
-                                           (GExpr.sub
-                                             (GExpr.sub
-                                               (GExpr.pow
-                                                 (GExpr.lit 2)
-                                                 (GExpr.mul
-                                                   (GExpr.lit 2)
-                                                   (GExpr.var "w3")))
-                                               (GExpr.mul
-                                                 (GExpr.lit 2)
-                                                 (GExpr.var "w3")))
-                                             (GExpr.lit 1)))
-                                         (GExpr.mul
-                                           (GExpr.lit 5)
-                                           (GExpr.var "ell")))
-                                       (GExpr.lit 5))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.sub
-                                         (GExpr.sub
-                                           (GExpr.pow
-                                             (GExpr.lit 2)
-                                             (GExpr.var "w3"))
-                                           (GExpr.var "w3"))
-                                         (GExpr.lit 1))))))
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.var "ell")))
-                             (GExpr.lit 2))
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.sub
-                               (GExpr.sub
-                                 (GExpr.pow
-                                   (GExpr.lit 2)
-                                   (GExpr.var "w3"))
-                                 (GExpr.var "w3"))
-                               (GExpr.lit 1)))))
-                       (GExpr.mul
-                         (GExpr.sub
-                           (GExpr.var "D")
-                           (GExpr.var "cl"))
-                         (GExpr.sub
-                           (GExpr.add
-                             (GExpr.var "D")
-                             (GExpr.var "cl"))
-                           (GExpr.lit 2)))))
-                   (GExpr.mul
-                     (GExpr.var "W1")
-                     (GExpr.sub
-                       (GExpr.add
-                         (GExpr.sub
-                           (GExpr.pow
-                             (GExpr.lit 2)
-                             (GExpr.var "w1"))
-                           (GExpr.var "w1"))
-                         (GExpr.mul
-                           (GExpr.lit 2)
-                           (GExpr.var "D")))
-                       (GExpr.lit 2))))
-                 (GExpr.var "D"))
-               (GExpr.mul
-                 (GExpr.var "W1")
-                 (GExpr.sub
-                   (GExpr.sub
-                     (GExpr.add
-                       (GExpr.pow
-                         (GExpr.lit 2)
-                         (GExpr.div
-                           (GExpr.var "w1")
-                           (GExpr.lit 2)))
-                       (GExpr.pow
-                         (GExpr.lit 2)
-                         (GExpr.sub
-                           (GExpr.var "w1")
-                           (GExpr.div
-                             (GExpr.var "w1")
-                             (GExpr.lit 2)))))
-                     (GExpr.var "w1"))
-                   (GExpr.lit 2))))]
-          (MapExpr.idM))
-        (Circ.seq
-          (Circ.call
-            "gGradientPrep"
-            [GExpr.var "gradBits", GExpr.var "gradBase"]
-            (MapExpr.idM))
-          (Circ.seq
-            (Circ.call
-              "gQftMeasure"
-              [GExpr.var "expBase",
-               GExpr.var "mx",
-               GExpr.var "gradBase",
-               GExpr.var "gradBits",
-               GExpr.add
-                 (GExpr.var "top")
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.mul
-                             (GExpr.var "P")
-                             (GExpr.add
-                               (GExpr.add
-                                 (GExpr.add
-                                   (GExpr.add
-                                     (GExpr.add
-                                       (GExpr.mul
-                                         (GExpr.var "W1")
-                                         (GExpr.sub
-                                           (GExpr.add
-                                             (GExpr.sub
-                                               (GExpr.pow
-                                                 (GExpr.lit 2)
-                                                 (GExpr.var "w1"))
-                                               (GExpr.var "w1"))
-                                             (GExpr.mul
-                                               (GExpr.lit 2)
-                                               (GExpr.var "D")))
-                                           (GExpr.lit 2)))
-                                       (GExpr.mul
-                                         (GExpr.sub
-                                           (GExpr.var "D")
-                                           (GExpr.var "cl"))
-                                         (GExpr.sub
-                                           (GExpr.add
-                                             (GExpr.var "D")
-                                             (GExpr.var "cl"))
-                                           (GExpr.lit 2))))
-                                     (GExpr.add
-                                       (GExpr.add
-                                         (GExpr.add
-                                           (GExpr.sub
-                                             (GExpr.sub
-                                               (GExpr.pow
-                                                 (GExpr.lit 2)
-                                                 (GExpr.mul
-                                                   (GExpr.lit 2)
-                                                   (GExpr.var "w3")))
-                                               (GExpr.mul
-                                                 (GExpr.lit 2)
-                                                 (GExpr.var "w3")))
-                                             (GExpr.lit 1))
-                                           (GExpr.mul
-                                             (GExpr.sub
-                                               (GExpr.var "W3a")
-                                               (GExpr.lit 2))
-                                             (GExpr.add
-                                               (GExpr.add
-                                                 (GExpr.mul
-                                                   (GExpr.var "W3b")
-                                                   (GExpr.add
-                                                     (GExpr.sub
-                                                       (GExpr.pow
-                                                         (GExpr.lit 2)
-                                                         (GExpr.mul
-                                                           (GExpr.lit 2)
-                                                           (GExpr.var "w3")))
-                                                       (GExpr.mul
-                                                         (GExpr.lit 2)
-                                                         (GExpr.var "w3")))
-                                                     (GExpr.mul
-                                                       (GExpr.lit 3)
-                                                       (GExpr.var "ell"))))
-                                                 (GExpr.var "ell"))
-                                               (GExpr.lit 1))))
-                                         (GExpr.var "ell"))
-                                       (GExpr.lit 1)))
-                                   (GExpr.mul
-                                     (GExpr.var "W4")
-                                     (GExpr.sub
-                                       (GExpr.add
-                                         (GExpr.add
-                                           (GExpr.add
-                                             (GExpr.mul
-                                               (GExpr.lit 2)
-                                               (GExpr.sub
-                                                 (GExpr.pow
-                                                   (GExpr.lit 2)
-                                                   (GExpr.var "w4"))
-                                                 (GExpr.var "w4")))
-                                             (GExpr.mul
-                                               (GExpr.lit 5)
-                                               (GExpr.var "f")))
-                                           (GExpr.pow
-                                             (GExpr.lit 2)
-                                             (GExpr.div
-                                               (GExpr.var "w4")
-                                               (GExpr.lit 2))))
-                                         (GExpr.pow
-                                           (GExpr.lit 2)
-                                           (GExpr.sub
-                                             (GExpr.var "w4")
-                                             (GExpr.div
-                                               (GExpr.var "w4")
-                                               (GExpr.lit 2)))))
-                                       (GExpr.var "w4"))))
-                                 (GExpr.add
-                                   (GExpr.add
-                                     (GExpr.add
-                                       (GExpr.mul
-                                         (GExpr.sub
-                                           (GExpr.var "W3a")
-                                           (GExpr.lit 2))
-                                         (GExpr.mul
-                                           (GExpr.mul
-                                             (GExpr.lit 2)
-                                             (GExpr.var "W3b"))
-                                           (GExpr.add
-                                             (GExpr.add
-                                               (GExpr.add
-                                                 (GExpr.mul
-                                                   (GExpr.lit 2)
-                                                   (GExpr.sub
-                                                     (GExpr.sub
-                                                       (GExpr.pow
-                                                         (GExpr.lit 2)
-                                                         (GExpr.mul
-                                                           (GExpr.lit 2)
-                                                           (GExpr.var "w3")))
-                                                       (GExpr.mul
-                                                         (GExpr.lit 2)
-                                                         (GExpr.var "w3")))
-                                                     (GExpr.lit 1)))
-                                                 (GExpr.mul
-                                                   (GExpr.lit 5)
-                                                   (GExpr.var "ell")))
-                                               (GExpr.lit 5))
-                                             (GExpr.mul
-                                               (GExpr.lit 2)
-                                               (GExpr.sub
-                                                 (GExpr.sub
-                                                   (GExpr.pow
-                                                     (GExpr.lit 2)
-                                                     (GExpr.var "w3"))
-                                                   (GExpr.var "w3"))
-                                                 (GExpr.lit 1))))))
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "ell")))
-                                     (GExpr.lit 2))
-                                   (GExpr.mul
-                                     (GExpr.lit 2)
-                                     (GExpr.sub
-                                       (GExpr.sub
-                                         (GExpr.pow
-                                           (GExpr.lit 2)
-                                           (GExpr.var "w3"))
-                                         (GExpr.var "w3"))
-                                       (GExpr.lit 1)))))
-                               (GExpr.mul
-                                 (GExpr.sub
-                                   (GExpr.var "D")
-                                   (GExpr.var "cl"))
-                                 (GExpr.sub
-                                   (GExpr.add
-                                     (GExpr.var "D")
-                                     (GExpr.var "cl"))
-                                   (GExpr.lit 2)))))
-                           (GExpr.mul
-                             (GExpr.var "W1")
-                             (GExpr.sub
-                               (GExpr.add
-                                 (GExpr.sub
-                                   (GExpr.pow
-                                     (GExpr.lit 2)
-                                     (GExpr.var "w1"))
-                                   (GExpr.var "w1"))
-                                 (GExpr.mul
-                                   (GExpr.lit 2)
-                                   (GExpr.var "D")))
-                               (GExpr.lit 2))))
-                         (GExpr.var "D"))
-                       (GExpr.mul
-                         (GExpr.var "W1")
-                         (GExpr.sub
-                           (GExpr.sub
-                             (GExpr.add
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.div
-                                   (GExpr.var "w1")
-                                   (GExpr.lit 2)))
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.sub
-                                   (GExpr.var "w1")
-                                   (GExpr.div
-                                     (GExpr.var "w1")
-                                     (GExpr.lit 2)))))
-                             (GExpr.var "w1"))
-                           (GExpr.lit 2))))
-                     (GExpr.var "f"))
-                   (GExpr.lit 1))]
-              (MapExpr.idM))
-            (Circ.call
-              "gQftMeasure"
-              [GExpr.add
-                 (GExpr.var "expBase")
-                 (GExpr.var "mx"),
-               GExpr.var "my",
-               GExpr.var "gradBase",
-               GExpr.var "gradBits",
-               GExpr.add
-                 (GExpr.var "top")
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.var "P")
-                                 (GExpr.add
-                                   (GExpr.add
-                                     (GExpr.add
-                                       (GExpr.add
-                                         (GExpr.add
-                                           (GExpr.mul
-                                             (GExpr.var "W1")
-                                             (GExpr.sub
-                                               (GExpr.add
-                                                 (GExpr.sub
-                                                   (GExpr.pow
-                                                     (GExpr.lit 2)
-                                                     (GExpr.var "w1"))
-                                                   (GExpr.var "w1"))
-                                                 (GExpr.mul
-                                                   (GExpr.lit 2)
-                                                   (GExpr.var "D")))
-                                               (GExpr.lit 2)))
-                                           (GExpr.mul
-                                             (GExpr.sub
-                                               (GExpr.var "D")
-                                               (GExpr.var "cl"))
-                                             (GExpr.sub
-                                               (GExpr.add
-                                                 (GExpr.var "D")
-                                                 (GExpr.var "cl"))
-                                               (GExpr.lit 2))))
-                                         (GExpr.add
-                                           (GExpr.add
-                                             (GExpr.add
-                                               (GExpr.sub
-                                                 (GExpr.sub
-                                                   (GExpr.pow
-                                                     (GExpr.lit 2)
-                                                     (GExpr.mul
-                                                       (GExpr.lit 2)
-                                                       (GExpr.var "w3")))
-                                                   (GExpr.mul
-                                                     (GExpr.lit 2)
-                                                     (GExpr.var "w3")))
-                                                 (GExpr.lit 1))
-                                               (GExpr.mul
-                                                 (GExpr.sub
-                                                   (GExpr.var "W3a")
-                                                   (GExpr.lit 2))
-                                                 (GExpr.add
-                                                   (GExpr.add
-                                                     (GExpr.mul
-                                                       (GExpr.var "W3b")
-                                                       (GExpr.add
-                                                         (GExpr.sub
-                                                           (GExpr.pow
-                                                             (GExpr.lit 2)
-                                                             (GExpr.mul
-                                                               (GExpr.lit 2)
-                                                               (GExpr.var "w3")))
-                                                           (GExpr.mul
-                                                             (GExpr.lit 2)
-                                                             (GExpr.var "w3")))
-                                                         (GExpr.mul
-                                                           (GExpr.lit 3)
-                                                           (GExpr.var "ell"))))
-                                                     (GExpr.var "ell"))
-                                                   (GExpr.lit 1))))
-                                             (GExpr.var "ell"))
-                                           (GExpr.lit 1)))
-                                       (GExpr.mul
-                                         (GExpr.var "W4")
-                                         (GExpr.sub
-                                           (GExpr.add
-                                             (GExpr.add
-                                               (GExpr.add
-                                                 (GExpr.mul
-                                                   (GExpr.lit 2)
-                                                   (GExpr.sub
-                                                     (GExpr.pow
-                                                       (GExpr.lit 2)
-                                                       (GExpr.var "w4"))
-                                                     (GExpr.var "w4")))
-                                                 (GExpr.mul
-                                                   (GExpr.lit 5)
-                                                   (GExpr.var "f")))
-                                               (GExpr.pow
-                                                 (GExpr.lit 2)
-                                                 (GExpr.div
-                                                   (GExpr.var "w4")
-                                                   (GExpr.lit 2))))
-                                             (GExpr.pow
-                                               (GExpr.lit 2)
-                                               (GExpr.sub
-                                                 (GExpr.var "w4")
-                                                 (GExpr.div
-                                                   (GExpr.var "w4")
-                                                   (GExpr.lit 2)))))
-                                           (GExpr.var "w4"))))
-                                     (GExpr.add
-                                       (GExpr.add
-                                         (GExpr.add
-                                           (GExpr.mul
-                                             (GExpr.sub
-                                               (GExpr.var "W3a")
-                                               (GExpr.lit 2))
-                                             (GExpr.mul
-                                               (GExpr.mul
-                                                 (GExpr.lit 2)
-                                                 (GExpr.var "W3b"))
-                                               (GExpr.add
-                                                 (GExpr.add
-                                                   (GExpr.add
-                                                     (GExpr.mul
-                                                       (GExpr.lit 2)
-                                                       (GExpr.sub
-                                                         (GExpr.sub
-                                                           (GExpr.pow
-                                                             (GExpr.lit 2)
-                                                             (GExpr.mul
-                                                               (GExpr.lit 2)
-                                                               (GExpr.var "w3")))
-                                                           (GExpr.mul
-                                                             (GExpr.lit 2)
-                                                             (GExpr.var "w3")))
-                                                         (GExpr.lit 1)))
-                                                     (GExpr.mul
-                                                       (GExpr.lit 5)
-                                                       (GExpr.var "ell")))
-                                                   (GExpr.lit 5))
-                                                 (GExpr.mul
-                                                   (GExpr.lit 2)
-                                                   (GExpr.sub
-                                                     (GExpr.sub
-                                                       (GExpr.pow
-                                                         (GExpr.lit 2)
-                                                         (GExpr.var "w3"))
-                                                       (GExpr.var "w3"))
-                                                     (GExpr.lit 1))))))
-                                           (GExpr.mul
-                                             (GExpr.lit 2)
-                                             (GExpr.var "ell")))
-                                         (GExpr.lit 2))
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.sub
-                                           (GExpr.sub
-                                             (GExpr.pow
-                                               (GExpr.lit 2)
-                                               (GExpr.var "w3"))
-                                             (GExpr.var "w3"))
-                                           (GExpr.lit 1)))))
-                                   (GExpr.mul
-                                     (GExpr.sub
-                                       (GExpr.var "D")
-                                       (GExpr.var "cl"))
-                                     (GExpr.sub
-                                       (GExpr.add
-                                         (GExpr.var "D")
-                                         (GExpr.var "cl"))
-                                       (GExpr.lit 2)))))
-                               (GExpr.mul
-                                 (GExpr.var "W1")
-                                 (GExpr.sub
-                                   (GExpr.add
-                                     (GExpr.sub
-                                       (GExpr.pow
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w1"))
-                                       (GExpr.var "w1"))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "D")))
-                                   (GExpr.lit 2))))
-                             (GExpr.var "D"))
-                           (GExpr.mul
-                             (GExpr.var "W1")
-                             (GExpr.sub
-                               (GExpr.sub
-                                 (GExpr.add
-                                   (GExpr.pow
-                                     (GExpr.lit 2)
-                                     (GExpr.div
-                                       (GExpr.var "w1")
-                                       (GExpr.lit 2)))
-                                   (GExpr.pow
-                                     (GExpr.lit 2)
-                                     (GExpr.sub
-                                       (GExpr.var "w1")
-                                       (GExpr.div
-                                         (GExpr.var "w1")
-                                         (GExpr.lit 2)))))
-                                 (GExpr.var "w1"))
-                               (GExpr.lit 2))))
-                         (GExpr.var "f"))
-                       (GExpr.lit 1))
-                     (GExpr.var "mx"))
-                   (GExpr.mul
-                     (GExpr.sub
-                       (GExpr.var "mx")
-                       (GExpr.lit 1))
-                     (GExpr.sub
-                       (GExpr.var "gradBits")
-                       (GExpr.lit 1))))]
-              (MapExpr.idM))))))
-
-theorem gidney2025_program_is_the_parse : gProgC = topBody := rfl
 
 /-! ### §33b The six `Ctx`-general value lemmas this column needs
 
@@ -752,7 +91,6 @@ theorem measQft_app_value (F : Nat) (c : Ctx) (wE gE : SExpr) (wv gv : Nat)
       (evalF_sub_nat gDefs F c1 _ _ wv 1 hw1 (by rw [evalF_var_any, hw']) (evalF_lit_any _ _ _ _))
       (evalF_sub_nat gDefs F c1 _ _ gv 1 hg1 (by rw [evalF_var_any, hg']) (evalF_lit_any _ _ _ _)))
 
-set_option maxHeartbeats 1000000 in
 /-- `cliffQft(w, g)` at an arbitrary `Ctx`.  The `Σ` is over `k < w − 1` and reads
     `min(g, w − k)` — the reflected index; `qft_cliff_sum` is what turns it into the circuit's
     `min(g, k + 2)`, and that reflection is §17's, not restated here. -/
@@ -792,7 +130,6 @@ theorem cliffQft_app_value (F : Nat) (c : Ctx) (wE gE : SExpr) (wv gv : Nat)
 These are the same proofs at an arbitrary `Ctx` and an arbitrary argument `SExpr`; on merge the
 three §32 wrappers become one-line instantiations of these. -/
 
-set_option maxHeartbeats 1000000 in
 theorem toffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
     (Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv psv o1v o3bv o3cv o4v : Nat)
     (tanf tbar : Nat → Nat)
@@ -818,21 +155,21 @@ theorem toffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
   set c1 : Ctx := { c with vars :=
       (["nP"].zip ([nPE].map (fun a => SExpr.evalF gDefs (F + 5) c a))) ++ c.vars } with hc1
   have hnP1 : c1.lookupVar "nP" = ((Pv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hnP]
-  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW1
-  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw1
-  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hDv
-  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hcl
-  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw3
+  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW1
+  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw1
+  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hDv
+  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hcl
+  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw3
   have hWA' : c1.lookupVar "W3a" = ((W3av : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hWA
+    rw [hc1]; simpa [Ctx.lookupVar] using hWA
   have hWB' : c1.lookupVar "W3b" = ((W3bv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hWB
+    rw [hc1]; simpa [Ctx.lookupVar] using hWB
   have hell' : c1.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hell
-  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw4
-  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW4
+    rw [hc1]; simpa [Ctx.lookupVar] using hell
+  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw4
+  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW4
   have hfv' : c1.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hfv
+    rw [hc1]; simpa [Ctx.lookupVar] using hfv
   refine evalF_add_nat gDefs (F + 5) c1 _ _ _ _ ?_
     (toffTail_app_value (F + 1) c1 _ W1v w1v Dv hW1' hw1' hDv' (by omega))
   refine evalF_sum_fin (F + 5) c1 "i" _ _ Pv
@@ -851,7 +188,6 @@ theorem toffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
       ((hup "w4" rfl).trans hw4') ((hup "W4" rfl).trans hW4') ((hup "f" rfl).trans hfv')
       (by omega) hcl2 hclD hWa
 
-set_option maxHeartbeats 1000000 in
 theorem measApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
     (Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv psv o1v o3bv o3cv o4v : Nat)
     (tanf tbar : Nat → Nat)
@@ -877,21 +213,21 @@ theorem measApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
   set c1 : Ctx := { c with vars :=
       (["nP"].zip ([nPE].map (fun a => SExpr.evalF gDefs (F + 5) c a))) ++ c.vars } with hc1
   have hnP1 : c1.lookupVar "nP" = ((Pv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hnP]
-  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW1
-  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw1
-  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hDv
-  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hcl
-  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw3
+  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW1
+  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw1
+  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hDv
+  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hcl
+  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw3
   have hWA' : c1.lookupVar "W3a" = ((W3av : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hWA
+    rw [hc1]; simpa [Ctx.lookupVar] using hWA
   have hWB' : c1.lookupVar "W3b" = ((W3bv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hWB
+    rw [hc1]; simpa [Ctx.lookupVar] using hWB
   have hell' : c1.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hell
-  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw4
-  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW4
+    rw [hc1]; simpa [Ctx.lookupVar] using hell
+  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw4
+  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW4
   have hfv' : c1.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hfv
+    rw [hc1]; simpa [Ctx.lookupVar] using hfv
   refine evalF_add_nat gDefs (F + 5) c1 _ _ _ _ ?_
     (measTail_app_value (F + 1) c1 _ W1v w1v Dv hW1' hw1' hDv' (by omega))
   refine evalF_sum_fin (F + 5) c1 "i" _ _ Pv
@@ -910,7 +246,6 @@ theorem measApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
       ((hup "w4" rfl).trans hw4') ((hup "W4" rfl).trans hW4') ((hup "f" rfl).trans hfv')
       (by omega) hcl2 hclD hWa
 
-set_option maxHeartbeats 4000000 in
 /-- `cliffApprox(nP)` at an arbitrary `Ctx` — the one line that reads the primes. -/
 theorem cliffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
     (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
@@ -952,37 +287,37 @@ theorem cliffApprox_app_value (F : Nat) (c : Ctx) (nPE : SExpr)
       (["nP"].zip ([nPE].map (fun a => SExpr.evalF gDefs (F + 7) c a))) ++ c.vars } with hc1
   have hnP1 : c1.lookupVar "nP" = ((Pv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hnP]
   have hmb' : c1.lookupVar "maskBits" = ((mbv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hmb
-  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW1
-  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw1
-  have hmv' : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hmv
-  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hDv
-  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hcl
-  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw3
+    rw [hc1]; simpa [Ctx.lookupVar] using hmb
+  have hW1' : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW1
+  have hw1' : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw1
+  have hmv' : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hmv
+  have hDv' : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hDv
+  have hcl' : c1.lookupVar "cl" = ((clv : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hcl
+  have hw3' : c1.lookupVar "w3" = ((w3v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw3
   have hWA' : c1.lookupVar "W3a" = ((W3av : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hWA
+    rw [hc1]; simpa [Ctx.lookupVar] using hWA
   have hWB' : c1.lookupVar "W3b" = ((W3bv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hWB
+    rw [hc1]; simpa [Ctx.lookupVar] using hWB
   have hell' : c1.lookupVar "ell" = (((eLv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hell
-  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hw4
-  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using! hW4
+    rw [hc1]; simpa [Ctx.lookupVar] using hell
+  have hw4' : c1.lookupVar "w4" = ((w4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hw4
+  have hW4' : c1.lookupVar "W4" = ((W4v : ℕ) : ℂ) := by rw [hc1]; simpa [Ctx.lookupVar] using hW4
   have hfv' : c1.lookupVar "f" = (((eFv + 1 : ℕ)) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hfv
+    rw [hc1]; simpa [Ctx.lookupVar] using hfv
   have htr' : c1.lookupVar "trunc" = ((trv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! htr
+    rw [hc1]; simpa [Ctx.lookupVar] using htr
   have hps' : c1.lookupVar "primeStride" = ((psv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hps
+    rw [hc1]; simpa [Ctx.lookupVar] using hps
   have ho1' : c1.lookupVar "offL1" = ((o1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! ho1
+    rw [hc1]; simpa [Ctx.lookupVar] using ho1
   have ho3a' : c1.lookupVar "offL3a" = ((o3av : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! ho3a
+    rw [hc1]; simpa [Ctx.lookupVar] using ho3a
   have ho3b' : c1.lookupVar "offL3b" = ((o3bv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! ho3b
+    rw [hc1]; simpa [Ctx.lookupVar] using ho3b
   have ho3c' : c1.lookupVar "offL3c" = ((o3cv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! ho3c
+    rw [hc1]; simpa [Ctx.lookupVar] using ho3c
   have ho4' : c1.lookupVar "offL4" = ((o4v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! ho4
+    rw [hc1]; simpa [Ctx.lookupVar] using ho4
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
   have hbar1 : ∀ j, c1.lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by rw [hc1]; exact hbar
   have hpm1 : ∀ j, c1.lookupArr "Pmod" j = ((pAtN j : ℕ) : ℂ) := by rw [hc1]; exact hpm
@@ -1035,9 +370,9 @@ theorem cost_H_band {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (mv : Nat)
           (Circ.H (GExpr.add (.var "expBase") (.var "b"))))).costN? 0 lenv aenv
       = some { cliff := mv } := by
   refine Eq.trans (cost_forRange_body_sum lenv (f + 1) env "b" (.lit 0) (.var "m") _
-    (fun _ => ({ cliff := 1 } : Cost)) mv (by simpa [nexpr_eval] using! hmv)
+    (fun _ => ({ cliff := 1 } : Cost)) mv (by simpa [nexpr_eval] using hmv)
     (fun k _ => cost_elab_H lenv _ f _)) ?_
-  simp [Cost.mk.injEq]
+  simp
 
 /-- `gidney2025` is six statements: `m` Hadamards, the whole approximate modexp, the accumulator
     release, the gradient state, and two semiclassical QFT read-offs — in exactly the nesting
@@ -1055,7 +390,6 @@ def topCost (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
         + (gradPrepCost (jg + 2)
           + (qftTotal mxv jg + qftTotal myv jg))))
 
-set_option maxHeartbeats 1000000 in
 /-- **`gidney2025`'s circuit half — and it is symbolic, not at a point.**
 
 Fuel `f + 64`, floor computed from the parse.  There is no call peel at the top: the subject is
@@ -1106,8 +440,7 @@ theorem gidney2025_elab_cost {aenv : ArrEnv} (env lenv : VarEnv) (f : Nat)
     (elabAt gGadgets aenv (f + 64) env gProgC).costN? 0 lenv aenv
       = some (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                 psv o1v o3bv o3cv o4v mxv myv jg tanf tbar) := by
-  rw [gidney2025_program_is_the_parse]
-  simp only [topBody]
+  simp only [gProgC]
   exact FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
     (cost_H_band lenv env (f + 61) mv hmv)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
@@ -1127,10 +460,7 @@ theorem gidney2025_elab_cost {aenv : ArrEnv} (env lenv : VarEnv) (f : Nat)
 
 /-! ### §33d The parsed `resource` line, the context, and the block -/
 
-/-- Pinned off the parse, `rfl`.  The `t:` arm is the only one in this file with an `iteCmp`
-    at the top of an `add`, and the `clifford:` arm is a seven-summand left-associated chain —
-    neither shape survives a guessed transcription, which is why this was dumped from
-    `qparmspec_def` before it was written. -/
+/-- The top row's parsed `resource` line. -/
 theorem gidney2025_resource_is_the_parse :
     gTopReq.resource =
       [ (ResKey.toffoli,
@@ -1206,7 +536,8 @@ theorem topCost_toff (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       = ((primesCost Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
             psv o1v o3bv o3cv o4v tanf tbar).toff + tailToffN W1v w1v Dv)
         + (mxv - 1) * (jg + 1) + (myv - 1) * (jg + 1) := by
-  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost,
+    gradPrepCost]
   rw [approxCost_toff, qft_toff_sum, qft_toff_sum]
   omega
 
@@ -1217,7 +548,8 @@ theorem topCost_t (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
       = 7 * (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).toff
         + (if 3 ≤ jg + 2 then 1 else 0) := by
-  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost,
+    gradPrepCost]
   rw [approxCost_t, qft_t_sum, qft_t_sum, approxCost_toff, qft_toff_sum, qft_toff_sum]
   split <;> omega
 
@@ -1225,7 +557,8 @@ theorem topCost_rot (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat) :
     (topCost mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
        psv o1v o3bv o3cv o4v mxv myv jg tanf tbar).rot = jg + 2 - 3 := by
-  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost,
+    gradPrepCost]
   rw [approxCost_rot, qft_rot_sum, qft_rot_sum]
   omega
 
@@ -1238,7 +571,8 @@ theorem topCost_meas (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
              psv o1v o3bv o3cv o4v tanf tbar).meas + tailMeasN W1v w1v Dv)
           + (eFv + 1) + 1)
         + (mxv + (mxv - 1) * (jg + 1)) + (myv + (myv - 1) * (jg + 1)) := by
-  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost,
+    gradPrepCost]
   rw [approxCost_meas, qft_meas_sum, qft_meas_sum,
       qft_meas_total mxv jg hmx, qft_meas_total myv jg hmy]
   omega
@@ -1256,7 +590,8 @@ theorem topCost_cliff (mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv tr
                      (2 * (min (jg + 2) (mxv - k) - 1) + (14 * (jg + 2) - 15))))
         + (myv + ∑ k ∈ Finset.range (myv - 1),
                    (2 * (min (jg + 2) (myv - k) - 1) + (14 * (jg + 2) - 15))) := by
-  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost, gradPrepCost]
+  simp only [topCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, qftTotal, mzDescCost,
+    gradPrepCost]
   rw [approxCost_cliff, ← qft_cliff_sum mxv jg hmx, ← qft_cliff_sum myv jg hmy]
   omega
 
@@ -1272,7 +607,6 @@ theorem evalF_gradBits_ite (c : Ctx) (gv : Nat) (hg : c.lookupVar "gradBits" = (
 
 /-! #### §33d-iii The block holds of the ledger -/
 
-set_option maxHeartbeats 4000000 in
 /-- Five keys, all five `specCostOK`-constrained.  The block also declares `qubits` — no, it does
     not: `spec gidney2025` writes exactly these five, so for once "five of the nine" costs nothing.
 
@@ -1444,8 +778,8 @@ theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eL
           have h3 : ((3 : ℕ) : ℝ) ≤ (((jg + 2 : ℕ)) : ℝ) := by exact_mod_cast h
           push_cast at h3 ⊢
           linarith
-        rw [ite_eq_left hre, show (((jg + 2 : ℕ)) : ℂ) = (((jg + 2 - 3 : ℕ) : ℕ) : ℂ) + ((3 : ℕ) : ℂ)
-              by rw [← Nat.cast_add]; congr 1; omega]
+        rw [ite_eq_left hre, show (((jg + 2 : ℕ)) : ℂ) = (((jg + 2 - 3 : ℕ) : ℕ) : ℂ) +
+          ((3 : ℕ) : ℂ) by rw [← Nat.cast_add]; congr 1; omega]
         ring
       · have hre : ¬ ((0 : ℕ) : ℂ).re ≤ ((((jg + 2 : ℕ)) : ℂ) - ((3 : ℕ) : ℂ)).re := by
           simp only [Complex.sub_re, Complex.natCast_re, Nat.cast_zero, Complex.zero_re, not_le]
@@ -1478,7 +812,6 @@ theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eL
 
 /-! ### §33e `gidney2025` — the twenty-fifth column, welded -/
 
-set_option maxHeartbeats 1000000 in
 /-- **The whole-program column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
     elaborated program, at abstract widths, against a real `Tanf` and a real `Tbar`.
 
@@ -1576,11 +909,10 @@ theorem gidney2025_column_is_satisfiable :
     the program is still a `.call`-carrying `Circ` and `Circ.cost?` is `none`. -/
 theorem gidney2025_unelaborated_program_refuses_to_price :
     Circ.cost? gTopEnv gAMArr gProgC = none := by
-  rw [gidney2025_program_is_the_parse]; rfl
+  simp only [gProgC]; rfl
 
 #print axioms gidney2025_is_not_a_gadget
 #print axioms gProgC_has_calls
-#print axioms gidney2025_program_is_the_parse
 #print axioms toffQft_app_value
 #print axioms measQft_app_value
 #print axioms cliffQft_app_value

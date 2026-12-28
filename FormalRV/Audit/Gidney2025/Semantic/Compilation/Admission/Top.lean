@@ -16,12 +16,11 @@ with the chain's call rule, at call depth `12`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 
 namespace FormalRV.Audit.Gidney2025.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.Gidney2025.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -35,7 +34,8 @@ theorem ok_unused (g : String) (h : ∀ e o, ¬ (K Q D g).pre e o) : GadgetOK Q 
 include hQD in
 theorem all_ok : ∀ g ∈ g25SourceGadgets.map (·.name), GadgetOK Q D ae g := by
   rw [show g25SourceGadgets.map (·.name) = ["gidneyAddNoCarry", "gidneyForward",
-    "gidneyForwardProp", "gidneyFirst", "gidneyInterior", "gidneyLast", "finalCxCascade", "gidneyMeasInteriorRev", "gidneyMeasFirstRev", "gGradientPrep",
+    "gidneyForwardProp", "gidneyFirst", "gidneyInterior", "gidneyLast", "finalCxCascade",
+    "gidneyMeasInteriorRev", "gidneyMeasFirstRev", "gGradientPrep",
     "gQftStage", "gQftMeasure", "gPrimes", "gApproxModexp", "gOnePrime", "gLoop1", "gLoop2Step",
     "gLoop2", "gUnloop2Step", "gUnloop2", "gLoop3Step", "gLoop3", "gLoop4Step", "gLoop4",
     "gUnloop3Step", "gUnloop3HalfA", "gUnloop3HalfB", "gUnloop3Round", "gUnloop3Rounds", "gUnloop3",
@@ -66,11 +66,10 @@ include hQD in
 theorem libK : LibKP g25SourceGadgets (SynthOK D ae) D ae (K Q D) := by
   intro g d hd R hR env off hpre
   have hmem : d ∈ g25SourceGadgets := List.mem_of_find?_eq_some hd
-  have hname : d.name = g := by simpa using! List.find?_some hd
+  have hname : d.name = g := by simpa using List.find?_some hd
   exact all_ok Q D ae hQD g (hname ▸ List.mem_map_of_mem hmem) d hd R hR env off hpre
 
 open FormalRV.Audit.Gidney2025 in
-set_option maxHeartbeats 4000000 in
 /-- **The program body is admitted against the contracts**, at every parameter point meeting
 the row's layout (`TopNum`, `TopNumX`), with quantum width `top` and data width `D ≥ recTop`. -/
 theorem main_admitted (u : String → Nat) (env : VarEnv)
@@ -80,24 +79,25 @@ theorem main_admitted (u : String → Nat) (env : VarEnv)
       AdmitL (CallKP g25SourceGadgets ae (K (u "top") D) 12) (SynthOK D ae) D ae env 0 R := by
   intro R hR
   have e : ∀ s, (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
-    fun s ↦ by simpa [nexpr_eval] using! hv s
+    fun s ↦ by simpa [nexpr_eval] using hv s
   obtain ⟨cl2, clD, mW, W3a2, mb0, mbf, mxy, mx1, my1, g2, w1, w3, f1, P0, gb, gD, topDim,
     expDlog, dlogAcc, accRes, resHelp, helpAddr, addrPP, ppTop, cbv, recs, recTop, recDim,
     dlogDim, accDim⟩ := N
   obtain ⟨W3aD, resHelp3, w4, ell, addrPP3, addrPP4, ppTop3, ppTop4, resAddr4⟩ := X
   rw [cbv] at recs
-  simp only [OnePrimeFramed.pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN, HoareUnloop3RecordSource.fourthWidth,
+  simp only [OnePrimeFramed.pW, OnePrimeFramed.l2W, HoareLoop3Coherent.spanN,
+    HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, HoareTailRow.tailWidth, HoareLoop1LookupContract.recordStride,
     HoareTailRow.relStride] at recs
   clear cbv
   generalize hQ : u "top" = Q at *
   simp only [g25SourceProgram] at hR
-  simp [dict, fuse, MapExpr.idM, idxVar] at hR
+  simp [dict, fuse] at hR
   subst hR
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   repeat' apply And.intro
   all_goals (try callk)
-  all_goals (try simp only [e])
+  all_goals (simp only [e])
   all_goals obl'
 
 /-- The quantum width lies below the data width. -/

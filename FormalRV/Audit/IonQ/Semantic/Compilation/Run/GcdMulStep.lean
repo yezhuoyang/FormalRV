@@ -14,7 +14,6 @@ proved here.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
@@ -26,10 +25,6 @@ open FormalRV.Audit.Shared.MeasAdder
 open GEWordContract (setRegN testBit_setRegN)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
-
-/-- An expression of the program evaluated: by `simp`, with `omega` for what is left. -/
-local macro "ev" : tactic =>
-  `(tactic| first | (simp [nexpr_eval]; done) | (simp [nexpr_eval]; omega))
 
 /-! ## The step of the multiplication -/
 
@@ -68,7 +63,6 @@ theorem mulStepDesc_fits (n kap del tau fix : Nat) :
     Desc.Fits (mulStepDesc tape n kap del tau fix) :=
   (relDesc_fits tape (kap - 1)).then (mulTailDesc_fits tape n kap del tau fix)
 
-set_option maxHeartbeats 4000000 in
 /-- **`iqGcdMulStep(n, kap, del, tau, fix, K, aB, bB, cB, zA, zM, cb)` on words**, called on the
 caller's wires.  With `z` and `m` the flag wires `zA` and `zM`: the operand and the `n` low
 wires of the accumulator are swapped under `m`, and the accumulator becomes `mulStepVal`.  A
@@ -237,26 +231,26 @@ theorem gcdMulStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
   refine Shaped.after_word ((cswap_run ae dim tape (dp + 5) _ (fun u ↦ u) _ _ n zM aB bB ?_ ?_
     L.aLt (by omega) hm (by have := L.ab; omega) hma (by omega) ⟨c, g, none, pos⟩ rfl).trans
     (congrArg (fun G ↦ WRun.st (WState.setWord ⟨c, g, none, pos⟩ G)) conv1)) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   rw [exec_seq]
   refine Shaped.bind (A := relDesc tape (kap - 1)) (B := mulTailDesc tape n kap del tau fix)
     (cb := cb) ((Rel.shaped tape (doubleMod_run ae dim tape (dp + 2) _ (fun u ↦ u) _ _ n kap K bB
       cB cb rw cb0 ?_ ?_ hkap (by omega) layH hcb1 (by omega) B1 ⟨c, w1, none, pos⟩ rfl r1b r1c
       r1r)).word conv2) ?_
-  · ev
+  · eval_index
   · exact fun u ↦ idxVar_eval ae u _
   rw [exec_seq]
   refine Shaped.after_word ((cxxLow_run ae dim tape (dp + 6) _ _ _ _ _ _ n zA bB ?_ ?_ ?_ ?_ lbLt
     L.zLt L.zb B2 ⟨_, w2, none, _⟩ rfl r2b).trans
     (congrArg (fun G ↦ WRun.st (WState.setWord ⟨_, w2, none, _⟩ G)) conv3)) ?_
-  · ev
+  · eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   · intro k hk
-    ev
+    eval_index
   rw [exec_seq]
   by_cases hfix : fix = 0
   · have hB6' : B6 = B5 := hB6.trans (ite_eq_left hfix)
@@ -267,19 +261,19 @@ theorem gcdMulStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
       (fun i hi ↦ r3b i (by omega)) r3c r3r)
       (wrapDesc tape n kap del (pos + 2 * (kap - 1)) (cb + (kap - 1))) Iff.rfl
       (by rw [sgn_wrapOk hok3, mul_one]; rfl) rfl).word conv4) ?_
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
     refine (exec_seq_st _ _ _ _ _ _ _ _ _ _ _ (s₁ := WState.setWord ⟨_, w4, none, _⟩ w5)
       ((cxxLow_run ae dim tape (dp + 6) _ _ _ _ _ _ n zA bB ?_ ?_ ?_ ?_ lbLt L.zLt L.zb B4
         ⟨_, w4, none, _⟩ rfl r4b).trans
         (congrArg (fun G ↦ WRun.st (WState.setWord ⟨_, w4, none, _⟩ G)) conv5))).trans ?_
-    · ev
+    · eval_index
     · intro k hk
-      ev
+      eval_index
     · intro k hk
-      ev
+      eval_index
     · intro k hk
-      ev
+      eval_index
     rw [exec_ite, ite_eq_right (by simp [GPred.eval, nexpr_eval, hfix])]
     rfl
   · have hB6' : B6 = setRegN B5 0 n (zswapVal n tau K z B5) := hB6.trans (ite_eq_right hfix)
@@ -326,26 +320,26 @@ theorem gcdMulStep_shaped (dp : Nat) (env : VarEnv) (W : Nat → Nat) (args : Li
         (fun i hi ↦ r3b i (by omega)) r3c r3r)
         (wrapDesc tape n kap del (pos + 2 * (kap - 1)) (cb + (kap - 1))) Iff.rfl
         (by rw [sgn_wrapOk hok3, mul_one]; rfl) rfl).word conv4) ?_
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
     rw [exec_seq]
     refine Shaped.after_word ((cxxLow_run ae dim tape (dp + 6) _ _ _ _ _ _ n zA bB ?_ ?_ ?_ ?_
       lbLt L.zLt L.zb B4 ⟨_, w4, none, _⟩ rfl r4b).trans
       (congrArg (fun G ↦ WRun.st (WState.setWord ⟨_, w4, none, _⟩ G)) conv5)) ?_
-    · ev
+    · eval_index
     · intro k hk
-      ev
+      eval_index
     · intro k hk
-      ev
+      eval_index
     · intro k hk
-      ev
+      eval_index
     rw [exec_ite, ite_eq_left (by simp [GPred.eval, nexpr_eval, hfix])]
     refine (Rel.shaped tape (zeroPSwap_run ae dim tape (dp + 4) _ (fun u ↦ u) _ _ n tau K zA bB cB
       (cb + (kap - 1) + (n + kap + del - 1)) ?_ ?_ htau htn L.zLt (by omega) (by omega)
       (by omega) (by have := L.zb; omega) (by have := L.zc; omega) (by have := L.zr; omega)
       (by have := L.bc; omega) (by have := L.br; omega) (by have := L.cr; omega) (hP hfix) B5
       ⟨_, w5, none, _⟩ rfl (fun i hi ↦ r5b i (by omega)) r5c r5r)).word conv6
-    · ev
+    · eval_index
     · exact fun u ↦ idxVar_eval ae u _
 
 #verify_clean gcdMulStep_shaped

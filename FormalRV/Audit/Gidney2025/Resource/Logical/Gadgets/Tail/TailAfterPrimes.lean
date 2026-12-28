@@ -15,7 +15,6 @@ pre-flight's own point and tables (`tailAfterPrimes_column_is_satisfiable`,
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -35,274 +34,24 @@ only column so far whose body reads `W1`, `w1`, `m`, `D`, `expBase`, `dlogBase`,
 `cb` and nothing else, and `elab_call_idM` continues in the CALLER's `env` — so those ten resolve
 against `eenv`, and the circuit half below takes their values as hypotheses on `eenv` instead of on
 an argument list.  That is not a weakening: `GExpr.eval` reads `.var` by name, so an `eenv`
-missing one of them reads `0` (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`, `.getD 0`) and the column would be quietly about
-a different circuit.  Each of the five that move a key is pinned by its own hypothesis.
+missing one of them reads `0` (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`,
+`.getD 0`) and the column would be quietly about a different circuit.  Each of the five that move a
+key is pinned by its own hypothesis.
 
 The ledger is `gLoop1` + an inlined `mzDescending` + A vent band, and every one of those three
 already exists: §21 (`l1Total`), §6b (`mzDescCost`, reproved here as a leaf because the artifact
 inlines it), §25a (`gParityGrid_cost`). -/
 
-/-! ### §27a The parse — the body, off the dump, with its one parameter abstracted
+/-! ### §27a The parsed body -/
 
-**Not hand-transcribed.**  This term is the `repr` dump of the parsed `GadgetDef`, with `GExpr.var "cb"` abstracted to the binder and
-`MapExpr.gen (GExpr.var "#i")` written as its own name `MapExpr.idM`.  `gTailAfterPrimes_defines`
-is the `rfl` that checks it against the parse, so a transcription slip is a build failure. -/
-
+/-- The width of tail window `j`: `w1`, or the bits of `m` that remain. -/
 def tailCopyWidth : GExpr :=
   .ifLt (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))
     (.var "w1") (.sub (.var "m") (.mul (.var "j") (.var "w1")))
 
+/-- The body of `tailAfterPrimes` with `cb` for its parameter. -/
 def tailBody (cb : GExpr) : Circ :=
-  Circ.seq
-    (Circ.call
-      "gLoop1"
-      [GExpr.var "W1",
-       GExpr.var "w1",
-       GExpr.var "m",
-       GExpr.var "D",
-       GExpr.var "expBase",
-       GExpr.var "dlogBase",
-       GExpr.var "addrBase",
-       GExpr.var "ppBase",
-       GExpr.mul
-         (GExpr.var "P")
-         (GExpr.var "primeStride"),
-       cb]
-      (MapExpr.idM))
-    (Circ.seq
-      (Circ.forRange
-        "b"
-        (GExpr.lit 0)
-        (GExpr.var "D")
-        (Circ.seq
-          (Circ.measure
-            (GExpr.add
-              (GExpr.add
-                (GExpr.var "dlogBase")
-                (GExpr.lit 1))
-              (GExpr.mul
-                (GExpr.lit 3)
-                (GExpr.var "b")))
-            (GExpr.add
-              (GExpr.add
-                (cb)
-                (GExpr.mul
-                  (GExpr.var "W1")
-                  (GExpr.sub
-                    (GExpr.add
-                      (GExpr.sub
-                        (GExpr.pow
-                          (GExpr.lit 2)
-                          (GExpr.var "w1"))
-                        (GExpr.var "w1"))
-                      (GExpr.mul
-                        (GExpr.lit 2)
-                        (GExpr.var "D")))
-                    (GExpr.lit 2))))
-              (GExpr.var "b")))
-          (Circ.cif
-            (GExpr.add
-              (GExpr.add
-                (cb)
-                (GExpr.mul
-                  (GExpr.var "W1")
-                  (GExpr.sub
-                    (GExpr.add
-                      (GExpr.sub
-                        (GExpr.pow
-                          (GExpr.lit 2)
-                          (GExpr.var "w1"))
-                        (GExpr.var "w1"))
-                      (GExpr.mul
-                        (GExpr.lit 2)
-                        (GExpr.var "D")))
-                    (GExpr.lit 2))))
-              (GExpr.var "b"))
-            (Circ.X
-              (GExpr.add
-                (GExpr.add
-                  (GExpr.var "dlogBase")
-                  (GExpr.lit 1))
-                (GExpr.mul
-                  (GExpr.lit 3)
-                  (GExpr.var "b")))))))
-      (Circ.forRange
-        "j"
-        (GExpr.lit 0)
-        (GExpr.var "W1")
-        (Circ.seq
-          (Circ.call
-            "cxCascade"
-            [tailCopyWidth,
-             GExpr.lit 1,
-             GExpr.add
-               (GExpr.var "expBase")
-               (GExpr.mul
-                 (GExpr.var "j")
-                 (GExpr.var "w1")),
-             GExpr.lit 1,
-             GExpr.var "addrBase"]
-            (MapExpr.idM))
-          (Circ.seq
-            (Circ.call
-              "powerProduct"
-              [GExpr.div
-                 (GExpr.var "w1")
-                 (GExpr.lit 2),
-               GExpr.var "addrBase",
-               GExpr.var "ppBase"]
-              (MapExpr.idM))
-            (Circ.seq
-              (Circ.call
-                "powerProduct"
-                [GExpr.sub
-                   (GExpr.var "w1")
-                   (GExpr.div
-                     (GExpr.var "w1")
-                     (GExpr.lit 2)),
-                 GExpr.add
-                   (GExpr.var "addrBase")
-                   (GExpr.div
-                     (GExpr.var "w1")
-                     (GExpr.lit 2)),
-                 GExpr.add
-                   (GExpr.var "ppBase")
-                   (GExpr.pow
-                     (GExpr.lit 2)
-                     (GExpr.div
-                       (GExpr.var "w1")
-                       (GExpr.lit 2)))]
-                (MapExpr.idM))
-              (Circ.seq
-                (Circ.forRange "mL" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w1") (GExpr.lit 2))) (Circ.forRange "mH" (GExpr.lit 0) (GExpr.pow (GExpr.lit 2) (GExpr.sub (GExpr.var "w1") (GExpr.div (GExpr.var "w1") (GExpr.lit 2)))) (Circ.cifPar "i" (GExpr.var "D") (GExpr.add (GExpr.add (cb) (GExpr.mul (GExpr.var "W1") (GExpr.sub (GExpr.add (GExpr.sub (GExpr.pow (GExpr.lit 2) (GExpr.var "w1")) (GExpr.var "w1")) (GExpr.mul (GExpr.lit 2) (GExpr.var "D"))) (GExpr.lit 2)))) (GExpr.var "i")) (GPred.testBit (GExpr.idx "Tbar" (GExpr.add (GExpr.add (GExpr.mul (GExpr.mul (GExpr.var "j") (GExpr.pow (GExpr.lit 2) (GExpr.var "w1"))) (GExpr.lit 4096)) (GExpr.mul (GExpr.var "i") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w1") (GExpr.lit 2))))) (GExpr.var "mL"))) (GExpr.var "mH")) (Circ.ctrl (GExpr.add (GExpr.var "ppBase") (GExpr.var "mL")) (Circ.Rz (GExpr.add (GExpr.add (GExpr.var "ppBase") (GExpr.pow (GExpr.lit 2) (GExpr.div (GExpr.var "w1") (GExpr.lit 2)))) (GExpr.var "mH")) (GExpr.lit 0))))))
-                (Circ.seq
-                  (Circ.call
-                    "powerProductRelease"
-                    [GExpr.div
-                       (GExpr.var "w1")
-                       (GExpr.lit 2),
-                     GExpr.var "addrBase",
-                     GExpr.var "ppBase",
-                     GExpr.add
-                       (GExpr.add
-                         (GExpr.add
-                           (cb)
-                           (GExpr.mul
-                             (GExpr.var "W1")
-                             (GExpr.sub
-                               (GExpr.add
-                                 (GExpr.sub
-                                   (GExpr.pow
-                                     (GExpr.lit 2)
-                                     (GExpr.var "w1"))
-                                   (GExpr.var "w1"))
-                                 (GExpr.mul
-                                   (GExpr.lit 2)
-                                   (GExpr.var "D")))
-                               (GExpr.lit 2))))
-                         (GExpr.var "D"))
-                       (GExpr.mul
-                         (GExpr.var "j")
-                         (GExpr.sub
-                           (GExpr.sub
-                             (GExpr.add
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.div
-                                   (GExpr.var "w1")
-                                   (GExpr.lit 2)))
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.sub
-                                   (GExpr.var "w1")
-                                   (GExpr.div
-                                     (GExpr.var "w1")
-                                     (GExpr.lit 2)))))
-                             (GExpr.var "w1"))
-                           (GExpr.lit 2)))]
-                    (MapExpr.idM))
-                  (Circ.seq
-                    (Circ.call
-                      "powerProductRelease"
-                      [GExpr.sub
-                         (GExpr.var "w1")
-                         (GExpr.div
-                           (GExpr.var "w1")
-                           (GExpr.lit 2)),
-                       GExpr.add
-                         (GExpr.var "addrBase")
-                         (GExpr.div
-                           (GExpr.var "w1")
-                           (GExpr.lit 2)),
-                       GExpr.add
-                         (GExpr.var "ppBase")
-                         (GExpr.pow
-                           (GExpr.lit 2)
-                           (GExpr.div
-                             (GExpr.var "w1")
-                             (GExpr.lit 2))),
-                       GExpr.sub
-                         (GExpr.sub
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.add
-                                 (GExpr.add
-                                   (cb)
-                                   (GExpr.mul
-                                     (GExpr.var "W1")
-                                     (GExpr.sub
-                                       (GExpr.add
-                                         (GExpr.sub
-                                           (GExpr.pow
-                                             (GExpr.lit 2)
-                                             (GExpr.var "w1"))
-                                           (GExpr.var "w1"))
-                                         (GExpr.mul
-                                           (GExpr.lit 2)
-                                           (GExpr.var "D")))
-                                       (GExpr.lit 2))))
-                                 (GExpr.var "D"))
-                               (GExpr.mul
-                                 (GExpr.var "j")
-                                 (GExpr.sub
-                                   (GExpr.sub
-                                     (GExpr.add
-                                       (GExpr.pow
-                                         (GExpr.lit 2)
-                                         (GExpr.div
-                                           (GExpr.var "w1")
-                                           (GExpr.lit 2)))
-                                       (GExpr.pow
-                                         (GExpr.lit 2)
-                                         (GExpr.sub
-                                           (GExpr.var "w1")
-                                           (GExpr.div
-                                             (GExpr.var "w1")
-                                             (GExpr.lit 2)))))
-                                     (GExpr.var "w1"))
-                                   (GExpr.lit 2))))
-                             (GExpr.pow
-                               (GExpr.lit 2)
-                               (GExpr.div
-                                 (GExpr.var "w1")
-                                 (GExpr.lit 2))))
-                           (GExpr.div
-                             (GExpr.var "w1")
-                             (GExpr.lit 2)))
-                         (GExpr.lit 1)]
-                      (MapExpr.idM))
-                    (Circ.call
-                      "cxCascade"
-                      [tailCopyWidth,
-                       GExpr.lit 1,
-                       GExpr.add
-                         (GExpr.var "expBase")
-                         (GExpr.mul
-                           (GExpr.var "j")
-                           (GExpr.var "w1")),
-                       GExpr.lit 1,
-                       GExpr.var "addrBase"]
-                      (MapExpr.idM))))))))))
+  gadget_body% gGadgets "tailAfterPrimes" [cb]
 
 theorem gTailAfterPrimes_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "tailAfterPrimes" = some d
@@ -315,7 +64,6 @@ theorem gTailAfterPrimes_defines :
     alone. -/
 theorem tailBody_substE (x : GExpr) :
     (tailBody (.var "cb")).substE [("cb", x)] = tailBody x := rfl
-
 
 /-! ### §27b The ledger, and the circuit half
 
@@ -394,7 +142,6 @@ theorem cost_elab_mz_cell {aenv : ArrEnv} (lenv env : VarEnv) (f : Nat) (e1 e2 e
         (Circ.seq (Circ.measure e1 e2) (Circ.cif e3 (Circ.X e4)))).costN? 0 lenv aenv
       = some { cliff := 1, meas := 1 } := rfl
 
-set_option maxHeartbeats 1000000 in
 /-- **`tailAfterPrimes`'s circuit half, at abstract widths and two real tables.**
 
 The fuel floor is computed from the parse, not raised until it stopped moving.  Writing `F₀` for
@@ -443,10 +190,10 @@ theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
       W1v w1v mv Dv tvv tanf hanf hW1 hw1 hmv hDv htv hw1pos hD2)
     (FormalRV.QParamSpec.BasisCostAlgebra.cost_seq
       (cost_forRange_body_sum lenv (f + 22) eenv "b" (.lit 0) (GExpr.var "D") _
-        (fun _ => ({ cliff := 1, meas := 1 } : Cost)) Dv (by simpa [nexpr_eval] using! hDv)
+        (fun _ => ({ cliff := 1, meas := 1 } : Cost)) Dv (by simpa [nexpr_eval] using hDv)
         (fun k _ => cost_elab_mz_cell lenv _ (f + 19) _ _ _ _))
       (cost_forRange_body_sum lenv (f + 22) eenv "j" (.lit 0) (GExpr.var "W1") _
-        (fun j => tailTrip w1v mv Dv tbar j) W1v (by simpa [nexpr_eval] using! hW1) ?cell))) ?fin
+        (fun j => tailTrip w1v mv Dv tbar j) W1v (by simpa [nexpr_eval] using hW1) ?cell))) ?fin
   case cell =>
     intro k _
     -- `w1` and `D` read through the `j` binder, and through the `j`-then-`b` pair
@@ -512,14 +259,14 @@ theorem tailAfterPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
                   (f + 13)
                   tailCopyWidth
                   _ _ _ _ MapExpr.idM rfl (min w1v (mv - k * w1v)) hclip))))))) ?_
-    simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, cxCascadeCost, ppCost,
-      ppRelCost, tailTrip, cliffPPTotalN, toffVentN, Cost.mk.injEq]
+    simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq,
+      cxCascadeCost, ppCost, ppRelCost, tailTrip, cliffPPTotalN, toffVentN, Cost.mk.injEq]
     and_intros <;> first | omega | ring | trivial
   case fin =>
     simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, Cost.mk.injEq,
       tailCost, tailToffN, tailMeasN, tailCliffN, tailTrip, Finset.sum_const, Finset.card_range,
       smul_eq_mul, ht1, ht2, ht3, ht4]
-    and_intros <;> first | omega | ring | trivial
+    and_intros <;> first | omega | ring
 
 
 /-! ### §27c The spec half — and §21's three `L1` lemmas, re-stated at an arbitrary `Ctx`
@@ -588,7 +335,6 @@ theorem measL1_app_value (F : Nat) (c : Ctx) (WE wE DE : SExpr) (W1v w1v Dv : Na
           (by rw [evalF_var_any, hDD])))
       (evalF_lit_any _ _ _ _))
 
-set_option maxHeartbeats 1000000 in
 /-- `cliffL1` at an arbitrary `Ctx`.  `hm2` — `W1·w1 < m + w1`, the block's own `requires`
     — is spent in exactly one place, `l1_trip_lt`, and it is what keeps the ℂ subtraction inside
     the `min` non-negative on every live trip.  Without it `min` reads two different numbers, ℂ
@@ -662,8 +408,8 @@ theorem cliffL1_app_value (F : Nat) (c : Ctx) (WE wE mE DE TE : SExpr)
               (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2'])
               (evalF_add_nat gDefs (F + 3) _ _ _ tv (i * 2 ^ w1v) (by rw [evalF_var_any, ht2])
                 (evalF_mul_nat gDefs (F + 3) _ _ _ i (2 ^ w1v) (by rw [evalF_var_any, hj2])
-                  (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
-                    (by rw [evalF_var_any, hw2]))))))
+                  (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) _ _ _ 2 w1v
+                  (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hw2]))))))
           (cliffAdd_app_value (F + 3) _ _ Dv (by rw [evalF_var_any, hD2']) (by omega)))
         (evalF_mul_nat gDefs (F + 4) _ _ _ 2 Dv (evalF_lit_any _ _ _ _)
           (by rw [evalF_var_any, hD2'])))
@@ -671,8 +417,8 @@ theorem cliffL1_app_value (F : Nat) (c : Ctx) (WE wE mE DE TE : SExpr)
           (by rw [evalF_var_any, hw2]) (by rw [evalF_var_any, hD2'])
           (evalF_add_nat gDefs (F + 3) _ _ _ tv (i * 2 ^ w1v) (by rw [evalF_var_any, ht2])
             (evalF_mul_nat gDefs (F + 3) _ _ _ i (2 ^ w1v) (by rw [evalF_var_any, hj2])
-              (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) _ _ _ 2 w1v (evalF_lit_any _ _ _ _)
-                (by rw [evalF_var_any, hw2])))))]
+              (FormalRV.QParamSpec.BasisRail.valN_pow gDefs (F + 3) _ _ _ 2 w1v
+              (evalF_lit_any _ _ _ _) (by rw [evalF_var_any, hw2])))))]
     congr 1
 
 /-! ### §27d The three `Tail` lines — the `define`s, off the parse -/
@@ -723,11 +469,11 @@ theorem toffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
   set c1 : Ctx := { c with vars :=
       (["tOff"].zip ([tE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
   have hW1 : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hW
+    rw [hc1]; simpa [Ctx.lookupVar] using hW
   have hw1 : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hw
+    rw [hc1]; simpa [Ctx.lookupVar] using hw
   have hDD : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hD
+    rw [hc1]; simpa [Ctx.lookupVar] using hD
   exact evalF_add_nat gDefs (F + 3) c1 _ _
     (W1v * (2 ^ w1v - w1v - 1 + Dv - 1)) (W1v * toffVentN w1v)
     (toffL1_app_value (F + 1) c1 _ _ _ W1v w1v Dv
@@ -748,11 +494,11 @@ theorem measTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
   set c1 : Ctx := { c with vars :=
       (["tOff"].zip ([tE].map (fun a => SExpr.evalF gDefs (F + 3) c a))) ++ c.vars } with hc1
   have hW1 : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hW
+    rw [hc1]; simpa [Ctx.lookupVar] using hW
   have hw1 : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hw
+    rw [hc1]; simpa [Ctx.lookupVar] using hw
   have hDD : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hD
+    rw [hc1]; simpa [Ctx.lookupVar] using hD
   exact evalF_add_nat gDefs (F + 3) c1 _ _
     (W1v * (2 ^ w1v - w1v - 1 + 2 * Dv - 1) + Dv) (W1v * toffVentN w1v)
     (evalF_add_nat gDefs (F + 3) c1 _ _ (W1v * (2 ^ w1v - w1v - 1 + 2 * Dv - 1)) Dv
@@ -763,7 +509,6 @@ theorem measTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v Dv : Nat)
     (evalF_mul_nat gDefs (F + 3) c1 _ _ W1v (toffVentN w1v) (by rw [evalF_var_any, hW1])
       (toffVent_app_value (F + 1) c1 _ w1v (by rw [evalF_var_any, hw1])))
 
-set_option maxHeartbeats 1000000 in
 /-- **`cliffTail(tOff)` — the only line of this column that reads a table.**
     `cliffL1 → cliffLk → cxTable → Tanf[·]`.  The `Σ j < W1`'s `cliffVent(w1)` reads none (each
     window's phaseup is one record-parity grid, `czParity(w1)` cells).  The `Σ`'s cell is not
@@ -791,13 +536,13 @@ theorem cliffTail_app_value (F : Nat) (c : Ctx) (tE : SExpr) (W1v w1v mv Dv tv :
   set c1 : Ctx := { c with vars :=
       (["tOff"].zip ([tE].map (fun a => SExpr.evalF gDefs (F + 5) c a))) ++ c.vars } with hc1
   have hW1 : c1.lookupVar "W1" = ((W1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hW
+    rw [hc1]; simpa [Ctx.lookupVar] using hW
   have hw1 : c1.lookupVar "w1" = ((w1v : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hw
+    rw [hc1]; simpa [Ctx.lookupVar] using hw
   have hmm : c1.lookupVar "m" = ((mv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hm
+    rw [hc1]; simpa [Ctx.lookupVar] using hm
   have hDD : c1.lookupVar "D" = ((Dv : ℕ) : ℂ) := by
-    rw [hc1]; simpa [Ctx.lookupVar] using! hD
+    rw [hc1]; simpa [Ctx.lookupVar] using hD
   have hTT : c1.lookupVar "tOff" = ((tv : ℕ) : ℂ) := by rw [hc1]; simp [Ctx.lookupVar, hT]
   have hanf1 : ∀ j, c1.lookupArr "Tanf" j = ((tanf j : ℕ) : ℂ) := by rw [hc1]; exact hanf
   -- the `Σ j < W1` half

@@ -10,11 +10,11 @@ inverse, level, measured unlevel, table write).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.CainXu2026.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -163,7 +163,7 @@ theorem ok_unlookup : GadgetOK Q D ae "cxUnlookup" := by
   have h1 : lk "w" / 2 < 2 ^ (lk "w" / 2) := Nat.lt_two_pow_self
   have h2 : lk "w" - lk "w" / 2 < 2 ^ (lk "w" - lk "w" / 2) := Nat.lt_two_pow_self
   auto_adm
-  all_goals exact hpos _ ‹_›
+  exact hpos _ ‹_›
 
 theorem ok_runwayAt : GadgetOK Q D ae "cxLaRunwayAt" := by
   gadget_intro

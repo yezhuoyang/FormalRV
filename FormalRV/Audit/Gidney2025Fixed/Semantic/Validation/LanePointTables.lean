@@ -1,54 +1,43 @@
-import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointTableLaws
+import FormalRV.Audit.Gidney2025Fixed.Semantic.Validation.PointTables
 import FormalRV.Audit.Gidney2025Fixed.Semantic.Lanes.LaneTopReq
 
 /-!
 # Context and table laws of the prime-lane program at the `s = 1` point
 
-This module builds the context `pctxL` of the prime-lane program `Gidney2025FixedLanes` (`K = 16` lanes of
-`Lp = 3129` primes) at Gidney2025Fixed's instance (`PointTables`: the residue system `RSA2048ResidueL16`,
-`P = 50064`, and the tables `Tanf`/`Tbar`, whose blocks past `P` are the lanes'), and proves the lanes'
-three table laws there (`cLF_holds`, `cLT_holds`, `cLZ_holds`).
+This module builds the context `pctxL` of the prime-lane program `Gidney2025FixedLanes` (`K = 16`
+lanes of `Lp = 3129` primes) at Gidney2025Fixed's instance (`PointTables`: the residue system
+`RSA2048ResidueL16`, `P = 50064`, and the tables `Tanf`/`Tbar`, whose blocks past `P` are the
+lanes'), and proves the lanes' three table laws there (`cLF_holds`, `cLT_holds`, `cLZ_holds`).
 
 ## Section map
 
-- §1 the lane layout (`paramsL`: `top = 8164`, `K`, `bufBase`, `dlogStride`, `restStride` and their record
-  bases) and the context `pctxL`. It differs from Gidney2025Fixed's `pctx` only in the names of
-  `layoutNames` (`ag_pctxL`), so every clause that reads none of them holds at `pctxL` exactly when it holds
-  at `pctx` (`PrimesFramed.holds_agree`): the table laws of `PointTableLaws` and the instance clauses of
-  `PointRequires` carry over unchanged.
-- §2 the lanes' table laws, conjuncts 69-71 of the lane program's top `requires` (`Lanes.trowL`): the
-  first-trip tables (`cLF_holds`), the tail tables (`cLT_holds`) and the last lane's `0` table
+- §1 the lane layout (`paramsL`: `top = 8164`, `K`, `bufBase`, `dlogStride`, `restStride` and their
+  record bases) and the context `pctxL`. It differs from Gidney2025Fixed's `pctx` only in the names
+  of `layoutNames` (`ag_pctxL`), so every clause that reads none of them holds at `pctxL` exactly
+  when it holds at `pctx` (`PrimesFramed.holds_agree`): the table laws of `PointTables` and the
+  instance clauses of `PointRequires` carry over unchanged.
+- §2 the lanes' table laws, conjuncts 69-71 of the lane program's top `requires` (`Lanes.trowL`):
+  the first-trip tables (`cLF_holds`), the tail tables (`cLT_holds`) and the last lane's `0` table
   (`cLZ_holds`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.LanePointTables
 
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
-open FormalRV.QParamSpec.BasisRail (bitN valN_mod valN_sub valN_pow valN_shr holds_eq holds_lt holds_le bit_value_gen)
-open FormalRV.Audit.Gidney2025.WitnessPoint (leaf gAdmDefs gAdmDefs_is_gDefs)
-open FormalRV.Audit.Gidney2025.WitnessTables (anfTab anfFoldN_anfTab tbarOf tbarOf_bitN)
-open FormalRV.Audit.Gidney2025.AnfFold (anfFuel lookupVal_value_at)
-open FormalRV.Audit.Gidney2025.ResourceProof (gDefs pAt_app_value)
-open FormalRV.Audit.Gidney2025.HoarePrimeArithmetic (gpAt_app_value powMod_app_value)
-open FormalRV.Audit.Gidney2025.HoareLoop1Lookup (delta lookup1_app_value)
-open FormalRV.Audit.Gidney2025.HoareDlogValues (dAtN dwAtP_app_value)
-open FormalRV.Audit.Gidney2025.HoareLoop3Values (lookup3c_app_value lookup3a_app_value)
-open FormalRV.Audit.Gidney2025.HoareContributionValues
-  (windowContribution windowContribution_le lookup4_app_value modInv_app_value)
-open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
-open FormalRV.Audit.Gidney2025.WitnessTablesAt (lv_withVar_ne natCast_sub_of_le sv sl eIPS eEll1 eF1 ePAt eW3x2 eP16 eT eB1 eB2 holds_allLt holds_and val_negmod val_subsubmod val_modsub val_compl g_inv_lookup cL1 cL3c cL3a cL4a cL4t cL4b cT3c cL3bK cPle cRd cTb cL3bK2 cL58 leaf57_eq leaf58_eq)
-open FormalRV.Audit.Gidney2025.PointContext (GoodAt GoodAt.wv goodAt_pointCtx lookup3aInv_gval
-  v3a v3inv f3c f3a f3b1 f3b v3a_lt f3b1_lt f3b_c0 f3b_c1 f3b1_lo f3b1_hi)
+open FormalRV.QParamSpec.BasisRail (valN_mod holds_eq)
 open FormalRV.Audit.Gidney2025
-open FormalRV.Audit.Gidney2025.PointContext (pointCtx ag_pointCtx)
-open FormalRV.Audit.Gidney2025Fixed.PointTables (TR tanfR tbarR fl tab_first tab_tail tab_zero lv_read
-  lookup1_K fuelL1 params pctx)
+open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
+open FormalRV.Audit.Gidney2025.HoareLoop1Lookup (delta)
+open FormalRV.Audit.Gidney2025.HoareDlogValues (dAtN dwAtP_app_value)
+open FormalRV.Audit.Gidney2025.WitnessTablesAt (holds_allLt)
+open FormalRV.Audit.Gidney2025.BlockTables.Layout
+open FormalRV.Audit.Gidney2025.PointContext (GoodAt GoodAt.wv goodAt_pointCtx pointCtx ag_pointCtx)
+open FormalRV.Audit.Gidney2025Fixed.PointTables
+  (TR tanfR tbarR fl tab_first tab_tail tab_zero layout pctx_at
+  params pctx)
 
 /-! ## §1  The lane layout and its context -/
 
@@ -145,65 +134,65 @@ theorem goodL : GoodAt tanfR tbarR TR pctxL := goodAt_pointCtx paramsL tanfR tba
 
 /-! ## §2  The lanes' tables -/
 
-/-- evaluate a fuel-free arithmetic `SExpr` in a context of the point to a natural number: every
-subtraction is discharged as a natural one by `omega`, then the two sides compare in `ℕ`. -/
-macro "evpL" : tactic => `(tactic| (simp (disch := first | omega | decide) only [evalF_add_any,
-    evalF_mul_any, evalF_sub_any, evalF_var_any, evalF_lit_any, evalF_pow_any, evalF_fdiv_any,
-    lookupVar_withVar_shadows, lv_withVar_ne, sv, sl,
-    pvL_P, pvL_W1, pvL_w1, pvL_D, pvL_w3, pvL_W3a, pvL_W3b, pvL_ell, pvL_w4, pvL_W4, pvL_f,
-    pvL_trunc, pvL_primeStride, pvL_K, pvL_offL1, pvL_offL3b, pvL_offL3c, pvL_offL4, pvL_mx, pvL_my, pvL_cl,
-    toI_natCast, zpow_natCast, ← Nat.cast_add, ← Nat.cast_mul, ← Nat.cast_pow, natCast_sub_of_le,
-    Nat.cast_inj, Nat.cast_eq_zero, ← Int.ofNat_fdiv, Int.cast_natCast, eIPS, eEll1, eF1, eW3x2,
-    eP16, eT, eB1, eB2, Nat.reduceAdd, Nat.reduceMul, Nat.reduceSub, Nat.reduceDiv,
-    Nat.reducePow, Nat.reduceEqDiff, reduceIte] <;> omega))
+/-- The lane point's context carries the point's numbers and tables. -/
+theorem pctxL_at (F : Nat) : layout.At TR tanfR pctxL (F + 101014) :=
+  { pctx_at F with vars := by constructor <;> rfl, good := goodL }
 
 /-- lane `k`'s first-trip tables at the point: block `P + K + 1 + k` reads back the window
 logarithm of the lane's first prime `k·Lp` -/
 theorem cLF_holds (F : Nat) :
     SProp'.holds gDefs (F + 101014) pctxL (OnePrimeFramed.conj 69 Lanes.trowL.requires) := by
-  refine holds_allLt _ _ _ _ _ _ 16 (by evpL) (fun k hk => ?_)
-  refine holds_allLt _ _ _ _ _ _ 506 (by evpL) (fun j hj => ?_)
-  refine holds_allLt _ _ _ _ _ _ 64 (by evpL) (fun a ha => ?_)
+  have p := pctxL_at F
+  refine holds_allLt _ _ _ _ _ _ 16 (by at_point [pvL_K, layout]) (fun k hk => ?_)
+  refine holds_allLt _ _ _ _ _ _ 506 (by at_point [pvL_K, layout]) (fun j hj => ?_)
+  refine holds_allLt _ _ _ _ _ _ 64 (by at_point [pvL_K, layout]) (fun a ha => ?_)
   have hc : GoodAt tanfR tbarR TR _ := ((goodL.wv "k" (k : ℂ)).wv "j" (j : ℂ)).wv "addr" (a : ℂ)
   apply holds_eq _ _ _ _ _ (fl k j a % 2 ^ 33) (dAtN TR 50064 506 6 (k * 3129) j a % 2 ^ 33)
-  · exact lv_read F _ hc.tanf 6 33 ((50081 + k) * 65536 + j * 64) a (fl k j) fuelL1
-      (tab_first k j hk hj) (by simpa using! ha) _ _ _ _ (fun f => by evpL) (fun f => by evpL)
-      (fun f => by evpL) (fun f => by evpL)
+  · exact lv_read _ hc.tanf 6 33 ((50081 + k) * 65536 + j * 64) a (fl k j) p.fuel1
+      (tab_first k j hk hj) (by simpa using ha) _ _ _ _ (by at_point [pvL_K, layout])
+      (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout])
   · rw [show F + 101014 = F + 101011 + 3 by omega]
     exact valN_mod _ _ _ _ _ _ _
-      (dwAtP_app_value (F + 101011) _ _ _ _ _ _ 50064 6 (k * 3129) j a 506 TR hc.tab (by evpL)
-        (by evpL) (by evpL) (by evpL) (by evpL) (by evpL)) (by evpL) (by positivity)
+      (dwAtP_app_value (F + 101011) _ _ _ _ _ _ 50064 6 (k * 3129) j a 506 TR hc.tab
+      (by at_point [pvL_K, layout])
+        (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout])
+        (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout])) (by at_point [pvL_K, layout])
+        (by positivity)
   · unfold fl; rw [Nat.mod_mod]
 
 /-- lane `k`'s tail tables at the point, `k < K - 1`: block `P + 1 + k` reads back
 `lookup1(P', mx, D, w1, P', j, ·)` at `P' = (k + 1)·Lp` -/
 theorem cLT_holds (F : Nat) :
     SProp'.holds gDefs (F + 101014) pctxL (OnePrimeFramed.conj 70 Lanes.trowL.requires) := by
-  refine holds_allLt _ _ _ _ _ _ 15 (by evpL) (fun k hk => ?_)
-  refine holds_allLt _ _ _ _ _ _ 506 (by evpL) (fun j hj => ?_)
-  refine holds_allLt _ _ _ _ _ _ 64 (by evpL) (fun a ha => ?_)
+  have p := pctxL_at F
+  refine holds_allLt _ _ _ _ _ _ 15 (by at_point [pvL_K, layout]) (fun k hk => ?_)
+  refine holds_allLt _ _ _ _ _ _ 506 (by at_point [pvL_K, layout]) (fun j hj => ?_)
+  refine holds_allLt _ _ _ _ _ _ 64 (by at_point [pvL_K, layout]) (fun a ha => ?_)
   have hc : GoodAt tanfR tbarR TR _ := ((goodL.wv "k" (k : ℂ)).wv "j" (j : ℂ)).wv "addr" (a : ℂ)
   apply holds_eq _ _ _ _ _
     (delta TR ((k + 1) * 3129) 506 33 6 ((k + 1) * 3129) j a % 2 ^ 33)
     (delta TR ((k + 1) * 3129) 506 33 6 ((k + 1) * 3129) j a % 2 ^ 33)
-  · exact lv_read F _ hc.tanf 6 33 ((50065 + k) * 65536 + j * 64) a _ fuelL1
-      (tab_tail k j hk hj) (by simpa using! ha) _ _ _ _ (fun f => by evpL) (fun f => by evpL)
-      (fun f => by evpL) (fun f => by evpL)
-  · exact lookup1_K F _ hc _ _ _ _ _ _ _ ((k + 1) * 3129) 2028 506 33 ((k + 1) * 3129) j a rfl
-      (fun f => by evpL) (fun f => by evpL) (fun f => by evpL) (fun f => by evpL)
-      (fun f => by evpL) (fun f => by evpL) (fun f => by evpL)
+  · exact lv_read _ hc.tanf 6 33 ((50065 + k) * 65536 + j * 64) a _ p.fuel1
+      (tab_tail k j hk hj) (by simpa using ha) _ _ _ _ (by at_point [pvL_K, layout])
+      (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout])
+  · exact lookup1_K p.small _ hc _ _ _ _ _ _ _ ((k + 1) * 3129) 2028 506 33 ((k + 1) * 3129) j a
+      (by at_point [pvL_K, layout])
+      (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout])
+      (by at_point [pvL_K, layout])
+      (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout])
   · rfl
 
 /-- the last lane's tail table at the point: block `P + K` reads back `0` -/
 theorem cLZ_holds (F : Nat) :
     SProp'.holds gDefs (F + 101014) pctxL (OnePrimeFramed.conj 71 Lanes.trowL.requires) := by
-  refine holds_allLt _ _ _ _ _ _ 506 (by evpL) (fun j hj => ?_)
-  refine holds_allLt _ _ _ _ _ _ 64 (by evpL) (fun a ha => ?_)
+  have p := pctxL_at F
+  refine holds_allLt _ _ _ _ _ _ 506 (by at_point [pvL_K, layout]) (fun j hj => ?_)
+  refine holds_allLt _ _ _ _ _ _ 64 (by at_point [pvL_K, layout]) (fun a ha => ?_)
   have hc : GoodAt tanfR tbarR TR _ := (goodL.wv "j" (j : ℂ)).wv "addr" (a : ℂ)
   apply holds_eq _ _ _ _ _ ((fun _ ↦ 0 : Nat → Nat) a % 2 ^ 33) 0
-  · exact lv_read F _ hc.tanf 6 33 (50080 * 65536 + j * 64) a _ fuelL1
-      (tab_zero j hj) (by simpa using! ha) _ _ _ _ (fun f => by evpL) (fun f => by evpL)
-      (fun f => by evpL) (fun f => by evpL)
+  · exact lv_read _ hc.tanf 6 33 (50080 * 65536 + j * 64) a _ p.fuel1
+      (tab_zero j hj) (by simpa using ha) _ _ _ _ (by at_point [pvL_K, layout])
+      (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout]) (by at_point [pvL_K, layout])
   · exact evalF_lit_any _ _ _ _
   · rfl
 

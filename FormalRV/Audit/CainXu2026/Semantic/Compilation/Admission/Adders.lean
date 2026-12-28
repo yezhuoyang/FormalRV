@@ -9,11 +9,11 @@ multipliers built from them.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.CainXu2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.CainXu2026.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -77,9 +77,9 @@ theorem ok_majChain : GadgetOK Q D ae "relocMajChain" := by
   simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
   intro k hk
   refine ⟨fun h0 ↦ ?_, fun h0 ↦ ?_⟩
-  · call_k ["a", "b", "cin"]
+  · callk
     omega
-  · call_k ["a", "b", "cin"]
+  · callk
     omega
 
 theorem ok_umaChain : GadgetOK Q D ae "relocUmaChainRev" := by
@@ -88,9 +88,9 @@ theorem ok_umaChain : GadgetOK Q D ae "relocUmaChainRev" := by
   simp [AdmitL, AdmitI, nexpr_eval, GPred.eval]
   intro k hk
   refine ⟨fun h0 ↦ ?_, fun h0 ↦ ?_⟩
-  · call_k ["a", "b", "cin"]
+  · callk
     omega
-  · call_k ["a", "b", "cin"]
+  · callk
     omega
 
 theorem ok_relocAdder : GadgetOK Q D ae "relocAdder" := by
@@ -98,9 +98,9 @@ theorem ok_relocAdder : GadgetOK Q D ae "relocAdder" := by
   obtain ⟨rfl, hacc, hadd, hdisj⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   refine ⟨?_, ?_⟩
-  · call_k ["n", "accBase", "addBase"]
+  · callk
     omega
-  · call_k ["n", "accBase", "addBase"]
+  · callk
     omega
 
 theorem ok_accYSwapG : GadgetOK Q D ae "accYSwapG" := by
@@ -108,13 +108,13 @@ theorem ok_accYSwapG : GadgetOK Q D ae "accYSwapG" := by
   obtain ⟨rfl, hc⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   refine ⟨?_, ?_, ?_⟩
-  · call_k ["n", "cStride", "cBase", "tStride", "tBase"]
+  · callk
     exact hc
-  · call_k ["n", "cStride", "cBase", "tStride", "tBase"]
+  · callk
     intro i hi
     obtain ⟨h1, h2, h3⟩ := hc i hi
     exact ⟨h2, h1, fun h ↦ h3 h.symm⟩
-  · call_k ["n", "cStride", "cBase", "tStride", "tBase"]
+  · callk
     exact hc
 
 theorem ok_ctrlAddConst : GadgetOK Q D ae "ctrlAddConst" := by
@@ -122,11 +122,11 @@ theorem ok_ctrlAddConst : GadgetOK Q D ae "ctrlAddConst" := by
   obtain ⟨rfl, ⟨hacc, hadd, hdisj⟩, hadd', hc, hcd⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   refine ⟨?_, ?_, ?_⟩
-  · call_k ["ctrlIdx", "addBase", "cst", "n"]
+  · callk
     omega
-  · call_k ["n", "accBase", "addBase"]
+  · callk
     omega
-  · call_k ["ctrlIdx", "addBase", "cst", "n"]
+  · callk
     omega
 
 theorem ok_addConstInto : GadgetOK Q D ae "addConstInto" := by
@@ -134,11 +134,11 @@ theorem ok_addConstInto : GadgetOK Q D ae "addConstInto" := by
   obtain ⟨rfl, hacc, hadd, hdisj⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   refine ⟨?_, ?_, ?_⟩
-  · call_k ["addBase", "cst", "n"]
+  · callk
     omega
-  · call_k ["n", "accBase", "addBase"]
+  · callk
     omega
-  · call_k ["addBase", "cst", "n"]
+  · callk
     omega
 
 theorem ok_mulAccConst : GadgetOK Q D ae "mulAccConst" := by
@@ -146,7 +146,7 @@ theorem ok_mulAccConst : GadgetOK Q D ae "mulAccConst" := by
   obtain ⟨rfl, ⟨hacc, hadd, hdisj⟩, hsrc, hsd⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   intro k hk
-  call_k ["bits", "cst", "ctrlIdx", "accBase", "addBase"]
+  callk
   omega
 
 theorem ok_mulAccConstLow : GadgetOK Q D ae "mulAccConstLow" := by
@@ -154,7 +154,7 @@ theorem ok_mulAccConstLow : GadgetOK Q D ae "mulAccConstLow" := by
   obtain ⟨rfl, ⟨hacc, hadd, hdisj⟩, hsrc, hsd⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   intro k hk
-  call_k ["bits", "cst", "ctrlIdx", "accBase", "addBase"]
+  callk
   omega
 
 theorem ok_mulFromLowConst : GadgetOK Q D ae "mulFromLowConst" := by
@@ -162,12 +162,12 @@ theorem ok_mulFromLowConst : GadgetOK Q D ae "mulFromLowConst" := by
   obtain ⟨rfl, hlow, ⟨hacc, hadd, hdisj⟩, hreg, hra, hrc⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   refine ⟨?_, ?_, ?_⟩
-  · call_k ["bits", "low", "cst", "srcBase", "accBase", "addBase"]
+  · callk
     omega
-  · call_k ["bits", "aBase", "aStride", "yBase", "yStride"]
+  · callk
     intro i hi
     omega
-  · call_k ["bits", "cst", "srcBase", "accBase", "addBase"]
+  · callk
     omega
 
 theorem ok_coset : GadgetOK Q D ae "cosetPrepFromZero" := by
@@ -175,11 +175,11 @@ theorem ok_coset : GadgetOK Q D ae "cosetPrepFromZero" := by
   obtain ⟨rfl, hlow, ⟨hacc, hadd, hdisj⟩, hreg, hra, hrc⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   refine ⟨?_, ?_, ?_⟩
-  · call_k ["base", "n"]
+  · callk
     omega
-  · call_k ["bits", "low", "cst", "cstInv", "regBase", "accBase", "addBase"]
+  · callk
     omega
-  · call_k ["bits", "cst", "accBase", "addBase"]
+  · callk
     omega
 
 end FormalRV.Audit.CainXu2026.Compilation.Admission

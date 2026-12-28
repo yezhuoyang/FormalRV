@@ -13,11 +13,11 @@ lookup calls it on each half of the window's top bit.  The unlookup's ladder con
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.Jacinto2026.Compilation
@@ -65,12 +65,12 @@ theorem ok_unlookup : GadgetOK Q D ae "jcUnlookup" := by
   simp (config := { contextual := true }) (disch := omega) only [jcCtl_pos, jcCtl0_pos]
   have hw2 : 2 ≤ 2 ^ lk "wExp" := by
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) (show 1 ≤ lk "wExp" by omega)
-    simpa using! this
+    simpa using this
   have hq1 := Nat.one_le_two_pow (n := lk "hq")
   simp only [ctlQ]
-  refine ⟨by callk; all_goals omega, by callk; all_goals omega, fun k hk ↦ ?_,
+  refine ⟨by callk; omega, by callk; omega, fun k hk ↦ ?_,
     fun t ht ↦ ⟨fun j hj ↦ ?_, fun k hk hm ↦ ?_, fun hm ↦ ?_, fun k hk ↦ ?_, fun hm k hk ↦ ?_⟩,
-    by callk; all_goals omega⟩
+    by callk; omega⟩
   · obl
     all_goals (split_ifs at * <;> omega)
   · simp [paritySel, parBodyOK, srcL, srcI, parLeaf, leafFree, leafWires,

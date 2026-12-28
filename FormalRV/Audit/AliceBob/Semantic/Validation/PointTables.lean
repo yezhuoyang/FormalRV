@@ -1,5 +1,6 @@
-import FormalRV.Audit.Gidney2025.Semantic.Validation.PointContext
+import FormalRV.Audit.Gidney2025.Semantic.Validation.BlockTableLaws
 import FormalRV.Audit.Gidney2025.Semantic.Validation.PaperPointTables
+import FormalRV.Audit.AliceBob.Semantic.Top.TopRow
 import FormalRV.Shor.Witness.RSA2048ResidueAB.Logs
 
 /-!
@@ -7,21 +8,20 @@ import FormalRV.Shor.Witness.RSA2048ResidueAB.Logs
 
 This module builds the paper's RSA-2048 point of `AliceBob.prog` (arXiv:2610.37839v1, Table
 `tab:algo_parameter_value`: 22,658 primes of 20 bits, `n_e = 1280`, `w1 = 6`, `w3 = 3`, `w4 = 5`,
-`κ = 33`): its context `pctx`, its instance tables `TR` and the constructed lookup tables `Tanf`/`Tbar`
-(`tanfR`, `tbarR`). The table-law conjuncts of the parsed top `requires` are proved at `pctx` in
-`PointTableLaws`, the whole `requires` in `PointRequires` (same namespace). The construction is the one
-`Gidney2025/Semantic/Validation/PaperPointTables` makes at that audit's paper point, over the shared
-`PointContext`.
+`κ = 33`): its context `pctx`, its instance tables `TR` and the constructed lookup tables
+`Tanf`/`Tbar` (`tanfR`, `tbarR`). The table-law conjuncts of the parsed top `requires` hold at
+`pctx` by `Gidney2025/Semantic/Validation/BlockTableLaws`; the whole `requires` is proved in
+`PointRequires` (same namespace).
 
 ## Section map
 
 - §1 the instance (`params`, the values of `Resource/Inputs/Instance/rsa2048.inputs` and of its
-  specialization `spec.args`) and the instance tables `TR = ⟨primes, gens, dwT⟩` of the kernel-checked
-  residue-system certificates `FormalRV.Shor.Witness.RSA2048ResidueAB` (`P = 22658` primes in
-  `(2^19, 2^20]`).
-- §2 the block functions and the tables: every block at base `t` holds `anfTab a W f` for its function `f`,
-  so the `.prog`'s `lookupVal` reads back `f` (`WitnessTables.anfFoldN_anfTab`); `tbarR` is the transposed
-  table `tbarOf` over `tanfR`. Then the context `pctx` and its values.
+  specialization `spec.args`) and the instance tables `TR = ⟨primes, gens, dwT⟩` of the
+  kernel-checked residue-system certificates `FormalRV.Shor.Witness.RSA2048ResidueAB` (`P = 22658`
+  primes in `(2^19, 2^20]`).
+- §2 the tables: `layout`, the numbers of the point, and `tanfR`, `tbarR`, the tables `BlockTables`
+  lays out for them. Then the context `pctx` and its values.
+- §3 the two table-law conjuncts at `pctx`.
 
 ## Table regions
 
@@ -33,30 +33,30 @@ The regions inside prime `i`'s stride `i*32768` are, with `0` elsewhere:
     L3b [20544, 29504)   a = 6, W = 21   the coherent pair's blocks 2*idx + cube
     L4  [29568, 29824)   a = 5, W = 34   loop-4 contribution blocks 2*j + cube
 
-The word widths are the program's `D = 31`, `ell + 1 = 21` and `f + 1 = 34`. The loop-3 block functions
-`f3c`, `v3a`, `v3inv` and `f3b1` are `PointContext`'s at `TR`; `f3a` and `f3b` are stated here at the
-word width `21` (`PointContext`'s are at `22`, the width of Gidney2025's two points).
+The word widths are the program's `D = 31`, `ell + 1 = 21` and `f + 1 = 34`.
 
-Clause 58's top table is prime index `P = 22658`'s L1 region. Every per-prime fact (`2 ≤ p`, `p ≤ 2^20`)
-is the certificate theorem `RSA2048ResidueAB.primes_bounds` at the bound index `i < 22658`; nothing is
-enumerated. The instance has the modulus, the generator, `h = g^-d` and `d` of Gidney2025's instance, and
-its truncation `shT = 2015`: `N / 2^2015 = 4753864465` is that point's `PaperPointTables.mtrunc_value`.
+Clause 58's top table is prime index `P = 22658`'s L1 region. Every per-prime fact (`2 ≤ p`,
+`p ≤ 2^20`) is the certificate theorem `RSA2048ResidueAB.primes_bounds` at the bound index
+`i < 22658`; nothing is enumerated. The instance has the modulus, the generator, `h = g^-d` and `d`
+of Gidney2025's instance, and its truncation `shT = 2015`: `N / 2^2015 = 4753864465` is that point's
+`PaperPointTables.mtrunc_value`.
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 40000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.Validation
 
 open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Audit.Gidney2025.WitnessTables (anfTab tbarOf)
-open FormalRV.Audit.Gidney2025.HoareLoop1Lookup (delta)
-open FormalRV.Audit.Gidney2025.HoareContributionValues (windowContribution windowContribution_le)
+open FormalRV.Audit.Gidney2025
+open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
+open FormalRV.Audit.Gidney2025.PointContext (pointCtx goodAt_pointCtx)
+open FormalRV.Audit.Gidney2025.WitnessTablesAt
+  (sv sl cL1 cL3c cL3a cL4a cL4t cL4b cT3c cL3bK cL3bK2)
+open FormalRV.Audit.Gidney2025.OnePrimeFramed (conj)
+open FormalRV.Audit.AliceBob.Semantic.Top (abtrow)
 open FormalRV.Shor.Witness.RSA2048ResidueAB (primes gens dwT primes_bounds)
-open FormalRV.Audit.Gidney2025.PointContext (pointCtx v3a f3c f3b1)
 
 /-! ## §1  The point and the instance tables -/
 
@@ -73,8 +73,8 @@ noncomputable def TR : Tables := ⟨prR, grR, dwT⟩
 /-- every variable of the point: the execution inputs `rsa2048.inputs` (`P`,
 `trunc = modN // 2^shT`, `shT = 2015`, `cb`, `recBase`, `recTop`, the table offsets) and the
 specialization `spec.args`'s widths and bases; `modN = RSA2048.N`, `baseH = RSA2048Residue.baseH`,
-`ehLogD = RSA2048.ehD`, the witness of Gidney2025's instance, from which the exporter of this instance
-reads them. -/
+`ehLogD = RSA2048.ehD`, the witness of Gidney2025's instance, from which the exporter of this
+instance reads them. -/
 def params : List (String × Nat) :=
   [ ("P", 22658), ("m", 1280), ("mx", 1152), ("my", 128), ("ell", 20), ("f", 33), ("w1", 6)
   , ("W1", 214), ("w3", 3), ("W3a", 7), ("W3b", 7), ("w4", 5), ("W4", 4), ("D", 31), ("cl", 20)
@@ -90,151 +90,43 @@ def params : List (String × Nat) :=
     -- 2^64 records, as at Gidney2025's points.
   , ("dim", 36893488148495962692) ]
 
+/-- The primes have at most `20` bits (the certificate of the residue system). -/
 theorem pr_bounds (i : Nat) (hi : i < 22658) :
     2 ≤ TR.pr i ∧ TR.pr i - 1 < 2 ^ 20 ∧ TR.pr i ≤ 2 ^ 20 := by
   show 2 ≤ prR i ∧ prR i - 1 < 2 ^ 20 ∧ prR i ≤ 2 ^ 20
   exact primes_bounds i hi
 
-theorem pr_pos {i : Nat} (hi : i < 22658) : 0 < TR.pr i := by
-  have := (pr_bounds i hi).1; omega
-
 theorem pr_one_lt {i : Nat} (hi : i < 22658) : 1 < TR.pr i := by
   have := (pr_bounds i hi).1; omega
 
-theorem pr_le21 {i : Nat} (hi : i < 22658) : TR.pr i ≤ 2 ^ 21 :=
-  (pr_bounds i hi).2.2.trans (by norm_num)
+/-! ## §2  The tables and the context -/
 
-theorem lt21 {x i : Nat} (hi : i < 22658) (h : x < TR.pr i) : x < 2 ^ 21 :=
-  lt_of_lt_of_le h (pr_le21 hi)
+/-- The numbers of the point. -/
+def layout : BlockTables.Layout where
+  P := 22658
+  mx := 1152
+  W1 := 214
+  D := 31
+  ell := 20
+  f := 33
+  W4 := 4
+  shT := 2015
+  trunc := 4753864465
+  stride := 32768
+  offL3c := 13696
+  offL3b := 16960
+  offL4 := 29568
 
-/-! ## §2  The block functions and the tables -/
+theorem layout_fits : layout.Fits := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, by simpa only [layout] using PaperPointTables.mtrunc_value⟩ <;>
+    norm_num [layout]
 
-/-- L1 block `j` of prime `i`: the `lookup1(P, mx, D, w1, i, j, ·)` entry, the window logarithm
-of prime `i` minus that of prime `i - 1` -/
-noncomputable def f1 (i j : Nat) : Nat → Nat := delta TR 22658 214 31 6 i j
-
-/-- the `lookup4Val(w4, i, j, addr)` value at the point (`P = 22658`, `w4 = 5`, `shT = 2015`) -/
-noncomputable def wc4 (i j a : Nat) : Nat :=
-  windowContribution TR 22658 FormalRV.Shor.Witness.RSA2048.N 2015 5 i j a
-
-/-- a contribution is below the truncated modulus `N / 2^2015 = 4753864465` -/
-theorem wc4_bound (i j a : Nat) : wc4 i j a ≤ 4753864464 := by
-  have h := windowContribution_le TR 22658 FormalRV.Shor.Witness.RSA2048.N 2015 5 i j a
-  rw [FormalRV.Audit.Gidney2025.PaperPointTables.mtrunc_value] at h
-  unfold wc4; omega
-
-/-- L3a block `q = j*7 + k`: the negated loop-3 window `(2^21 - (p - v) % p) % 2^21` -/
-noncomputable def f3a (i q a : Nat) : Nat :=
-  (2 ^ 21 - (TR.pr i - v3a TR i (q / 7) (q % 7) a) % TR.pr i) % 2 ^ 21
-
-/-- L3b block `q = 2*idx + cube`: cube 1 is `f3b1`, cube 0 its complement `(2^21 - (p - ·))` -/
-noncomputable def f3b (i q a : Nat) : Nat :=
-  if q % 2 = 1 then f3b1 TR i (q / 2) a else (2 ^ 21 - (TR.pr i - f3b1 TR i (q / 2) a)) % 2 ^ 21
-
-theorem f3b_c1 (i idx a : Nat) : f3b i (2 * idx + 1) a = f3b1 TR i idx a := by
-  unfold f3b
-  rw [ite_eq_left (show (2 * idx + 1) % 2 = 1 by omega), show (2 * idx + 1) / 2 = idx by omega]
-
-theorem f3b_c0 (i idx a : Nat) :
-    f3b i (2 * idx) a = (2 ^ 21 - (TR.pr i - f3b1 TR i idx a)) % 2 ^ 21 := by
-  unfold f3b
-  rw [ite_eq_right (show ¬ (2 * idx % 2 = 1) by omega), show 2 * idx / 2 = idx by omega]
-
-/-- L4 block `q = 2*j + cube` of the truncated contribution `wc = lookup4Val(w4, i, j, addr)` -/
-noncomputable def f4 (i q a : Nat) : Nat :=
-  if q % 2 = 0 then
-    (2 ^ 34 - (4753864465 - wc4 i (q / 2) a) % 4753864465) % 2 ^ 34
-  else 2 ^ 34 - (4753864465 - (4753864465 - wc4 i (q / 2) a) % 4753864465)
-
-/-- offset `r` of prime `i`'s stride: the ANF word of the block `r` falls in, or `0`. -/
-noncomputable def tanfAt (i r : Nat) : Nat :=
-  if r < 13696 then anfTab 6 31 (f1 i (r / 64)) (r % 64)
-  else if 13696 ≤ r ∧ r < 13760 then anfTab 6 21 (f3c TR i) (r - 13696)
-  else if 14656 ≤ r ∧ r < 16896 then anfTab 6 21 (f3a i ((r - 13760) / 64)) ((r - 13760) % 64)
-  else if 20544 ≤ r ∧ r < 29504 then anfTab 6 21 (f3b i ((r - 16960) / 64)) ((r - 16960) % 64)
-  else if 29568 ≤ r ∧ r < 29824 then anfTab 5 34 (f4 i ((r - 29568) / 32)) ((r - 29568) % 32)
-  else 0
-
-/-- The point's `Tanf`: entry `x` is offset `x % 32768` of prime `x / 32768`'s stride. -/
-noncomputable def tanfR (x : Nat) : Nat := tanfAt (x / 32768) (x % 32768)
-
-/-- the split width of a phase block: `w4 // 2 = 2` for the loop-4 bases, `w3 = 3` otherwise -/
-def hOfR (base : Nat) : Nat := if 29568 ≤ base % 32768 then 2 else 3
+/-- The point's `Tanf`. -/
+noncomputable def tanfR : Nat → Nat := layout.tanf TR
 
 /-- The point's `Tbar`: the transposed phase table over `tanfR`. -/
-noncomputable def tbarR : Nat → Nat := tbarOf hOfR 8 tanfR
-
-/-- offset `r` of prime `i`'s stride, as an entry of `tanfR` -/
-theorem tanfR_stride (i r : Nat) (hr : r < 32768) : tanfR (i * 32768 + r) = tanfAt i r := by
-  unfold tanfR
-  rw [show (i * 32768 + r) / 32768 = i by omega, show (i * 32768 + r) % 32768 = r by omega]
-
-theorem tab_L1 (i j : Nat) (hj : j < 214) :
-    ∀ s, s < 2 ^ 6 → tanfR (i * 32768 + j * 64 + s) = anfTab 6 31 (f1 i j) s := by
-  intro s hs
-  have hs' : s < 64 := by simpa using! hs
-  rw [show i * 32768 + j * 64 + s = i * 32768 + (j * 64 + s) by omega, tanfR_stride i _ (by omega)]
-  unfold tanfAt
-  rw [ite_eq_left (show j * 64 + s < 13696 by omega), show (j * 64 + s) / 64 = j by omega,
-    show (j * 64 + s) % 64 = s by omega]
-
-theorem tab_L3c (i : Nat) :
-    ∀ s, s < 2 ^ 6 → tanfR (i * 32768 + 13696 + s) = anfTab 6 21 (f3c TR i) s := by
-  intro s hs
-  have hs' : s < 64 := by simpa using! hs
-  rw [show i * 32768 + 13696 + s = i * 32768 + (13696 + s) by omega, tanfR_stride i _ (by omega)]
-  unfold tanfAt
-  rw [ite_eq_right (show ¬ (13696 + s < 13696) by omega),
-    ite_eq_left (show 13696 ≤ 13696 + s ∧ 13696 + s < 13760 by omega),
-    show 13696 + s - 13696 = s by omega]
-
-theorem tab_L3a (i q : Nat) (h1 : 14 ≤ q) (h2 : q < 49) :
-    ∀ s, s < 2 ^ 6 → tanfR (i * 32768 + 13760 + q * 64 + s) = anfTab 6 21 (f3a i q) s := by
-  intro s hs
-  have hs' : s < 64 := by simpa using! hs
-  rw [show i * 32768 + 13760 + q * 64 + s = i * 32768 + (13760 + q * 64 + s) by omega,
-    tanfR_stride i _ (by omega)]
-  unfold tanfAt
-  rw [ite_eq_right (show ¬ (13760 + q * 64 + s < 13696) by omega),
-    ite_eq_right (show ¬ (13696 ≤ 13760 + q * 64 + s ∧ 13760 + q * 64 + s < 13760) by omega),
-    ite_eq_left (show 14656 ≤ 13760 + q * 64 + s ∧ 13760 + q * 64 + s < 16896 by omega),
-    show (13760 + q * 64 + s - 13760) / 64 = q by omega,
-    show (13760 + q * 64 + s - 13760) % 64 = s by omega]
-
-theorem tab_L3b (i q : Nat) (h1 : 56 ≤ q) (h2 : q < 196) :
-    ∀ s, s < 2 ^ 6 → tanfR (i * 32768 + 16960 + q * 64 + s) = anfTab 6 21 (f3b i q) s := by
-  intro s hs
-  have hs' : s < 64 := by simpa using! hs
-  rw [show i * 32768 + 16960 + q * 64 + s = i * 32768 + (16960 + q * 64 + s) by omega,
-    tanfR_stride i _ (by omega)]
-  unfold tanfAt
-  rw [ite_eq_right (show ¬ (16960 + q * 64 + s < 13696) by omega),
-    ite_eq_right (show ¬ (13696 ≤ 16960 + q * 64 + s ∧ 16960 + q * 64 + s < 13760) by omega),
-    ite_eq_right (show ¬ (14656 ≤ 16960 + q * 64 + s ∧ 16960 + q * 64 + s < 16896) by omega),
-    ite_eq_left (show 20544 ≤ 16960 + q * 64 + s ∧ 16960 + q * 64 + s < 29504 by omega),
-    show (16960 + q * 64 + s - 16960) / 64 = q by omega,
-    show (16960 + q * 64 + s - 16960) % 64 = s by omega]
-
-theorem tab_L4 (i q : Nat) (h : q < 8) :
-    ∀ s, s < 2 ^ 5 → tanfR (i * 32768 + 29568 + q * 32 + s) = anfTab 5 34 (f4 i q) s := by
-  intro s hs
-  have hs' : s < 32 := by simpa using! hs
-  rw [show i * 32768 + 29568 + q * 32 + s = i * 32768 + (29568 + q * 32 + s) by omega,
-    tanfR_stride i _ (by omega)]
-  unfold tanfAt
-  rw [ite_eq_right (show ¬ (29568 + q * 32 + s < 13696) by omega),
-    ite_eq_right (show ¬ (13696 ≤ 29568 + q * 32 + s ∧ 29568 + q * 32 + s < 13760) by omega),
-    ite_eq_right (show ¬ (14656 ≤ 29568 + q * 32 + s ∧ 29568 + q * 32 + s < 16896) by omega),
-    ite_eq_right (show ¬ (20544 ≤ 29568 + q * 32 + s ∧ 29568 + q * 32 + s < 29504) by omega),
-    ite_eq_left (show 29568 ≤ 29568 + q * 32 + s ∧ 29568 + q * 32 + s < 29824 by omega),
-    show (29568 + q * 32 + s - 29568) / 32 = q by omega,
-    show (29568 + q * 32 + s - 29568) % 32 = s by omega]
-
-theorem hOfR_lo (base : Nat) (h : base % 32768 < 29568) : 2 ^ hOfR base = 8 := by
-  unfold hOfR; rw [ite_eq_right (show ¬ (29568 ≤ base % 32768) by omega)]; rfl
-
-theorem hOfR_hi (base : Nat) (h : 29568 ≤ base % 32768) : 2 ^ hOfR base = 4 := by
-  unfold hOfR; rw [ite_eq_left h]; rfl
+noncomputable def tbarR : Nat → Nat := layout.tbar tanfR
 
 /-- The point's context: the point's variables, the constructed tables, the instance arrays,
 and the record base at the program's declared width `q: top = 1686`. -/
@@ -290,5 +182,40 @@ section vals
 @[simp] theorem pv_dim : pctx.lookupVar "dim" = ((36893488148495962692 : Nat) : ℂ) := rfl
 
 end vals
+
+/-! ## §3  The two table-law conjuncts -/
+
+theorem layout_vars : layout.Vars pctx := by constructor <;> rfl
+
+/-- The context carries the point, at every fuel above `3000`. -/
+theorem pctx_at (F : Nat) : layout.At TR tanfR pctx (F + 3000) where
+  fits := layout_fits
+  vars := layout_vars
+  good := goodAt_pointCtx params tanfR tbarR TR 1686
+  holds := layout.tanf_holds TR
+  prime i hi := ⟨(pr_bounds i hi).1, (pr_bounds i hi).2.2⟩
+  fuel1 := by norm_num [layout, AnfFold.anfFuel]
+  fuel3 := by norm_num [layout, AnfFold.anfFuel]
+  fuel4 := by norm_num [layout, AnfFold.anfFuel]
+
+/-- Conjunct 57 of the row's `requires`: the per-prime table laws, in the clause shapes of
+Gidney2025's leaf 57. -/
+theorem conj57_eq : conj 57 abtrow.requires =
+    .allLt "i" (sv "P") (.and cL1 (.and cL3c (.and cL3a (.and (.and cL4a (.and cL4t cL4b))
+      (.and cT3c (.allLt "u2" (.sub (sv "W3a") (sl 2)) (.and cL3bK cL3bK2))))))) := rfl
+
+/-- **Conjunct 57 holds at the point**: every per-prime table law, for all `22658` primes. -/
+theorem clause57_holds (F : Nat) :
+    SProp'.holds gDefs (F + 3000) pctx (conj 57 abtrow.requires) := by
+  rw [conj57_eq]
+  exact BlockTables.Layout.prime_laws (pctx_at F)
+
+/-- **Conjunct 58 holds at the point**: the top table, block `P`, reads back
+`lookup1(P, mx, D, w1, P, j, addr)`. -/
+theorem clause58_holds (F : Nat) : SProp'.holds gDefs (F + 3000) pctx (conj 58 abtrow.requires) :=
+  BlockTables.Layout.top_law (pctx_at F)
+
+#verify_clean clause57_holds
+#verify_clean clause58_holds
 
 end FormalRV.Audit.AliceBob.Semantic.Validation

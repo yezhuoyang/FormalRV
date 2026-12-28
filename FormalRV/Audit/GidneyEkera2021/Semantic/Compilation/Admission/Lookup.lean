@@ -9,11 +9,11 @@ unary lookup `unaryQROMSegCoh` (ranked by its depth), and the runway adder and l
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.GidneyEkera2021.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -96,7 +96,7 @@ theorem ok_unlookup : GadgetOK Q D ae "ge2021Unlookup" := by
   obtain ⟨rfl, hw, hal, hlh, hhQ, hpos, hcb, hcD⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   auto_adm
-  all_goals exact hpos _ ‹_›
+  exact hpos _ ‹_›
 
 include hQD in
 theorem ok_qrom : GadgetOK Q D ae "unaryQROMSegCoh" := by
@@ -116,7 +116,7 @@ theorem ok_runwayAdd : GadgetOK Q D ae "gRunwayAdd" := by
   obtain ⟨rfl, hg, hrb, hob⟩ := hpre
   simp [AdmitL, AdmitI, nexpr_eval]
   intro p hp
-  callk <;> (
+  callk; (
     generalize (lk "bits" + lk "gSep" - 1) / lk "gSep" = P at *
     generalize lk "pieceLen" = L at *
     have h1 := piece_step L hp
@@ -137,6 +137,6 @@ theorem ok_runwayAt : GadgetOK Q D ae "gLaRunwayAt" := by
          have := runway_pos_lt (j := j) (P := (lk "bits" + lk "gSep" - 1) / lk "gSep") hg hgL
            (by omega))
       | intro)
-     all_goals (try (pow_pos; omega)))
+     all_goals ((pow_pos; omega)))
 
 end FormalRV.Audit.GidneyEkera2021.Compilation.Admission

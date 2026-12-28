@@ -4,19 +4,17 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.Requires.OnePrimeReq2
 /-!
 # Scalar facts of the `abOnePrime` row's `requires`
 
-This module reads the `abOnePrime` row's `requires` as numbers: the unit's layout and the scalar bounds
-its calls use, collected in `ABNum` and derived by `ab_num`. It follows Gidney2025's `OnePrimeReq2`
-(`OPNum`, `op_num`).
+This module reads the `abOnePrime` row's `requires` as numbers: the unit's layout and the scalar
+bounds its calls use, collected in `ABNum` and derived by `ab_num`. It follows Gidney2025's
+`OnePrimeReq2` (`OPNum`, `op_num`).
 
-`ABNum v` has the fields of Gidney2025's `OPNum v` with two weaker bounds, as the row states them:
-`w3cl : W3a*w3 ≤ cl + 1` where `OPNum` has `W3a*w3 ≤ cl`, and `ellW4 : ell ≤ W4*w4` where `OPNum` has
-`ell + 1 ≤ W4*w4`. The layout `OPGeo` is Gidney2025's. `OPNum v` gives `ABNum v` (`abNum_of_opNum`), and
-`ABNum v` with the two stronger bounds gives `OPNum v` (`ABNum.opNum`).
+`ABNum v` is Gidney2025's `UnitBounds v`: the fields of `OPNum v` with two weaker bounds, as the row
+states them, `w3cl : W3a*w3 ≤ cl + 1` where `OPNum` has `W3a*w3 ≤ cl`, and `ellW4 : ell ≤ W4*w4`
+where `OPNum` has `ell + 1 ≤ W4*w4`. `OPNum v` gives it (`OPNum.bounds`), and with the two stronger
+bounds it gives `OPNum v` (`ABNum.opNum`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
@@ -27,39 +25,9 @@ open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open ResourceProof (gDefs pAtN)
 open HoarePrimeRecordWidth (widthInt width_app_value widthInt_nonneg)
 
-/-- the scalar facts of the unit's `requires` its calls use -/
-structure ABNum (v : String → Nat) : Prop where
-  geo : OPGeo v
-  D2 : 2 ≤ v "D"
-  W3a2 : 2 ≤ v "W3a"
-  w3cl : v "W3a" * v "w3" ≤ v "cl" + 1
-  w3D : v "W3a" * v "w3" ≤ v "D"
-  resW : v "resBase" + 3 * (v "W3b" * v "w3") ≤ v "helpBase"
-  W1pos : 0 < v "W1"
-  w1two : 2 ≤ v "w1"
-  mW1 : v "m" ≤ v "W1" * v "w1"
-  W1m : v "W1" * v "w1" < v "m" + v "w1"
-  off1 : v "offL1" = 0
-  w4two : 2 ≤ v "w4"
-  f1 : 1 ≤ v "f"
-  ellW4 : v "ell" ≤ v "W4" * v "w4"
-  ell2 : 2 ≤ v "ell"
-  w3pos : 0 < v "w3"
-  ellW3 : v "ell" ≤ v "W3b" * v "w3"
-  trunc_f : v "trunc" ≤ 2 ^ v "f"
-  addr_pp3 : v "addrBase" + 2 * v "w3" ≤ v "ppBase"
-  addr_pp1 : v "addrBase" + v "w1" ≤ v "ppBase"
-  addr_pp4 : v "addrBase" + v "w4" ≤ v "ppBase"
-  pp_top1 : v "ppBase" + 2 ^ v "w1" ≤ v "top"
-  pp_top3 : v "ppBase" + 2 ^ (2 * v "w3") ≤ v "top"
-  pp_top4 : v "ppBase" + 2 ^ v "w4" ≤ v "top"
-  res_pad : v "resBase" + 3 * (v "W4" * v "w4") ≤ v "addrBase"
-
-/-- Gidney2025's scalar facts give this unit's: its two bounds are the weaker ones -/
-theorem abNum_of_opNum {v : String → Nat} (N : OPNum v) : ABNum v :=
-  ⟨N.geo, N.D2, N.W3a2, Nat.le_succ_of_le N.w3cl, N.w3D, N.resW, N.W1pos, N.w1two, N.mW1, N.W1m,
-    N.off1, N.w4two, N.f1, Nat.le_of_succ_le N.ellW4, N.ell2, N.w3pos, N.ellW3, N.trunc_f,
-    N.addr_pp3, N.addr_pp1, N.addr_pp4, N.pp_top1, N.pp_top3, N.pp_top4, N.res_pad⟩
+/-- The scalar facts of the unit's `requires` its calls use: the bounds shared with Gidney2025's
+unit. -/
+abbrev ABNum := UnitBounds
 
 /-- this unit's scalar facts with Gidney2025's two bounds are Gidney2025's -/
 theorem ABNum.opNum {v : String → Nat} (N : ABNum v) (h3 : v "W3a" * v "w3" ≤ v "cl")
@@ -102,8 +70,8 @@ theorem ab_num (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar
   have vp (n : String) := evalF_pow_two_var gDefs (F + 1) c n (v n) (hv n)
   have vp2 : SExpr.evalF gDefs (F + 1) c ((SExpr.lit 2).pow ((SExpr.lit 2).mul (.var "w3"))) =
       ((2 ^ (2 * v "w3") : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
-      (valN_var _ _ _ _ _ (hv "w3")))
+    valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hv "w3")))
   unfold abrow at hr
   simp only [SProp'.holds, CmpOp.rel, evalF_add_any, evalF_mul_any, evalF_sub_any, vp, vp2, vwP,
     evalF_var_any, evalF_lit_any, hv, ← Nat.cast_mul, ← Nat.cast_add, ← Nat.cast_sub hW3,

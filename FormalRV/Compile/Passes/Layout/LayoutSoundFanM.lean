@@ -22,11 +22,11 @@ it because the parents' blocks contain the merge's (`stmt_extract_over`).
   split the fixed factor) is the template over `all` on idle branches (`fanSurgery_implements`),
   and the printed frame loop is one product frame (`QecSemantics.runBody_fanFrames`) when the
   members' logicals commute and the selected product is represented by their product;
-* §3 `simK_fusedCore_all` (the core of `simK_fusedCore`, the second surgery over `all`) and
-  `simK_fan_all`: the block simulates the loop, for a mask that selects at least one trip. The
-  locality law (`Model.Local.check_comm_logical`) gives the commutation of the extra checks
-  (`comm_of_local`), and `Encoding.logical` on one-factor targets their codespace
-  (`fix_of_members`).
+* §3 `simK_fan_all`: the block simulates the loop, for a mask that selects at least one trip, by the
+  core of the fused gate with the second surgery over `all`
+  (`LayoutSoundFusedM.simK_fusedCore_all`). The locality law (`Model.Local.check_comm_logical`)
+  gives the commutation of the extra checks (`comm_of_local`), and `Encoding.logical` on one-factor
+  targets their codespace (`fix_of_members`).
 
 Parts: `FanTemplate` (the frame fold, §1 and §2, the printed fan surgery and block),
 `FusedFanBlock` (§3) and `PrintedFanBlock` (§4 and §5).

@@ -4,10 +4,11 @@ import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.OnePrime
 # Gidney 2025 resource column for `gPrimes` and `gApproxModexp`
 
 This module proves the welded resource column of `gApproxModexp` (§32). It pins the parsed bodies of
-`gPrimes` and `gApproxModexp` (`gPrimes_defines`, `gApproxModexp_defines`), builds the ledger (`onePrimeAt`,
-`primesCost`, `approxCost`) and the circuit half (`gPrimes_elab_cost`, `gApproxModexp_elab_cost`), reads the
-three `Approx` lines off the parse, proves the five keys of `approxCost` and the block, and welds the column
-`gApproxModexp_R_count_parsed_holds`, with the controls `gApproxModexp_column_is_satisfiable` and
+`gPrimes` and `gApproxModexp` (`gPrimes_defines`, `gApproxModexp_defines`), builds the ledger
+(`onePrimeAt`, `primesCost`, `approxCost`) and the circuit half (`gPrimes_elab_cost`,
+`gApproxModexp_elab_cost`), reads the three `Approx` lines off the parse, proves the five keys of
+`approxCost` and the block, and welds the column `gApproxModexp_R_count_parsed_holds`, with the
+controls `gApproxModexp_column_is_satisfiable` and
 `gApproxModexp_unelaborated_call_refuses_to_price`. The two expensive numeric controls are in
 `ResourceWitnessApprox` and `ResourceWitnessApproxSum`, for memory reasons; the latter holds
 `gApproxModexp_sum_is_not_a_product`, the control that the prime-indexed sum varies with `i`.
@@ -15,7 +16,6 @@ three `Approx` lines off the parse, proves the five keys of `approxCost` and the
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxRecDepth 8000
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
@@ -26,182 +26,15 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParam (elabAt)
 
-/-! ### §32a The parse — `gPrimes` and `gApproxModexp`, off the `repr` dump
+/-! ### §32a The parsed bodies of `gPrimes` and `gApproxModexp`
 
 `gPrimes` has no `spec` block.  It is one of the 52 gadgets and not one of the 25 `resource`
 blocks; it exists because `firstOriginsX` refuses a `for` loop as a `surelyOrigin`, so the loop had
 to become a unit of its own.  It therefore gets a pricing lemma and no column. -/
 
+/-- The body of `gPrimes` with `cb` for its parameter. -/
 def primesBody (cb : GExpr) : Circ :=
-  Circ.forRange
-    "i"
-    (GExpr.lit 0)
-    (GExpr.var "P")
-    (Circ.call
-      "gOnePrime"
-      [GExpr.var "i",
-       GExpr.add
-         (cb)
-         (GExpr.mul
-           (GExpr.var "i")
-           (GExpr.add
-             (GExpr.add
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.mul
-                       (GExpr.var "W1")
-                       (GExpr.sub
-                         (GExpr.add
-                           (GExpr.sub
-                             (GExpr.pow
-                               (GExpr.lit 2)
-                               (GExpr.var "w1"))
-                             (GExpr.var "w1"))
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.var "D")))
-                         (GExpr.lit 2)))
-                     (GExpr.mul
-                       (GExpr.sub
-                         (GExpr.var "D")
-                         (GExpr.var "cl"))
-                       (GExpr.sub
-                         (GExpr.add
-                           (GExpr.var "D")
-                           (GExpr.var "cl"))
-                         (GExpr.lit 2))))
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.sub
-                           (GExpr.sub
-                             (GExpr.pow
-                               (GExpr.lit 2)
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w3")))
-                             (GExpr.mul
-                               (GExpr.lit 2)
-                               (GExpr.var "w3")))
-                           (GExpr.lit 1))
-                         (GExpr.mul
-                           (GExpr.sub
-                             (GExpr.var "W3a")
-                             (GExpr.lit 2))
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.var "W3b")
-                                 (GExpr.add
-                                   (GExpr.sub
-                                     (GExpr.pow
-                                       (GExpr.lit 2)
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w3")))
-                                   (GExpr.mul
-                                     (GExpr.lit 3)
-                                     (GExpr.var "ell"))))
-                               (GExpr.var "ell"))
-                             (GExpr.lit 1))))
-                       (GExpr.var "ell"))
-                     (GExpr.lit 1)))
-                 (GExpr.mul
-                   (GExpr.var "W4")
-                   (GExpr.sub
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.sub
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w4"))
-                               (GExpr.var "w4")))
-                           (GExpr.mul
-                             (GExpr.lit 5)
-                             (GExpr.var "f")))
-                         (GExpr.pow
-                           (GExpr.lit 2)
-                           (GExpr.div
-                             (GExpr.var "w4")
-                             (GExpr.lit 2))))
-                       (GExpr.pow
-                         (GExpr.lit 2)
-                         (GExpr.sub
-                           (GExpr.var "w4")
-                           (GExpr.div
-                             (GExpr.var "w4")
-                             (GExpr.lit 2)))))
-                     (GExpr.var "w4"))))
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.mul
-                       (GExpr.sub
-                         (GExpr.var "W3a")
-                         (GExpr.lit 2))
-                       (GExpr.mul
-                         (GExpr.mul
-                           (GExpr.lit 2)
-                           (GExpr.var "W3b"))
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.sub
-                                   (GExpr.sub
-                                     (GExpr.pow
-                                       (GExpr.lit 2)
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.mul
-                                       (GExpr.lit 2)
-                                       (GExpr.var "w3")))
-                                   (GExpr.lit 1)))
-                               (GExpr.mul
-                                 (GExpr.lit 5)
-                                 (GExpr.var "ell")))
-                             (GExpr.lit 5))
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.sub
-                               (GExpr.sub
-                                 (GExpr.pow
-                                   (GExpr.lit 2)
-                                   (GExpr.var "w3"))
-                                 (GExpr.var "w3"))
-                               (GExpr.lit 1))))))
-                     (GExpr.mul
-                       (GExpr.lit 2)
-                       (GExpr.var "ell")))
-                   (GExpr.lit 2))
-                 (GExpr.mul
-                   (GExpr.lit 2)
-                   (GExpr.sub
-                     (GExpr.sub
-                       (GExpr.pow
-                         (GExpr.lit 2)
-                         (GExpr.var "w3"))
-                       (GExpr.var "w3"))
-                     (GExpr.lit 1)))))
-             (GExpr.mul
-               (GExpr.sub
-                 (GExpr.var "D")
-                 (GExpr.var "cl"))
-               (GExpr.sub
-                 (GExpr.add
-                   (GExpr.var "D")
-                   (GExpr.var "cl"))
-                 (GExpr.lit 2)))))]
-      (MapExpr.idM))
+  gadget_body% gGadgets "gPrimes" [cb]
 
 theorem gPrimes_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gPrimes" = some d
@@ -211,181 +44,9 @@ theorem gPrimes_defines :
 theorem primesBody_substE (x : GExpr) :
     (primesBody (.var "cb")).substE [("cb", x)] = primesBody x := rfl
 
+/-- The body of `gApproxModexp` with `cb` for its parameter. -/
 def approxBody (cb : GExpr) : Circ :=
-  Circ.seq
-    (Circ.call
-      "scatterBand"
-      []
-      (MapExpr.idM))
-    (Circ.seq
-      (Circ.call
-        "gPrimes"
-        [cb]
-        (MapExpr.idM))
-      (Circ.call
-        "tailAfterPrimes"
-        [GExpr.add
-           (cb)
-           (GExpr.mul
-             (GExpr.var "P")
-             (GExpr.add
-               (GExpr.add
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.mul
-                         (GExpr.var "W1")
-                         (GExpr.sub
-                           (GExpr.add
-                             (GExpr.sub
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w1"))
-                               (GExpr.var "w1"))
-                             (GExpr.mul
-                               (GExpr.lit 2)
-                               (GExpr.var "D")))
-                           (GExpr.lit 2)))
-                       (GExpr.mul
-                         (GExpr.sub
-                           (GExpr.var "D")
-                           (GExpr.var "cl"))
-                         (GExpr.sub
-                           (GExpr.add
-                             (GExpr.var "D")
-                             (GExpr.var "cl"))
-                           (GExpr.lit 2))))
-                     (GExpr.add
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.sub
-                             (GExpr.sub
-                               (GExpr.pow
-                                 (GExpr.lit 2)
-                                 (GExpr.mul
-                                   (GExpr.lit 2)
-                                   (GExpr.var "w3")))
-                               (GExpr.mul
-                                 (GExpr.lit 2)
-                                 (GExpr.var "w3")))
-                             (GExpr.lit 1))
-                           (GExpr.mul
-                             (GExpr.sub
-                               (GExpr.var "W3a")
-                               (GExpr.lit 2))
-                             (GExpr.add
-                               (GExpr.add
-                                 (GExpr.mul
-                                   (GExpr.var "W3b")
-                                   (GExpr.add
-                                     (GExpr.sub
-                                       (GExpr.pow
-                                         (GExpr.lit 2)
-                                         (GExpr.mul
-                                           (GExpr.lit 2)
-                                           (GExpr.var "w3")))
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.mul
-                                       (GExpr.lit 3)
-                                       (GExpr.var "ell"))))
-                                 (GExpr.var "ell"))
-                               (GExpr.lit 1))))
-                         (GExpr.var "ell"))
-                       (GExpr.lit 1)))
-                   (GExpr.mul
-                     (GExpr.var "W4")
-                     (GExpr.sub
-                       (GExpr.add
-                         (GExpr.add
-                           (GExpr.add
-                             (GExpr.mul
-                               (GExpr.lit 2)
-                               (GExpr.sub
-                                 (GExpr.pow
-                                   (GExpr.lit 2)
-                                   (GExpr.var "w4"))
-                                 (GExpr.var "w4")))
-                             (GExpr.mul
-                               (GExpr.lit 5)
-                               (GExpr.var "f")))
-                           (GExpr.pow
-                             (GExpr.lit 2)
-                             (GExpr.div
-                               (GExpr.var "w4")
-                               (GExpr.lit 2))))
-                         (GExpr.pow
-                           (GExpr.lit 2)
-                           (GExpr.sub
-                             (GExpr.var "w4")
-                             (GExpr.div
-                               (GExpr.var "w4")
-                               (GExpr.lit 2)))))
-                       (GExpr.var "w4"))))
-                 (GExpr.add
-                   (GExpr.add
-                     (GExpr.add
-                       (GExpr.mul
-                         (GExpr.sub
-                           (GExpr.var "W3a")
-                           (GExpr.lit 2))
-                         (GExpr.mul
-                           (GExpr.mul
-                             (GExpr.lit 2)
-                             (GExpr.var "W3b"))
-                           (GExpr.add
-                             (GExpr.add
-                               (GExpr.add
-                                 (GExpr.mul
-                                   (GExpr.lit 2)
-                                   (GExpr.sub
-                                     (GExpr.sub
-                                       (GExpr.pow
-                                         (GExpr.lit 2)
-                                         (GExpr.mul
-                                           (GExpr.lit 2)
-                                           (GExpr.var "w3")))
-                                       (GExpr.mul
-                                         (GExpr.lit 2)
-                                         (GExpr.var "w3")))
-                                     (GExpr.lit 1)))
-                                 (GExpr.mul
-                                   (GExpr.lit 5)
-                                   (GExpr.var "ell")))
-                               (GExpr.lit 5))
-                             (GExpr.mul
-                               (GExpr.lit 2)
-                               (GExpr.sub
-                                 (GExpr.sub
-                                   (GExpr.pow
-                                     (GExpr.lit 2)
-                                     (GExpr.var "w3"))
-                                   (GExpr.var "w3"))
-                                 (GExpr.lit 1))))))
-                       (GExpr.mul
-                         (GExpr.lit 2)
-                         (GExpr.var "ell")))
-                     (GExpr.lit 2))
-                   (GExpr.mul
-                     (GExpr.lit 2)
-                     (GExpr.sub
-                       (GExpr.sub
-                         (GExpr.pow
-                           (GExpr.lit 2)
-                           (GExpr.var "w3"))
-                         (GExpr.var "w3"))
-                       (GExpr.lit 1)))))
-               (GExpr.mul
-                 (GExpr.sub
-                   (GExpr.var "D")
-                   (GExpr.var "cl"))
-                 (GExpr.sub
-                   (GExpr.add
-                     (GExpr.var "D")
-                     (GExpr.var "cl"))
-                   (GExpr.lit 2)))))]
-        (MapExpr.idM)))
+  gadget_body% gGadgets "gApproxModexp" [cb]
 
 theorem gApproxModexp_defines :
     ∃ d : GadgetDef, GadgetEnv.find gGadgets "gApproxModexp" = some d
@@ -452,7 +113,6 @@ body at `F₀−1`, `scatterBand` sits at `F₀−2` and both `gPrimes` and `tai
 The three demands are `3`, `59`, `25`, so the three floors are `5`, **`62`**, `28`, and `F₀ = 62`
 is `gPrimes`'s. -/
 
-set_option maxHeartbeats 1000000 in
 /-- **`gPrimes`'s price** — `P` trips, each a whole `gOnePrime`, at abstract widths.
 
 **`hPm1` and `hPmod` are not in `spec gApproxModexp`'s `requires`, and that is a finding, not a
@@ -499,7 +159,7 @@ theorem gPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   refine Eq.trans (cost_call_forRange_sum_bdd eenv lenv (f + 57) hfind [cbE] hm rfl hsub
     (fun k => onePrimeAt W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
                 psv o1v o3bv o3cv o4v tanf tbar k)
-    Pv (by simpa [nexpr_eval] using! hP) ?_) rfl
+    Pv (by simpa [nexpr_eval] using hP) ?_) rfl
   intro k hk
   have hiv : (GExpr.var "i").eval (("i", (GExpr.lit 0).eval eenv aenv + k) :: eenv) aenv = k := by
     simp [nexpr_eval]
@@ -535,7 +195,6 @@ theorem gPrimes_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
         + (GExpr.var "offL4").eval _ aenv = k * psv + o4v
     rw [hiv, (hcons "primeStride" rfl).trans hps, (hcons "offL4" rfl).trans ho4]
 
-set_option maxHeartbeats 1000000 in
 /-- **`gApproxModexp`'s circuit half** — the mask cascade, `P` primes, and the tail.
 
 Fuel `f + 62`, floor from the parse: body at `F₀−1`, `scatterBand` at `F₀−2`, and both `gPrimes`
@@ -684,7 +343,6 @@ theorem gCtxAM_arrs (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv 
        psv o1v o3av o3bv o3cv o4v tanf tbar).lookupArr "Tbar" j = ((tbar j : ℕ) : ℂ) := by
   constructor <;> simp [Ctx.lookupArr, gCtxAM]
 
-set_option maxHeartbeats 1000000 in
 /-- `toffApprox(P)` — `P` identical per-prime Toffoli counts plus the tail's.
 
 The fuel is fixed by `specCostOK … 64 …`: the `toffApprox` peel puts the body at `63`, so the
@@ -746,7 +404,6 @@ theorem toffApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v
       ((hup "W3b" rfl).trans hWB) ((hup "ell" rfl).trans hell) ((hup "w4" rfl).trans hw4)
       ((hup "W4" rfl).trans hW4) ((hup "f" rfl).trans hfv) (by omega) hcl2 hclD hWa
 
-set_option maxHeartbeats 1000000 in
 /-- `measApprox(P)` — the same shape. -/
 theorem measApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3av o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat)
@@ -805,7 +462,6 @@ theorem measApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v
       ((hup "W3b" rfl).trans hWB) ((hup "ell" rfl).trans hell) ((hup "w4" rfl).trans hw4)
       ((hup "W4" rfl).trans hW4) ((hup "f" rfl).trans hfv) (by omega) hcl2 hclD hWa
 
-set_option maxHeartbeats 4000000 in
 /-- `cliffApprox(P)` — the one line that reads the primes, `P` times over.
 
 `hclbig : 65171 ≤ 2^cl` replaces a `∀ i < P` precondition.  `spec gOnePrime` demands
@@ -922,8 +578,8 @@ theorem cliffApprox_evalF (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4
 /-! ### §32g The five keys of `approxCost`, and the block
 
 `scatterBandCost mbv` is `{ cliff := mbv }` — every other key defaults to `0`, so the mask
-cascade moves the `clifford` column and nothing else.  That is the artifact's own line: `cliffApprox`
-opens with `maskBits +` and `toffApprox`/`measApprox` do not. -/
+cascade moves the `clifford` column and nothing else.  That is the artifact's own line:
+`cliffApprox` opens with `maskBits +` and `toffApprox`/`measApprox` do not. -/
 
 theorem approxCost_toff (mbv Pv W1v w1v mv Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3bv o3cv o4v : Nat) (tanf tbar : Nat → Nat) :
@@ -1024,7 +680,6 @@ theorem gApproxModexp_R_count_parsed (dim mbv Pv W1v w1v mv Dv clv w3v W3av W3bv
 
 /-! ### §32h `gApproxModexp` — the twenty-fourth column, welded -/
 
-set_option maxHeartbeats 1000000 in
 /-- **`gApproxModexp`'s column holds** — `toffoli`, `t`, `clifford`, `rot`, `meas`, on the
     elaborated call, at abstract widths, over `P` whole primes and a tail.
 

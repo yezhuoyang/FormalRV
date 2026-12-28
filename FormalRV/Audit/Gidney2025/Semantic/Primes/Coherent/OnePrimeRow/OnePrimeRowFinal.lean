@@ -3,15 +3,13 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimeRo
 /-!
 # The framed `gOnePrime` row at the unit's body
 
-This module proves that the framed `gOnePrime` row holds at the unit's body: the `assumes` family is the
-master family on input, the body carries it call by call, and once this prime's records are forgotten the
-state is the `ensures` family. `op_blockAt` gives the row at one context, `op_block` the row at the unit's
-body from its callees' parsed rows, and `op_row` the resulting row.
+This module proves that the framed `gOnePrime` row holds at the unit's body: the `assumes` family is
+the master family on input, the body carries it call by call, and once this prime's records are
+forgotten the state is the `ensures` family. `op_blockAt` gives the row at one context, `op_block`
+the row at the unit's body from its callees' parsed rows, and `op_row` the resulting row.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -30,7 +28,8 @@ open HoareLoop3Coherent (givenW)
 open HoareLoop4Admission (stepSize)
 
 /-- the input label clears the given records it names -/
-theorem L0_eq (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤ TB.pr (v "i")) (x : Nat × Nat × Nat) :
+theorem L0_eq (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤ TB.pr (v "i"))
+    (x : Nat × Nat × Nat) :
     L0 TB v (dAf TB v) x = oneLab v [] x.1 x.2.1 (dAf TB v x.2.1) x.2.2 0 0 := by
   funext q
   unfold L0 oneLab
@@ -43,7 +42,7 @@ theorem L0_eq (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤ TB.pr
     have h4 : cb4 v ≤ v "cb" + pW v := by unfold pW cb4 cb3 cb2; omega
     have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
     have hbd := w3_given4 TB v N hp q hq
-    simp only [hq, ite_true, Nat.zero_testBit, List.not_mem_nil, ↓reduceIte]
+    simp only [hq, Nat.zero_testBit, List.not_mem_nil, ↓reduceIte]
     rcases hbd with h | h <;> simp (disch := omega) only [ite_eq_left, ite_eq_right]
   · simp only [hq, List.not_mem_nil, ↓reduceIte]
 
@@ -73,7 +72,8 @@ theorem in_density :
   rw [ofam_vector _ c v hv oIn oIn_basis, ← superOf_eq_ket]
   refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   rw [L0_eq TB v N hp x]
-  exact in_basis _ c TB v hv hT N x (by have := fuel_room F c v hv hr; omega) ((mem_OS v x).mp hx).1
+  exact in_basis _ c TB v hv hT N.bounds x (by have := fuel_room F c v hv hr; omega)
+    ((mem_OS v x).mp hx).1
 
 include hT in
 /-- the `ensures` column is the master family after the body -/
@@ -85,8 +85,8 @@ theorem out_density :
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
   rw [ofam_vector _ c v hv oOut oOut_basis, ← superOf_eq_ket]
   refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
-  exact out_basis _ c TB v hv hT (by omega) N x (fuel_room F c v hv hr) ((mem_OS v x).mp hx).1
-    (op_trunc_pos _ (unitFuel_two F v) c v hv hr)
+  exact out_basis _ c TB v hv hT (by omega) N.bounds x (fuel_room F c v hv hr)
+    ((mem_OS v x).mp hx).1 (op_trunc_pos _ (unitFuel_two F v) c v hv hr)
 
 /-- the `assumes` names every wire -/
 theorem in_names_all : restWires (v "dim") (Ket.wires gDefs (unitFuel F v) c (ofam oIn)) = [] := by
@@ -94,8 +94,8 @@ theorem in_names_all : restWires (v "dim") (Ket.wires gDefs (unitFuel F v) c (of
   apply List.eq_nil_iff_forall_not_mem.mpr
   intro q hq
   obtain ⟨hlt, hno⟩ := mem_restWires _ _ q hq
-  exact hno (ofam_wires_of _ (unitFuel_two F v) c v hv hr oIn q
-    (oIn_covers _ c v hv N (0, 0, 0) (by have := unitFuel_two F v; omega) q hlt))
+  exact hno (ofam_wires_of _ c v hv (op_trunc_pos _ (unitFuel_two F v) c v hv hr) oIn q
+    (oIn_covers _ c v hv N.bounds (0, 0, 0) (by have := unitFuel_two F v; omega) q hlt))
 
 include ht hb hT in
 /-- every record the calls forget is this prime's -/
@@ -110,7 +110,8 @@ theorem unitRecs_mem (w : Nat) (hw : w ∈ unitRecs F c TB v) :
     exact ⟨by unfold cb2; omega, by unfold cb3; omega, by unfold cb4; omega, by unfold cb5; omega,
       by unfold cb6; omega⟩
   have hrs : rs v = (v "W3a" - 2) * v "W3b" + 2 := rfl
-  have hband : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v := (w4_rel TB v N hp).band
+  have hband : v "W4" * stepSize (w4v v) = HoareUnloop3RecordSource.fourthWidth v :=
+    (w4_rel TB v N hp).band
   have h45 : cb5 v = cb4 v + HoareUnloop3RecordSource.fourthWidth v := rfl
   unfold unitRecs allRecs at hw
   simp only [List.mem_append, List.not_mem_nil, or_false] at hw
@@ -120,8 +121,8 @@ theorem unitRecs_mem (w : Nat) (hw : w ∈ unitRecs F c TB v) :
     omega
   · rcases w3_given4 TB v N hp w h with h' | h' <;> omega
   · have := (rest5 _ (ctx5 TB c v) TB v N hp aenv tb (ctx5_values TB c v hv)
-      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using! ht n)
-      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using! hb n) hT
+      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using ht n)
+      (fun n ↦ by simpa [ctx5, Ctx.withVar, Ctx.lookupArr] using hb n) hT
       (fun m α ↦ by rw [fuel5 F TB v m]; exact req5 _ h2 c TB v hv hT N hr m α) w h).1
     omega
   · rw [HoareAddNoCarryCoherent.mem_recs] at h
@@ -167,8 +168,8 @@ theorem op_blockAt : BlockAt oprow gDefs (unitFuel F v) c (v "dim") (body TB v a
     intro w hw
     simp only [restWires, List.mem_filter, List.mem_range, decide_eq_true_eq]
     refine ⟨hfit w hw, fun hm ↦ ?_⟩
-    obtain ⟨x, hq⟩ := ofam_wires_sub _ h2 c v hv hr oOut w hm
-    have hno := ((oOut_mem _ c v hv N x (by omega) w).mp hq).2
+    obtain ⟨x, hq⟩ := ofam_wires_sub _ c oOut w hm
+    have hno := ((oOut_mem _ c v hv N.bounds x (by omega) w).mp hq).2
     rcases hmem w hw with h | h
     · exact hno.1 h
     · exact hno.2 h
@@ -180,16 +181,17 @@ theorem op_blockAt : BlockAt oprow gDefs (unitFuel F v) c (v "dim") (body TB v a
 end row
 
 /-- the framed `gOnePrime` row at the unit's body, from its callees' parsed rows -/
-theorem op_block (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
-    (hv : ∀ s, c.lookupVar s = (v s : ℂ))
+theorem op_block (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv)
+    (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (hT : TB.At c) :
     Block oprow gDefs (unitFuel F v) c (v "dim") (body TB v aenv tb) := by
   unfold Block
   rw [oprow_binders]
   intro α hr
-  exact op_blockAt F _ TB v aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using! hv s)
-    (fun n ↦ by simpa [Ctx.lookupArr] using! ht n) (fun n ↦ by simpa [Ctx.lookupArr] using! hb n) hT hr
+  exact op_blockAt F _ TB v aenv tb (fun s ↦ by simpa [Ctx.lookupVar] using hv s)
+    (fun n ↦ by simpa [Ctx.lookupArr] using ht n) (fun n ↦ by simpa [Ctx.lookupArr] using hb n) hT
+    hr
 
 theorem op_row (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))

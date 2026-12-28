@@ -3,16 +3,15 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimeRo
 /-!
 # The framed `gOnePrime` row's family and writer wires
 
-This module prepares the framed `gOnePrime` row: its `assumes` is the master family on input, its body
-carries it call by call, and its `ensures` is the master family on output once this prime's records are
-forgotten. It defines the family's members and amplitudes (`OS`, `oamp`) and the member output label
-`outLabel`, gives the family's vector member by member (`ofam_vector`), and shows that the `assumes` names
-every wire (`oIn_covers`) while the `ensures` names every wire but this prime's records (`oOut_mem`).
+This module prepares the framed `gOnePrime` row: its `assumes` is the master family on input, its
+body carries it call by call, and its `ensures` is the master family on output once this prime's
+records are forgotten. It defines the family's members and amplitudes (`OS`, `oamp`) and the member
+output label `outLabel`, gives the family's vector member by member (`ofam_vector`), and shows that
+the `assumes` names every wire (`oIn_covers`) while the `ensures` names every wire but this prime's
+records (`oOut_mem`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
@@ -51,11 +50,9 @@ noncomputable def outLabel (TB : Tables) (v : String → Nat) (x : Nat × Nat ×
       v "trunc") 0 0
 
 section unit
-variable (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (v : String → Nat)
-  (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hr : SProp'.holds gDefs FL c oprow.requires)
-include hFL hv hr
+variable (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
+include hv
 
-omit hFL hr in
 /-- the family's vector, member by member -/
 theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
     Ket.toVec gDefs FL c (v "dim") (ofam w) =
@@ -67,14 +64,14 @@ theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
       ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar s = (v s : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using! hv s
+    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using hv s
   have hbnd : SExpr.evalF gDefs FL ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)) aBnd =
       ((v "trunc" : Nat) : ℂ) :=
     valN_var _ _ _ _ _ (hvz "trunc" (by decide) (by decide))
@@ -93,8 +90,11 @@ theorem ofam_vector (w : Writer) (hw : isBasisWriter w = true) :
   rw [SExpr.evalF, hidx, toN_natCast]
   rfl
 
+end unit
+
 /-- a wire the family names is its writer's at some member -/
-theorem ofam_wires_sub (w : Writer) (q : Nat) (hq : q ∈ Ket.wires gDefs FL c (ofam w)) :
+theorem ofam_wires_sub (FL : Nat) (c : Ctx) (w : Writer) (q : Nat)
+    (hq : q ∈ Ket.wires gDefs FL c (ofam w)) :
     ∃ x : Nat × Nat × Nat, q ∈ Writer.wires gDefs FL (mctx c x) w := by
   simp only [ofam, Ket.wires, List.mem_flatMap] at hq
   obtain ⟨a1, ha1, a2, ha2, a3, ha3, hq⟩ := hq
@@ -105,16 +105,16 @@ theorem ofam_wires_sub (w : Writer) (q : Nat) (hq : q ∈ Ket.wires gDefs FL c (
   obtain ⟨k3, -, rfl⟩ := ha3
   exact ⟨(k1, k2, k3), hq⟩
 
-/-- a wire the writer names at the zero member is named by the family -/
-theorem ofam_wires_of (w : Writer) (q : Nat)
+/-- a wire the writer names at the zero member is named by the family, when `trunc` is positive -/
+theorem ofam_wires_of (FL : Nat) (c : Ctx) (v : String → Nat)
+    (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (ht : 0 < v "trunc") (w : Writer) (q : Nat)
     (hq : q ∈ Writer.wires gDefs FL (mctx c (0, 0, 0)) w) :
     q ∈ Ket.wires gDefs FL c (ofam w) := by
-  have ht := op_trunc_pos FL hFL c v hv hr
   have hm : (c.withVar "z" ((0 : Nat) : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   have hvz (s : String) (h1 : s ≠ "z") (h2 : s ≠ "y") :
       ((c.withVar "z" ((0 : Nat) : ℂ)).withVar "y" ((0 : Nat) : ℂ)).lookupVar s = (v s : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using! hv s
+    simpa [Ctx.withVar, Ctx.lookupVar, Ne.symm h1, Ne.symm h2] using hv s
   have b1 := valN_pow gDefs FL c (.lit 2) (.var "dim") 2 (v "dim") (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ (hv "dim"))
   have b2 := valN_pow gDefs FL (c.withVar "z" ((0 : Nat) : ℂ)) (.lit 2) (.var "m") 2 (v "m")
@@ -134,13 +134,11 @@ theorem ofam_wires_of (w : Writer) (q : Nat)
       List.mem_range, List.mem_singleton]
     exact ⟨0, ht, rfl⟩
 
-end unit
-
 /-! ### The writers' wires -/
 
 section wires
 variable (FL : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-  (N : OPNum v) (x : Nat × Nat × Nat) (hFL : 1 ≤ FL)
+  (N : UnitBounds v) (x : Nat × Nat × Nat) (hFL : 1 ≤ FL)
 include hv N hFL
 
 /-- the slices below the records name every wire below `cb` -/
@@ -230,9 +228,9 @@ theorem rec_ends :
       (cw_value FL c v hv N x 1 _ (fun f ↦ evalF_lit_any _ _ _ _) hFL)
     rwa [Nat.one_mul] at this
   · unfold rbE rsE; valn hvv, hw
-    all_goals omega
+    omega
   · rw [← hrb1]; unfold rbE rsE; valn hvv, hw
-    all_goals omega
+    omega
 
 /-- the `assumes` names every wire -/
 theorem oIn_covers (q : Nat) (hq : q < v "dim") :

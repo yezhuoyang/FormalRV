@@ -9,11 +9,11 @@ measured `1`, the comparator, at the step's record base `cb + k·(2·nL)`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.Jacinto2026.Compilation
@@ -38,7 +38,7 @@ theorem ok_scCtrlAddConst : GadgetOK Q D ae "jcScCtrlAddConst" := by
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
   obl
   callk
-  all_goals omega
+  omega
 
 theorem ok_cosetInit : GadgetOK Q D ae "jcCosetInit" := by
   gadget_intro
@@ -49,6 +49,6 @@ theorem ok_cosetInit : GadgetOK Q D ae "jcCosetInit" := by
     have := Nat.mul_le_mul_right (2 * lk "nL") (show k + 1 ≤ lk "nc" by omega)
     rwa [Nat.succ_mul] at this
   obl
-  all_goals (callk; all_goals omega)
+  all_goals (callk; omega)
 
 end FormalRV.Audit.Jacinto2026.Compilation.Admission

@@ -3,12 +3,11 @@ import FormalRV.Audit.Gidney2025.Semantic.Primes.Coherent.OnePrimeRow.OnePrimeRo
 /-!
 # The `gOnePrime` row's `ensures` writer at one member
 
-This module shows that the row's `ensures` writer at one member of its family writes the master family's
-output label (`out_basis`), using the accumulator word the `ensures` writes (`acc_value`).
+This module shows that the row's `ensures` writer at one member of its family writes the master
+family's output label (`out_basis`), using the accumulator word the `ensures` writes (`acc_value`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
 set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
@@ -21,7 +20,7 @@ open HoareLoop4LawNumeric (bind_values)
 
 section member
 variable (FL : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-  (hT : TB.At c) (hp1 : 1 < TB.pr (v "i")) (N : OPNum v) (x : Nat × Nat × Nat)
+  (hT : TB.At c) (hp1 : 1 < TB.pr (v "i")) (N : UnitBounds v) (x : Nat × Nat × Nat)
 include hv hT hp1 N
 
 /-- the accumulator word the `ensures` writes -/
@@ -39,7 +38,8 @@ theorem acc_value (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL) (htr 
   have e := HoareContributionValues.accResidue_app_value (v "i") G (mctx c x) (.var "i")
     (.var "y") (v "P") (v "mx") (v "D") (v "w1") (v "W1") (v "W4") (v "w4") x.2.1
     TB hT (v "modN") (v "shT") (hvv "modN" (by decide))
-    (hvv "shT" (by decide)) (hvv "P" (by decide)) (hvv "mx" (by decide)) (hvv "D" (by decide)) (hvv "w1" (by decide))
+    (hvv "shT" (by decide)) (hvv "P" (by decide)) (hvv "mx" (by decide)) (hvv "D" (by decide))
+      (hvv "w1" (by decide))
     (hvv "W1" (by decide)) (hvv "W4" (by decide)) (hvv "w4" (by decide))
     (fun f ↦ valN_var _ _ _ _ _ (hvv "i" (by decide))) (fun f ↦ valN_var _ _ _ _ _ (hw "y"))
   rw [← hG] at e
@@ -119,11 +119,11 @@ theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
     rwa [Nat.one_mul] at this
   have erb : SExpr.evalF gDefs FL cx (rbE (.var "i")) = ((rb v : Nat) : ℂ) := by
     unfold rbE rsE; valn hvv, hw
-    all_goals omega
+    omega
   have erb1 : SExpr.evalF gDefs FL cx (rbE (.add (.var "i") (.lit 1))) =
       ((rb v + rs v : Nat) : ℂ) := by
     rw [← hrb1]; unfold rbE rsE; valn hvv, hw
-    all_goals omega
+    omega
   have vr (s : String) (h : s ∉ ["z", "y", "a"]) :
       SExpr.evalF gDefs FL cx (.var s) = (v s : ℂ) := valN_var _ _ _ _ _ (hvv s h)
   have lit (n : Nat) := evalF_lit_any gDefs FL cx n
@@ -173,9 +173,9 @@ theorem out_basis (hFL : 2 * v "i" + v "W1" + v "w1" + v "w4" + 21 ≤ FL)
   funext q
   simp only [oOut, core, zs, clr, clr3, basisOf]
   simp only [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18,
-    w19, w20, w21, vz, vy, ve, vd, vs _ _ eM', vs _ _ e3D', vs _ _ e3f2',
+    w19, w20, w21, vz, vy, vd, vs _ _ eM', vs _ _ e3D', vs _ _ e3f2',
     vs _ _ (vr "top" (by decide)), vs _ _ ecw, vs _ _ (vr "recTop" (by decide))]
-  simp only [oneLab, List.not_mem_nil, ite_false, Nat.zero_testBit, ite_self, ↓reduceIte]
+  simp only [oneLab, List.not_mem_nil, Nat.zero_testBit, ite_self, ↓reduceIte]
   rcases Nat.lt_or_ge q (v "expBase") with h | h
   · cl_branch hhigh, q
   rcases Nat.lt_or_ge q (v "expBase" + v "m") with h | h

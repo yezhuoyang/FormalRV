@@ -20,11 +20,11 @@ uses: the copied control, its scratch and the outer control sit on wires `m + 4Â
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Vanilla.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps)
@@ -80,12 +80,12 @@ theorem main_admitted (env : VarEnv) (m bits rec : Nat)
   simp only [vaMain] at hR
   simp [dict, fuse, MapExpr.idM, idxVar] at hR
   subst hR
-  have em : lk "m" = m := by simpa [nexpr_eval] using! hm
-  have eb : lk "bits" = bits := by simpa [nexpr_eval] using! hb
-  have er : lk "rec" = rec := by simpa [nexpr_eval] using! hr
+  have em : lk "m" = m := by simpa [nexpr_eval] using hm
+  have eb : lk "bits" = bits := by simpa [nexpr_eval] using hb
+  have er : lk "rec" = rec := by simpa [nexpr_eval] using hr
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   obl
-  all_goals (first | (callk; all_goals obl) | (callk_shift; all_goals obl))
+  all_goals ((callk; obl))
 
 /-- **The control-eliminated program is admitted at every such parameter point**, to call
 depth 9: the hypothesis `vanilla_endpoint_ct` takes. -/

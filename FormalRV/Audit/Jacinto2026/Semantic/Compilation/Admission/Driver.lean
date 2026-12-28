@@ -14,11 +14,11 @@ exponent wires, the readout's rotations by synthesis.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.Jacinto2026.Compilation
@@ -34,7 +34,7 @@ theorem ok_lookupAdd : GadgetOK Q D ae "jcLookupAdd" := by
   have e2 := Nat.one_le_two_pow (n := lk "hq")
   have e3 : 2 ≤ 2 ^ lk "wq" := by
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) (show 1 ≤ lk "wq" by omega)
-    simpa using! this
+    simpa using this
   have e4 : lk "wExp" < 2 ^ lk "wExp" := Nat.lt_two_pow_self
   refine ⟨?_, ?_, ?_⟩
   all_goals (callk; all_goals omega)
@@ -78,7 +78,7 @@ theorem ok_multiplyAdd : GadgetOK Q D ae "jcMultiplyAdd" := by
   have p4 : 2 ≤ 2 ^ (lk "wExp" + lk "jL" - lk "numFullMul" * lk "wMul") := by
     have := Nat.pow_le_pow_right (show 0 < 2 by norm_num)
       (show 1 ≤ lk "wExp" + lk "jL" - lk "numFullMul" * lk "wMul" by omega)
-    simpa using! this
+    simpa using this
   refine ⟨?_, ?_⟩
   · callk
     omega
@@ -91,7 +91,7 @@ theorem ok_multiplication : GadgetOK Q D ae "jcMultiplication" := by
   simp [AdmitL, AdmitI, nexpr_eval]
   have hs := Nat.mul_assoc 2 (lk "numWinMul") (lk "stepRec")
   refine ⟨?_, ?_, ?_⟩
-  all_goals (callk; all_goals omega)
+  all_goals (callk; omega)
 
 /-- A readout rotation `Rz(expWire + i, −π/2^d)`, by synthesis on a wire below `D`. -/
 local macro "synth_leaf" : tactic => `(tactic| (
@@ -109,22 +109,22 @@ theorem ok_recycled : GadgetOK Q D ae "jcRecycled" := by
   have hwr := Nat.mul_assoc 2 (lk "numWinMul") (lk "stepRec")
   have hfw : (lk "numFullExp" + 1) * lk "windowRecords" =
       lk "numFullExp" * lk "windowRecords" + lk "windowRecords" := Nat.succ_mul _ _
-  refine ⟨Or.inl ⟨by omega, by decide⟩, by callk; all_goals omega, by callk; all_goals omega,
-    fun m hm ↦ ⟨?_, fun i hi ↦ ?_⟩, by callk; all_goals omega, fun i hi ↦ ?_⟩
+  refine ⟨Or.inl ⟨by omega, by decide⟩, by callk; omega, by callk; omega,
+    fun m hm ↦ ⟨?_, fun i hi ↦ ?_⟩, by callk; omega, fun i hi ↦ ?_⟩
   · have h1 : m * lk "windowRecords" + lk "windowRecords" ≤
         lk "numFullExp" * lk "windowRecords" := by
       have := Nat.mul_le_mul_right (lk "windowRecords") (show m + 1 ≤ lk "numFullExp" by omega)
       rwa [Nat.succ_mul] at this
     callk
-    all_goals omega
+    omega
   · have h1 : m * lk "wExp" + lk "wExp" ≤ lk "numFullExp" * lk "wExp" := by
       have := Nat.mul_le_mul_right (lk "wExp") (show m + 1 ≤ lk "numFullExp" by omega)
       rwa [Nat.succ_mul] at this
     obl
-    all_goals synth_leaf
-    all_goals omega
+    synth_leaf
+    omega
   · obl
-    all_goals synth_leaf
-    all_goals omega
+    synth_leaf
+    omega
 
 end FormalRV.Audit.Jacinto2026.Compilation.Admission

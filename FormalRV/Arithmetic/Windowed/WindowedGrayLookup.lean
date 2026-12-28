@@ -4,19 +4,21 @@ import FormalRV.Arithmetic.Windowed.WindowedCircuitCorrect
 /-!
 # Windowed multiplier with the Gray-code QROM read
 
-This module builds the adder-generic windowed multiplier with the lookup slot filled by the gate-level
-Gray-code read `grayLookupReadAt` of `UnaryLookupGrayCode` instead of the faithful per-row read
-`lookupReadAt` (`grayLookupAddAtOf`, `grayWindowStepOf`, `grayWindowedMulCircuitOf` and the table-generic
-`grayWindowedMulCircuitTOf`), on the same layout. `grayWindowedMulCircuitOf_correct` has the same
-statement as the faithful `windowedMulCircuitOf_correct` (for any adder `A` the multiplier leaves
-`(a·y) mod 2^bits` in the accumulator), with instances `grayWindowedMulCircuit_correct_cuccaro` and
-`grayWindowedMulCircuit_correct_gidney`, and its proof reuses `StepInv`, `stepInv_init` and `mulInputOf`
-from `WindowedCircuitCorrect`. On the resource side `tcount_grayWindowedMulCircuitOf` gives
+This module builds the adder-generic windowed multiplier with the lookup slot filled by the
+gate-level Gray-code read `grayLookupReadAt` of `UnaryLookupGrayCode` instead of the faithful
+per-row read `lookupReadAt` (`grayLookupAddAtOf`, `grayWindowStepOf`, `grayWindowedMulCircuitOf` and
+the table-generic `grayWindowedMulCircuitTOf`), on the same layout.
+`grayWindowedMulCircuitOf_correct` has the same statement as the faithful
+`windowedMulCircuitOf_correct` (for any adder `A` the multiplier leaves `(a·y) mod 2^bits` in the
+accumulator), with instances `grayWindowedMulCircuit_correct_cuccaro` and
+`grayWindowedMulCircuit_correct_gidney`, and its proof uses the step and fold of
+`WindowedCircuitCorrect`. On the resource side `tcount_grayWindowedMulCircuitOf` gives
 `numWin · (2·(14·(2^w − 1)) + tcount (A.circuit bits (1+2w)))`, so the Cuccaro Toffoli count
 `grayWindowedMulCircuit_toffoli_cuccaro` is `numWin · (4·(2^w − 1) + 2·bits)` against the faithful
-`numWin · (4·w·2^w + 2·bits)`, and `tcount_grayWindowedMulCircuitOf_le_faithful` shows it never costs
-more. The remaining factor 2 against the papers' `2^w` Toffolis per lookup is the measurement-based
-uncompute, which the `Gate` IR cannot express and which lives in `FormalRV/Shor/MeasUncompute.lean`.
+`numWin · (4·w·2^w + 2·bits)`, and `tcount_grayWindowedMulCircuitOf_le_faithful` shows it never
+costs more. The remaining factor 2 against the papers' `2^w` Toffolis per lookup is the
+measurement-based uncompute, which the `Gate` IR cannot express and which lives in
+`FormalRV/Shor/MeasUncompute.lean`.
 
 ## Cost change and when to use this file
 
@@ -31,10 +33,8 @@ no-optimization baseline; both expose the same value theorem, so the choice move
 
 ## Proof reuse
 
-Only the step, fold and headline are cloned from `WindowedCircuitCorrect`; the copy-window and
-adder-contract lemmas are reused, and `grayLookupReadAt_selects_word` and `grayLookupReadAt_frame`
-are consumed exactly where the faithful proof uses `lookupReadAt_selects_word` and
-`lookupReadAt_frame`, whose statements they match.
+The step, the fold and the value theorem are those of `WindowedCircuitCorrect`, applied to the
+Gray-code read through `readsTable_grayLookupReadAt`.
 -/
 
 namespace FormalRV.Shor.WindowedCircuit
@@ -107,18 +107,20 @@ def grayWindowedMulCircuitOf (A : Adder) (w bits a numWin : Nat) : Gate :=
 
 /-! ## §2. The Gray-code window step preserves the invariant.
 
-`StepInv` (WindowedCircuitCorrect §3) is a predicate on states — it never
-mentions the circuit — so it is reused as-is, together with `stepInv_init`.
-Only the step lemma is cloned: the faithful proof consumed
-`lookupReadAt_selects_word` / `lookupReadAt_frame` as black boxes at exactly
-two points (the read and the unread); here the Gray-code contracts — which are
-statement-identical — are consumed at the same two points. -/
+`StepInv` is a predicate on states and `stepInv_of_readsTable` holds for every gate that reads the
+table, so the step, the fold and the value theorem need only the two facts of
+`readsTable_grayLookupReadAt`. -/
 
-/-- **Table-generic** one Gray-code window step preserves `StepInv`, adding
-    `T (windowⱼ(y))` to the partial sum, for an arbitrary per-window table
-    `T : Nat → Nat`.  (Clone of `stepInv_stepT` with the Gray-code read lemmas
-    swapped in; the hard-wired `grayStepInv_step` is the
-    `T := fun v => a·(2^w)^j·v` instance.) -/
+/-- The Gray-code read `grayLookupReadAt` reads its table onto the addend register. -/
+theorem readsTable_grayLookupReadAt (A : Adder) (w bits : Nat) (T : Nat → Nat) (hw : 0 < w) :
+    ReadsTable w bits T (A.addendIdx (1 + 2 * w))
+      (grayLookupReadAt w (A.addendIdx (1 + 2 * w)) bits T) where
+  word g v hv hctrl haddr hand :=
+    grayLookupReadAt_selects_word w bits T _ g v hw hv hctrl haddr hand (addendIdx_high A w bits)
+      fun k l _ _ h ↦ A.addendIdx_inj (1 + 2 * w) k l h
+  frame g p hp := grayLookupReadAt_frame w bits T _ g (addendIdx_high A w bits) p hp
+
+/-- One table-generic Gray-code window step preserves `StepInv` and adds `T (windowⱼ(y))`. -/
 theorem grayStepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : Nat)
     (hw : 0 < w)
     (j : Nat) (hj : j < numWin) (s : Nat) (g : Nat → Bool)
@@ -126,288 +128,11 @@ theorem grayStepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y
     StepInv A w bits numWin y (s + T (WindowedArith.window w y j))
       (Gate.applyNat
         (grayWindowStepTOf A w bits T bits (1 + 2 * w) (1 + 2 * w + A.span bits) j)
-        g) := by
-  obtain ⟨hF, hD, hC, hV⟩ := hg
-  -- Expose the five-fold composition.
-  simp only [grayWindowStepTOf, grayLookupAddAtOf, Gate.applyNat_seq]
-  set g1 : Nat → Bool :=
-    Gate.applyNat (copyWindow w (1 + 2 * w + A.span bits) j) g with hg1def
-  set g2 : Nat → Bool :=
-    Gate.applyNat (grayLookupReadAt w (A.addendIdx (1 + 2 * w)) bits
-      T) g1 with hg2def
-  set g3 : Nat → Bool := Gate.applyNat (A.circuit bits (1 + 2 * w)) g2 with hg3def
-  set g4 : Nat → Bool :=
-    Gate.applyNat (grayLookupReadAt w (A.addendIdx (1 + 2 * w)) bits
-      T) g3 with hg4def
-  set g5 : Nat → Bool :=
-    Gate.applyNat (copyWindow w (1 + 2 * w + A.span bits) j) g4 with hg5def
-  -- Standing zone facts
-  -- CX controls (y-wires) are never address wires.
-  have hctrl_addr : ∀ i k, i < w → k < w →
-      (1 + 2 * w + A.span bits) + j * w + i ≠ ulookup_address_idx k :=
-    ctrl_ne_addr_of_le_yBase w (1 + 2 * w + A.span bits) j (by omega)
-  -- The addend positions sit above the lookup zone and are injective.
-  have hpos_high : ∀ k, k < bits → 2 * w < A.addendIdx (1 + 2 * w) k := by
-    intro k hk
-    have hblk := A.addendIdx_inBlock bits (1 + 2 * w) k hk
-    unfold inBlock at hblk
-    omega
-  have hpos_inj : ∀ k l, k < bits → l < bits →
-      A.addendIdx (1 + 2 * w) k = A.addendIdx (1 + 2 * w) l → k = l :=
-    fun k l _ _ h => A.addendIdx_inj (1 + 2 * w) k l h
-  -- The ctrl / address / AND wires are never addend positions.
-  have hctrl_ne_pos : ∀ k, k < bits →
-      ulookup_ctrl_idx ≠ A.addendIdx (1 + 2 * w) k := by
-    intro k hk
-    have := hpos_high k hk
-    unfold ulookup_ctrl_idx
-    omega
-  have haddr_ne_pos : ∀ i, i < w → ∀ k, k < bits →
-      ulookup_address_idx i ≠ A.addendIdx (1 + 2 * w) k := by
-    intro i hi k hk
-    have := hpos_high k hk
-    unfold ulookup_address_idx
-    omega
-  have hand_ne_pos : ∀ i, i < w → ∀ k, k < bits →
-      ulookup_and_idx i ≠ A.addendIdx (1 + 2 * w) k := by
-    intro i hi k hk
-    have := hpos_high k hk
-    unfold ulookup_and_idx
-    omega
-  -- The lookup zone lies below the block; the y-register lies above it.
-  have hctrl_out : ¬ inBlock (1 + 2 * w) (A.span bits) ulookup_ctrl_idx := by
-    unfold inBlock ulookup_ctrl_idx
-    omega
-  have haddr_out : ∀ i, i < w →
-      ¬ inBlock (1 + 2 * w) (A.span bits) (ulookup_address_idx i) := by
-    intro i hi
-    unfold inBlock ulookup_address_idx
-    omega
-  have hand_out : ∀ i, i < w →
-      ¬ inBlock (1 + 2 * w) (A.span bits) (ulookup_and_idx i) := by
-    intro i hi
-    unfold inBlock ulookup_and_idx
-    omega
-  have hy_out : ∀ i, i < w →
-      ¬ inBlock (1 + 2 * w) (A.span bits) ((1 + 2 * w + A.span bits) + j * w + i) := by
-    intro i hi
-    unfold inBlock
-    omega
-  -- The y-wires are never addend positions (addend is in-block, y is above).
-  have hy_ne_pos : ∀ i, i < w → ∀ k, k < bits →
-      (1 + 2 * w + A.span bits) + j * w + i ≠ A.addendIdx (1 + 2 * w) k := by
-    intro i hi k hk
-    have hblk := A.addendIdx_inBlock bits (1 + 2 * w) k hk
-    unfold inBlock at hblk
-    omega
-  -- The augend positions are never address wires (they sit at/above the base).
-  have haug_ne_addr : ∀ i, i < bits → ∀ k, k < w →
-      A.augendIdx (1 + 2 * w) i ≠ ulookup_address_idx k := by
-    intro i hi k hk
-    have hblk := A.augendIdx_inBlock bits (1 + 2 * w) i hi
-    unfold inBlock at hblk
-    unfold ulookup_address_idx
-    omega
-  -- The addend positions are never address wires.
-  have hadd_ne_addr : ∀ i, i < bits → ∀ k, k < w →
-      A.addendIdx (1 + 2 * w) i ≠ ulookup_address_idx k := by
-    intro i hi k hk
-    have := hpos_high i hi
-    unfold ulookup_address_idx
-    omega
-  -- g (pre-step) register values, from the frame conjunct
-  have hg_addr_clean : ∀ i, i < w → g (ulookup_address_idx i) = false := by
-    intro i hi
-    rw [hF _ (haddr_out i hi)]
-    exact mulInputOf_low A w bits numWin y _
-      (by unfold ulookup_ctrl_idx ulookup_address_idx; omega)
-      (by unfold ulookup_address_idx; omega)
-  have hg_y : ∀ i, i < w →
-      g ((1 + 2 * w + A.span bits) + j * w + i)
-        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y
-            ((1 + 2 * w + A.span bits) + j * w + i) := by
-    intro i hi
-    rw [hF _ (hy_out i hi)]
-    exact mulInputOf_eq_encodeReg A w bits numWin y _
-      (by unfold ulookup_ctrl_idx; omega)
-  -- ── g₁ = copyWindow: the address register receives the window digit ───
-  have hg1_addr : ∀ i, i < w →
-      g1 (ulookup_address_idx i) = (WindowedArith.window w y j).testBit i :=
-    fun i hi => copyWindow_loads_window w (1 + 2 * w + A.span bits) numWin y j g
-      hctrl_addr hg_addr_clean hg_y hj i hi
-  have hg1_frame : ∀ p, (∀ i, i < w → p ≠ ulookup_address_idx i) → g1 p = g p :=
-    fun p hp => copyWindow_frame w (1 + 2 * w + A.span bits) j g p hp
-  have hg1_ctrl : g1 ulookup_ctrl_idx = true := by
-    rw [hg1_frame _ (fun i hi => by unfold ulookup_ctrl_idx ulookup_address_idx; omega),
-        hF _ hctrl_out]
-    exact mulInputOf_ctrl A w bits numWin y
-  have hg1_and : ∀ i, i < w → g1 (ulookup_and_idx i) = false := by
-    intro i hi
-    rw [hg1_frame _ (fun k hk => by unfold ulookup_and_idx ulookup_address_idx; omega),
-        hF _ (hand_out i hi)]
-    exact mulInputOf_low A w bits numWin y _
-      (by unfold ulookup_ctrl_idx ulookup_and_idx; omega)
-      (by unfold ulookup_and_idx; omega)
-  have hg1_addend : ∀ i, i < bits → g1 (A.addendIdx (1 + 2 * w) i) = false := by
-    intro i hi
-    rw [hg1_frame _ (fun k hk => (hadd_ne_addr i hi k hk)),
-        hD i hi]
-  have hg1_aug : ∀ i, i < bits →
-      g1 (A.augendIdx (1 + 2 * w) i) = g (A.augendIdx (1 + 2 * w) i) :=
-    fun i hi => hg1_frame _ (fun k hk => haug_ne_addr i hi k hk)
-  -- ── g₂ = Gray-code read: the table row lands in the addend register ───
-  have hvlt : WindowedArith.window w y j < 2 ^ w := WindowedArith.window_lt w y j
-  have hg2_addend : ∀ i, i < bits →
-      g2 (A.addendIdx (1 + 2 * w) i)
-        = (T (WindowedArith.window w y j)).testBit i := by
-    intro i hi
-    rw [hg2def,
-        grayLookupReadAt_selects_word w bits T
-          (A.addendIdx (1 + 2 * w)) g1 (WindowedArith.window w y j)
-          hw hvlt hg1_ctrl hg1_addr hg1_and hpos_high hpos_inj i hi,
-        hg1_addend i hi, Bool.false_xor]
-  have hg2_frame : ∀ p, (∀ k, k < bits → p ≠ A.addendIdx (1 + 2 * w) k) →
-      g2 p = g1 p :=
-    fun p hp => grayLookupReadAt_frame w bits T
-      (A.addendIdx (1 + 2 * w)) g1 hpos_high p hp
-  have hg2_ctrl : g2 ulookup_ctrl_idx = true := by
-    rw [hg2_frame _ hctrl_ne_pos]
-    exact hg1_ctrl
-  have hg2_addr : ∀ i, i < w →
-      g2 (ulookup_address_idx i) = (WindowedArith.window w y j).testBit i := by
-    intro i hi
-    rw [hg2_frame _ (haddr_ne_pos i hi)]
-    exact hg1_addr i hi
-  have hg2_and : ∀ i, i < w → g2 (ulookup_and_idx i) = false := by
-    intro i hi
-    rw [hg2_frame _ (hand_ne_pos i hi)]
-    exact hg1_and i hi
-  have hg2_aug : ∀ i, i < bits →
-      g2 (A.augendIdx (1 + 2 * w) i) = g (A.augendIdx (1 + 2 * w) i) := by
-    intro i hi
-    rw [hg2_frame _ (fun k _ => A.augend_addend_disjoint (1 + 2 * w) i k)]
-    exact hg1_aug i hi
-  -- The read/copy only touched out-of-block wires and the addend, so the
-  -- ancilla block is still clean.
-  have hg2_clean : A.ancClean g2 bits (1 + 2 * w) := by
-    refine A.ancClean_ext bits (1 + 2 * w) g g2 ?_ hC
-    intro p hin hoff
-    rw [hg2_frame p (fun k hk => (hoff k hk).2),
-        hg1_frame p (fun k hk => by
-          unfold inBlock at hin
-          unfold ulookup_address_idx
-          omega)]
-  -- ── g₃ = the adder: augend ← augend + row, addend restored ────────────
-  have hg3_dec : decodeReg (A.augendIdx (1 + 2 * w)) bits g3
-      = (s + T (WindowedArith.window w y j)) % 2 ^ bits := by
-    rw [hg3def, A.sumCorrect bits (1 + 2 * w) g2 hg2_clean,
-        decodeReg_ext (A.augendIdx (1 + 2 * w)) bits g2 g hg2_aug, hV,
-        decodeReg_eq_mod_of_testBit (A.addendIdx (1 + 2 * w)) bits
-          (T (WindowedArith.window w y j)) g2 hg2_addend,
-        ← Nat.add_mod]
-  have hg3_addend : ∀ i, i < bits →
-      g3 (A.addendIdx (1 + 2 * w) i)
-        = (T (WindowedArith.window w y j)).testBit i := by
-    intro i hi
-    rw [hg3def, A.addendRestored bits (1 + 2 * w) g2 hg2_clean i hi]
-    exact hg2_addend i hi
-  have hg3_clean : A.ancClean g3 bits (1 + 2 * w) :=
-    A.ancRestored bits (1 + 2 * w) g2 hg2_clean
-  have hg3_frame : ∀ p, ¬ inBlock (1 + 2 * w) (A.span bits) p → g3 p = g2 p :=
-    fun p hp => A.frame bits (1 + 2 * w) g2 p hp
-  have hg3_ctrl : g3 ulookup_ctrl_idx = true := by
-    rw [hg3_frame _ hctrl_out]
-    exact hg2_ctrl
-  have hg3_addr : ∀ i, i < w →
-      g3 (ulookup_address_idx i) = (WindowedArith.window w y j).testBit i := by
-    intro i hi
-    rw [hg3_frame _ (haddr_out i hi)]
-    exact hg2_addr i hi
-  have hg3_and : ∀ i, i < w → g3 (ulookup_and_idx i) = false := by
-    intro i hi
-    rw [hg3_frame _ (hand_out i hi)]
-    exact hg2_and i hi
-  -- g₄ = Gray-code read again: the addend register is cleared
-  have hg4_addend : ∀ i, i < bits → g4 (A.addendIdx (1 + 2 * w) i) = false := by
-    intro i hi
-    rw [hg4def,
-        grayLookupReadAt_selects_word w bits T
-          (A.addendIdx (1 + 2 * w)) g3 (WindowedArith.window w y j)
-          hw hvlt hg3_ctrl hg3_addr hg3_and hpos_high hpos_inj i hi,
-        hg3_addend i hi, Bool.xor_self]
-  have hg4_frame : ∀ p, (∀ k, k < bits → p ≠ A.addendIdx (1 + 2 * w) k) →
-      g4 p = g3 p :=
-    fun p hp => grayLookupReadAt_frame w bits T
-      (A.addendIdx (1 + 2 * w)) g3 hpos_high p hp
-  have hg4_clean : A.ancClean g4 bits (1 + 2 * w) := by
-    refine A.ancClean_ext bits (1 + 2 * w) g3 g4 ?_ hg3_clean
-    intro p _ hoff
-    exact (hg4_frame p (fun k hk => (hoff k hk).2)).symm
-  have hg4_aug : ∀ i, i < bits →
-      g4 (A.augendIdx (1 + 2 * w) i) = g3 (A.augendIdx (1 + 2 * w) i) :=
-    fun i hi => hg4_frame _ (fun k _ => A.augend_addend_disjoint (1 + 2 * w) i k)
-  have hg4_addr : ∀ i, i < w →
-      g4 (ulookup_address_idx i) = (WindowedArith.window w y j).testBit i := by
-    intro i hi
-    rw [hg4_frame _ (haddr_ne_pos i hi)]
-    exact hg3_addr i hi
-  have hg4_y : ∀ i, i < w →
-      g4 ((1 + 2 * w + A.span bits) + j * w + i)
-        = FormalRV.QParam.Ex1.bandAssign (1 + 2 * w + A.span bits) (numWin * w) y
-            ((1 + 2 * w + A.span bits) + j * w + i) := by
-    intro i hi
-    rw [hg4_frame _ (hy_ne_pos i hi), hg3_frame _ (hy_out i hi),
-        hg2_frame _ (hy_ne_pos i hi),
-        hg1_frame _ (fun k hk => hctrl_addr i k hi hk)]
-    exact hg_y i hi
-  -- g₅ = copyWindow again: the address register is cleared
-  have hg5_addr : ∀ i, i < w → g5 (ulookup_address_idx i) = false := by
-    intro i hi
-    rw [hg5def,
-        copyWindow_at_addr w (1 + 2 * w + A.span bits) j g4 hctrl_addr i hi,
-        hg4_addr i hi, hg4_y i hi,
-        encodeReg_window_bit (1 + 2 * w + A.span bits) w numWin y j i hi hj,
-        Bool.xor_self]
-  have hg5_frame : ∀ p, (∀ i, i < w → p ≠ ulookup_address_idx i) → g5 p = g4 p :=
-    fun p hp => copyWindow_frame w (1 + 2 * w + A.span bits) j g4 p hp
-  -- Reassemble the invariant for g₅
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · -- (F) frame off the block.
-    intro p hp
-    by_cases hpaddr : ∃ i, i < w ∧ p = ulookup_address_idx i
-    · obtain ⟨i, hi, rfl⟩ := hpaddr
-      rw [hg5_addr i hi]
-      exact (mulInputOf_low A w bits numWin y _
-        (by unfold ulookup_ctrl_idx ulookup_address_idx; omega)
-        (by unfold ulookup_address_idx; omega)).symm
-    · push Not at hpaddr
-      have hp_ne_pos : ∀ k, k < bits → p ≠ A.addendIdx (1 + 2 * w) k :=
-        fun k hk heq => hp (heq ▸ A.addendIdx_inBlock bits (1 + 2 * w) k hk)
-      rw [hg5_frame p hpaddr, hg4_frame p hp_ne_pos, hg3_frame p hp,
-          hg2_frame p hp_ne_pos, hg1_frame p hpaddr]
-      exact hF p hp
-  · -- (D) the addend register is clean again.
-    intro i hi
-    rw [hg5_frame _ (fun k hk => hadd_ne_addr i hi k hk)]
-    exact hg4_addend i hi
-  · -- (C) the ancilla block is clean again.
-    refine A.ancClean_ext bits (1 + 2 * w) g4 g5 ?_ hg4_clean
-    intro p hin _
-    exact (hg5_frame p (fun k hk => by
-      unfold inBlock at hin
-      unfold ulookup_address_idx
-      omega)).symm
-  · -- (V) the augend register decodes to the new partial sum.
-    rw [decodeReg_ext (A.augendIdx (1 + 2 * w)) bits g5 g4
-          (fun i hi => hg5_frame _ (fun k hk => haug_ne_addr i hi k hk)),
-        decodeReg_ext (A.augendIdx (1 + 2 * w)) bits g4 g3 hg4_aug]
-    exact hg3_dec
+        g) :=
+  stepInv_of_readsTable A w bits T numWin y (readsTable_grayLookupReadAt A w bits T hw) j hj s g hg
 
-/-- One Gray-code window step preserves `StepInv`, adding
-    `a·(2^w)^j·windowⱼ(y)` to the partial sum.  The
-    `T := fun v => a·(2^w)^j·v` instance of the table-generic
-    `grayStepInv_stepT` (`grayWindowStepOf` is defeq to that instance of
-    `grayWindowStepTOf`). -/
+/-- One Gray-code step of the multiplier by `a` preserves `StepInv`: the table `v ↦ a·(2^w)^j·v` in
+`grayStepInv_stepT`. -/
 theorem grayStepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
     (j : Nat) (hj : j < numWin) (s : Nat) (g : Nat → Bool)
     (hg : StepInv A w bits numWin y s g) :
@@ -419,10 +144,8 @@ theorem grayStepInv_step (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
 
 /-! ## §3. The fold and the headline value theorem. -/
 
-/-- **Table-generic** Gray fold.  Running the first `n` table-generic Gray
-    window-steps (`n ≤ numWin`) establishes the invariant with partial sum
-    `Σ_{k<n} Tfam k (windowₖ(y))`, for an arbitrary per-window table family
-    `Tfam`.  (Clone of `stepInv_foldT`; `stepInv_init` is reused as-is.) -/
+/-- The first `n ≤ numWin` table-generic Gray-code steps reach the partial sum
+`Σ_{k<n} Tfam k (windowₖ(y))`. -/
 theorem grayStepInv_foldT (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat)
     (numWin y : Nat) (hw : 0 < w)
     (hclean : A.ancClean (mulInputOf A w bits numWin y) bits (1 + 2 * w)) :
@@ -432,34 +155,15 @@ theorem grayStepInv_foldT (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat
           (fun k => Tfam k (WindowedArith.window w y k)))
         (Gate.applyNat
           (grayWindowedMulTOf A w bits Tfam bits (1 + 2 * w) (1 + 2 * w + A.span bits) n)
-          (mulInputOf A w bits numWin y)) := by
-  intro n
-  induction n with
-  | zero =>
-    intro _
-    rw [Finset.sum_range_zero]
-    show StepInv A w bits numWin y 0
-      (Gate.applyNat Gate.I (mulInputOf A w bits numWin y))
-    rw [Gate.applyNat_I]
-    exact stepInv_init A w bits numWin y hclean
-  | succ n ih =>
-    intro hn
-    have hsplit : grayWindowedMulTOf A w bits Tfam bits (1 + 2 * w)
-          (1 + 2 * w + A.span bits) (n + 1)
-        = Gate.seq
-            (grayWindowedMulTOf A w bits Tfam bits (1 + 2 * w)
-              (1 + 2 * w + A.span bits) n)
-            (grayWindowStepTOf A w bits (Tfam n) bits (1 + 2 * w)
-              (1 + 2 * w + A.span bits) n) := by
-      unfold grayWindowedMulTOf
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    rw [hsplit, Gate.applyNat_seq, Finset.sum_range_succ]
-    exact grayStepInv_stepT A w bits (Tfam n) numWin y hw n (by omega) _ _ (ih (by omega))
+          (mulInputOf A w bits numWin y)) := fun n hn ↦ by
+  have h := stepInv_foldl A w bits numWin y _ _
+    (fun j hj s g hg ↦ grayStepInv_stepT A w bits (Tfam j) numWin y hw j hj s g hg)
+    (stepInv_init A w bits numWin y hclean) n hn
+  rw [Nat.zero_add] at h
+  exact h
 
-/-- Running the first `n` Gray-code window-steps (`n ≤ numWin`) establishes the
-    invariant with partial sum `Σ_{k<n} a·(2^w)^k·windowₖ(y)`.  The
-    `Tfam k := fun v => a·(2^w)^k·v` instance of `grayStepInv_foldT`
-    (`grayWindowedMulOf` is defeq to that instance of `grayWindowedMulTOf`). -/
+/-- The first `n ≤ numWin` Gray-code steps of the multiplier by `a` reach
+`Σ_{k<n} a·(2^w)^k·windowₖ(y)`. -/
 theorem grayStepInv_fold (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
     (hclean : A.ancClean (mulInputOf A w bits numWin y) bits (1 + 2 * w)) :
     ∀ n, n ≤ numWin →
@@ -470,64 +174,37 @@ theorem grayStepInv_fold (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
           (mulInputOf A w bits numWin y)) :=
   grayStepInv_foldT A w bits (fun k v => a * (2 ^ w) ^ k * v) numWin y hw hclean
 
-/-- **Headline — Gray-code windowed-multiplier value theorem.**
-    For any adder `A` (Cuccaro, Gidney, …), the Gray-code windowed multiplier
-    `grayWindowedMulCircuitOf A w bits a numWin`, run on the encoded input
-    `mulInputOf A w bits numWin y` (ctrl set, `y` in the y-register,
-    everything else clean), leaves `(a·y) mod 2^bits` in the accumulator —
-    provided `0 < w`, `y < 2^(w·numWin)`, and the adder's ancilla block starts
-    clean.  Same statement as the faithful `windowedMulCircuitOf_correct`. -/
+/-- The Gray-code windowed multiplier over any adder `A`, run on `mulInputOf A w bits numWin y` with
+`0 < w`, `y < 2^(w·numWin)` and a clean adder ancilla block, leaves `(a·y) mod 2^bits` in the
+accumulator: the statement of `windowedMulCircuitOf_correct` for the cheaper read. -/
 theorem grayWindowedMulCircuitOf_correct (A : Adder) (w bits a numWin y : Nat)
     (hw : 0 < w) (hy : y < 2 ^ (w * numWin))
     (hclean : A.ancClean (mulInputOf A w bits numWin y) bits (1 + 2 * w)) :
     decodeAccOf A (Gate.applyNat (grayWindowedMulCircuitOf A w bits a numWin)
         (mulInputOf A w bits numWin y)) (1 + 2 * w) bits
-      = (a * y) % 2 ^ bits := by
-  have hfold := (grayStepInv_fold A w bits a numWin y hw hclean numWin
-    (le_refl numWin)).2.2.2
-  have hy' : y < (2 ^ w) ^ numWin := by rw [← pow_mul]; exact hy
-  have hsum : (∑ k ∈ Finset.range numWin,
-        a * (2 ^ w) ^ k * WindowedArith.window w y k) = a * y := by
-    rw [WindowedArith.windowed_mul w numWin a y hy']
-    exact Finset.sum_congr rfl (fun k _ => by ring)
-  rw [hsum] at hfold
-  show decodeReg (A.augendIdx (1 + 2 * w)) bits
-      (Gate.applyNat (grayWindowedMulCircuitOf A w bits a numWin)
-        (mulInputOf A w bits numWin y)) = (a * y) % 2 ^ bits
-  unfold grayWindowedMulCircuitOf
-  exact hfold
+      = (a * y) % 2 ^ bits :=
+  decodeAccOf_of_stepInv A w bits a numWin y hy
+    (grayStepInv_fold A w bits a numWin y hw hclean numWin le_rfl)
 
-/-- **Cuccaro instance.**  `cuccaroAdder.ancClean` is `f (1+2w) = false` — the
-    carry-in qubit sits at the block base, below the y-register, so the input
-    state reads it `false`. -/
+/-- The Gray-code multiplier over the Cuccaro adder leaves `(a·y) mod 2^bits` in the accumulator. -/
 theorem grayWindowedMulCircuit_correct_cuccaro (w bits a numWin y : Nat)
     (hw : 0 < w) (hy : y < 2 ^ (w * numWin)) :
     decodeAccOf cuccaroAdder
         (Gate.applyNat (grayWindowedMulCircuitOf cuccaroAdder w bits a numWin)
           (mulInputOf cuccaroAdder w bits numWin y)) (1 + 2 * w) bits
-      = (a * y) % 2 ^ bits := by
-  refine grayWindowedMulCircuitOf_correct cuccaroAdder w bits a numWin y hw hy ?_
-  show mulInputOf cuccaroAdder w bits numWin y (1 + 2 * w) = false
-  have hspan : cuccaroAdder.span bits = 2 * bits + 1 := rfl
-  exact mulInputOf_low cuccaroAdder w bits numWin y _
-    (by unfold ulookup_ctrl_idx; omega) (by omega)
+      = (a * y) % 2 ^ bits :=
+  grayWindowedMulCircuitOf_correct cuccaroAdder w bits a numWin y hw hy
+    (ancClean_mulInputOf_cuccaro w bits numWin y)
 
-/-- **Gidney instance.**  `gidneyAdder.ancClean` is
-    `∀ i < bits, f ((1+2w) + 3i + 2) = false` — every carry qubit lies inside
-    the block, below the y-register, so the input state reads it `false`. -/
+/-- The Gray-code multiplier over the Gidney adder leaves `(a·y) mod 2^bits` in the accumulator. -/
 theorem grayWindowedMulCircuit_correct_gidney (w bits a numWin y : Nat)
     (hw : 0 < w) (hy : y < 2 ^ (w * numWin)) :
     decodeAccOf gidneyAdder
         (Gate.applyNat (grayWindowedMulCircuitOf gidneyAdder w bits a numWin)
           (mulInputOf gidneyAdder w bits numWin y)) (1 + 2 * w) bits
-      = (a * y) % 2 ^ bits := by
-  refine grayWindowedMulCircuitOf_correct gidneyAdder w bits a numWin y hw hy ?_
-  show ∀ i, i < bits →
-    mulInputOf gidneyAdder w bits numWin y (1 + 2 * w + 3 * i + 2) = false
-  intro i hi
-  have hspan : gidneyAdder.span bits = 3 * bits + 2 := rfl
-  exact mulInputOf_low gidneyAdder w bits numWin y _
-    (by unfold ulookup_ctrl_idx; omega) (by omega)
+      = (a * y) % 2 ^ bits :=
+  grayWindowedMulCircuitOf_correct gidneyAdder w bits a numWin y hw hy
+    (ancClean_mulInputOf_gidney w bits numWin y)
 
 /-! ## §4. Resource counts: the factor `w` is gone. -/
 

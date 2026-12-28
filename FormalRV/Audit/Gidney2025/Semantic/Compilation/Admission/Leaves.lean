@@ -10,13 +10,12 @@ band, and the table lookup into phase products.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
-set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.Gidney2025.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -143,10 +142,10 @@ theorem ok_lookupPP : GadgetOK Q D ae "lookupPP" := by
   obtain ⟨rfl, ⟨ha, hpp, hab, hd⟩, hpos, hcb, hcD⟩ := hpre
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval]
   refine ⟨?_, fun S hS j hj _ ↦ ?_, ?_⟩
-  · callk <;> obl
+  · callk; obl
   · have := hpos j hj
     obl
-  · callk <;> obl
+  · callk; obl
 
 #verify_clean ok_cxCascade
 #verify_clean ok_accYSwapG

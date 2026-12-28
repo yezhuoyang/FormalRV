@@ -1,11 +1,10 @@
-import FormalRV.Descent.Passes.Admit.AdmitContract
+import FormalRV.Audit.SharedGadgets.Semantic.Compilation.Admission.Preconditions
 
 /-!
 # GE2021 admission contracts: the part that reads no program
 
-The declarations of `FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.Admission.Contracts` that read no
-program: `val`, `Disj`, `span`, `zone`, `preCell`, `preAdder`, `preMasked`, `preCascade` and 29 more.
-GidneyEkera2021 and Zhou2025 use them.
+The contract table of GE2021 (`K`) and the preconditions only it names. GidneyEkera2021 and
+Zhou2025 use them.
 `FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.Admission.Contracts` keeps the rows that read
 `GE2021.prog`.
 -/
@@ -15,57 +14,15 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
-
-/-- The value a name has in an environment. -/
-abbrev val (env : VarEnv) (x : String) : Nat := FormalRV.Symbolic.ScalarEnv.get env x
-
-/-- Two wire intervals `[a, a + n)` and `[b, b + m)` are disjoint. -/
-def Disj (a n b m : Nat) : Prop := a + n ≤ b ∨ b + m ≤ a
-
-/-- A position register's `j`-th wire: `segStride` per segment of `segLen`, `posStride` within. -/
-def pos (pb ps sl ss j : Nat) : Nat := pb + ss * (j / sl) + ps * (j % sl)
+open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 
 /-- The records one runway lookup-add writes. -/
 def span (w W : Nat) : Nat :=
   2 ^ w - 1 + W + (2 ^ (w / 2) - w / 2 - 1) + (2 ^ (w - w / 2) - (w - w / 2) - 1)
 
-/-- One address zone: address, ancilla, and the two phase-product registers. -/
-def zone (w : Nat) : Nat := 2 * w + 2 ^ (w / 2) + 2 ^ (w - w / 2)
-
 variable (Q D : Nat)
 
 /-! ## Preconditions -/
-
-def preCell (a b c : Nat) : Prop := a < Q ∧ b < Q ∧ c < Q ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c
-
-def preAdder (n acc add : Nat) : Prop := acc + n ≤ Q ∧ add + n + 1 ≤ Q ∧ Disj acc n add (n + 1)
-
-def preMasked (ctrl add n : Nat) : Prop := add + n ≤ Q ∧ ctrl < Q ∧ Disj ctrl 1 add n
-
-def preCascade (n cs cb ts tb : Nat) : Prop :=
-  ∀ i < n, cb + cs * i < Q ∧ tb + ts * i < Q ∧ cb + cs * i ≠ tb + ts * i
-
-def preMulAcc (bits src acc add : Nat) : Prop :=
-  preAdder Q bits acc add ∧ src + bits ≤ Q ∧ Disj src bits add bits
-
-def preMulAccLow (bits low src acc add : Nat) : Prop :=
-  preAdder Q bits acc add ∧ src + low ≤ Q ∧ Disj src low add bits
-
-def preMulFromLow (bits low reg acc add : Nat) : Prop :=
-  low ≤ bits ∧ preAdder Q bits acc add ∧ reg + bits ≤ Q ∧ Disj reg bits add (bits + 1) ∧
-    Disj reg bits acc bits
-
-def preCopy (w yb j ab : Nat) : Prop := yb + j * w + w ≤ Q ∧ ab + w ≤ Q ∧ Disj (yb + j * w) w ab w
-
-def prePP (k ab pp : Nat) : Prop := 1 ≤ k ∧ pp + 2 ^ k ≤ Q ∧ ab + k ≤ Q ∧ Disj ab k pp (2 ^ k)
-
-def prePPR (k ab pp cb : Nat) : Prop :=
-  pp + 2 ^ k ≤ Q ∧ ab + k ≤ Q ∧ Disj ab k pp (2 ^ k) ∧ Q ≤ cb ∧ cb + (2 ^ k - k - 1) ≤ D
-
-def preFlips (kL kH lo hi : Nat) : Prop :=
-  lo + 2 ^ kL ≤ Q ∧ hi + 2 ^ kH ≤ Q ∧ Disj lo (2 ^ kL) hi (2 ^ kH)
-
-def preParity (W kL kH lo hi cb : Nat) : Prop := preFlips Q kL kH lo hi ∧ Q ≤ cb ∧ cb + W ≤ D
 
 def prePhaseup (W pb ps sl ss kL kH lo hi cb : Nat) : Prop :=
   (∀ j < W, pos pb ps sl ss j < Q) ∧ preFlips Q kL kH lo hi ∧ Q ≤ cb ∧ cb + W ≤ D
@@ -302,5 +259,9 @@ def K : String → Contract
 variable (ae : ArrEnv)
 
 open FormalRV.Audit.GidneyEkera2021.Compilation
+
+attribute [admission] span prePhaseup preUnlookup preQROM pieces regW Runway preRunwayAt
+  preRunwayAdd preLaRwAt Geo preMulAdd preMult preModExp preShiftUp preSubRunway preInsert
+  preFoldOne preFold preCopyFolded preExpMeas preReadout K
 
 end FormalRV.Audit.GidneyEkera2021.Compilation.Admission

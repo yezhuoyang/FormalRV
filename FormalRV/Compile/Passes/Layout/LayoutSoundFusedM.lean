@@ -1,4 +1,4 @@
-import FormalRV.Compile.Passes.Layout.LayoutSoundM
+import FormalRV.Compile.Passes.Layout.LayoutSoundFanM.FanTemplate
 import FormalRV.Compile.Passes.Select.SelectLayoutBridge
 import FormalRV.Compile.Passes.Fuse.FusionL
 
@@ -6,7 +6,9 @@ import FormalRV.Compile.Passes.Fuse.FusionL
 # L5 over a family table: the fused gates
 
 Simulation lemmas of the fused gates over a family table, built on the gate algebra of
-`LayoutSound/FusedCore`.
+`LayoutSound/FusedCore`. The general core `simK_fusedCore_all` lets the second surgery extract any
+parents `all` that contain its own; the plain gate `simK_fusedCore` is the case of its own parents,
+and the fan-out (`LayoutSoundFanM/FusedFanBlock`) the case of a family range.
 
 The leaf lemmas (`simK_measure`, `simK_rotate`, …) keep a plain `Protocol` `π`: the main theorem
 instantiates it with the surgery's own protocol `πm.at target`.  The control lemmas take the
@@ -23,8 +25,9 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Symbolic (ScalarEnv)
 open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
-  toffPorts toffRecords toffV toffVLeaves toffGItems
+open FormalRV.Compile.Passes.Select
+  (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
+  PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -34,10 +37,12 @@ open FormalRV.Compile.EncodingIsometry (encodeDensity conjugation_transport meas
 open FormalRV.PauliRotation (projHalf rotOf)
 open FormalRV.Compile.Passes.WireView (Wiring prepW bits wireOp OffWire reset0)
 open FormalRV.Compile.PreparationExecution (arity ket)
+open FormalRV.Compile.Passes.FanOut
 open FormalRV.Compile.Passes.Layout
 open scoped Kronecker
 
-variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout} {dc lw k : Nat}
+variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : PLayout}
+    {dc lw k : Nat}
   {π π₁ π₂ π₃ : Protocol} {ck : String → Nat} {πm : ProtocolM} {sums : String → Option GSum}
   {C : IdxExpr} {bound : Nat} {F : List Fact}
 
@@ -94,11 +99,13 @@ theorem vWord_data {vctx : VContext} {f : LFactor} {w : Word}
 
 theorem groundWord_vdata {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {f : LFactor}
     (hf : f.lfam ∈ fams) (hp : srcFree f.patch = true) (hl : srcFree f.logical = true) {w : Word}
-    (hw : vWordL N dc lw vctx (.data f) = some w) : groundWord N dc lw k (env.ground f) = some w := by
+    (hw : vWordL N dc lw vctx (.data f) = some w) : groundWord N dc lw k (env.ground f) =
+    some w := by
   have hne : ¬ f.lfam = env.logicalFamily := fun h ↦ hA.family f.lfam hf h
   have hne' : ¬ f.lfam = "LogicalAncilla" := by rw [← hA.lfam]; exact hne
   simp only [vWordL] at hw
-  simp only [groundWord, Env.ground, ite_eq_right hne, ite_eq_right hne', Nat.zero_add, hA.eval hp, hA.eval hl]
+  simp only [groundWord, Env.ground, ite_eq_right hne, ite_eq_right hne', Nat.zero_add, hA.eval hp,
+    hA.eval hl]
   exact hw
 
 theorem groundWord_anc {env : Env} (hl : env.logicalFamily = "LogicalAncilla") (blk : IdxExpr)
@@ -110,7 +117,8 @@ theorem groundWord_anc {env : Env} (hl : env.logicalFamily = "LogicalAncilla") (
 
 theorem groundWords_vdata {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) :
     ∀ {ts : LTarget} {tws : List Word}, (∀ f ∈ ts, f.lfam ∈ fams) → opsFree (ts.map .data) = true →
-      vWordsL N dc lw vctx (ts.map .data) = some tws → groundWords N dc lw k (env.target ts) = some tws
+      vWordsL N dc lw vctx (ts.map .data) = some tws → groundWords N dc lw k (env.target ts) =
+      some tws
   | [], tws, _, _, h => by
       simp only [vWordsL, List.map_nil, List.mapM_nil, Option.pure_def, Option.some.injEq] at h
       subst h
@@ -164,8 +172,68 @@ theorem readout_encoded {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ}
   simp only [sourceBranch] at hme
   simp only [encoded, discardAncilla_tensor, zeroState_trace, one_smul, hme]
 
-/-- **One surgery block on an encoded branch**: its kernel, and the mixture of its two
-logical outcomes. -/
+/-- An admissible template over `all` has a logical operator for its merge target. -/
+theorem qok_surgeryOver {qcallOK : Env → String → List IdxExpr → Prop} {env : Env}
+    {target all : LTarget} {m : MergedBlock} {rounds : IdxExpr} {syn par : Band}
+    (h : QOK M qcallOK env (surgeryBlockOver target all m rounds syn par))
+    (hfan : m.fan = none := by rfl) :
+    ∃ P, M.logical (env.target target) = some P := by
+  simp only [surgeryBlockOver, QOK] at h
+  have h' := h.2.1.1.1.1
+  simp only [StmtOK, Option.bind_some, hfan, Env.mergedTarget_none] at h'
+  exact h'
+
+/-- **One surgery block whose extraction covers the parents `all`, on an encoded branch**: its
+kernel, and the mixture of its two logical outcomes. The parents are in the code image (`hfix`) and
+their checks commute with the merged logical (`hcomm`). -/
+theorem block_mix_over (hM : M.Laws)
+    (hchecks : ∀ b, (M.checks b).length = ck b.1) (hR : 0 < π.rounds) (env : Env)
+    (target all : LTarget) (cur : Cursors) (blk : Nat) (wd : IdxExpr)
+    (hwidth : env.eval wd = π.rounds * cksum ck (parentBlocks (env.target all)))
+    {P : Matrix (Fin (2 ^ width)) (Fin (2 ^ width)) ℂ} (hP : M.logical (env.target target) = some P)
+    {F : Matrix (Fin (2 ^ lw)) (Fin (2 ^ lw)) ℂ} (hPV : P * E.V = E.V * F)
+    (hsub : parentBlocks (env.target target) ⊆ parentBlocks (env.target all))
+    (hfix : ∀ S ∈ (parentBlocks (env.target all)).flatMap M.checks, S * E.V = E.V)
+    (hcomm : ∀ S ∈ (parentBlocks (env.target all)).flatMap M.checks, S * P = P * S) :
+    (ImplementsOn (fun c ↦ c.seam = .idle)
+        (runBody M qcall env (surgeryBlockOver target all (cur.merged π target blk)
+          (.lit π.rounds) (cur.syndrome wd) (cur.parent π wd)))
+        (blockKernelOver M env target all (cur.merged π target blk) P π.rounds (cur.syndrome wd)) ∧
+      Carries (blockKernelOver M env target all (cur.merged π target blk) P π.rounds
+        (cur.syndrome wd)) (fun c ↦ c.seam = .idle) (fun c ↦ c.seam = .idle)) ∧
+    ∀ (ρ : Density lw) (r y : Nat → Bool) (z : FormalRV.QParamPPM.CReg → Nat → Bool),
+      ∃ y' : Nat → Bool,
+      mix ((blockKernelOver M env target all (cur.merged π target blk) P π.rounds
+          (cur.syndrome wd)).apply ⟨encodeDensity E.V ρ ⊗ₖ zeroState, r, y, .idle, z⟩) =
+        mix ([false, true].map fun b ↦
+          (⟨encodeDensity E.V (projHalf F b * ρ * projHalf F b) ⊗ₖ zeroState,
+            mergedRecords r (env.recAt cur.records) b π.rounds, y', .idle, z⟩ : TState width)) := by
+  set m := cur.merged π target blk
+  set R := π.rounds
+  have hout : env.eval m.mout.hi - env.eval m.mout.lo = 2 * R := by
+    simp only [m, Cursors.merged, Cursors.outcome, Env.eval_add, Env.eval_lit]
+    omega
+  have hhelper : env.eval m.manc.hi = env.eval m.manc.lo + 1 := by
+    simp only [m, Cursors.merged, Cursors.helper, Env.eval_add, Env.eval_lit]
+  have hsyn : env.eval (cur.syndrome wd).hi - env.eval (cur.syndrome wd).lo =
+      R * ((parentBlocks (env.target all)).flatMap M.checks).length := by
+    rw [flatMap_checks_length hchecks]
+    simp only [Cursors.syndrome, Env.eval_add, hwidth]
+    omega
+  have hbi := block_implements_over M env qcall target all m (.lit R) (cur.syndrome wd)
+    (cur.parent π wd) P hP R hR hout hhelper (Env.eval_lit env R) hsub hsyn
+  refine ⟨hbi, fun ρ r y z ↦ ?_⟩
+  have hmix := blockKernelOver_mix M env hM target all m (cur.syndrome wd) P hP R hR
+    (encodeDensity E.V ρ) (encoded_codespace E hM _ hfix _) hcomm r y z
+  refine ⟨clearedSyndrome y (env.synAt (cur.syndrome wd).lo)
+    (R * ((parentBlocks (env.target all)).flatMap M.checks).length), ?_⟩
+  rw [hmix]
+  simp only [surgeryOutcome, measure_encoded E (hM.logical_hermitian _ P hP) hPV, List.map_cons,
+    List.map_nil]
+  rfl
+
+/-- **One surgery block on an encoded branch**: `block_mix_over` with the extraction over its own
+target. -/
 theorem block_mix (hM : M.Laws)
     (hchecks : ∀ b, (M.checks b).length = ck b.1) (hR : 0 < π.rounds) (env : Env)
     (target : LTarget) (cur : Cursors) (blk : Nat) (wd : IdxExpr)
@@ -185,64 +253,39 @@ theorem block_mix (hM : M.Laws)
           ⟨encodeDensity E.V ρ ⊗ₖ zeroState, r, y, .idle, z⟩) =
         mix ([false, true].map fun b ↦
           (⟨encodeDensity E.V (projHalf F b * ρ * projHalf F b) ⊗ₖ zeroState,
-            mergedRecords r (env.recAt cur.records) b π.rounds, y', .idle, z⟩ : TState width)) := by
-  set m := cur.merged π target blk
-  set R := π.rounds
-  have hout : env.eval m.mout.hi - env.eval m.mout.lo = 2 * R := by
-    simp only [m, Cursors.merged, Cursors.outcome, Env.eval_add, Env.eval_lit]
-    omega
-  have hhelper : env.eval m.manc.hi = env.eval m.manc.lo + 1 := by
-    simp only [m, Cursors.merged, Cursors.helper, Env.eval_add, Env.eval_lit]
-  have hrounds : env.eval (.lit R) = R := Env.eval_lit env R
-  have hsyn : env.eval (cur.syndrome wd).hi - env.eval (cur.syndrome wd).lo =
-      R * ((parentBlocks (env.target target)).flatMap M.checks).length := by
-    rw [flatMap_checks_length hchecks]
-    simp only [Cursors.syndrome, Env.eval_add, hwidth]
-    omega
-  have hbi := block_implements M env qcall target m (.lit R) (cur.syndrome wd)
-    (cur.parent π wd) P hP R hR hout hhelper hrounds hsyn
-  refine ⟨hbi, fun ρ r y z ↦ ?_⟩
-  obtain ⟨L, hL, hmix⟩ := surgeryBlock_measures M env hM qcall target m (.lit R)
-    (cur.syndrome wd) (cur.parent π wd) P hP R hR hout hhelper hrounds hsyn
-    (encodeDensity E.V ρ) (encoded_codespace E hM _ hfix _) r y z
-  have hKL : (blockKernel M env target m P R (cur.syndrome wd)).apply
-      ⟨encodeDensity E.V ρ ⊗ₖ zeroState, r, y, .idle, z⟩ = L := by
-    have := hbi.1 ⟨encodeDensity E.V ρ ⊗ₖ zeroState, r, y, .idle, z⟩ rfl
-    rw [hL] at this
-    exact (Except.ok.inj this).symm
-  refine ⟨clearedSyndrome y (env.synAt (cur.syndrome wd).lo)
-    (R * ((parentBlocks (env.target target)).flatMap M.checks).length), ?_⟩
-  rw [hKL, hmix]
-  simp only [surgeryOutcome, measure_encoded E (hM.logical_hermitian _ P hP) hPV, List.map_cons,
-    List.map_nil]
-  rfl
-
-
-/-! ### The gate on densities, and the mixture chain -/
-
-section gate
-
-variable {n : Nat}
-
-end gate
+            mergedRecords r (env.recAt cur.records) b π.rounds, y', .idle, z⟩ : TState width)) :=
+  block_mix_over E qcall hM hchecks hR env target target cur blk wd hwidth hP hPV
+    (List.Subset.refl _) hfix (hM.check_commutes _ _ hP)
 
 /-- **The lattice-surgery gate simulates a source leaf that is its gate on the view** (the
 target side of A-Fused and A-FusedH).  The gate on `c t` runs into eight branches; `m` equal
 parts of each pair with the source's `8 m` branches.  The source obligation `hsrc`: from a state
 that cleans to the view of `R`, the leaf runs into `8 m` branches that, the carriers `ys` of its
 ports killed, clean to `1/(8m) · G (view R) G†`, `G = Π₊(Z_c) + Π₋(Z_c) P_t`, and keep every
-record cell but those of `recs`. -/
-theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
-    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env} (hA : Agrees fams vctx env)
-    (Γ : LState) {c : LFactor} {ts : LTarget} {w : Nat} (width₁ reserve₁ width₂ reserve₂ : IdxExpr)
-    (hc : c.lfam ∈ fams) (hts : ∀ f ∈ ts, f.lfam ∈ fams)
+record cell but those of `recs`.
+
+The second surgery extracts the parents `all`, which contain the parents of its merge target `x ts`:
+they are in the code image (`hfixAll`) and their checks commute with the merged logical (`hloc`). -/
+theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
+    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env}
+    (hA : Agrees fams vctx env)
+    (Γ : LState) {c : LFactor} {ts all : LTarget} {w : Nat}
+    (width₁ reserve₁ width₂ reserve₂ : IdxExpr) (hc : c.lfam ∈ fams) (hts : ∀ f ∈ ts, f.lfam ∈ fams)
     (hfree : opsFree (.data c :: ts.map .data) = true)
     {yc : Fin lw} (hvc : vWordL N dc lw vctx (.data c) = some (c.lkind, yc.val)) (hcd : yc.val < dc)
     {tws : List Word} (hvts : vWordsL N dc lw vctx (ts.map .data) = some tws)
     (htws : Fusion.DataWords dc lw tws) (hyct : ∀ v ∈ tws, v.2 ≠ yc.val) (hkc : c.lkind = .z)
     (hBsq : product lw tws * product lw tws = 1) (hBh : (product lw tws)ᴴ = product lw tws)
-    (hwidth₁ : ∀ env : Env, env.eval width₁ = π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
-    (hwidth₂ : ∀ env : Env, env.eval width₂ = π₂.rounds * cksum ck (parentBlocks (env.target (ancillaFactor Γ.cur.logical .x :: ts))))
+    (hwidth₁ : ∀ env : Env, env.eval width₁ =
+    π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
+    (hwidth₂ : env.eval width₂ = π₂.rounds * cksum ck (parentBlocks (env.target all)))
+    (hsub : parentBlocks (env.target (ancillaFactor Γ.cur.logical .x :: ts)) ⊆
+      parentBlocks (env.target all))
+    (hfixAll : (∀ S ∈ (parentBlocks (env.target (ancillaFactor Γ.cur.logical .x :: ts))).flatMap
+    M.checks, S * E.V = E.V) →
+      ∀ S ∈ (parentBlocks (env.target all)).flatMap M.checks, S * E.V = E.V)
+    (hloc : ∀ P, M.logical (env.target (ancillaFactor Γ.cur.logical .x :: ts)) = some P →
+      ∀ S ∈ (parentBlocks (env.target all)).flatMap M.checks, S * P = P * S)
     (hw0 : 0 < w) (ports : List IdxExpr) (recs : List CSite)
     (hmir : ∀ x ∈ recs, x.reg ∉ Γ.mirror) (m : Nat) (hm : 0 < m) (v : VProg)
     (hsrc : ∀ (s : SState lw) (ω : Wiring lw lw) (Rx : Density lw), Fusion.DataFixed dc ω →
@@ -258,10 +301,11 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
               Fusion.eigM (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) * product lw tws)ᴴ)) ∧
         (∀ s' ∈ S, ∀ reg i, (∀ x ∈ recs, ¬ (reg = x.reg ∧ i = env.eval x.idx)) →
           s'.records reg i = s.records reg i))
-    (hq : QOK M qcallOK env (fusedBlockM π₁ π₂ c ts Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)) :
-    ∃ K, SimK E env Γ (Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w ports recs)
+    (hq : QOK M qcallOK env (fusedBlockFanM π₁ π₂ c ts all Γ.cur Γ.blk width₁ reserve₁ width₂
+    reserve₂ w)) : ∃ K, SimK E env Γ (Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w ports recs)
       (vevalBody (vLeafL N dc lw) vcall vctx v)
-      (runBody M qcall env (fusedBlockM π₁ π₂ c ts Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)) K := by
+      (runBody M qcall env (fusedBlockFanM π₁ π₂ c ts all Γ.cur Γ.blk width₁ reserve₁ width₂
+      reserve₂ w)) K := by
   /- §1. The premises. -/
   simp only [opsFree, Bool.and_eq_true] at hfree
   obtain ⟨⟨hcp, hcg⟩, hts_free⟩ := hfree
@@ -286,7 +330,7 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
   obtain ⟨⟨⟨⟨-, hqP⟩, hq₁, hq₂⟩, hqR⟩, ⟨hqF₁, hqF₂⟩, hqF₃⟩ := hq
   obtain ⟨ch, hch⟩ := hqP
   obtain ⟨P₁, hP₁⟩ := qok_surgery hq₁
-  obtain ⟨P₂, hP₂⟩ := qok_surgery hq₂
+  obtain ⟨P₂, hP₂⟩ := qok_surgeryOver hq₂
   obtain ⟨Pz, hPz⟩ := qok_readout hqR
   obtain ⟨Pc, hPc⟩ := hqF₁
   obtain ⟨Pt, hPt⟩ := hqF₂
@@ -305,15 +349,19 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
   have hgc := groundWord_vdata (dc := dc) (lw := lw) (k := k) hA hc hcp hcg hvc
   have hgts := groundWords_vdata (dc := dc) (lw := lw) (k := k) hA hts hts_free hvts
   have hgts' : (ts.map env.ground).mapM (groundWord N dc lw k) = some tws := hgts
-  have hgz : groundWord N dc lw k (env.ground (ancillaFactor Γ.cur.logical .z)) = some (.z, xw.val) :=
+  have hgz : groundWord N dc lw k (env.ground (ancillaFactor Γ.cur.logical .z)) =
+    some (.z, xw.val) :=
     groundWord_anc hA.lfam Γ.cur.logical .z hb
-  have hgx : groundWord N dc lw k (env.ground (ancillaFactor Γ.cur.logical .x)) = some (.x, xw.val) :=
+  have hgx : groundWord N dc lw k (env.ground (ancillaFactor Γ.cur.logical .x)) =
+    some (.x, xw.val) :=
     groundWord_anc hA.lfam Γ.cur.logical .x hb
-  obtain ⟨hPV₁, hfix₁⟩ := E.logical _ [(c.lkind, yc.val), (.z, xw.val)] P₁ (by simp [groundWords, Env.target, hgc, hgz]) hP₁
+  obtain ⟨hPV₁, hfix₁⟩ := E.logical _ [(c.lkind, yc.val), (.z, xw.val)] P₁
+    (by simp [groundWords, Env.target, hgc, hgz]) hP₁
   obtain ⟨hPV₂, hfix₂⟩ := E.logical _ ((.x, xw.val) :: tws) P₂
     (by simp [groundWords, Env.target, hgx, hgts']) hP₂
   obtain ⟨hPzV, -⟩ := E.logical _ [(.z, xw.val)] Pz (by simp [groundWords, Env.target, hgz]) hPz
-  obtain ⟨hPcV, -⟩ := E.logical _ [(c.lkind, yc.val)] Pc (by simp [groundWords, Env.target, hgc]) hPc
+  obtain ⟨hPcV, -⟩ := E.logical _ [(c.lkind, yc.val)] Pc
+    (by simp [groundWords, Env.target, hgc]) hPc
   obtain ⟨hPtV, -⟩ := E.logical _ tws Pt hgts hPt
   have hZx : product lw [(.z, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix :=
     Fusion.product_port .z xw
@@ -329,8 +377,9 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     simp only [Cursors.readoutBand, Env.eval_add, Env.eval_lit]; omega
   obtain ⟨hS₁, hmix₁⟩ := block_mix E qcall hM hchecks hR₁ env [c, ancillaFactor Γ.cur.logical .z]
     Γ.cur.fused₁ Γ.blk width₁ (hwidth₁ env) hP₁ hPV₁ hfix₁
-  obtain ⟨hS₂, hmix₂⟩ := block_mix E qcall hM hchecks hR₂ env (ancillaFactor Γ.cur.logical .x :: ts)
-    (Γ.cur.fused₂ π₁ reserve₁) (Γ.blk + 1) width₂ (hwidth₂ env) hP₂ hPV₂ hfix₂
+  obtain ⟨hS₂, hmix₂⟩ := block_mix_over E qcall hM hchecks hR₂ env
+    (ancillaFactor Γ.cur.logical .x :: ts) all (Γ.cur.fused₂ π₁ reserve₁) (Γ.blk + 1) width₂
+    hwidth₂ hP₂ hPV₂ hsub (hfixAll hfix₂) (hloc P₂ hP₂)
   have hRO := readout_implements qcall env (ancillaFactor Γ.cur.logical .z)
     ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w) hPz (by rw [hwid]; exact hw0)
   rw [hwid] at hRO
@@ -380,23 +429,25 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     ((blockKernel M env [c, ancillaFactor Γ.cur.logical .z]
       (Γ.cur.fused₁.merged π₁ [c, ancillaFactor Γ.cur.logical .z] Γ.blk) P₁ π₁.rounds
       (Γ.cur.fused₁.syndrome width₁)).andThen
-    (blockKernel M env (ancillaFactor Γ.cur.logical .x :: ts)
+    (blockKernelOver M env (ancillaFactor Γ.cur.logical .x :: ts) all
       ((Γ.cur.fused₂ π₁ reserve₁).merged π₂ (ancillaFactor Γ.cur.logical .x :: ts) (Γ.blk + 1)) P₂
       π₂.rounds ((Γ.cur.fused₂ π₁ reserve₁).syndrome width₂)))).andThen
-    (Kernel.readout Pz (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo) w)).andThen
+    (Kernel.readout Pz (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo)
+      w)).andThen
     Kf with hK
   have hKC : Carries K (fun cf ↦ cf.seam = .idle) (fun cf ↦ cf.seam = .idle) :=
     carries_andThen (carries_andThen (carries_andThen hpreC (carries_andThen hS₁.2 hS₂.2)) hROC)
       hKfC
   have hKadd : K.Additive := Kernel.andThen_additive (Kernel.andThen_additive
     (Kernel.andThen_additive (Kernel.deliver_additive hadd) (Kernel.andThen_additive
-      (blockKernel_additive M env _ _ _ _ _) (blockKernel_additive M env _ _ _ _ _)))
+      (blockKernel_additive M env _ _ _ _ _) (blockKernelOver_additive M env _ _ _ _ _ _)))
     (Kernel.readout_additive _ _ _)) hKfadd
   have hKI : ImplementsOn (fun cf ↦ cf.seam = .idle)
-      (runBody M qcall env (fusedBlockM π₁ π₂ c ts Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w)) K :=
+      (runBody M qcall env (fusedBlockFanM π₁ π₂ c ts all Γ.cur Γ.blk width₁ reserve₁ width₂
+      reserve₂ w)) K :=
     implementsOn_seq M env qcall (implementsOn_seq M env qcall
-      (implementsOn_seq M env qcall hpreI (implementsOn_seq M env qcall hS₁.1 hS₂.1 hS₁.2) hpreC)
-      hRO (carries_andThen hpreC (carries_andThen hS₁.2 hS₂.2))) hKfI
+      (implementsOn_seq M env qcall (hpreI) (implementsOn_seq M env qcall (hS₁.1) hS₂.1 hS₁.2)
+      hpreC) (hRO) (carries_andThen hpreC (carries_andThen hS₁.2 hS₂.2))) (hKfI)
       (carries_andThen (carries_andThen hpreC (carries_andThen hS₁.2 hS₂.2)) hROC)
   refine ⟨K, ⟨hKadd, hKI, hKC⟩, fun s tt hr ↦ ?_⟩
   obtain ⟨ω, Rx, hPo, hqt, hsq⟩ := hr.quantum
@@ -431,12 +482,12 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
       mergedRecords (mergedRecords tr (env.recAt Γ.cur.fused₁.records) a π₁.rounds)
         (env.recAt (Γ.cur.fused₂ π₁ reserve₁).records) β π₂.rounds, y₂' a, .idle, tsrc⟩ :
       TState width) with hG2
-  have hchain := mix_bind_idx (blockKernel_additive M env _ _ _ _ _) [false, true] _ hm₁ G2
+  have hchain := mix_bind_idx (blockKernelOver_additive M env _ _ _ _ _ _) [false, true] _ hm₁ G2
     (fun a _ ↦ hm₂ a)
   have hKapply : K.apply (⟨encodeDensity E.V Rx ⊗ₖ zeroState, tr, ty, .idle, tsrc⟩ : TState width) =
-      (((List.flatMap (blockKernel M env (ancillaFactor Γ.cur.logical .x :: ts)
-          ((Γ.cur.fused₂ π₁ reserve₁).merged π₂ (ancillaFactor Γ.cur.logical .x :: ts) (Γ.blk + 1)) P₂
-          π₂.rounds ((Γ.cur.fused₂ π₁ reserve₁).syndrome width₂)).apply
+      (((List.flatMap (blockKernelOver M env (ancillaFactor Γ.cur.logical .x :: ts) all
+          ((Γ.cur.fused₂ π₁ reserve₁).merged π₂ (ancillaFactor Γ.cur.logical .x :: ts) (Γ.blk + 1))
+          P₂ π₂.rounds ((Γ.cur.fused₂ π₁ reserve₁).syndrome width₂)).apply
         ((blockKernel M env [c, ancillaFactor Γ.cur.logical .z]
           (Γ.cur.fused₁.merged π₁ [c, ancillaFactor Γ.cur.logical .z] Γ.blk) P₁ π₁.rounds
           (Γ.cur.fused₁.syndrome width₁)).apply
@@ -449,8 +500,8 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo) w) hchain)
   rw [← hKapply] at hmixK
   set T8 := (([false, true].flatMap G2).flatMap
-    (Kernel.readout Pz (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo) w).apply).flatMap
-      Kf.apply with hT8
+    (Kernel.readout Pz (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo)
+    w).apply).flatMap Kf.apply with hT8
   /- §8. The wiring after the gate: the ports' carriers are dead. -/
   have hsrc_data : ∀ (v : Nat) (hv : v < lw), v < dc → ω'.src ⟨v, hv⟩ = some ⟨v, hv⟩ := by
     intro v hv hvd
@@ -484,8 +535,8 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
         (env.frame.logical + env.eval (Γ.cur.fused₄M π₁ π₂ reserve₁ reserve₂ w).logical)
       have hlog : env.eval (Γ.cur.fused₄M π₁ π₂ reserve₁ reserve₂ w).logical =
           env.eval Γ.cur.logical + 1 := by
-        simp only [Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂, Cursors.fused₁, Cursors.advance,
-          Env.eval_add, Env.eval_lit]
+        simp only [Cursors.fused₄M, Cursors.fused₃M, Cursors.fused₂, Cursors.fused₁,
+          Cursors.advance, Env.eval_add, Env.eval_lit]
       rw [hlog]
       refine LiveBelow.mono (c := b) (fun e he hs ↦ ?_) (by omega)
       obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hs
@@ -509,7 +560,8 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
       (Kernel.readout Pz (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo)
         w).apply v =
         [false, true].map fun e ↦ ({ v.config with records := (readoutRecords v.records
-          (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo) w e) } : Config).with
+          (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo) w e) } :
+          Config).with
           (encoded E (projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e * ρ *
             projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e)) := by
     intro ρ v hv
@@ -521,7 +573,8 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
           (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).hi))
         (Fusion.frameIf B (parity v.records (env.recAt (Γ.cur.fused₁.selector π₁).lo)
             (env.recAt (Γ.cur.fused₁.selector π₁).hi))
-          (Fusion.frameIf A (parity v.records (env.recAt ((Γ.cur.fused₂ π₁ reserve₁).selector π₂).lo)
+          (Fusion.frameIf A (parity v.records
+            (env.recAt ((Γ.cur.fused₂ π₁ reserve₁).selector π₂).lo)
               (env.recAt ((Γ.cur.fused₂ π₁ reserve₁).selector π₂).hi)) ρ))))] := by
     intro v ρ hv
     rw [hKf, Kernel.apply_andThen, Kernel.apply_andThen, branch_conj_apply, List.flatMap_cons,
@@ -614,7 +667,8 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
         mergedRecords_below _ _ _ _ _ (by rw [hO₂]; omega),
         mergedRecords_below tr (env.recAt Γ.cur.fused₁.records) a π₁.rounds j hj]
     · rw [hvrec, hp₁, hp₂, hp₃, hR₀,
-        gate_density hAsq hBsq hAB hAh hBh (hoffA xw hxdc) (hoffB xw hxdc) (fun _ ↦ xw) rfl a β e Rx,
+        gate_density hAsq hBsq hAB hAh hBh (hoffA xw hxdc) (hoffB xw hxdc) (fun _ ↦ xw) rfl
+        a β e Rx,
         smul_smul, Wiring.view_smul, ω'.lifts_conj hliftCX (ω'.lifts_conjTranspose hliftCX),
         Fusion.ecol, ω'.view_dead_col hxdead]
       have hcoef : ((if e then (0 : ℂ) else 1) * star (if e then (0 : ℂ) else 1) +
@@ -666,9 +720,52 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
     funext i
     exact (hSr s' hs' r i (fun x hx h ↦ hmir x hx (by rw [← h.1]; exact hrm))).symm
 
+/-- **The lattice-surgery gate simulates a source leaf that is its gate on the view**:
+`simK_fusedCore_all` with the second surgery's extraction over its own target. -/
+theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
+    (hR₁ : 0 < π₁.rounds) (hR₂ : 0 < π₂.rounds) {vctx : VContext} {env : Env}
+    (hA : Agrees fams vctx env)
+    (Γ : LState) {c : LFactor} {ts : LTarget} {w : Nat} (width₁ reserve₁ width₂ reserve₂ : IdxExpr)
+    (hc : c.lfam ∈ fams) (hts : ∀ f ∈ ts, f.lfam ∈ fams)
+    (hfree : opsFree (.data c :: ts.map .data) = true)
+    {yc : Fin lw} (hvc : vWordL N dc lw vctx (.data c) = some (c.lkind, yc.val)) (hcd : yc.val < dc)
+    {tws : List Word} (hvts : vWordsL N dc lw vctx (ts.map .data) = some tws)
+    (htws : Fusion.DataWords dc lw tws) (hyct : ∀ v ∈ tws, v.2 ≠ yc.val) (hkc : c.lkind = .z)
+    (hBsq : product lw tws * product lw tws = 1) (hBh : (product lw tws)ᴴ = product lw tws)
+    (hwidth₁ : ∀ env : Env, env.eval width₁ =
+    π₁.rounds * cksum ck (parentBlocks (env.target [c, ancillaFactor Γ.cur.logical .z])))
+    (hwidth₂ : ∀ env : Env, env.eval width₂ =
+    π₂.rounds * cksum ck (parentBlocks (env.target (ancillaFactor Γ.cur.logical .x :: ts))))
+    (hw0 : 0 < w) (ports : List IdxExpr) (recs : List CSite)
+    (hmir : ∀ x ∈ recs, x.reg ∉ Γ.mirror) (m : Nat) (hm : 0 < m) (v : VProg)
+    (hsrc : ∀ (s : SState lw) (ω : Wiring lw lw) (Rx : Density lw), Fusion.DataFixed dc ω →
+      ω.clean s.quantum = ω.view Rx →
+      ∃ (ys : List (Fin lw)) (S : List (SState lw)),
+        (∀ y ∈ ys, ∃ a ∈ ports, y.val = dc + env.eval a) ∧
+        vevalBody (vLeafL N dc lw) vcall vctx v s = .ok S ∧ S.length = 8 * m ∧
+        (∀ s' ∈ S, (ω.killSrcs ys).clean s'.quantum = (1 / (8 * m : ℂ)) •
+          ((Fusion.eigP (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) +
+              Fusion.eigM (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) * product lw tws) *
+            (ω.killSrcs ys).view Rx *
+            (Fusion.eigP (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) +
+              Fusion.eigM (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) * product lw tws)ᴴ)) ∧
+        (∀ s' ∈ S, ∀ reg i, (∀ x ∈ recs, ¬ (reg = x.reg ∧ i = env.eval x.idx)) →
+          s'.records reg i = s.records reg i))
+    (hq : QOK M qcallOK env (fusedBlockM π₁ π₂ c ts Γ.cur Γ.blk width₁ reserve₁ width₂
+    reserve₂ w)) : ∃ K, SimK E env Γ (Γ.afterFusedM π₁ π₂ reserve₁ reserve₂ w ports recs)
+      (vevalBody (vLeafL N dc lw) vcall vctx v)
+      (runBody M qcall env (fusedBlockM π₁ π₂ c ts Γ.cur Γ.blk width₁ reserve₁ width₂ reserve₂ w))
+      K :=
+  simK_fusedCore_all E vcall qcall qcallOK hM hchecks hR₁ hR₂ hA Γ width₁ reserve₁ width₂
+    reserve₂ hc hts
+    hfree hvc hcd hvts htws hyct hkc hBsq hBh hwidth₁ (hwidth₂ env) (List.Subset.refl _) id
+    (fun _ hP ↦ hM.check_commutes _ _ hP) hw0 ports recs hmir m hm v hsrc hq
+
 end FormalRV.Compile.Passes.LayoutM
 
 open FormalRV.Compile.Passes.LayoutM in
 #verify_clean block_mix
+open FormalRV.Compile.Passes.LayoutM in
+#verify_clean simK_fusedCore_all
 open FormalRV.Compile.Passes.LayoutM in
 #verify_clean simK_fusedCore

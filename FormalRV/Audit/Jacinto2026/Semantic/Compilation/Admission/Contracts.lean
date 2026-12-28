@@ -1,5 +1,5 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Compilation.Inlined
-import FormalRV.Descent.Passes.Admit.AdmitContractIntro
+import FormalRV.Descent.Passes.Admit.AdmitTactics
 
 /-!
 # Jacinto2026 admission: the contracts
@@ -13,20 +13,14 @@ one: their contracts are `False`.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.Admission
 
 open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Audit.Jacinto2026.Compilation
-
-/-- The value a name has in an environment. -/
-abbrev val (env : VarEnv) (x : String) : Nat := FormalRV.Symbolic.ScalarEnv.get env x
-
-/-- Two wire intervals `[a, a + n)` and `[b, b + m)` are disjoint. -/
-def Disj (a n b m : Nat) : Prop := a + n ≤ b ∨ b + m ≤ a
 
 variable (Q D : Nat)
 
@@ -193,43 +187,9 @@ variable (ae : ArrEnv)
 abbrev GadgetOK (g : String) : Prop :=
   GadgetKP jcInlinedLit (SynthOK D ae) D ae (K Q D) g
 
-set_option hygiene false in
-/-- Unfold a gadget of the inlined source: find it, compute its IR, read its precondition. -/
-scoped macro "gadget_intro" : tactic => `(tactic| (
-  intro d hd R hR env off hpre
-  simp only [jcInlinedLit, GadgetEnv.find, List.find?] at hd
-  simp at hd
-  subst hd
-  simp [dict, fuse] at hR
-  subst hR
-  simp only [K, val, rk, FormalRV.Symbolic.ScalarEnv.get_varEnv, Lay, preMeasX, preUnary,
-    preUnaryDeinit, preUnlookup, preQROM, preLookup, preTail, preAdd, preLookupAdd, preStrides,
-    preScAdd, preCmp, preCoset, preDriver, Disj] at hpre ⊢))
-
-set_option hygiene false in
-/-- The value of a name in the gadget's environment `env`, as `simp` leaves it. -/
-scoped macro "lk " s:str : term =>
-  `((Option.map (fun x => x.2) (List.find? (fun p => p.1 == $s) env)).getD 0)
-
-/-- Split the obligations: conjunctions, binders, leaf runs by the run and backend checks, and
-arithmetic by `omega`.  Call sites are left open. -/
-scoped macro "obl" : tactic => `(tactic| (
-  repeat' (first
-    | (refine Or.inl ⟨?_, by decide⟩)
-    | apply And.intro
-    | intro)
-  all_goals (try omega)))
-
-set_option hygiene false in
-/-- An identity-placed call site by the callee's contract, the callee's formals computed by
-evaluation, its precondition and rank unfolded. -/
-scoped macro "callk" : tactic => `(tactic| (
-  refine callKP_id (K := K Q D) _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_ <;>
-    simp only [K, val, rk, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip,
-      List.zipWith, List.cons_append, List.nil_append, List.find?, nexpr_eval, Lay, preMeasX,
-      preUnary, preUnaryDeinit, preUnlookup, preQROM, preLookup, preTail, preAdd, preLookupAdd,
-      preStrides, preScAdd, preCmp, preCoset, preDriver, Disj] <;>
-    simp))
+attribute [admission] Lay preMeasX preUnary preUnaryDeinit preUnlookup preQROM preLookup preTail
+  preAdd preLookupAdd preStrides preScAdd preCmp preCoset preDriver rk K
+attribute [admission_library] jcInlinedLit
 
 /-! ## The leaves -/
 
