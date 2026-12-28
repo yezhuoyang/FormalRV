@@ -1,158 +1,96 @@
-# FormalRV — Architecture & Dependency Rules
+# Architecture
 
-The one-page map a fresh agent (or reviewer) reads **first**. It states the layers, the allowed
-dependency directions, and the frozen boundaries. Detail lives in
-[GLOSSARY.md](GLOSSARY.md) (the controlled vocabulary). The folder map and the naming and comment
-conventions are in the [root README](../../README.md#repository-layout) and [CONVENTIONS.md](CONVENTIONS.md);
-headline results are in the [audit index](../../FormalRV/Audit/README.md).
+[FormalRV](../../README.md) · [Conventions](CONVENTIONS.md) · [Glossary](GLOSSARY.md) · [Code map](../codemap/README.md)
 
-> **Status (2026-07-24):** this describes the **target** architecture and the rules enforced going
-> forward. The repo is mid-migration (strangler); some current edges violate these rules and are
-> **grandfathered** in `check_layering.py` (warn-only) — see *Baseline* below. New code must comply.
+FormalRV has three parts that meet only in text files:
 
-## 1. Layers (dependencies point DOWN only)
+| Part | Written in | Task | Where |
+|---|---|---|---|
+| Compiler | OCaml | turns a `.prog` into `.qppm`, `.qec` and `.sysprog` | [`compiler/`](../../compiler/README.md) |
+| Resource VM | OCaml | decides whether a `.sysprog` fits its machine | [`ftq_vm/ocaml/`](../../ftq_vm/README.md) |
+| Library | Lean | states what each language means, proves programs, passes and rules, and reads the compiler's output back | [`FormalRV/`](../../README.md#repository-map) |
 
-```
-Infra          Verifier (the #verify_clean gate), Codegen (QASM/Stim emit), Qualtran bridge
-  ↑
-Core           Gate / EGate / UCom(BaseUCom) IRs · basis-state & channel semantics · probability
-  ↑
-Semantics      PauliRotation · QFT  (denotation targets)
-  ↑
-Obligation     Contract/ — the proof OBLIGATIONS, parameterised over gadget/IR/state/cost.
-               `Contract/Obligation.lean` has ZERO theorems and ZERO FormalRV imports;
-               only `Contract/Instances/*` names an IR.                    (see §3b)
-  ↑
-Interface      Framework (L1–L4 contracts) · Resource/Interface  — the CONTRACTS, no proofs
-  ↑
-Arithmetic     adder / controlled-mod-add / mod-mult / lookup  (Spec · Impl · Correctness · Cost)
-  ↑
-Algorithm      ShorLanguage (the frozen program AST) · Shor order-finding · QPE
-  ↑
-Resource       counters / cost composition / certificates   (imports ONLY Core + leaf IRs)
-  ↑
-PPM            Pauli-product measurement · magic factories                        (L3 logical)
-  ↑
-QEC            codes · stabilizer schedule · lattice surgery · logical layout     (L4 — DEMAND side)
-  ↑
-System         hardware mapping · scheduling · syscalls · device / invariants     (SUPPLY side)
-  ↑
-Papers         Audit/<paper>/  — thin: Adapters/ (weld impl→contract) + Claims/ (interface-only) + capstone
-  ↑
-Public         curated exported API  →  consumed by Audit/HEADLINES (the build-gated ledger)
-```
+The VM shares no code with the compiler, so an error in the compiler's schedule or in its counting is not
+repeated in the check. Lean reads the same program files as the compiler: a theorem about a program is a
+theorem about the parsed text, not about a copy of the program written in Lean.
 
-> **QEC and System are DIFFERENT layers (do not conflate).** QEC is the **demand side** — a syntactic
-> object over infinitely many virtual qubits, logical-cycle time only. System is the **supply side** —
-> hardware mapping, wall-clock time, and system calls. The dependency runs **System → QEC** (System
-> schedules the QEC demand); **QEC never imports System** (R1) and never imports Shor/Audit (R2).
+## Layers of the Lean library
 
-**Track 1 (current):** we do **not** physically re-tree yet. The 16 existing top folders stay; the
-layering above is enforced by `check_layering.py`, and per-paper `API.lean` facades + `Adapters/`/`Claims/`
-subfolders provide the logical structure while files remain physically distributed. Physical
-consolidation is the *last*, lowest-value phase.
+Each row builds on the rows above it.
 
-## 2. Import rules (`scripts/checks/check_layering.py`)
-
-Enforced today (hard-fail): **R1** QEC ↛ System · **R2** QEC ↛ Shor/Audit · **R3** Resource imports only
-Core / leaf-IR / Resource. Being added (warn-only first, then hardened by category):
-- **R4** no paper ↛ *different* paper (`Audit/<A>` ↛ `Audit/<B>`; no cross `Shor/CFS` ↔ `Shor/GidneyInPlace`).
-  Ships **warn-only with an allowlist** — the current baseline is non-empty and partly load-bearing
-  (e.g. `EHEffOracleMarginalCongr` is itself a `HEADLINES` capstone). Grandfather existing edges; fail on new.
-- **R5** no upward imports (`Arithmetic` ↛ `Shor`; `Core` imports only `Core` + Mathlib; …).
-- **R6** no whole-library `import Mathlib` / no root-umbrella in production internals.
-- **R7 (adapter exception — NOT a filename match):** a paper's `Claims/` may not import implementation
-  internals; its `Adapters/` **may** import approved implementations + contracts; adapters may not import
-  another paper.
-- **R8 (program firewall):** `ShorLanguage/` · `Shor/Program/` · `Shor/Specification/` may not import
-  backends, proofs, resource, papers, or `Public/`. *The algorithm is meaningful before any implementation
-  exists.*
-- **R9 (high-fan-in freeze — LOAD-BEARING for time-feasibility):** micro-contract/adapter obligations MUST
-  live in **new leaf modules** and MUST NOT edit any allowlist module (§4). One proof landed inside one of
-  these triggers a 44–85 % rebuild *per iteration* under the OOM-forced `LEAN_NUM_THREADS=2` cap.
-
-## 3. The program/proof separation (frozen vs proved)
-
-One **family** of frozen symbolic programs (`orderFindingProgram`, `cosetOrderFindingProgram`,
-`ekeraHastadProgram`, later `shorFactor`) — each the exact subject of one paper's claim. Semantic
-correctness, resource correctness, and lowering all refer to the **same** frozen program via the
-`f : Nat → BaseUCom` backend seam. The frozen boundary (owned in `CODEOWNERS`, changed only by an
-out-of-band approver):
-
-```
-FROZEN:  ShorLanguage/Syntax · ShorLanguage/Operations · Shor/Program/* · Shor/Specification/*
-         (syntax, op signatures, AST, semantics `denote`, ShorPre, ShorPost, AlgorithmManifest)
-              │  (may be imported by, never imports)
-PROVED:  Shor/Semantics · Shor/Backend · Shor/Compilation · Shor/Verification · Shor/Resources
-```
-Anti-cheat = frozen boundary + out-of-band approver + a *semantic* `#guard` digest (pins `denote`/`ShorPre`/
-`ShorPost` on canary inputs, not AST bytes only) + a compiling non-vacuity canary. See plan B1.
-
-**The strongest of these is structural, not procedural.** `Shor/Specification/Algorithm.lean`'s
-`RunSpec` carries `admissible` and `achievable` as **required fields**: a specification cannot be
-constructed without exhibiting an admissible configuration and an achievable value. This exists
-because the opposite failure actually shipped — the frozen vanilla capstone's precondition forced
-`2^bits = 2N`, excluding every odd modulus, and passed the AST digest, CODEOWNERS, 41
-`#print axioms` lines and the full build, because *every one of those is satisfied by a vacuous
-theorem*. A required witness field is not. `ProgramAdapters/VanillaManifest.lean` discharges both
-witnesses at `N = 15`, which the degenerate regime provably cannot reach.
-
-## 3b. The obligation/proof separation (`FormalRV/Contract/`)
-
-The second boundary: **what must be proved** is a separate, separately-importable artefact from
-**the proof of it**. Enforced structurally, not editorially:
-
-| invariant | check |
+| Layer | Folders |
 |---|---|
-| `Contract/Obligation.lean` contains no proof | `grep -c "^theorem\|^example\|:= by" → 0` |
-| it depends on no FormalRV module | its only `import` is `Mathlib.Order.Basic` |
-| only instances name an IR | `Contract/Instances/{GateIR,CircIR}.lean` |
+| Gates, states and channels | `Core`, `Verifier` (the proof gate `#verify_clean`), `Qualtran`, `Framework` |
+| Algorithms and arithmetic | `QFT`, `QPE`, `Arithmetic`, `Shor` |
+| Proof obligations as data | `Contract` |
+| `.prog`: programs and their specifications | `QParam`, `QParamSpec` |
+| `.qppm`: Pauli-product measurements | `PPM`, `PauliRotation`, `QParamPPM`, `QParamSpecPPM` |
+| `.prog` → `.qppm` | `Descent` |
+| `.qec`: codes and surgery | `QEC`, `QParamQEC`, `QParamSpecQEC` |
+| `.sysprog`: system calls in time | `System`, `QParamSys`, `QParamSpecSys` |
+| Counters over the languages | `Resource` |
+| `.qppm` → `.qec` → `.sysprog` | `Compile` |
+| Uses of all of it | `Examples`, `Audit`, `Targets` |
 
-Every predicate is parameterised over the call-site type, the circuit IR, the state space, the
-decoder/spec, and the cost profile — so a second paper's gadget, in a second IR, with a vector
-cost, reuses the vocabulary instead of adding a fourth copy of it. `SameAction` relates
-implementations **across IRs**, which is what a weld or compiler-correctness theorem produces, and
-every semantic obligation transports along it.
+The order of the rows is the intended direction of imports. A few imports still go the other way, most of
+them for a single lemma module: `Arithmetic` uses the basis-state lemmas of `QParamSpec/Basis`, and parts of
+`Shor` are written in the circuit language of `QParam`. New code follows the order.
 
-Two instances exist and both are in the default build target (so their `#verify_clean` gates run):
-the Phase-1B controlled-mod-add pilot (`Arithmetic/ControlledModAdd/Generic.lean`, ten `↔`
-theorems proving the pilot's predicates *are* the generic ones) and the `Adder` interface
-(`Arithmetic/AdderContract{,Backends}.lean`, unbundled and instantiated at **both** real backends).
-Details and the consumer table: [`FormalRV/Contract/README.md`](../../FormalRV/Contract/README.md).
+## Import rules
 
-## 4. High-fan-in freeze allowlist (R9) — measured reverse-closure (`affected_build.py --baseline`)
+`python3 scripts/checks/check_layering.py` checks them and runs in CI. The first group fails the build. The
+second group is printed.
 
-Do **not** land micro-contract/adapter proofs inside these; put obligations in new leaf modules.
+| Rule | Statement | |
+|---|---|---|
+| R1 | `QEC` does not import `System`: the demand of a program is independent of the hardware that serves it | enforced |
+| R2 | `QEC` does not import `Shor` or `Audit` | enforced |
+| R3 | `Resource` imports only `Core` and the syntax of the languages it counts, never a gadget or a proof | enforced |
+| R10 | in `Contract` and `Shor/ProgramAdapters` no module imports a module of a higher tier (obligation, transfer, syntax, semantics, translation, certificate, composition) | enforced |
+| R11 | the three lowest tiers import nothing outside their subject: an obligation imports no FormalRV module at all | enforced |
+| R4 | a paper audit does not import another paper's audit | printed |
+| R5 | `Arithmetic` does not import `Shor` or `Audit`, and `Core` imports only `Core` | printed |
+| R6 | no module imports all of Mathlib | printed |
 
-| Module | Rebuilt if edited |
+Statements that compare papers live in `Audit/Semantic/CrossPaper`, and gadgets that several papers use in
+`Audit/SharedGadgets`.
+
+## Obligations and proofs
+
+[`Contract/Obligation.lean`](../../FormalRV/Contract/Obligation.lean) states what must be proved about a gadget:
+its action, its layout, its workspace and its cost. The file contains no proof and imports no FormalRV
+module. Every obligation takes the circuit language, the state space and the cost as parameters, so the same
+statement applies to a gadget written in another language, and `SameAction` relates two implementations
+across languages. The instances in `Contract/Instances` connect the obligations to the concrete languages.
+[Contract](../../FormalRV/Contract/README.md) describes the tiers.
+
+A specification can be satisfied by accident: a theorem whose premise no input meets is true and says
+nothing. An audit therefore also proves that the `requires` clause of its program holds at the paper's
+parameters.
+
+## What is proved, checked and assumed
+
+| | Subject |
 |---|---|
-| `Core.QuantumGate` | 85.1 % (1362 / 1601) |
-| `Core.Gate` | 78.6 % (1259) |
-| `Arithmetic.Cuccaro.Cuccaro` | 70.8 % (1133) |
-| `Shor.MainAlgorithm.ContinuedFractionBridge` | 59.2 % (947) |
-| `Arithmetic.Adder` | 47.3 % (758) |
-| `Shor.VerifiedShor.VerifiedShorTheorem` | 44.3 % (710) |
-| `Shor.VerifiedShor.ControlledModAddLayer` | 44.0 % (705) |
+| Proved in Lean | the meaning of the languages, the Hoare specifications of the gadgets, the passes from `.prog` to `.qppm`, the lowering rules named in [Compile](../../FormalRV/Compile/README.md), the success bound of each audit from its stated premises |
+| Checked by a program | the `.qec` and `.sysprog` of a whole paper: certificates of the compiler, and the verdict of the resource VM, which is stored with the hash of the VM's sources |
+| Assumed | the machine, the factory contracts, the physical error rates and the premises a paper states without proof; every audit lists its own |
 
-## 5. Build validation (four levels)
-1. **Target build** — local theorem edits.
-2. **Affected-layer build** — a completed micro-contract ticket.
-3. **Reverse-dependent closure** — interface changes & file moves: `python3 scripts/build/affected_build.py
-   --affected <Changed.Module …>` (includes the `HEADLINES`/`Verifier` sentinels; warns at ≥60 %).
-4. **Full / sharded build** — batched checkpoint, nightly, before merging an architectural branch.
+Each audited theorem rests on the three standard axioms of Lean (`propext`, `Classical.choice`, `Quot.sound`).
+[`scripts/lean_checks/CheckAxioms.lean`](../../scripts/lean_checks/CheckAxioms.lean) checks this for every
+theorem of the library. [`FormalRVChallenge`](../../FormalRVChallenge/README.md) restates the headline theorems
+over definitions that can be read in one sitting, and a comparator checks that the library proves exactly
+these statements.
 
-`grep`-to-zero is a helper for renames, **not** a validation — module names are also referenced by scripts,
-doc generators, build targets, and CI.
+## Building
 
-## 6. Baseline (2026-07-24, `python3 scripts/checks/check_layering.py`)
-Library = **1601** modules.
-- **HARD (R1–R3) — currently RED (5 violations), pre-existing (importer files unmodified):** `R1`
-  `QEC/LogicalLayout/DerivedRoutingBridge → System.Magic.MagicScheduleComplete` and
-  `QEC/LogicalLayout/Geometry → System.DeviceLane.RoutingResourceModel`; `R3` `Resource/SysCallCount →
-  System.Core.{Architecture,CodedLayout}` and `Resource/SysCallCountLaws → System.Core.ScheduleCombinators`.
-  **Triage needed** (not done here — it touches code): either fix the edges, or add legitimate exceptions to
-  the R1/R3 allowlists if syscall-counting genuinely needs `System.Core`.
-- **WARN-ONLY (37):** `R4` = 11 cross-paper (raw; aggregators normalized to their paper); `R5` = 24 upward
-  (`Arithmetic/MCPBridge → Shor`, `Core/DensityPtrace → Shor/Verifier`, `Arithmetic/*Adder → Shor/*`);
-  `R6` = 2 whole-Mathlib (`Shor/CFS/TruncationBound`, `QFT/TwoRegisterQFT/Basic`). `R8`/`R9` clean (frozen
-  layer greenfield).
+| After a change to | Build |
+|---|---|
+| one proof | the module: `lake build FormalRV.Arithmetic.Adder` |
+| a definition or a statement | the modules that depend on it: `python3 scripts/build/affected_build.py --affected MODULE` lists them |
+| a program file | the modules that read it: `python3 scripts/build/build_hoare.py` ([why](../../FormalRV/Targets/README.md#check)) |
+| several folders | `lake build FormalRV.Targets.All` |
+
+Some modules at the bottom carry most of the library: a change to `Core/QuantumGate.lean` or `Core/Gate.lean`
+rebuilds nearly nine modules in ten, and one to `Arithmetic/Adder.lean` three in four. A new lemma about their
+definitions goes into a new module beside them.

@@ -1,52 +1,19 @@
 #!/usr/bin/env python3
-"""Every module under `FormalRV/System/` is either IN the audited closure or ON the ledger.
+"""Every module of `FormalRV/System/` is part of the system model or explained on a list.
 
-WHY THIS EXISTS
----------------
-`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` and `docs/design/SYSTEM_LAYER_DESIGN.md` describe an artifact built from six
-modules.  The directory holds 67, and `lake build` builds nearly all of them.  The other 61 are not
-merely unused — many re-model the SAME quantities the shipped VM computes, and at least three
-CONTRADICT it:
+The model is what the modules in `AUDITED_ROOTS` import; `docs/design/SYSTEM_LAYER_DESIGN.md` and
+`docs/design/SYSTEM_MODEL_ASSUMPTIONS.md` describe it. Any other module of the folder needs a row in
+`scripts/checks/system_ledger.tsv` with a status and a reason, so that a second model of a quantity
+cannot appear beside the first without notice:
 
-  * `Magic/MagicStateReadiness.lean` proves a consumer that fires early "must WAIT";
-    `ftq_vm/backend/causality.py` says finding the buffer empty "is a fault, not a wait".
-  * `Decoder/DecoderBacklogModel.lean` models a clamped decoder backlog — the twin of the `_sim`
-    recurrence deleted from `summary.py` for being unreachable.  One was deleted as dead; the
-    other is still built.
-  * `Decoder/ReactionLimitedRuntime.lean` carries a third reaction model beside `reaction.py`'s
-    derived one and `resolve_extra`'s dependency one.
+  SUPERSEDED    an older model; the row names what replaced it
+  EXPLORATORY   a model of something the system model does not compute
+  SUPPORT       infrastructure without a quantity of its own
+  JUSTIFIES     a model whose theorem backs a simplification of the system model
+  UNCLASSIFIED  not decided yet
 
-(2026-10-11: "the shipped VM" and "the shipped engine" here and in the ledger are the Python backend
-`ftq_vm/backend/`, deleted on that day by owner decision; `causality.py`, `summary.py` and `reaction.py`
-were its modules, last present at commit 929effbe.  The contradictions are recorded as they stood.
-The rule below does not depend on the backend: it classifies Lean modules.)
-
-A reader who lands on the wrong file gets a number the shipped engine does not agree with, and
-nothing tells them which is authoritative.  The repo already applies the rule "two models of one
-quantity is how the 894x decoder confusion happened" to the Python side; this applies it to Lean.
-
-WHAT IT ENFORCES
-----------------
-A module outside the audited closure must appear in `scripts/checks/system_ledger.tsv` with a STATUS.
-That is the whole rule: no module may be silently present.  It does NOT require the debt to be
-zero — it requires the debt to be COUNTED, so it cannot grow unnoticed.
-
-  AUDITED      ⚠ NOT A WRITABLE STATUS — it is the name for "in the closure", and such a module
-               must NOT be on the ledger.  Writing it in the TSV yields `BAD STATUS`, because it
-               is deliberately absent from `VALID` below.
-  SUPERSEDED   an older model of a quantity the shipped artifact computes elsewhere; names its
-               replacement, so a reader who lands here is redirected rather than misled
-  EXPLORATORY  a model of something the shipped artifact does not compute at all; no conflict
-  SUPPORT      infrastructure with no quantity of its own (examples, params, plumbing)
-  JUSTIFIES    a model whose THEOREM backs a simplification the shipped artifact relies on — it
-               agrees with the shipped quantity rather than rivalling it, which is what separates
-               it from SUPERSEDED.  ⚠ In `VALID` and advertised in the TSV header, but used by
-               ZERO rows; whoever added the constant never filed anything under it.
-  UNCLASSIFIED  ⚠ DEBT.  Nobody has decided.  Counted and reported; drive it to zero.
-
-Exit 1 if a module is missing from the ledger, if the ledger names a module that no longer exists,
-or if a module is both audited and laddered.  ⚠ Self-tests its own rule first, so a pass means
-teeth rather than silence.
+The exit code is 1 if a module has no row, if a row names a module that does not exist or that the
+system model imports, or if a status is unknown. The script first tests its import closure.
 """
 
 from __future__ import annotations
@@ -59,8 +26,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SYS = ROOT / "FormalRV" / "System"
 LEDGER = ROOT / "scripts" / "checks" / "system_ledger.tsv"
 
-#: The modules the two documents describe as the artifact.  Everything reachable from these by
-#: `import` is audited; everything else must be on the ledger.
+#: The modules of the system model. What they import belongs to it; anything else needs a row.
 AUDITED_ROOTS = [
     "FormalRV.System.SysProg",
     "FormalRV.System.Schedule",
@@ -107,7 +73,7 @@ def read_ledger() -> dict:
 
 
 def _self_test() -> list:
-    """⚠ THE CHECK MUST FAIL ON A KNOWN-BAD INPUT, or a pass means nothing."""
+    """The import closure on a graph with a known answer."""
     fake_mods = {"A": {"B"}, "B": set(), "C": set()}
     reach = closure(fake_mods, ["A"])
     bad = []

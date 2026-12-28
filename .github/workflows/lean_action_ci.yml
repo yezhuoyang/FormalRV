@@ -42,9 +42,8 @@ jobs:
       - name: Layering check (QEC boundary + Contract hierarchy levels)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_layering.py
-      # Every module under FormalRV/System/ is in the audited closure or on the ledger of superseded
-      # models. Many modules on the ledger model a quantity the resource VM computes and give
-      # another value; this check stops the set from growing unnoticed.
+      # Every module under FormalRV/System/ belongs to the system model or has a row with a reason in
+      # system_ledger.tsv, so a second model of a quantity cannot appear without notice.
       - name: System ledger (audited closure vs superseded models)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_system_ledger.py

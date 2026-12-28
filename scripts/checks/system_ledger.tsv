@@ -1,22 +1,4 @@
-# Modules under FormalRV/System/ that are OUTSIDE the audited closure.
-#
-# ⚠ WHY THIS FILE EXISTS.  The two review documents describe an artifact built from SIX modules.
-# The directory holds 67 and `lake build` builds nearly all of them.  Of the 61 outside the closure,
-# 45 RE-MODEL a quantity the shipped VM computes and CONTRADICT it — rival device totals
-# (22,071,129 vs 19,248,768), rival factory counts (1093 vs 28), rival syndrome loads (1404 vs 728),
-# and `physicalBudget = 20_000_000`, precisely the rounded figure `parametric.py` refuses because
-# "pairing the rounded number with a board check hands every program a 3.9% free pass".
-#
-# A reader who lands on one of these gets a number the shipped engine does not agree with, and
-# nothing else tells them which is authoritative.  This file tells them.
-#
-# 2026-10-11: "the shipped VM" / "the shipped engine" in these rows is the Python backend
-# ftq_vm/backend/ (`parametric.py`, `summary.py`, `crosscheck_lp.py`, its tests), deleted on that day by
-# owner decision; last present at commit 929effbe.  The rows are kept as written.
-#
-# Enforced by scripts/checks/check_system_ledger.py: a module is in the closure or on this list, never
-# neither.  Statuses: SUPERSEDED | EXPLORATORY | SUPPORT | JUSTIFIES | UNCLASSIFIED
-#
-# module	STATUS	reason
-FormalRV.System.PPMBridge	EXPLORATORY	Models PARALLEL-PPM LAYER SOUNDNESS, which the shipped VM does not compute at all: `System.VM.Occ` carries qubits/start/dur and no Pauli axis, so a commuting and an anticommuting width-2 layer emit the SAME `Trace` (`good_and_bad_emit_the_same_trace`) and no verdict of `parametric.py`/`summary.py` can separate them — SYSTEM_MODEL_ASSUMPTIONS.md §4, "deliberately blind to what a gate does", turned from intent into a theorem. No conflict with any shipped quantity: it computes no cost, no occupancy and no runtime figure.  ||  Its transfer theorem `vm_refuses_what_ppmCompat_refuses` is a NAMING RULE for a future lowering (name the full Pauli support and `System.VM.conflict` has no false accepts, by `commF_of_disjoint_support`); the shipped `Compile.cczOps` names one data wire per block and `undernamed_anticommuting_pair_accepted` measures what that costs the audit (SYSTEM_MODEL_ASSUMPTIONS.md §1, seam 5). Carries the `layeringOK ppmCompat` obligation as a STRUCTURE FIELD (`LayeredPPM.hlayer`) because the VM will never re-check it.
-FormalRV.System.PhysicalLowering	SUPPORT	Lowers syndrome extraction to PHYSICAL system calls, which is the level the six shipped listings only claimed to be at: their sites name code patches and their resource lines read `gate2q: 0`. Emits, per check, `alloc_ancilla` for the syndrome ancilla, ONE `route` over {ancilla} u support -- because a two-qubit gate is only permitted between qubits a route has brought together -- then the CNOTs, then the measurement; X-checks add the |+> preparation. Wrapped in `for 0 <= r < R every P:` with R a PARAMETER, which is forced rather than elegant: one logical measurement at d=27 is ~78k CNOTs, so a flat physical listing cannot be written down. Times use `Compile.opHoldA` at each op's REAL arity, closing the seam `opHold`'s own comment flagged (a weight-4 check routes FIVE qubits: d+15, not the d+6 a table keyed on the opcode gives). It computes no new resource quantity and states no number of its own; the check structure comes from `Codes.Surface.rotatedSurface`.
+# Modules under FormalRV/System/ outside the system model, one row each: module, status, reason.
+# Checked by scripts/checks/check_system_ledger.py, which lists the statuses.
+FormalRV.System.PPMBridge	EXPLORATORY	Soundness of a layer of parallel Pauli-product measurements. The system model does not compute it: an occupancy carries qubits and times and no Pauli axis, so a commuting and an anticommuting layer give the same trace (`good_and_bad_emit_the_same_trace`). The module states no cost, occupancy or runtime. `vm_refuses_what_ppmCompat_refuses`: when a lowering names the full Pauli support, every pair of incompatible measurements is refused.
+FormalRV.System.PhysicalLowering	SUPPORT	Lowers syndrome extraction to physical system calls: for each check an ancilla, one route over the ancilla and its support, the CNOTs and the measurement, repeated over a symbolic number of rounds. The check structure comes from `Codes.Surface.rotatedSurface`. The module states no resource number of its own.
